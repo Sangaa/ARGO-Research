@@ -102,6 +102,12 @@ It preserves selected corrections and explicitly does not prove persistent trans
 A session-re-entry record separating visual availability, attention, report, user-taught
 interpretation and external evidence. No new experiment or textual authority is claimed.
 
+### [In-work experience evidence capture](in-work-experience-evidence-capture/README.md)
+
+A proposed pilot protocol for capturing source-linked experiences during authorized work.
+It remains non-operational: worker receipt, execution, independent review and deployment
+were pending in the source; this folder reports no pilot result.
+
 ### [Voynich geometric-pattern exploration](voynich-geometric-patterns/README.md)
 
 A session-derived, non-canonical geometry exploration. The cited counts and folio
