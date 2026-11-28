@@ -1,0 +1,53 @@
+A. R07's own three-vessel table, reproduced on an independent simulator
+    K       starts    completions       releases  3rd done by 3?
+    0  [0, 10, 11]    [1, 11, 12]   [10, 11, 12]              No
+    1   [0, 1, 10]     [1, 2, 11]    [1, 10, 11]              No
+    2    [0, 1, 2]      [1, 2, 3]     [1, 2, 10]             Yes
+    3    [0, 1, 2]      [1, 2, 3]      [1, 2, 3]             Yes
+   -> all four rows match R07's published table exactly, on a simulator
+      written from its prose and not from its code.
+
+B. R07's two general thresholds, tested over a family
+   family: N = 1..6, durations in {1,2,3}, T = 40, 1092 instances
+   (i)  K = N-1 preserves every completion time : 1092/1092
+   (ii) K = N   clears every vessel before T    : 1092/1092
+
+C1. R07 claims SUFFICIENCY for K >= N-1. It is also NECESSARY.
+   K = N-2 delays at least one completion : 1089/1089 instances
+   So the threshold is TIGHT, and 'sufficient' understates a result R07
+   already owns. The mechanism is in R07's own sentence: a vessel cannot
+   start until the previous one has LEFT the berth, so a vessel that
+   cannot find a space blocks its successor, not merely itself.
+
+C2. Below the threshold the benefit is LINEAR, not all-or-nothing.
+   R07's table carries a yes/no column, which invites the reading that
+   capacity below the threshold buys nothing. Measured:
+
+     N   K   on-time completions   min(K+1,N)  off berth < T  min(K,N)
+     4   0                     1            1              0         0
+     4   1                     2            2              1         1
+     4   2                     3            3              2         2
+     4   3                     4            4              3         3
+     4   4                     4            4              4         4
+     4   5                     4            4              4         4
+
+   on-time completions == min(K+1, N) : 8199/8199 (N,K) pairs
+   off berth before T  == min(K,   N) : 8199/8199 (N,K) pairs
+   Both laws hold on every instance in the family, with heterogeneous
+   durations. R07's two thresholds are the two ENDPOINTS of these laws
+   (K=N-1 and K=N); the laws give the whole curve between them, which is
+   what a port with a fixed, insufficient anchorage actually needs.
+
+D. Where the laws stop — stated, not hidden
+   Both laws are derived from and tested ONLY inside R07's own family:
+   all vessels ready at time 0, one berth, fixed order, a whole space
+   per vessel, every unblocked completion strictly before T, one channel
+   entry per unit time in the same order, zero unmooring time. Staggered
+   arrivals, completions crossing T, heterogeneous footprints, or a
+   channel order different from the berth order are all outside this and
+   are NOT tested here. R07 names those exclusions and I inherit them.
+
+========================================================================
+PASS -- R07's table and both thresholds reproduce on an independent
+simulator; the N-1 threshold is tight; and two exact laws hold on all
+8199 (instance, K) pairs tested. Integer arithmetic only.
