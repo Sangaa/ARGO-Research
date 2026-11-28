@@ -12,6 +12,7 @@ This lane is separate from the information-need/price-feedback experiment and fr
 
 - [R01 — latent failures, observed requests, and cutoff fulfillment](R01_LATENT_FAILURE_REQUEST_FULFILLMENT.md)
 - [R02 — validation design and finite-sample confidence set](R02_VALIDATION_AND_FINITE_SAMPLE_BOUNDS.md)
+- [R03 — heterogeneous capture with unit-level bounds](R03_HETEROGENEOUS_CAPTURE_BOUNDS.md) — conservative confidence set survives independent heterogeneity only when each unit's capture probability has a valid common interval.
 - [Experience reuse and errors](EXPERIENCE_REUSE.md)
 
 ## Current boundary
