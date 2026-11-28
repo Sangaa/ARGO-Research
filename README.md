@@ -119,6 +119,10 @@ A CLAUDE analysis of one range-wide regression failure after branch refresh. The
 
 A separate method lane for exact-return augmentation. R02 separates integer augmented-total and integer-allocation gates, preserves two negative cases, and records that the exact seven-camel (1/2, 1/4, 1/8) puzzle is already published in Ian Stewart's Scientific American column. No originality claim; initial literature reconnaissance is bounded.
 
+### [container-yard-retrieval-order/](container-yard-retrieval-order/README.md) — import-yard retrieval order and reshuffles
+
+G01 closed the proposed pairwise-order versus dwell-time comparison at the prior-art gate. A 2021 import-yard study already evaluates predictions by reshuffles, and a 2025 export-container paper learns a Retrieval Probability Matrix for uncertain retrieval sequences and relocation. The exact fair benchmark was not found in this bounded search, but no distinct contribution survived; no experiment or novelty claim.
+
 ## How a lane is added
 
 A folder goes in when it can carry its own weight, not when it has a result:
