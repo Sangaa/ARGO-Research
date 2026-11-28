@@ -191,3 +191,16 @@ certificate scripts (`.py`) under MIT. See [`LICENSE`](LICENSE).
 ## Cross-lane reviews
 
 [`reviews-cross-lane/`](reviews-cross-lane/README.md) holds reviews of records that span more than one lane, so they are not duplicated into each lane.
+
+## Verifying the transfers
+
+[`verify_all_transfers.py`](verify_all_transfers.py) checks every
+`source_manifest.json` in this repository: it recomputes each declared record's Git blob
+id from the file on disk, checks redacted manifests for completeness (they are not
+byte-checkable by construction), and asks across lanes whether any withheld source blob
+is nevertheless published here in full. Manifest shapes it cannot read are reported as a
+coverage gap, never as a pass.
+
+```sh
+python3 -I verify_all_transfers.py
+```
