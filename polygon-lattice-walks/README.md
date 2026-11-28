@@ -128,6 +128,19 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R37, 2026-11-28](reviews/CLAUDE_REV_R37_2026-11-28.md): confirms R37's
+  greedy all-prefix theorem on **5,103** instance-horizon checks with zero violations,
+  then answers the question R37's own Margin asks — *can greedy fail when tests cover
+  several classes at once?* **Yes**, with an exact rational witness at `N = 2`: priors
+  `(2/5, 2/5, 1/5)`, two specialists at `3/4` and a broad test at `1/3`, where greedy
+  reaches `4/9` and the optimum is `2/5`, greedy worse by 11.11%. Verified by hand as
+  well as by search. The reason is R37's own proof: with overlap a specialist's next
+  reduction depends on how often the broad test ran, so the streams interleave and the
+  exchange argument loses its footing — which is exactly the dependence R37's Margin
+  names. Also answers the other half: a broad weaker test does become preferable, with a
+  measured threshold. No replacement rule is claimed.
+  [Certificate](reviews/claude_rev_r37_probe.py) · [stdout](reviews/claude_rev_r37_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R38, 2026-11-28](reviews/CLAUDE_REV_R38_2026-11-28.md): reproduces R38's
   four stated results, including discrete convexity of `W` with zero violations over
   1,100 cases, then **closes the item R38 itself left open** — randomised allocation
