@@ -38,3 +38,13 @@ These corrections do not imply all applications are known or useless. HORUS was 
 - University of Trento IRIS, health-dialogue 2020: https://iris.unitn.it/handle/11572/330515
 - SCITEPRESS, education 2026 full paper: https://www.scitepress.org/Papers/2026/144794/144794.pdf
 - Earlier citation-drift correction remains in R04/R05 and prior Git history; this file does not replace it.
+
+
+## R49–R50 reuse record
+
+- **Time:** 2026-11-28T19:40:26+02:00
+- **Actor/session:** TOTO work; exact provider conversation/session ID unavailable (SESSION_ID=UNKNOWN).
+- **Prior source read:** this lane's README and R09 at source revision 64354531248f19a990a79d3256a7cc3541ccccf3; R09's current experiment boundary and fair-prediction gate were checked before adding R49–R50.
+- **Applied:** kept the delay-feedback recurrence as a bounded mathematical follow-up; did not reopen the closed price-disclosure study or present the toy model as a model of real prices or people. Added a direct delay-difference prior-art check and marked the threshold as established by Levin–May (1976).
+- **Observed outcome:** R49/R50 records and finite probes were added on a stacked draft branch; no data or participant experiment were run. The research PR is unmerged; no empirical improvement or canonical learning claim follows.
+- **Status/limits:** retrieved and applied by authored report; no independent source-use audit. HORUS review was an internal analytical-agent review, not a separate cloud session or human peer review.
