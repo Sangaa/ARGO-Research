@@ -74,6 +74,10 @@ A source-only, non-canonical research lane transferred from ARGO KOP. It preserv
 
 A separate method lane for exact-return augmentation. R02 separates integer augmented-total and integer-allocation gates, preserves two negative cases, and records that the exact seven-camel (1/2, 1/4, 1/8) puzzle is already published in Ian Stewart's Scientific American column. No originality claim; initial literature reconnaissance is bounded.
 
+## Screened candidates (not active research lanes)
+
+[Candidate gates](candidate-gates/README.md) preserve questions that were stopped before becoming independent lanes. A NO-GO screen records why continuation is not justified; it does not prove that every possible formulation has already appeared in the literature.
+
 ## How a lane is added
 
 A folder goes in when it can carry its own weight, not when it has a result:
