@@ -18,6 +18,12 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Physical analogues and failed models / النماذج الفيزيائية | [Bell and inverse-model evidence](../pascal-singmaster/argo-geometry/R01/README.md) | No validated material law; define dimensions and measurements |
 | Independent challenge / المراجعة | [Claude review of living reference and octagon](../pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md) | Interior bound, tail proof, conditions behind the 19 collision |
 
+| Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |
+| THOTH longitudinal self-audit / مراجعة ذاتية طولية | [Route index](../thoth-longitudinal-self-audit/README.md) | Separate outcome correctness, reasoning support and action fitness; transfer remains unproven. |
+| Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
+
+| Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis](../matrix-regression-range-scope/README.md) | One branch-refresh failure; diagnosis derived from a single range; not applied to the checker. |
+
 ## How to use it
 
 Read the claim with its scope, method, evidence, limitation and class. Follow the certificate and recorded stdout. Follow corrections without deleting the original failure. Record who proposed the direction, who derived the result and who verified it. Add independent records under unique round paths, then link them here or at the corresponding lane index. A merge archives work; it does not establish truth.

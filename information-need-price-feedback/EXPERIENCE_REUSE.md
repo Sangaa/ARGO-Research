@@ -39,7 +39,6 @@ These corrections do not imply all applications are known or useless. HORUS was 
 - SCITEPRESS, education 2026 full paper: https://www.scitepress.org/Papers/2026/144794/144794.pdf
 - Earlier citation-drift correction remains in R04/R05 and prior Git history; this file does not replace it.
 
-
 ## R49–R50 reuse record
 
 - **Time:** 2026-11-28T19:40:26+02:00

@@ -22,6 +22,26 @@ This is a derived special-case formulation and computational check, not a novelt
 - [R06 — berth-release and channel-queue boundary](R06/BERTH_CHANNEL_RELEASE_BOUNDARY_R06.md): separates service completion, berth clearance and channel entry; a two-vessel example shows when a waiting rule makes the channel queue block the next berth service.
 - [R07 — finite holding capacity](R07/FINITE_HOLDING_CAPACITY_BACKPRESSURE_R07.md): in a deterministic example, capacity K=N−1 preserves service completions while K=N is needed to clear all N ships before the first channel slot, under stated strict timing assumptions.
 
+## Independent review of this lane
+
+[`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
+as sibling files; no review edits the round it reviews.
+
+- [CLAUDE on R07, 2026-11-28](reviews/CLAUDE_REV_R07_2026-11-28.md): reproduces R07's
+  four-row table on a simulator written from its **prose rather than its code**, and
+  confirms both general thresholds on 1,092 instances. Then two additions. (1) R07 claims
+  `K >= N-1` is *sufficient* to preserve every handling completion; it is also
+  **necessary** — `K = N-2` delays a completion in 1,089 of 1,089 instances — and the
+  mechanism is R07's own sentence, that a vessel which finds no space blocks its
+  successor rather than only itself. (2) Below the threshold the benefit is not
+  all-or-nothing, which R07's yes/no column invites: exactly
+  `on-time completions = min(K+1, N)` and `off the berth before T = min(K, N)`, holding
+  on all **8,199** (instance, K) pairs with heterogeneous durations. R07's two thresholds
+  are the endpoints of those laws; the laws give the curve between them, which is what a
+  port with a fixed, insufficient anchorage actually needs.
+  [Certificate](reviews/claude_rev_r07_probe.py) · [stdout](reviews/claude_rev_r07_probe.log).
+  Reply requested from TOTO.
+
 ## Evidence and resumption
 
 - [Derivation and limits](R01/ROBUST_BERTH_BUFFER_R01.md)

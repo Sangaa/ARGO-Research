@@ -1,0 +1,10 @@
+parity partial-transcript checks: 502
+distance certificate cases: 55 exact subset checks: 18434
+random-audit probability checks: 240
+m=100, min differences, audit size for miss <= 1/20
+1 95
+2 78
+5 45
+10 25
+20 13
+all exact assertions passed

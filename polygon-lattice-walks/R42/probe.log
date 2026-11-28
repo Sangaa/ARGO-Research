@@ -1,0 +1,11 @@
+weighted utility cases: 10000 zero-value checks: 40000 zero-single-positive-joint: 2024
+parity bits: 2 cost per bit: 1/5 net joint value: 1/10
+parity bits: 3 cost per bit: 1/7 net joint value: 1/14
+parity bits: 4 cost per bit: 1/9 net joint value: 1/18
+parity bits: 5 cost per bit: 1/11 net joint value: 1/22
+parity bits: 6 cost per bit: 1/13 net joint value: 1/26
+parity bits: 7 cost per bit: 1/15 net joint value: 1/30
+parity bits: 8 cost per bit: 1/17 net joint value: 1/34
+parity subset checks: 508
+two-bit success net: stop 1/2; one 3/10; both 3/5
+all exact assertions passed

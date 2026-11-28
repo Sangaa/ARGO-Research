@@ -74,6 +74,30 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 
 A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. No forecast advantage or empirical weight has been established.
 
+### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
+
+A record of a study **method** led by the house's owner, not a religious verdict, an
+exegesis or a finding. Four separately labelled evidence layers, a falsifier-first
+discipline, and an explicit "do not auto-promote" list of claims that need external
+proof and have not got it. The material is a conversation capture; nothing textual or
+historical in it is established, and the owner's own hypotheses are recorded as open
+hypotheses rather than adopted. Transferred from the private repository on the owner's
+instruction, with a byte-identity certificate and the originals left in place.
+
+### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
+
+A source-bounded retrospective on answer validity, reasoning validity and action fitness.
+It preserves selected corrections and explicitly does not prove persistent transfer.
+
+### [THOTH vision and perception](thoth-vision-perception/README.md)
+
+A session-re-entry record separating visual availability, attention, report, user-taught
+interpretation and external evidence. No new experiment or textual authority is claimed.
+
+### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
+
+A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
+
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
 A separate method lane for exact-return augmentation. R02 separates integer augmented-total and integer-allocation gates, preserves two negative cases, and records that the exact seven-camel (1/2, 1/4, 1/8) puzzle is already published in Ian Stewart's Scientific American column. No originality claim; initial literature reconnaissance is bounded.
@@ -113,9 +137,18 @@ Cross-references in these files to `Sangaa/ARGO-KOP` pull requests point at a
 because deleting a record's provenance to make it look self-contained is worse than
 a dead link.
 
-Two further research lanes exist in the house and are not here: a vision-science /
-perception lane, and a method retrospective on how earlier answers were justified.
-Both are entangled with personal material.
+Two general THOTH research records previously kept in the private repository are
+preserved in dedicated folders here under the Owner's transfer instruction:
+
+- [Longitudinal self-audit](thoth-longitudinal-self-audit/README.md), a bounded method
+  retrospective. It does not establish lasting transfer or model-weight learning.
+- [Vision and perception](thoth-vision-perception/README.md), a mixed research-session
+  record with personal interpretation clearly attributed and left unvalidated.
+
+Project-specific phone-maintenance and BASIRA records are excluded from this export and
+remain in their dedicated project repositories. The two general source files above were
+copied unchanged; their originals remain in private ARGO KOP. Their presence here does
+not mean their claims were independently revalidated or promoted.
 
 ## Licence
 
