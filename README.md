@@ -90,18 +90,9 @@ It preserves selected corrections and explicitly does not prove persistent trans
 A session-re-entry record separating visual availability, attention, report, user-taught
 interpretation and external evidence. No new experiment or textual authority is claimed.
 
-### [BASIRA capture design](thoth-basira-camera/README.md)
-
-A source-based acceptance design candidate. It records bounded failure modes and a finish
-path; no Kotlin inspection, APK build, or device test was performed in that note.
-
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
-
-### [Phone Maintenance trash/restore probe](phone-maintenance-trash-restore/README.md)
-
-A CLAUDE device probe on one RMX3771 / Android 15 device. It reports bounded MediaStore behavior and preserves an unsupported latency measurement as unavailable; it does not establish general device coverage.
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
@@ -142,19 +133,18 @@ Cross-references in these files to `Sangaa/ARGO-KOP` pull requests point at a
 because deleting a record's provenance to make it look self-contained is worse than
 a dead link.
 
-Three THOTH research records previously kept in the private repository are now
-preserved in dedicated folders here, under the Owner's explicit transfer instruction:
+Two general THOTH research records previously kept in the private repository are
+preserved in dedicated folders here under the Owner's transfer instruction:
 
 - [Longitudinal self-audit](thoth-longitudinal-self-audit/README.md), a bounded method
   retrospective. It does not establish lasting transfer or model-weight learning.
 - [Vision and perception](thoth-vision-perception/README.md), a mixed research-session
   record with personal interpretation clearly attributed and left unvalidated.
-- [BASIRA capture design](thoth-basira-camera/README.md), a source-based product-design
-  candidate, not implementation, APK, or device evidence.
 
-The source files are copied unchanged; the originals remain in private ARGO KOP.
-Each folder states the source identity and evidence limits. Their presence here does not
-mean their claims were independently revalidated or promoted.
+Project-specific phone-maintenance and BASIRA records are excluded from this export and
+remain in their dedicated project repositories. The two general source files above were
+copied unchanged; their originals remain in private ARGO KOP. Their presence here does
+not mean their claims were independently revalidated or promoted.
 
 ## Licence
 

@@ -20,10 +20,8 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |
 | THOTH longitudinal self-audit / مراجعة ذاتية طولية | [Route index](../thoth-longitudinal-self-audit/README.md) | Separate outcome correctness, reasoning support and action fitness; transfer remains unproven. |
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
-| BASIRA document capture / تصميم التقاط المستندات | [Design record](../thoth-basira-camera/README.md) | Candidate acceptance boundary and finish path; source/build/device evidence remains pending. |
 
 | Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis](../matrix-regression-range-scope/README.md) | One branch-refresh failure; diagnosis derived from a single range; not applied to the checker. |
-| Trash/restore MediaStore probe / اختبار سلة الاستعادة | [Device probe](../phone-maintenance-trash-restore/README.md) | Measured on one device; refusal occurs before consent for non-media items; latency remains unavailable. |
 
 ## How to use it
 
