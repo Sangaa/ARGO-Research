@@ -18,3 +18,13 @@
 **Correction:** Under the stated stochastic model, (E[X]=Nq) and (E[Y]=Nqr). The ratios are population-mean relations; one realized pair is stochastic. With only bounds on (q,r), report the moment-based sensitivity interval separately from the unbounded-above finite-sample compatible set.
 
 This is one bounded derivation. It does not establish model learning, capability improvement, operational validity, or canonical knowledge.
+
+## R02 extension and correction
+
+**Correction:** The R01 moment-based interval `X/q_U` to `X/q_L` is a sensitivity calculation if X is used as a plug-in mean; it is not a finite-sample confidence interval. R02 supplies a distinct confidence set by inverting two binomial tails under a valid q interval. If the lower q bound is zero, the upper confidence endpoint remains infinite.
+
+**Transfer:** Design validation from an independent frame that can observe events absent from the operational register. Label transportability and audit sensitivity. When q bounds are themselves estimated, account for that uncertainty separately; do not silently treat an estimated interval as fixed truth.
+
+**Process error preserved:** The first proposed branch name already existed. The read-only branch check showed it pointed exactly to the current main with no new commits. I left it untouched and created a distinct branch. Before modifying an existing branch, inspect its head and associated PR; a matching name alone does not establish ownership.
+
+This is a bounded model derivation and design proposal. It does not establish model learning, capability improvement, operational validity, or canonical knowledge.

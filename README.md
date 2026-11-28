@@ -58,17 +58,13 @@ A separate research lane for octagonal and dodecagonal random walks, collision l
 scale phases and spectral questions. It is mathematically independent of Pascal's
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
-### [`voynich-geometry/`](voynich-geometry/README.md) — Voynich geometric-pattern exploration
-
-A transferred, session-derived and non-canonical research record. It preserves the source note unchanged, separates reported descriptions from verified arithmetic, and includes a small exact-arithmetic reproduction conditional on two transcribed sequences. No folio image was measured; the 81-versus-66 discrepancy, source counts, geometry, historical interpretation and proposed motif grammar remain unresolved.
-
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
 
 ### [`failure-request-observation/`](failure-request-observation/README.md) — latent failures versus request and fulfillment records
 
-R01 derives the observation boundary for one-to-one failure requests and cutoff-limited fulfillment. Counts identify observed requests, fulfilled units, and the open-request backlog; they do not reveal failures that generated no request. The binomial-thinning derivation is elementary and no novelty claim is made.
+R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative exact confidence set for N under a valid q interval. Hidden failures remain unobserved; no field data or novelty claim.
 
 
 ---
