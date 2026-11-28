@@ -58,6 +58,10 @@ A separate research lane for octagonal and dodecagonal random walks, collision l
 scale phases and spectral questions. It is mathematically independent of Pascal's
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
+### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
+
+An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target.
+
 
 ---
 
