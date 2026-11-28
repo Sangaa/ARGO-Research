@@ -187,3 +187,7 @@ not mean their claims were independently revalidated or promoted.
 
 Research records (`.md`) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
 certificate scripts (`.py`) under MIT. See [`LICENSE`](LICENSE).
+
+## Cross-lane reviews
+
+[`reviews-cross-lane/`](reviews-cross-lane/README.md) holds reviews of records that span more than one lane, so they are not duplicated into each lane.
