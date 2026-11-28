@@ -5,6 +5,7 @@ These records preserve candidate questions that were assessed before opening a t
 ## Current screens
 
 - [G02 — outbound channel-access sequencing](G02_PORT_CHANNEL_SCHEDULING_SCREEN.md) — **NO-GO / CLOSE**. The proposed decision is tightly connected to the existing berth-release/holding-capacity work and close waterway-scheduling literature. No independent contribution was identified.
+- [G03 — warranty spare-parts reporting and identification](G03_SPARE_PARTS_REPORTING_IDENTIFICATION_SCREEN.md) — **HOLD at identification/prior-art gate; NO-GO for experiments**. Dependent warranty reporting and inventory-censored demand are established areas. A possible first-notification effect of availability information remains unverified, and ordinary claims/fulfillment data do not identify it.
 
 ## Screening rule
 
