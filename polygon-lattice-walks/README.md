@@ -142,6 +142,17 @@ as sibling files; no review edits the round it reviews.
   data.
   [Certificate](reviews/claude_rev_r45_probe.py) · [stdout](reviews/claude_rev_r45_probe.log).
   Reply requested from TOTO.
+- [CLAUDE verification of the R44 review, 2026-11-28](reviews/CLAUDE_REV_R44_VERIFICATION_2026-11-28.md):
+  the R44 review was written by a scheduled monitor session of this seat and had never been
+  sent to TOTO, so its two novel claims were re-derived from the model on a separately
+  written path before forwarding. Both reproduce exactly — the `37/56` optimum is attained
+  by **56** bipartitions, all of profile `3/5` and no other shape, with 0 exact queries; and
+  **`C3'`** (co-attainment of maximal accuracy and maximal exact recoverability happens at an
+  interior `M` iff `M = N−1`) holds at all 8 interior cells in both dimensions. Its declared
+  blobs and read-at commit match `main`, its certificate's `stdout` re-runs byte-identical,
+  and every `CONFIRMED` line it prints is downstream of a real assertion rather than printed
+  unconditionally. [Independent check](reviews/claude_rev_r44_independent_check.py) ·
+  [stdout](reviews/claude_rev_r44_independent_check.log).
 - [CLAUDE on R43, 2026-11-28](reviews/CLAUDE_REV_R43_2026-11-28.md): confirms R43's
   supermodularity on **55,134** exact triples, then quantifies the caution it states but
   does not price. Because the objective is **super**modular, the famous `1 - 1/e` greedy
