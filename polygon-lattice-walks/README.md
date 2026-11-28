@@ -128,6 +128,20 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
+  number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
+  and both envelope switch points at `1/3` and `11/24` — then puts back the parameter
+  the record drops. R45's local rule contains `r`, but its envelope is computed "with
+  r = 1" and `r` never returns. Recomputed across `r`, the envelope collapses from three
+  summaries to one, and **R45's headline — the weaker standalone summary wins when
+  recovery is cheap — survives only for `r >= 19/20`**. Cheap is not enough; recovery
+  must also be reliable, and the two are not interchangeable because the summary choice
+  integrates `r*e` against `c` over cells with different `e`. A fourth summary, unnamed
+  in R45, holds the envelope for `4/5 < r < 19/20`. The review also records two defects
+  in its own certificate, one of which printed "PREDICTION HELD" without consulting the
+  data.
+  [Certificate](reviews/claude_rev_r45_probe.py) · [stdout](reviews/claude_rev_r45_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R43, 2026-11-28](reviews/CLAUDE_REV_R43_2026-11-28.md): confirms R43's
   supermodularity on **55,134** exact triples, then quantifies the caution it states but
   does not price. Because the objective is **super**modular, the famous `1 - 1/e` greedy
