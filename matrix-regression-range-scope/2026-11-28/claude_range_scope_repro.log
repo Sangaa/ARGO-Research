@@ -1,0 +1,45 @@
+PRECONDITIONS (the function's own classifiers, not my assumptions)
+  ok   is_matrix_path(Execution/Transactions/2026-11-28/SYN_A_MUTATION_MATRIX.md) = True
+  ok   is_matrix_path(Execution/Transactions/2026-11-28/SYN_B_MUTATION_MATRIX.md) = True
+  ok   requires_matrix_path(Architecture/SYNTHETIC_A_CHARTER.md) = True
+  ok   requires_matrix_path(Architecture/SYNTHETIC_B_CHARTER.md) = True
+  ok   declared_targets(A) = ['Architecture/SYNTHETIC_A_CHARTER.md']
+  ok   declared_targets(B) = ['Architecture/SYNTHETIC_B_CHARTER.md']
+
+CASE 1 -- each transaction ALONE in its range (the normal shape)
+  ok   matrix A, range = its own 2 paths -> []
+  ok   matrix B, range = its own 2 paths -> []
+
+CASE 2 -- BOTH transactions in one range (what a branch update makes)
+  matrix A -> ['TARGET_BINDING_PROTECTED_NOT_DECLARED:Architecture/SYNTHETIC_B_CHARTER.md']
+  matrix B -> ['TARGET_BINDING_PROTECTED_NOT_DECLARED:Architecture/SYNTHETIC_A_CHARTER.md']
+  faulted for the other's target, symmetrically: True
+  faulted for its own target: False  (expected False)
+
+CASE 3 -- does the fault scale with the number of co-travelling matrices?
+  matrices in range = 1  ->  undeclared faults on the first matrix = 0
+  matrices in range = 2  ->  undeclared faults on the first matrix = 1
+  matrices in range = 3  ->  undeclared faults on the first matrix = 2
+  matrices in range = 4  ->  undeclared faults on the first matrix = 3
+  matrices in range = 5  ->  undeclared faults on the first matrix = 4
+  matrices in range = 6  ->  undeclared faults on the first matrix = 5
+  matrices in range = 7  ->  undeclared faults on the first matrix = 6
+  faults == (matrices in range - 1) at every k measured: True
+
+VERDICT (derived from the measurements above, not written ahead of them)
+  RANGE_SCOPING_CONFIRMED
+  protected_undeclared() is handed the range-wide changed list by
+  changed_guard() (changed_paths = [e[1] for e in entries], inside the
+  per-matrix loop), so a matrix is faulted once per OTHER protected
+  target in the range. One transaction per range: clean. k transactions:
+  k-1 faults each. The note's symmetry reading is reproduced on synthetic
+  input with no repository history involved.
+  CLAIM UPGRADED: DERIVED -> MEASURED (function-level).
+
+SCOPE AND LIMITS
+  - Measures protected_undeclared() directly on synthetic input.
+  - Does NOT re-run CI, does NOT reproduce PR #866, does NOT mutate anything.
+  - Does NOT decide whether range-wide reading is a defect or the design.
+  - Checker read at: /home/claude/argo-kop/Quality/Integration/run_real_matrix_regression.py
+
+PROBE=PASS
