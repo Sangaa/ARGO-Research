@@ -64,7 +64,7 @@ The repository root already states a related claim format. R01 does not claim to
 
 - **Two proposed dialogue/method studies:** conversation-context filtering and Mysterious Mirror are proposals, not approved deployments or result-bearing experiments.
 - **Two screened candidates:** G02 and G03 are prior-art/identification gates, not active experiments. NO-GO/HOLD does not mean every question in those domains is exhausted.
-- **One supplemental archive:** voy nich-geometry is a byte-preserving source archive for the active Voynich lane, not an additional independent result.
+- **One supplemental archive:** voynich-geometry is a byte-preserving source archive for the active Voynich lane, not an additional independent result.
 - **Pascal subroutes:** its route map separates the referee result, R09–R23 main derivation, spectral work, geometry, literature/reviews, and tools. They are not one proof pipeline.
 
 ## 5. Findings
