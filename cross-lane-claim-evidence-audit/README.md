@@ -9,6 +9,7 @@ Across mathematically and empirically different lanes, can a shared claim/eviden
 ## Route
 
 - [R01 — When can added evidence resolve a claim?](R01_CLAIM_EVIDENCE_EQUIVALENCE_AUDIT.md) — known identifiability criterion, direct proof, and a cross-lane application matrix.
+- [Experience reuse and errors](EXPERIENCE_REUSE.md) — public-scope, source-path, and novelty corrections.
 - Current boundary: method synthesis only; no common scientific mechanism is asserted across the lanes, no new theorem or empirical result is claimed, and no independent review was performed.
 
 ## Why this is a separate lane
