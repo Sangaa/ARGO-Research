@@ -34,17 +34,21 @@ For a finite sequence (x), the source defines circular lag-1 autocorrelation as
 
 Using the source's reported transcriptions:
 
-- A reported 16-value sequence sums to **81**, whereas the cited secondary account
-  reportedly gave **66**. The discrepancy is unresolved. The value 81 is not asserted
-  to be the folio's actual count.
-- A reported 8-value sequence sums to **39** and has conditional
-  `rho1 = -0.9937952430196484`. This describes strong alternation only if that
-  transcription is correct.
-- The close-to-`-1` value is expected for a highly alternating short sequence. It is
-  not evidence for a hidden biological, reproductive or mathematical interpretation.
+```python
+a = [4,4,4,3,4,4,5,6,6,6,7,7,6,5,5,5]
+b = [9,1,8,1,9,1,9,1]
+```
 
-These calculations are reproducible from the transcribed arrays, but they do not validate
-the transcription or the underlying images.
+The source reports for `a`: sum **81** and `rho1=0.808955223880597`, while the
+cited secondary account reportedly gave **66**. This discrepancy is unresolved; 81 is not
+asserted to be the folio's actual count. For `b`, the source reports sum **39** and
+`rho1=-0.9937952430196484`. That describes strong alternation only if the transcription
+is correct. A coefficient near `-1` is expected for a highly alternating short sequence
+and is not evidence for a hidden interpretation.
+
+The source record includes a pure-Python [arithmetic reproducer](../recheck_reported_transcriptions.py).
+The reported outputs were not rerun during this transfer. Even a matching output would
+not validate the transcriptions or underlying images.
 
 ## Structural ambiguity
 
