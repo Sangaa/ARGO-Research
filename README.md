@@ -123,6 +123,10 @@ A separate method lane for exact-return augmentation. R02 separates integer augm
 
 G01 closed the proposed pairwise-order versus dwell-time comparison at the prior-art gate. A 2021 import-yard study already evaluates predictions by reshuffles, and a 2025 export-container paper learns a Retrieval Probability Matrix for uncertain retrieval sequences and relocation. The exact fair benchmark was not found in this bounded search, but no distinct contribution survived; no experiment or novelty claim.
 
+## Screened candidates (not active research lanes)
+
+[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes. A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
+
 ## How a lane is added
 
 A folder goes in when it can carry its own weight, not when it has a result:
