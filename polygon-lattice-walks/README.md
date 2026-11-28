@@ -138,3 +138,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R42 update
 
 [R42 — Decision-relative information value](R42/TOTO_RESEARCH_SPARKS_R42.md): zero-value criterion, parity complementarity and failure of one-step stopping. [Certificate](R42/probe.py) · [stdout](R42/probe.log). Established decision theory; synthetic exact tests only.
+
+## R43 update
+
+[R43 — Future needs and retention](R43/TOTO_RESEARCH_SPARKS_R43.md): hypergeometric availability, supermodular retention value, randomized minimax model and greedy counterexample. [Certificate](R43/probe.py) · [stdout](R43/probe.log). Synthetic success-only model; no operational changes.
