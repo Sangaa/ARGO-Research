@@ -1,0 +1,67 @@
+A. R42's parity example, reproduced
+   k = 2: every proper subset has gross value {'0'}, the full set has 1/2
+   k = 3: every proper subset has gross value {'0'}, the full set has 1/2
+   k = 4: every proper subset has gross value {'0'}, the full set has 1/2
+   k = 5: every proper subset has gross value {'0'}, the full set has 1/2
+   -> matches R42: zero for every proper subset, 1/2 for the whole.
+
+   and its two-bit cost arithmetic, c = 1/5
+     stop                 : 1/2
+     one bit then stop    : 3/10  = 3/10
+     both bits            : 3/5 = 3/5
+
+B. C1 — every finite lookahead fails, not only one step
+    lookahead j  k = j+1     cost c  best net within j steps  net of full acquisition
+              1        2        1/5                        0                     1/10
+              2        3        1/7                        0                     1/14
+              3        4        1/9                        0                     1/18
+              4        5       1/11                        0                     1/22
+              5        6       1/13                        0                     1/26
+              6        7       1/15                        0                     1/30
+   For every depth j the best any j-step evaluation can see is exactly 0,
+   so a j-step policy stops; and buying everything is strictly positive.
+   R42 proves this for j = 1. The family above shows NO fixed horizon is
+   enough, which moves the finding from 'that policy is naive' to 'no
+   bounded-lookahead policy can be correct in general'.
+
+C. C2 — the Margin question: what bounds the group size?
+   In the multilinear basis D = sum_S c_S prod_{i in S} x_i with x in
+   {-1,+1}, conditioning on a subset T simply deletes every term not contained
+   in T:  E[D | x_T] = sum_{S subset T} c_S prod_{i in S} x_i.
+   So T is worthless unless it CONTAINS the whole support of some non-constant
+   term. Hence the smallest informative group is at least the minimum degree
+   among non-constant nonzero terms -- and multilinear degree bounds the group.
+
+     k  min degree of a non-constant term  smallest informative subset  equal?
+     3                                  1                            1    True
+     3                                  3                            3    True
+     4                                  2                            2    True
+     6                                  2                            2    True
+     4                                  3                            3    True
+     5                                  3                            3    True
+     4                                  1                            1    True
+     5                                  1                            1    True
+   ... 40 random instances, every one with smallest informative
+   subset size exactly equal to the minimum non-constant degree.
+
+   So the answer to R42's Margin question, inside this two-action model: the
+   jointly necessary group is never larger than the degree of the lowest-degree
+   term that can move the decision, and never smaller either. Parity on k bits
+   has a single term of degree k, which is precisely why R42's example needs all
+   k and why it can be made arbitrarily large. Structural knowledge that bounds
+   the degree -- pairwise interactions only, say -- bounds the group size by the
+   same number, and a policy may then safely look exactly that far ahead.
+
+D. What is NOT claimed
+   Two actions only. R42's zero-value characterisation covers many
+   actions; the degree argument here uses the (E|d| - |E D|)/2 form,
+   which R42 states for the two-action case, and I have NOT extended it.
+   Noiseless signals, independent uniform bits, no intervention, fixed
+   utility -- all inherited from R42 and all still assumed. And a degree
+   bound is only as good as the structural knowledge that supplies it;
+   nothing here tells you the degree of a real decision problem.
+
+========================================================================
+PASS -- R42's example reproduces; no fixed lookahead depth suffices; and
+minimum group size equals minimum non-constant multilinear degree on all
+40 instances tested. Exact Fractions, no floating point.
