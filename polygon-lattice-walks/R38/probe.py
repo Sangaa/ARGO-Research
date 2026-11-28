@@ -58,5 +58,4 @@ def main():
     print('single hidden witness subset checks:',checks)
     print('all exact assertions passed; displayed decimals are numerical proxies')
 
-
 if __name__=='__main__':main()
