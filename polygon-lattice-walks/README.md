@@ -122,3 +122,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R38 update
 
 [R38 — Unknown defect mass and observability](R38/TOTO_RESEARCH_SPARKS_R38.md): observational equivalence, bounded black-box witness search and exact deterministic robust allocation. [Certificate](R38/probe.py) · [stdout](R38/probe.log). Conditional sensitivity assumptions; no actual unknown-class calibration.
+
+## R39 update
+
+[R39 — Hidden interactions](R39/TOTO_RESEARCH_SPARKS_R39.md): exact single-monomial identification, two-mechanism counterexample and mixed differences. [Certificate](R39/probe.py) · [stdout](R39/probe.log). Synthetic deterministic tests, not a blinded cognitive experiment.
