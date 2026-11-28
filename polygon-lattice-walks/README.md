@@ -130,3 +130,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R40 update
 
 [R40 — Experiment value and future questions](R40/TOTO_RESEARCH_SPARKS_R40.md): exact decision-tree recurrence, unique balanced-first counterexample and exhaustive small tree checks. [Certificate](R40/probe.py) · [stdout](R40/probe.log). Classical identification model; no autonomous concept invention claim.
+
+## R41 update
+
+[R41 — Model membership and certification](R41/TOTO_RESEARCH_SPARKS_R41.md): closed-class identification versus scope checks, parity counterexample and distance-dependent audit budget. [Certificate](R41/probe.py) · [stdout](R41/probe.log). Classical query complexity and finite sampling, research only.
