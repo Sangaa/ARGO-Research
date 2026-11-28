@@ -60,7 +60,7 @@ triangle and Singmaster; its route map keeps each round's derivation, certificat
 stdout and open limits together.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
-An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback. The delay-stability criterion is established prior art; this does not reopen or validate the price experiment.
+An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
 
 
 ---
