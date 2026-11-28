@@ -16,7 +16,7 @@ Question tested at G01:
 
 ## Decision
 
-The proposed contrast does not currently justify a new experiment. Earlier work already relates predicted dwell/departure information to reshuffles; a 2025 paper proposes a machine-learned Retrieval Probability Matrix for uncertain retrieval sequences and optimizes relocation. A joint distribution over retrieval times can itself induce pairwise order probabilities. No distinct, predeclared prediction or operational advantage survives these baselines yet.
+The proposed contrast does not currently justify a new experiment. Earlier work already relates predicted dwell/departure information to reshuffles; a 2025 paper on export containers proposes a machine-learned Retrieval Probability Matrix for uncertain retrieval sequences and optimizes relocation. It is a close methodological comparator, not direct import-yard validation. A joint distribution over retrieval times can itself induce pairwise order probabilities. No distinct, predeclared prediction or operational advantage survives these baselines yet.
 
 This is **not** proof that the exact proposed benchmark has appeared, nor proof that pairwise methods can never help. It is a bounded **NO-GO** because the candidate’s claimed distinction is not established. No yard data, simulation, model comparison, or experiment was performed.
 
