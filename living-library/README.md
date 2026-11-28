@@ -18,7 +18,7 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Hexagonal lattice / الشبكة السداسية | [Notes and certificates](../pascal-singmaster/hex_lattice_R10/NOTES.md) | Distinguish lattice geometry and arithmetic |
 | Physical analogues and failed models / النماذج الفيزيائية | [Bell and inverse-model evidence](../pascal-singmaster/argo-geometry/R01/README.md) | No validated material law; define dimensions and measurements |
 | In-work experience evidence / توثيق خبرة أثناء العمل | [Pilot protocol](../in-work-experience-evidence-capture/README.md) | Proposed only; live receipt, execution, independent review and deployment remain unverified. |
-| Voynich manuscript geometry / هندسة مخطوطة فوينيتش | [Session record](../voynich-geometric-patterns/README.md) | Secondary-source descriptions only; arithmetic rechecked conditionally; images, counts and motif matches remain unverified. The unchanged source copy is linked from the lane route.
+| Voynich manuscript geometry / هندسة مخطوطة فوينيتش | [Session record](../voynich-geometric-patterns/README.md) | Secondary-source descriptions only; arithmetic rechecked conditionally; images, counts and motif matches remain unverified. The unchanged source copy is linked from the lane route. |
 | Independent challenge / المراجعة | [Claude review of living reference and octagon](../pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md) | Interior bound, tail proof, conditions behind the 19 collision |
 
 | Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |
