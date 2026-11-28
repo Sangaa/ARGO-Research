@@ -1,0 +1,15 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "mysterious-mirror-dialogue-trust",
+  "transferred_on": "2026-11-28",
+  "provenance_class": "PRIVATE_SOURCE_REDACTED_DERIVATIVE",
+  "curator_role": "THOTH (invoked by user)",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; no repository TASK_ID supplied",
+  "source_repository": "Sangaa/ARGO-KOP (private)",
+  "source_record": "MYSTERIOUS_MIRROR_DIALOGUE_TRUST_LEARNING_PROPOSAL_2026-10-14.md",
+  "source_git_blob_sha1": "feeb18fc402e46f06e02c16f3608feadb5212197",
+  "derivative_method": "Abstract study design only; private personal examples omitted",
+  "original_retained_in_source": true,
+  "study_status": "CANDIDATE; NOT PROJECT ACTIVATION; NO PARTICIPANT DATA OR RESULTS"
+}

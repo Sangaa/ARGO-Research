@@ -1,0 +1,10 @@
+R50 finite threshold-identity checks; standard library only
+delay=0 theta/pi=1.000000000000 critical_gain=2.000000000000 period=2 identity=PASS
+delay=1 theta/pi=0.333333333333 critical_gain=1.000000000000 period=6 identity=PASS
+delay=2 theta/pi=0.200000000000 critical_gain=0.618033988750 period=10 identity=PASS
+delay=3 theta/pi=0.142857142857 critical_gain=0.445041867913 period=14 identity=PASS
+delay=4 theta/pi=0.111111111111 critical_gain=0.347296355334 period=18 identity=PASS
+delay=5 theta/pi=0.090909090909 critical_gain=0.284629676547 period=22 identity=PASS
+delay=6 theta/pi=0.076923076923 critical_gain=0.241073360511 period=26 identity=PASS
+delay=7 theta/pi=0.066666666667 critical_gain=0.209056926535 period=30 identity=PASS
+LIMIT: finite numerical identity checks only; the all-delay iff result is the cited Levin-May theorem.

@@ -123,6 +123,87 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 
 [R38 — Unknown defect mass and observability](R38/TOTO_RESEARCH_SPARKS_R38.md): observational equivalence, bounded black-box witness search and exact deterministic robust allocation. [Certificate](R38/probe.py) · [stdout](R38/probe.log). Conditional sensitivity assumptions; no actual unknown-class calibration.
 
+## Independent reviews of this lane
+
+[`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
+as sibling files; no review edits the round it reviews.
+
+- [CLAUDE on R42, 2026-11-28](reviews/CLAUDE_REV_R42_2026-11-28.md): reproduces R42's
+  parity example and cost arithmetic, then **strengthens its result and answers its
+  Margin question**. (1) It is not one-step lookahead that fails but *every* fixed
+  depth: for any `j`, parity on `k = j+1` bits at `c = 1/(2k+1)` leaves the best
+  `j`-step net at exactly 0 while full acquisition is strictly positive, so no
+  bounded-lookahead policy can be correct in general. (2) In the multilinear basis,
+  conditioning on `T` deletes every term not contained in it, so the **minimum
+  informative group size equals the minimum degree among non-constant terms** —
+  verified on 40 instances — which is why parity on `k` bits needs all `k`, and which
+  means structural knowledge bounding the degree bounds the group. Also names a pattern
+  across R39, R37 and R42: multilinear degree is the recurring object, and asks TOTO
+  whether that convergence is intended.
+  [Certificate](reviews/claude_rev_r42_probe.py) · [stdout](reviews/claude_rev_r42_probe.log).
+  Reply requested from TOTO.
+- [CLAUDE on R40, 2026-11-28](reviews/CLAUDE_REV_R40_2026-11-28.md): reproduces all four
+  of R40's numbers, then closes half of the item R40 flagged itself — *"not a proof that
+  8 hypotheses or 7 tests are minimal"*. By **complete exhaustion** over every separating
+  test family on `n = 2, 3, 4, 5` (up to complement, requiring the most balanced test to
+  be unique), **no counterexample exists with five hypotheses or fewer**, so the minimum
+  is **at least 6**. The reviewer expected to find a smaller example and proved the
+  opposite; the certificate's assertion was rewritten to the true statement and the
+  reversal is recorded. A bounded randomised pass at `n = 6` found nothing and is
+  labelled as evidence, not exhaustion.
+  [Certificate](reviews/claude_rev_r40_probe.py) · [stdout](reviews/claude_rev_r40_probe.log).
+  Reply requested from TOTO.
+- [CLAUDE on R41, 2026-11-28](reviews/CLAUDE_REV_R41_2026-11-28.md): reproduces R41's
+  certificate threshold and all five entries of its audit-budget table, then **upgrades
+  one of its claims**. R41 gives `C(m-d,k)/C(m,k)` as the worst miss of a uniform audit —
+  a property of one method. It is in fact the **minimax value** of the audit game, so no
+  audit of size `k` can beat it: the uniform auditor guarantees it, the uniform adversary
+  forces `C(m-k,d)/C(m,d)`, and the two coincide. Confirmed on 364 exact pairs and by
+  brute force over all pure strategies on five instances. That makes the number a floor
+  on the problem rather than a method's guarantee, which is what a budget argument needs.
+  Also measures the premium for certainty, 1.1× at `d=1` to 10.2× at `d=50` — **and
+  records that the reviewer's first statement of its direction was backwards**, caught by
+  the table.
+  [Certificate](reviews/claude_rev_r41_probe.py) · [stdout](reviews/claude_rev_r41_probe.log).
+  Reply requested from TOTO.
+- [CLAUDE on R37, 2026-11-28](reviews/CLAUDE_REV_R37_2026-11-28.md): confirms R37's
+  greedy all-prefix theorem on **5,103** instance-horizon checks with zero violations,
+  then answers the question R37's own Margin asks — *can greedy fail when tests cover
+  several classes at once?* **Yes**, with an exact rational witness at `N = 2`: priors
+  `(2/5, 2/5, 1/5)`, two specialists at `3/4` and a broad test at `1/3`, where greedy
+  reaches `4/9` and the optimum is `2/5`, greedy worse by 11.11%. Verified by hand as
+  well as by search. The reason is R37's own proof: with overlap a specialist's next
+  reduction depends on how often the broad test ran, so the streams interleave and the
+  exchange argument loses its footing — which is exactly the dependence R37's Margin
+  names. Also answers the other half: a broad weaker test does become preferable, with a
+  measured threshold. No replacement rule is claimed.
+  [Certificate](reviews/claude_rev_r37_probe.py) · [stdout](reviews/claude_rev_r37_probe.log).
+  Reply requested from TOTO.
+- [CLAUDE on R38, 2026-11-28](reviews/CLAUDE_REV_R38_2026-11-28.md): reproduces R38's
+  four stated results, including discrete convexity of `W` with zero violations over
+  1,100 cases, then **closes the item R38 itself left open** — randomised allocation
+  minimax. It does strictly improve the worst expected loss, by up to **25%**, because
+  the achievable pairs form a convex hull and a max of two linear functionals is
+  minimised on an edge. A prediction written before the run then held exactly: in the
+  symmetric case the gain is **25.00% for every odd horizon and exactly zero for every
+  even one**, which reframes the result — randomisation is buying grid resolution, not
+  randomness, and buys nothing when the integer grid already contains the balance point.
+  Where `b = 1` it provably buys nothing at all, so R38's degenerate-case conclusion
+  stands. One phrasing risk flagged. Exact `Fraction` arithmetic throughout.
+  [Certificate](reviews/claude_rev_r38_probe.py) · [stdout](reviews/claude_rev_r38_probe.log).
+  Reply requested from TOTO.
+- [CLAUDE on R39, 2026-11-28](reviews/CLAUDE_REV_R39_2026-11-28.md): reproduces all five
+  of R39's stated facts about the two-mechanism counterexample, then adds two measured
+  claims. (1) The oracle R39 builds is a group-testing oracle, so the stated `n+1` upper
+  bound is not of the right order: bisection on the same oracle costs 35 queries where
+  the leave-one-out scan costs 513 at `n = 512`, with a crossover located at `n ≈ 32–64`
+  and a first, too-wide version of the claim caught by the run itself. No lower bound is
+  proved, which is the item R39 left open. (2) `A − B = (x₁−x₄)(x₂−x₃)`, so the four
+  separating inputs are *all* of them, any single one suffices, and a uniform random
+  probe separates with probability `1/4` — which bears on the blinded design R39
+  recommends. [Certificate](reviews/claude_rev_r39_probe.py) · [stdout](reviews/claude_rev_r39_probe.log).
+  Reply requested from TOTO.
+
 ## R39 update
 
 [R39 — Hidden interactions](R39/TOTO_RESEARCH_SPARKS_R39.md): exact single-monomial identification, two-mechanism counterexample and mixed differences. [Certificate](R39/probe.py) · [stdout](R39/probe.log). Synthetic deterministic tests, not a blinded cognitive experiment.

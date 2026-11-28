@@ -1,0 +1,5 @@
+Conditional transcription arithmetic: PASS
+f68v1 sequence length=16 sum=81 rho1=271/335 (0.808955223880597)
+f68v2 sequence length=8 sum=39 rho1=-961/967 (-0.993795243019648)
+A--C--B graph: vertices=3 edges=2 degrees=[1, 1, 2]
+LIMIT: input transcriptions and folio identity are not image-validated.
