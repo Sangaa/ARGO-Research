@@ -93,6 +93,10 @@ instruction, with a byte-identity certificate and the originals left in place.
 A source-bounded retrospective on answer validity, reasoning validity and action fitness.
 It preserves selected corrections and explicitly does not prove persistent transfer.
 
+### [Cross-lane evidence warrants](cross-lane-evidence-warrants/README.md)
+
+An exploratory audit of 14 research routes. It identifies a possible common record structure—typed warrant, inference bridge, claim scope and unresolved remainder—while preserving the differences among proof, computation, observation, literature and reported experience. Not independent validation or a novelty claim.
+
 ### [THOTH vision and perception](thoth-vision-perception/README.md)
 
 A session-re-entry record separating visual availability, attention, report, user-taught
