@@ -1,0 +1,11 @@
+R51 exact observational-equivalence check; Fraction arithmetic
+A_randomized_disclosure_and_response
+  observed=(0, None, 0, 0, Fraction(0, 1)) probability=1/2
+  observed=(1, 1, 1, 1, Fraction(1, 1)) probability=1/2
+B_common_cause_disclosure_and_response
+  observed=(0, None, 0, 0, Fraction(0, 1)) probability=1/2
+  observed=(1, 1, 1, 1, Fraction(1, 1)) probability=1/2
+observed_distributions_equal=True
+model_A_do_means=(Fraction(0, 1), Fraction(1, 1)) ATE=1
+model_B_do_means=(Fraction(1, 2), Fraction(1, 2)) ATE=0
+LIMIT: verifies this constructed pair only; it is not an empirical study or a general identification theorem.

@@ -1,0 +1,5 @@
+STATUS=FAILED
+OBSERVATION=The checker generated values only through e[6] but asserted that e[7] existed.
+CAUSE=Off-by-one in the probe's generated horizon, not a recurrence failure.
+CORRECTION=Generate one additional recurrence value before checking e[6]=e[0] and e[7]=e[1].
+PRESERVATION=Retained as the initial failed probe record; no result from this run was treated as evidence.

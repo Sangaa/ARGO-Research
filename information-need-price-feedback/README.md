@@ -37,6 +37,16 @@ It is a sibling research topic. It is not an extension of Pascal–Singmaster, p
 - Experience/error capture: [EXPERIENCE_REUSE.md](EXPERIENCE_REUSE.md) records the R08 predecessor-search lesson and the R09 baseline-fairness/representation-versus-prediction correction. It is a session-derived candidate, not canonical learning.
 - Claim classes: cited literature is bounded to the designs/text actually reviewed; experiment design is a proposal; experiment status is UNAVAILABLE (not run); originality is unresolved for the provenance-disclosure contrast.
 
+## Bounded mathematical follow-up — stale feedback (R49–R50)
+
+These records continue the general question of information use and feedback while remaining separate from the closed price-disclosure and logical-need experiment proposals above. They analyze a toy scalar system in which an accurate fixed target is acted on using a stale state. They do not claim empirical validity for prices, ports, organizations, or people.
+
+- [R49 — one-step stale-feedback stability](R49/TOTO_R49_ONE_STEP_STALE_FEEDBACK_STABILITY.md), with [probe](R49/probe.py), [actual stdout](R49/probe.log), and [preserved first failed probe](R49/probe_first_attempt.log). The first probe had an off-by-one sample horizon; the corrected finite check passes. This is a harness correction, not a recurrence failure.
+- [R50 — gain boundary for integer delay](R50/TOTO_R50_GENERAL_DELAY_GAIN_BOUNDARY.md), with [finite identity probe](R50/probe.py) and [actual stdout](R50/probe.log). The necessary-and-sufficient threshold is attributed to Levin–May (1976); the round is a transparent re-derivation, not a new theorem.
+- R49 was checked by HORUS as an internal analytical-agent review; R50 received the same bounded internal review. Neither was an independent cloud session or human peer review.
+- [R51 — causal attribution under shared disclosure and concurrent decisions](R51/TOTO_R51_CONCURRENT_DECISIONS_CAUSAL_IDENTIFICATION.md), with [exact finite probe](R51/probe.py) and [actual stdout](R51/probe.log). Two models yield the same observations but different disclosure effects; the construction is elementary and the broad issue is prior art. HORUS confirmed the calculation and scope as an internal analytical review; no empirical study was run.
+- The records are mathematical, bounded and non-canonical; no real-world validation, publication outside this repository, or canonical learning is claimed.
+
 ## Reopening gate
 
 Reopen only if new literature or a complete derivation supplies a task where a fair EVSI model, DLC stopping account and logical-usefulness model receive the same inputs but make different predeclared predictions, with a held-out evaluation and a practical improvement threshold fixed before outcomes. Otherwise retain the negative result and do not extend the current experiment.
