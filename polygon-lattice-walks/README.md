@@ -134,3 +134,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R41 update
 
 [R41 — Model membership and certification](R41/TOTO_RESEARCH_SPARKS_R41.md): closed-class identification versus scope checks, parity counterexample and distance-dependent audit budget. [Certificate](R41/probe.py) · [stdout](R41/probe.log). Classical query complexity and finite sampling, research only.
+
+## R42 update
+
+[R42 — Decision-relative information value](R42/TOTO_RESEARCH_SPARKS_R42.md): zero-value criterion, parity complementarity and failure of one-step stopping. [Certificate](R42/probe.py) · [stdout](R42/probe.log). Established decision theory; synthetic exact tests only.
