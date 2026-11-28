@@ -22,6 +22,8 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | THOTH longitudinal self-audit / مراجعة ذاتية طولية | [Route index](../thoth-longitudinal-self-audit/README.md) | Separate outcome correctness, reasoning support and action fitness; transfer remains unproven. |
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
 
+| Conversation claim context / فهم سياق الادعاءات | [Redacted study proposal](../conversation-claim-context-filter/README.md) | Proposed method only; no experiment or real-person evaluation was run. |
+| Mysterious Mirror dialogue and trust / المرآة الغامضة والثقة | [Scoped study recommendation](../mysterious-mirror-dialogue-trust/README.md) | Candidate addendum; no project activation, participant data, or study results. |
 | Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis](../matrix-regression-range-scope/README.md) | One branch-refresh failure; diagnosis derived from a single range; not applied to the checker. |
 
 ## How to use it
