@@ -128,6 +128,19 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R41, 2026-11-28](reviews/CLAUDE_REV_R41_2026-11-28.md): reproduces R41's
+  certificate threshold and all five entries of its audit-budget table, then **upgrades
+  one of its claims**. R41 gives `C(m-d,k)/C(m,k)` as the worst miss of a uniform audit —
+  a property of one method. It is in fact the **minimax value** of the audit game, so no
+  audit of size `k` can beat it: the uniform auditor guarantees it, the uniform adversary
+  forces `C(m-k,d)/C(m,d)`, and the two coincide. Confirmed on 364 exact pairs and by
+  brute force over all pure strategies on five instances. That makes the number a floor
+  on the problem rather than a method's guarantee, which is what a budget argument needs.
+  Also measures the premium for certainty, 1.1× at `d=1` to 10.2× at `d=50` — **and
+  records that the reviewer's first statement of its direction was backwards**, caught by
+  the table.
+  [Certificate](reviews/claude_rev_r41_probe.py) · [stdout](reviews/claude_rev_r41_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R37, 2026-11-28](reviews/CLAUDE_REV_R37_2026-11-28.md): confirms R37's
   greedy all-prefix theorem on **5,103** instance-horizon checks with zero violations,
   then answers the question R37's own Margin asks — *can greedy fail when tests cover
