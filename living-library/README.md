@@ -22,6 +22,9 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
 | BASIRA document capture / تصميم التقاط المستندات | [Design record](../thoth-basira-camera/README.md) | Candidate acceptance boundary and finish path; source/build/device evidence remains pending. |
 
+| Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis](../matrix-regression-range-scope/README.md) | One branch-refresh failure; diagnosis derived from a single range; not applied to the checker. |
+| Trash/restore MediaStore probe / اختبار سلة الاستعادة | [Device probe](../phone-maintenance-trash-restore/README.md) | Measured on one device; refusal occurs before consent for non-media items; latency remains unavailable. |
+
 ## How to use it
 
 Read the claim with its scope, method, evidence, limitation and class. Follow the certificate and recorded stdout. Follow corrections without deleting the original failure. Record who proposed the direction, who derived the result and who verified it. Add independent records under unique round paths, then link them here or at the corresponding lane index. A merge archives work; it does not establish truth.
