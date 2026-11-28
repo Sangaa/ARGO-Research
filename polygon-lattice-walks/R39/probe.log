@@ -1,0 +1,4 @@
+single interaction cases: 3872 anchor checks: 35328 unused input checks: 1290584
+two-mechanism counterexample: equal discovery inputs 10 distinguishing inputs 4
+quadratic mixed-difference checks: 17118
+all exact assertions passed
