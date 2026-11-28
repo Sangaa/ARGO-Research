@@ -43,8 +43,9 @@ These records continue the general question of information use and feedback whil
 
 - [R49 — one-step stale-feedback stability](R49/TOTO_R49_ONE_STEP_STALE_FEEDBACK_STABILITY.md), with [probe](R49/probe.py), [actual stdout](R49/probe.log), and [preserved first failed probe](R49/probe_first_attempt.log). The first probe had an off-by-one sample horizon; the corrected finite check passes. This is a harness correction, not a recurrence failure.
 - [R50 — gain boundary for integer delay](R50/TOTO_R50_GENERAL_DELAY_GAIN_BOUNDARY.md), with [finite identity probe](R50/probe.py) and [actual stdout](R50/probe.log). The necessary-and-sufficient threshold is attributed to Levin–May (1976); the round is a transparent re-derivation, not a new theorem.
-- R49 was checked by HORUS as an internal analytical-agent review. R50 received the same bounded internal review. Neither was an independent cloud session or human peer review.
-- The result is mathematical and non-canonical; no real-world validation, publication outside this repository, or canonical learning is claimed.
+- R49 was checked by HORUS as an internal analytical-agent review; R50 received the same bounded internal review. Neither was an independent cloud session or human peer review.
+- [R51 — causal attribution under shared disclosure and concurrent decisions](R51/TOTO_R51_CONCURRENT_DECISIONS_CAUSAL_IDENTIFICATION.md), with [exact finite probe](R51/probe.py) and [actual stdout](R51/probe.log). Two models yield the same observations but different disclosure effects; the construction is elementary and the broad issue is prior art. No empirical study was run; HORUS review is pending.
+- The records are mathematical, bounded and non-canonical; no real-world validation, publication outside this repository, or canonical learning is claimed.
 
 ## Reopening gate
 
