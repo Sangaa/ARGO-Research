@@ -23,7 +23,7 @@ L_coordinate = (6/7) * (1/10 + (1-r)/2)
              = 18/35 - 3r/7.
 ```
 
-For the partition isolating state `0), each nonzero parity query has error `3/7` on the seven-state cell, whose prior weight is `7/8`. For `r>7/30`,
+For the partition isolating state `0`, each nonzero parity query has error `3/7` on the seven-state cell, whose prior weight is `7/8`. For `r>7/30`,
 
 ```
 L_singleton = (7/8) * (1/10 + (1-r)*3/7)
