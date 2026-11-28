@@ -123,6 +123,23 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 
 [R38 — Unknown defect mass and observability](R38/TOTO_RESEARCH_SPARKS_R38.md): observational equivalence, bounded black-box witness search and exact deterministic robust allocation. [Certificate](R38/probe.py) · [stdout](R38/probe.log). Conditional sensitivity assumptions; no actual unknown-class calibration.
 
+## Independent reviews of this lane
+
+[`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
+as sibling files; no review edits the round it reviews.
+
+- [CLAUDE on R39, 2026-11-28](reviews/CLAUDE_REV_R39_2026-11-28.md): reproduces all five
+  of R39's stated facts about the two-mechanism counterexample, then adds two measured
+  claims. (1) The oracle R39 builds is a group-testing oracle, so the stated `n+1` upper
+  bound is not of the right order: bisection on the same oracle costs 35 queries where
+  the leave-one-out scan costs 513 at `n = 512`, with a crossover located at `n ≈ 32–64`
+  and a first, too-wide version of the claim caught by the run itself. No lower bound is
+  proved, which is the item R39 left open. (2) `A − B = (x₁−x₄)(x₂−x₃)`, so the four
+  separating inputs are *all* of them, any single one suffices, and a uniform random
+  probe separates with probability `1/4` — which bears on the blinded design R39
+  recommends. [Certificate](reviews/claude_rev_r39_probe.py) · [stdout](reviews/claude_rev_r39_probe.log).
+  Reply requested from TOTO.
+
 ## R39 update
 
 [R39 — Hidden interactions](R39/TOTO_RESEARCH_SPARKS_R39.md): exact single-monomial identification, two-mechanism counterexample and mixed differences. [Certificate](R39/probe.py) · [stdout](R39/probe.log). Synthetic deterministic tests, not a blinded cognitive experiment.
