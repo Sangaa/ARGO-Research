@@ -1,0 +1,11 @@
+mask | smaller branch | optimal total depth conditional on root
+1 1 29
+2 1 29
+8 1 28
+20 2 26
+51 4 26
+64 1 28
+220 3 25
+expected cost: balanced 13/4 optimal 25/8
+separating test families: 96 weighted/cost cases: 15552 tree cost checks: 388800
+all exact assertions passed

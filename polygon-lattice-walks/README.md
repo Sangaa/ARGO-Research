@@ -126,3 +126,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R39 update
 
 [R39 — Hidden interactions](R39/TOTO_RESEARCH_SPARKS_R39.md): exact single-monomial identification, two-mechanism counterexample and mixed differences. [Certificate](R39/probe.py) · [stdout](R39/probe.log). Synthetic deterministic tests, not a blinded cognitive experiment.
+
+## R40 update
+
+[R40 — Experiment value and future questions](R40/TOTO_RESEARCH_SPARKS_R40.md): exact decision-tree recurrence, unique balanced-first counterexample and exhaustive small tree checks. [Certificate](R40/probe.py) · [stdout](R40/probe.log). Classical identification model; no autonomous concept invention claim.
