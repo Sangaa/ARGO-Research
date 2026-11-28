@@ -17,6 +17,7 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Geometry-first generators / تصميم الهندسة | [ARGO R01 evidence and route index](../pascal-singmaster/argo-geometry/R01/README.md) | Ternary lift, square marginals, octagonal interior multiplicity |
 | Hexagonal lattice / الشبكة السداسية | [Notes and certificates](../pascal-singmaster/hex_lattice_R10/NOTES.md) | Distinguish lattice geometry and arithmetic |
 | Physical analogues and failed models / النماذج الفيزيائية | [Bell and inverse-model evidence](../pascal-singmaster/argo-geometry/R01/README.md) | No validated material law; define dimensions and measurements |
+| Voynich manuscript geometry / هندسة مخطوطة فوينيتش | [Session record](../voynich-geometric-patterns/README.md) | Secondary-source descriptions only; arithmetic rechecked conditionally; images, counts and motif matches remain unverified. |
 | Independent challenge / المراجعة | [Claude review of living reference and octagon](../pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md) | Interior bound, tail proof, conditions behind the 19 collision |
 
 | Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |

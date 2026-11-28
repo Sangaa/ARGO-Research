@@ -98,6 +98,13 @@ It preserves selected corrections and explicitly does not prove persistent trans
 A session-re-entry record separating visual availability, attention, report, user-taught
 interpretation and external evidence. No new experiment or textual authority is claimed.
 
+### [Voynich geometric-pattern exploration](voynich-geometric-patterns/README.md)
+
+A session-derived, non-canonical geometry exploration. The cited counts and folio
+descriptions remain secondary-source reports; no complete image extraction or blinded
+comparison was performed. The source's personal interpretive hypothesis is omitted from
+this public derivative.
+
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
