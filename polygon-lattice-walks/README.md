@@ -142,3 +142,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R43 update
 
 [R43 — Future needs and retention](R43/TOTO_RESEARCH_SPARKS_R43.md): hypergeometric availability, supermodular retention value, randomized minimax model and greedy counterexample. [Certificate](R43/probe.py) · [stdout](R43/probe.log). Synthetic success-only model; no operational changes.
+
+## R44 update
+
+[R44 — Summary loss and future query geometry](R44/TOTO_RESEARCH_SPARKS_R44.md): Walsh-based average accuracy, exact recoverability, linear summaries and failed majority optimality hypothesis. [Certificate](R44/probe.py) · [stdout](R44/probe.log) · [failed probe](R44/failed_probe.py). Research only.
