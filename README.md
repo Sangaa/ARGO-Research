@@ -66,6 +66,10 @@ An independent research lane on information need and market-price feedback. R01â
 
 R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative confidence set for N under a valid q interval. R03 derives the same coverage under independent heterogeneous capture only when each unit's q_i lies within that interval; a bound on average capture alone is insufficient. Hidden failures remain unobserved; no field data or novelty claim.
 
+### [`cross-lane-claim-evidence-audit/`](cross-lane-claim-evidence-audit/README.md) â€” claim/evidence boundaries across the public research lanes
+
+A bounded synthesis of when evidence identifies a target and when an auxiliary stream can resolve an ambiguity. The core observational-equivalence criterion is established theory; this lane applies it across distinct public records without merging their mechanisms. No new theorem, empirical result, or house-wide completeness claim.
+
 
 ---
 
