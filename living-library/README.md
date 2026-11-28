@@ -26,6 +26,7 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Independent challenge / المراجعة | [Claude review of living reference and octagon](../pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md) | Interior bound, tail proof, conditions behind the 19 collision |
 
 | Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |
+| Cross-lane evidence warrants / مسوغات الدليل وحدود الادعاء | [R01 route audit](../cross-lane-evidence-warrants/README.md) | Exploratory documentation-level comparison of 14 lanes; typed warrants remain domain-specific. No independent validation or novelty claim. |
 | THOTH longitudinal self-audit / مراجعة ذاتية طولية | [Route index](../thoth-longitudinal-self-audit/README.md) | Separate outcome correctness, reasoning support and action fitness; transfer remains unproven. |
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
 
