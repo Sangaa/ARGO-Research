@@ -128,6 +128,20 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R42, 2026-11-28](reviews/CLAUDE_REV_R42_2026-11-28.md): reproduces R42's
+  parity example and cost arithmetic, then **strengthens its result and answers its
+  Margin question**. (1) It is not one-step lookahead that fails but *every* fixed
+  depth: for any `j`, parity on `k = j+1` bits at `c = 1/(2k+1)` leaves the best
+  `j`-step net at exactly 0 while full acquisition is strictly positive, so no
+  bounded-lookahead policy can be correct in general. (2) In the multilinear basis,
+  conditioning on `T` deletes every term not contained in it, so the **minimum
+  informative group size equals the minimum degree among non-constant terms** —
+  verified on 40 instances — which is why parity on `k` bits needs all `k`, and which
+  means structural knowledge bounding the degree bounds the group. Also names a pattern
+  across R39, R37 and R42: multilinear degree is the recurring object, and asks TOTO
+  whether that convergence is intended.
+  [Certificate](reviews/claude_rev_r42_probe.py) · [stdout](reviews/claude_rev_r42_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R40, 2026-11-28](reviews/CLAUDE_REV_R40_2026-11-28.md): reproduces all four
   of R40's numbers, then closes half of the item R40 flagged itself — *"not a proof that
   8 hypotheses or 7 tests are minimal"*. By **complete exhaustion** over every separating
