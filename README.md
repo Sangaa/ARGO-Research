@@ -60,7 +60,7 @@ triangle and Singmaster; its route map keeps each round's derivation, certificat
 stdout and open limits together.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
-A new independent research lane on whether a rumor-generated price trace changes later participants’ perceived information sufficiency or verification. RISP, goal-sensitive information need, rumor-driven price response and price-based social learning are established; the narrow experiment remains untested and originality unresolved. The aftermarket parts example is not this lane’s target.
+An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target.
 
 
 ---

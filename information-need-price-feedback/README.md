@@ -1,6 +1,6 @@
 # Information Need and Price Feedback | الاحتياج المعلوماتي والتغذية السعرية
 
-**Evidence status:** working research lane / non-canonical / originality unresolved for the price-provenance contrast. No participant study or real-market data have been collected. The experiment remains on hold.
+**Evidence status:** working research lane / non-canonical. R09 closes the current logical-need comparison and price-disclosure experiment as **NO-GO / NO EXPERIMENT on present evidence**. The originality of the distinct price-provenance contrast remains unresolved; no study or real-market data were collected.
 
 ## Purpose
 
@@ -18,25 +18,27 @@ It is a sibling research topic. It is not an extension of Pascal–Singmaster, p
 - [R06 — intersection search log and additional prior-art pressure](R06_INTERSECTION_SEARCH_LOG.md)
 - [R07 — overlap matrix for experimental price and disclosure studies](R07_OVERLAP_MATRIX.md)
 - [R08 — 2019 predecessor, lineage, and stop gate](R08_PRIOR_ART_2019_LINEAGE_AND_STOP_GATE.md)
+- [R09 — follow-on literature and model-identifiability gate](R09_FOLLOW_ON_AND_IDENTIFIABILITY_GATE.md)
 - [Experience reuse and errors](EXPERIENCE_REUSE.md)
 
 ## Current research state
 
-1. RISP and goal-sensitive information sufficiency are established topics. A general claim that “need is a gap” or that needs can have multiple goals is not new.
-2. R08 verifies that goal-linked information usefulness and current-knowledge representation have a direct 2019 predecessor; the 2024 Cambridge extension directly formalizes multiple routes to goals. R16 also verifies behavioral prior art for confidence-threshold stopping. Broad novelty claims for those ingredients are closed.
-3. Rumor effects on market prices, learning from prices, information acquisition and social fact-checking are also established.
-4. The revised candidate price-disclosure contrast gives both arms the same human-generated rumor-price trace and varies truthful provenance disclosure. This estimates the total effect of disclosure, including credibility and attention changes; it does not isolate a pure social-origin mechanism. It is untested and its originality remains unresolved after a bounded, non-systematic search.
-5. A separate candidate question remains unresolved: whether logical goal/dependency structure adds held-out prediction of acquisition order and stopping beyond desired-confidence, suitable sequential EVSI, and a fair combined model. No data or model comparison exists. This does not restore novelty to the model's known components.
-6. HORUS reviewed in a separate ChatGPT conversation named HORUS - HO281126164801. This was a separate conversation context, not an independent human/external peer review or proof of a distinct model/provider. Its provider conversation ID is preserved in the private Library record, not published here.
-
+1. RISP, goal-sensitive information sufficiency, rumor effects on prices, information acquisition and social fact-checking are established research areas.
+2. R08 verifies a 2019 predecessor for goal-linked information usefulness; its 2024 Cambridge extension formalizes alternative routes to goals. Confidence-threshold stopping also has behavioral prior art in Hausmann & Läge (2008). Broad novelty claims for those components are closed at the reviewed scope.
+3. R09 adds follow-on evidence: health-dialogue work uses information usefulness to select an agent's next action (2020), and SCITEPRESS published a graded expertise-aware usefulness framework in 2026. These strengthen the conclusion that goal/knowledge-sensitive usefulness is an existing research line. They do not establish the specific combined human stopping comparison.
+4. The proposed logical-need versus sequential-EVSI/DLC comparison produced no fair, predeclared conflicting prediction. A fully specified decision model can encode the logical goal function; this is a representational-capacity point, not proof of identical metrics or human behavior. R09 therefore closes the current model-comparison proposal as **NO-GO / NO EXPERIMENT**.
+5. The price-disclosure design remains untested and its originality remains unresolved after bounded searches. R09 closes the current experiment proposal as **NO-GO / NO EXPERIMENT**, not as proof of no causal effect. Do not recruit participants or collect price data under this design.
+6. HORUS reviewed in a separate ChatGPT conversation named HORUS - HO281126164801. It was a separate conversation context, not an independent human/external peer review or proof of a distinct model/provider.
 ## Evidence and provenance
 
 - Owner-originated direction: model the need itself, its decomposition and changing context; examine signals that alter belief, perceived need, action and outcomes. Spare-parts forecasting is a high-level example, not the research target.
-- Analytical contribution: variable distinctions, candidate experiment and prior-art synthesis across R01–R08.
+- Analytical contribution: variable distinctions, candidate experiment and prior-art synthesis across R01–R09.
 - Correction history: R01 had the right Jia et al. (2020) citation. R04's first version and Library R11 changed the authors to “Wu, Y., et al.” while keeping Jia's DOI. The successor R04 corrects the record; R05 documents the drift. R11 and Git history preserve the earlier error.
-- Experience/error capture: [EXPERIENCE_REUSE.md](EXPERIENCE_REUSE.md) adds the R08 lesson about following predecessor citations and separating a published representation from behavioral prediction and empirical improvement. It is a session-derived candidate, not canonical learning.
+- Experience/error capture: [EXPERIENCE_REUSE.md](EXPERIENCE_REUSE.md) records the R08 predecessor-search lesson and the R09 baseline-fairness/representation-versus-prediction correction. It is a session-derived candidate, not canonical learning.
 - Claim classes: cited literature is bounded to the designs/text actually reviewed; experiment design is a proposal; experiment status is UNAVAILABLE (not run); originality is unresolved for the provenance-disclosure contrast.
 
-## Restart point
+## Reopening gate
 
-For the price-provenance contrast, run a logged, reproducible search in named scholarly databases and compare full texts of the closest experiments; retain Dong & Tam as metadata-only unless authoritative full text is obtained. For the model-comparison candidate, first obtain the 2019 chapter lawfully if possible, search citing/follow-on work, predeclare a held-out prediction, and compare against fair sequential EVSI and combined baselines. If no distinct prediction survives, close that candidate as a known-model combination. Do not recruit or collect price data before these gates clear.
+Reopen only if new literature or a complete derivation supplies a task where a fair EVSI model, DLC stopping account and logical-usefulness model receive the same inputs but make different predeclared predictions, with a held-out evaluation and a practical improvement threshold fixed before outcomes. Otherwise retain the negative result and do not extend the current experiment.
+
+For the separate price-provenance question, future work would first require a reproducible search of named databases and comparison of closest full texts. Any new design would need its own novelty and causal-identification gate. The current design is not authorized by this record.
