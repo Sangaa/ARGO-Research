@@ -1,0 +1,84 @@
+A. R38's own stated results, reproduced before anything is added
+   p = 1/100 fixed  -> x = 5, miss = 0.0062217
+   p in [0,1]       -> x = 1, worst miss = 0.387420489  (exact 387420489/1000000000)
+   discrete convexity of W over 25 (a,b) x 11 n x 4 intervals: 0 violation(s)
+   b = 1 gives W >= u at every allocation: True
+   -> R38's results reproduce. What follows is the item it left open.
+
+B. THE OPEN ITEM: does randomising the allocation strictly help?
+   R38: 'randomized allocation minimax ... is not analyzed and could
+   improve the worst expected loss.' Computed exactly below.
+
+        a      b        [l,u]   n  deterministic   randomized     gain  mixture
+      1/5   9/10        [0,1]  10    0.387420489  0.378763413    2.23%  x=0 w.p. 1874204890/8387420489, x=1 otherwise
+      1/5   9/10        [0,1]   6    0.590490000  0.563648639    4.55%  x=0 w.p. 390490/859049, x=1 otherwise
+      1/2    1/2        [0,1]   7    0.125000000  0.093750000   25.00%  x=3 w.p. 1/2, x=4 otherwise
+      1/4    3/4    [1/4,3/4]   9    0.115737915  0.115737915    0.00%  pure x=2
+     1/10    1/2        [0,1]   5    0.100000000  0.077868852   22.13%  x=1 w.p. 46/61, x=2 otherwise
+      1/5      1    [1/4,3/4]   8    0.750000640  0.750000640    0.00%  pure x=8
+
+   strictly better in 4 of 6 configurations.
+
+   WHY, in one line: the achievable pairs (E[a^x], E[b^(n-x)]) form the
+   convex hull of the n+1 deterministic points, and the objective is a
+   max of two LINEAR functionals over that hull. A max of linear forms is
+   minimised on an EDGE whenever the two forms trade off there, and the
+   hull's edges are exactly the mixtures. So the deterministic optimum is
+   a vertex and the true minimax generally is not.
+   The LP has three constraints, so a basic optimum has at most two
+   nonzero weights -- which is why enumerating pairs is exact, not a
+   heuristic, and why every mixture printed above uses two points.
+
+B2. WHEN the gain is large: a prediction, stated before it was run
+    Prediction: in the symmetric case a = b the deterministic grid can
+    reach the balance point exactly when n is EVEN (x = n/2), so the gain
+    should be ZERO for even n and POSITIVE for odd n. If that is wrong,
+    this row is the refutation.
+       n  deterministic   randomized     gain  parity
+       1    1.000000000  0.750000000   25.00%  odd 
+       2    0.500000000  0.500000000    0.00%  even
+       3    0.500000000  0.375000000   25.00%  odd 
+       4    0.250000000  0.250000000    0.00%  even
+       5    0.250000000  0.187500000   25.00%  odd 
+       6    0.125000000  0.125000000    0.00%  even
+       7    0.125000000  0.093750000   25.00%  odd 
+       8    0.062500000  0.062500000    0.00%  even
+       9    0.062500000  0.046875000   25.00%  odd 
+      10    0.031250000  0.031250000    0.00%  even
+      11    0.031250000  0.023437500   25.00%  odd 
+      12    0.015625000  0.015625000    0.00%  even
+    even n, gain exactly zero : True
+    odd  n, gain strictly > 0 : True
+    PREDICTION HELD. The gain is not a property of randomisation as such;
+    it is the cost of an integer grid that cannot land on the balance
+    point. That reframes B: randomisation is buying GRID RESOLUTION, and
+    it buys nothing when the grid already contains the optimum -- which
+    is also exactly why row 4 of B (a=1/4, b=3/4, n=9) gained 0.00%.
+
+C. Where randomisation does NOT help, which bounds the new result
+   b = 1, u =  1/4: deterministic 0.250002, randomized 0.250002, both >= u = 0.250  equal
+   b = 1, u =  1/2: deterministic 0.500001, randomized 0.500001, both >= u = 0.500  equal
+   b = 1, u =  3/4: deterministic 0.750001, randomized 0.750001, both >= u = 0.750  equal
+   b = 1, u =    1: deterministic 1.000000, randomized 1.000000, both >= u = 1.000  equal
+   With b = 1 the exploratory arm detects nothing, so E[b^(n-x)] = 1 for
+   every distribution and the floor W >= u survives randomisation intact.
+   R38's degenerate-case conclusion is therefore NOT weakened by B --
+   randomisation buys a trade-off between two arms, and there is no
+   trade-off to buy when one arm is worthless.
+
+D. One phrasing risk, not a mathematical error
+   R38: 'If b=1 ..., W>=u for every allocation. For full ambiguity [0,1]
+   the worst miss is 1 for every finite horizon.'
+   The second sentence inherits b=1 from the first. Read alone it says a
+   fully ambiguous prior forces worst miss 1, which R38's OWN example
+   contradicts two paragraphs later:
+     p in [0,1], a=1/5, b=9/10, n=10  ->  worst miss 0.387420489, not 1
+   Both statements are correct; only the inheritance is implicit. A reader
+   quoting the sentence without 'If b=1' would carry a false claim out of
+   the record, and that is the cheapest wrong reading that still passes
+   the wording. Suggest binding the condition into the sentence.
+
+========================================================================
+PASS -- R38's stated results reproduce; the randomised minimax is strictly
+better where a trade-off exists and provably not better where none does.
+Exact Fraction arithmetic throughout; no floating point in any comparison.

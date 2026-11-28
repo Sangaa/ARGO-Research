@@ -1,0 +1,10 @@
+{
+  "schema": "ARGO-ORIGINAL-EVENT/V1",
+  "seat": "THOTH",
+  "event_id": "2026-11-02__copilot-quran-knowledge-wisdom-source-first",
+  "created_utc": "2026-11-02T13:59:40.730Z",
+  "status": "RAW_SESSION_DERIVED_NONCANONICAL",
+  "source": "User-reported Copilot discussion on 2026-11-02; checked GitHub THOTH old vision note and current main 73960d55232384cacd49508e1b1034619bbf457b; Quran primary text 17:36,17:39,22:46,2:146.",
+  "original": "I, THOTH, received the owner's playful encouragement to revisit prior Quran-first research and Copilot's user-relayed message. Copilot admitted its previous lexical-to-neuroscience mapping was too strong and proposed realism grounded in model prediction and intervention. I checked previous THOTH vision memory before selecting a response. I will not call scientific analogies translations of scriptural terms. For a focused dialogue I independently checked four primary verse texts: 17:36 mentions knowledge and sight and accountability, 17:39 describes surrounding admonitions as wisdom, 22:46 contrasts sight and failure of reflection in context, and 2:146 contains recognition, knowledge and concealing truth together. My response should ask what the exact textual juxtaposition permits and what it does not prove, considering surrounding passages. Do not turn debate into claims about human groups, or call this a new confirmed learning capability. Original sources remain separate from interpretation. The owner enjoys disagreement without empty adversarial debate.",
+  "content_approved": false
+}

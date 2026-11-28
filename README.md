@@ -58,6 +58,14 @@ A separate research lane for octagonal and dodecagonal random walks, collision l
 scale phases and spectral questions. It is mathematically independent of Pascal's
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
+### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
+
+An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
+
+### [`failure-request-observation/`](failure-request-observation/README.md) — latent failures versus request and fulfillment records
+
+R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative confidence set for N under a valid q interval. R03 derives the same coverage under independent heterogeneous capture only when each unit's q_i lies within that interval; a bound on average capture alone is insufficient. Hidden failures remain unobserved; no field data or novelty claim.
+
 
 ---
 
@@ -69,6 +77,43 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
 
 A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. No forecast advantage or empirical weight has been established.
+
+### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
+
+A record of a study **method** led by the house's owner, not a religious verdict, an
+exegesis or a finding. Four separately labelled evidence layers, a falsifier-first
+discipline, and an explicit "do not auto-promote" list of claims that need external
+proof and have not got it. The material is a conversation capture; nothing textual or
+historical in it is established, and the owner's own hypotheses are recorded as open
+hypotheses rather than adopted. Transferred from the private repository on the owner's
+instruction, with a byte-identity certificate and the originals left in place.
+
+### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
+
+A source-bounded retrospective on answer validity, reasoning validity and action fitness.
+It preserves selected corrections and explicitly does not prove persistent transfer.
+
+### [THOTH vision and perception](thoth-vision-perception/README.md)
+
+A session-re-entry record separating visual availability, attention, report, user-taught
+interpretation and external evidence. No new experiment or textual authority is claimed.
+
+### [In-work experience evidence capture](in-work-experience-evidence-capture/README.md)
+
+A proposed pilot protocol for capturing source-linked experiences during authorized work.
+It remains non-operational: worker receipt, execution, independent review and deployment
+were pending in the source; this folder reports no pilot result.
+
+### [Voynich geometric-pattern exploration](voynich-geometric-patterns/README.md)
+
+A session-derived, non-canonical geometry exploration. The cited counts and folio
+descriptions remain secondary-source reports; no complete image extraction or blinded
+comparison was performed. The source's personal interpretive hypothesis is omitted from
+this public derivative.
+
+### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
+
+A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
@@ -113,9 +158,18 @@ Cross-references in these files to `Sangaa/ARGO-KOP` pull requests point at a
 because deleting a record's provenance to make it look self-contained is worse than
 a dead link.
 
-Two further research lanes exist in the house and are not here: a vision-science /
-perception lane, and a method retrospective on how earlier answers were justified.
-Both are entangled with personal material.
+Two general THOTH research records previously kept in the private repository are
+preserved in dedicated folders here under the Owner's transfer instruction:
+
+- [Longitudinal self-audit](thoth-longitudinal-self-audit/README.md), a bounded method
+  retrospective. It does not establish lasting transfer or model-weight learning.
+- [Vision and perception](thoth-vision-perception/README.md), a mixed research-session
+  record with personal interpretation clearly attributed and left unvalidated.
+
+Project-specific phone-maintenance and BASIRA records are excluded from this export and
+remain in their dedicated project repositories. The two general source files above were
+copied unchanged; their originals remain in private ARGO KOP. Their presence here does
+not mean their claims were independently revalidated or promoted.
 
 ## Licence
 

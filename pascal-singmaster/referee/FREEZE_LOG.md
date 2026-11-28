@@ -91,3 +91,38 @@ mod-24 made explicit, canonical position stated as scope) and verification by CL
 
 Superseded within the hour. That is the freeze working as intended: a text that stops
 moving is a text that can be attacked.
+
+---
+
+## Errata on the frozen files — recorded, not applied
+
+Defects found in a frozen version after its freeze are recorded here. They are **not
+fixed in place**: this folder's rule is that editing a frozen file is itself a defect,
+and a referee holding a copy must be able to rely on it not having moved under them. A
+stale pointer a reader can route around is a smaller harm than a text that changed
+silently.
+
+### V3, found 2026-11-26 while writing the public route index
+
+V3's header still carries V2's closing line:
+
+> **Read V2; V1 exists only so the change is auditable.**
+
+It is a leftover from V2's header, where it was correct. In V3 it points a referee at
+the version V3 supersedes. The two lines above it in the same header state plainly that
+V3 supersedes V2 and V1, so the file contradicts itself rather than misleading
+unambiguously — but a reader who skims to the bold line gets the wrong instruction.
+
+`SCOPE: the header only. No lemma, hypothesis, constant, scope condition or step of the
+proof is affected.` The statement in §1 and the argument in §§3–9 are unchanged by this
+entry.
+
+**Not a new version.** V4 would be the correct remedy only if something in the
+mathematics had moved. Issuing a frozen version to fix a cross-reference would train the
+opposite of the habit the freeze exists to build.
+
+### Also fixed, outside the frozen set
+
+`referee/README.md` said *"Read V2"* in its opening line while the table directly below
+it listed V3 as current — the same leftover, in a file that is **not** frozen and
+therefore corrected in place. Fixed 2026-11-26.
