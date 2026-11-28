@@ -1,0 +1,29 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "transfer_status": "SOURCE_ONLY_NON_CANONICAL",
+  "source": {
+    "repository": "Sangaa/ARGO-KOP",
+    "commit": "1d26eff47733acdb60dc980d13f0183d58c89a39",
+    "path": "Research/Explorations/Voynich/VOYNICH_GEOMETRY_SESSION_2026-10-24.md",
+    "blob_sha": "07cb307b1fb67d0f3852168ae14a130fca95a3b8",
+    "bytes": 8378
+  },
+  "destination": {
+    "repository": "Sangaa/ARGO-Research",
+    "work_started_from_commit": "9320519bc23af9c71c4c3abb59431b9d24da57cc",
+    "directory": "voynich-geometry/"
+  },
+  "preservation": {
+    "source_retained": true,
+    "source_content_modified": false,
+    "canonical_promotion": false
+  },
+  "validation": {
+    "source_blob_sha_reported_by_github": true,
+    "byte_identity_verified": true,
+    "destination_blob_sha": "07cb307b1fb67d0f3852168ae14a130fca95a3b8",
+    "arithmetic_certificate": "conditional_on_transcribed_sequences",
+    "image_validation": false,
+    "human_peer_review": false
+  }
+}
