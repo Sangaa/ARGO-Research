@@ -118,3 +118,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R37 update
 
 [R37 — Complementary audits](R37/TOTO_RESEARCH_SPARKS_R37.md): persistent blind classes, exact all-prefix allocation and cyclic coverage. [Certificate](R37/probe.py) · [stdout](R37/probe.log). Classical discrete-search specialization, not calibrated reviewer behavior.
+
+## R38 update
+
+[R38 — Unknown defect mass and observability](R38/TOTO_RESEARCH_SPARKS_R38.md): observational equivalence, bounded black-box witness search and exact deterministic robust allocation. [Certificate](R38/probe.py) · [stdout](R38/probe.log). Conditional sensitivity assumptions; no actual unknown-class calibration.
