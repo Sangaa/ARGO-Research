@@ -1,0 +1,21 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "thoth-vision-perception",
+  "transferred_on": "2026-11-28",
+  "transferred_by": "Explicitly invoked THOTH task; provider/session identity UNKNOWN/UNREGISTERED",
+  "seat_id": "THOTH",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; no repository TASK_ID supplied",
+  "source_repository_main": "Sangaa/ARGO-KOP@1d26eff47733acdb60dc980d13f0183d58c89a39",
+  "originals_retained_in_source": true,
+  "transfer_method": "UTF-8 text copy; target blob SHA is required to equal the source blob SHA",
+  "records": [
+    {
+      "file": "THOTH_VISION_LOOKING_SEEING_META_AUDITION_SESSION_REENTRY_2026-10-21.md",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Execution/Research/THOTH/THOTH_VISION_LOOKING_SEEING_META_AUDITION_SESSION_REENTRY_2026-10-21.md",
+      "git_blob_sha1": "a39537e4ffcb0742771e505f439ee2630e9e086e",
+      "bytes": 13880
+    }
+  ]
+}

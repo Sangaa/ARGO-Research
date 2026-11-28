@@ -1,0 +1,21 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "thoth-basira-camera",
+  "transferred_on": "2026-11-28",
+  "transferred_by": "Explicitly invoked THOTH task; provider/session identity UNKNOWN/UNREGISTERED",
+  "seat_id": "THOTH",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; no repository TASK_ID supplied",
+  "source_repository_main": "Sangaa/ARGO-KOP@1d26eff47733acdb60dc980d13f0183d58c89a39",
+  "originals_retained_in_source": true,
+  "transfer_method": "UTF-8 text copy; target blob SHA is required to equal the source blob SHA",
+  "records": [
+    {
+      "file": "20261105__THOTH__BASIRA_REENTRY_FIRST_DISCRIMINATING_TEST_AND_FINISH_PLAN.md",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Execution/Research/THOTH/20261105__THOTH__BASIRA_REENTRY_FIRST_DISCRIMINATING_TEST_AND_FINISH_PLAN.md",
+      "git_blob_sha1": "39e89933227c8b1871bd4b32ff9c2572025f9cb0",
+      "bytes": 12437
+    }
+  ]
+}

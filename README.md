@@ -80,6 +80,21 @@ historical in it is established, and the owner's own hypotheses are recorded as 
 hypotheses rather than adopted. Transferred from the private repository on the owner's
 instruction, with a byte-identity certificate and the originals left in place.
 
+### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
+
+A source-bounded retrospective on answer validity, reasoning validity and action fitness.
+It preserves selected corrections and explicitly does not prove persistent transfer.
+
+### [THOTH vision and perception](thoth-vision-perception/README.md)
+
+A session-re-entry record separating visual availability, attention, report, user-taught
+interpretation and external evidence. No new experiment or textual authority is claimed.
+
+### [BASIRA capture design](thoth-basira-camera/README.md)
+
+A source-based acceptance design candidate. It records bounded failure modes and a finish
+path; no Kotlin inspection, APK build, or device test was performed in that note.
+
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
 A separate method lane for exact-return augmentation. R02 separates integer augmented-total and integer-allocation gates, preserves two negative cases, and records that the exact seven-camel (1/2, 1/4, 1/8) puzzle is already published in Ian Stewart's Scientific American column. No originality claim; initial literature reconnaissance is bounded.
@@ -119,9 +134,19 @@ Cross-references in these files to `Sangaa/ARGO-KOP` pull requests point at a
 because deleting a record's provenance to make it look self-contained is worse than
 a dead link.
 
-Two further research lanes exist in the house and are not here: a vision-science /
-perception lane, and a method retrospective on how earlier answers were justified.
-Both are entangled with personal material.
+Three THOTH research records previously kept in the private repository are now
+preserved in dedicated folders here, under the Owner's explicit transfer instruction:
+
+- [Longitudinal self-audit](thoth-longitudinal-self-audit/README.md), a bounded method
+  retrospective. It does not establish lasting transfer or model-weight learning.
+- [Vision and perception](thoth-vision-perception/README.md), a mixed research-session
+  record with personal interpretation clearly attributed and left unvalidated.
+- [BASIRA capture design](thoth-basira-camera/README.md), a source-based product-design
+  candidate, not implementation, APK, or device evidence.
+
+The source files are copied unchanged; the originals remain in private ARGO KOP.
+Each folder states the source identity and evidence limits. Their presence here does not
+mean their claims were independently revalidated or promoted.
 
 ## Licence
 
