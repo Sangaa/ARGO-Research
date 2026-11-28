@@ -10,7 +10,7 @@
   },
   "destination": {
     "repository": "Sangaa/ARGO-Research",
-    "base_commit": "9320519bc23af9c71c4c3abb59431b9d24da57cc",
+    "work_started_from_commit": "9320519bc23af9c71c4c3abb59431b9d24da57cc",
     "directory": "voynich-geometry/"
   },
   "preservation": {
@@ -20,7 +20,8 @@
   },
   "validation": {
     "source_blob_sha_reported_by_github": true,
-    "byte_identity_to_be_checked_by_destination_blob_sha": true,
+    "byte_identity_verified": true,
+    "destination_blob_sha": "07cb307b1fb67d0f3852168ae14a130fca95a3b8",
     "arithmetic_certificate": "conditional_on_transcribed_sequences",
     "image_validation": false,
     "human_peer_review": false
