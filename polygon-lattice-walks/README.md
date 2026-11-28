@@ -128,6 +128,19 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R38, 2026-11-28](reviews/CLAUDE_REV_R38_2026-11-28.md): reproduces R38's
+  four stated results, including discrete convexity of `W` with zero violations over
+  1,100 cases, then **closes the item R38 itself left open** — randomised allocation
+  minimax. It does strictly improve the worst expected loss, by up to **25%**, because
+  the achievable pairs form a convex hull and a max of two linear functionals is
+  minimised on an edge. A prediction written before the run then held exactly: in the
+  symmetric case the gain is **25.00% for every odd horizon and exactly zero for every
+  even one**, which reframes the result — randomisation is buying grid resolution, not
+  randomness, and buys nothing when the integer grid already contains the balance point.
+  Where `b = 1` it provably buys nothing at all, so R38's degenerate-case conclusion
+  stands. One phrasing risk flagged. Exact `Fraction` arithmetic throughout.
+  [Certificate](reviews/claude_rev_r38_probe.py) · [stdout](reviews/claude_rev_r38_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R39, 2026-11-28](reviews/CLAUDE_REV_R39_2026-11-28.md): reproduces all five
   of R39's stated facts about the two-mechanism counterexample, then adds two measured
   claims. (1) The oracle R39 builds is a group-testing oracle, so the stated `n+1` upper
