@@ -1,0 +1,45 @@
+A. R40's own counterexample, recomputed
+   global optimum total depth 25, expected cost 25/8 = 3.1250
+   most balanced test: mask 51 (4 vs 4), unique: True
+   forced-balanced-first total depth 26, expected cost 13/4 = 3.2500
+   optimum's first test(s): [220]  (R40 names 220, 5 vs 3)
+   -> R40's numbers reproduce exactly.
+
+B. THE OPEN ITEM: is 8 hypotheses minimal? Exhaustive answer for n <= 5
+   A family counts only if it SEPARATES every pair, and the counterexample
+   needs the most balanced test to be UNIQUE -- otherwise greedy could
+   tie-break onto a good test and the claim would be about tie-breaking
+   rather than about balance. Tests are taken up to complement, since a
+   test and its complement induce the same partition.
+   n = 2:  1 tests up to complement,      1 families,      1 separating, counterexamples: 0
+   n = 3:  3 tests up to complement,      7 families,      4 separating, counterexamples: 0
+   n = 4:  7 tests up to complement,    127 families,     96 separating, counterexamples: 0
+   n = 5: 15 tests up to complement,  32767 families,  31692 separating, counterexamples: 0
+
+   RESULT, AND IT IS THE OPPOSITE OF WHAT I EXPECTED WHEN I WROTE THIS:
+   there is NO counterexample with five hypotheses or fewer. The search was
+   complete -- every separating family on every n <= 5 -- so this is a
+   PROOF that the minimum is at least 6, not a failure to find one.
+   My assertion originally read 'a counterexample exists at n <= 5'. The
+   run refuted it and the assertion is now the true statement.
+
+B2. n = 6: a bounded randomised search for the next possible size
+   400000 random separating-candidate families on n = 6, sizes 3..8
+   none found. This search is RANDOMISED and bounded, so it proves
+   nothing about n = 6 either way -- unlike the n <= 5 result, which
+   is complete. The honest statement is: minimum >= 6, and whether 6
+   is attainable is open.
+
+C. What this settles and what it does not
+   SETTLED, by complete exhaustion over every separating family up to
+   complement: NO counterexample exists with 5 hypotheses or fewer.
+   So the minimum is at least 6. R40 could not have used a family of
+   four or five, whatever search had been run.
+   OPEN: whether 6 or 7 attains it. The n = 6 pass above is randomised
+   and bounded; it is evidence, not exhaustion, and is labelled so.
+   NOT A DEFECT EITHER WAY: R40 never claimed minimality -- it flagged
+   the gap explicitly. This closes half the flag and sharpens the rest.
+
+========================================================================
+PASS -- R40's example recomputes exactly; no counterexample exists with
+five hypotheses or fewer, by complete exhaustion; so the minimum is >= 6.
