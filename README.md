@@ -76,7 +76,7 @@ A separate method lane for exact-return augmentation. R02 separates integer augm
 
 ### [container-yard-retrieval-order/](container-yard-retrieval-order/README.md) — import-yard retrieval order and reshuffles
 
-G01 closed the proposed pairwise-order versus dwell-time comparison at the prior-art gate. A 2021 import-yard study already evaluates predictions by reshuffles, and a 2025 paper learns a Retrieval Probability Matrix for uncertain retrieval sequences and relocation. The exact fair benchmark was not found in this bounded search, but no distinct contribution survived; no experiment or novelty claim.
+G01 closed the proposed pairwise-order versus dwell-time comparison at the prior-art gate. A 2021 import-yard study already evaluates predictions by reshuffles, and a 2025 export-container paper learns a Retrieval Probability Matrix for uncertain retrieval sequences and relocation. The exact fair benchmark was not found in this bounded search, but no distinct contribution survived; no experiment or novelty claim.
 
 ## How a lane is added
 
