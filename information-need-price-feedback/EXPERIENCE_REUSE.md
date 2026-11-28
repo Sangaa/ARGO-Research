@@ -57,3 +57,10 @@ These corrections do not imply all applications are known or useless. HORUS was 
 - **Applied:** carried forward the boundary between a toy mathematical mechanism and an empirical price/system claim; used the no-go evidence to keep R51 separate from the closed price experiment. Turned the question about simultaneous responses into an explicit causal estimand and tested whether the observed joint distribution identifies it.
 - **Observed outcome:** an exact Fraction construction gives identical observational distributions and different intervention effects. This supports a bounded non-identification result for the specified observation design, not a real-world causal conclusion.
 - **Status/limits:** prior records retrieved and used; no independent source-use audit. The R51 model and probe are new in this round; HORUS review is pending. No learning improvement or canonical promotion is claimed.
+
+### R51 internal review readback
+
+- **Time:** 2026-11-28T19:50:32+02:00
+- HORUS confirmed the exact observational distributions and intervention effects, but narrowed the scope: the two-model construction has common-cause confounding and shared treatment, not peer-to-peer interference. It also clarified that the signal content remains truthful whenever available and the counterfactual intervention changes availability while holding the truth and latent cause fixed.
+- **Action changed:** the R51 record now distinguishes confounding, interference, and performativity; Manski is cited as adjacent reflection-problem background, Hudgens–Halloran for a future interference-aware design, and MacKenzie–Millo only for a possible future performativity question.
+- **Review status:** PASS_BOUNDED / INTERNAL_ANALYTICAL_REVIEW. Not a separate cloud session, external peer review, or proof of a distinct provider/model.
