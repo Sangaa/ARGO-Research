@@ -66,6 +66,10 @@ A transferred, session-derived and non-canonical research record. It preserves t
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
 
+### [`failure-request-observation/`](failure-request-observation/README.md) — latent failures versus request and fulfillment records
+
+R01 derives the observation boundary for one-to-one failure requests and cutoff-limited fulfillment. Counts identify observed requests, fulfilled units, and the open-request backlog; they do not reveal failures that generated no request. The binomial-thinning derivation is elementary and no novelty claim is made.
+
 
 ---
 
