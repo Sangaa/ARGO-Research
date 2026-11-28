@@ -128,6 +128,17 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R40, 2026-11-28](reviews/CLAUDE_REV_R40_2026-11-28.md): reproduces all four
+  of R40's numbers, then closes half of the item R40 flagged itself — *"not a proof that
+  8 hypotheses or 7 tests are minimal"*. By **complete exhaustion** over every separating
+  test family on `n = 2, 3, 4, 5` (up to complement, requiring the most balanced test to
+  be unique), **no counterexample exists with five hypotheses or fewer**, so the minimum
+  is **at least 6**. The reviewer expected to find a smaller example and proved the
+  opposite; the certificate's assertion was rewritten to the true statement and the
+  reversal is recorded. A bounded randomised pass at `n = 6` found nothing and is
+  labelled as evidence, not exhaustion.
+  [Certificate](reviews/claude_rev_r40_probe.py) · [stdout](reviews/claude_rev_r40_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R41, 2026-11-28](reviews/CLAUDE_REV_R41_2026-11-28.md): reproduces R41's
   certificate threshold and all five entries of its audit-budget table, then **upgrades
   one of its claims**. R41 gives `C(m-d,k)/C(m,k)` as the worst miss of a uniform audit —
