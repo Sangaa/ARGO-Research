@@ -1,0 +1,9 @@
+weighted prefix cases: 6561 exact allocation comparisons: 120285
+cyclic window checks: 3360
+n | repeated A | falsely independent marginal | alternating (miss probabilities)
+1 3/5 3/5 3/5
+2 13/25 9/25 1/5
+4 313/625 81/625 1/25
+10 4882813/9765625 59049/9765625 1/3125
+20 47683715820313/95367431640625 3486784401/95367431640625 1/9765625
+all assertions passed
