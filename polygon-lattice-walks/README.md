@@ -114,3 +114,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R36 update
 
 [R36 — Audit cadence under imperfect detection](R36/TOTO_RESEARCH_SPARKS_R36.md): time-provenance example, exact mean delay and balanced integer cyclic schedule proof. [Certificate](R36/probe.py) · [stdout](R36/probe.log). Persistent uniformly phased defect and independent detection; no operational change.
+
+## R37 update
+
+[R37 — Complementary audits](R37/TOTO_RESEARCH_SPARKS_R37.md): persistent blind classes, exact all-prefix allocation and cyclic coverage. [Certificate](R37/probe.py) · [stdout](R37/probe.log). Classical discrete-search specialization, not calibrated reviewer behavior.
