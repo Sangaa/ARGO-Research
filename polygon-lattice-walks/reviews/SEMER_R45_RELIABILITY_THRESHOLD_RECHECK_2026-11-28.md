@@ -30,7 +30,7 @@ L_singleton = (7/8) * (1/10 + (1-r)*3/7)
             = 37/80 - 3r/8.
 ```
 
-Equating these affine losses gives `r=29/30`. The accompanying exact certificate enumerates every unordered two-cell partition, all local retrieval breakpoints, and every pairwise affine crossing in `r`; it checks the lower envelope at each critical value and once in every open interval. It also checks that the singleton partition class is the envelope throughout `(4/5,19/20)`. .
+Equating these affine losses gives `r=29/30`. The accompanying exact certificate enumerates every unordered two-cell partition, all local retrieval breakpoints, and every pairwise affine crossing in `r`; it checks the lower envelope at each critical value and once in every open interval. It also checks that the singleton partition class is the envelope throughout `(4/5,19/20)`.
 
 At `r=19/20`, the coordinate loss is `3/28` and the singleton loss is `17/160`; the coordinate is worse by `1/1120`. At `r=39/40`, the coordinate is optimal with loss `27/280`. Those grid points bracket the exact boundary; they do not identify it.
 
