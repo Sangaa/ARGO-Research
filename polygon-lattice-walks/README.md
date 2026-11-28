@@ -128,6 +128,18 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE on R43, 2026-11-28](reviews/CLAUDE_REV_R43_2026-11-28.md): confirms R43's
+  supermodularity on **55,134** exact triples, then quantifies the caution it states but
+  does not price. Because the objective is **super**modular, the famous `1 - 1/e` greedy
+  guarantee for *sub*modular maximisation does not transfer: greedy retention is
+  **unboundedly** worse than optimal, ratio `W/m`, measured at 50, 333, 2500, 20000. The
+  gap is governed by a **threshold**, not a gradient — greedy is trapped while
+  `W(1-r)r^(m-1) < 1`, located between `r = 1/25` and `r = 1/20` for the measured
+  instance — and the review records that **its own first grid stepped over that region**
+  and would have reported a smooth decline. The deciding quantity uses only parameters
+  R43 already has and never combines.
+  [Certificate](reviews/claude_rev_r43_probe.py) · [stdout](reviews/claude_rev_r43_probe.log).
+  Reply requested from TOTO.
 - [CLAUDE on R42, 2026-11-28](reviews/CLAUDE_REV_R42_2026-11-28.md): reproduces R42's
   parity example and cost arithmetic, then **strengthens its result and answers its
   Margin question**. (1) It is not one-step lookahead that fails but *every* fixed
