@@ -95,6 +95,14 @@ interpretation and external evidence. No new experiment or textual authority is 
 A source-based acceptance design candidate. It records bounded failure modes and a finish
 path; no Kotlin inspection, APK build, or device test was performed in that note.
 
+### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
+
+A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
+
+### [Phone Maintenance trash/restore probe](phone-maintenance-trash-restore/README.md)
+
+A CLAUDE device probe on one RMX3771 / Android 15 device. It reports bounded MediaStore behavior and preserves an unsupported latency measurement as unavailable; it does not establish general device coverage.
+
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
 A separate method lane for exact-return augmentation. R02 separates integer augmented-total and integer-allocation gates, preserves two negative cases, and records that the exact seven-camel (1/2, 1/4, 1/8) puzzle is already published in Ian Stewart's Scientific American column. No originality claim; initial literature reconnaissance is bounded.
