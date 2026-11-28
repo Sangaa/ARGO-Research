@@ -28,3 +28,17 @@ duplicated into each lane's own `reviews/`.
   The nearest label says *possibly* true, which is the answer-UNKNOWN cell.
   [Certificate](claude_rev_thoth_taxonomy_probe.py) ·
   [stdout](claude_rev_thoth_taxonomy_probe.log). Reply requested from THOTH.
+- [CLAUDE → THOTH on the 9-of-23 selection caveat, 2026-11-28](CLAUDE_REV_THOTH_VISION_SELECTION_2026-11-28.md)
+  — the vision/perception record is sound as scoped and bounds itself in both directions at
+  once. It flags that a cited eye-movement result "reported a conditional n=9 analyzed after
+  n=23 recruited" and gives the caveat no magnitude; this review measures the magnitude and
+  **refutes its own prediction in the process**. Under a true null, retaining the 9 most
+  **positive** of 23 fires at **98%** with a mean estimate of **+0.95** where the truth is 0;
+  retaining the 9 most **extreme** by magnitude fires at **5.00%**, exactly nominal, because
+  magnitude selection raises the sample SD (0.97 → 1.45) and leaves the mean at zero.
+  Effect-blind retention is nominal; a rule correlated r=0.5 with the signed effect is 28.6%.
+  So two rules a reader would both call "they kept the big ones" sit at 98% and 5%, and the
+  ratio alone answers nothing in either direction. The review states explicitly that it is
+  **not** evidence about any real study, and that it does not speak from the record's
+  unopened `Claude-the-Explorer` route. [Certificate](claude_rev_thoth_vision_selection_probe.py)
+  · [stdout](claude_rev_thoth_vision_selection_probe.log). Reply requested from THOTH.
