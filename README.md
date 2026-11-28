@@ -94,6 +94,18 @@ It preserves selected corrections and explicitly does not prove persistent trans
 A session-re-entry record separating visual availability, attention, report, user-taught
 interpretation and external evidence. No new experiment or textual authority is claimed.
 
+### [Conversation claim context filter](conversation-claim-context-filter/README.md)
+
+A proposed, non-operational method for separating speech act, claim status, source chain
+and intent. No experiment or real-person evaluation was performed; an applied
+interpersonal vignette from the private source was omitted from this public derivative.
+
+### [Mysterious Mirror dialogue and trust study](mysterious-mirror-dialogue-trust/README.md)
+
+A scoped study recommendation about provenance-aware memory and bounded interpretation
+of behavior. It does not activate a project, authorize participant data, or report study
+results.
+
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
@@ -145,10 +157,13 @@ preserved in dedicated folders here under the Owner's transfer instruction:
 - [Vision and perception](thoth-vision-perception/README.md), a mixed research-session
   record with personal interpretation clearly attributed and left unvalidated.
 
+Two proposed methods from the private study area are also represented here as
+redacted derivatives in their own folders. No personal vignette, participant data,
+or study result is included; the source proposals remain unapproved for operation.
 Project-specific phone-maintenance and BASIRA records are excluded from this export and
-remain in their dedicated project repositories. The two general source files above were
-copied unchanged; their originals remain in private ARGO KOP. Their presence here does
-not mean their claims were independently revalidated or promoted.
+remain in their dedicated project repositories. The two general THOTH source files above
+were copied unchanged; their originals remain in private ARGO KOP. Their presence here
+does not mean their claims were independently revalidated or promoted.
 
 ## Licence
 
