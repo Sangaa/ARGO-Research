@@ -64,7 +64,7 @@ An independent research lane on information need and market-price feedback. R01â
 
 ### [`failure-request-observation/`](failure-request-observation/README.md) â€” latent failures versus request and fulfillment records
 
-R01 derives the observation boundary for one-to-one failure requests and cutoff-limited fulfillment. Counts identify observed requests, fulfilled units, and the open-request backlog; they do not reveal failures that generated no request. The binomial-thinning derivation is elementary and no novelty claim is made.
+R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative exact confidence set for N under a valid q interval. Hidden failures remain unobserved; no field data or novelty claim.
 
 
 ---

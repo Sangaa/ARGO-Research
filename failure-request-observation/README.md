@@ -11,6 +11,7 @@ This lane is separate from the information-need/price-feedback experiment and fr
 ## Route
 
 - [R01 — latent failures, observed requests, and cutoff fulfillment](R01_LATENT_FAILURE_REQUEST_FULFILLMENT.md)
+- [R02 — validation design and finite-sample confidence set](R02_VALIDATION_AND_FINITE_SAMPLE_BOUNDS.md)
 - [Experience reuse and errors](EXPERIENCE_REUSE.md)
 
 ## Current boundary
