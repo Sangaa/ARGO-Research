@@ -146,3 +146,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 ## R44 update
 
 [R44 — Summary loss and future query geometry](R44/TOTO_RESEARCH_SPARKS_R44.md): Walsh-based average accuracy, exact recoverability, linear summaries and failed majority optimality hypothesis. [Certificate](R44/probe.py) · [stdout](R44/probe.log) · [failed probe](R44/failed_probe.py). Research only.
+
+## R45 update
+
+[R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
