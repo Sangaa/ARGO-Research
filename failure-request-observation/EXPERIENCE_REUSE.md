@@ -28,3 +28,11 @@ This is one bounded derivation. It does not establish model learning, capability
 **Process error preserved:** The first proposed branch name already existed. The read-only branch check showed it pointed exactly to the current main with no new commits. I left it untouched and created a distinct branch. Before modifying an existing branch, inspect its head and associated PR; a matching name alone does not establish ownership.
 
 This is a bounded model derivation and design proposal. It does not establish model learning, capability improvement, operational validity, or canonical knowledge.
+
+## R03 extension and boundary
+
+**Reusable candidate:** The R02 binomial-tail confidence set extends to independent heterogeneous capture when every unit-level probability is bounded by the same validated [q_L,q_U]. Couple each Bernoulli indicator with lower- and upper-endpoint uniforms to obtain a Poisson-binomial stochastic sandwich. A bound on the average probability alone does not establish that sandwich; dependent capture also needs a separate argument.
+
+**Process error preserved:** In the R02 library-card PR, readback caught a duplicated R01 descriptor appended to the new R02 index row; it was corrected before merge. The public library main advanced concurrently, and the PR endpoint initially reported a stale base/dirty state. A current-main comparison showed the only intended differences; a commit preserving both histories and the exact latest main tree reconciled the branch. This experience is specific to API-backed concurrent PR updates and does not prove the repository has a general concurrency defect.
+
+This round is a session-derived mathematical correction candidate; it does not validate an operational audit or establish novelty.

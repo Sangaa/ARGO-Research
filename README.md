@@ -64,7 +64,7 @@ An independent research lane on information need and market-price feedback. R01â
 
 ### [`failure-request-observation/`](failure-request-observation/README.md) â€” latent failures versus request and fulfillment records
 
-R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative exact confidence set for N under a valid q interval. Hidden failures remain unobserved; no field data or novelty claim.
+R01 derives what request/fulfillment counts identify. R02 adds an independent-audit design for q and a conservative confidence set for N under a valid q interval. R03 derives the same coverage under independent heterogeneous capture only when each unit's q_i lies within that interval; a bound on average capture alone is insufficient. Hidden failures remain unobserved; no field data or novelty claim.
 
 
 ---
