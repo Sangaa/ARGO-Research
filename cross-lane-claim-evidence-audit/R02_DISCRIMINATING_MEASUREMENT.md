@@ -31,9 +31,10 @@ Suppose the added measurement is generated from O through the same parameter-fre
 
 For a finite, specified set of target-disagreeing pairs, a candidate separates all pairs if every pair has different joint laws. For prioritization, compare a worst-case total-variation score:
 
-    D(a) = inf TV(P_theta(O, Z_a), P_theta-prime(O, Z_a))
+    D(a) = inf over (theta, theta-prime) in P_bad of
+TV(law_theta(O, Z_a), law_theta-prime(O, Z_a))
 
-where the infimum ranges only over pairs that had equal laws under O but disagree on g. Among designs that meet the same cost and feasibility limits, larger D(a) means more worst-case separation for this selected pair set. It does not select a hypothesis, guarantee a desired error rate, or resolve uncertainty about which states are admissible. If the infimum is zero, there is no uniform separation margin; when the pair set is infinite, all pairs can differ while their distances approach zero.
+Here P_bad is the set of pairs that had equal laws under O but disagree on g. Among designs that meet the same cost and feasibility limits, larger D(a) means more worst-case separation for this selected pair set. It does not select a hypothesis, guarantee a desired error rate, or resolve uncertainty about which states are admissible. If the infimum is zero, there is no uniform separation margin; when the pair set is infinite, all pairs can differ while their distances approach zero.
 
 This is a screening and comparison rule, not a new optimal-design theory. KL-based and robust max–min experimental design for model discrimination are established. The total-variation score is used here as a direct comparison of probability laws; no optimality or novelty claim is made.
 
@@ -72,7 +73,7 @@ This calculation does not establish that the two worlds exhaust operational poss
 
 ## Prior art and classification
 
-Stegmaier, Skanda & Lebiedz (2013) formulate robust model-discrimination design using a KL-based separation criterion and worst-case parameter choices. Pukelsheim & Rosenberger (1993) review experimental designs serving several objectives, including model discrimination. Selecting measurements to distinguish competing models is established prior art. This note makes no novelty claim. Its bounded addition is an explicit target-directed screening workflow applied to the G03 finite-cohort example, with a computed hypergeometric illustration. Usefulness beyond this record has not been evaluated.
+Stegmaier, Skanda & Lebiedz (2013), [*Robust Optimal Design of Experiments for Model Discrimination Using an Interactive Software Tool*](https://doi.org/10.1371/journal.pone.0055723), formulate robust model-discrimination design using a KL-based separation criterion and worst-case parameter choices. Pukelsheim & Rosenberger (1993), [*Experimental Designs for Model Discrimination*](https://doi.org/10.1080/01621459.1993.10476317), review experimental designs serving several objectives, including model discrimination. Selecting measurements to distinguish competing models is established prior art. This note makes no novelty claim. Its bounded addition is an explicit target-directed screening workflow applied to the G03 finite-cohort example, with a computed hypergeometric illustration. Usefulness beyond this record has not been evaluated.
 
 ## Evidence classes, limits, and next gate
 
