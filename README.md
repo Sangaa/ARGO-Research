@@ -102,7 +102,7 @@ It preserves selected corrections and explicitly does not prove persistent trans
 
 ### [Cross-lane evidence warrants](cross-lane-evidence-warrants/README.md)
 
-An exploratory audit: R01 is pinned to 14 lanes in its original snapshot; R02 reads the later 16-lane public map and stress-tests five warrant families. The shared record schema preserves the differences among proof, computation, observation, literature and method/session records. No full-corpus validation, novelty claim, or independent review.
+An exploratory audit: R01 is pinned to 14 lanes in its original snapshot; R02 reads a later 16-lane map and stress-tests five warrant families; R03 reads all 22 top-level folders listed on the 2026-11-29 status board. It maps claim-to-warrant boundaries while separating studies, proposals and support records. Route-level only; no file-by-file validation, novelty claim or independent review.
 
 ### [THOTH vision and perception](thoth-vision-perception/README.md)
 
