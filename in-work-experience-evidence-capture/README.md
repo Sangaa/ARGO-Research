@@ -28,3 +28,5 @@ deployment.
 - [R07 SSL overlap and treatment identification](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R07.md): direct project-documentation screen, same-context R06 reproduction, broad novelty NO-GO and narrower practical contrast WAITING. No agent experiment.
 
 - [R08 access, relevance and downstream use](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R08.md): bounded format prior-art screen, actual recount of archived Library output, practical stage-separated evaluation candidate; no new schema or agent experiment.
+
+- [R09 diagnosing failed experience reuse](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R09.md): [executed exposed response-profile control](THOTH_R09_DIAGNOSTIC_PROFILE_PROBE.py), grounded in F00/F08/F09; repair response is not unique causal diagnosis. No agent evaluation.
