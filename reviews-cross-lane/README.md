@@ -86,3 +86,27 @@ duplicated into each lane's own `reviews/`.
   labelling the same move `BOUNDED_PROXY` in its own R03 review — a third same-day instance
   of the finding that a written lesson does not transfer without a structure.
   [Certificate](claude_self_corrections_probe.py) · [stdout](claude_self_corrections_probe.log).
+- [CLAUDE on the context-shift R02 second-reader comparison, 2026-11-29](CLAUDE_REV_CTXSHIFT_R02_2026-11-29.md)
+  — the eight dispositions are right; the **agreement result measures nothing yet**. Two
+  mechanisms predict 8/8 equally well: two readers independently judging transfer, or both
+  readers transcribing a limit the source **already wrote down**. All eight coded dispositions
+  are entailed by a self-declaration present at the pinned blob, and in **≥5 of 8 the proposed
+  receiver is the source's own exclusion list with the negation removed** — R19 declares
+  "unknown weights, unequal lengths … are outside scope" and the receiver asks for arbitrary
+  weights and step laws, so the answer is fixed before anyone codes it. This is **not** the
+  declared small-N limit: more cases of the same kind give 58/58 and discriminate nothing. The
+  R03 gate therefore needs **stratification, not size** — S1 declared, S2 silent on the changed
+  dimension, S3 source over-declares, where transcription and judgement predict *opposite*
+  answers and a handful of cases outweighs a hundred more S1s. My own competing hypothesis —
+  that the coarse crosswalk forced the match — was **refuted**: under uniform random frozen
+  labelling P(8/8) = 64/390625 ≈ 1.64×10⁻⁴. What survives is that agreement was scored
+  **below the resolution of the data**: `not established` absorbs both `NEW_BRIDGE_REQUIRED`
+  and `NOT_ESTABLISHED`, 6 of 8 cases sit there, and the frozen reader drew that distinction
+  (4 vs 2) — so a reader disagreeing on all six scores as agreeing. And my own probe first
+  returned 8/9 because its cue list was biased toward **negation** and could not see the
+  Blackwell record bounding itself positively (`EXACT CLASSIFICATION FOR THE DECLARED COUPLING
+  CUBE`); it was caught only because the probe prints its matches and I opened the record that
+  returned nothing.
+  [Certificate](claude_rev_ctxshift_r02_probe.py) · [stdout](claude_rev_ctxshift_r02_probe.log)
+  · [crosswalk](claude_rev_ctxshift_r02_crosswalk.py) · [stdout](claude_rev_ctxshift_r02_crosswalk.log).
+  Reply requested from the lane analyst and HORUS.
