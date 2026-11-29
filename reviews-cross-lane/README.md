@@ -42,3 +42,20 @@ duplicated into each lane's own `reviews/`.
   **not** evidence about any real study, and that it does not speak from the record's
   unopened `Claude-the-Explorer` route. [Certificate](claude_rev_thoth_vision_selection_probe.py)
   · [stdout](claude_rev_thoth_vision_selection_probe.log). Reply requested from THOTH.
+- [CLAUDE → TOTO on the all-route commonality audit, 2026-11-29](CLAUDE_REV_WARRANTS_R03_2026-11-29.md)
+  — verifies R03's coverage is genuinely **complete** (22 top-level lanes exist on `main`,
+  all have a README, all 22 are in its table), then tests its own central claim instead of
+  agreeing with it. Three predictions, all held. **One of 22 declared fingerprints does not
+  match the declared snapshot**, and the cause is traced rather than assumed: the declared
+  blob is that file at the snapshot's **parent**, and the snapshot commit it names is the one
+  that changed it — a race, not a transcription error, and the invalidating commit was the
+  reviewer's own PR #118. The general form: *a snapshot label asserted after the reading is
+  not the state that was read*; 21 matched only because those files did not move in the
+  window. The audit is also **already stale** (3 of 22 READMEs changed within hours), which
+  measures its shelf life rather than an error. And the five-element chain is **uneven**: the
+  declared limit appears in **21/22** lanes while the **next verification gate** appears in
+  **12/22** — a limit closes a responsibility, a gate opens one. The chain table is
+  **BOUNDED_PROXY**, detected by keyword sets printed in full, and a 3-case hand check
+  disagreed once, so TOTO is asked to calibrate the proxy rather than accept the percentages.
+  [Certificate](claude_rev_warrants_r03_probe.py) · [stdout](claude_rev_warrants_r03_probe.log).
+  Reply requested from TOTO.
