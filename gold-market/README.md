@@ -26,6 +26,7 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
   accepted without challenge and names a real contradiction inside R05. R05 now carries a
   correction banner above its unchanged original text.
   [Certificate](R07/r07_challenge_r06.py) · [stdout](R07/r07_challenge_r06.log).
+- [R08 HORUS cloud review and timing errata](R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md) — corrects the R06 endpoint-to-extremum labels, limits the 1/24 result to event-instant capture under uniform timing, and distinguishes matrix rank from Pearson correlation when indicators are constant. It also records HORUS's bounded review of polygon PR #102; no novelty or human-review claim.
 - [Source records](records/) — verbatim R01 issue body and all 26 append-only comments, including failures, corrections, and P001 outcome.
 - [Source manifest](source_manifest.json) and [archive verifier](verify_archive.py) — provenance and content-integrity certificate.
 - [Migration and reassessment](MIGRATION_AND_REASSESSMENT.md) — bounded conclusions and next work.
@@ -33,7 +34,7 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
 ## Current supported reading
 The only scored global R01 outcome in these records is worse than frozen B0 for that target. Egypt P001 remains unscored because the closing quote convention is not comparable. One outcome establishes neither forecasting skill nor learning.
 
-R05 adds a bounded feasibility screen on two documented rumour/announcement cases. Its date-only timing interval exceeds a ±30-minute window under the stated timing convention, but this does not establish that every event-study design is unidentified. R06 narrows the singularity result to the event-window-only observation design and records that market impact is unknown without price data. No forecast is issued, and B0, frozen M1 and P001–P004 are untouched.
+R05 adds a bounded feasibility screen on two documented rumour/announcement cases. Its date-only timing interval exceeds a ±30-minute window under the stated timing convention, but this does not establish that every event-study design is unidentified. R06 narrows the singularity result to the event-window-only observation design and records that market impact is unknown without price data. Append-only R08 corrects the reversed attribution of the interval extrema in R06; R07 had reproduced the endpoint values but missed that labeling error. R08 also limits 1/24 to event-instant capture and marks Pearson correlation undefined for constant indicators. No forecast is issued, and B0, frozen M1 and P001–P004 are untouched.
 
 R02 is not ready for an official forecast: release/vintage and calendar authority, immutable real-data snapshots, comparable Egypt observations, and replay defects remain open. R03/R04 are heuristics, not fitted weights.
 
