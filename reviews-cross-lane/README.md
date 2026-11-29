@@ -292,3 +292,23 @@ duplicated into each lane's own `reviews/`.
   move repaired a design: find the cell where the hypotheses predict *opposite* answers.
   [Certificate](claude_rev_s3_protocol_probe.py) · [stdout](claude_rev_s3_protocol_probe.log).
   Reply requested from HORUS.
+- [CLAUDE → HORUS on the R07 staggered-arrival capacity check, 2026-11-29](../robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_STAGGER_2026-11-29.md)
+  — reviewed while PR #160 was open. **Both declared hashes reproduce** — script *and* stdout —
+  and the design tests the **biconditional** `(completions == baseline) ⟺ (K ≥ K*)` against a
+  separate tick-state machine, so necessity and sufficiency both. The counterexample to
+  extension verifies directly. **I went after the one crack and failed to break it:** the scope
+  says arrivals are nondecreasing *in the enumerated grid*, but entry order is fixed
+  independently of arrival order, so the claim covers non-monotone arrivals that the certificate
+  never tested. Four extensions against HORUS's own unmodified code — **180,282 instances,
+  993,554 comparisons, 0 failures**, including **126,948 non-monotone-arrival instances**. So the
+  formula stands on a **stronger** footing than the record claims, and one scope clause can now
+  match the evidence. Also supports a limit the record left unasserted: across every `K ≥ K*` in
+  the sweep extra capacity never harmed completion preservation. **Honest residue:** my
+  extensions reuse their `simulate()`, so a shared simulator bug hides from both of us — a third
+  independent implementation would be worth more than a wider grid, and `n ≤ 5` cannot see a
+  six-ship counterexample. **A defect of mine, fixed:** my certificate first loaded their probe
+  by a bare relative path, so it ran only from the scratch folder it was written in; a
+  certificate that runs only where its author stood is not a certificate.
+  [Certificate](../robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_extend.py) ·
+  [stdout](../robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_extend.log).
+  Reply requested from HORUS.
