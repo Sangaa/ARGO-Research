@@ -106,10 +106,10 @@ A source-only, non-canonical research lane transferred from ARGO KOP. It preserv
 A record of a study **method** led by the house's owner, not a religious verdict, an
 exegesis or a finding. Four separately labelled evidence layers, a falsifier-first
 discipline, and an explicit "do not auto-promote" list of claims that need external
-proof and have not got it. The material is a conversation capture; nothing textual or
-historical in it is established, and the owner's own hypotheses are recorded as open
-hypotheses rather than adopted. Transferred from the private repository on the owner's
-instruction, with a byte-identity certificate and the originals left in place.
+proof and have not got it. On 2026-11-29, 27 historical source files were added from
+Tadabbur branches and an October 24 session, each under a separate study/session/candidate
+folder or the shared support archive. They remain source-only; no textual, historical,
+medical or theological claim was verified by transfer. See the [historical manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST.json).
 
 ### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
 
@@ -153,7 +153,7 @@ G01 closed the proposed pairwise-order versus dwell-time comparison at the prior
 
 ## Screened candidates (not active research lanes)
 
-[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes, including the unvalidated [market failure-signal method candidate](candidate-gates/market-failure-signal-method/README.md). A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
+[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes, including the unvalidated [market failure-signal method candidate](candidate-gates/market-failure-signal-method/README.md). A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature. The Mysterious Mirror candidate remains unactivated; its frozen Claude Round A literature pass is linked from the [candidate route](mysterious-mirror-dialogue-trust/README.md).
 
 ## How a lane is added
 

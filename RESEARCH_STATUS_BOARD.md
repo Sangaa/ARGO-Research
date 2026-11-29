@@ -22,7 +22,7 @@
 | [thoth-longitudinal-self-audit](thoth-longitudinal-self-audit/README.md) | Selected session-derived retrospective; does not demonstrate persistent transfer or complete history. | Remains non-canonical; no claim of weight change or across-task learning. |
 | [thoth-vision-perception](thoth-vision-perception/README.md) | Mixed session record separates owner interpretation, observations, dialogue and scientific evidence; no new eye-tracking or comprehensive enumeration. | Interpretations remain attributed/unvalidated; no scientific or religious conclusion. |
 | [voynich-geometric-patterns](voynich-geometric-patterns/README.md) | Redacted, session-derived geometry exploration; no image-level result. Full source copy's publication/removal incident is disclosed. | Image extraction, blinded comparison and external validation remain undone. |
-| [تدبرات](تدبرات/README.md) | Owner-led method/session record, not exegesis or a religious verdict; textual and historical claims remain unverified. | Method record only; preserve attribution and non-canonical status. |
+| [تدبرات](تدبرات/README.md) | Method record plus 27 historical source files recovered from three Tadabbur branches and the 2026-10-24 session record; organized as individual study/session/candidate folders plus a support archive. | Source-only and non-canonical. No Quranic, historical, linguistic, medical, or theological claims were validated by transfer. |
 
 ## Screened, proposed, or not activated
 
@@ -31,7 +31,7 @@
 | [candidate-gates](candidate-gates/README.md) | G02 channel-access sequencing NO-GO/CLOSE; G03 warranty-spares identification HOLD at prior-art/identification gate and NO-GO for experiments; market-failure-signal method preserved as an unvalidated candidate only. | Reopen only after a distinct feasible question, bounded prior-art screen, and validation plan; candidate status grants no product authority. |
 | [container-yard-retrieval-order](container-yard-retrieval-order/README.md) | G01 proposed pairwise-order versus dwell-time comparison closed NO-GO at bounded prior-art gate; no simulation. | This formulation is closed; not a claim that every yard question is exhausted. |
 | [conversation-claim-context-filter](conversation-claim-context-filter/README.md) | Proposed candidate, not approved as an active lane; no results. | No active research until explicit approval and prior-art/scope gate. |
-| [mysterious-mirror-dialogue-trust](mysterious-mirror-dialogue-trust/README.md) | Candidate recommendation only; not activated and no results. | No active research until scope and evidence access are established. |
+| [mysterious-mirror-dialogue-trust](mysterious-mirror-dialogue-trust/README.md) | Candidate recommendation only, no activation or results; Claude's frozen Round A literature pass is now linked as source review. | Review remains bounded by its attestation and cited packet; no experiment or candidate approval. |
 | [in-work-experience-evidence-capture](in-work-experience-evidence-capture/README.md) | Proposed pilot protocol; no verified receipt, execution, independent review or deployment result. | Pilot evidence absent; no operational claim. |
 
 ## Cross-lane support, indexes, and incidents
