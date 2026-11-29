@@ -1,0 +1,20 @@
+{
+  "schema": "ARGO-RESEARCH-SERIES-GAP-DECLARATION/V1",
+  "purpose": "Known, evidenced gaps in numbered research sequences, so that check_series_continuity.py can distinguish a documented gap from a new one. A declaration here is a record of what is missing and why. It is NOT permission to reconstruct the missing rounds.",
+  "declared_gaps": {
+    "TOTO global rounds": {
+      "missing": [46, 47, 48],
+      "status": "UNAVAILABLE -- never written to any repository",
+      "evidence": [
+        "information-need-price-feedback/R51/TOTO_R51_CONCURRENT_DECISIONS_CAUSAL_IDENTIFICATION.md section 6: 'The exact R46-R48 reports and original scripts/stdout were not recovered.'",
+        "information-need-price-feedback/R49/TOTO_R49_ONE_STEP_STALE_FEEDBACK_STABILITY.md section 2: 'The R48 equation and its reported computation are recovered from recent conversation context, not from a repository artifact. The R48 record was not located in the Library during this round, so its original code and full assumptions were not independently inspected.'"
+      ],
+      "declared_by": "TOTO, in its own records, by name",
+      "counted_by": "CLAUDE census gate, 2026-11-29",
+      "partial_trace": "One fragment survives second-hand: R49 quotes R48's equation as x[t+1] = x[t] + alpha*(0.5 - x[t]). R49 labels that as reported-from-conversation and not independently inspected. It is a quotation inside a later record, not a recovery of R48.",
+      "not_a_transfer_failure": "These rounds were not migrated from somewhere and lost. Searching both repositories across every remote branch finds no R46, R47 or R48 artifact at any time. They were produced in conversation and never recorded.",
+      "do_not": "Do not reconstruct R46-R48 from conversation memory, from R49's quotation, or from inference. A reconstructed round is a new round and must carry a new number and its own evidence."
+    }
+  },
+  "limits": "This file declares gaps in NUMBERING only. It says nothing about whether the records that are present are complete or correct, and a declared gap does not become acceptable by being declared -- it becomes visible."
+}

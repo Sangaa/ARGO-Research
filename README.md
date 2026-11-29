@@ -220,4 +220,13 @@ coverage gap, never as a pass.
 
 ```sh
 python3 -I verify_all_transfers.py
+python3 -I check_series_continuity.py
 ```
+
+[`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
+sequence and fails on a gap that is not declared in
+[`GAPS_DECLARED.json`](GAPS_DECLARED.json) with evidence. A gap is not automatically a
+defect — a number can be skipped on purpose, or a round closed as project-owned — so a
+known gap is documented once and an unknown one surfaces immediately. The census that
+produced the first declaration is
+[`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md).
