@@ -70,7 +70,7 @@ R01 derives what request/fulfillment counts identify. R02 adds an independent-au
 
 ### [`cross-lane-claim-evidence-audit/`](cross-lane-claim-evidence-audit/README.md) — claim/evidence boundaries across the public research lanes
 
-A bounded synthesis of claim/evidence boundaries across selected public research lanes. R01 records the established observational-equivalence criterion; R02 applies established model-discrimination ideas to a G03 sampling-frame example. The hypergeometric table is a constructed calculation, not field evidence. No new theorem, empirical result, systematic literature review, or house-wide completeness claim.
+A bounded synthesis of claim/evidence boundaries across selected public research lanes. R01 records the established observational-equivalence criterion; R02 applies model-discrimination ideas to a constructed G03 sampling-frame example; append-only R03 clarifies that the sample adds information only if a custodian withholds the complete frame size from the analyst. The calculation is not field evidence. No new theorem, empirical result, systematic review, or house-wide completeness claim.
 
 
 ---
