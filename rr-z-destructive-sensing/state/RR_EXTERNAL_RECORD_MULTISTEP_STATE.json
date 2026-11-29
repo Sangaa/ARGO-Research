@@ -1,0 +1,31 @@
+{
+  "status": "EXTERNAL_RECORD_MECHANISM_CONFIRMED_IN_TOY",
+  "date": "2026-10-07",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "base_head": "bad3dc345c3124821f8e3e5f6c0be49981cd041b",
+  "main_mutated": false,
+  "human_action_required": "NONE",
+  "created_files": [
+    "RESEARCH_RR_STRUCTURAL_DOMINATION_THEOREM.md",
+    "RESEARCH_RR_EXTERNAL_RECORD_MULTISTEP_PROTOCOL_FREEZE.md",
+    "rr_external_record_multistep_sanity.py",
+    "RESEARCH_RR_EXTERNAL_RECORD_MULTISTEP_FIRST_RUN.md",
+    "RR_EXTERNAL_RECORD_MULTISTEP_STATE.json"
+  ],
+  "terminal_search_result": {
+    "pattern": "LOW_H1_TO_CLAMP_H2",
+    "previous_grid_hits": 0,
+    "interpretation": "missing repeated-exploitation mechanism"
+  },
+  "external_record_multistep_result": {
+    "baseline_actions": {
+      "H1": "LOW",
+      "H2": "CLAMP",
+      "H3": "CLAMP",
+      "H4": "CLAMP"
+    },
+    "grid_tested": 6480,
+    "grid_hits_LOW_H1_TO_CLAMP_H2": 1059
+  },
+  "scope": "finite toy POMDP; no empirical realism claim; no open-region proof yet"
+}

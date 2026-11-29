@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-07",
+  "status": "RR_Z_OPEN_REGION_PROOF_COMPLETE",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "base_result_file": "RESEARCH_RR_EXTERNAL_RECORD_MULTISTEP_FIRST_RUN.md",
+  "proof_file": "RESEARCH_RR_Z_OPEN_REGION_PROOF_AROUND_WITNESS.md",
+  "witness": {
+    "diag_low": 0.40,
+    "diag_clamp": 0.80,
+    "R": 1.0,
+    "L": 0.2,
+    "lambda_D": 1.0,
+    "D_CLAMP": 0.50,
+    "D_LOW": "fixed 0.0"
+  },
+  "strict_margins": {
+    "H1_LOW_over_next_best": 0.020000,
+    "H2_CLAMP_over_next_best": 0.460000,
+    "combined_epsilon": 0.020000
+  },
+  "verdict": "PROVED_LOCAL_OPEN_NEIGHBORHOOD_AROUND_WITNESS",
+  "non_claims": [
+    "No explicit numerical radius r computed",
+    "No global robustness volume claimed",
+    "No empirical realism claimed",
+    "No decay/noise/same-specimen extension tested in this proof"
+  ],
+  "human_action_required": "NONE"
+}

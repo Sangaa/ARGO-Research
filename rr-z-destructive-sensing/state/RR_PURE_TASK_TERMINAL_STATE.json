@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-07",
+  "branch": "thoth/rr-pure-task-terminal-run-20261007",
+  "base_research_head": "556ac1d950755479c76b9d332933d0e39511f3b6",
+  "status": "FIRST_COMPUTATIONAL_CUT_COMPLETE",
+  "primary_objective": "PURE_TASK_PAYOFF_NO_INTRINSIC_INFORMATION_REWARD",
+  "terminal_act_semantics": true,
+  "post_erasure_specimen_probing_allowed": false,
+  "baseline_result": {
+    "RR-A": {"H1": "CLAMP", "H2": "LOW", "H3": "LOW"},
+    "RR-B": {"H1": "CLAMP", "H2": "LOW", "H3": "LOW"},
+    "RR-B-STRICT": {"H1": "HIGH", "H2": "LOW", "H3": "LOW"}
+  },
+  "grid_search": {
+    "tuples_per_track": 810,
+    "LOW_H1_TO_CLAMP_H2_hits": {
+      "RR-A": 0,
+      "RR-B": 0,
+      "RR-B-STRICT": 0
+    }
+  },
+  "verdict": "NAIVE_REVERSE_REVERSAL_NOT_OBSERVED_STRUCTURAL_MISSING_MECHANISM_IDENTIFIED",
+  "next_step": "DO_NOT_TUNE_PARAMETERS; ADD_EXPLICIT_EXTERNAL_RECORD_STATE_IF_RR_A_FUTURE_EXPLOITATION_IS_INTENDED",
+  "human_action_required": "NONE"
+}
