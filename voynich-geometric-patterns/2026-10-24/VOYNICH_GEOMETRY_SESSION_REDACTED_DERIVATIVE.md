@@ -92,5 +92,14 @@ treated as evidence for a shared grammar.
 
 No raw images were processed, no counts were independently validated, and no experiment
 was completed. This derivative does not report a Voynich decipherment or establish any
-historical, biological or manuscript claim. The full source record, including a private
-personal interpretation, remains unchanged in the private repository.
+historical, biological or manuscript claim. The full source record, including a personal
+interpretation attributed to the repository owner, remains unchanged in the private repository.
+
+**Correction, 2026-11-29.** An earlier version of this sentence said only that the full
+record remained in the private repository. That was incomplete: a byte-identical copy of
+the same source was also published in this public repository, in the adjacent folder
+`voynich-geometry/`, from 2026-11-28 20:09 +02:00 until 2026-11-29 — so for that period the
+redaction this derivative describes was not in effect. The copy was removed on 2026-11-29 by
+the owner's decision. **Removal does not undo publication:** this repository is public and the
+blob remains in Git history and in any clone or fork taken while it was present. See
+[`voynich-geometry/README.md`](../../voynich-geometry/README.md) for the removal record.

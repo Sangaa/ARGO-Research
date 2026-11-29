@@ -11,6 +11,6 @@ This folder preserves the neutral geometry question, conditional arithmetic rech
 known evidence limits, failure record and proposed validation sequence. It omits a
 private personal interpretation and reports no image-level result or manuscript solution.
 
-## Full source-preserving copy
+## The full source copy was removed on 2026-11-29
 
-The same session has one primary route index: this folder. A byte-identical copy of the original KOP note and its transfer manifest are retained as a supplemental source archive at [`voynich-geometry/`](../voynich-geometry/README.md), avoiding a second active lane. The copied source note includes a user-proposed interpretation; it remains explicitly attributed and unvalidated. Neither this derivative nor the archive establishes image-level, historical, biological or decipherment claims.
+This folder is the session's only route index. A byte-identical copy of the original KOP note **was** published alongside it at [`voynich-geometry/`](../voynich-geometry/README.md) from 2026-11-28 until 2026-11-29, which **defeated the redaction described above** for that period: the personal interpretation this derivative omits was available in full in the adjacent folder. The owner decided to remove it, and it has been removed. **Removal reduces access; it does not undo publication** — the repository is public and the blob remains in Git history and in any clone or fork taken while it was present. That folder now holds the removal record, the transfer manifest and a conditional arithmetic reproduction that contains no interpretive content. Neither folder establishes image-level, historical, biological or decipherment claims.
