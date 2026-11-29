@@ -12,12 +12,13 @@ Can one domain-neutral representation connect ARGO's research routes while prese
 - [R01 pinned source inventory](source_manifest.json)
 - [R02 — Cross-lane coverage and type check](R02_CROSS_LANE_COVERAGE_AND_TYPE_CHECK.md)
 - [R02 source manifest](R02_SOURCE_MANIFEST.json)
+- [R03 — All-route commonality audit](R03_ALL_ROUTE_COMMONALITY_AUDIT_2026-11-29.md)
 
-R01 audited the 14 lanes in its pinned README snapshot. That count remains correct for that snapshot. R02 read the later public route map listing 16 top-level lanes and stress-tested five representative warrant families. It is a route-level coverage pass, not a file-by-file or claim-by-claim review of the full tree.
+R01 audited the 14 lanes in its pinned README snapshot; R02 read the later 16-lane public route map and stress-tested five representative warrant families. R03 reads the README of all 22 top-level folders listed by the 2026-11-29 Status Board and classifies their role, warrant and limits. It remains route-level: not every folder is an active study, and it is not a file-by-file or claim-by-claim review.
 
 ## Findings
 
-The most defensible commonality is **claim-to-warrant discipline**: a claim identifies its target and scope, what kind of support it uses, how that support licenses the claim, and where the inference stops. Proof, exact computation, observations, literature, source-text methods, and session reports remain distinct warrant types.
+The most defensible commonality remains **claim-to-warrant discipline**: a claim identifies its target and scope, what kind of support it uses, how that support licenses the claim, and where the inference stops. R03 shows the pattern across the expanded 22-folder route map while separating mathematical results, identification designs, method records, proposals and infrastructure. Proof, exact computation, observations, literature, source-text methods, and session reports remain distinct warrant types. The recurrent risks are overextending a proxy, a finite check, a session report, or an operational policy beyond its stated target.
 
 The companion [cross-lane claim/evidence audit](../cross-lane-claim-evidence-audit/README.md) contains the type-specific observational-equivalence and measurement-discrimination methods. Its later [R03 correction](../cross-lane-claim-evidence-audit/R03_REFERENCE_FRAME_INFORMATION_BOUNDARY.md) clarifies that the illustrative audit only adds information if a custodian withholds the complete frame size from the analyst. Those statistical tests complement this route schema; they do not validate proofs or method-only records and do not form a universal scientific theory. R02 remains pinned to its earlier source snapshot.
 
