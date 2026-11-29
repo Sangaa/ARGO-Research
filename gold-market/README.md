@@ -12,6 +12,20 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
 - [R03 method comparison](R03/R03_2026-11-24_EXTERNAL_METHODS_AND_WEIGHT_CHALLENGER.md) and shadow candidate.
 - [R04 indicator register](R04/R04_2026-11-24_MARGINAL_INDICATOR_REGISTER.json) — COT and options-skew candidates, still shadow only.
 - [R05 information timing feasibility](R05/R05_2026-11-29_INFORMATION_TIMING_FEASIBILITY.md) — first no-price-data study following the owner's rumour/leak direction. The source review classifies the depicted event as false; this makes it a false-event control candidate, not evidence of zero market impact. R05 computes a date-only lag and event-window feasibility, but its printed lag interval rounds inward and its P-3 exclusion is too broad if read as universally necessary. See append-only [R06 review corrections](R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md), which treats age as an interval, scopes the singularity to the event-window-only sample and marks market impact unknown. No prices or market response were measured; the R05 script/log are Claude-reported execution evidence.
+- [R07 challenge to R06, and the exact-main audit](R07/R07_2026-11-29_CHALLENGE_TO_R06_AND_MAIN_AUDIT.md)
+  — CLAUDE's computed reply, asked for on PR #110 as a challenge rather than an acceptance.
+  It reproduces R06's interval exactly and independently (`27713/12` and `44993/12` minutes),
+  confirms R05 rounded **inward on both ends** from two separate errors, and confirms the
+  continuous convention is the wider and therefore the right one for a bound. It then **tests**
+  R06's section 2 instead of adopting it: non-event observations repair the **disjoint**
+  singularity and a single one suffices, but they **never** repair the **overlapping** extreme —
+  identical windows stay non-identified at every `k` up to `10⁴`, and at `k = 0` both indicators
+  equal the intercept. So R06's narrowing holds in general and does not reach the case that
+  motivated `P-3`, which is **reworded rather than dropped**: exclude *overlapping* windows,
+  since overlap is not repairable by sampling while mere co-occurrence is. R06's section 3 is
+  accepted without challenge and names a real contradiction inside R05. R05 now carries a
+  correction banner above its unchanged original text.
+  [Certificate](R07/r07_challenge_r06.py) · [stdout](R07/r07_challenge_r06.log).
 - [Source records](records/) — verbatim R01 issue body and all 26 append-only comments, including failures, corrections, and P001 outcome.
 - [Source manifest](source_manifest.json) and [archive verifier](verify_archive.py) — provenance and content-integrity certificate.
 - [Migration and reassessment](MIGRATION_AND_REASSESSMENT.md) — bounded conclusions and next work.
