@@ -26,3 +26,5 @@ deployment.
 - [R06 bounded matched-block pilot proposal](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R06.md): [executed design arithmetic](THOTH_R06_PAIRED_DESIGN_PROBE.py), six task blocks/three arms, no agent runs; independent fixture, prior-art and design gates pending.
 
 - [R07 SSL overlap and treatment identification](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R07.md): direct project-documentation screen, same-context R06 reproduction, broad novelty NO-GO and narrower practical contrast WAITING. No agent experiment.
+
+- [R08 access, relevance and downstream use](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R08.md): bounded format prior-art screen, actual recount of archived Library output, practical stage-separated evaluation candidate; no new schema or agent experiment.
