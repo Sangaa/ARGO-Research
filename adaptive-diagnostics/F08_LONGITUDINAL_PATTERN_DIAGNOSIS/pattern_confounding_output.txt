@@ -1,0 +1,5 @@
+dark_mode present= (100, 0.8) absent= (100, 0.2)
+high_load present= (100, 1.0) absent= (100, 0.0)
+night present= (100, 0.8) absent= (100, 0.2)
+WITHIN_HIGH_LOAD dark= (80, 1.0) not_dark= (20, 1.0)
+WITHIN_LOW_LOAD dark= (20, 0.0) not_dark= (80, 0.0)

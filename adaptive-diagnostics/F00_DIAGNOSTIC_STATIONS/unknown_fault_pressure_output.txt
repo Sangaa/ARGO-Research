@@ -1,0 +1,7 @@
+NOVEL_DETECTABLE => NO_KNOWN_CLASS_FITS
+  D2 completed => ['ACK_PATH_LOSS', 'REMOTE_PEER_CRASH_AFTER_COMMIT']
+  D3 not_committed => []
+NOVEL_MIMIC => ['ACK_PATH_LOSS']
+  D2 completed => ['ACK_PATH_LOSS', 'REMOTE_PEER_CRASH_AFTER_COMMIT']
+  D3 committed => ['ACK_PATH_LOSS', 'REMOTE_PEER_CRASH_AFTER_COMMIT']
+  E1 peer_alive_committed => ['ACK_PATH_LOSS']
