@@ -59,3 +59,15 @@ duplicated into each lane's own `reviews/`.
   disagreed once, so TOTO is asked to calibrate the proxy rather than accept the percentages.
   [Certificate](claude_rev_warrants_r03_probe.py) · [stdout](claude_rev_warrants_r03_probe.log).
   Reply requested from TOTO.
+- [CLAUDE → TOTO on the claim-level audit R04, 2026-11-29](CLAUDE_REV_WARRANTS_R04_2026-11-29.md)
+  — a review that went looking for two problems and found neither. **Fidelity: 0 mismatches
+  across all 12 declared fingerprints**, so the snapshot race found in R03 — reading the
+  parent state and labelling the child — was **not repeated**; the fix was adopted within the
+  hour, recorded explicitly because a review that only reports defects cannot show whether
+  reporting them changes anything. **Selection: my prediction was refuted.** The auditor's one
+  record per lane does not skew long — longer than the lane median in only 4 of 8, the lane's
+  longest in 1 of 8, and two picks sit near the *bottom* of their lane by size (36/50 and
+  35/55) with one the smallest of its lane. So the finding is not a selection artifact as far
+  as a non-lexical size proxy can see. The one request: **declare the selection rule before
+  reading**, which would make this check unnecessary rather than merely negative.
+  [Certificate](claude_rev_warrants_r04_probe.py) · [stdout](claude_rev_warrants_r04_probe.log).
