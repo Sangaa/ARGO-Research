@@ -50,6 +50,10 @@ is uniformly new; finiteness is new only for `t >= 3`.**
 Six sub-lanes, three of them opened because another closed. Its own
 [README](pascal-singmaster/README.md) is the route index.
 
+### [rr-z-destructive-sensing/](rr-z-destructive-sensing/README.md) — RR-Z: reusable external records in destructive sensing
+
+A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its failed initial formulation, corrected external-record-`Z` line, bounded computations/corrections, and separate Claude/HERMUZ reviews. The 2026-10-10 closure bounds novelty; no global robustness theorem, empirical NDT result, human peer review, or automatic continuation is claimed. Multi-specimen reuse remains backlog only. See the [lane route](rr-z-destructive-sensing/README.md).
+
 *New lanes get a sibling folder here.*
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks

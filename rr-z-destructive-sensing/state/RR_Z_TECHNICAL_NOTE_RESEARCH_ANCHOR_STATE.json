@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-07",
+  "status": "RR_Z_TECHNICAL_NOTE_RESEARCH_ANCHOR_BOUND",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "technical_note_file": "PAPER_TECHNICAL_NOTE_RR_Z_AMORTIZED_DESTRUCTIVE_SENSING_2026-10-07.md",
+  "research_anchor": true,
+  "ladder_rung": true,
+  "claim_level": {
+    "terminal_search_structural_domination": "proved_under_stated_conditions",
+    "external_record_mechanism": "demonstrated_in_finite_horizon_toy_model",
+    "open_region": "proved_local_around_strict_witness",
+    "decay_vaccine": "witness_local_pass",
+    "record_noise_vaccine": "witness_local_threshold_established",
+    "joint_g_noise_v_partial_boundary": "corrected_closed_form_for_witness"
+  },
+  "corrected_joint_boundary": {
+    "condition": "v_PARTIAL * (0.76 - 0.56 * g_Z) > 0.53",
+    "v_crit_at_g0": 0.697368421053,
+    "g_crit_at_v1": 0.410714285714,
+    "note": "Earlier joint threshold near 0.479 belongs to record-noise-only semantics, not corrected joint same-specimen boundary."
+  },
+  "paper_readiness": {
+    "internal_technical_note": true,
+    "preprint_seed_after_literature_review_and_code_cleanup": true,
+    "final_journal_paper": false
+  },
+  "learning_value": "Demonstrates hypothesis -> negative result -> theorem -> mechanism repair -> proof -> robustness -> correction loop.",
+  "non_claims": [
+    "No global POMDP theorem",
+    "No empirical NDT realism claimed",
+    "No exhaustive literature review completed",
+    "No universal robustness thresholds claimed"
+  ],
+  "next_actions_without_user": [
+    "clean reproducible scripts",
+    "correct stale joint-map documentation with addendum or patch",
+    "prepare literature review map",
+    "derive beta-discounted extension"
+  ],
+  "human_action_required": "NONE"
+}
