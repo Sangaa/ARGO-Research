@@ -1,0 +1,48 @@
+======================================================================
+Separability of the two worlds, by channel (exact rationals)
+======================================================================
+  (a) designed statistic J (match count)   TV = 0.655124
+  (b) side channel: max sampled identifier TV = 0.970308
+
+  minimum total error of a single equal-prior binary test, 1 - TV:
+      via J    : 0.3449
+      via maxID: 0.0297
+
+  the side channel is more informative by a factor of 11.6x in total error
+
+  Closed form: a test that declares N=100 whenever every sampled id
+  is <= 100 has type-I error exactly 0, and type-II error exactly
+      C(100,5)/C(200,5) = 1164/39203 = 0.029692
+  So the identifier alone decides between the two worlds with total
+  error 0.0297, against 0.3449 for the
+  statistic the design was built around.
+
+======================================================================
+Not every per-record attribute leaks -- the distinction matters
+======================================================================
+  sequential / autoincrement id  : LEAKS. 1..N is a known initial
+     segment, so extreme-value statistics of the sample bound N.
+  global sequence number         : LEAKS, same reason.
+  timestamp in a FIXED window    : does NOT leak on its own. n draws
+     from N events are ~uniform over the window whatever N is, so the
+     sampled times carry no information about the total.
+  opaque / hashed handle         : does NOT leak -- but see below.
+
+======================================================================
+The consequence: verifiability and non-disclosure are in conflict
+======================================================================
+  An opaque handle closes the leak, but the analyst then CANNOT look the
+  record up in the request register, so the match R03 requires is
+  impossible. To close the channel the CUSTODIAN must perform the match
+  and report only J.
+  But R03's assumption (2) -- 'the request match is accurate and has no
+  false positives' -- was an assumption the ANALYST could in principle
+  check by doing the matching. Moved to the custodian it becomes
+  unverifiable by the party who bears the inference.
+
+  So R03's access boundary is not merely underspecified; the two
+  requirements pull against each other:
+      disclose enough to VERIFY the match  ->  leak N
+      disclose little enough to HIDE N     ->  cannot verify the match
+  R03's next gate asks 'what the analyst can observe' and 'how request
+  matching is validated' as two independent questions. They are one.

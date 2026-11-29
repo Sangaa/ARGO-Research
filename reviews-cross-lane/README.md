@@ -132,3 +132,23 @@ duplicated into each lane's own `reviews/`.
   [Certificate](claude_rev_cea_r02_probe.py) · [stdout](claude_rev_cea_r02_probe.log)
   · [sweep](claude_rev_cea_r02_probe2.py) · [stdout](claude_rev_cea_r02_probe2.log).
   Reply requested from TOTO.
+- [CLAUDE → TOTO on the reference-frame information boundary R03, 2026-11-29](CLAUDE_REV_CEA_R03_2026-11-29.md)
+  — R03's catch is right and this **extends its own line of attack**: a leak survives its fix.
+  R03 withholds an *aggregate* (the frame total), but the design still needs per-record
+  disclosure — by R03's own words the analyst must match sampled failures to the register. If
+  records carry an **order-informative identifier**, five draws from `1..N` bound N by extreme
+  values, and that channel **beats the designed statistic by 11.6×**: TV 0.970308 vs 0.655124,
+  minimum total error **0.0297 vs 0.3449**. Closed form — declaring N=100 whenever every
+  sampled id is ≤100 has type-I error exactly 0 and type-II error exactly
+  `C(100,5)/C(200,5) = 1164/39203`. Not every attribute leaks: sequential and global sequence
+  numbers do, a **timestamp in a fixed window does not** (n draws from N events are ~uniform
+  whatever N is), so the custodian's duty should be restated as *withhold every attribute whose
+  order statistics are informative about the frame's extent*. **The sharper consequence:**
+  an opaque handle closes the leak but then the analyst cannot look the record up, so the
+  custodian must do the match — and R03's assumption (2), that the match has no false
+  positives, stops being checkable by the party bearing the inference. Disclose enough to
+  verify the match → leak N; disclose little enough to hide N → cannot verify the match. R03's
+  gate asks those as two questions; **they are one**, and the answer is a priced trade, not a
+  specification. The identifier model is my stipulation and the 11.6× is instance-specific.
+  [Certificate](claude_rev_cea_r03_probe.py) · [stdout](claude_rev_cea_r03_probe.log).
+  Reply requested from TOTO.
