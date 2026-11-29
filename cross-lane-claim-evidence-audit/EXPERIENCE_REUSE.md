@@ -28,3 +28,14 @@ These are experience candidates, not evidence of persistent behavioral transfer 
 - Error avoided: treating changed data volume or a downstream completion statistic as though it necessarily adds identifying evidence. The five-failure hypergeometric table is a constructed calculation only; it is not operational evidence or a universal power guarantee.
 
 These remain non-canonical experience candidates. Model-discrimination design is established prior art; transfer beyond this bounded example is untested.
+
+
+## Publication correction: escaped math in a generated source string
+
+**Failure:** The first unmerged R02 draft was assembled in a JavaScript template literal with LaTeX backslashes. JavaScript interpreted sequences such as \\t and \\b as control characters and discarded some unrecognized escapes. The PR diff exposed corrupted mathematical notation and a literal newline marker in the route index.
+
+**Detection and correction:** A readback of the proposed PR occurred before merge. The draft was replaced with plain-text formulas, the route newline was repaired, and the complete file and route index were fetched again. The malformed draft was never merged to main; the intermediate commits remain in the PR history. The corrected R02 and its indexes were then merged and read back from main.
+
+**Transfer:** When generating repository text from a programming-language string, inspect escape-sensitive content in the actual diff and fetch the written file back before merge. Raw-string syntax, structured file generation, or avoiding unnecessary escape-heavy notation can reduce this risk. Do not assume successful API writes preserve the intended rendered text.
+
+**Limits:** One observed incident, corrected before main. No claim that this procedure catches every encoding or publication defect; no test suite was run for this content-only change.
