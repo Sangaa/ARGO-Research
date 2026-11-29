@@ -256,5 +256,12 @@ index named the directory while that was true. An unindexed directory is the sha
 a record goes unread, and the folders a lane table most often omits are the small ones
 recording a withdrawal — where being unfindable does the most damage. The check also prints
 an advisory, not a failure, for a directory some index names but the root README does not.
-It is validated against that real case: it fails at `58a2b05` and passes on current main, so
-it is discriminating rather than vacuous. It must never be satisfied by deleting a record.
+It is validated against real cases rather than only against the present, by
+[`check_index_coverage_validate.py`](check_index_coverage_validate.py): the top-level rule
+fails at `58a2b05`, and the second-level rule fails at `f9464b2` on the nine folders that
+really were unreachable — the eleven `adaptive-diagnostics` F-studies, described in prose but
+linked from nothing, and `pascal-singmaster/toto-sparks`, eight TOTO rounds with certificates —
+and both pass once those are indexed. A rule that has only ever passed is unproven. The
+second-level rule was advisory until that debt was cleared on 2026-11-29 and only then made to
+bite, because a rule introduced on top of existing debt just gets switched off. It must never
+be satisfied by deleting a record.
