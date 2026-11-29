@@ -28,7 +28,7 @@
 
 | Folder | Latest recorded state | Gate |
 |---|---|---|
-| [candidate-gates](candidate-gates/README.md) | G02 channel-access sequencing NO-GO/CLOSE; G03 warranty-spares identification HOLD at prior-art/identification gate and NO-GO for experiments. | Reopen only with a distinct feasible question and a bounded prior-art case. |
+| [candidate-gates](candidate-gates/README.md) | G02 channel-access sequencing NO-GO/CLOSE; G03 warranty-spares identification HOLD at prior-art/identification gate and NO-GO for experiments; market-failure-signal method preserved as an unvalidated candidate only. | Reopen only after a distinct feasible question, bounded prior-art screen, and validation plan; candidate status grants no product authority. |
 | [container-yard-retrieval-order](container-yard-retrieval-order/README.md) | G01 proposed pairwise-order versus dwell-time comparison closed NO-GO at bounded prior-art gate; no simulation. | This formulation is closed; not a claim that every yard question is exhausted. |
 | [conversation-claim-context-filter](conversation-claim-context-filter/README.md) | Proposed candidate, not approved as an active lane; no results. | No active research until explicit approval and prior-art/scope gate. |
 | [mysterious-mirror-dialogue-trust](mysterious-mirror-dialogue-trust/README.md) | Candidate recommendation only; not activated and no results. | No active research until scope and evidence access are established. |
