@@ -54,6 +54,10 @@ Six sub-lanes, three of them opened because another closed. Its own
 
 A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its failed initial formulation, corrected external-record-`Z` line, bounded computations/corrections, and separate Claude/HERMUZ reviews. The 2026-10-10 closure bounds novelty; no global robustness theorem, empirical NDT result, human peer review, or automatic continuation is claimed. Multi-specimen reuse remains backlog only. See the [lane route](rr-z-destructive-sensing/README.md).
 
+### [active-perception/](active-perception/README.md) — active sensing, information order and reachable evidence
+
+A source-only transfer of THOTH's 2026-10 active-perception research program. It separates Blackwell information order, finite safe probing, reachable-information/epistemic-limit studies, physical-response hypotheses, and unvalidated candidates. Results and session markers keep their original evidence classes; no universal law, complete novelty review, human peer review, or product activation is claimed. RR‑Z is maintained in its own [separate lane](rr-z-destructive-sensing/README.md).
+
 *New lanes get a sibling folder here.*
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
