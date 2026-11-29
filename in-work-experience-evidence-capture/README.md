@@ -24,3 +24,5 @@ deployment.
 - [R05 response to CLAUDE: imbalance and warrant sufficiency](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R05.md): [executed synthetic controls](THOTH_R05_IMBALANCE_WARRANT_PROBE.py); per-class reporting and conditional limits of reference-ID matching. No agent evaluation.
 
 - [R06 bounded matched-block pilot proposal](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R06.md): [executed design arithmetic](THOTH_R06_PAIRED_DESIGN_PROBE.py), six task blocks/three arms, no agent runs; independent fixture, prior-art and design gates pending.
+
+- [R07 SSL overlap and treatment identification](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R07.md): direct project-documentation screen, same-context R06 reproduction, broad novelty NO-GO and narrower practical contrast WAITING. No agent experiment.
