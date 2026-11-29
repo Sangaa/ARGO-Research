@@ -1,0 +1,44 @@
+{
+  "schema": "ARGO-RESEARCH-RETRACTION-REGISTRY/V1",
+  "purpose": "Records deliberately withheld from this public export, so that a later transfer pass cannot republish them by accident. verify_all_transfers.py fails if any of these reappear, by path OR by content hash, so a rename does not evade the check.",
+  "authority": "Repository owner, 2026-11-29. The owner's instruction was that these are not to be published and that seats must not reintroduce them after later edits.",
+  "note_on_this_file": "This registry holds paths and Git blob hashes only. It contains none of the withheld content, and every value here is already visible in the public removal commit 9f35f7651b24322ec58ffbd51f3fbc867776671b, so the registry adds no exposure.",
+  "retractions": [
+    {
+      "lane": "thoth-basira-camera",
+      "reason": "Dedicated product work on a camera application. Device identifiers, build candidates and release hashes belong to the project, not to the public research export.",
+      "retracted_on": "2026-11-28",
+      "retraction_commit": "9f35f7651b24322ec58ffbd51f3fbc867776671b",
+      "original_retained_in": "Sangaa/ARGO-KOP (private)",
+      "paths": [
+        "thoth-basira-camera/2026-11-05/20261105__THOTH__BASIRA_REENTRY_FIRST_DISCRIMINATING_TEST_AND_FINISH_PLAN.md",
+        "thoth-basira-camera/README.md",
+        "thoth-basira-camera/source_manifest.json"
+      ],
+      "blobs": [
+        "39e89933227c8b1871bd4b32ff9c2572025f9cb0",
+        "b36decf96fb03a407dcc3edf2d18fd917919fec6",
+        "6982fb45fe09f294f71c5139ca46c4ad854cc4d5"
+      ]
+    },
+    {
+      "lane": "phone-maintenance-trash-restore",
+      "reason": "Dedicated device-maintenance work on the owner's own phone, retracted in the same decision.",
+      "retracted_on": "2026-11-28",
+      "retraction_commit": "9f35f7651b24322ec58ffbd51f3fbc867776671b",
+      "original_retained_in": "Sangaa/ARGO-KOP (private)",
+      "paths": [
+        "phone-maintenance-trash-restore/2026-11-26/R06_TRASH_DEVICE_PROBE_FINDINGS_2026-11-26.md",
+        "phone-maintenance-trash-restore/README.md",
+        "phone-maintenance-trash-restore/source_manifest.json"
+      ],
+      "blobs": [
+        "7061309485cb97eb48e5a2170fef69c351ae744b",
+        "7f2046461297ae74f84f0517a9c5aeea19c0a1d4",
+        "eecbc507856c7296282044f7f25f4aa9508e667f"
+      ]
+    }
+  ],
+  "limits": "Removing these from the current tree did not unpublish them: they were on this public repository briefly and remain in its Git history. This registry prevents REPUBLICATION into the current tree. It does not erase history and does not claim to.",
+  "if_you_think_a_retraction_is_wrong": "Do not delete an entry to publish the content. Raise it with the repository owner, who made the call. A redacted derivative that omits the project-owned material is a separate artifact and needs its own decision."
+}
