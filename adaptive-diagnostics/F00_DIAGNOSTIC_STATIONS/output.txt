@@ -1,0 +1,3 @@
+BASELINE_MINIMAL [('D1', 'D3'), ('D2', 'D3')]
+AMBIGUOUS_MINIMAL []
+AMBIGUOUS_ALL_STATIONS_COLLISIONS [('ACK_PATH_LOSS', 'REMOTE_PEER_CRASH_AFTER_COMMIT', ('accepted', 'completed', 'committed', 'sent_no_ack'))]

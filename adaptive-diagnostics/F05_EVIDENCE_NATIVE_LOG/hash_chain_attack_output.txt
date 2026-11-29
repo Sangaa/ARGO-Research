@@ -1,0 +1,6 @@
+pristine local (True, 'ok') anchored (True, 'ok')
+mutate local (False, 'hash') anchored (False, 'hash')
+reorder local (False, 'link_or_seq') anchored (False, 'link_or_seq')
+delete_middle local (False, 'link_or_seq') anchored (False, 'link_or_seq')
+truncate local (True, 'ok') anchored (False, 'length')
+rewrite_all local (True, 'ok') anchored (False, 'head')

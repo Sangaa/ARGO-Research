@@ -58,6 +58,10 @@ A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its f
 
 A source-only transfer of THOTH's 2026-10 active-perception research program. It separates Blackwell information order, finite safe probing, reachable-information/epistemic-limit studies, physical-response hypotheses, and unvalidated candidates. Results and session markers keep their original evidence classes; no universal law, complete novelty review, human peer review, or product activation is claimed. RR‑Z is maintained in its own [separate lane](rr-z-destructive-sensing/README.md).
 
+### [adaptive-diagnostics/](adaptive-diagnostics/README.md) — adaptive diagnosis and bounded recovery
+
+A source-preserving transfer of THOTH's bounded synthetic work on diagnosability, noisy/multiple faults, evidence integrity, ambiguous success, repair limits, diagnostic-history retention, and privacy minimization. Each F00/F04–F13 line retains its own evidence class. No production or Android runtime claim is made; Android/phone stages remain in KOP.
+
 *New lanes get a sibling folder here.*
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks

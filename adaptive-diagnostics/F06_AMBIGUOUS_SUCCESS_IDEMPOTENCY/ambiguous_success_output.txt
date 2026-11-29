@@ -1,0 +1,8 @@
+NAIVE_RESPONSE_LOST_RETRY server_value= 2 first= {'value': 1} retry= {'value': 2}
+IDEMPOTENT_RESPONSE_LOST_RETRY server_value= 1 first= {'value': 1, 'replay': False} retry= {'value': 1, 'replay': True}
+PARAMETER_MISMATCH {'error': 'IDEMPOTENCY_KEY_PARAM_MISMATCH'}
+AFTER_DEDUP_PRUNE_LATE_RETRY server_value= 2 result= {'value': 2, 'replay': False}
+WINDOW BEFORE_LOCAL_COMMIT server_value= 0 outbox= {} trace= ['crash']
+WINDOW AFTER_LOCAL_COMMIT_BEFORE_SEND server_value= 1 outbox= {'M-001': {'params': {'delta': 1}, 'state': 'ACKED'}} trace= ['local_intent_plus_outbox_commit', 'crash', 'restart', 'retry_send', 'server_apply', 'local_ack']
+WINDOW AFTER_SERVER_COMMIT_BEFORE_RESPONSE server_value= 1 outbox= {'M-001': {'params': {'delta': 1}, 'state': 'ACKED'}} trace= ['local_intent_plus_outbox_commit', 'server_apply', 'response_lost', 'crash', 'restart', 'retry_send', 'server_replay', 'local_ack']
+WINDOW AFTER_RESPONSE_BEFORE_LOCAL_ACK server_value= 1 outbox= {'M-001': {'params': {'delta': 1}, 'state': 'ACKED'}} trace= ['local_intent_plus_outbox_commit', 'server_apply', 'response_received', 'crash', 'restart', 'retry_send', 'server_replay', 'local_ack']

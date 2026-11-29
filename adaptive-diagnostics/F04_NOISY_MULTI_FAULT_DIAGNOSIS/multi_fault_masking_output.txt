@@ -1,0 +1,14 @@
+SIGNATURE ('not_accepted', 'not_reached', 'not_reached', 'not_reached')
+  INGRESS_DROP
+  INGRESS_DROP+WORKER_STALL
+  INGRESS_DROP+DB_LOCK
+  INGRESS_DROP+ACK_PATH_LOSS
+SIGNATURE ('accepted', 'stalled', 'not_reached', 'not_reached')
+  WORKER_STALL
+  WORKER_STALL+DB_LOCK
+  WORKER_STALL+ACK_PATH_LOSS
+SIGNATURE ('accepted', 'started', 'not_committed', 'not_reached')
+  DB_LOCK
+  DB_LOCK+ACK_PATH_LOSS
+SIGNATURE ('accepted', 'completed', 'committed', 'sent_no_ack')
+  ACK_PATH_LOSS
