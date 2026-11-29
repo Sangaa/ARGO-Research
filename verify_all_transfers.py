@@ -22,6 +22,12 @@ THE TWO SHAPES, both declaring "ARGO-RESEARCH-TRANSFER-MANIFEST/V1":
                    the manifest; it is the nature of a redacted derivative. It
                    IS a defect that the two shapes share a schema name.
 
+It also enforces RETRACTED_RECORDS.json: records the owner has withheld from this
+public export must not reappear, and the check is by content hash as well as by
+path so that a rename does not slip past it. That guard exists because a lesson
+written in a README did not stop the same material being transferred twice in
+fifteen minutes; a failing check does not depend on anyone remembering.
+
 WHAT THIS PROVES: for BYTE_IDENTICAL lanes, that each published record is
 byte-identical to its declared source blob. AND, across lanes, that no REDACTED
 derivative's source blob is also published in full somewhere in this repository
@@ -72,9 +78,46 @@ def resolve(lane: pathlib.Path, name: str) -> pathlib.Path | None:
 
 
 def main() -> int:
+    # --- retraction guard, before anything else
+    reg = HERE / "RETRACTED_RECORDS.json"
+    if reg.is_file():
+        R = json.loads(reg.read_text(encoding="utf-8"))
+        banned_paths, banned_blobs = {}, {}
+        for item in R["retractions"]:
+            for q in item["paths"]:
+                banned_paths[q] = item["lane"]
+            for b in item["blobs"]:
+                banned_blobs[b] = item["lane"]
+        print(f"retraction registry: {len(R['retractions'])} withheld lane(s), "
+              f"{len(banned_paths)} path(s), {len(banned_blobs)} content hash(es)")
+        back = []
+        for q, lane in banned_paths.items():
+            if (HERE / q).exists():
+                back.append(f"RETRACTED PATH REAPPEARED [{lane}] {q}")
+        for f in HERE.rglob("*"):
+            if f.is_file() and ".git/" not in str(f):
+                h = git_blob_sha1(f)
+                if h in banned_blobs:
+                    back.append(f"RETRACTED CONTENT REAPPEARED [{banned_blobs[h]}] "
+                                f"as {f.relative_to(HERE)} (hash {h[:12]})")
+        if back:
+            print("  RETRACTION GUARD FAILED")
+            for b in back:
+                print("   -", b)
+            print("  These records are withheld by the owner's decision. Do not delete")
+            print("  the registry entry to publish them; raise it with the owner.")
+            for b in back:
+                failures.append(b)
+        else:
+            print("  retraction guard: ok, none of the withheld records are present")
+    else:
+        print("retraction registry: RETRACTED_RECORDS.json not found -- guard NOT run")
+    print()
+
     manifests = sorted(HERE.rglob("source_manifest.json"))
     print(f"transfer manifests found: {len(manifests)}\n")
     failures, notes, unread = [], [], []
+
     redacted_sources = {}        # lane -> declared source blob
     published_blobs = {}         # blob -> list of published paths
     counts = {"BYTE_IDENTICAL": 0, "REDACTED": 0, "UNRECOGNISED": 0}
