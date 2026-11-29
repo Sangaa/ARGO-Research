@@ -1,0 +1,152 @@
+========================================================================
+PART 1 -- LABEL-ARRIVAL LAG vs EVENT WINDOW
+========================================================================
+A rumour carries no authoritative label when it appears. Under a strict
+no-lookahead rule, a design may use only what was known inside its window.
+
+  CASE A label-arrival lag is an INTERVAL because the rumour timestamp
+  is date-only:  [1.604, 2.603] days = [2310, 3749] minutes
+
+  fraction of this case's label available INSIDE a window of width W:
+   W            label inside window?
+   ±5 min       never
+   ±30 min      never
+   ±1 day       never
+   ±2 days      sometimes (depends on the unknown hour)
+   ±3 days      always
+   ±7 days      always
+
+  So at ±30 minutes the label is NEVER available: True
+  CONSEQUENCE: any model whose prediction depends on the rumour's CATEGORY
+  (true leak / false rumour / correction) is NOT prospectively testable at
+  intraday horizons for a case like this. The category is a LATER label.
+  This is the owner's and TOTO's rule -- labels determined later must not
+  enter earlier predictions -- turned into a window constraint.
+
+========================================================================
+PART 2 -- DATE-ONLY EVENT TIMESTAMPS DESTROY INTRADAY WINDOWS
+========================================================================
+If t=0 is known only to the day, and the window is narrow, the true event
+instant usually falls OUTSIDE the assumed window. Expected fraction of the
+window that can contain the true instant, t uniform over the day:
+
+   window        expected capture      effect retained
+   ±5 min               1/144      0.69%
+   ±15 min               1/48      2.08%
+   ±30 min               1/24      4.17%
+   ±1 hour               1/12      8.33%
+   ±4 hours               1/3     33.33%
+   ±12 hours                1    100.00%
+   ±1 day                   1    100.00%
+
+  At ±30 minutes with a date-only timestamp: 1/24 = 4.17%.
+  95.83% of any true effect is expected to fall outside the
+  window and be scored as noise. The window must reach +-12 hours before
+  capture is certain, by which point a trading day and every macro release
+  in it are inside the window too.
+  exact value check 60/1440 == 1/24: True
+
+  CASE B is exactly this situation: multiple independent sources agree
+  the Egypt float was 2016-11-03, and none of the retrieved ones gives a
+  time of day. Date agreement is NOT timestamp
+  agreement, and only the latter supports an intraday window.
+
+========================================================================
+PART 3 -- A RUMOUR INSIDE A REAL-EVENT WINDOW IS NOT IDENTIFIABLE
+========================================================================
+Case A's fake image circulated while verified attacks on Dubai were under
+way. Two events in one window: a dummy-variable event study cannot
+separate them. Design matrix columns are the two event indicators over
+the shared window; compute their exact correlation and the variance
+inflation factor VIF = 1/(1-r^2).
+
+   separation / window   overlap   r              VIF
+     0 / 120 min           120             1   infinite (singular)
+    15 / 120 min           105          -1/8   1.016
+    30 / 120 min            90          -1/4   1.067
+    60 / 120 min            60          -1/2   1.333
+    90 / 120 min            30          -3/4   2.286
+   119 / 120 min             1      -119/120   60.251
+   120 / 120 min             0            -1   infinite (singular)
+
+  BOTH EXTREMES ARE SINGULAR, and the second one is the interesting half.
+  At separation 0 the columns are IDENTICAL (r = 1): no estimator can
+  attribute a move to either event. The owner's lead sits here -- the fake
+  image and the verified attacks are not separable at any window holding
+  both.
+  At separation = W the windows are DISJOINT AND ADJACENT, and r = -1
+  exactly: within a sample that is only the union of the two windows,
+  every observation belongs to exactly one event, so the two indicators
+  and the intercept are again collinear. Separation alone does NOT buy
+  identification.
+  WHAT DOES: observations OUTSIDE both windows. Identification comes from
+  the non-event periods, not from the gap between the events. A sample
+  built only from event windows is degenerate however far apart they are.
+
+  r = +1 at separation 0, r = -1 at separation W, |r| < 1 strictly
+  between: True
+  and |r| rises monotonically across the interior as the windows pull
+  apart: True  (|r| = ['1/8', '1/4', '1/2', '3/4', '119/120'])
+
+  CORRECTION TO THIS CERTIFICATE. Its first version special-cased zero
+  overlap to r = 0 and reported VIF = 1.000 at separation W -- i.e. it
+  reported the disjoint case as the WELL-CONDITIONED one, which is the
+  opposite of the truth, and it hid the second singularity entirely. The
+  error surfaced because a monotonicity check on r failed; the check was
+  written for the wrong quantity, and chasing why it failed found the
+  wrong formula underneath it.
+
+========================================================================
+PART 4 -- WHAT THE THREE NUMBERS JOINTLY ALLOW
+========================================================================
+For a rumour event to support an intraday, category-conditional,
+identifiable event study, ALL of these must hold:
+  (1) rumour timestamp known to the minute, not the day;
+  (2) authoritative label available inside the window, or the design must
+      not condition on category at all;
+  (3) no other event inside the window.
+
+  Case A fails (1), fails (2), and fails (3).
+  Case B fails (1), and its denial side fails verification outright.
+
+  So of the 2 cases carried into this first study, the number that support
+  an intraday category-conditional identifiable design is: 0
+
+  That is not a null result about markets. It is a FEASIBILITY result about
+  DESIGNS, and it is the reason this study spent no price data: the design
+  the direction describes cannot be run on cases of this kind, and finding
+  that out costs nothing compared with running it and reporting noise.
+
+========================================================================
+PREREGISTRATION PARAMETERS IMPLIED (proposal to TOTO/HORUS/SEMER)
+========================================================================
+  P-1  Admit an event only if its FIRST-PUBLICATION timestamp is
+       independently verified to the minute from a primary source.
+       Date-only sources are admissible as CONTEXT, never as t=0.
+  P-2  Record a VERIFICATION-STATUS TIMELINE per event: unlabeled from
+       first publication, labeled only from the authoritative label's own
+       timestamp. A design may read the label only at or after that
+       instant. Category-conditional predictions are therefore barred at
+       horizons shorter than the measured label lag.
+  P-3  Declare an event CONFOUNDED and exclude it from the primary sample
+       if any other verified event falls inside its window; keep it in a
+       preserved confounded set rather than deleting it.
+  P-4  Fix the window BEFORE seeing prices, and justify its width from
+       Part 2: narrow windows require minute-level timestamps.
+  P-5  Carry false and refuted rumours as FIRST-CLASS cases. Case A is
+       such a case: the depicted event did not happen, so it is a
+       null/false-positive observation by construction, not a failure.
+
+NOT CLAIMED ANYWHERE ABOVE: any price move, volatility change, spread or
+  volume effect, any causal link, and any incremental predictive value
+  over B0 or frozen M1. No forecast is issued. P001-P004 are untouched.
+  M2/M3 remain shadow. Nothing here is a market-impact assertion.
+
+EVIDENCE CLASS: MEASURED for the lag interval, the capture fractions, the
+  correlation/VIF table, and the per-case screening. The screening count
+  is over the 2 cases carried here and is NOT a population estimate --
+  2 cases cannot estimate a rate, and none is offered.
+  DERIVED: the reading that (1)-(3) are jointly necessary.
+  UNVERIFIED: the CBE-governor denial's timestamp. Excluded, not guessed.
+
+PROBE=PASS
