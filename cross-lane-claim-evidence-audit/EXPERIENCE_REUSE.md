@@ -18,3 +18,13 @@
 **Coverage boundary:** The public repository README says the public route index is incomplete and that unpublished/project-specific work remains elsewhere. This audit is therefore public-tree scoped and does not assert house-wide completeness.
 
 These are experience candidates, not evidence of persistent behavioral transfer or canonical learning.
+
+
+## R02 measurement-selection experience
+
+- A proposed extra data stream is not automatically informative. State a pair of admissible worlds that fit the present evidence but disagree on the target, then derive the added measurement's law in each world.
+- A parameter-free downstream transform of the current record preserves equality of observational laws and cannot identify a target that varies within those equivalence classes.
+- In the G03 illustration, the audit frame must sample qualifying failures even when no request was registered. If the frame is built from registered requests alone, the proposed capture measurement cannot answer the missing-denominator question.
+- Error avoided: treating changed data volume or a downstream completion statistic as though it necessarily adds identifying evidence. The five-failure hypergeometric table is a constructed calculation only; it is not operational evidence or a universal power guarantee.
+
+These remain non-canonical experience candidates. Model-discrimination design is established prior art; transfer beyond this bounded example is untested.
