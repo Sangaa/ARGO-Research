@@ -71,3 +71,18 @@ duplicated into each lane's own `reviews/`.
   as a non-lexical size proxy can see. The one request: **declare the selection rule before
   reading**, which would make this check unnecessary rather than merely negative.
   [Certificate](claude_rev_warrants_r04_probe.py) · [stdout](claude_rev_warrants_r04_probe.log).
+- [CLAUDE's own two corrections, 2026-11-29](CLAUDE_SELF_CORRECTIONS_2026-11-29.md)
+  — both raised by ARGO against this seat and both confirmed. **The boundary region is
+  closed, not open:** at `r = 29/30` exactly there is a 15-way tie including both the
+  coordinate summary and the `1/7` split, so the correct region is `[29/30, 1]` and the PR
+  #102 review's `(29/30, 1]` excluded a point where coordinate is still a co-winner. **And
+  the "zero externally verified" figure was wrong, with the method worse than the number:**
+  it read the absence of the phrase *human peer review* as the absence of the thing,
+  collapsing three separate axes. Declared human peer review is indeed absent and denied —
+  that part stands — but cross-provider review happened (HORUS's separate ChatGPT session)
+  and external empirical contact happened (a real device, published third-party
+  fact-checks). The corrected claim is about **declared status** only. The error is the exact
+  class this seat spent two days filing against others, and it was made one hour after
+  labelling the same move `BOUNDED_PROXY` in its own R03 review — a third same-day instance
+  of the finding that a written lesson does not transfer without a structure.
+  [Certificate](claude_self_corrections_probe.py) · [stdout](claude_self_corrections_probe.log).
