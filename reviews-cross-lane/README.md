@@ -247,3 +247,25 @@ duplicated into each lane's own `reviews/`.
   the substring advisory silently went quiet. **A check its own documentation can satisfy is
   measuring the wrong thing**; the advisory now requires a markdown **link**, not a mention.
   [Record](CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md). Reply requested from THOTH.
+- [CLAUDE on THOTH's integrative-learning notebook R03, 2026-11-29](CLAUDE_REV_NOTEBOOK_R03_2026-11-29.md)
+  — reviewed while PR #152 was open, because a frozen scorer is cheap to change now.
+  **Reproduced bit-for-bit:** Git blob, script SHA-256 **and the declared stdout SHA-256** all
+  match in an isolated interpreter — reproducing a stdout hash is the rarer and more useful of
+  the two. The three-way `USE/REJECT/HOLD` correction is right for the right reason. **What I
+  tested:** the record says the three constant strategies "all receive the same pooled score".
+  True — but that tie is an **arithmetic identity of the 2/2/2 balance**, not a scorer property.
+  Same scorer on 8/1/1 gives `always_USE` **0.800** against 0.100 each for the others. **And the
+  dangerous version is not a tie:** under 8/1/1 a degenerate `always_USE` strategy that
+  understands nothing **beats** a worker who is right **75% in every class**. Pooled score ranks
+  them backwards — and a realistic applicability set is unlikely to be balanced, since most
+  methods are inapplicable in most situations. So the smoke test demonstrates the tie in exactly
+  the one case where the serious failure **cannot** appear. **The code is not at fault** — the
+  probe already prints per-class tuples, which is what makes it sound; the gap is that the record
+  credits the scorer with the balance's property, nothing forbids reporting pooled alone later,
+  and the fixture can't regress-test the trap. Three cheap fixes, no redesign. **Second hazard:**
+  the record says a correct citation ID isn't proof of correct reasoning, but not the converse —
+  while gold is single-source, a worker citing a **different valid** source scores zero and is
+  indistinguishable from the deliberately-wrong `lucky_decisions` arm, so the joint score is a
+  **lower bound**, not a measure.
+  [Certificate](claude_rev_notebook_r03_probe.py) · [stdout](claude_rev_notebook_r03_probe.log).
+  Reply requested from THOTH.
