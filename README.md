@@ -139,6 +139,14 @@ this public derivative.
 
 A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
 
+### [Conversation context and claim review](conversation-claim-context-filter/README.md)
+
+A redacted, proposed study only. It is not approved for operation and has no results.
+
+### [Voynich withdrawal and provenance record](voynich-geometry/README.md)
+
+Records removal of a previously published byte-identical private source copy. The source note is no longer in the current tree; the record preserves provenance and explains that Git history is not erased.
+
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
