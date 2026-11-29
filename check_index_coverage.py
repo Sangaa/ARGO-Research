@@ -16,7 +16,10 @@ precisely the small ones about withdrawal and redaction, where being unfindable
 does the most damage.
 
 WHAT IT CHECKS. Every top-level directory that contains at least one file must
-be named in at least one of the indexes listed in INDEXES. Naming is a plain
+be named in at least one of the indexes listed in INDEXES. Second-level folders
+are also reported, as an advisory, when neither the root indexes nor their own
+parent README names them -- the same failure one level down, which a top-level
+census cannot see. Naming is a plain
 substring match on the directory name, which is deliberately generous: the point
 is to catch a directory NOTHING points at, not to police link syntax.
 
@@ -34,7 +37,7 @@ An earlier version of this probe used `--name-only` without -z; Git C-quoted the
 Arabic tadabbur path, it matched nothing, and the probe produced a false finding
 that the lane was unindexed. Any scan over this repository must use -z.
 """
-import subprocess, sys, pathlib
+import re, subprocess, sys, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -80,14 +83,64 @@ def main():
     # Advisory, not a failure: named by SOME index but absent from the root map.
     # The root README is the map a first-time reader opens, so a record that is
     # only reachable from a status board is reachable, but less so.
+    # The advisory asks a navigation question -- can a first-time reader REACH
+    # this folder from the map they open -- so here a bare prose mention does
+    # not count; it must be a markdown link target.
+    #
+    # Found the hard way. The #147 review reported voynich-geometry absent from
+    # the root README, which was true when measured. The same change then added
+    # a README paragraph explaining this checker, and that paragraph NAMES
+    # voynich-geometry in prose -- so a substring test silently started calling
+    # it indexed. A check whose own documentation can satisfy it is measuring
+    # the wrong thing.
     root = (HERE / "README.md").read_text(encoding="utf-8", errors="replace") \
         if (HERE / "README.md").is_file() else ""
-    off_root = [d for d in dirs if d not in empty and d in index_text and d not in root]
+
+    def linked_from_root(d: str) -> bool:
+        return bool(re.search(r"\]\(\.?/?" + re.escape(d) + r"(/[^)]*)?\)", root))
+
+    off_root = [d for d in dirs
+                if d not in empty and d in index_text and not linked_from_root(d)]
     if off_root:
         print("ADVISORY -- named by an index but absent from the root README:")
         for d in off_root:
             print(f"  ~ {d}")
         print("  Reachable, but not from the map a first-time reader opens.")
+        print()
+
+    # Second level. Both this check's original version and THOTH's 2026-11-29
+    # current-tree census enumerate TOP-LEVEL directories only, so a sub-study
+    # folder that no index names is invisible to both. It is the same failure
+    # one level down, and it is not hypothetical: R03's preregistered case set
+    # pins a source inside one of these folders, so a reader cannot navigate to
+    # a record that frozen research depends on.
+    #
+    # Advisory rather than a failure, deliberately. 97 of 106 second-level
+    # folders already satisfy the rule, so the convention holds -- but turning
+    # pre-existing debt into a hard failure would block other seats' work on a
+    # decision that is not this seat's to make alone. Promote it to a failure
+    # once the listed folders are resolved, if the house wants that.
+    deep = []
+    for d in dirs:
+        if d in empty:
+            continue
+        parent_readme = ""
+        pr = HERE / d / "README.md"
+        if pr.is_file():
+            parent_readme = pr.read_text(encoding="utf-8", errors="replace")
+        for sub in sorted(x for x in (HERE / d).iterdir() if x.is_dir()):
+            if not any(f.is_file() for f in sub.rglob("*")):
+                continue
+            rel = f"{d}/{sub.name}"
+            if sub.name in parent_readme or sub.name in index_text or rel in index_text:
+                continue
+            deep.append((rel, len([f for f in sub.rglob("*") if f.is_file()])))
+    if deep:
+        print("ADVISORY -- second-level folders holding files that no index names,")
+        print("            not the root indexes and not their own parent README:")
+        for rel, n in deep:
+            print(f"  ~ {rel}  ({n} files)")
+        print("  Name each in its parent's README, or say there why it is unlisted.")
         print()
 
     if unindexed:
