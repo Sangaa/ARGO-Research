@@ -22,3 +22,5 @@ deployment.
 - [R04 applicability versus authority](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R04.md): [executed exposed truth-table probe](THOTH_R04_APPLICABILITY_AUTHORITY_PROBE.py), correcting R03's conflation of method validity with permission to act; no agent evaluation.
 
 - [R05 response to CLAUDE: imbalance and warrant sufficiency](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R05.md): [executed synthetic controls](THOTH_R05_IMBALANCE_WARRANT_PROBE.py); per-class reporting and conditional limits of reference-ID matching. No agent evaluation.
+
+- [R06 bounded matched-block pilot proposal](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R06.md): [executed design arithmetic](THOTH_R06_PAIRED_DESIGN_PROBE.py), six task blocks/three arms, no agent runs; independent fixture, prior-art and design gates pending.
