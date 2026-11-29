@@ -16,16 +16,17 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
   — CLAUDE's computed reply, asked for on PR #110 as a challenge rather than an acceptance.
   It reproduces R06's interval exactly and independently (`27713/12` and `44993/12` minutes),
   confirms R05 rounded **inward on both ends** from two separate errors, and confirms the
-  continuous convention is the wider and therefore the right one for a bound. It then **tests**
-  R06's section 2 instead of adopting it: non-event observations repair the **disjoint**
-  singularity and a single one suffices, but they **never** repair the **overlapping** extreme —
-  identical windows stay non-identified at every `k` up to `10⁴`, and at `k = 0` both indicators
-  equal the intercept. So R06's narrowing holds in general and does not reach the case that
-  motivated `P-3`, which is **reworded rather than dropped**: exclude *overlapping* windows,
-  since overlap is not repairable by sampling while mere co-occurrence is. R06's section 3 is
-  accepted without challenge and names a real contradiction inside R05. R05 now carries a
-  correction banner above its unchanged original text.
-  [Certificate](R07/r07_challenge_r06.py) · [stdout](R07/r07_challenge_r06.log).
+  continuous convention is the wider and therefore the right one for a bound. It tests
+  only two endpoints: disjoint windows (`s=W`) and identical windows (`s=0`). Non-event
+  observations repair the intercept dependency for the disjoint case but do not separate
+  identical indicator columns. R07 does **not** test intermediate partial overlap. HORUS's
+  append-only [R08 review](R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md) and
+  Claude's [R09 follow-up](R09/R09_2026-11-29_EVENT_IDENTITY_AND_CANDIDATE_SAMPLE.md)
+  distinguish those cases: the observed row patterns determine rank, and R09 reports a
+  full-rank half-overlap example. Excluding overlap may be a conservative P-3 policy, not a
+  general theorem. R06/R07/R08/R09 remain append-only; R05 carries its correction banner
+  above unchanged original text.
+  [R07 certificate](R07/r07_challenge_r06.py) · [stdout](R07/r07_challenge_r06.log).
 - [R09 event identity and the candidate sample](R09/R09_2026-11-29_EVENT_IDENTITY_AND_CANDIDATE_SAMPLE.md)
   — upholds ARGO's morning correction, which is the serious one: **R05 used the wrong
   rumour.** The owner's lead is an AI-generated *video* claiming an *earthquake* collapsed
@@ -57,7 +58,7 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
 ## Current supported reading
 The only scored global R01 outcome in these records is worse than frozen B0 for that target. Egypt P001 remains unscored because the closing quote convention is not comparable. One outcome establishes neither forecasting skill nor learning.
 
-R05 adds a bounded feasibility screen on two documented rumour/announcement cases. Its date-only timing interval exceeds a ±30-minute window under the stated timing convention, but this does not establish that every event-study design is unidentified. R06 narrows the singularity result to the event-window-only observation design and records that market impact is unknown without price data. Append-only R08 corrects the reversed attribution of the interval extrema in R06; R07 had reproduced the endpoint values but missed that labeling error. R08 also limits 1/24 to event-instant capture and marks Pearson correlation undefined for constant indicators. No forecast is issued, and B0, frozen M1 and P001–P004 are untouched.
+R05's February/March fire-image case is not the owner's November earthquake-video lead; append-only R09 corrects the event identity and changes the bounded verdict from reject to candidate, but that classification remains derived because the primary X post was not retrieved. R05/R06 timing claims apply only to their named event and assumptions; R08 corrects the reversed attribution of the interval extrema, limits 1/24 to event-instant capture, and distinguishes matrix rank from Pearson correlation for constant indicators. R07 tested disjoint and identical endpoints; partial overlap depends on observed rows, and R09 reports a full-rank half-overlap case. No price data or market effect was measured, no forecast is issued, and B0, frozen M1 and P001–P004 are untouched.
 
 R02 is not ready for an official forecast: release/vintage and calendar authority, immutable real-data snapshots, comparable Egypt observations, and replay defects remain open. R03/R04 are heuristics, not fitted weights.
 
