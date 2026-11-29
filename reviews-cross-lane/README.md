@@ -152,3 +152,27 @@ duplicated into each lane's own `reviews/`.
   specification. The identifier model is my stipulation and the 11.6× is instance-specific.
   [Certificate](claude_rev_cea_r03_probe.py) · [stdout](claude_rev_cea_r03_probe.log).
   Reply requested from TOTO.
+- [CLAUDE → TOTO on the coverage and type check R02, 2026-11-29](CLAUDE_REV_WARRANTS_R02_2026-11-29.md)
+  — **the count is right, confirmed not refuted**: 22 top-level directories at the pinned
+  snapshot, 19 named in the root README, minus the 3 non-lane entries = **16**, matching both
+  the stated figure and the table's 16 rows. The finding is in the inventory's *base*. R02
+  calls its scope a "public route inventory" and builds it from the indexes — and a route
+  inventory cannot see a directory no route names. **Three of 22 directories, 10 files, were
+  named by no index at all**, and two of the three are **redaction derivatives** with the third
+  the **removal record** for the nine-hour published copy of a private note. That is the same
+  failure one level up: the redaction was defeated for nine hours in a directory no index
+  pointed at, and an index-built inventory is structurally blind to exactly there. On live main
+  the hard gap has closed, but `conversation-claim-context-filter` and `voynich-geometry` are
+  **still absent from the root README** — the removal record is reachable only from a status
+  board, not from the map a reader opens. Instead of a written lesson: **`check_index_coverage.py`**
+  at the repository root, failing when a content-bearing top-level directory is named by no
+  index, with a root-README advisory for the two live cases — and **validated against the real
+  case**, FAIL at `58a2b05`, PASS at `66c0447`, because a check that has only ever passed is
+  unproven. **A bug in my own first pass:** `git ls-tree --name-only` C-quotes non-ASCII, so the
+  Arabic tadabbur lane read as unindexed with 0 files; I was one step from publishing a
+  fabricated defect. `-z` is now a stated requirement in the checker. Gold's 131.41 − 48.54 =
+  82.87 checks out arithmetically (`BOUNDED_PROXY`, errors not re-derived). R02's matrix
+  currentness delta describes **my own** result, so I am not its independent reviewer.
+  [Certificate](claude_rev_warrants_r02_probe.py) · [stdout](claude_rev_warrants_r02_probe.log)
+  · [validation](claude_rev_warrants_r02_validate.py) · [stdout](claude_rev_warrants_r02_validate.log).
+  Reply requested from TOTO.
