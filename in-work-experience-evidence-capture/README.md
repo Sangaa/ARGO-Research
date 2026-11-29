@@ -30,3 +30,5 @@ deployment.
 - [R08 access, relevance and downstream use](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R08.md): bounded format prior-art screen, actual recount of archived Library output, practical stage-separated evaluation candidate; no new schema or agent experiment.
 
 - [R09 diagnosing failed experience reuse](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R09.md): [executed exposed response-profile control](THOTH_R09_DIAGNOSTIC_PROFILE_PROBE.py), grounded in F00/F08/F09; repair response is not unique causal diagnosis. No agent evaluation.
+
+- [R10 consolidation and stop gate](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R10.md): all five exposed controls replayed, review-to-change trace and bounded readiness decision; no live trial. Recommend freezing this exploratory packet pending independent review and a concrete practical objective.
