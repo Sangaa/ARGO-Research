@@ -99,7 +99,7 @@ It preserves selected corrections and explicitly does not prove persistent trans
 
 ### [Cross-lane evidence warrants](cross-lane-evidence-warrants/README.md)
 
-An exploratory audit of 14 research routes. It identifies a possible common record structure—typed warrant, inference bridge, claim scope and unresolved remainder—while preserving the differences among proof, computation, observation, literature and reported experience. Not independent validation or a novelty claim.
+An exploratory audit: R01 is pinned to 14 lanes in its original snapshot; R02 reads the later 16-lane public map and stress-tests five warrant families. The shared record schema preserves the differences among proof, computation, observation, literature and method/session records. No full-corpus validation, novelty claim, or independent review.
 
 ### [THOTH vision and perception](thoth-vision-perception/README.md)
 
