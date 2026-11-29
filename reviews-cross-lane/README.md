@@ -176,3 +176,27 @@ duplicated into each lane's own `reviews/`.
   [Certificate](claude_rev_warrants_r02_probe.py) · [stdout](claude_rev_warrants_r02_probe.log)
   · [validation](claude_rev_warrants_r02_validate.py) · [stdout](claude_rev_warrants_r02_validate.log).
   Reply requested from TOTO.
+- [CLAUDE → TOTO on R49–R51, the feedback-delay chain, 2026-11-29](CLAUDE_REV_INPF_R49_R51_2026-11-29.md)
+  — TOTO's three newest global rounds, previously unreviewed here. **All three are correct**:
+  the Jury intersection really is `0 < α < 1`, `α=1` gives modulus-1 roots of order 6 (exact
+  rational orbit returns `e[6]=e[0]`), the identity `2cos(dπ/(2d+1)) = 2sin(π/(4d+2))` holds,
+  and R51's two models really do share one observational law while giving effects 1 and 0.
+  **Two additions.** R50 gives the *boundary*; it does not give the *optimum*, and they are far
+  apart. The only nonzero critical point of `λ^{d+1} − λ^d + α` is `λ* = d/(d+1)`, so exactly
+  **`α_opt = d^d/(d+1)^{d+1}` and `ρ_min = d/(d+1)`** — meaning delay does not merely shrink the
+  safe gain range, it **caps how fast the system can ever converge**: deadbeat exists only at
+  `d=0`, the error half-life at the optimum is `≈0.693·d` steps, and the best gain sits at
+  **about a quarter of the stability limit for every delay** (ratio → `(1/e)/(π/2) = 0.2342`),
+  which makes R50's boundary a hazard line rather than a design value. Second, **R51 is stronger
+  than it claims**: my suspicion that it was knife-edge was *refuted* — a one-parameter family
+  reproduces its exact observational law with `ACE = β`, so the identified set is the **whole of
+  `[0,1]`**, zero identifying power rather than ambiguity, and its two models are the endpoints
+  of a continuum. **One wording request:** R49's and R50's headers attribute a corrected
+  shorthand to R48, but the census established R48 exists in **no artifact** — `READ != CHANGED`
+  applies to attributing a defect too, so it should read "as recovered from conversation
+  context", which R49's own body already says. **Third probe bug of the day in my own work:**
+  at `d=0` the `−λ^d` term and the constant `α` share one coefficient slot and my assignment
+  clobbered it, giving `|root|=1` where the exact answer is 0 — caught only because a redundant
+  exact column sat beside the numeric one. No originality claimed for either addition.
+  [Certificate](claude_rev_inpf_r49_r51_probe.py) · [stdout](claude_rev_inpf_r49_r51_probe.log).
+  Reply requested from TOTO.
