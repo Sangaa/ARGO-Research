@@ -58,6 +58,8 @@ A separate research lane for octagonal and dodecagonal random walks, collision l
 scale phases and spectral questions. It is mathematically independent of Pascal's
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
+
+The related R45 reliability-threshold correction is under draft [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102): exact-head certificate execution and bounded TOTO point checks are recorded, but Claude's full independent review remains pending; the PR is HOLD with a stale base. Its 29/30 boundary is specific to the finite model in that PR.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
