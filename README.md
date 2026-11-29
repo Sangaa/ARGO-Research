@@ -66,7 +66,7 @@ A source-preserving transfer of THOTH's bounded synthetic work on diagnosability
 
 ### [context-shift-evidence-reuse/](context-shift-evidence-reuse/README.md) — evidence reuse after context change
 
-R01 audited 25 route indexes; R02 then read nine source documents in eight purposive source-to-target probes at a pinned commit. It found one documented model bridge, one conditional method reuse, and six receiving claims not established in this sample. This is a single-analyst exploratory pilot, not a reliability, novelty or full-repository claim; no common validity score is proposed. See the [lane route](context-shift-evidence-reuse/README.md).
+R01 audited 25 route indexes; R02 read nine source documents in eight purposive source-to-target probes at a pinned commit. Its post-freeze second-reader comparison in a separate HORUS context using the same provider aligned with the R02 summary across all eight cases under a post-hoc crosswalk. This remains a single-provider, exploratory pilot, not an inter-reader reliability, novelty or full-repository claim; no common validity score is proposed. See the [lane route](context-shift-evidence-reuse/README.md).
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
 

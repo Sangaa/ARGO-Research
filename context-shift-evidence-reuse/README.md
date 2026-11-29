@@ -15,6 +15,7 @@ The repository already has cross-lane audits of claim-to-warrant boundaries. Thi
 - [R01 — context-shift and evidence-reuse audit](R01_CONTEXT_SHIFT_EVIDENCE_REUSE_AUDIT.md)
 - [R02 — source-level context-shift audit](R02_SOURCE_LEVEL_CONTEXT_SHIFT_AUDIT.md)
 - [R02 source manifest](R02_SOURCE_MANIFEST.json)
+- [R02 post-freeze second-reader comparison](R02_SECOND_READER_COMPARISON_2026-11-29.md)
 - [R01 pinned route manifest](SOURCE_MANIFEST.json)
 
 ## R01 result at this stage
@@ -28,6 +29,10 @@ The first synthesis is that a generic “reuse score” would collapse different
 R02 sampled nine source documents in eight deliberately selected source-to-target probes. It found one documented analytical bridge (the common-capture to unit-heterogeneous model transition in the failure/request records), one conditional method reuse (identifier-time decoding after exact ID/platform validation), and six proposed broader claims that the inspected source did not establish. These are pilot counts only. The analysis was single-reader and did not re-prove the source mathematics, re-run code, or validate any physical, market, manuscript, textual, historical or religious claim. The frozen records and exact Git blob SHAs are listed in the R02 manifest.
 
 R02 retains the R01 distinction between artifact identity, warrant, and receiving claim, but adds evidence-class-specific fields instead of a common score. The source records remain attributed and in their original evidence classes.
+
+## R02 post-freeze comparison
+
+A separate HORUS context from the same provider froze an initial coding of the eight R02 cases before seeing the owner-supplied R02 outcome summary. All eight aligned under a post-hoc coarse crosswalk. The comparison record states the exact limitations: same-provider separate context, not blinded or cross-provider review, no reliability estimate, and no source-truth validation. R03 still requires a larger set and a prespecified crosswalk.
 
 ## Evidence boundary
 
