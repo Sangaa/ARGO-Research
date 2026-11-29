@@ -29,7 +29,7 @@ evidence class — read the class before the claim.
 
 ## [Living Research Library | المكتبة البحثية الحية](living-library/README.md)
 
-Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported.
+Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported. The [Research Status Board](RESEARCH_STATUS_BOARD.md) maps the current state and next gate for every top-level research folder in this public repository; it is a manually maintained snapshot.
 
 ## Lanes
 
@@ -80,7 +80,8 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
 
-A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. No forecast advantage or empirical weight has been established.
+A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. R05 adds a no-price-data information-timing feasibility analysis; the append-only R06 review corrects its date-only lag interval and narrows the event-identification and market-impact wording. No forecast advantage, market effect, or empirical weight has been established. See the [lane route](gold-market/README.md), [R05](gold-market/R05/R05_2026-11-29_INFORMATION_TIMING_FEASIBILITY.md), and [R06 correction](gold-market/R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md).
+
 
 ### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
 
@@ -121,7 +122,8 @@ this public derivative.
 
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
-A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
+A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
+
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 

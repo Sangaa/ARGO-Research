@@ -1,12 +1,12 @@
 # ARGO Living Research Library | المكتبة البحثية الحية
 
-A route index for research that can be resumed, challenged and reproduced. It connects derivations, code, observations, failures, reviews and open questions rather than simply collecting papers. It is a public navigation layer, not a publication of the full private working reference.
+A route index for research that can be resumed, challenged and reproduced. It connects derivations, code, observations, failures, reviews and open questions rather than simply collecting papers. It is a public navigation layer, not a publication of the full private working reference. See the [Research Status Board](../RESEARCH_STATUS_BOARD.md) for a manually maintained status and next gate for every top-level folder.
 
 ## Read by question
 
 | Question / المسار | Start here | Resume |
 |---|---|---|
-| Prospective gold-market experiment / تجربة سوق الذهب الاستشرافية | [Independent lane and route map](../gold-market/README.md) · [migration and reassessment](../gold-market/MIGRATION_AND_REASSESSMENT.md) · [R05 information timing](../gold-market/R05/R05_2026-11-29_INFORMATION_TIMING_FEASIBILITY.md) | One global P001 miss versus B0; Egypt unscored. R02 remains MISSING; R03/R04 are shadow candidates. No predictive advantage or empirical weights established. R05 answers the owner's rumour/leak direction with an executable study that spends no price data: it verifies the Burj Khalifa lead as a false AI-generated claim and keeps it as a false-positive case, then measures that a label-arrival lag of `[1.604, 2.603]` days bars category-conditional intraday prediction, that a date-only `t=0` with a ±30-minute window captures only `1/24` of the day, and that two events sharing a window are exactly singular — while full separation is singular too, so identification comes from non-event periods rather than from the gap. Zero of the two cases support an intraday identifiable design: a feasibility result about designs, not a null result about markets. No market effect, no forecast; B0, frozen M1 and P001–P004 untouched. |
+| Prospective gold-market experiment / تجربة سوق الذهب الاستشرافية | [Independent lane and route map](../gold-market/README.md) · [migration and reassessment](../gold-market/MIGRATION_AND_REASSESSMENT.md) · [R05 information timing](../gold-market/R05/R05_2026-11-29_INFORMATION_TIMING_FEASIBILITY.md) · [R06 review correction](../gold-market/R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md) | R01 global miss versus frozen B0; Egypt P001 unscored; R02 missing for an official forecast; R03/R04 shadow only. R05 used no price data. R06 treats date-only information age as an interval, narrows singularity to the event-window-only design, and classifies a false depiction as a false-event control candidate—not proof of zero market impact. Market response remains unmeasured; no forecast advantage or empirical weights established. |
 | Repeated binomial values / حدسية سينجماستر | [Route index](../pascal-singmaster/README.md) · [Frozen review versions](../pascal-singmaster/referee/README.md) | Fixed-shift bounds, scope, open conjecture |
 | Pascal spectral modes / طيف باسكال | [Spectral records](../pascal-singmaster/spectral/) | Compare observable modes and exact phase conditions |
 | Polygon lattice walks / مشي الشبكات متعددة الأضلاع | [Independent lane and route map](../polygon-lattice-walks/README.md) | Resume collision laws, scale phases and spectral questions independently of Pascal |
@@ -22,7 +22,7 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Hexagonal lattice / الشبكة السداسية | [Notes and certificates](../pascal-singmaster/hex_lattice_R10/NOTES.md) | Distinguish lattice geometry and arithmetic |
 | Physical analogues and failed models / النماذج الفيزيائية | [Bell and inverse-model evidence](../pascal-singmaster/argo-geometry/R01/README.md) | No validated material law; define dimensions and measurements |
 | In-work experience evidence / توثيق خبرة أثناء العمل | [Pilot protocol](../in-work-experience-evidence-capture/README.md) | Proposed only; live receipt, execution, independent review and deployment remain unverified. |
-| Voynich manuscript geometry / هندسة مخطوطة فوينيتش | [Session record](../voynich-geometric-patterns/README.md) | Secondary-source descriptions only; arithmetic rechecked conditionally; images, counts and motif matches remain unverified. The unchanged source copy is linked from the lane route. |
+| Voynich manuscript geometry / هندسة مخطوطة فوينيتش | [Session record](../voynich-geometric-patterns/README.md) | Secondary-source descriptions only; arithmetic rechecked conditionally; images, counts and motif matches remain unverified. The full source copy was removed from the current tree on 2026-11-29; the sibling folder is the publication/removal record, and the blob remains in Git history. Removal reduced access but did not erase publication. |
 | Independent challenge / المراجعة | [Claude review of living reference and octagon](../pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md) | Interior bound, tail proof, conditions behind the 19 collision |
 
 | Qur'an-first tadabbur / التدبر القرآني | [Method record](../تدبرات/README.md) | Owner-led study method and session capture; not exegesis or a religious verdict; textual and historical claims remain unverified. |
@@ -30,7 +30,7 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | THOTH longitudinal self-audit / مراجعة ذاتية طولية | [Route index](../thoth-longitudinal-self-audit/README.md) | Separate outcome correctness, reasoning support and action fitness; transfer remains unproven. |
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
 
-| Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis](../matrix-regression-range-scope/README.md) | One branch-refresh failure; diagnosis derived from a single range; not applied to the checker. |
+| Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis and R02 reproduction](../matrix-regression-range-scope/README.md) | R02 supplies a two-matrix synthetic reproduction; the symmetry is measured at function level. Checker untouched; attribution of the original incident remains derived. |
 
 ## How to use it
 

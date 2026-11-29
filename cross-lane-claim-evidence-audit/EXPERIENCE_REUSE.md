@@ -39,3 +39,14 @@ These remain non-canonical experience candidates. Model-discrimination design is
 **Transfer:** When generating repository text from a programming-language string, inspect escape-sensitive content in the actual diff and fetch the written file back before merge. Raw-string syntax, structured file generation, or avoiding unnecessary escape-heavy notation can reduce this risk. Do not assume successful API writes preserve the intended rendered text.
 
 **Limits:** One observed incident, corrected before main. No claim that this procedure catches every encoding or publication defect; no test suite was run for this content-only change.
+
+
+## R02 design error: a visible complete frame reveals its size
+
+**Failure:** The R02 illustration sampled five qualifying failures from a complete reference frame, but left unstated whether the analyst could see the frame size. If visible, that count directly supplies N, making the proposed audit redundant for identifying N.
+
+**Correction:** Preserve the hypergeometric calculation as conditional on specified N and M, but require a custodian who can sample the full frame while withholding its size and unsampled records, or redesign the measurement. State one-to-one frame coverage, valid random sampling and error-free request matching.
+
+**Transfer:** A proposed audit can leak its target through the sampling frame or metadata. Before valuing a sample, list exactly what the sampler, analyst and decision-maker can each observe, including frame counts and unsampled rows.
+
+**Limits:** No real failure frame or custodian was observed. This is one design correction, not evidence that the proposed audit is operational or novel.
