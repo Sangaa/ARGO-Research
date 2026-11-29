@@ -18,3 +18,5 @@ deployment.
 - [R02 prior-art screen and method-applicability sketch (2026-11-29)](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R02.md): narrows the broad transfer question after identifying close precedents; no experiment or novelty claim.
 
 - [R03 three-way applicability and scorer control](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R03.md): executed [exposed synthetic scorer probe](THOTH_R03_SCORER_PROBE.py); decision/warrant separation, no agent experiment or validated semantic scorer.
+
+- [R04 applicability versus authority](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R04.md): [executed exposed truth-table probe](THOTH_R04_APPLICABILITY_AUTHORITY_PROBE.py), correcting R03's conflation of method validity with permission to act; no agent evaluation.
