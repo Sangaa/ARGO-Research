@@ -115,8 +115,11 @@ returns `e[6] = e[0]`. Nothing in §§1–5 is withdrawn.
 **Attribution wording.** The header originally said this note "corrects one R48 boundary
 description". There is **no R48 artifact**: the 2026-11-29 census
 ([`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](../../census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md),
-declared in [`GAPS_DECLARED.json`](../../GAPS_DECLARED.json)) established that R46–R48 were
-never recorded in any repository, on any remote branch, nor in the Library. §2 of this record
+declared in [`GAPS_DECLARED.json`](../../GAPS_DECLARED.json)) located **no** R46–R48 artifact
+in the scope it searched — `ARGO-Research` and `ARGO-KOP` on every remote branch, and the
+Library cards. That is a bounded negative result: **not found in the searched scope**, which is
+weaker than *never recorded anywhere* (corrected 2026-11-29 after ARGO's objection; unreachable
+history, local clones and anything outside those three repositories were not searched). §2 of this record
 says so in its own words. So the mathematics is a correct statement about *the equation as
 recovered*, but the **attribution of the error to R48 cannot be verified**, because the thing
 being corrected exists in no artifact. `READ != CHANGED` applies to attributing a defect as
