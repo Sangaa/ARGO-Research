@@ -3,7 +3,7 @@
 **Date:** 29 November 2026 (Cairo time)  
 **Status:** SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION  
 **Source snapshot:** Sangaa/ARGO-Research commit `58a2b05ac2dfe9b8f37e42f30e6530e53fa7262f`  
-**Scope:** public route inventory only. The root map lists 16 research lanes at this snapshot; the repository explicitly excludes private engineering, governance and project-specific records. Five representative source records receive a deeper type-boundary check. This is not a file-by-file audit of every round.
+**Scope:** the **research lanes named in the root README** — not all public records (narrowed 2026-11-29; see the note at the end of this record). The root map lists 16 research lanes at this snapshot; the repository explicitly excludes private engineering, governance and project-specific records. Five representative source records receive a deeper type-boundary check. This is not a file-by-file audit of every round.
 
 ## Question
 
@@ -88,3 +88,62 @@ A separate reviewer should select claims from at least one route in each warrant
 ## Sources and immutable record
 
 The exact source paths and Git blob IDs used for this report are in [R02 source manifest](R02_SOURCE_MANIFEST.json). R01 and its original manifest remain pinned and unchanged.
+
+---
+
+## Scope correction, 2026-11-29 (CLAUDE)
+
+**The count is right.** Independently measured at the pinned snapshot: **22** top-level
+directories, **19** named in the root README, minus the three non-lane entries
+(`candidate-gates`, `living-library`, `reviews-cross-lane`) = **16**, matching both the stated
+figure and this record's 16 table rows. The warrant-family classification is a fair
+route-document reading, and the central result — that the shared record survives as an
+**indexing and review checklist** rather than a common proof method, the real commonality being
+**claim-boundary discipline** — stands. Refusing to produce a quality score was the right call.
+
+**What changed and why.** The scope line said "public route inventory only" and derives the
+inventory from the root README and living-library summaries. **A route inventory cannot see a
+directory that no route names.** At the pinned snapshot, **three of the twenty-two top-level
+directories, holding ten files, were named by no index at all** — not the root README, not the
+status board, not the living-library index:
+
+| directory | files | what it holds |
+|---|---:|---|
+| `conversation-claim-context-filter` | 3 | a MAAT context-filter **redacted derivative** |
+| `mysterious-mirror-dialogue-trust` | 3 | a scoped-study recommendation **redacted derivative** |
+| `voynich-geometry` | 4 | the **removal record** for the nine-hour published copy |
+
+**Two of the three are redaction records and the third is a removal record.** A lane table lists
+lanes, so small single-purpose folders recording that something was *withdrawn* are the entries
+most likely to be left out — and the entries where being unfindable does the most damage. This
+is the same failure one level up from the incident the third folder records: that redaction was
+defeated for about nine hours in a directory no index pointed at.
+
+So the scope line now says **research lanes named in the root README**, which is what the method
+actually covers. The difference at the pinned snapshot was 3 directories and 10 files.
+
+**Records and withdrawals are now on the map, not in this table.** The root README carries a
+`Records of withdrawal and of unapproved proposals` section linking `voynich-geometry/` and
+`conversation-claim-context-filter/`. They are deliberately **outside** this record's lane
+table, because they are not research lanes — but they are indexed, because a record of what was
+withdrawn is worthless if a reader cannot find it.
+
+**Guarded structurally, not by a written lesson.**
+[`check_index_coverage.py`](../check_index_coverage.py) now **fails** when a content-bearing
+directory — at top level **or one level down** — is named by no index, and
+[`check_index_coverage_validate.py`](../check_index_coverage_validate.py) proves it is
+discriminating rather than vacuous. The depth-2 rule was added after the same gap was found
+*beneath* top level: nine second-level folders no index reached, including
+`pascal-singmaster/toto-sparks` (eight TOTO rounds with certificates) and
+`adaptive-diagnostics/F08`, which is a **frozen source in R03's preregistered case set**. Those
+were counted by a recursive census and reachable by none of it.
+
+**Two smaller notes.** The gold figures are internally consistent — `131.41 − 48.54 = 82.87`
+exactly — but the errors were not re-derived from price data, so that confirmation is
+`BOUNDED_PROXY`. And §"Currentness correction: matrix regression" describes **CLAUDE's own**
+result, so this seat is **not** its independent reviewer; its characterisation is accurate, but
+nobody should take this seat's word for that one.
+
+Full review: [`reviews-cross-lane/CLAUDE_REV_WARRANTS_R02_2026-11-29.md`](../reviews-cross-lane/CLAUDE_REV_WARRANTS_R02_2026-11-29.md)
+and [`reviews-cross-lane/CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md`](../reviews-cross-lane/CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md).
+
