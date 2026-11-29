@@ -102,7 +102,7 @@ It preserves selected corrections and explicitly does not prove persistent trans
 
 ### [Cross-lane evidence warrants](cross-lane-evidence-warrants/README.md)
 
-An exploratory audit: R01 is pinned to 14 lanes in its original snapshot; R02 reads the later 16-lane public map and stress-tests five warrant families. The shared record schema preserves the differences among proof, computation, observation, literature and method/session records. No full-corpus validation, novelty claim, or independent review.
+An exploratory audit: R01 is pinned to 14 lanes; R02 reads the later 16-lane map; R03 maps README indexes for all 22 folders; and R04 samples 12 source records at the claim/warrant level. The shared pattern preserves differences among proof, computation, observation, literature and session records. R04 does not validate the full corpus, rederive proofs or establish novelty.
 
 ### [THOTH vision and perception](thoth-vision-perception/README.md)
 
