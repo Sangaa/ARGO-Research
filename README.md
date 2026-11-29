@@ -82,7 +82,7 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
 
-A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. R05 adds a no-price-data information-timing feasibility analysis; the append-only R06 review corrects its date-only lag interval and narrows the event-identification and market-impact wording. No forecast advantage, market effect, or empirical weight has been established. See the [lane route](gold-market/README.md), [R05](gold-market/R05/R05_2026-11-29_INFORMATION_TIMING_FEASIBILITY.md), and [R06 correction](gold-market/R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md).
+A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. R05 adds a no-price-data timing feasibility analysis; R06 corrects its date-only lag interval and claim boundaries; R07 checks two endpoint designs; append-only R08 bounds the overlap-identification claim by observed row patterns. Overlap exclusion remains a conservative policy, not a universal mathematical necessity. No forecast advantage, market effect, or empirical weight has been established. See the [lane route](gold-market/README.md), [R07](gold-market/R07/R07_2026-11-29_CHALLENGE_TO_R06_AND_MAIN_AUDIT.md), and [R08 scope note](gold-market/R08/R08_PARTIAL_OVERLAP_IDENTIFICATION_SCOPE.md).
 
 
 ### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
