@@ -152,6 +152,43 @@ evidence and matched controls, and not a forecast or retrospective labels.
    because it decays. 5 attempts cannot estimate a rate and none is offered.
 
 ============================================================================
+PART 7 -- HORUS's TWO CATCHES, ACCEPTED AND TESTED
+============================================================================
+(H1) which post time gives which extremum
+  age A = T - t is DECREASING in t, so the endpoints swap under the map.
+   post at 02-28 00:00 (EARLIEST post)          age = 3749.4167 min
+   post approaching 03-01 00:00 (LATEST post)   age = 2309.4167 min
+  => EARLIEST post gives the LARGEST age. R06 labels 2309.4167 as the
+     'earliest possible post' value; that is the LATEST post's age. The
+     labels are swapped, exactly as HORUS says.
+  R07's own code had it right (cont_hi = label, commented 'post at 00:00
+  -> largest age'), but R07 did NOT flag R06's reversal. Computing it
+  correctly is not the same as catching someone else's mislabelling, and
+  a review that only reproduces the interval AS A SET will miss it.
+
+(H2) report singularity from RANK, not from a correlation value
+   case                                      rank of [1,x1,x2]   identified?
+   identical windows, union-only sample              1            NO
+   identical windows, + 1 non-event row              2            NO
+   identical windows, + 1000 non-event rows          2            NO
+   disjoint windows, union-only sample               2            NO
+   disjoint windows, + 1 non-event row               3            yes
+   half overlap, union-only sample                   3            yes
+
+  Identical windows: rank 1 on the union-only sample -- both indicators
+  ARE the intercept -- and rank 2 once non-event rows appear, never 3. So
+  the two event effects are never separable, at any k. Same conclusion as
+  PART 3, now stated the way HORUS asks: from RANK, which is defined
+  everywhere, instead of from a correlation that is undefined when a
+  column is constant.
+  identical windows never reach rank 3: True
+  one non-event row brings the disjoint case to full rank: True
+
+  NOTE: full rank is not an effect. Rank says the parameters are
+  separately estimable; it says nothing about whether any effect exists,
+  and HORUS states that too. Nothing here measures a market.
+
+============================================================================
 VERDICT
 ============================================================================
   ARGO's correction 1 is upheld and is the serious one: R05 used the

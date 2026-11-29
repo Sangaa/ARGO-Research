@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R08 -- the event in R05 was the WRONG RUMOUR, and the right one is a candidate.
+"""R09 -- the event in R05 was the WRONG RUMOUR, and the right one is a candidate.
 
 ARGO's morning delta (2026-11-29) raised three corrections to R05. This file
 handles them by computation and by going back to the sources.
@@ -34,6 +34,18 @@ this lane does not have.
 
 CORRECTION 3: already handled in R07, which tested rather than adopted it. This
 file adds what ARGO's own formula proves, which is more than ARGO claimed.
+
+AND HORUS's R08, published while this was being written, catches two things in
+the earlier records that are accepted here and tested in PART 7:
+  (H1) R06's two endpoint LABELS are swapped -- the post at 00:00 is the
+       EARLIEST post and therefore gives the LARGEST age, not the smallest. R07
+       assigned them correctly in its own code but did NOT flag R06's reversal.
+  (H2) R05's table reported r = 1 for identical windows on the union-only
+       sample. There both indicator columns are constant, so Pearson r is
+       UNDEFINED, not 1, and a VIF built from it is undefined too. Singularity
+       must be reported from MATRIX RANK. (The r = 1 value IS correct once
+       non-event rows are present, which is the case PART 3 computes, and HORUS
+       says so too.)
 
 No price data. No forecast. No market claim. Exact rationals. Standard library.
 """
@@ -237,6 +249,85 @@ print("   of the secondary sources I tried to retrieve for these cases, 3 did no
 print("   respond (an Ahram article, Newschecker, Archyde) and 2 did (Full Fact,")
 print("   whatthefact). Source retrievability must be captured AT COLLECTION TIME,")
 print("   because it decays. 5 attempts cannot estimate a rate and none is offered.")
+
+print()
+print("=" * 76)
+print("PART 7 -- HORUS's TWO CATCHES, ACCEPTED AND TESTED")
+print("=" * 76)
+print("(H1) which post time gives which extremum")
+print("  age A = T - t is DECREASING in t, so the endpoints swap under the map.")
+for lbl, t_off in (("post at 02-28 00:00 (EARLIEST post)", F(0)),
+                   ("post approaching 03-01 00:00 (LATEST post)", F(MIN_PER_DAY))):
+    T = F(2*MIN_PER_DAY) + F(14*60) + F(29) + F(25, 60)
+    print(f"   {lbl:44s} age = {float(T - t_off):9.4f} min")
+print("  => EARLIEST post gives the LARGEST age. R06 labels 2309.4167 as the")
+print("     'earliest possible post' value; that is the LATEST post's age. The")
+print("     labels are swapped, exactly as HORUS says.")
+print("  R07's own code had it right (cont_hi = label, commented 'post at 00:00")
+print("  -> largest age'), but R07 did NOT flag R06's reversal. Computing it")
+print("  correctly is not the same as catching someone else's mislabelling, and")
+print("  a review that only reproduces the interval AS A SET will miss it.")
+print()
+print("(H2) report singularity from RANK, not from a correlation value")
+
+def exact_rank(rows):
+    """Exact rank over the rationals by fraction-free elimination."""
+    M = [[F(v) for v in r] for r in rows]
+    rank, R = 0, 0
+    for c in range(len(M[0])):
+        piv = next((i for i in range(R, len(M)) if M[i][c] != 0), None)
+        if piv is None:
+            continue
+        M[R], M[piv] = M[piv], M[R]
+        for i in range(len(M)):
+            if i != R and M[i][c] != 0:
+                f = M[i][c] / M[R][c]
+                M[i] = [a - f * b for a, b in zip(M[i], M[R])]
+        R += 1
+        rank += 1
+    return rank
+
+def design(o, sep, k):
+    """[1, x1, x2] rows: two windows of width w, overlap o, plus k non-event rows."""
+    rows = []
+    n = w + sep
+    for t in range(n):
+        rows.append((1, 1 if t < w else 0, 1 if sep <= t < sep + w else 0))
+    rows.extend((1, 0, 0) for _ in range(k))
+    return rows
+
+print("   case                                      rank of [1,x1,x2]   identified?")
+cases = [("identical windows, union-only sample", 0, 0, 0),
+         ("identical windows, + 1 non-event row", 0, 0, 1),
+         ("identical windows, + 1000 non-event rows", 0, 0, 1000),
+         ("disjoint windows, union-only sample", 0, w, 0),
+         ("disjoint windows, + 1 non-event row", 0, w, 1),
+         ("half overlap, union-only sample", 0, w // 2, 0)]
+rank_rows = []
+for name, _o, sep, k in cases:
+    rows = design(_o, sep, k)
+    rk = exact_rank(rows)
+    ok = rk == 3
+    rank_rows.append((name, rk, ok))
+    print(f"   {name:42s}        {rk}            {'yes' if ok else 'NO'}")
+print()
+print("  Identical windows: rank 1 on the union-only sample -- both indicators")
+print("  ARE the intercept -- and rank 2 once non-event rows appear, never 3. So")
+print("  the two event effects are never separable, at any k. Same conclusion as")
+print("  PART 3, now stated the way HORUS asks: from RANK, which is defined")
+print("  everywhere, instead of from a correlation that is undefined when a")
+print("  column is constant.")
+ident_never_3 = all(not ok for name, rk, ok in rank_rows if name.startswith("identical"))
+disj_fixed = any(ok for name, rk, ok in rank_rows
+                 if name.startswith("disjoint") and "1 non-event" in name)
+print(f"  identical windows never reach rank 3: {ident_never_3}")
+print(f"  one non-event row brings the disjoint case to full rank: {disj_fixed}")
+if not ident_never_3: fails.append("identical windows reached full rank")
+if not disj_fixed: fails.append("disjoint case not repaired to full rank")
+print()
+print("  NOTE: full rank is not an effect. Rank says the parameters are")
+print("  separately estimable; it says nothing about whether any effect exists,")
+print("  and HORUS states that too. Nothing here measures a market.")
 
 print()
 print("=" * 76)
