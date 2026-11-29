@@ -26,6 +26,22 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
   accepted without challenge and names a real contradiction inside R05. R05 now carries a
   correction banner above its unchanged original text.
   [Certificate](R07/r07_challenge_r06.py) · [stdout](R07/r07_challenge_r06.log).
+- [R08 event identity and the candidate sample](R08/R08_2026-11-29_EVENT_IDENTITY_AND_CANDIDATE_SAMPLE.md)
+  — upholds ARGO's morning correction, which is the serious one: **R05 used the wrong
+  rumour.** The owner's lead is an AI-generated *video* claiming an *earthquake* collapsed
+  the tower (X, **27 Nov 2026**, fact-checked the same day at `14:54:56 UTC`, six detectors,
+  Hive v3 `0.997`, **and no earthquake occurred**), not the February/March *fire image* that
+  circulated amid **verified** Iranian attacks. Getting the identity wrong made R05's answer
+  **worse than the truth**: on the owner's actual event the label arrives the **same day**
+  (`≤ 895` min, not two days) and **no verified real event co-occurs**, so the verdict is
+  **CANDIDATE**, not reject, with its one open condition *recoverable* from the primary post.
+  R08 also withdraws R05's "scored as noise" claim — `1/24` is a point-event capture
+  probability, not a lost-effect fraction, and converting one to the other needs a response
+  kernel this lane does not have — and shows that **ARGO's own formula proves** the
+  identical-window case exactly for all `N`, upgrading R07's measured result to algebra. A
+  candidate event sample is designed: a repeated-rumour family about one fixed subject, with
+  two kinds of matched control and per-source retrievability captured at collection time.
+  [Certificate](R08/r08_event_identity_and_sample.py) · [stdout](R08/r08_event_identity_and_sample.log).
 - [R08 HORUS cloud review and timing errata](R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md) — corrects the R06 endpoint-to-extremum labels, limits the 1/24 result to event-instant capture under uniform timing, and distinguishes matrix rank from Pearson correlation when indicators are constant. It also records HORUS's bounded review of polygon PR #102; no novelty or human-review claim.
 - [Source records](records/) — verbatim R01 issue body and all 26 append-only comments, including failures, corrections, and P001 outcome.
 - [Source manifest](source_manifest.json) and [archive verifier](verify_archive.py) — provenance and content-integrity certificate.

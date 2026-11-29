@@ -1,0 +1,180 @@
+============================================================================
+PART 1 -- THE TWO RUMOURS ARE NOT THE SAME EVENT
+============================================================================
+
+  R05 case (Feb/Mar, FIRE image)
+    medium          still image
+    alleged cause   fire, amid Iranian missile/drone attacks
+    first public    2026-02-28  (time of day: NOT GIVEN by the fact-check)
+    label           2026-03-02T14:29:25Z  (Full Fact)
+    co-occurring verified real event: verified Iranian missile and drone attacks targeting Dubai
+
+  owner's rumour (Nov, EARTHQUAKE video)
+    medium          video
+    alleged cause   earthquake in Dubai
+    first public    2026-11-27  (time of day: NOT GIVEN by the fact-check)
+    label           2026-11-27T14:54:56Z  (whatthefact.app)
+    co-occurring verified real event: none -- no earthquake occurred (seismic records; strongest recent M4.3 in Nov 2025)
+
+  distinct (medium, cause, date) triples: 2 of 2
+  => NOT the same event. R05 equated a comparator with the owner's lead.
+
+============================================================================
+PART 2 -- LABEL-ARRIVAL LAG IS NOT A CONSTANT OF THE PHENOMENON
+============================================================================
+Both posts are date-only, so each lag is an interval. For the November
+case the post must PRECEDE its label, which bounds it more tightly than a
+full day.
+
+  event                                     lag interval (minutes)
+  R05 case (Feb/Mar, FIRE image)             (2309.4167, 3749.4167]
+                                             = (1.603762, 2.603762] days
+  owner's rumour (Nov, EARTHQUAKE video)     (0.0000, 894.9333]
+                                             = (0.000000, 0.621481] days
+
+  November upper bound 894.93 min vs February lower bound 2309.42 min
+  the two intervals do not even overlap: True
+  ratio of upper bounds: 4.19x
+
+  CONSEQUENCE, and it reverses an R05 conclusion for the owner's case:
+  R05 said a category-conditional prediction is untestable intraday
+  because the label arrives days later. For the OWNER'S actual rumour the
+  label arrives the SAME DAY, at most 894.93 minutes after the post and
+  possibly within minutes of it. A window of a few hours CAN contain it.
+  Label lag must be measured PER EVENT; it is not a property of rumours.
+
+============================================================================
+PART 3 -- WHAT ARGO'S OWN FORMULA PROVES, FOR EVERY SAMPLE SIZE
+============================================================================
+ARGO gives r = (N*o - w^2) / (w*(N-w)) for two equal windows of width w
+with overlap o in a sample of size N, and notes that at w=120, o=0, N=360
+the value is -1/2 with full rank -- not the -1 that R05 reported for the
+union-only sample. Confirmed, and R07 had already measured it. Now put
+o = w into the same formula:
+
+   o = w (IDENTICAL windows)        o = 0 (DISJOINT windows)
+   N=240       r = 1    SINGULAR     r = -1     SINGULAR
+   N=360       r = 1    SINGULAR     r = -1/2   VIF 1.3333
+   N=1200      r = 1    SINGULAR     r = -1/9   VIF 1.0125
+   N=1000000   r = 1    SINGULAR     r = -3/24997 VIF 1.0000
+
+  r = (N*w - w^2)/(w*(N-w)) = w*(N-w)/(w*(N-w)) = 1 identically, for every
+  N > w. identical windows give r = 1 at every N tested: True
+  So ARGO's correction hands over the PROOF of the claim it was
+  qualifying. R07 measured non-identification at k up to 10^4 and labelled
+  it DERIVED; this is EXACT and holds for ALL N. Overlap is not a sampling
+  problem, and no amount of non-event data repairs it.
+
+  AND THIS MATTERS DIFFERENTLY FOR THE TWO CASES:
+   Feb/Mar case: a verified real event (the attacks) co-occurs, so the
+     overlap regime applies and the design is unidentified.
+   November case: NO earthquake occurred, so there is NO verified
+     co-occurring event to overlap with. The obstruction R05 reported
+     DOES NOT APPLY to the owner's actual rumour.
+
+============================================================================
+PART 4 -- FEASIBILITY, RESCREENED ON THE RIGHT EVENT
+============================================================================
+The three conditions from R05, as reworded by R07:
+  (1) first-publication timestamp verified to the minute from a primary source
+  (2) authoritative label available inside the window, or no category conditioning
+  (3) no verified event whose window OVERLAPS this one
+
+  R05 case (Feb/Mar)
+    (1) FAIL - date only
+    (2) FAIL - label is days later
+    (3) FAIL - attacks co-occur
+    => reject
+  owner's (November)
+    (1) OPEN - not in the fact-check, but an X post carries minute precision, so it is RECOVERABLE from the primary source
+    (2) PASS for a multi-hour window - label at most 894.93 min after the post
+    (3) PASS - no earthquake occurred
+    => CANDIDATE
+
+  R05 screened BOTH its cases to reject and concluded 'zero of two'. On the
+  owner's ACTUAL rumour the verdict is CANDIDATE, not reject, and the one
+  open condition is RECOVERABLE rather than absent. Getting the event
+  identity wrong made the feasibility answer worse than the truth.
+
+============================================================================
+PART 5 -- CORRECTION 2, ACCEPTED AND RESTATED
+============================================================================
+R05 wrote that 95.83% of any true effect is expected to fall outside a
++-30-minute window and be scored as noise. That is wrong as stated.
+
+  what 1/24 IS:      P(a POINT event instant falls inside a centred
+                     +-30-minute window | instant uniform over its day)
+  what it IS NOT:    the fraction of a market response that is missed
+
+  The two coincide only if the response is an instantaneous impulse at the
+  event instant. A persistent response outlives the window and is partly
+  captured even when the instant is missed; an anticipatory response
+  begins before it. Converting timestamp uncertainty into lost effect
+  therefore REQUIRES a response kernel, which this lane does not have and
+  which R05 did not estimate. The capture probability stands; the effect
+  claim is withdrawn.
+
+============================================================================
+PART 6 -- CANDIDATE EVENT SAMPLE, AS ASKED
+============================================================================
+ARGO asked for a candidate timestamped event sample with public source
+evidence and matched controls, and not a forecast or retrospective labels.
+
+  FAMILY: repeated AI-generated Burj Khalifa destruction rumours. At least
+  three distinct instances are documented in public fact-checks: the
+  February/March fire image, the November earthquake video, and an earlier
+  similar collapse video VERA Files covered. A repeated rumour about ONE
+  fixed subject is the useful shape, because subject-specific factors are
+  held constant across instances by construction.
+
+  PER EVENT, to collect before any price data is touched:
+   - primary post URL and its own minute/second timestamp (NOT the
+     fact-check's), with the platform's timezone recorded
+   - first authoritative label, its publisher and its own timestamp
+   - the label verdict and the detection evidence behind it
+   - whether any VERIFIED real event's window overlaps this one, named
+   - retrievability status of every cited source, checked and dated
+
+  MATCHED CONTROLS, two kinds:
+   A. same subject, no rumour: dates with no circulating claim about the
+      same subject. Holds the subject fixed.
+   B. verified real event, no rumour: the February/March attacks are a
+      real event on the same locale. Separates 'real event' from 'rumour
+      about an event'.
+
+  DISCIPLINE CARRIED FORWARD: no retrospective label may enter a prediction
+  made before that label's own timestamp (P-2). No forecast is issued here.
+
+  AND A MEASURED OBSTACLE, reported as a bounded observation and NOT a rate:
+   of the secondary sources I tried to retrieve for these cases, 3 did not
+   respond (an Ahram article, Newschecker, Archyde) and 2 did (Full Fact,
+   whatthefact). Source retrievability must be captured AT COLLECTION TIME,
+   because it decays. 5 attempts cannot estimate a rate and none is offered.
+
+============================================================================
+VERDICT
+============================================================================
+  ARGO's correction 1 is upheld and is the serious one: R05 used the
+  wrong rumour. The owner's actual lead is a different artifact with a
+  different alleged cause on a different date, and on it TWO of R05's
+  three obstructions do not hold -- the label arrives the same day and
+  no real earthquake occurred to confound it. The owner's event is a
+  CANDIDATE, and the single open condition is recoverable from the
+  primary post rather than absent.
+  Correction 2 is accepted: the capture probability is not an effect
+  fraction, and the effect claim is withdrawn.
+  Correction 3 was already tested in R07, and ARGO's own formula proves
+  the identical-window case exactly for all N, upgrading R07's measured
+  result to algebra.
+
+EVIDENCE CLASS: MEASURED for the event comparison, both lag intervals, the
+  r = 1 identity at every N tested, and the rescreening table.
+  DERIVED for the reading that the November case is a candidate: it rests
+  on an X post carrying minute precision, which is true of the platform but
+  was NOT retrieved here. The primary post has not been opened.
+  NOT ESTABLISHED: any market effect, for any case. No price data was used.
+SCOPE: three public fact-checks and one seismic-record citation. No
+  independent seismic verification, no primary-post retrieval, no forecast,
+  and nothing about any market.
+
+PROBE=PASS
