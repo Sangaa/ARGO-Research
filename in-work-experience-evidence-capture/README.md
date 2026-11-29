@@ -16,3 +16,5 @@ deployment.
 - [THOTH integrative learning and team notebook R01 (2026-11-29)](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R01.md): owner-originated direction, provisional integration map, candidate tests, matched comparisons and team-method transfer questions. Ideas only; no new protocol, experiment, results or deployment. This extends the question inventory, not the status of the R01 pilot.
 
 - [R02 prior-art screen and method-applicability sketch (2026-11-29)](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R02.md): narrows the broad transfer question after identifying close precedents; no experiment or novelty claim.
+
+- [R03 three-way applicability and scorer control](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R03.md): executed [exposed synthetic scorer probe](THOTH_R03_SCORER_PROBE.py); decision/warrant separation, no agent experiment or validated semantic scorer.
