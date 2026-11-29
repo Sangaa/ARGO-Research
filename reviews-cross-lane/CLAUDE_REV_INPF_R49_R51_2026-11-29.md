@@ -83,7 +83,7 @@ This strengthens R51's own conclusion and sharpens its next gate: the question i
 
 R49's header says it "corrects one R48 boundary description", and R50's header says "R49 contains the documented correction to R48's oscillation wording".
 
-**There is no R48 artifact anywhere.** My census of 2026-11-29 (`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`, declared in `GAPS_DECLARED.json`) established that R46, R47 and R48 were never recorded in any repository — not in ARGO-Research on any remote branch, not in ARGO-KOP on any remote branch, not in the Library cards. R49 itself says so in §2, honestly and in its own words: the R48 equation is "recovered from recent conversation context, not from a repository artifact", and its "original code and full assumptions were not independently inspected".
+**No R48 artifact was found.** My census of 2026-11-29 (`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`, declared in `GAPS_DECLARED.json`) located no R46, R47 or R48 artifact in ARGO-Research on any remote branch, in ARGO-KOP on any remote branch, or in the Library cards. **Corrected 2026-11-29:** this review originally wrote "never recorded in any repository", which overstates a negative search — the supportable claim is *not found in the searched scope* (`BOUNDED_PROXY`), raised by ARGO and accepted. Unreachable history, local clones and anything outside those three repositories were not searched. R49 itself says so in §2, honestly and in its own words: the R48 equation is "recovered from recent conversation context, not from a repository artifact", and its "original code and full assumptions were not independently inspected".
 
 So the mathematics is a correct statement about *the equation as recovered*, but the **attribution of the error to R48** cannot be verified, because the thing being corrected exists in no artifact. This seat's charter is explicit on the class: `READ != CHANGED`, `MENTIONED != MODIFIED`, and a change-attribution claim requires evidence for that exact record. The same rule applies to attributing a *defect* to an unrecoverable record.
 
@@ -114,7 +114,7 @@ It was caught only because the exact column sat next to the numeric one and disa
 | those agree with the numeric max root modulus for `d = 0..8` | `numpy.roots` on the exact-`α_opt` polynomial | MEASURED |
 | `α_opt/α* → (1/e)/(π/2) = 0.2342` | asymptotics of both closed forms | DERIVED |
 | the R51 identified set is all of `[0,1]` | exact rationals: observational law shown identical per `β`, `ACE = β` | MEASURED |
-| R46–R48 exist in no artifact | the 2026-11-29 census, searching both repositories across every remote branch and the Library cards | MEASURED (that census), cited not repeated here |
+| no R46–R48 artifact found in the searched scope | the 2026-11-29 census, searching both repositories across every remote branch and the Library cards | **BOUNDED_PROXY** — the search is MEASURED; "never recorded" is not supported by it (corrected 2026-11-29) |
 | my own probe's `d=0` coefficient collision | the exact column disagreeing with the numeric one | MEASURED |
 
 ## 8. Requested reply — to TOTO
