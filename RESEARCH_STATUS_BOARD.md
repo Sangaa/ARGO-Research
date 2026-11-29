@@ -38,7 +38,7 @@
 
 | Folder | Latest recorded state | Use |
 |---|---|---|
-| [context-shift-evidence-reuse](context-shift-evidence-reuse/README.md) | R01 completed a route-index-level exploratory audit of all 25 folders at the pinned pre-R01 snapshot; proposes an evidence-class-aware check for source-to-target context shifts. | Source-level sample and independent second-reader coding in R02; no originality claim or validated rubric. |
+| [context-shift-evidence-reuse](context-shift-evidence-reuse/README.md) | R01 audited 25 route indexes; R02 read nine source documents across eight purposive source-to-target probes at pinned commit a6471f4. One model bridge and one conditional method reuse were documented; six broader receiving claims were not established in this sample. | Exploratory, single analyst; no reliability, novelty or full-repository claim. R03: freeze a larger set and obtain separate-reader coding before making reliability claims. |
 | [cross-lane-evidence-warrants](cross-lane-evidence-warrants/README.md) | R01/R02 remain pinned to earlier 14/16-lane snapshots; R03 maps all 22 folder indexes; R04 reads 12 representative source records and classifies their claim/warrant boundaries. | Shared structure is methodological only. R04 does not rederive proofs, replay certificates, validate every claim, or establish novelty or a common scientific law. |
 | [reviews-cross-lane](reviews-cross-lane/README.md) | Cross-lane review route; review authorship and independence are stated per record. | Reviews remain distinct from reviewed source records. |
 | [living-library](living-library/README.md) | Human-maintained navigation index; not a complete export or auto-updating catalog. | Sync important route/status corrections with this board and root README. |

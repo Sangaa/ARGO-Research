@@ -66,7 +66,7 @@ A source-preserving transfer of THOTH's bounded synthetic work on diagnosability
 
 ### [context-shift-evidence-reuse/](context-shift-evidence-reuse/README.md) — evidence reuse after context change
 
-An exploratory route-index audit of all 25 folder entries in the pinned 2026-11-29 status-board snapshot. It asks what should be checked before evidence is reused after time, target, setting, measurement, model or purpose changes. This is distinct from the existing claim-to-warrant audit but overlaps established external-validity, context-suitability and provenance literature. No originality claim or single validity score is made; source-level testing is the next gate.
+R01 audited 25 route indexes; R02 then read nine source documents in eight purposive source-to-target probes at a pinned commit. It found one documented model bridge, one conditional method reuse, and six receiving claims not established in this sample. This is a single-analyst exploratory pilot, not a reliability, novelty or full-repository claim; no common validity score is proposed. See the [lane route](context-shift-evidence-reuse/README.md).
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
 
