@@ -35,7 +35,7 @@
 
 | Folder | Latest recorded state | Use |
 |---|---|---|
-| [cross-lane-evidence-warrants](cross-lane-evidence-warrants/README.md) | R01 snapshot covers 14 lanes; R02 route map reads 16 lanes and deeply checks five warrant families. | Shared indexing schema; no full-corpus validation. |
+| [cross-lane-evidence-warrants](cross-lane-evidence-warrants/README.md) | R01 is pinned to 14 lanes; R02 reads 16 and stress-tests five warrant families; R03 reads README indexes for all 22 folders on this board and classifies study, proposal, support and incident roles. | Route-level commonality: claim-to-warrant discipline with type-specific standards. No full-file or claim-by-claim validation, no scientific-law or novelty claim. |
 | [reviews-cross-lane](reviews-cross-lane/README.md) | Cross-lane review route; review authorship and independence are stated per record. | Reviews remain distinct from reviewed source records. |
 | [living-library](living-library/README.md) | Human-maintained navigation index; not a complete export or auto-updating catalog. | Sync important route/status corrections with this board and root README. |
 | [matrix-regression-range-scope](matrix-regression-range-scope/README.md) | Claude analysis plus 2026-11-28 R02 two-matrix synthetic reproduction; symmetry claim measured at function level; checker untouched and incident attribution remains derived. | Do not describe the minimal reproduction as absent; no checker fix or independent control validation. |
