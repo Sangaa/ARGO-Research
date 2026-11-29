@@ -135,6 +135,21 @@ descriptions remain secondary-source reports; no complete image extraction or bl
 comparison was performed. The source's personal interpretive hypothesis is omitted from
 this public derivative.
 
+### Records of withdrawal and of unapproved proposals
+
+These are not research lanes. They are kept on the map because a record of what was
+withdrawn is worthless if a reader cannot find it.
+
+- [`voynich-geometry/`](voynich-geometry/README.md) — a provenance and **removal** record.
+  From 2026-11-28 20:09 +02:00 until 2026-11-29 this folder published a byte-identical copy
+  of a private source note carrying a personal interpretation attributed to the repository
+  owner. The copy was removed by the owner's decision. **Removal does not undo publication:**
+  this repository is public and the blob remains in Git history and in any clone or fork
+  taken while it was present. The full private source is not in the current tree.
+- [`conversation-claim-context-filter/`](conversation-claim-context-filter/README.md) — a
+  redacted MAAT context-filter derivative. A **proposal, not approved for operation**, with
+  no results.
+
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.

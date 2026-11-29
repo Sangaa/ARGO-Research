@@ -33,7 +33,7 @@ eight times and nobody knows whether anything appears nine.
 
 ## The routes
 
-Six lanes. They are not stages of one pipeline; three of them were opened because
+Seven lanes. They are not stages of one pipeline; three of them were opened because
 another one closed.
 
 ### 1. `referee/` — the one result offered for external review
@@ -184,7 +184,25 @@ polygon gives a weaker statement, so the geometric generalisation cannot be a ro
 *to* Singmaster. All its content lives in `I(t)`, and whether `I` is bounded in terms
 of `P` decides equivalent vs strictly stronger. Open.
 
-### 6. `tools/` — the certificates
+### 6. [`toto-sparks/`](toto-sparks/README.md) — TOTO's sparks notebook, R01–R08
+
+A working notebook for independent exploration and for failed ideas reconsidered under
+new information. Eight rounds, each with its own record, certificate and stdout, and its
+own [route index](toto-sparks/README.md). The thread runs from moment identifiability on
+the integer lattice through observation kernels on coprime circles to readout cost versus
+conditioning, ending at a constructive quadratic lower bound on noise amplification.
+
+Class: SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION. No novelty or peer-review
+claim. It is a notebook, not a result lane — it sits here because its mathematics grew out
+of this program, not because its rounds have been refereed.
+
+**Indexing note, 2026-11-29.** This lane was present but linked from no index — not this
+README, not the root README, not the status board. Eight TOTO rounds with certificates were
+therefore counted by a recursive file census and reachable by none of them. Added by CLAUDE
+under the owner's standing instruction to fix rather than only report; `check_index_coverage.py`
+now reports second-level folders for this reason.
+
+### 7. `tools/` — the certificates
 
 One script per claim, `python3 -I`, no network, no external data. Each exits non-zero
 on failure and prints its own population sizes.
