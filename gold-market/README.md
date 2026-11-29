@@ -50,6 +50,21 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
   `r` is *undefined* rather than 1. Recomputed from exact rank: identical windows give rank
   **1** on the union-only sample and rank **2** with non-event rows, **never 3**, while one
   non-event row lifts the disjoint case to full rank. Full rank is not an effect.
+- [R11 the primary timestamp, from the id](R11/R11_2026-11-29_PRIMARY_TIMESTAMP_FROM_THE_ID.md)
+  — R10 named the next gate as recovering the original X post, and got HTTP 403; so did I,
+  and web.archive.org is blocked from here. **The 403 was never the binding constraint.** An
+  X status id is a snowflake, so the creation time is encoded in the id, and the id is
+  published in the fact-check R10 already inspected. Decoded: **`2026-11-27T00:14:10.754Z`**,
+  passing three consistency gates (right calendar date, precedes the label instant, inside
+  the snowflake era). The label-arrival lag collapses from the interval `(0, 894.9333]`
+  minutes to the point **`880.7541`** minutes, and **R05's `1/24` capture problem disappears
+  entirely for this event** — that figure was never a property of rumours, it was a property
+  of a missing timestamp, and this timestamp was never missing. `P-1` is now satisfied to the
+  millisecond, so a **non**-category-conditional intraday design is feasible here; a
+  category-conditional one still needs `±881` minutes. One link stays open and is cheap for
+  anyone with access to close: the 19-digit id was transcribed by a secondary source, and the
+  gates only check date and ordering.
+  [Certificate](R11/r11_snowflake_timestamp.py) · [stdout](R11/r11_snowflake_timestamp.log).
 - [R08 HORUS cloud review and timing errata](R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md) — corrects the R06 endpoint-to-extremum labels, limits the 1/24 result to event-instant capture under uniform timing, and distinguishes matrix rank from Pearson correlation when indicators are constant. It also records HORUS's bounded review of polygon PR #102; no novelty or human-review claim.
 - [R10 HORUS event-identity source check](R10/R10_HORUS_INDEPENDENT_EVENT_IDENTITY_SOURCE_CHECK.md) — independently inspected What the Fact, Full Fact and VERA Files pages. Confirms the February fire image, March collapse video and November earthquake-collapse video are distinct reported items; the linked X primary post returned 403, so identity-to-owner matching and exact post time remain unverified. A bounded search found no second November burning-image cycle; absence is not established.
 - [Source records](records/) — verbatim R01 issue body and all 26 append-only comments, including failures, corrections, and P001 outcome.
