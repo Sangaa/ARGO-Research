@@ -52,7 +52,7 @@ Six sub-lanes, three of them opened because another closed. Its own
 
 ### [rr-z-destructive-sensing/](rr-z-destructive-sensing/README.md) — RR-Z: reusable external records in destructive sensing
 
-A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its failed initial formulation, corrected external-record-`Z` line, bounded computations/corrections, and separate Claude/HERMUZ reviews. The 2026-10-10 closure bounds novelty; no global robustness theorem, empirical NDT result, human peer review, or automatic continuation is claimed. Multi-specimen reuse remains backlog only. See the [lane route](rr-z-destructive-sensing/README.md).
+A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its failed initial formulation, corrected external-record-`Z` line, bounded computations/corrections, and separate Claude/HERMUZ reviews. The 2026-10-10 closure bounds novelty; no global robustness theorem, empirical NDT result, human peer review, or automatic continuation is claimed. Multi-specimen reuse remains backlog only. A November 29 source reconciliation also recovered two bounded constant-derivation records and two backlog/guard notes; it does not reopen the lane. See the [lane route](rr-z-destructive-sensing/README.md).
 
 ### [active-perception/](active-perception/README.md) — active sensing, information order and reachable evidence
 
@@ -106,10 +106,7 @@ A source-only, non-canonical research lane transferred from ARGO KOP. It preserv
 A record of a study **method** led by the house's owner, not a religious verdict, an
 exegesis or a finding. Four separately labelled evidence layers, a falsifier-first
 discipline, and an explicit "do not auto-promote" list of claims that need external
-proof and have not got it. On 2026-11-29, 27 historical source files were added from
-Tadabbur branches and an October 24 session, each under a separate study/session/candidate
-folder or the shared support archive. They remain source-only; no textual, historical,
-medical or theological claim was verified by transfer. See the [historical manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST.json).
+proof and have not got it. On 2026-11-29, 92 source records are now indexed: the earlier 27 Tadabbur captures plus 65 THOTH/Claude temporal-operator and lunar/manazil records recovered from a mixed KOP transaction. Each study/session/candidate has its own folder. Phone and unrelated active-perception/project files were excluded. All content stays source-only; no textual, historical, medical or theological claim was validated by transfer. See the [original manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST.json) and [R02 recovery manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json).
 
 ### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
 

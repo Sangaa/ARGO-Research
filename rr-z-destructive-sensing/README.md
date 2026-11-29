@@ -8,6 +8,10 @@ The motivating question was whether a destructive measurement can be rational wh
 
 The first pure-task, one-terminal-payoff formulation did **not** establish the desired result. The structural-domination note records why the attempted LOW-before-CLAMP advantage collapses under its stated assumptions. The study then changed the model to make repeated exploitation of (Z) explicit. Protocol freezes, first runs, corrections, scripts, state files, and bounded witnesses are retained so the change in question and the failed route can be reconstructed.
 
+## Source-reconciliation addendum — 2026-11-29
+
+Four records missing from the current lane were recovered from the original THOTH transaction and kept byte-for-byte in [records/](records/) with a [source manifest](SOURCE_RECONCILIATION_MANIFEST_2026-11-29.json). They include a timeboxed Moscarini–Smith constant attempt that exits with a missing theoretical constant and two records about the separate multi-specimen backlog. This preserves the history without opening or authorizing that backlog.
+
 ## Evidence and current status
 
 - **Local theorem/model result:** conditional on the finite toy model and its assumptions. The technical note is an internal research anchor, not a final journal paper.

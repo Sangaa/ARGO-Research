@@ -104,6 +104,10 @@ On 2026-11-29, 27 source files not yet present in ARGO-Research were recovered f
 | [فرضيات المالك وتصحيحات THOTH](sessions/2026-11-10__owner-hypotheses-and-corrections/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
 | [مرشح مشروع تحليل أدلة الأحاديث (غير منفذ)](candidates/2026-09-09__hadith-evidence-analysis/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
 | [فهرس ومساند الفرع](archive/legacy-2026-09-to-10/README.md) | بروتوكول مقترح وفهارس وسجل جلسة وسلّم أدلة وأداة فحص؛ ليست نتائج مستقلة. |
+| [مؤشرات الزمن القرآنية (008–009C)](studies/2026-10__quran-temporal-operators/README.md) | 35 سجل THOTH و14 مراجعة Claude محفوظة نصيًا؛ ليست تفسيرًا ولا تحققًا دينيًا. | 
+| [التقويم القمري والمنازل ورصد السماء](studies/2026-10__lunar-calendar-manazil/README.md) | 16 سجلًا من الفرضيات والحسابات والتصحيحات؛ لا تثبت تقويمًا تاريخيًا. |
+
+On 2026-11-29, a further 65 source records were recovered from the mixed THOTH research transaction: 35 THOTH and 14 Claude records on Qur'anic temporal operators, and 16 lunar-calendar/manazil/sky-observation records. Only these topic-matched records were separated; phone and unrelated active-perception/project files were left in KOP. The combined manifest is [HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json](HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json). Their claims remain source-only and unverified.
 
 All copied source files remain unchanged in ARGO-KOP. No verse, historical, linguistic, medical, manuscript, or theological claim was validated by this transfer. The Hadith evidence-analysis item remains a project candidate, not an implementation or active study.
 

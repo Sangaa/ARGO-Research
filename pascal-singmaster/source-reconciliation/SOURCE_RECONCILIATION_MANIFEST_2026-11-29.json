@@ -1,0 +1,31 @@
+{
+  "schema": "argo-historical-research-transfer/v1",
+  "transferred_on": "2026-11-29",
+  "source_repository": "Sangaa/ARGO-KOP",
+  "originals_retained_in_source": true,
+  "transfer_class": "source-preserving / non-canonical",
+  "content_validation": "NOT performed by transfer",
+  "scope": "Two missing Singmaster R01-R14 recovery and reconciliation records",
+  "records": [
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "semer/singmaster-r01-r14-recovery-20261126-r01",
+      "source_commit": "856af4f591c2e1467d4713e89441f6a520602569",
+      "source_path": "Execution/Research/SINGMASTER/R01-R14_CUMULATIVE_LEDGER.md",
+      "source_blob_sha": "fa02130abc368503ab503a0da047ff8522106c1d",
+      "destination_path": "pascal-singmaster/source-reconciliation/R01-R14_CUMULATIVE_LEDGER.md",
+      "transfer": "byte-identical",
+      "source_characters": 38198
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "semer/singmaster-r01-r14-recovery-20261126-r01",
+      "source_commit": "856af4f591c2e1467d4713e89441f6a520602569",
+      "source_path": "Execution/Research/SINGMASTER/SEMER_R14_AND_SOURCE_RECONCILIATION_2026-11-26.md",
+      "source_blob_sha": "72759cc7e2138f8df1af48ff221112955cad4619",
+      "destination_path": "pascal-singmaster/source-reconciliation/SEMER_R14_AND_SOURCE_RECONCILIATION_2026-11-26.md",
+      "transfer": "byte-identical",
+      "source_characters": 10203
+    }
+  ]
+}

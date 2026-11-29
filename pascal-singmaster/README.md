@@ -75,6 +75,10 @@ Round by round, in date order. The useful ones to start from:
 | `R20`–`R22` | the margin, and the `J1`/`J2` layers |
 | `R23` | review of the `n < 200t²` derivation — the verdict that produced `referee/V1` |
 
+### Source reconciliation — R01–R14
+
+The KOP recovery branch yielded two previously unindexed SEMER records. They are preserved in [source-reconciliation/](source-reconciliation/README.md): a cumulative R01–R14 ledger and an R14/source reconciliation. They are provenance and route summaries, not new mathematical proofs or independent verification.
+
 ### 3. `spectral/S01`–`S10` — does Pascal's regularity reach the laws of nature?
 
 Opened by a direction from Human Authority: Pascal's row is the binomial
