@@ -1,0 +1,134 @@
+declared fingerprints parsed from the audit: 22
+
+==========================================================================
+Q1 -- DOES THE AUDIT CORRECTLY REPORT WHAT IT READ?
+==========================================================================
+  MISMATCH living-library: declared 15e260993556 actual 3947a8c298c7
+  mismatches at the declared snapshot: 1 of 22
+  (Q1) every declared fingerprint matches the declared snapshot: False
+
+  DIAGNOSIS -- traced rather than assumed. Where does the declared
+  fingerprint actually come from?
+   living-library
+     declared by the audit           15e260993556
+     file AT the declared snapshot   3947a8c298c7
+     file at the snapshot's PARENT   15e260993556   <-- this is the declared blob
+     the declared snapshot commit is:
+       4af56e3 2026-11-29T06:24:12+02:00 research(gold R09): R05 used the wrong rumour; the owner's actual event is a CANDIDATE, and HORUS's two catches accepted (#118)
+
+  SO IT IS NOT A TRANSCRIPTION ERROR AND NOT CARELESS READING. The
+  declared blob is EXACTLY that file at the snapshot's PARENT. The
+  audit read the parent state and then labelled its snapshot as the
+  child -- and the child commit is the one that CHANGED the very file
+  it had read.
+
+  IT IS A RACE, AND THE GENERAL FORM IS WORTH STATING:
+   A SNAPSHOT LABEL ASSERTED AFTER THE READING IS NOT THE STATE READ.
+  21 of 22 fingerprints match only because those files did not change
+  inside the window. The one that changed is what exposes it.
+
+  AND THE COMMIT THAT INVALIDATED THE READING IS MINE. The declared
+  snapshot is my own PR #118 squash merge (gold R09), which rewrote
+  that README. So this collision is as much a product of my merge rate
+  as of the audit's method, and reporting it without saying so would
+  be unfair. Nine of my merges touched that one file today.
+
+  CHEAP FIX, proposed not applied: resolve the snapshot SHA FIRST, then
+  read every file AT that SHA (git show <sha>:path) instead of reading
+  the working tree and labelling it afterwards. Then the label and the
+  reading cannot come from different moments.
+
+  AND IT CHANGES NO CONCLUSION: the role and limit that R03 records for
+  that lane are unaffected. This is a BINDING defect, not a content
+  error, and it should be read as one.
+
+==========================================================================
+Q2 -- HOW FAST DOES A ROUTE AUDIT GO STALE HERE?
+==========================================================================
+  snapshot 4af56e377c51  ->  current main 83de8aaa11d5
+  lane READMEs already changed since the snapshot: 3 of 22
+    gold-market
+    cross-lane-evidence-warrants
+    living-library
+  (Q2) the audit is already stale: True
+  READING: this is NOT a defect in the audit, which declares its snapshot.
+  It measures the artifact's SHELF LIFE. A route-level audit of this
+  repository decays within hours, so it should be read as a dated
+  photograph and never cited as current state.
+
+==========================================================================
+Q3 -- IS THE FIVE-ELEMENT CHAIN EVENLY PRESENT?
+==========================================================================
+  marker sets used (dispute these, not the verdict):
+   goal           ['purpose', 'why', 'question', 'goal', 'لماذا', 'الهدف', 'السؤال', 'ليه', 'الغرض']
+   evidence type  ['evidence', 'certificate', 'proof', 'derivation', 'measured', 'دليل', 'شهادة', 'برهان', 'اشتقاق', 'مقيس']
+   conditions     ['assum', 'condition', 'scope', 'only if', 'requires', 'بشرط', 'النطاق', 'يفترض', 'شروط', 'نطاق']
+   limits         ['limit', 'not establish', 'does not', 'unresolved', 'open', 'no claim', 'حد', 'لا يثبت', 'لم', 'مفتوح', 'حدود', 'مش']
+   next gate      ['next', 'resume', 'gate', 'pending', 'await', 'to do', 'remains to', 'الخطوة', 'التالي', 'بوابة', 'استئناف', 'الجاي', 'متبقي']
+
+  lane                                  goal  evid  cond  limit  gate
+  pascal-singmaster                     yes    yes    yes    yes    --  
+  polygon-lattice-walks                 yes    yes    yes    yes    yes 
+  information-need-price-feedback       yes    yes    yes    yes    yes 
+  failure-request-observation           yes    yes    yes    yes    yes 
+  cross-lane-claim-evidence-audit       yes    yes    yes    yes    yes 
+  robust-berth-buffer-allocation        yes    yes    yes    yes    yes 
+  gold-market                           yes    yes    yes    yes    yes 
+  temporary-resource-augmentation       --     --     yes    yes    yes 
+  thoth-longitudinal-self-audit         --     yes    --     yes    --  
+  thoth-vision-perception               --     yes    --     yes    --  
+  voynich-geometric-patterns            yes    yes    yes    yes    --  
+  تدبرات                                yes    yes    yes    yes    --  
+  candidate-gates                       yes    yes    yes    yes    yes 
+  container-yard-retrieval-order        yes    yes    yes    yes    yes 
+  conversation-claim-context-filter     --     --     --     --     --  
+  mysterious-mirror-dialogue-trust      --     --     yes    yes    --  
+  in-work-experience-evidence-capture   --     yes    --     yes    yes 
+  cross-lane-evidence-warrants          yes    yes    yes    yes    --  
+  reviews-cross-lane                    --     yes    yes    yes    --  
+  living-library                        yes    yes    yes    yes    yes 
+  matrix-regression-range-scope         yes    yes    --     yes    yes 
+  voynich-geometry                      yes    --     yes    yes    --  
+
+  element presence across the 22 lanes:
+   goal           15/22  (68%)
+   evidence type  18/22  (82%)
+   conditions     17/22  (77%)
+   limits         21/22  (95%)
+   next gate      12/22  (55%)
+
+  rarest element: next gate (12/22)
+  (Q3) the next gate is the rarest and rarer than the limit: True
+
+==========================================================================
+PROXY ERROR -- hand-check on a sample, because a keyword is not a concept
+==========================================================================
+  candidate-gates                next gate  lexical=True  hand=False  DISAGREE
+  living-library                 next gate  lexical=True  hand=True  agree
+  voynich-geometry               next gate  lexical=False  hand=False  agree
+  sample agreement: 2/3
+  3 hand checks cannot estimate an error RATE and none is offered. They
+  show only that the proxy and a reading can disagree, which is why the
+  table above is BOUNDED_PROXY and not a measurement of the concept.
+
+==========================================================================
+VERDICT
+==========================================================================
+  R03's coverage is COMPLETE: 22 lanes exist on main, all 22 have a
+  README, and all 22 are in the table. No coverage gap.
+  Q1: 1 of 22 fingerprints do not match the declared snapshot,
+      and the cause is a RACE, not misreporting: the declared blob is
+      that file at the snapshot's PARENT, and the snapshot commit it
+      names is the one that changed it. No conclusion of R03 changes.
+  Q2: it is already stale -- 3 of 22 READMEs have moved since
+      its snapshot, within hours. Shelf life, not error.
+  Q3: the chain's rarest element is 'next gate' at 12/22.
+
+EVIDENCE CLASS: MEASURED for the blob comparisons, the lane count and the
+  staleness count -- those are exact. BOUNDED_PROXY for the chain-element
+  table: presence is detected by the printed keyword sets, a keyword is
+  not the concept, and three hand checks do not calibrate it.
+NOT CLAIMED: that any lane applies the chain WELL, that R03's reading of
+  any lane is wrong, or anything about the content of any lane's research.
+
+PROBE=PASS
