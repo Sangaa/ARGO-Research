@@ -82,7 +82,7 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
 
-A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline and R02/R03/R04 records. R05–R09 document timing feasibility, source-identity correction, bounded rank analysis and successive reviews. R09 corrects that R05 used the wrong rumour; the corrected event is only a candidate because the primary post was not retrieved. Partial-overlap identification depends on observed rows. No price data or market effect has been established. See the [lane route](gold-market/README.md), [R08](gold-market/R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md), and [R09](gold-market/R09/R09_2026-11-29_EVENT_IDENTITY_AND_CANDIDATE_SAMPLE.md).
+A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline and R02/R03/R04 records. R05–R10 document timing feasibility, source-identity correction, bounded rank analysis, and an independent source check. R10 distinguishes the February image, March video and November earthquake video; the primary X post remains inaccessible, so the candidate label is not directly verified. No price data or market effect has been established. See the [lane route](gold-market/README.md), [R09](gold-market/R09/R09_2026-11-29_EVENT_IDENTITY_AND_CANDIDATE_SAMPLE.md), and [R10 source check](gold-market/R10/R10_HORUS_INDEPENDENT_EVENT_IDENTITY_SOURCE_CHECK.md).
 
 
 ### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
