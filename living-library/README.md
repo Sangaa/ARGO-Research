@@ -2,6 +2,10 @@
 
 A route index for research that can be resumed, challenged and reproduced. It connects derivations, code, observations, failures, reviews and open questions rather than simply collecting papers. It is a public navigation layer, not a publication of the full private working reference. See the [Research Status Board](../RESEARCH_STATUS_BOARD.md) for a manually maintained status and next gate for every top-level folder.
 
+## Repository coverage records
+
+- [Pinned public-tree census](../census/CURRENT_PUBLIC_TREE_CENSUS_2026-11-29.md) — direct listing at `1594a50d9ec65e80814ddf94af45435d89a044de` found 27 content-bearing top-level directories and 26 route READMEs. It records the difference between current route presence and full historical/file-level migration coverage.
+
 ## Read by question
 
 | Question / المسار | Start here | Resume |
