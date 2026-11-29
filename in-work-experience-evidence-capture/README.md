@@ -10,3 +10,7 @@
 The proposal defines event capture, provenance labels, handoff readback, safeguards and
 evaluation gates. It does not claim receipt, pilot execution, independent review or
 deployment.
+
+## Exploratory notebook (not activated)
+
+- [THOTH integrative learning and team notebook R01 (2026-11-29)](THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R01.md): owner-originated direction, provisional integration map, candidate tests, matched comparisons and team-method transfer questions. Ideas only; no new protocol, experiment, results or deployment. This extends the question inventory, not the status of the R01 pilot.
