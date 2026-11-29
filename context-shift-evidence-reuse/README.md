@@ -30,7 +30,11 @@ R02 sampled nine source documents in eight deliberately selected source-to-targe
 
 R02 retains the R01 distinction between artifact identity, warrant, and receiving claim, but adds evidence-class-specific fields instead of a common score. The source records remain attributed and in their original evidence classes.
 
-## R02 post-freeze comparison\n\nA separate HORUS context from the same provider froze an initial coding of the eight R02 cases before seeing the owner-supplied R02 outcome summary. All eight aligned under a post-hoc coarse crosswalk. The comparison record states the exact limitations: same-provider separate context, not blinded or cross-provider review, no reliability estimate, and no source-truth validation. R03 still requires a larger set and a prespecified crosswalk.\n\n## Evidence boundary
+## R02 post-freeze comparison
+
+A separate HORUS context from the same provider froze an initial coding of the eight R02 cases before seeing the owner-supplied R02 outcome summary. All eight aligned under a post-hoc coarse crosswalk. The comparison record states the exact limitations: same-provider separate context, not blinded or cross-provider review, no reliability estimate, and no source-truth validation. R03 still requires a larger set and a prespecified crosswalk.
+
+## Evidence boundary
 
 - Route indexes only; the 25 linked files and their blob SHAs are pinned in SOURCE_MANIFEST.json.
 - The exploratory synthesis is single-pass and has no second coder, inter-rater measurement, or claim-level source audit.
