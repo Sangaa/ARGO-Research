@@ -17,9 +17,8 @@ does the most damage.
 
 WHAT IT CHECKS. Every top-level directory that contains at least one file must
 be named in at least one of the indexes listed in INDEXES. Second-level folders
-are also reported, as an advisory, when neither the root indexes nor their own
-parent README names them -- the same failure one level down, which a top-level
-census cannot see. Naming is a plain
+must likewise be named by the root indexes or by their own parent README -- the
+same failure one level down, which a top-level census cannot see. Naming is a plain
 substring match on the directory name, which is deliberately generous: the point
 is to catch a directory NOTHING points at, not to police link syntax.
 
@@ -29,7 +28,8 @@ named by an index and still be wrong, stale or misfiled. It also says nothing
 about the contents of any record. Presence in an index is necessary, not
 sufficient.
 
-EXIT 0 = every content-bearing top-level directory is named by some index.
+EXIT 0 = every content-bearing directory, at top level and one level down, is
+         named by some index.
 EXIT 1 = at least one is named by none.
 
 Reads the working tree with -z so Arabic and other non-ASCII paths are handled.
@@ -115,11 +115,13 @@ def main():
     # pins a source inside one of these folders, so a reader cannot navigate to
     # a record that frozen research depends on.
     #
-    # Advisory rather than a failure, deliberately. 97 of 106 second-level
-    # folders already satisfy the rule, so the convention holds -- but turning
-    # pre-existing debt into a hard failure would block other seats' work on a
-    # decision that is not this seat's to make alone. Promote it to a failure
-    # once the listed folders are resolved, if the house wants that.
+    # Promoted from advisory to a hard failure on 2026-11-29, once the nine
+    # folders it first reported were actually indexed -- the eleven
+    # adaptive-diagnostics F-studies, which the parent README described in prose
+    # but never linked, and pascal-singmaster/toto-sparks, eight TOTO rounds
+    # with certificates that no index reached. A rule introduced on top of
+    # existing debt only gets switched off, so the debt was cleared first and
+    # then the rule was made to bite.
     deep = []
     for d in dirs:
         if d in empty:
@@ -135,19 +137,19 @@ def main():
             if sub.name in parent_readme or sub.name in index_text or rel in index_text:
                 continue
             deep.append((rel, len([f for f in sub.rglob("*") if f.is_file()])))
-    if deep:
-        print("ADVISORY -- second-level folders holding files that no index names,")
-        print("            not the root indexes and not their own parent README:")
-        for rel, n in deep:
-            print(f"  ~ {rel}  ({n} files)")
-        print("  Name each in its parent's README, or say there why it is unlisted.")
-        print()
-
-    if unindexed:
-        print("FAIL -- these directories hold files and are named by no index:")
-        for d, n in unindexed:
-            print(f"  - {d}  ({n} files)")
-        print()
+    if unindexed or deep:
+        if unindexed:
+            print("FAIL -- these top-level directories hold files and are named")
+            print("        by no index:")
+            for d, n in unindexed:
+                print(f"  - {d}  ({n} files)")
+            print()
+        if deep:
+            print("FAIL -- these second-level folders hold files and are named by")
+            print("        no index, nor by their own parent README:")
+            for rel, n in deep:
+                print(f"  - {rel}  ({n} files)")
+            print()
         print("Add each to an index, or say in its own README why it is")
         print("deliberately unlisted. Do not satisfy this check by deleting a")
         print("record: a withdrawal record is exactly what must stay findable.")

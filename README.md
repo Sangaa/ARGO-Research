@@ -135,6 +135,21 @@ descriptions remain secondary-source reports; no complete image extraction or bl
 comparison was performed. The source's personal interpretive hypothesis is omitted from
 this public derivative.
 
+### Records of withdrawal and of unapproved proposals
+
+These are not research lanes. They are kept on the map because a record of what was
+withdrawn is worthless if a reader cannot find it.
+
+- [`voynich-geometry/`](voynich-geometry/README.md) — a provenance and **removal** record.
+  From 2026-11-28 20:09 +02:00 until 2026-11-29 this folder published a byte-identical copy
+  of a private source note carrying a personal interpretation attributed to the repository
+  owner. The copy was removed by the owner's decision. **Removal does not undo publication:**
+  this repository is public and the blob remains in Git history and in any clone or fork
+  taken while it was present. The full private source is not in the current tree.
+- [`conversation-claim-context-filter/`](conversation-claim-context-filter/README.md) — a
+  redacted MAAT context-filter derivative. A **proposal, not approved for operation**, with
+  no results.
+
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
@@ -241,5 +256,12 @@ index named the directory while that was true. An unindexed directory is the sha
 a record goes unread, and the folders a lane table most often omits are the small ones
 recording a withdrawal — where being unfindable does the most damage. The check also prints
 an advisory, not a failure, for a directory some index names but the root README does not.
-It is validated against that real case: it fails at `58a2b05` and passes on current main, so
-it is discriminating rather than vacuous. It must never be satisfied by deleting a record.
+It is validated against real cases rather than only against the present, by
+[`check_index_coverage_validate.py`](check_index_coverage_validate.py): the top-level rule
+fails at `58a2b05`, and the second-level rule fails at `f9464b2` on the nine folders that
+really were unreachable — the eleven `adaptive-diagnostics` F-studies, described in prose but
+linked from nothing, and `pascal-singmaster/toto-sparks`, eight TOTO rounds with certificates —
+and both pass once those are indexed. A rule that has only ever passed is unproven. The
+second-level rule was advisory until that debt was cleared on 2026-11-29 and only then made to
+bite, because a rule introduced on top of existing debt just gets switched off. It must never
+be satisfied by deleting a record.
