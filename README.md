@@ -149,7 +149,7 @@ G01 closed the proposed pairwise-order versus dwell-time comparison at the prior
 
 ## Screened candidates (not active research lanes)
 
-[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes. A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
+[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes, including the unvalidated [market failure-signal method candidate](candidate-gates/market-failure-signal-method/README.md). A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
 
 ## How a lane is added
 
