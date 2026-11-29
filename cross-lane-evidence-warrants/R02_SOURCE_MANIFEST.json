@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "study_id": "ARGO-CROSS-LANE-EVIDENCE-WARRANTS-R02",
+  "created_at": "2026-11-29",
+  "source_repository": "Sangaa/ARGO-Research",
+  "source_commit": "58a2b05ac2dfe9b8f37e42f30e6530e53fa7262f",
+  "scope": {
+    "root_lanes": 16,
+    "deep_sample_records": 5,
+    "coding_unit": "public route-index summaries for coverage; five selected source records for type-boundary analysis",
+    "excluded": [
+      "private or unpublished ARGO-KOP records",
+      "phone-maintenance and BASIRA project repositories",
+      "candidate gates as active lanes",
+      "line-by-line validation of every file or claim"
+    ]
+  },
+  "sources": [
+    ["README.md", "0c1560ddc702c9f9b066e7e1cee09e64359890c1"],
+    ["living-library/README.md", "26648c9cc9c2c23ac9a85d2c9bcfc99bad7d3f67"],
+    ["cross-lane-evidence-warrants/R01_TYPED_WARRANTS_AND_CLAIM_BOUNDARIES.md", "a651f3135b3d559d5f5168e62455a947cf4ea829"],
+    ["cross-lane-evidence-warrants/source_manifest.json", "6d457db89fc882505edf85718a13a42640826986"],
+    ["pascal-singmaster/referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md", "1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf"],
+    ["polygon-lattice-walks/R18/TOTO_RESEARCH_SPARKS_R18.md", "b518b5770642a3e2b5793d875314964ea614f558"],
+    ["gold-market/MIGRATION_AND_REASSESSMENT.md", "df1b177a1b70fe0dc21b06ec33ba4ead50a8a437"],
+    ["information-need-price-feedback/R09_FOLLOW_ON_AND_IDENTIFIABILITY_GATE.md", "1351b7f62cebac93a1876c7c11ca4f50c01da312"],
+    ["تدبرات/records/2026-11-06_THOTH_QURAN_FIRST_TADABBUR_OWNER_COPILOT_SOURCE_NOTE.md", "cc22061eb9ae833d602a1a1323c2ac0317bccf09"],
+    ["matrix-regression-range-scope/README.md", "67dfb01eb26db04c7350b54e5f9d55d293916813"],
+    ["matrix-regression-range-scope/2026-11-28/ADDENDUM_MINIMAL_REPRODUCTION_2026-11-28.md", "59bd55c8af8ae02d8e42cdf7d5e084c2e86bd759"],
+    ["cross-lane-claim-evidence-audit/R01_CLAIM_EVIDENCE_EQUIVALENCE_AUDIT.md", "8ee3e33585e9f6ba09897161fd9ee4d0ef1226f4"],
+    ["cross-lane-claim-evidence-audit/R02_DISCRIMINATING_MEASUREMENT.md", "be2bf61f60afc70c3115f2e3bc26415804ffb42b"],
+    ["cross-lane-claim-evidence-audit/EXPERIENCE_REUSE.md", "7965e3dc73a855c476f39cbee4556f606add986a"]
+  ],
+  "method": {
+    "route_coverage": "Read the root README's 16 active top-level lane entries and the living-library index; classify only what those public route summaries state.",
+    "deep_sample": [
+      "bounded proof",
+      "exact computation supporting a mathematical claim",
+      "prospective forecast outcome",
+      "literature screen / NO-GO",
+      "method-only record"
+    ],
+    "validation_performed": "Second-pass documentary analysis only; source paths and blob IDs fetched from the live main tree.",
+    "not_performed": [
+      "independent reviewer or inter-rater coding",
+      "certificate or probe reruns",
+      "forecast rescore",
+      "field audit",
+      "full corpus or private-repository review"
+    ]
+  },
+  "experience_note": {
+    "retrieval_error": "An initial guessed Tadabbur path failed; the exact path was resolved from the live tree and then fetched.",
+    "handling": "Do not create a duplicate experience card; source-path resolution is already recorded in ARGO-Library and the companion audit experience note.",
+    "learning_status": "No claim that the existing lesson changed behavior before this retrieval error; session-derived and non-canonical."
+  }
+}
