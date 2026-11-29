@@ -1,6 +1,6 @@
 # ARGO Research Status Board — 2026-11-29
 
-**Purpose:** one reviewable status map for the public ARGO-Research repository. This is a manually maintained snapshot, not an automatic board or a completeness claim about private repositories. It lists all 25 top-level research folders currently indexed here. Read the linked lane record for the authoritative derivation and evidence.
+**Purpose:** one reviewable status map for the public ARGO-Research repository. This is a manually maintained snapshot, not an automatic board or a completeness claim about private repositories. It lists all 26 top-level research folders currently indexed here. Read the linked lane record for the authoritative derivation and evidence.
 
 **Evidence boundary:** repository state read from the current public main on 2026-11-29; status summaries are route-level. A merged file is not validation. No originality, human peer-review, or model-weight-learning claim is made here.
 
@@ -28,7 +28,7 @@
 
 | Folder | Latest recorded state | Gate |
 |---|---|---|
-| [candidate-gates](candidate-gates/README.md) | G02 channel-access sequencing NO-GO/CLOSE; G03 warranty-spares identification HOLD at prior-art/identification gate and NO-GO for experiments; market-failure-signal method preserved as an unvalidated candidate only. | Reopen only after a distinct feasible question, bounded prior-art screen, and validation plan; candidate status grants no product authority. |
+| [candidate-gates](candidate-gates/README.md) | G02 channel-access sequencing NO-GO/CLOSE; G03 warranty-spares identification HOLD at prior-art/identification gate and NO-GO for experiments. | Reopen only with a distinct feasible question and a bounded prior-art case. |
 | [container-yard-retrieval-order](container-yard-retrieval-order/README.md) | G01 proposed pairwise-order versus dwell-time comparison closed NO-GO at bounded prior-art gate; no simulation. | This formulation is closed; not a claim that every yard question is exhausted. |
 | [conversation-claim-context-filter](conversation-claim-context-filter/README.md) | Proposed candidate, not approved as an active lane; no results. | No active research until explicit approval and prior-art/scope gate. |
 | [mysterious-mirror-dialogue-trust](mysterious-mirror-dialogue-trust/README.md) | Candidate recommendation only; not activated and no results. | No active research until scope and evidence access are established. |
@@ -38,6 +38,7 @@
 
 | Folder | Latest recorded state | Use |
 |---|---|---|
+| [context-shift-evidence-reuse](context-shift-evidence-reuse/README.md) | R01 completed a route-index-level exploratory audit of all 25 folders at the pinned pre-R01 snapshot; proposes an evidence-class-aware check for source-to-target context shifts. | Source-level sample and independent second-reader coding in R02; no originality claim or validated rubric. |
 | [cross-lane-evidence-warrants](cross-lane-evidence-warrants/README.md) | R01/R02 remain pinned to earlier 14/16-lane snapshots; R03 maps all 22 folder indexes; R04 reads 12 representative source records and classifies their claim/warrant boundaries. | Shared structure is methodological only. R04 does not rederive proofs, replay certificates, validate every claim, or establish novelty or a common scientific law. |
 | [reviews-cross-lane](reviews-cross-lane/README.md) | Cross-lane review route; review authorship and independence are stated per record. | Reviews remain distinct from reviewed source records. |
 | [living-library](living-library/README.md) | Human-maintained navigation index; not a complete export or auto-updating catalog. | Sync important route/status corrections with this board and root README. |

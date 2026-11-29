@@ -64,6 +64,10 @@ A source-preserving transfer of THOTH's bounded synthetic work on diagnosability
 
 *New lanes get a sibling folder here.*
 
+### [context-shift-evidence-reuse/](context-shift-evidence-reuse/README.md) — evidence reuse after context change
+
+An exploratory route-index audit of all 25 folder entries in the pinned 2026-11-29 status-board snapshot. It asks what should be checked before evidence is reused after time, target, setting, measurement, model or purpose changes. This is distinct from the existing claim-to-warrant audit but overlaps established external-validity, context-suitability and provenance literature. No originality claim or single validity score is made; source-level testing is the next gate.
+
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
 
 A separate research lane for octagonal and dodecagonal random walks, collision laws,
@@ -149,7 +153,7 @@ G01 closed the proposed pairwise-order versus dwell-time comparison at the prior
 
 ## Screened candidates (not active research lanes)
 
-[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes, including the unvalidated [market failure-signal method candidate](candidate-gates/market-failure-signal-method/README.md). A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
+[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes. A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
 
 ## How a lane is added
 
