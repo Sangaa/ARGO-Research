@@ -1,0 +1,20 @@
+========================================================================================
+Harness discrimination: can the triangulation report a disagreement?
+========================================================================================
+unmodified HERMUZ model                                    comparisons=9386   DISAGREE=0   skipped=0
+holding basin accepts one vessel too many                  disagreements=1834   CAUGHT
+      first divergence: a=(0,) p=(1,) T=2 K=0  trace mismatch
+channel is free again immediately rather than after one tick disagreements=2350   CAUGHT
+      first divergence: a=(0, 0) p=(1, 1) T=2 K=1  trace mismatch
+channel reopens a tick early                               disagreements=8722   CAUGHT
+      first divergence: a=(0,) p=(1,) T=1 K=0  AssertionError
+service takes one tick longer                              disagreements=9386   CAUGHT
+      first divergence: a=(0,) p=(1,) T=0 K=0  trace mismatch
+arrival times ignored: everyone is waiting at the gate     disagreements=9146   CAUGHT
+      first divergence: a=(0,) p=(1,) T=1 K=0  trace mismatch
+berth taken out of order (LIFO instead of FIFO)            disagreements=8728   CAUGHT
+      first divergence: a=(0, 0) p=(1, 1) T=0 K=0  AssertionError
+
+========================================================================================
+discriminating: True   (6/6 injected defects caught, unmodified model clean)
+========================================================================================
