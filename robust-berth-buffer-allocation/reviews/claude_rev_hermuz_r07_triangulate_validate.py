@@ -75,8 +75,11 @@ CASES = [(a, p) for n in range(1, 5)
          for p in product((1, 2), repeat=n)]
 
 def sweep(run):
-    """Return (comparisons, disagreements, first_divergence_or_None, skipped)."""
-    cmp = dis = skipped = 0
+    """(comparisons, trace mismatches, crashes, first divergence, skipped).
+
+    Mismatches and crashes are reported apart. A mutant that raises proves it is
+    broken; only a mismatch proves the COMPARISON can see the difference."""
+    cmp = mismatches = crashes = skipped = 0
     first = None
     for a, p in CASES:
         for T in range(5):
@@ -90,13 +93,18 @@ def sweep(run):
                 try:
                     got = norm(run(a, p, T, k))
                 except Exception as ex:
-                    dis += 1
-                    first = first or (a, p, T, k, f"{type(ex).__name__}")
+                    # A CRASH is weaker evidence than a detected difference: it
+                    # shows the mutant is broken, not that the comparison can
+                    # see a semantic divergence. Counted separately on ARGO's
+                    # correction, which is right -- the first version folded
+                    # both into one "caught" number.
+                    crashes += 1
+                    first = first or (a, p, T, k, f"exception {type(ex).__name__}")
                     continue
                 if got != expected(a, *ref):
-                    dis += 1
+                    mismatches += 1
                     first = first or (a, p, T, k, "trace mismatch")
-    return cmp, dis, first, skipped
+    return cmp, mismatches, crashes, first, skipped
 
 MUTATIONS = [
     ("holding basin accepts one vessel too many",
@@ -104,7 +112,7 @@ MUTATIONS = [
       "if completed and len(holding) <= capacity:")),
     ("channel is free again immediately rather than after one tick",
      ("channel_available = now + 1", "channel_available = now")),
-    ("channel reopens a tick early",
+    ("channel eligibility DELAYED by a tick (not an early reopen)",
      ("if now >= channel_available:", "if now > channel_available:")),
     ("service takes one tick longer",
      ('(now + durations[berth], "completion", berth)',
@@ -112,7 +120,8 @@ MUTATIONS = [
     ("arrival times ignored: everyone is waiting at the gate",
      ('calendar = [(t, "arrival", i) for i, t in enumerate(arrivals)]',
       'calendar = [(opening, "arrival", i) for i, t in enumerate(arrivals)]')),
-    ("berth taken out of order (LIFO instead of FIFO)",
+    ("service STALLS unless the next vessel is the latest arrival "
+     "(a starvation defect, NOT LIFO selection)",
      ("if berth is None and next_start in ready:",
       "if berth is None and (max(ready) if ready else -1) == next_start:")),
 ]
@@ -120,12 +129,12 @@ MUTATIONS = [
 print("=" * 88)
 print("Harness discrimination: can the triangulation report a disagreement?")
 print("=" * 88)
-base_cmp, base_dis, base_first, base_skip = sweep(load())
-print(f"{'unmodified HERMUZ model':<58} comparisons={base_cmp:<6} DISAGREE={base_dis}"
-      f"   skipped={base_skip}")
-ok = (base_dis == 0)
+base_cmp, base_mm, base_cr, base_first, base_skip = sweep(load())
+print(f"{'unmodified HERMUZ model':<58} comparisons={base_cmp:<6} "
+      f"mismatches={base_mm} crashes={base_cr}   skipped={base_skip}")
+ok = (base_mm == 0 and base_cr == 0)
 if not ok:
-    print(f"   UNEXPECTED: the unmodified model already disagrees at {base_first}")
+    print(f"   UNEXPECTED: the unmodified model already diverges at {base_first}")
 
 caught = 0
 for label, mut in MUTATIONS:
@@ -134,11 +143,13 @@ for label, mut in MUTATIONS:
     except AssertionError as ex:
         print(f"{label:<58} ANCHOR MISSING -- {ex}")
         continue
-    cmp, dis, first, _ = sweep(run)
-    hit = dis > 0
+    cmp, mm, cr, first, _ = sweep(run)
+    hit = (mm + cr) > 0
     caught += hit
-    verdict = "CAUGHT" if hit else "MISSED <-- harness is blind to this"
-    print(f"{label:<58} disagreements={dis:<6} {verdict}")
+    how = ("by TRACE MISMATCH" if mm else
+           "ONLY by crash -- the mutant breaks; the comparison never saw a difference")
+    verdict = f"CAUGHT {how}" if hit else "MISSED <-- harness is blind to this"
+    print(f"{label:<70}\n      mismatches={mm:<6} crashes={cr:<6} {verdict}")
     if first:
         print(f"      first divergence: a={first[0]} p={first[1]} T={first[2]} K={first[3]}  {first[4]}")
 

@@ -1,19 +1,25 @@
 ========================================================================================
 Harness discrimination: can the triangulation report a disagreement?
 ========================================================================================
-unmodified HERMUZ model                                    comparisons=9386   DISAGREE=0   skipped=0
-holding basin accepts one vessel too many                  disagreements=1834   CAUGHT
+unmodified HERMUZ model                                    comparisons=9386   mismatches=0 crashes=0   skipped=0
+holding basin accepts one vessel too many                             
+      mismatches=1834   crashes=0      CAUGHT by TRACE MISMATCH
       first divergence: a=(0,) p=(1,) T=2 K=0  trace mismatch
-channel is free again immediately rather than after one tick disagreements=2350   CAUGHT
+channel is free again immediately rather than after one tick          
+      mismatches=2350   crashes=0      CAUGHT by TRACE MISMATCH
       first divergence: a=(0, 0) p=(1, 1) T=2 K=1  trace mismatch
-channel reopens a tick early                               disagreements=8722   CAUGHT
-      first divergence: a=(0,) p=(1,) T=1 K=0  AssertionError
-service takes one tick longer                              disagreements=9386   CAUGHT
+channel eligibility DELAYED by a tick (not an early reopen)           
+      mismatches=96     crashes=8626   CAUGHT by TRACE MISMATCH
+      first divergence: a=(0,) p=(1,) T=1 K=0  exception AssertionError
+service takes one tick longer                                         
+      mismatches=9386   crashes=0      CAUGHT by TRACE MISMATCH
       first divergence: a=(0,) p=(1,) T=0 K=0  trace mismatch
-arrival times ignored: everyone is waiting at the gate     disagreements=9146   CAUGHT
+arrival times ignored: everyone is waiting at the gate                
+      mismatches=9146   crashes=0      CAUGHT by TRACE MISMATCH
       first divergence: a=(0,) p=(1,) T=1 K=0  trace mismatch
-berth taken out of order (LIFO instead of FIFO)            disagreements=8728   CAUGHT
-      first divergence: a=(0, 0) p=(1, 1) T=0 K=0  AssertionError
+service STALLS unless the next vessel is the latest arrival (a starvation defect, NOT LIFO selection)
+      mismatches=0      crashes=8728   CAUGHT ONLY by crash -- the mutant breaks; the comparison never saw a difference
+      first divergence: a=(0, 0) p=(1, 1) T=0 K=0  exception AssertionError
 
 ========================================================================================
 discriminating: True   (6/6 injected defects caught, unmodified model clean)
