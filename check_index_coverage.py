@@ -28,6 +28,9 @@ named by an index and still be wrong, stale or misfiled. It also says nothing
 about the contents of any record. Presence in an index is necessary, not
 sufficient.
 
+Generated directories (`__pycache__` and friends, listed in GENERATED) are
+skipped at both levels: they are build output, not records.
+
 EXIT 0 = every content-bearing directory, at top level and one level down, is
          named by some index.
 EXIT 1 = at least one is named by none.
@@ -49,6 +52,19 @@ INDEXES = [
     "living-library/README.md",
 ]
 
+# Directories that hold GENERATED output, not records. They are skipped at both
+# levels, because an index entry for them would be meaningless and a failure on
+# them would be a false alarm.
+#
+# Found the hard way. On 2026-11-30 this check failed on main with
+# `tests/__pycache__ (1 files)` -- created by the act of running the repository's
+# own tests. So the check would have failed for every seat who ran them, on
+# nothing but a bytecode cache. A guard that cries wolf is a guard somebody
+# switches off, which is the same reasoning that kept the depth-2 rule advisory
+# until its real debt was cleared.
+GENERATED = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+             ".ipynb_checkpoints", "node_modules", ".venv", "venv", "__MACOSX"}
+
 def main():
     index_text = ""
     present = []
@@ -62,7 +78,8 @@ def main():
         return 1
 
     dirs = sorted(d.name for d in HERE.iterdir()
-                  if d.is_dir() and not d.name.startswith("."))
+                  if d.is_dir() and not d.name.startswith(".")
+                  and d.name not in GENERATED)
 
     unindexed, empty = [], []
     for d in dirs:
@@ -131,6 +148,8 @@ def main():
         if pr.is_file():
             parent_readme = pr.read_text(encoding="utf-8", errors="replace")
         for sub in sorted(x for x in (HERE / d).iterdir() if x.is_dir()):
+            if sub.name in GENERATED or sub.name.startswith("."):
+                continue
             if not any(f.is_file() for f in sub.rglob("*")):
                 continue
             rel = f"{d}/{sub.name}"
