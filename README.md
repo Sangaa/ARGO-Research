@@ -276,3 +276,10 @@ and both pass once those are indexed. A rule that has only ever passed is unprov
 second-level rule was advisory until that debt was cleared on 2026-11-29 and only then made to
 bite, because a rule introduced on top of existing debt just gets switched off. It must never
 be satisfied by deleting a record.
+
+It reads the **filesystem**, not the Git index, so it sees a directory that exists but was
+never committed — which is the point. The cost is that it must be told which directories are
+generated: `__pycache__` and friends are skipped by name. It failed on `main` once for exactly
+this reason, on a bytecode cache created by running the repository's own tests, which would
+have failed for every seat who ran them. A guard that cries wolf is a guard somebody switches
+off.
