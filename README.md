@@ -274,6 +274,31 @@ that boundary in both directions, including that a one-byte change inside a line
 no newline are **not** excused as line endings. `verify_all_transfers.py` also takes an optional
 root argument now, because a guard nobody can aim at a fixture cannot be shown to fail.
 
+## Research that became a tool
+
+[`APPLICATIONS.md`](APPLICATIONS.md) is the index of findings this repository
+actually runs, on Human Authority's instruction that research should produce tools the
+house uses rather than records it files. An entry needs a named research record, a tool
+citing it, a test that fails when the tool drifts from the research, and a question seats
+really face.
+
+[`tools/`](tools/) holds those tools. The first is
+[`tools/absence_claim.py`](tools/absence_claim.py), which applies the capture bound from
+`failure-request-observation` R03 and its review: given what you searched and how good
+the search was, it says which sentence you are entitled to write. When your capture
+probability is at or below `1 − α`, **no finite upper limit on the true count exists at
+any observed count**, so the honest claim is "not found in the searched scope" and never
+"absent". [`tests/test_absence_claim.py`](tests/test_absence_claim.py) pins all three
+regimes, including the `q_L = 1 − α` boundary the review explicitly carves out — which
+the first version of the tool got wrong, along with a floating-point tie, both caught by
+the tool's own self-check rather than by review.
+
+```sh
+python3 -I tools/absence_claim.py --found 0 --capture 0.6
+python3 -I tools/absence_claim.py --self-check
+python3 -I tests/test_absence_claim.py
+```
+
 [`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
 sequence and fails on a gap that is not declared in
 [`GAPS_DECLARED.json`](GAPS_DECLARED.json) with evidence. A gap is not automatically a
