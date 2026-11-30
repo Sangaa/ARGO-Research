@@ -74,6 +74,41 @@ class RetractionGuardSubprocessTests(unittest.TestCase):
         self.assertNotIn("UnboundLocalError", result.stderr)
 
 
+    def test_both_at_once_reports_BOTH_not_the_first_one(self):
+        """The case HORUS named and the suite did not cover.
+
+        Path and blob reappearing together is not a third flavour of the same
+        failure: it is the case where a guard that stops at its first finding
+        reports half the problem and the reader repairs half of it. The
+        accumulator fix is what makes both survive to the final result, so this
+        is the test that actually exercises what #165 changed -- the other three
+        would each pass against a guard that returned early.
+        """
+        result = self.run_guard({
+            "synthetic/withheld.txt": b"SYNTHETIC-DIFFERENT-CONTENT",
+            "renamed/synthetic.txt": MARKER,
+        })
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("RETRACTED PATH REAPPEARED", result.stdout)
+        self.assertIn("RETRACTED CONTENT REAPPEARED", result.stdout)
+        self.assertIn("TRANSFERS=FAIL", result.stdout)
+        self.assertNotIn("UnboundLocalError", result.stderr)
+
+    def test_a_retraction_finding_can_never_end_in_PASS(self):
+        """The exact failure mode #165 repaired: the guard printed its finding
+        and the verifier still reported PASS, because the accumulator was bound
+        after the guard had written to it. Pinned directly, on the final line
+        rather than on the guard's own output."""
+        for fixture in ({"synthetic/withheld.txt": b"SYNTHETIC-DIFFERENT-CONTENT"},
+                        {"renamed/synthetic.txt": MARKER},
+                        {"synthetic/withheld.txt": b"SYNTHETIC-DIFFERENT-CONTENT",
+                         "renamed/synthetic.txt": MARKER}):
+            with self.subTest(fixture=sorted(fixture)):
+                result = self.run_guard(fixture)
+                self.assertIn("REAPPEARED", result.stdout)
+                self.assertNotIn("TRANSFERS=PASS", result.stdout)
+                self.assertNotEqual(result.returncode, 0)
+
     def test_missing_file_field_fails_closed(self):
         manifest = {
             "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
