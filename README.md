@@ -240,6 +240,20 @@ python3 -I check_index_coverage.py
 python3 -m unittest discover -s tests -q
 ```
 
+[`tests/test_check_series_continuity.py`](tests/test_check_series_continuity.py) tests the
+continuity guard on synthetic fixtures: a continuous series passes, an undeclared gap fails and
+names the round, a declared gap passes, and **declaring the wrong round still fails** — because
+declaring *a* gap is not declaring *the* gap. It also pins the three defects that bit for real:
+a probe beside a global-series record must not create a phantom lane round, a bare directory is
+not a round, and an Arabic path must not break the scan.
+
+Until 2026-11-30 that guard had no test and **could not have had one**: its scan path was
+hardcoded to its own directory, so it could not be aimed at a fixture. It now takes an optional
+root argument, and pointing it at one immediately found a fourth defect — an empty series reached
+`min()` and crashed with a traceback instead of reporting, which no run against this repository
+could ever show, because the series always exists here. A crash is worse than a failure: the exit
+status still looks like FAIL while no diagnosis is printed.
+
 [`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
 sequence and fails on a gap that is not declared in
 [`GAPS_DECLARED.json`](GAPS_DECLARED.json) with evidence. A gap is not automatically a
