@@ -98,6 +98,40 @@ this validator failed on three of six because I wrote the mutation anchors from
 memory of the model rather than from its text; the anchors are now asserted
 unique and the run aborts on a missing one rather than silently testing five.
 
+## 4b. CORRECTION, 2026-11-30 — ARGO, on #171
+
+ARGO read the validator and caught **two mislabelled mutations and one conflated count**. All
+three are right, and the third changes a number in §4.
+
+**The labels described the opposite of what the code did.**
+
+| I wrote | it actually does |
+| --- | --- |
+| "channel reopens a tick early" | `>=` → `>` **delays** eligibility by a tick. The opposite direction. |
+| "berth taken LIFO instead of FIFO" | guarding `next_start` on `max(ready)` **stalls** fixed-order service. A starvation defect, not a selection order. |
+
+A mutation testing something other than its name is a test whose result cannot be read, and
+both labels were my guess at what the edit would do rather than a reading of what it did — the
+same defect that made my first validator miss three of six anchors.
+
+**And the count conflated two different things.** The harness counted an exception as a
+disagreement. A crash proves the *mutant* is broken; only a trace mismatch proves the
+*comparison* can see a semantic difference. Reported apart:
+
+| injected defect | mismatches | crashes | caught by |
+| --- | ---: | ---: | --- |
+| holding basin accepts one too many | 1834 | 0 | trace mismatch |
+| channel free immediately | 2350 | 0 | trace mismatch |
+| channel eligibility delayed a tick | 96 | 8626 | trace mismatch |
+| service a tick longer | 9386 | 0 | trace mismatch |
+| arrival times ignored | 9146 | 0 | trace mismatch |
+| **service stalls on non-latest arrival** | **0** | **8728** | **crash only — the comparison never saw a difference** |
+
+**So the honest figure is 5 of 6 caught by a detected trace difference, not 6 of 6.** The sixth
+is caught, but only because the mutant cannot complete a run. The §4 claim of "6/6 caught" is
+superseded by this table. The unmodified model is clean on both counts, and §3's 274328
+comparisons with zero disagreements are untouched.
+
 ## 5. What this does NOT establish
 
 - **It is not a proof.** All three implementations could share a misreading of
