@@ -47,13 +47,44 @@ import json
 import pathlib
 import sys
 
-HERE = pathlib.Path(__file__).resolve().parent
+# The tree to verify. Defaults to this script's own directory; an explicit
+# argument lets the checker be aimed at a synthetic fixture, which is the only
+# way to prove it still reports a failure when one exists. A guard nobody can
+# aim at a fixture cannot be shown to fail.
+HERE = (pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1
+        else pathlib.Path(__file__).resolve().parent)
 SCHEMA = "ARGO-RESEARCH-TRANSFER-MANIFEST/V1"
 
 
 def git_blob_sha1(path: pathlib.Path) -> str:
     data = path.read_bytes()
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+def _blob_of(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+def line_ending_rewrite(path: pathlib.Path, declared: str) -> bool:
+    """True when the bytes on disk are this file's declared blob with the line
+    endings rewritten.
+
+    This tool hashes the bytes ON DISK, so it silently assumes the working tree
+    holds the blob verbatim. A checkout that converts line endings breaks that
+    assumption, and then EVERY text record mismatches at once -- which looks
+    exactly like mass data corruption and is not. git-for-windows installs with
+    core.autocrlf=true by default, so this is a condition of the checkout, not
+    of the repository. The repo now carries a .gitattributes that pins LF, but a
+    clone made before it, or one with a local override, still hits this.
+
+    A real mismatch is still a failure; this only lets the report name the right
+    cause. Both directions are tested, because a tree can be rewritten either
+    way."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    to_lf = data.replace(b"\r\n", b"\n")
+    to_crlf = to_lf.replace(b"\n", b"\r\n")
+    return declared in (_blob_of(to_lf), _blob_of(to_crlf)) and declared != _blob_of(data)
 
 
 def classify(m: dict) -> str:
@@ -181,9 +212,17 @@ def main() -> int:
                 sha, size = git_blob_sha1(p), p.stat().st_size
                 checked_blobs += 1
                 if sha != r["git_blob_sha1"] or size != r.get("bytes", size):
-                    failures.append(
-                        f"BLOB_MISMATCH {p.relative_to(HERE)} "
-                        f"declared={r['git_blob_sha1'][:12]} actual={sha[:12]}")
+                    if line_ending_rewrite(p, r["git_blob_sha1"]):
+                        failures.append(
+                            f"CHECKOUT_REWROTE_LINE_ENDINGS {p.relative_to(HERE)} "
+                            f"declared={r['git_blob_sha1'][:12]} on_disk={sha[:12]} "
+                            f"-- the content is intact; THIS CHECKOUT is converting "
+                            f"line endings. Fix the checkout (git config core.autocrlf "
+                            f"false, then re-checkout), not the data.")
+                    else:
+                        failures.append(
+                            f"BLOB_MISMATCH {p.relative_to(HERE)} "
+                            f"declared={r['git_blob_sha1'][:12]} actual={sha[:12]}")
                     bad += 1
             print(f"  {'ok  ' if not bad else 'FAIL'}  {rel}"
                   f"   BYTE_IDENTICAL, {len(rows)} record(s) verified")
@@ -270,6 +309,16 @@ def main() -> int:
         print(f"\nTRANSFERS=FAIL ({len(failures)})")
         for f in failures:
             print("  -", f)
+        eol = [f for f in failures if f.startswith("CHECKOUT_REWROTE_LINE_ENDINGS")]
+        if eol:
+            print()
+            print(f"  OF THOSE, {len(eol)} ARE A PROPERTY OF THIS CHECKOUT, NOT OF THE")
+            print("  REPOSITORY. The declared content is intact; the working tree is")
+            print("  converting line endings, so the bytes this tool hashes are not the")
+            print("  bytes that were committed. Repair the checkout and rerun before")
+            print("  reporting a transfer defect or holding a gate on this result:")
+            print("      git config core.autocrlf false && git config core.eol lf")
+            print("      git rm --cached -r . && git reset --hard")
         return 1
     print("\nTRANSFERS=PASS")
     print("SCOPE: byte identity where it is declared, manifest completeness where")

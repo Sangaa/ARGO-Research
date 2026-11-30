@@ -254,6 +254,26 @@ root argument, and pointing it at one immediately found a fourth defect — an e
 could ever show, because the series always exists here. A crash is worse than a failure: the exit
 status still looks like FAIL while no diagnosis is printed.
 
+[`tests/test_verify_all_transfers_line_endings.py`](tests/test_verify_all_transfers_line_endings.py)
+pins something the transfer verifier could not previously tell apart. It hashes the bytes **on
+disk**, so it silently assumes the working tree holds the committed blob verbatim. On a checkout
+that converts line endings — git-for-windows installs with `core.autocrlf=true` by default — every
+text record mismatches at once, and the report reads as mass data corruption. There are exactly
+**7** byte-identical records in this tree, all 7 line-ending sensitive, and **0** malformed
+manifest rows; a 2026-11-30 transfer-gate checkpoint reported *"25 invalid manifest rows and 7
+blob mismatches"* at a named commit where the same run here returns `TRANSFERS=PASS`, and PR #102
+was held on it. 7 of 7 is the signature of a whole-file transform, and 25 invalid rows cannot
+exist where only 7 rows exist.
+
+Two fixes. [`.gitattributes`](.gitattributes) pins `* -text`, so no checkout converts anything
+and the verifier's assumption holds by construction. And the verifier now distinguishes the two
+cases: a record whose on-disk bytes are the declared blob with line endings rewritten is reported
+as `CHECKOUT_REWROTE_LINE_ENDINGS`, naming the checkout as the cause and the repair, while real
+corruption remains `BLOB_MISMATCH`. Both still fail; only the diagnosis differs. The tests pin
+that boundary in both directions, including that a one-byte change inside a line and a file with
+no newline are **not** excused as line endings. `verify_all_transfers.py` also takes an optional
+root argument now, because a guard nobody can aim at a fixture cannot be shown to fail.
+
 [`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
 sequence and fails on a gap that is not declared in
 [`GAPS_DECLARED.json`](GAPS_DECLARED.json) with evidence. A gap is not automatically a
