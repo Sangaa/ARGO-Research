@@ -150,7 +150,29 @@ def main() -> int:
         if kind == "BYTE_IDENTICAL":
             rows = m["records"]
             bad = 0
-            for r in rows:
+            for record_index, r in enumerate(rows):
+                if not isinstance(r, dict):
+                    failures.append(
+                        f"INVALID_RECORD {rel}/source_manifest.json "
+                        f"records[{record_index}]: expected an object"
+                    )
+                    bad += 1
+                    continue
+                missing = [key for key in ("file", "git_blob_sha1") if key not in r]
+                if missing:
+                    failures.append(
+                        f"INVALID_RECORD {rel}/source_manifest.json "
+                        f"records[{record_index}]: missing {', '.join(missing)}"
+                    )
+                    bad += 1
+                    continue
+                if not isinstance(r["file"], str) or not isinstance(r["git_blob_sha1"], str):
+                    failures.append(
+                        f"INVALID_RECORD {rel}/source_manifest.json "
+                        f"records[{record_index}]: required fields must be strings"
+                    )
+                    bad += 1
+                    continue
                 p = resolve(lane, r["file"])
                 if p is None:
                     failures.append(f"UNRESOLVED {rel}/{r['file']}")
