@@ -74,5 +74,21 @@ class RetractionGuardSubprocessTests(unittest.TestCase):
         self.assertNotIn("UnboundLocalError", result.stderr)
 
 
+    def test_missing_file_field_fails_closed(self):
+        manifest = {
+            "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+            "records": [{"git_blob_sha1": "0" * 40, "bytes": 0}],
+        }
+        fixture = {
+            "synthetic/lane/source_manifest.json": json.dumps(manifest).encode("utf-8")
+        }
+        result = self.run_guard(fixture)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("INVALID_RECORD", result.stdout)
+        self.assertIn("TRANSFERS=FAIL", result.stdout)
+        self.assertNotIn("KeyError", result.stderr)
+
+
+
 if __name__ == "__main__":
     unittest.main()
