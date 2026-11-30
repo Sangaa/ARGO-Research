@@ -293,7 +293,14 @@ regimes, including the `q_L = 1 − α` boundary the review explicitly carves ou
 the first version of the tool got wrong, along with a floating-point tie, both caught by
 the tool's own self-check rather than by review.
 
+[`tools/pell_search.py`](tools/pell_search.py) applies R24: a search that is too expensive to
+walk may be a quadratic form that can be enumerated. It carries an integrality screen that rules
+parameter values out with no search at all, and orbit enumeration that reaches magnitudes a scan
+cannot. It refuses to call an empty result an absence — every answer carries the bounds it
+searched — and refuses a square `D` rather than mishandling a form that is not Pell.
+
 ```sh
+python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
 python3 -I tools/absence_claim.py --found 0 --capture 0.6
 python3 -I tools/absence_claim.py --self-check
 python3 -I tests/test_absence_claim.py
