@@ -78,6 +78,8 @@ def resolve(lane: pathlib.Path, name: str) -> pathlib.Path | None:
 
 
 def main() -> int:
+    failures, notes, unread = [], [], []
+
     # --- retraction guard, before anything else
     reg = HERE / "RETRACTED_RECORDS.json"
     if reg.is_file():
@@ -116,7 +118,7 @@ def main() -> int:
 
     manifests = sorted(HERE.rglob("source_manifest.json"))
     print(f"transfer manifests found: {len(manifests)}\n")
-    failures, notes, unread = [], [], []
+    notes, unread = [], []
 
     redacted_sources = {}        # lane -> declared source blob
     published_blobs = {}         # blob -> list of published paths

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""End-to-end synthetic tests for the public retraction guard.
+
+These fixtures contain no repository retraction paths, hashes, or source records.
+Each case runs the complete verifier in isolated mode as a subprocess.
+"""
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+VERIFIER = Path(__file__).resolve().parents[1] / "verify_all_transfers.py"
+MARKER = b"SYNTHETIC-WITHHELD-FIXTURE-NOT-REAL-CONTENT"
+
+
+def git_blob_sha1(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+class RetractionGuardSubprocessTests(unittest.TestCase):
+    def run_guard(self, present_files):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copy2(VERIFIER, root / "verify_all_transfers.py")
+            registry = {
+                "retractions": [
+                    {
+                        "lane": "SYNTHETIC_TEST_ONLY",
+                        "paths": ["synthetic/withheld.txt"],
+                        "blobs": [git_blob_sha1(MARKER)],
+                    }
+                ]
+            }
+            (root / "RETRACTED_RECORDS.json").write_text(
+                json.dumps(registry), encoding="utf-8"
+            )
+            for relative_path, data in present_files.items():
+                target = root / relative_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+
+            return subprocess.run(
+                [sys.executable, "-I", str(root / "verify_all_transfers.py")],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def test_clean_fixture_passes(self):
+        result = self.run_guard({})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("retraction guard: ok", result.stdout)
+        self.assertIn("TRANSFERS=PASS", result.stdout)
+
+    def test_reappeared_path_fails_the_complete_verifier(self):
+        result = self.run_guard(
+            {"synthetic/withheld.txt": b"SYNTHETIC-DIFFERENT-CONTENT"}
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("RETRACTED PATH REAPPEARED", result.stdout)
+        self.assertIn("TRANSFERS=FAIL", result.stdout)
+        self.assertNotIn("UnboundLocalError", result.stderr)
+
+    def test_reappeared_blob_under_new_name_fails_the_complete_verifier(self):
+        result = self.run_guard({"renamed/synthetic.txt": MARKER})
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("RETRACTED CONTENT REAPPEARED", result.stdout)
+        self.assertIn("TRANSFERS=FAIL", result.stdout)
+        self.assertNotIn("UnboundLocalError", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
