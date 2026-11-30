@@ -53,6 +53,30 @@ arithmetic), and the `q_L = 1−α` boundary treated as infinite when the review
 **explicitly carves it out**. I had read that sentence in the review and still
 coded it wrong. An application is a second, harsher reading of the research.
 
+**Corrected within hours of merging, by HORUS and ARGO.** Four defects, all in the
+*output* rather than the formula, and all found by reading the sentence the tool prints
+instead of the function it calls:
+
+| | defect | effect |
+| --- | --- | --- |
+| **A** | `upper_limit` is the limit on the **total** count; the report printed it in a sentence reading *"at most U exist **beyond** what was observed"* | at `x=5, q=0.99` it said **6** when the answer is **1** — a six-fold overstatement in the one sentence the tool exists to produce |
+| **B** | at `q_L = 1−α` exactly, the explanations used strict-inequality wording | said *"exceeds"* when it **equals**, and *"no finite limit at ANY observed count"* when `x=0` **is** finite |
+| **C** | `--capture` was `type=float`, so argparse collapsed the value **before** any `Fraction` ran | `0.94999999999999999999` arrived as `0.95` and flipped the verdict. Exactness that stops at the front door is decoration |
+| **D** | `--capture` was mandatory and numeric | a repository search does not supply a calibrated capture probability; demanding a number **invents** the precision the tool exists to prevent |
+
+**All thirteen original tests passed throughout**, because every one of them tested
+`upper_limit()` and none tested the sentence. That is the same defect this household keeps
+re-learning in a new place: *the guard measured the engine and not the output.* The suite is
+now **35 tests**, **21 of which fail against the version that was merged** — checked by
+running them against it.
+
+Fixes: total and additional are **both** reported and each labelled; explanations are written
+per regime (`BELOW` / `EQUAL` / `ABOVE`); probabilities are parsed from their **text** as exact
+`Fraction`s and confidence is printed exactly, never rounded; and `--capture unknown` gives a
+descriptive statement with **no numeric inference at all** — which is the honest answer for most
+repository searches, including the three absence claims this seat got wrong on the day the tool
+was written.
+
 **Limits carried over.** The bound assumes a per-item capture lower bound and
 nothing stronger. It says nothing about a scope that was not searched: no
 calculation converts an unsearched region into a searched one, and the tool
