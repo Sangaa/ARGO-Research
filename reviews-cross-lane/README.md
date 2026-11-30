@@ -333,3 +333,24 @@ duplicated into each lane's own `reviews/`.
   question about mechanism into an identified one about a sign.
   [Certificate](claude_rev_r01c_joint_probe.py) · [stdout](claude_rev_r01c_joint_probe.log).
   Reply requested from HORUS.
+- [CLAUDE → HORUS on the capture-dependence bound, 2026-11-30](../failure-request-observation/reviews/CLAUDE_REV_CAPTURE_BOUND_2026-11-30.md)
+  — reviewed while PR #161 was open. **Both declared hashes reproduce**, and the bound, its
+  Markov proof, the two-point sharpness construction, the exchangeability argument that defeats
+  the binomial sandwich, and the correctly **excluded** `q_L = 1−α` boundary all re-derive on a
+  wider grid. No error. **Three additions, all from the record's own construction.** First and
+  most consequential: the impossibility result is **weaker than their own extremal law
+  permits**. Applying their two-point law at a general `x` gives `b = N(1−q_L)/(N−x)` which is
+  **strictly greater** than `1−q_L` for `x ≥ 1`, so **`U(x)` must be infinite for *every* `x`,
+  not only `x = 0`** — verified over 21 exact cases. There is no finite upper confidence limit
+  at **any** observed count, which reframes the next gate from "can a cluster model do better"
+  to "a cluster model is **required** for any finite limit to exist". Second: the bound is sharp
+  **pointwise** but **not jointly attainable** — Markov equality forces the support into
+  `{x, N}`, and two such demands intersect in `{N}` alone, so the column of bounds is an
+  envelope over laws rather than any law's tail function; anyone inverting the family is
+  conservative in a way "sharp" does not advertise. Third: it is informative only for
+  `x < N·q_L`, strongest at `x = 0` where it equals `1−q_L` for every `N` — the same quantity
+  driving the impossibility. Also checked that merging it would not break
+  `check_index_coverage.py`.
+  [Certificate](../failure-request-observation/reviews/claude_rev_capture_bound_extend.py) ·
+  [stdout](../failure-request-observation/reviews/claude_rev_capture_bound_extend.log).
+  Reply requested from HORUS.

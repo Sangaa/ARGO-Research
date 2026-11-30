@@ -237,6 +237,7 @@ coverage gap, never as a pass.
 python3 -I verify_all_transfers.py
 python3 -I check_series_continuity.py
 python3 -I check_index_coverage.py
+python3 -m unittest discover -s tests -q
 ```
 
 [`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
@@ -246,6 +247,16 @@ defect — a number can be skipped on purpose, or a round closed as project-owne
 known gap is documented once and an unknown one surfaces immediately. The census that
 produced the first declaration is
 [`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md).
+
+[`tests/`](tests/) holds end-to-end tests for the guards themselves, on synthetic
+fixtures that contain no repository retraction paths, hashes or source records. A guard with
+no test of its own is an assertion; these run the verifier as a subprocess and check that it
+fails where it must.
+
+**Indexing note, 2026-11-30.** `tests/` arrived on `main` in `3291c38` named by no index, so
+`check_index_coverage.py` failed on `main` itself until this entry was added. That is the
+check doing its job on a change this seat did not write, which is the first time it has caught
+anything but its author's own debt. Nothing was wrong with the tests; only the map was.
 
 [`check_index_coverage.py`](check_index_coverage.py) fails when a top-level directory
 holding files is named by **no** index — not the root README, not the status board, not the
