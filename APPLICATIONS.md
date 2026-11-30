@@ -85,7 +85,48 @@ assumption nobody states.
 
 ---
 
-## 2. Candidates, not yet applied
+## 2. When a search is expensive, ask whether the condition is a quadratic form
+
+| | |
+| --- | --- |
+| **Research** | [`pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md`](pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md) |
+| **Result** | the binomial-coincidence condition `C(n,k) = C(n−t,k+t)` is exactly `W = 0`, which completes the square into `x² − 5v² = (25t² − 1)/6` — a Pell equation |
+| **Tool** | [`tools/pell_search.py`](tools/pell_search.py) |
+| **Test** | [`tests/test_pell_search.py`](tests/test_pell_search.py) — 14 cases |
+| **Question it answers** | *My search is too expensive and I am about to record "not found". Is the condition a quadratic form, and can I enumerate instead of walking?* |
+
+**Why this one.** The Singmaster lane was walking rows one at a time, reached `n ≈ 10³`, and
+recorded two cases as too expensive at 8.3M and 45.2M rows. Written as a quadratic form, the same
+condition gave an **integrality screen that killed most parameter values in one line** —
+including one of the two "too expensive" cases, which needed no search at all — and **orbit
+enumeration reaching `n ≈ 10²⁴`**, twenty orders of magnitude further, which recovered the known
+Fibonacci family as a positive control.
+
+Human Authority's point, and the reason the tool exists rather than the record alone: *a method
+that walks has a range set by its budget; a method that enumerates has a range set by
+arithmetic.* When a search is expensive, the first question is not how to scan further.
+
+```sh
+python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
+python3 -I tools/pell_search.py --self-check
+```
+
+**Two things it refuses to do.** It will not call an empty result an absence — every answer
+carries the `y_max` and orbit depth it searched, and says in words that an empty list is a
+bounded negative pointing at `absence_claim.py`. And it refuses a square `D` with a reason rather
+than silently mishandling a form that is not Pell.
+
+**Checked against results that do not come from this repository:** Lucas/Fibonacci pairs for
+`x² − 5y² = 4`, the classical `D = 61` fundamental solution `(1766319049, 226153980)`, and the
+residue obstruction that makes `x² − 5y² = 3` impossible.
+
+**Limits carried over.** Base solutions are found by bounded search on `y`, so an empty base set
+is bounded and not an absence; orbits are truncated; and nothing here speaks to the Singmaster
+conjecture, only to one family of coincidences.
+
+---
+
+## 3. Candidates, not yet applied
 
 Named so they are not rediscovered, with the reason each is still a candidate.
 
