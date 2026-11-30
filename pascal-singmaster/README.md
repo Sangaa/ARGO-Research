@@ -88,6 +88,15 @@ frequencies in particular?
 
 What actually came out of it:
 
+- **R24 (2026-11-30) — the equation is a Pell equation, and the scan's range was a property of the method.**
+  [`SINGMASTER_R24_PELL_2026-11-30.md`](SINGMASTER_R24_PELL_2026-11-30.md). `W = 0` is verified to be
+  exactly the solution condition (94163 triples, zero mismatches), and completing the square with
+  `x = 5(n−k−t)+2`, `v = n+k+1` gives `x² − 5v² = (25t² − 1)/6`. Two consequences: **`t ≢ ±1 (mod 6)`
+  has no solution for any `n`, proved in one line** — which closes `t = 2,3,4,6,8,9,10` that the row
+  scan was walking to a bound — and the remaining `t` enumerate by Pell orbits, recovering the known
+  Fibonacci family at `t = 1` out to `n ≈ 5.7 × 10²³` against the row scan's `n ≤ 1200`. The orbit
+  search for `t ≡ ±1 (mod 6)` found nothing, and that is a **bounded negative, not an absence**.
+  Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial
   functions. As a *per-cell exclusion tool* they are **UNSOUND** — measured: they
