@@ -90,7 +90,7 @@ assumption nobody states.
 | | |
 | --- | --- |
 | **Research** | [`pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md`](pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md) |
-| **Result** | the binomial-coincidence condition `C(n,k) = C(n−t,k+t)` is exactly `W = 0`, which completes the square into `x² − 5v² = (25t² − 1)/6` — a Pell equation |
+| **Result** | R24 proposed that the binomial-coincidence condition `C(n,k) = C(n−t,k+t)` is equivalent to `W = 0`; that equivalence was retracted for `t ≥ 2`. The algebraic identity `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` is a Pell-form rewriting of `W = 0`, not an equivalence with binomial coincidence. |
 | **Tool** | [`tools/pell_search.py`](tools/pell_search.py) |
 | **Test** | [`tests/test_pell_search.py`](tests/test_pell_search.py) — 14 cases |
 | **Question it answers** | *My search is too expensive and I am about to record "not found". Is the condition a quadratic form, and can I enumerate instead of walking?* |
@@ -113,12 +113,12 @@ assumption nobody states.
 > numbers below are kept because they are what the tool did, with the retraction attached —
 > and the `t ≢ ±1 (mod 6)` exclusion they imply is **not** a result of this house.
 
-**Why this one.** The Singmaster lane was walking rows one at a time, reached `n ≈ 10³`, and
-recorded two cases as too expensive at 8.3M and 45.2M rows. Written as a quadratic form, the same
-condition gave an **integrality screen that killed most parameter values in one line** —
-including one of the two "too expensive" cases, which needed no search at all — and **orbit
-enumeration reaching `n ≈ 10²⁴`**, twenty orders of magnitude further, which recovered the known
-Fibonacci family as a positive control.
+**Why this one.** The Singmaster lane was walking rows one at a time, reaching about `n ≈ 10³`.
+R24 tried to turn that binomial condition into a Pell-form search, but counterexamples refuted the
+claimed equivalence for `t ≥ 2`. The integrality screen only identifies parameters for which the
+Pell right-hand side is integral; it does not exclude binomial coincidences. Orbit outputs are
+solutions of the Pell form, not verified binomial coincidences. The known `t = 1` Fibonacci family
+remains a valid positive control for the original binomial equality.
 
 Human Authority's point, and the reason the tool exists rather than the record alone: *a method
 that walks has a range set by its budget; a method that enumerates has a range set by
