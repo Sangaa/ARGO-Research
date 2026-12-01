@@ -1,17 +1,15 @@
-repository root discovered: /tmp/claude-0/-home-claude/a9a2a9f6-93e0-589d-ac56-10f936e46316/scratchpad/verify
-HEAD                      : 7663c0625f01c65c2e6e4928d422a1a3a6187500
-tracked .py scanned       : 225
+repository root discovered: /tmp/claude-0/-home-claude/a9a2a9f6-93e0-589d-ac56-10f936e46316/scratchpad/rsrch
+HEAD                      : e8d4acf7ce9790ff377416de6eb81b70e585e8af
+tracked .py scanned       : 226
 
 ========================================================================
-(A) absolute path literals outside the repository
+(A) absolute path string constants outside the repository (from the AST)
 ========================================================================
-  files affected: 10   literals: 10
+  files affected: 9   literals: 9
     check_index_coverage_validate.py
         -> /home/claude/argo-research
     matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
         -> /home/claude/argo-kop/Quality/Integration/run_real_matrix_regression.py
-    pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
-        -> /tmp/r18/src.py
     reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
         -> /home/claude/argo-research
     reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
@@ -37,11 +35,12 @@ tracked .py scanned       : 225
     reviews-cross-lane/claude_rev_warrants_r04_probe.py
     reviews-cross-lane/claude_self_corrections_probe.py
 
-union of (A) and (B): 11 of 225 tracked .py
+  files that did not parse, scanned as text instead: 0
+
+union of (A) and (B): 10 of 226 tracked .py
     [B ] check_index_coverage.py
     [A ] check_index_coverage_validate.py
     [A ] matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
-    [A ] pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
     [A ] reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
     [A ] reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
     [AB] reviews-cross-lane/claude_rev_warrants_r02_probe.py
@@ -50,6 +49,6 @@ union of (A) and (B): 11 of 225 tracked .py
     [AB] reviews-cross-lane/claude_rev_warrants_r04_probe.py
     [AB] reviews-cross-lane/claude_self_corrections_probe.py
 
-[FAIL] (A) 10 files read from an absolute path outside the repository
+[FAIL] (A) 9 files read from an absolute path outside the repository
 [FAIL] (B) 5 files score a failed command as an empty result
 CERTIFICATE=FAIL (2)

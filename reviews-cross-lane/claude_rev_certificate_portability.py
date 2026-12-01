@@ -5,8 +5,11 @@ Certificate: are this repository's certificates runnable by a reader?
 Two structural properties decide whether a certificate's verdict is a property
 of the repository or of one machine:
 
-  (A) PATH    an absolute path literal outside the repository, so the script
-              reads whichever checkout happens to sit there -- or nothing.
+  (A) PATH    an absolute path STRING CONSTANT outside the repository, so the
+              script reads whichever checkout happens to sit there -- or
+              nothing. Taken from the parsed AST, never from the source text:
+              a path NAMED IN A COMMENT is prose, not a path the script reads,
+              and counting it over-reports a repair that has already landed.
   (B) STATUS  a subprocess helper that never inspects the exit status, so a
               failed `git` read returns "" and the caller scores it as data.
 
@@ -28,13 +31,26 @@ ROOT = pathlib.Path(git("rev-parse", "--show-toplevel").strip())
 HEAD = git("rev-parse", "HEAD").strip()
 files = [f for f in git("ls-files", "-z", "*.py").split("\0") if f]
 
-ABS = re.compile(r'["\'](/(?:home|Users|root|tmp|mnt|var)/[^"\']*)["\']')
-fails, path_hits, status_hits = [], [], []
+ABS = re.compile(r'^/(?:home|Users|root|tmp|mnt|var)/')
+TEXT_ABS = re.compile(r'["\'](/(?:home|Users|root|tmp|mnt|var)/[^"\']*)["\']')
+fails, path_hits, status_hits, unparsed = [], [], [], []
 
 for f in files:
     text = (ROOT / f).read_text(encoding="utf-8", errors="replace")
-    for lit in sorted(set(ABS.findall(text))):
-        path_hits.append((f, lit))
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as e:
+        # Never drop a file silently (a dropped member only ever shrinks the
+        # risk population): fall back to the text scan and SAY SO.
+        unparsed.append((f, f"{type(e).__name__}: {e}"))
+        for lit in sorted(set(TEXT_ABS.findall(text))):
+            path_hits.append((f, lit))
+    else:
+        lits = {n.value for n in ast.walk(tree)
+                if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                and ABS.match(n.value)}
+        for lit in sorted(lits):
+            path_hits.append((f, lit))
     if "subprocess" in text:
         guarded = ("returncode" in text or "check=True" in text
                    or "check_output" in text)
@@ -46,7 +62,7 @@ print(f"HEAD                      : {HEAD}")
 print(f"tracked .py scanned       : {len(files)}")
 print()
 print("=" * 72)
-print("(A) absolute path literals outside the repository")
+print("(A) absolute path string constants outside the repository (from the AST)")
 print("=" * 72)
 print(f"  files affected: {len({f for f, _ in path_hits})}   literals: {len(path_hits)}")
 for f, lit in path_hits:
@@ -64,6 +80,12 @@ for f in status_hits:
     print(f"    {f}")
 if status_hits:
     fails.append(f"(B) {len(status_hits)} files score a failed command as an empty result")
+
+print()
+print(f"  files that did not parse, scanned as text instead: {len(unparsed)}")
+for f, why in unparsed:
+    print(f"    {f}")
+    print(f"        -> {why}")
 
 print()
 union = sorted({f for f, _ in path_hits} | set(status_hits))
