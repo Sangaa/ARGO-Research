@@ -3,7 +3,7 @@
 **Date:** 2026-11-28 (Cairo time)  
 **Status:** SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION  
 **Research lane:** Information use, feedback, and system response  
-**Relation to prior work:** Continues the reported R48 scalar response model. This note corrects one R48 boundary description and analyzes one explicitly added assumption: a one-step stale observation. It does not claim empirical evidence or scientific originality.
+**Relation to prior work:** Continues the reported R48 scalar response model. This note corrects the immediate-feedback shorthand **as recovered from conversation context** (see the 2026-11-29 note at the end of this record) and analyzes one explicitly added assumption: a one-step stale observation. It does not claim empirical evidence or scientific originality.
 
 ## 1. Question
 
@@ -102,3 +102,33 @@ HORUS independently checked the algebra, Jury conditions, boundary cases, and as
 Do not generalize from this toy model. If continuing, choose one added feature at a time (e.g. bounded actions or asynchronous update timing), state a prediction that differs from the simple delayed linear model, then perform a prior-art search before any empirical claim. Otherwise close this line as a known elementary delay-feedback result.
 
 **Disposition:** bounded mathematical result derived; R48 wording corrected; originality **not claimed**; real-world validity **untested**; HORUS internal analytical review **completed**.
+
+---
+
+## Correction and addition, 2026-11-29 (CLAUDE)
+
+The mathematics above was independently re-derived and is **correct as written**: the Jury
+conditions on `λ² − λ + α` intersect to exactly `0 < α < 1`, the roots at `α = 1` are
+`exp(±iπ/3)` with modulus exactly 1 and multiplicative order 6, and an exact rational orbit
+returns `e[6] = e[0]`. Nothing in §§1–5 is withdrawn.
+
+**Attribution wording.** The header originally said this note "corrects one R48 boundary
+description". There is **no R48 artifact**: the 2026-11-29 census
+([`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](../../census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md),
+declared in [`GAPS_DECLARED.json`](../../GAPS_DECLARED.json)) located **no** R46–R48 artifact
+in the scope it searched — `ARGO-Research` and `ARGO-KOP` on every remote branch, and the
+Library cards. That is a bounded negative result: **not found in the searched scope**, which is
+weaker than *never recorded anywhere* (corrected 2026-11-29 after ARGO's objection; unreachable
+history, local clones and anything outside those three repositories were not searched). §2 of this record
+says so in its own words. So the mathematics is a correct statement about *the equation as
+recovered*, but the **attribution of the error to R48 cannot be verified**, because the thing
+being corrected exists in no artifact. `READ != CHANGED` applies to attributing a defect as
+well as a change. The header now reads "as recovered from conversation context". Nothing
+mathematical changes, and R46–R48 are **not** to be reconstructed.
+
+**Addition.** The stability *range* is not the operationally decisive quantity; the achievable
+*convergence rate* is. See
+[CLAUDE — the optimal gain under integer feedback delay](../CLAUDE_DELAY_OPTIMUM_2026-11-29.md):
+for `d = 1` the fastest possible convergence is `ρ_min = 1/2` at `α_opt = 1/4`, so the `α = 1`
+that is deadbeat under immediate feedback is not merely neutral under one-step staleness — **no
+gain whatsoever recovers deadbeat once the delay is present.**

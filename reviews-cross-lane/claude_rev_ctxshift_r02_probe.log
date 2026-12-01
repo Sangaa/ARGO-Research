@@ -1,0 +1,92 @@
+pinned revision      : a6471f49094f8ee74a11c79d14f2b74e2af6d2ee
+resolved commit      : a6471f49094f8ee74a11c79d14f2b74e2af6d2ee
+records in manifest  : 9
+
+blob SHA verification: 9 match, 0 mismatch
+
+==============================================================================
+SELF-LIMITING STATEMENTS PRESENT IN EACH SOURCE RECORD (at pinned blob)
+==============================================================================
+
+--- rr-z-destructive-sensing/records/PAPER_TECHNICAL_NOTE_RR_Z_AMORTIZED_DESTRUCTIVE_SENSING_2026-10-07.md
+    blob b8c04e048a4b OK  lines=474  self-limiting lines=2
+    L6     [toy]
+           Scope: finite-horizon toy POMDP / local theorem / corrected joint boundary
+    L438   [limitation]
+           7. limitations and application framing.
+
+--- gold-market/R11/R11_2026-11-29_PRIMARY_TIMESTAMP_FROM_THE_ID.md
+    blob 416906f7bfa6 OK  lines=142  self-limiting lines=1
+    L129   [not established]
+           `EVIDENCE CLASS: NOT ESTABLISHED` — إن الرقم **اتنسخ صح**، وإن المنشور ده **أول ظهور**
+
+--- failure-request-observation/R02_VALIDATION_AND_FINITE_SAMPLE_BOUNDS.md
+    blob 4761d42bbf45 OK  lines=88  self-limiting lines=7
+    L16    [assumption,assumptions]
+           ## Scope and assumptions
+    L36    [assumption]
+           Transportability is an assumption: audit-derived $q$ applies only to target units with comparable failure definition, opportunity, exposure window, request process, and registration pathway. A validat
+    L65    [exclude]
+           The confidence set is a repeated-sampling statement, not a hard logical bound. It differs from R01's population-mean sensitivity interval and from the exact sample-compatible set $N\ge x$. It may excl
+    L70    [limits]
+           - If $q_L=0$, $T_L(n;x)=1$ for every $n\ge x$; the confidence set has no finite upper endpoint. A lower bound away from zero is needed for finite upper confidence limits.
+    ... 3 further self-limiting lines not printed
+
+--- failure-request-observation/R03_HETEROGENEOUS_CAPTURE_BOUNDS.md
+    blob 8c9509571014 OK  lines=76  self-limiting lines=4
+    L11    [assumption,assumptions]
+           ## Model and assumptions
+    L19    [only for]
+           The essential distinction is **unit-level bounds** versus a bound on the average \(\bar q=N^{-1}\sum_i q_i\). R03 derives a result only for unit-level bounds.
+    L60    [does not establish]
+           - A validation audit must measure or bound capture by relevant strata if the probability bounds are meant to hold unit-by-unit. A noisy audit or an unmeasured group with near-zero capture does not est
+    L70    [no claim,no field validation]
+           - **No claim:** no field validation, operational conclusion, novel estimator, or human peer review.
+
+--- pascal-singmaster/referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md
+    blob 1daaa1c45ad9 OK  lines=429  self-limiting lines=11
+    L87    [only for]
+           **What is uniformly new is effectivity, and what is new only for `t >= 3` is finiteness
+    L91    [must not]
+           referee must not read §1 as claiming the first finiteness result in the `a = b` case.
+    L164   [assumption]
+           assumption about `W`. ∎
+    L240   [exclude,excluded]
+           | `t mod 6` | `5(t^2-1) mod 24` | parity term | `W mod 24` | excluded interval |
+    ... 7 further self-limiting lines not printed
+
+--- active-perception/blackwell-order/RESEARCH_COUPLING_CUBE_EXACT_BOUNDARY_CLASSIFICATION.md
+    blob fe758b17a613 OK  lines=273  self-limiting lines=0
+
+--- polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md
+    blob 6775c3aa9b42 OK  lines=33  self-limiting lines=2
+    L10    [unknown]
+           Unknown integer m>=3, n>=1, step length r>0 and orientation alpha define a walk of n iid equiprobable increments r*exp(i*alpha)*zeta_m^j. X,Y are independent copies. D=|X-Y|, M_k=E[D^(2k)]. B_k(n) is 
+    L24    [unknown]
+           Unknown weights, unequal lengths, correlated steps, different walk lengths, noise and arbitrary nonpolygon competitors are outside scope.
+
+--- تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009C_AHILLA_MAWAQIT_BRIDGE_MICROPASS_2026-10-14.md
+    blob d1825d10c301 OK  lines=612  self-limiting lines=18
+    L5     [no bridge]
+           Status: MICRO-PASS / PRE-REGISTERED BRIDGE TEST / NO BRIDGE UNDER CRITERIA (a)(b)(c) / REVIEW-REPAIRED / NOT TAFSIR CLAIM
+    L39    [no bridge]
+           BRIDGE / NO BRIDGE / UNDERDETERMINED
+    L46    [no bridge]
+           The result remains NO BRIDGE, but it is now earned by checking candidate-link branches rather than inheriting the pre-registered default.
+    L61    [no bridge]
+           No bridge if:
+    ... 14 further self-limiting lines not printed
+
+--- voynich-geometric-patterns/2026-10-24/VOYNICH_GEOMETRY_SESSION_REDACTED_DERIVATIVE.md
+    blob 151e446d89be OK  lines=105  self-limiting lines=3
+    L12    [exclude,excluded,must not]
+           hypothesis from the private source was excluded from this public derivative and must not
+    L21    [no claim]
+           fingerprints were unavailable. Consequently, no claim is made here about true proportions,
+    L91    [limits]
+           ## Limits and provenance
+
+==============================================================================
+RESULT: 8 of 9 source records contain at least one
+        self-limiting statement at the pinned blob.
+==============================================================================

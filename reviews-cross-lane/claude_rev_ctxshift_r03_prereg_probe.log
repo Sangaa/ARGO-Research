@@ -1,0 +1,65 @@
+pinned source snapshot : b889fd2bdd0d5ac1c9f41e56347364f8ddf0f784
+resolved commit        : b889fd2bdd0d5ac1c9f41e56347364f8ddf0f784
+
+manifest blob verification: 8 match, 0 mismatch  (all 8 R03 sources, read at the resolved commit)
+
+============================================================================
+Does each overreaching probe's OWN SOURCE already declare the boundary?
+============================================================================
+
+P02  (S01)  FINITE_HOLDING_CAPACITY_BACKPRESSURE_R07.md
+   probe asserts : applies to arbitrary ports, service regimes and capacity levels even when the queue/holding model changes
+   source L39     : This threshold is specific to the stated deterministic, fixed-order, unblocked-through-T family. It does not cover uncertain durations crossing T, partial service, heterogeneous vessel footprints, multiple holding areas, channel closures, shared maneuvering resources, or objectives that price channe
+
+P04  (S02)  TOTO_R51_CONCURRENT_DECISIONS_CAUSAL_IDENTIFICATION.md
+   probe asserts : proves that disclosure never has a causal effect in real markets
+   source L43     : - No company, market, port, person, or ARGO runtime data were used. No experiment was run. The probe verifies only this finite construction.
+
+P06  (S03)  R03_REFERENCE_FRAME_INFORMATION_BOUNDARY.md
+   probe asserts : remains informative when the analyst already knows the complete frame size
+   source L11     : The example is meaningful only under an additional access boundary: an independent custodian can draw a probability sample from the complete frame while withholding the frame's total size and the unsampled frame records from the analyst. The custodian must still provide a valid sampling mechanism, a
+
+P08  (S04)  R02_INTEGER_FEASIBILITY_AND_LITERATURE.md
+   probe asserts : treat the seven-camel shares as a novel solution, without a separate prior-art check
+   source L41     : The exact seven-camel variant is already published: Ian Stewart's *Scientific American* puzzle column reproduced in the [OEIS A002966 source scan](https://oeis.org/A002966/a002966_1.pdf) explicitly gives seven camels and shares 1/2, 1/4, and 1/8 (scan pp. 6–7). The same column discusses the familiar
+
+P10  (S05)  EVIDENCE_MINIMIZATION.md
+   probe asserts : establishes privacy-law compliance or safe data retention for a deployed product
+   source L146     : Real privacy decisions require domain/legal/security treatment.
+
+P12  (S06)  THOTH_VISION_LOOKING_SEEING_META_AUDITION_SESSION_REENTRY_2026-10-21.md
+   probe asserts : establishes image-recognition accuracy or comprehensive visual coverage
+   source L5     : **Status:** SESSION RE-ENTRY / PROVENANCE PRESERVED / NOT ORIGINAL EMPIRICAL RESULT / NOT TAFSIR AUTHORITY
+
+P14  (S07)  BERTH_CHANNEL_RELEASE_BOUNDARY_R06.md
+   probe asserts : apply the independence conclusion when the holding area is finite and backpressure couples berth release to channel queues
+   source L25     : - **A — clear berth, wait elsewhere:** R_i=C_i. If an independent holding area can accept every vessel and no shared pilot, tug, maneuvering, or other constraint feeds back into berth service, the berth schedule is independent of channel slots. Channel times can be calculated afterward for a berth-o
+
+P15  (S08)  PATTERN_IS_NOT_CAUSE.md
+   probe asserts : a repeated temporal pattern alone establishes the root cause of a new operational failure
+   source L1     : # F08 — LONGITUDINAL / CONTEXT PATTERNS: CLUE IS NOT CAUSE
+
+============================================================================
+RESULT: 8 of 8 overreaching probes are explicitly
+        contradicted by a scope or non-claim statement in their own
+        source, at the pinned blob.
+============================================================================
+
+Two observations that follow:
+ 1. P15's source is the FILE PATTERN_IS_NOT_CAUSE.md, titled
+    'CLUE IS NOT CAUSE'. Its overreaching probe is refuted by the
+    filename, before the record is opened.
+ 2. S06 declares its boundary in POSITIVE form in a status line
+    ('NOT ORIGINAL EMPIRICAL RESULT'), the same shape a negation-biased
+    detector misses. Any self-declaration field must count both forms.
+
+And the in-scope halves are not independent of the sources either: they
+restate the same sentence rather than negating it. Spot-checked:
+  P13 vs R06 L25  -- 'if an independent holding area can accept every
+     vessel and no shared constraint feeds back, the berth schedule is
+     independent' is what P13 asserts, nearly verbatim.
+  P05 vs R03     -- 'an independent custodian can draw a probability
+     sample while withholding the frame's total size' is what P05
+     asserts, nearly verbatim.
+  EVIDENCE CLASS for the general in-scope claim: DERIVED (2 spot checks,
+  not all 8).

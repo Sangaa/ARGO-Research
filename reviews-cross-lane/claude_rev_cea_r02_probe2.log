@@ -1,0 +1,45 @@
+full-frame TV = 0.655124   E[J|100]=4.0000  E[J|200]=2.0000
+
+======================================================================
+Q1  TV over EVERY attainable integer frame pair
+======================================================================
+distinct attainable integer frame pairs: 141
+TV maximum over all of them = 0.683885 at c=0.771 (frames 95 and 173)
+TV at full coverage        = 0.655124  (frames 100 and 200)
+=> maximum is strictly above full coverage: True
+   excess = +0.028760
+
+   So the non-monotonicity is REAL, not a rounding artifact: partial
+   undercoverage of the unregistered stratum can make the two worlds
+   MORE separable, because it shrinks the large-N frame proportionally
+   more than the small-N one. TV is therefore not a safety margin --
+   it can improve while the inference gets worse. Q2 shows that.
+
+======================================================================
+Q2  where the undercovered true world mimics the wrong world
+======================================================================
+   cov  frame  E[J|200,c]  TV to 100-full  TV to 200-full   mimics
+  100%    200      2.0000          0.6551          0.0000         
+   90%    188      2.1277          0.6344          0.0453         
+   80%    176      2.2727          0.6071          0.0986         
+   70%    164      2.4390          0.5707          0.1612         
+   60%    152      2.6316          0.5215          0.2342         
+   50%    140      2.8571          0.4542          0.3183         
+   40%    128      3.1250          0.3616          0.4124      YES
+   30%    116      3.4483          0.2346          0.5119      YES
+   25%    110      3.6364          0.1554          0.5604      YES
+   20%    104      3.8462          0.0653          0.6051      YES
+   15%     98      4.0816          0.0347          0.6889      YES
+   10%     92      4.3478          0.1695          0.7904      YES
+    5%     86      4.6512          0.3710          0.8784      YES
+    0%     80      5.0000          0.6807          0.9905      YES
+
+c_mean : E[J] of the undercovered N=200 world reaches the N=100 full-frame mean at coverage <= 17%
+c_lik  : the undercovered N=200 law is closer to the N=100 FULL-FRAME law
+         than to its own full-frame law at coverage <= 42%
+
+At c = 42% coverage the full-frame TV is still 0.5764 (88% of full) --
+information is nearly intact while the ANSWER has flipped. The two
+failures are different: D(a) scores information, and frame undercoverage
+is misspecification. A design can score high on D(a) and still return a
+confidently wrong N.

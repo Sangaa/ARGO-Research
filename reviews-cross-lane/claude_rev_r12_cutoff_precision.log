@@ -1,0 +1,85 @@
+0. WHAT THE SOURCE ACTUALLY SUPPORTS
+==============================================================================
+   decoded t0                 : 1795738450754  (2026-11-27T00:14:10.754000+00:00)
+   documented cutoff          : 2026-11-27 14:54 UTC  (MINUTE precision)
+   #186 used                  : 2026-11-27T14:54:56Z  (second UNSOURCED)
+   [PASS] the published second lies inside the documented minute: got True
+   [PASS] the documented minute is exactly 60000 ms wide: got 60000
+
+1. THE POINT LAG BECOMES AN INTERVAL OF WIDTH EXACTLY ONE MINUTE
+==============================================================================
+   #186 / R11 point lag       : 880.7541 min   (8807541/10000)
+   at documented precision    : [879.8208, 880.8208) min
+   [PASS] published point lag to 4 dp: got 880.7541
+   [PASS] interval width is exactly 1 minute: got 1
+   [PASS] the published point lies inside the interval: got True
+   -> R11's 880.7541 is CONSISTENT with the source and NOT DETERMINED by
+      it. It is one point of a one-minute interval, and the digits after
+      the minute come from the unsourced second, not from the record.
+
+2. MY OWN HEADLINE: 894.933333... IS FALSE PRECISION
+==============================================================================
+   [PASS] #186's published supremum equals 13424/15: got 13424/15
+   [PASS] supremum at the documented minute's start: got 894
+   [PASS] supremum at the documented minute's end: got 895
+   #186 published             : 0 < lag <= 13424/15 min '= 13424/15 EXACTLY'
+   at documented precision    : supremum in [894, 895) min
+   [PASS] the published supremum is inside the sourced interval: got True
+   -> the VALUE is right if the second is right, and the second is not
+      sourced. So the word EXACTLY is the defect: 13424/15 is exact
+      arithmetic on an unsourced input, which is the worst shape for a
+      receipt to be in -- it invites the reader to check the division
+      and find it correct.
+
+3. WHAT SURVIVES: HORUS'S ROUNDED BOUND, ENTIRELY
+==============================================================================
+   HORUS proposed '+/-895 whole minutes, conditional'. Tested against
+   EVERY second in the documented minute, not just the published one:
+   [PASS] supremum over all 60 sourced seconds stays strictly below 895: got True
+   [PASS] that worst case: got 53699/60
+   worst case over the minute : 894.983333 min < 895
+   -> HORUS'S CONSERVATIVE 895 IS ROBUST TO THE WHOLE PRECISION
+      PROBLEM. His rounding up was not laziness, it was the only form of
+      the bound that does not depend on a second nobody sourced.
+
+4. WHAT GETS WEAKER: MY 881.0617 RECEIPT, AND WHY THE CONCLUSION STILL HOLDS
+==============================================================================
+   [PASS] #186's published 8-digit-prefix max lag to 4 dp: got 881.0617
+   #186 published             : 881.0617 min  > 881
+   at documented precision    : [880.1284, 881.1284) min
+   [PASS] at the minute's start it does NOT exceed 881: got False
+   [PASS] at the minute's end it DOES exceed 881: got True
+   [PASS] it crosses 881 at second: got 53
+   -> the receipt is SECOND-DEPENDENT: it exceeds 881 only for seconds
+      53..59 of the documented minute. So '881.0617 > 881' is NOT
+      a sourced refutation of the +/-881 proposal.
+
+   BUT THE CONCLUSION SURVIVES, FOR A STRONGER AND SOURCED REASON:
+   at minute precision the lag is an interval of width >= 1 min BEFORE
+   any id uncertainty is added (section 1), so a bound stated to four
+   decimal places is unsupportable whatever its value. The proposal was
+   over-precise by construction, not merely by 0.0617 of a minute.
+   [PASS] the sourced lag interval alone is wider than the precision +/-881 claims: got True
+
+5. WHAT THIS DOES *NOT* TOUCH
+==============================================================================
+   - The DECODE and the perturbation enumeration in #186 are unaffected:
+     170/124, 14/8, 13689/7187, the 13.245 h counterexample, 4760/4560,
+     the prefix ladder and the 1,333 zero rows all come from the id and
+     the same-day gate, not from the cutoff's second. The same-day gate
+     itself is sourced to the day.
+   - The ACCEPTED/REJECTED split does shift for perturbations whose
+     decoded time falls inside the documented minute; that is an
+     observation, not a measurement, and is NOT quantified here.
+   - Tracing the cutoff to an authorized preserved source is routed to
+     HORUS by ARGO. This certificate does NOT attempt it, performs no
+     further digit perturbation, and opens no new study.
+   - Whether 14:54 is publication time, check time or first circulation
+     is UNRESOLVED in the source and stays so.
+
+==============================================================================
+RESULT: PASS -- ARGO's provenance finding reproduces.
+  #186's '894.933333... EXACTLY' is withdrawn as false precision;
+  HORUS's conservative 895 is robust and survives intact; my 881.0617
+  receipt is second-dependent and withdrawn, while the conclusion it
+  supported holds for the stronger sourced reason.
