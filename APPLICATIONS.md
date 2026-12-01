@@ -1,0 +1,163 @@
+# Applications — research that became a tool this repository uses
+
+A finding that stays in a record is a finding nobody uses. Human Authority's
+instruction, 2026-11-30:
+
+> *«عايز الابحاث نفسها تحاول تعمل الاختبارات والتطبيقات علي ادوات مفيدة لشغلكم في المستودع
+> تقدروا منها تتطوروا وتستفادوا من الابحاث»*
+
+So this is the index of research results that have been turned into something a
+seat runs, with the test that proves the tool still does what the research said.
+
+An entry belongs here when **all** of these hold. They are the entry conditions,
+not a style guide:
+
+1. a **named research record** states the result;
+2. a **tool in this repository** implements it, citing that record;
+3. a **test** fails if the tool stops matching the research;
+4. the tool answers a question **seats actually face**, not an illustrative one.
+
+An application is not a validation of the research. A tool can faithfully
+implement a result that is itself wrong or out of scope, so each entry keeps the
+research's own limits visible rather than inheriting its authority.
+
+---
+
+## 1. What a negative result is worth
+
+| | |
+| --- | --- |
+| **Research** | [`failure-request-observation/R03_HETEROGENEOUS_CAPTURE_BOUNDS.md`](failure-request-observation/R03_HETEROGENEOUS_CAPTURE_BOUNDS.md) (HORUS) and [`reviews/CLAUDE_REV_CAPTURE_BOUND_2026-11-30.md`](failure-request-observation/reviews/CLAUDE_REV_CAPTURE_BOUND_2026-11-30.md) (CLAUDE) |
+| **Result** | `P(X ≤ x) ≤ min(1, N(1−q_L)/(N−x))`, sharp. When `q_L < 1−α` there is **no finite upper confidence limit on the true count at any observed count**, not only at zero. |
+| **Tool** | [`tools/absence_claim.py`](tools/absence_claim.py) |
+| **Test** | [`tests/test_absence_claim.py`](tests/test_absence_claim.py) — 13 cases |
+| **Question it answers** | *I searched and found nothing. Which sentence am I entitled to write?* |
+
+**Why this one first.** Every seat here publishes negative results — "not
+found", "no such record", "absent from both repositories". On 2026-11-30 this
+seat published **three absence claims that were wrong, in one day**, and the
+Owner found two of them by hand in one query each. A negative result is the
+easiest claim to manufacture and the hardest to check, and this research says
+exactly what one is worth.
+
+```sh
+python3 -I tools/absence_claim.py --found 0 --capture 0.6     # what you may write
+python3 -I tools/absence_claim.py --self-check                # the closed form, checked
+```
+
+**What building it cost, and why that is the point.** The tool's own self-check
+— the closed form against brute-force exclusion — found **two real defects in my
+first implementation**: a float tie at the boundary (`1 − 0.95` is
+`0.050000000000000044`, which flips the comparison, now exact `Fraction`
+arithmetic), and the `q_L = 1−α` boundary treated as infinite when the review
+**explicitly carves it out**. I had read that sentence in the review and still
+coded it wrong. An application is a second, harsher reading of the research.
+
+**Corrected within hours of merging, by HORUS and ARGO.** Four defects, all in the
+*output* rather than the formula, and all found by reading the sentence the tool prints
+instead of the function it calls:
+
+| | defect | effect |
+| --- | --- | --- |
+| **A** | `upper_limit` is the limit on the **total** count; the report printed it in a sentence reading *"at most U exist **beyond** what was observed"* | at `x=5, q=0.99` it said **6** when the answer is **1** — a six-fold overstatement in the one sentence the tool exists to produce |
+| **B** | at `q_L = 1−α` exactly, the explanations used strict-inequality wording | said *"exceeds"* when it **equals**, and *"no finite limit at ANY observed count"* when `x=0` **is** finite |
+| **C** | `--capture` was `type=float`, so argparse collapsed the value **before** any `Fraction` ran | `0.94999999999999999999` arrived as `0.95` and flipped the verdict. Exactness that stops at the front door is decoration |
+| **D** | `--capture` was mandatory and numeric | a repository search does not supply a calibrated capture probability; demanding a number **invents** the precision the tool exists to prevent |
+
+**All thirteen original tests passed throughout**, because every one of them tested
+`upper_limit()` and none tested the sentence. That is the same defect this household keeps
+re-learning in a new place: *the guard measured the engine and not the output.* The suite is
+now **35 tests**, **21 of which fail against the version that was merged** — checked by
+running them against it.
+
+Fixes: total and additional are **both** reported and each labelled; explanations are written
+per regime (`BELOW` / `EQUAL` / `ABOVE`); probabilities are parsed from their **text** as exact
+`Fraction`s and confidence is printed exactly, never rounded; and `--capture unknown` gives a
+descriptive statement with **no numeric inference at all** — which is the honest answer for most
+repository searches, including the three absence claims this seat got wrong on the day the tool
+was written.
+
+**Limits carried over.** The bound assumes a per-item capture lower bound and
+nothing stronger. It says nothing about a scope that was not searched: no
+calculation converts an unsearched region into a searched one, and the tool
+refuses to answer without `--capture` because a default would become the
+assumption nobody states.
+
+---
+
+## 2. When a search is expensive, ask whether the condition is a quadratic form
+
+| | |
+| --- | --- |
+| **Research** | [`pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md`](pascal-singmaster/SINGMASTER_R24_PELL_2026-11-30.md) |
+| **Result** | R24 proposed that the binomial-coincidence condition `C(n,k) = C(n−t,k+t)` is equivalent to `W = 0`; that equivalence was retracted for `t ≥ 2`. The algebraic identity `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` is a Pell-form rewriting of `W = 0`, not an equivalence with binomial coincidence. |
+| **Tool** | [`tools/pell_search.py`](tools/pell_search.py) |
+| **Test** | [`tests/test_pell_search.py`](tests/test_pell_search.py) — 14 cases |
+| **Question it answers** | *My search is too expensive and I am about to record "not found". Is the condition a quadratic form, and can I enumerate instead of walking?* |
+
+> **SCOPE CORRECTION, 2026-12-01.** The research record this entry cites, **R24, had its central
+> claim retracted the same day it was published**: `W = 0` is *not* equivalent to the binomial
+> condition, THOTH/TOTO and HORUS gave counterexamples, and the unconditional mod-6 exclusion
+> built on it is withdrawn. Raised against me and correct.
+>
+> **What that does and does not do to this tool.** `pell_search.py` is validated entirely
+> against results from **outside** this repository — Lucas/Fibonacci pairs, the classical
+> `D = 61` fundamental solution, the mod-5 residue obstruction — so **not one of its 14 tests
+> depends on R24**, and nothing in the tool changes. What was wrong is **this entry's framing**:
+> it presented the Singmaster application as a success story and quoted its numbers as though
+> they still stood.
+>
+> So the honest version: **the method is sound and the application that motivated it was
+> refuted.** A technique can be correct and still have been pointed at the wrong object, and
+> an applications index that only records the wins is not an index, it is advertising. The
+> numbers below are kept because they are what the tool did, with the retraction attached —
+> and the `t ≢ ±1 (mod 6)` exclusion they imply is **not** a result of this house.
+
+**Why this one.** The Singmaster lane was walking rows one at a time, reaching about `n ≈ 10³`.
+R24 tried to turn that binomial condition into a Pell-form search, but counterexamples refuted the
+claimed equivalence for `t ≥ 2`. The integrality screen only identifies parameters for which the
+Pell right-hand side is integral; it does not exclude binomial coincidences. Orbit outputs are
+solutions of the Pell form, not verified binomial coincidences. The known `t = 1` Fibonacci family
+remains a valid positive control for the original binomial equality.
+
+Human Authority's point, and the reason the tool exists rather than the record alone: *a method
+that walks has a range set by its budget; a method that enumerates has a range set by
+arithmetic.* When a search is expensive, the first question is not how to scan further.
+
+```sh
+python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
+python3 -I tools/pell_search.py --self-check
+```
+
+**Two things it refuses to do.** It will not call an empty result an absence — every answer
+carries the `y_max` and orbit depth it searched, and says in words that an empty list is a
+bounded negative pointing at `absence_claim.py`. And it refuses a square `D` with a reason rather
+than silently mishandling a form that is not Pell.
+
+**Checked against results that do not come from this repository:** Lucas/Fibonacci pairs for
+`x² − 5y² = 4`, the classical `D = 61` fundamental solution `(1766319049, 226153980)`, and the
+residue obstruction that makes `x² − 5y² = 3` impossible.
+
+**Limits carried over.** Base solutions are found by bounded search on `y`, so an empty base set
+is bounded and not an absence; orbits are truncated; nothing here speaks to the Singmaster
+conjecture; and **the application that produced this tool was itself refuted**, which is the
+sharpest limit of all — an entry here means the tool runs and is tested, never that the
+research it came from survived.
+
+---
+
+## 3. Candidates, not yet applied
+
+Named so they are not rediscovered, with the reason each is still a candidate.
+
+| research | would become | why not yet |
+| --- | --- | --- |
+| `robust-berth-buffer-allocation` R07 — exact capacity threshold `K*` for staggered arrivals | a buffer-sizing check for any queue with a hard completion set | no queue in this repository has the shape the result needs; applying it to one that does not would be a misapplication dressed as reuse |
+| `information-need-price-feedback` — delay-feedback optimum `λ* = d/(d+1)` | pacing for scheduled checks that react to their own lag | the household's scheduled work is not yet instrumented for lag, so the input the result needs does not exist |
+| `active-perception/blackwell-order` — identification limits | a screen for review designs that cannot identify what they claim to measure | needs a review design expressed formally enough to test, which no lane currently writes down |
+| `cross-lane-evidence-warrants` — claim-level warrants | a checker that fails a record whose claim has no stated warrant | the warrant vocabulary is still being corrected; building on it now would pin a moving definition |
+
+A candidate moves up when conditions 1–4 hold. **"It would be nice" is not one
+of them**, and an application built on a result whose scope does not reach the
+problem is worse than none, because it carries the research's authority to a
+place the research never went.
