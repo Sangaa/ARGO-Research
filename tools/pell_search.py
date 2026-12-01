@@ -2,16 +2,11 @@
 """
 Enumerate integer solutions of  x^2 - D y^2 = N  instead of scanning for them.
 
-WHY THIS IS A TOOL. On 2026-11-30 the Singmaster lane was searching row by row
-for solutions of a binomial coincidence, reached about n = 10^3, and recorded
-two cases as too expensive at 8.3M and 45.2M rows. The same condition, written
-as a quadratic form, turned out to be a Pell equation. Two things fell out that
-no amount of scanning would have produced:
-
-  - an INTEGRALITY SCREEN killed most parameter values in one line, including
-    one of the two "too expensive" cases, which needed no search at all;
-  - ORBIT ENUMERATION reached n ~ 10^24 -- twenty orders of magnitude past the
-    scan -- and recovered the known family as a positive control.
+WHY THIS IS A TOOL. On 2026-11-30 R24 proposed rewriting a Singmaster
+binomial-coincidence condition as a Pell form. That equivalence was retracted
+after counterexamples for t >= 2. This file remains a general Pell-form solver,
+validated against independent Pell examples; a solution of its Pell equation
+is not automatically a binomial coincidence.
 
 Human Authority's point, which is the reason this file exists: a method that
 walks has a range set by its budget, and a method that enumerates has a range
@@ -196,7 +191,7 @@ def self_check() -> int:
     if solutions(5, 3, y_max=5000)["solutions"]:
         bad.append("x^2-5y^2=3 should have no solutions")
 
-    # 6. the integrality screen reproduces the Singmaster t = +-1 (mod 6) rule
+    # 6. the Pell right-hand side is integral exactly for t = +-1 (mod 6)
     scr = integrality_screen(lambda t: 25 * t * t - 1, 6, range(1, 31))
     if set(scr["possible"]) != {t for t in range(1, 31) if t % 6 in (1, 5)}:
         bad.append(f"integrality screen wrong: {scr['possible']}")
