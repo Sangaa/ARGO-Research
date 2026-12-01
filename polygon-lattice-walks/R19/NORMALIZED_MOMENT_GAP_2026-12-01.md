@@ -35,11 +35,11 @@ For odd m this follows directly from (2n)^(1-m). For even m, f(x)=(x-1)/x^(m-1) 
 
 ## Conservative finite-sample consequence
 
-For known n and r, 0<=Z_m<=(2n)^m because D<=2nr and M_1=2nr^2. If s independent samples are taken from each model, Hoeffding's inequality plus a union bound gives the sufficient condition
+For known n and r, 0<=Z_m<=(2n)^m because D<=2nr and M_1=2nr^2. For a fixed order m chosen before sampling, take s iid separations from each model. Hoeffding's inequality plus a union bound gives the sufficient condition
 
 s >= 8 (2n)^(2m) / delta^2 * ln(4/alpha)
 
-to identify the sign of a nonzero population gap delta with error probability at most alpha, by requiring each sample mean to be within delta/4 of its expectation.
+to identify the sign of a nonzero population gap delta with error probability at most alpha, by requiring each sample mean to be within |delta|/4 of its expectation.
 
 Substituting the exact contrast gives the following sufficient sample counts per model:
 
@@ -49,6 +49,8 @@ Substituting the exact contrast gives the following sufficient sample counts per
 This is deliberately a crude worst-case bound, not a sample-complexity lower bound or an empirical estimate. It assumes n and r are known, uses only the single R19 moment statistic, and does not rule out more efficient tests using the full separation distribution or characteristic functions. If n and r must themselves be estimated from noisy moments, their calibration error is additional and is not covered here.
 
 ## Disposition and next step
+
+HERMUZ's bounded separate-context review at the preceding head accepted the exact gap, sharp uniform bound and sufficient sample count, and identified that the signed gap requires `|delta|/4` plus explicit prespecification of m and iid sampling (PR comment #7318156712). Those wording/assumption clarifications are incorporated here; the reviewer should read back the amended head.
 
 The exact R19 theorem establishes algebraic identifiability within its model, while this derivation shows its first-deviation normalized moment can be arbitrarily small. The Hoeffding result supplies only a conservative sufficient bound for this one statistic; it does not establish practical impossibility.
 
