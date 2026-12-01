@@ -1,0 +1,25 @@
+Python 3.13.5
+t=1 positive controls [(15, 5), (104, 39), (714, 272)]
+direct binomial sign controls 160
+t 21 B 145 nmax 267 rows 203 hits 0
+t 22 B 299 nmax 574 rows 507 hits 0
+t 23 B 92 nmax 159 rows 89 hits 0
+t 24 B 156 nmax 286 rows 213 hits 0
+t 25 B 108 nmax 189 rows 113 hits 0
+t 26 B 417 nmax 806 rows 727 hits 0
+t 27 B 238 nmax 447 rows 365 hits 0
+t 28 B 483 nmax 936 rows 851 hits 0
+t 29 B 144 nmax 257 rows 169 hits 0
+t 30 B 242 nmax 452 rows 361 hits 0
+t 31 B 165 nmax 297 rows 203 hits 0
+t 32 B 631 nmax 1228 rows 1131 hits 0
+t 33 B 355 nmax 675 rows 575 hits 0
+t 34 B 712 nmax 1388 rows 1285 hits 0
+t 35 B 210 nmax 383 rows 277 hits 0
+t 36 B 348 nmax 658 rows 549 hits 0
+t 37 B 234 nmax 429 rows 317 hits 0
+t 38 B 889 nmax 1738 rows 1623 hits 0
+t 39 B 496 nmax 951 rows 833 hits 0
+t 40 B 985 nmax 1928 rows 1807 hits 0
+TOTAL 12198 exact diff calls 113107 hits [] candidate 3t² bound rows 55310
+elapsed_seconds 1.425
