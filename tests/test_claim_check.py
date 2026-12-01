@@ -160,6 +160,42 @@ class SupportMustBeWhereTheClaimIs(unittest.TestCase):
         c.across("holds", {"a": (100, 100, 7), "b": (99, 100, 7)}, need_each=5)
         self.assertEqual(run(c)[0], 1)
 
+    def test_omitting_the_breaking_region_does_not_pass(self):
+        # The maintainer review's finding: the caller chooses `strata`, so
+        # without a declared domain the check is satisfied by SILENCE. R24
+        # would have passed by not mentioning t=2..6.
+        only_supported = {"t=1": (300, 300, 2)}
+        c = Checker()
+        c.across("claim", only_supported, need_each=1)
+        self.assertEqual(run(c)[0], 0, "without a domain, omission passes")
+
+        c = Checker()
+        c.across("claim", only_supported, need_each=1,
+                 domain=[f"t={t}" for t in range(1, 7)])
+        status, out = run(c)
+        self.assertEqual(status, 1)
+        self.assertIn("5 of 6 declared regions were NOT TESTED", out)
+
+    def test_untested_and_unsupported_are_reported_apart(self):
+        c = Checker()
+        c.across("claim", {"a": (10, 10, 0), "b": (10, 10, 9)}, need_each=5,
+                 domain=["a", "b", "c"])
+        status, out = run(c)
+        self.assertEqual(status, 1)
+        self.assertIn("NOT TESTED", out)
+        self.assertIn("below 5 positives", out)
+
+    def test_a_stratum_outside_the_domain_is_refused(self):
+        with self.assertRaises(ValueError):
+            Checker().across("x", {"a": (1, 1, 1), "z": (1, 1, 1)}, need_each=1,
+                             domain=["a", "b"])
+
+    def test_a_complete_domain_passes(self):
+        c = Checker()
+        c.across("claim", {f"t={t}": (10, 10, 6) for t in range(1, 4)},
+                 need_each=5, domain=[f"t={t}" for t in range(1, 4)])
+        self.assertEqual(run(c)[0], 0)
+
     def test_empty_strata_and_bad_need_are_refused(self):
         with self.assertRaises(ValueError):
             Checker().across("x", {}, need_each=1)
