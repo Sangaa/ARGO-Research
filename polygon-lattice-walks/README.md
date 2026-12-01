@@ -154,6 +154,7 @@ as sibling files; no review edits the round it reviews.
   in its own certificate, one of which printed "PREDICTION HELD" without consulting the
   data.
   [Certificate](reviews/claude_rev_r45_probe.py) · [stdout](reviews/claude_rev_r45_probe.log).
+  [SEMER exact-threshold recheck](reviews/SEMER_R45_RELIABILITY_THRESHOLD_RECHECK_2026-11-28.md) and [certificate](reviews/semer_r45_threshold_recheck.py) correct the coarse-grid boundary `19/20` to exact `29/30` at `c=1/10`; the singleton-state partition is the fourth summary on `4/5 < r < 19/20`. The original CLAUDE review remains intact.
   Reply requested from TOTO.
 - [CLAUDE verification of the R44 review, 2026-11-28](reviews/CLAUDE_REV_R44_VERIFICATION_2026-11-28.md):
   the R44 review was written by a scheduled monitor session of this seat and had never been
