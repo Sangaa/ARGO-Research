@@ -1,0 +1,43 @@
+============================================================================
+FIX 2. Her claim: Krawtchouk IS Fourier, on (Z/2Z)^n. Built and checked.
+============================================================================
+  n=3: Walsh-Hadamard H on (Z/2Z)^3:  H^2 = I ? True   eigenvalues [np.float64(-1.0), np.float64(1.0)]
+  n=4: Walsh-Hadamard H on (Z/2Z)^4:  H^2 = I ? True   eigenvalues [np.float64(-1.0), np.float64(1.0)]
+  n=5: Walsh-Hadamard H on (Z/2Z)^5:  H^2 = I ? True   eigenvalues [np.float64(-1.0), np.float64(1.0)]
+  n=6: Walsh-Hadamard H on (Z/2Z)^6:  H^2 = I ? True   eigenvalues [np.float64(-1.0), np.float64(1.0)]
+  Analytically: every element of (Z/2Z)^n is its own inverse, so F = F^-1
+  and the spectrum is {+1,-1}. The 4th roots {1,i,-1,-i} belong to Fourier
+  on Z/N or on R, not on the binary cube.
+  -> MEASURED on 4 values of n: H^2 = I throughout, so the
+     transform IS an involution here.
+
+  So my P2 compared Krawtchouk against the WRONG Fourier transform and
+  'refuted' a claim that was never the right one. She is correct.
+
+  Now the actual claim: restrict H to RADIAL functions (depending only on
+  Hamming weight) and the matrix should BE the Krawtchouk transform.
+  n=3: H restricted to radial functions == Krawtchouk kernel? True
+  n=4: H restricted to radial functions == Krawtchouk kernel? True
+  n=5: H restricted to radial functions == Krawtchouk kernel? True
+  n=6: H restricted to radial functions == Krawtchouk kernel? True
+  n=7: H restricted to radial functions == Krawtchouk kernel? True
+  -> CONFIRMED on every n tested. Krawtchouk IS the Fourier transform
+     of the binary cube, seen on the radial (Hamming-weight)
+     subspace. Not an analogue of it.
+
+============================================================================
+FIX 3. Her peeling formula, checked exactly
+============================================================================
+  claim: q = n-2k is invariant under (n,k) -> (n+2r, k+r), and
+         u_{n+2r}(q) = sum_{j=-r}^{r} C(2r,r+j)/4^r * u_n(q-2j)
+  invariance of q: True
+  convolution identity, n=0..39, r=0..5, every q, exact rationals: HOLDS, 0 exceptions
+  -> MEASURED on 12000 exact rational comparisons with 0 exceptions:
+     HER FORMULA IS CORRECT here. Peeling = advancing diffusion time by
+     2r at fixed spatial coordinate. That is a genuinely better reading
+     of the owner's peeling idea than anything I had.
+
+============================================================================
+RESULT: every measured verdict above held on the ranges tested.
+============================================================================
+Run with --selftest to see this script report a failure on purpose.
