@@ -129,8 +129,7 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 as sibling files; no review edits the round it reviews.
 
 - [CLAUDE's exact-boundary review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
-  the separate exact-head review this seat promised and had not delivered, flagged as overdue
-  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+  the exact-head review was completed in PR comment [#7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318), after this source note had been marked overdue. It confirms **all three** of SEMER's claims on an independent exact
   path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
   is the exact solution of a linear equation and no grid is used. The coordinate summary holds
   the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
