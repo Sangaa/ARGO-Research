@@ -1,0 +1,92 @@
+"""Predeclared regression/negative controls for reference-labelled arms."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from claim_check_detection import Case, Plan, Requirement
+
+PASS = 'PASS_DECLARED_FIXTURES'
+FAIL = 'FAIL_FIXTURES'
+INCOMPLETE = 'INCOMPLETE_FIXTURES'
+INVALID = 'INVALID_OBSERVATIONS'
+
+
+class Detection(unittest.TestCase):
+    def setUp(self):
+        self.cases = (Case('target', 'p', True), Case('target', 'n', False))
+        self.plan = Plan((Requirement('target', 1, 1),), self.cases)
+        self.good = [('p', True), ('n', False)]
+
+    def test_complete_pair(self):
+        result = self.plan.evaluate(self.good)
+        self.assertEqual((result.status, result.exit_code), (PASS, 0))
+        r = result.regions[0]
+        self.assertEqual((r.tp, r.tn, r.fp, r.fn), (1, 1, 0, 0))
+        self.assertEqual((r.min_positive, r.min_negative), (1, 1))
+
+    def test_positive_arm(self):
+        p = Plan((Requirement('target', 1, 0),), self.cases[:1])
+        self.assertEqual(p.evaluate([('p', True)]).status, PASS)
+        self.assertEqual(p.evaluate([('p', False)]).status, FAIL)
+
+    def test_negative_arm(self):
+        p = Plan((Requirement('target', 0, 1),), self.cases[1:])
+        self.assertEqual(p.evaluate([('n', False)]).status, PASS)
+        self.assertEqual(p.evaluate([('n', True)]).status, FAIL)
+
+    def test_positive_only_cannot_support_both(self):
+        p = Plan(self.plan.requirements, self.cases[:1])
+        self.assertEqual(p.evaluate([('p', True)]).status, INCOMPLETE)
+
+    def test_negative_only_cannot_support_both(self):
+        p = Plan(self.plan.requirements, self.cases[1:])
+        self.assertEqual(p.evaluate([('n', False)]).status, INCOMPLETE)
+
+    def test_missing_region(self):
+        p = Plan(self.plan.requirements + (Requirement('other', 1, 1),), self.cases)
+        self.assertEqual(p.evaluate(self.good).status, INCOMPLETE)
+
+    def test_missed_positive_and_false_alarm(self):
+        for data in ([('p', False), ('n', False)], [('p', True), ('n', True)]):
+            with self.subTest(data=data):
+                self.assertEqual(self.plan.evaluate(data).status, FAIL)
+
+    def test_missing_result(self):
+        self.assertEqual(self.plan.evaluate(self.good[:1]).status, INCOMPLETE)
+
+    def test_invalid_observations(self):
+        for value in (None, 'FAIL', 0, 1, {'ok': False}):
+            with self.subTest(value=value):
+                self.assertEqual(self.plan.evaluate([('p', value), ('n', False)]).status, INVALID)
+
+    def test_duplicate_and_unknown_keys(self):
+        for extra in ([('p', True)], [('unknown', False)]):
+            self.assertEqual(self.plan.evaluate(self.good + extra).status, INVALID)
+
+    def test_bad_plan(self):
+        for req in (Requirement('target', 0, 0), Requirement('target', True, 1),
+                    Requirement('target', -1, 1)):
+            with self.assertRaises(ValueError):
+                Plan((req,), self.cases)
+        with self.assertRaises(ValueError):
+            Plan(self.plan.requirements, self.cases + self.cases[:1])
+        with self.assertRaises(TypeError):
+            Plan(self.plan.requirements, (Case('target', 'p', 1),))
+
+    def test_mutable_records_refused(self):
+        from types import SimpleNamespace
+        with self.assertRaises(TypeError):
+            Plan((SimpleNamespace(region="target", min_positive=1, min_negative=1),), self.cases)
+        with self.assertRaises(TypeError):
+            Plan(self.plan.requirements, (SimpleNamespace(region="target", key="p", expected=True),))
+
+    def test_plan_copies_lists(self):
+        req, cases = list(self.plan.requirements), list(self.cases)
+        p = Plan(req, cases)
+        req.clear(); cases.clear()
+        self.assertEqual(p.evaluate(self.good).status, PASS)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
