@@ -99,8 +99,8 @@ What actually came out of it:
   exclusion for binomial coincidences is **withdrawn**. For the listed `t ≥ 2` values in the
   `t ≡ ±1 (mod 6)` classes, the bounded orbit routes (`|y| < 200000`, at most 90 automorphism
   steps) reported no binomial coincidence; this is not an absence proof. `t = 1` is the positive
-  control above. The direct `_diff` comparison was separate and limited to `t ∈ [1,6]`, `n < 260`
-  (94,163 triples); the larger Pell-orbit reach does not extend that verification.
+  control above. The direct `_diff` comparison was separate and limited to `t ∈ [1,6]`, `2t+2 ≤ n < 260`,
+  `0 ≤ k ≤ ⌊(n−3t)/2⌋` (94,163 triples); the larger Pell-orbit reach does not extend that verification.
   Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial
