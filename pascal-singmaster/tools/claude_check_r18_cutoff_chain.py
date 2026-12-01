@@ -155,3 +155,9 @@ print("   verdict text printed 'every step holds' anyway, because it was written
 print("   before the numbers. The list is sorted now and the verdict is computed")
 print("   from the counters. A probe that can contradict its own output is not a")
 print("   check.")
+
+# A caller must be able to tell. Before this the script exited 0 whatever it
+# measured: corrupting a comparison changed the printed text and nothing else.
+import sys
+_failed = [k for k, ok in checks.items() if not ok]
+sys.exit(1 if _failed else 0)

@@ -322,7 +322,24 @@ shape the tool was built to catch. `across()` takes the regions separately and r
 in **every** one, so a claim fails where it was never tested rather than where the pooled count
 happens to look thin.
 
+[`tools/check_probes_can_fail.py`](tools/check_probes_can_fail.py) asks the one question about
+a probe that a parser can actually answer: **does it have any path to a failing exit?** No
+assert, no raise, no non-zero `sys.exit`, no `unittest.main` — then whatever it measures, every
+run tells its caller the same thing.
+
+This was measured before it was built, which the earlier attempt was not: corrupting the first
+`==` in three of this seat's own probes **changed the printed text and left the exit status at
+0 in all three**. Across the research lanes, **46 of 86 scripts currently have no failing
+path**. A broad syntactic screen for verdict *strings* was tried first and deleted — about one
+hit in three was real
+([record](reviews-cross-lane/CLAUDE_SCREEN_ATTEMPT_FAILED_2026-12-01.md)) — because whether a
+conclusion follows from the numbers is semantic and invisible to a parser. **This closes one
+narrow hole and says so.** `check_probes_can_fail_validate.py` proves it discriminates on nine
+synthetic cases.
+
 ```sh
+python3 -I tools/check_probes_can_fail.py reviews-cross-lane pascal-singmaster/tools
+python3 -I tools/check_probes_can_fail_validate.py
 python3 -I tools/claim_check.py --self-check
 python3 -I tests/test_claim_check.py
 python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
