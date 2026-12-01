@@ -27,6 +27,7 @@ print("  'refuted' a claim that was never the right one. She is correct.")
 print()
 print("  Now the actual claim: restrict H to RADIAL functions (depending only on")
 print("  Hamming weight) and the matrix should BE the Krawtchouk transform.")
+agree = []
 for n in (3,4,5,6,7):
     N=2**n
     H=np.empty((N,N))
@@ -46,10 +47,19 @@ for n in (3,4,5,6,7):
     # compare: Hrad[w, x] should be K_w(x)/sqrt(N) * C(n,x)/C(n,w) ... check directly
     pred = np.array([[kraw(w,x,n)*C(n,x)/(C(n,w)*N**0.5) for x in range(n+1)]
                      for w in range(n+1)])
-    print(f"  n={n}: H restricted to radial functions == Krawtchouk kernel? "
-          f"{np.allclose(Hrad,pred,atol=1e-9)}")
-print("  -> CONFIRMED. Krawtchouk IS the Fourier transform of the binary cube,")
-print("     seen on the radial (Hamming-weight) subspace. Not an analogue of it.")
+    ok = np.allclose(Hrad, pred, atol=1e-9)
+    agree.append(ok)
+    print(f"  n={n}: H restricted to radial functions == Krawtchouk kernel? {ok}")
+# The conclusion is derived from `agree`, not printed beside it. Before this it
+# was an unconditional string: had any n disagreed, the run would have printed
+# the False and then "CONFIRMED" anyway.
+if all(agree):
+    print("  -> CONFIRMED on every n tested. Krawtchouk IS the Fourier transform")
+    print("     of the binary cube, seen on the radial (Hamming-weight)")
+    print("     subspace. Not an analogue of it.")
+else:
+    print(f"  -> NOT CONFIRMED: {agree.count(False)} of {len(agree)} n values "
+          f"disagree. The identity above does not hold as stated.")
 
 print()
 print("="*76)
