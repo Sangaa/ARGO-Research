@@ -11,6 +11,9 @@ Original run with Python 3.12.14, exit 0.
 ```sh
 cd /tmp/hermuz160
 python3 --version
+# the comparison probe is published elsewhere in this repository rather than
+# duplicated here, so fetch it first under the name check.py imports:
+git show 3291c38f299af0626a02d4a93431336a97883b1f:robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_horus_probe_copy.py > reference.py
 python3 -I check.py > stdout.log
 sha256sum model.py reference.py check.py stdout.log
 ```
