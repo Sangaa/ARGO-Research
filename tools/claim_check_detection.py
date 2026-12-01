@@ -37,7 +37,23 @@ class RegionResult:
     invalid: int
     min_positive: int
     min_negative: int
-    support_ok: bool
+    @property
+    def observed_positive(self):
+        return self.tp + self.fn
+
+    @property
+    def observed_negative(self):
+        return self.tn + self.fp
+
+    @property
+    def declared_support_ok(self):
+        return self.positive >= self.min_positive and self.negative >= self.min_negative
+
+    @property
+    def support_ok(self):
+        """Valid observations in the required reference arms, not planned cases."""
+        return (self.observed_positive >= self.min_positive
+                and self.observed_negative >= self.min_negative)
 
 
 @dataclass(frozen=True)
@@ -55,6 +71,24 @@ class Result:
         if any(r.missing or not r.support_ok for r in self.regions):
             return "INCOMPLETE_FIXTURES"
         return "PASS_DECLARED_FIXTURES"
+
+    def record_in(self, checker, name):
+        """Register one deterministic fixture gate in claim_check.Checker.
+
+        Keep the full Result for arm counts and provenance. across() describes
+        mixed sample support and cannot represent a valid single-arm contract.
+        The adapter records a finite-fixture assertion, not population support.
+        """
+        status = self.status
+        detail = "; ".join(
+            f"{r.region}: observed +{r.observed_positive}/-{r.observed_negative}, "
+            f"required +{r.min_positive}/-{r.min_negative}, "
+            f"FP={r.fp}, FN={r.fn}, missing={r.missing}, invalid={r.invalid}"
+            for r in self.regions)
+        if self.unexpected or self.duplicates:
+            detail += f"; unexpected={self.unexpected!r}; duplicates={self.duplicates!r}"
+        return checker.check(f"{name} [finite fixtures: {status}]",
+                             status == "PASS_DECLARED_FIXTURES", detail=detail)
 
     @property
     def exit_code(self):
@@ -129,6 +163,5 @@ class Plan:
                     tn += int(not seen[c.key])
             results.append(RegionResult(r.region, positive, negative, tp, tn,
                                         fp, fn, missing, invalid,
-                                        r.min_positive, r.min_negative,
-                                        positive >= r.min_positive and negative >= r.min_negative))
+                                        r.min_positive, r.min_negative))
         return Result(tuple(results), tuple(sorted(unexpected)), tuple(sorted(duplicates)))
