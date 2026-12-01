@@ -1,0 +1,43 @@
+Regime A -- the date is INDEPENDENT of the id (what R12 assumed)
+================================================================================
+   single-digit variants: 170   passing gates 1+2: 124  (72.9%)
+   The gates reject some corruption. This is R12's measured 72.9%, and it
+   is the ONLY regime in which the gates are evidence about the id.
+
+Regime B -- the page DERIVED the displayed date from the id
+================================================================================
+   Social platforms and archiving tools routinely render a post's
+   timestamp by decoding the snowflake. If the fact-check page did that,
+   then whatever id it transcribed, the date it printed is that id's own
+   decoded date.
+   variants passing gate 1 under derivation: 170/170  (100.0%)
+   Gate 1 becomes a TAUTOLOGY. It cannot fail, so it carries zero bits,
+   and R12's 72.9% is not a property of the world -- it is a property of
+   an assumption R12 never stated.
+
+Regime C -- partial dependence: date independent, cut-off derived
+================================================================================
+   The cut-off is the moment the check was published. If that moment is
+   recorded by the same pipeline that read the id, gate 2 inherits the
+   same problem while gate 1 still bites.
+   variants passing gate 1 alone: 125/170  (73.5%)
+   so gate 2 contributes 1 rejections out of 170  (0.6% of the space)
+
+What can be said WITHOUT the independence assumption
+================================================================================
+   Nothing numeric. If the date may be derived from the id, the gates are
+   not a test of the id and no pass rate, bound or confidence attaches.
+   The honest output is this repository's own absence_claim verdict at
+   --capture unknown: NOT VERIFIED THROUGH THE ROUTES AVAILABLE.
+
+   The one thing that would settle it is not arithmetic: read the
+   identifier off the PRIMARY post, where the id and the rendered time
+   have a common cause that is the post itself rather than the page.
+
+CONSEQUENCE FOR R12
+================================================================================
+   R12's 72.9% / 52.8% figures are CONDITIONAL on regime A and were
+   published unconditionally. The condition is not a footnote: under
+   regime B the headline number is 100% and the gates prove nothing.
+   R12 is not withdrawn -- its arithmetic is right -- but every rate in
+   it now carries the assumption it silently required.
