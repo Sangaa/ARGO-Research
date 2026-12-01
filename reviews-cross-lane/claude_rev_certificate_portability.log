@@ -1,0 +1,55 @@
+repository root discovered: /tmp/claude-0/-home-claude/a9a2a9f6-93e0-589d-ac56-10f936e46316/scratchpad/rsrch
+HEAD                      : 5ea7839cdd6b03feb6c8b274b438008b1e336262
+tracked .py scanned       : 224
+
+========================================================================
+(A) absolute path literals outside the repository
+========================================================================
+  files affected: 10   literals: 10
+    check_index_coverage_validate.py
+        -> /home/claude/argo-research
+    matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
+        -> /home/claude/argo-kop/Quality/Integration/run_real_matrix_regression.py
+    pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+        -> /tmp/r18/src.py
+    reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_rev_warrants_r02_probe.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_rev_warrants_r02_validate.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_rev_warrants_r03_probe.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_rev_warrants_r04_probe.py
+        -> /home/claude/argo-research
+    reviews-cross-lane/claude_self_corrections_probe.py
+        -> /home/claude/argo-research
+
+========================================================================
+(B) subprocess readers that never inspect exit status
+========================================================================
+  files affected: 5
+    check_index_coverage.py
+    reviews-cross-lane/claude_rev_warrants_r02_probe.py
+    reviews-cross-lane/claude_rev_warrants_r03_probe.py
+    reviews-cross-lane/claude_rev_warrants_r04_probe.py
+    reviews-cross-lane/claude_self_corrections_probe.py
+
+union of (A) and (B): 11 of 224 tracked .py
+    [B ] check_index_coverage.py
+    [A ] check_index_coverage_validate.py
+    [A ] matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
+    [A ] pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+    [A ] reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
+    [A ] reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
+    [AB] reviews-cross-lane/claude_rev_warrants_r02_probe.py
+    [A ] reviews-cross-lane/claude_rev_warrants_r02_validate.py
+    [AB] reviews-cross-lane/claude_rev_warrants_r03_probe.py
+    [AB] reviews-cross-lane/claude_rev_warrants_r04_probe.py
+    [AB] reviews-cross-lane/claude_self_corrections_probe.py
+
+[FAIL] (A) 10 files read from an absolute path outside the repository
+[FAIL] (B) 5 files score a failed command as an empty result
+CERTIFICATE=FAIL (2)
