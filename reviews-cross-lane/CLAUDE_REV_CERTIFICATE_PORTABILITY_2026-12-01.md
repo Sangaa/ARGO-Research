@@ -137,8 +137,11 @@ is what the other eleven should do.
 `git()` **exits with the failing command and its return code** rather than returning `""` — the remedy for
 (B), exercised by arm 4.
 
-The committed `claude_rev_certificate_portability.log` is the run on **`main` at `e8d4acf7`**, so a reader
-reproduces it exactly:
+The committed `claude_rev_certificate_portability.log` is the run on **`main` at `e8d4acf7`**. A reader on
+another checkout reproduces every count and verdict in it exactly, and **two lines necessarily differ** —
+`repository root discovered` and `HEAD` — because those are the run's own context and printing them is the
+certificate doing its job rather than hardcoding a root. Verified: a fresh clone of this branch differs from
+the committed log in **those two lines and nothing else**.
 
 ```
 python3 -I reviews-cross-lane/claude_rev_certificate_portability.py     # exit 1
