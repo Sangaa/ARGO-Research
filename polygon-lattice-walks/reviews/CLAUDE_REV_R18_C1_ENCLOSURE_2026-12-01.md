@@ -74,8 +74,9 @@ R16 line 31 supplies the reason — the brackets are `|z|²` and `|z'|²`, squar
 real embeddings, hence non-negative by construction. A1 confirms that independently, in exact
 `Q(√3)` arithmetic via the elementary symmetric functions of each 4×4 matrix, and adds the rank:
 **each form has rank 2**, which is what a squared modulus of a rank-2 embedding must look like.
-Neither published post states the step, and `semidefinite` appears in **0** of the 155 comment
-bodies on the ten `ARGO-Research` threads swept this cycle. With it, `Φ_x(k) ≥ ((2−√3)/2)‖k‖² =
+Neither published post states the step, and `semidefinite` and `PSD` each appear in **0** of the **164** comment bodies
+enumerated this cycle across sixteen `ARGO-Research` threads (eleven carry comments; every
+thread's declared total was asserted against its enumeration, `#130` needing two pages). With it, `Φ_x(k) ≥ ((2−√3)/2)‖k‖² =
 0.13397…‖k‖²` on `x ∈ [0,T]`, which strictly dominates the `c0 = 0.1339` both reviews use, so the
 tail and alias constants are sound.
 
