@@ -60,6 +60,7 @@ class _Result:
     positives: int | None = None
     need: int | None = None
     starved: list = field(default_factory=list)
+    missing: list = field(default_factory=list)
 
     @property
     def discriminating(self) -> bool | None:
@@ -146,7 +147,7 @@ class Checker:
         self.results.append(r)
         return r.ok
 
-    def across(self, name: str, strata: dict, need_each: int,
+    def across(self, name: str, strata: dict, need_each: int, domain=None,
                detail: str = "") -> bool:
         """A claim over several regions, requiring support in EVERY region.
 
@@ -160,12 +161,29 @@ class Checker:
         with fewer than `need_each` positives is unsupported, and the check
         fails -- a claim is only evidenced where it was tested, and pooling
         destroys exactly that information.
+
+        `domain` is every region the claim is ABOUT. It matters because the
+        caller chooses `strata`, so without it the check is satisfied by
+        SILENCE: the maintainer review found that omitting a region entirely
+        makes `across()` pass, and R24 would have passed by simply not
+        mentioning t = 2..6. A region in `domain` with no entry in `strata` is
+        UNTESTED and fails, which is the same verdict as unsupported and for
+        the same reason.
+
+        It is optional only so that a genuinely exhaustive `strata` need not be
+        written twice; passing it is the safe default and omitting it is a
+        statement that `strata` IS the domain.
         """
         if not strata:
             raise ValueError(f"across({name!r}): no strata given")
         if not isinstance(need_each, int) or isinstance(need_each, bool) \
                 or need_each < 1:
             raise ValueError(f"across({name!r}): need_each must be an int >= 1")
+        missing = sorted(set(domain) - set(strata)) if domain else []
+        if domain and not set(strata) <= set(domain):
+            raise ValueError(
+                f"across({name!r}): strata outside the declared domain: "
+                f"{sorted(set(strata) - set(domain))}")
         agree = tot = pos = 0
         starved = []
         for region, triple in sorted(strata.items()):
@@ -177,14 +195,22 @@ class Checker:
             if pz < need_each:
                 starved.append((region, pz))
         d = detail
+        parts = []
+        if missing:
+            parts.append(f"{len(missing)} of {len(domain)} declared regions were "
+                         f"NOT TESTED ({', '.join(missing[:6])})")
         if starved:
             shown = ", ".join(f"{r}={n}" for r, n in starved[:6])
-            d = (f"{len(starved)} of {len(strata)} regions below {need_each} "
-                 f"positives ({shown}){'; ' + detail if detail else ''}")
-        r = _Result(name, agree == tot and not starved, d,
+            parts.append(f"{len(starved)} of {len(strata)} tested regions below "
+                         f"{need_each} positives ({shown})")
+        if parts:
+            d = "; ".join(parts + ([detail] if detail else []))
+        n_regions = len(domain) if domain else len(strata)
+        r = _Result(name, agree == tot and not starved and not missing, d,
                     total=tot, positives=pos,
-                    need=need_each * len(strata))
+                    need=need_each * n_regions)
         r.starved = starved
+        r.missing = missing
         self.results.append(r)
         return r.ok
 
@@ -326,6 +352,21 @@ def _self_check() -> int:
              need_each=1)
     if c.verdict() != 1:
         bad.append("a claim supported in only one region must fail")
+
+    # omitting the region that would break the claim must not pass
+    c = Checker("omission")
+    c.across("claim", {"t=1": (300, 300, 2)}, need_each=1,
+             domain=[f"t={t}" for t in range(1, 7)])
+    if c.verdict() != 1:
+        bad.append("omitting a declared region must fail")
+
+    try:
+        Checker().across("x", {"a": (1, 1, 1), "z": (1, 1, 1)}, need_each=1,
+                         domain=["a", "b"])
+    except ValueError:
+        pass
+    else:
+        bad.append("a stratum outside the declared domain must be refused")
 
     c = Checker("supported everywhere")
     c.across("holds", {f"t={t}": (100, 100, 7) for t in range(1, 6)}, need_each=5)

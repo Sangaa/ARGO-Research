@@ -89,10 +89,15 @@ frequencies in particular?
 What actually came out of it:
 
 - **R24 (2026-11-30) — RETRACTED IN PART the same day; its central claim is false.**
-  [`SINGMASTER_R24_PELL_2026-11-30.md`](SINGMASTER_R24_PELL_2026-11-30.md). `W = 0` is verified to be
-  exactly the solution condition (94163 triples, zero mismatches), and completing the square with
-  `x = 5(n−k−t)+2`, `v = n+k+1` gives `x² − 5v² = (25t² − 1)/6`. **That equivalence is FALSE for `t ≥ 2`** — THOTH/TOTO and HORUS gave counterexamples `(113,34,13)` and `(236,74,23)`, both `W = 0` and neither a solution — so the unconditional mod-6 exclusion is **withdrawn** and closes nothing. My check had 2 `W=0` points in 94163 triples, both at `t=1`, hence no power past `t=1`. What survives is the exact algebra `W = 0 ⟺ x² − 5v² = (25t²−1)/6`, the `t = 1` case, and the general tool. The orbit
-  search for `t ≡ ±1 (mod 6)` found nothing, and that is a **bounded negative, not an absence**.
+  [`SINGMASTER_R24_PELL_2026-11-30.md`](SINGMASTER_R24_PELL_2026-11-30.md). R24 claimed `W = 0`
+  was equivalent to `_diff = 0`; counterexamples `(113,34,13)` and `(236,74,23)` refute that for
+  `t ≥ 2`. The 94,163-triple comparison found only two points satisfying each predicate, both at
+  `t = 1`; the zero-mismatch count was vacuous because both predicates were false on 99.998% of
+  the tested box. The exact algebra `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` rewrites `W = 0` as a Pell
+  form; it does **not** establish equivalence with binomial coincidence. What survives is the
+  algebraic identity, the `t = 1` case, and the general-purpose Pell tool. The unconditional mod-6
+  exclusion for binomial coincidences is **withdrawn**. The orbit search result for `t ≡ ±1
+  (mod 6)` remains a bounded negative for its stated search, not an absence.
   Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial

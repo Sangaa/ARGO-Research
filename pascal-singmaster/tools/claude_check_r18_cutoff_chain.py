@@ -27,7 +27,18 @@ Exact integers. No network.
 """
 import ast, pathlib, sys
 
-SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/r18/src.py")
+# The artifact this probe reads lives IN the repository, next to this file.
+# It used to default to "/tmp/r18/src.py" -- a path that existed only on the
+# machine where this was first run, so on any other checkout the probe read
+# nothing while still printing a verdict. That is the defect #203 measured
+# across eleven files; this was one of them, and it was mine. The archive was
+# merged as #187, so the default now resolves from __file__ and the check runs
+# wherever the repository is. An explicit argument still overrides it.
+DEFAULT_SRC = pathlib.Path(__file__).resolve().parent / "thoth_r18_extension_21_40.py"
+SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SRC
+if not SRC.is_file():
+    # Fail loudly rather than verify an empty AST and report PASS.
+    sys.exit(f"FAIL: source not found at {SRC}")
 _t = ast.parse(SRC.read_text(encoding="utf-8"))
 ns = {"calls": 0}
 exec(compile(ast.Module(body=[n for n in _t.body if isinstance(
@@ -155,3 +166,9 @@ print("   verdict text printed 'every step holds' anyway, because it was written
 print("   before the numbers. The list is sorted now and the verdict is computed")
 print("   from the counters. A probe that can contradict its own output is not a")
 print("   check.")
+
+# A caller must be able to tell. Before this the script exited 0 whatever it
+# measured: corrupting a comparison changed the printed text and nothing else.
+import sys
+_failed = [k for k, ok in checks.items() if not ok]
+sys.exit(1 if _failed else 0)

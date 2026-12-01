@@ -106,4 +106,18 @@ def check_equation():
               f"{comb(n, k) == comb(n - 1, k + 1)}   ({comb(n, k)})")
     return bad
 
-check_equation()
+_eqbad = check_equation()
+
+# A caller must be able to tell. This file's whole purpose is a positive
+# control, and before this it exited 0 whether or not the detector fired --
+# ARGO demonstrated the same shape on a sibling probe by injecting one wrong
+# value and watching the confirmation print anyway.
+import sys as _sys
+_fail = []
+if _eqbad:
+    _fail.append(f"{_eqbad} (n,k,t) where _diff==0 disagrees with the binomials")
+if got != TARGET[1]:
+    _fail.append("the planted t>=2 root was NOT detected -- the control failed")
+if _fail:
+    print(f"\nDETECTOR_CONTROL=FAIL -- {'; '.join(_fail)}")
+_sys.exit(1 if _fail else 0)

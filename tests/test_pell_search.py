@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-tools/pell_search.py applies what R24 found: a condition that looks like an
-expensive scan can be a quadratic form, and then it enumerates instead.
-
-These check it against results known independently of this repository --
+tools/pell_search.py is a general Pell-form search. R24 motivated applying it
+to a Singmaster binomial condition, but that proposed equivalence was retracted.
+These checks test the general Pell machinery against results known independently
+of this repository --
 Lucas/Fibonacci, the classical D=61 case, a residue obstruction mod 5 -- and
 against the two things a tool like this most easily gets wrong: claiming an
 absence it has not earned, and silently mishandling a square D.
@@ -72,7 +72,7 @@ class Solutions(unittest.TestCase):
 
 class IntegralityScreen(unittest.TestCase):
 
-    def test_it_reproduces_the_R24_rule(self):
+    def test_it_screens_integrality_of_the_pell_rhs(self):
         scr = ps.integrality_screen(lambda t: 25 * t * t - 1, 6, range(1, 61))
         self.assertEqual(set(scr["possible"]),
                          {t for t in range(1, 61) if t % 6 in (1, 5)})

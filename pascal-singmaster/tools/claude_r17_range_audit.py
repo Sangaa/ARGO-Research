@@ -101,3 +101,15 @@ for t in range(1, 30):
             worst = max(worst, 400)
     if t % 4 == 1 or worst >= 350:
         print(f"   {t:>3} {worst:>18} {400:>6} {400 - worst:>8}")
+
+# A caller must be able to tell. Corrupting a comparison in this file used to
+# change the printed text and leave the exit status at 0; ARGO demonstrated the
+# same shape on a sibling probe by injecting one wrong value.
+import sys as _sys
+_bad = [n for n, v in (("bisection misses a root", miss),
+                       ("bisection invents a root", extra),
+                       ("non-monotone inside the interval", nonmono),
+                       ("m<400 cap fails", len(fails))) if v]
+if _bad:
+    print(f"\nRANGE_AUDIT=FAIL -- {', '.join(_bad)}")
+_sys.exit(1 if _bad else 0)
