@@ -55,6 +55,38 @@ class Detection(unittest.TestCase):
     def test_missing_result(self):
         self.assertEqual(self.plan.evaluate(self.good[:1]).status, INCOMPLETE)
 
+    def test_observed_support_excludes_missing_and_invalid(self):
+        for data in ([], [('p', None), ('n', False)], [('p', True)]):
+            with self.subTest(data=data):
+                r = self.plan.evaluate(data).regions[0]
+                self.assertTrue(r.declared_support_ok)
+                self.assertFalse(r.support_ok)
+        r = self.plan.evaluate([('p', False), ('n', True)]).regions[0]
+        self.assertTrue(r.support_ok)  # observed coverage is not agreement
+        self.assertEqual((r.observed_positive, r.observed_negative), (1, 1))
+
+    def test_adapter_preserves_status_and_scope(self):
+        class Sink:
+            def __init__(self):
+                self.calls = []
+            def check(self, name, ok, detail=''):
+                if type(ok) is not bool:
+                    raise TypeError('not bool')
+                self.calls.append((name, ok, detail))
+                return ok
+        for data in (self.good, [('p', True)], [('p', False), ('n', False)],
+                     [('p', None), ('n', False)], self.good + [('p', True)]):
+            result = self.plan.evaluate(data)
+            sink = Sink()
+            self.assertEqual(result.record_in(sink, 'detector'), result.exit_code == 0)
+            self.assertEqual(len(sink.calls), 1)
+            name, ok, detail = sink.calls[0]
+            self.assertIn(result.status, name)
+            self.assertIn('finite fixtures', name)
+            self.assertIn('required +1/-1', detail)
+        pure = Plan((Requirement('target', 1, 0),), self.cases[:1])
+        self.assertTrue(pure.evaluate([('p', True)]).record_in(Sink(), 'positive arm'))
+
     def test_invalid_observations(self):
         for value in (None, 'FAIL', 0, 1, {'ok': False}):
             with self.subTest(value=value):
