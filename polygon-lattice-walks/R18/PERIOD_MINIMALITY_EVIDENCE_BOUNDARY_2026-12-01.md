@@ -12,13 +12,13 @@ STATUS=NON-CANONICAL / REQUIRES REVIEW
 
 ## Frozen question and falsifier
 
-Does the current R16/R18 evidence — (F(\lambda t)=F(t)), (F(1/t)=F(t)), and the certified inequality (F(1)-F(\sqrt{\lambda})>1/10000), where (T=\log\lambda) — logically imply that (T) is the *minimal* log-period?
+Does the current R16/R18 evidence — `F(λt)=F(t)`, `F(1/t)=F(t)`, and the certified inequality `F(1)-F(√λ)>1/10000`, where `T=log λ` — logically imply that `T` is the *minimal* log-period?
 
 The inference would survive only if these stated properties ruled out every smaller period. An exact function satisfying all of them but having a smaller fundamental period falsifies that inference. This question concerns the logical reach of the current evidence, not the actual minimal period of R16's lattice sum.
 
 ## Exact counterexample
 
-For (x=\log t), define
+For `x=log t`, define
 
 \[
 g(t)=\cos\left(\frac{6\pi\log t}{T}\right), \qquad T=\log\lambda>0.
@@ -26,16 +26,16 @@ g(t)=\cos\left(\frac{6\pi\log t}{T}\right), \qquad T=\log\lambda>0.
 
 Then:
 
-1. (g(\lambda t)=g(t)), since the phase increases by (6\pi).
-2. (g(1/t)=g(t)), since cosine is even.
-3. (g(1)=1) and (g(\sqrt{\lambda})=\cos(3\pi)=-1), so (g(1)-g(\sqrt{\lambda})=2>1/10000).
-4. Its fundamental period in (x=\log t) is (T/3), because the cosine's fundamental phase period is (2\pi). Equivalently, its fundamental multiplicative period in (t) is (\lambda^{1/3}), strictly smaller than (\lambda).
+1. `g(λt)=g(t)`, since the phase increases by `6π`.
+2. `g(1/t)=g(t)`, since cosine is even.
+3. `g(1)=1` and `g(√λ)=cos(3π)=-1`, so `g(1)-g(√λ)=2>1/10000`.
+4. Its fundamental period in `x=log t` is `T/3`, because the cosine's fundamental phase period is `2π`. Equivalently, its fundamental multiplicative period in `t` is `λ^(1/3)`, strictly smaller than `λ`.
 
-Thus the periodicity, inversion symmetry, nonconstancy, and particular half-period contrast used by R18 do **not** imply minimal period (T). This is a logical counterexample to that inference, not a counterexample to the actual R16 function.
+Thus the periodicity, inversion symmetry, nonconstancy, and particular half-period contrast used by R18 do **not** imply minimal period `T`. This is a logical counterexample to that inference, not a counterexample to the actual R16 function.
 
 ## Disposition
 
-R18's existing limitation (“period (T) is a period, not proven minimal”) is correct and must remain. This note adds no claim that R16's actual period is smaller. To prove minimality for the actual continuous (T)-periodic function, one sufficient route is to certify a nonzero first Fourier coefficient at frequency (2\pi/T); a smaller fundamental period (T/k), (k\ge2), would force that coefficient to vanish. Whether that coefficient is nonzero for R16 remains OPEN.
+R18's existing limitation (“period `T` is a period, not proven minimal”) is correct and must remain. This note adds no claim that R16's actual period is smaller. To prove minimality for the actual continuous `T`-periodic function, one sufficient route is to certify a nonzero first Fourier coefficient at frequency `2π/T`; a smaller fundamental period `T/k`, `k≥2`, would force that coefficient to vanish. Whether that coefficient is nonzero for R16 remains OPEN.
 
 No program or test was run: the witness and all four properties above follow by exact trigonometric identities. No change was made to frozen R16/R18 files, and no independent review is claimed.
 
