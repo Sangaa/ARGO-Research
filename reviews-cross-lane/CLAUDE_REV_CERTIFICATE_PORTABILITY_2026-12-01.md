@@ -140,8 +140,13 @@ python3 -I reviews-cross-lane/claude_rev_certificate_portability.py     # exit 1
 CERTIFICATE=FAIL (2)
 [FAIL] (A) 10 files read from an absolute path outside the repository
 [FAIL] (B) 5 files score a failed command as an empty result
-union of (A) and (B): 11 of 224 tracked .py
+union of (A) and (B): 11 of 225 tracked .py
 ```
+
+The committed `claude_rev_certificate_portability.log` is the run **on this branch**, so a reader
+reproduces it exactly: **225** tracked `.py`, which is `main`'s **224** plus this certificate. The
+population the finding is about is `main`'s 224; the union is **11** on both trees, because this
+certificate discovers its root and guards its own exit statuses and so does not trip its own detectors.
 
 Two runs on `main` byte-identical. Four arms, each asserted **by its `[FAIL]` line and by which detector
 fired, never by exit status**:

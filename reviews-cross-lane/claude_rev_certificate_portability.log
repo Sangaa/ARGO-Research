@@ -1,6 +1,6 @@
-repository root discovered: /tmp/claude-0/-home-claude/a9a2a9f6-93e0-589d-ac56-10f936e46316/scratchpad/rsrch
-HEAD                      : 5ea7839cdd6b03feb6c8b274b438008b1e336262
-tracked .py scanned       : 224
+repository root discovered: /tmp/claude-0/-home-claude/a9a2a9f6-93e0-589d-ac56-10f936e46316/scratchpad/verify
+HEAD                      : 7663c0625f01c65c2e6e4928d422a1a3a6187500
+tracked .py scanned       : 225
 
 ========================================================================
 (A) absolute path literals outside the repository
@@ -37,7 +37,7 @@ tracked .py scanned       : 224
     reviews-cross-lane/claude_rev_warrants_r04_probe.py
     reviews-cross-lane/claude_self_corrections_probe.py
 
-union of (A) and (B): 11 of 224 tracked .py
+union of (A) and (B): 11 of 225 tracked .py
     [B ] check_index_coverage.py
     [A ] check_index_coverage_validate.py
     [A ] matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
