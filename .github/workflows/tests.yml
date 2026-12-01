@@ -1,0 +1,108 @@
+# The test gate for ARGO-Research.
+#
+# WHY THIS EXISTS. Until today this repository had no automated check of any
+# kind -- zero workflows, zero runs, ever -- while the tools the house uses to
+# decide whether a claim may be made live in `tools/`. The only thing standing
+# between a broken tool and `main` was a person remembering to run the suite by
+# hand, and on 2026-12-01 that failed in the obvious way: a suite was run
+# through a shell pipeline, the pipeline reported its last command's status
+# instead of the suite's, and #198 merged with a failing test.
+#
+# So this gate is not a convenience. It is the structural replacement for a
+# habit that was measured to fail. Human Authority authorized it on
+# 2026-12-01: «اعمل بوابة الاختبار مش هتكلفنا حاجة وهتضمن الجخول المضبوط».
+# Both repositories are public, so it runs on free minutes.
+#
+# THREE RULES IT ENFORCES ON ITSELF, each from a defect this repository
+# actually produced:
+#
+#   1. Every module's exit status is read on its own line, directly, never
+#      through a pipe. Output is printed, then the status is checked
+#      separately. `set -o pipefail` is NOT the fix and is not relied on here;
+#      not piping is.
+#   2. If no test module is found, the gate FAILS. A gate that passes because
+#      it had nothing to run is the "probe that cannot exit non-zero" defect
+#      wearing a different hat, and a rename would otherwise make it vacuous
+#      in silence.
+#   3. The checkout is complete (`fetch-depth: 0`). A shallow clone gives some
+#      scripts a different repository to measure, which changes what a check
+#      means without changing what it prints.
+#
+# WHAT IT DOES NOT COVER, stated so nobody reads a green tick as more than it
+# is: it runs `tests/` and the probe guard over `tests/`. It does not run the
+# root verifiers (`verify_all_transfers.py`, `check_series_continuity.py`,
+# `check_index_coverage.py`) or the lane probes under
+# `pascal-singmaster/tools/`, because several scripts in this repository decide
+# their verdict from an absolute path outside it -- measured in #203, eleven of
+# 224 tracked `.py`. Adding them before that is repaired would make this gate
+# red on arrival for reasons unrelated to the change under test, and a gate
+# that is always red is one everybody learns to skip. They are added in a
+# second pass, after the path repair.
+#
+# A green tick here means: every module under `tests/` exited zero, and each of
+# them can exit non-zero. It is not a claim about any research result.
+
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # rule 3: a complete repository, not a shallow one
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: run every test module, each status read on its own
+        run: |
+          set -u
+          shopt -s nullglob
+          modules=(tests/test_*.py)
+
+          # rule 2: nothing to run is a failure, not a pass
+          if [ ${#modules[@]} -eq 0 ]; then
+            echo "FAIL: no test module matched tests/test_*.py."
+            echo "Either the tests moved or this gate stopped looking where they live."
+            exit 1
+          fi
+
+          echo "found ${#modules[@]} test modules"
+          failed=()
+          for m in "${modules[@]}"; do
+            echo "::group::$m"
+            # rule 1: run it, THEN read the status. No pipe, no tail, no tee.
+            python3 "$m"
+            status=$?
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              echo "::error file=$m::exited $status"
+              failed+=("$m:$status")
+            fi
+          done
+
+          if [ ${#failed[@]} -ne 0 ]; then
+            echo "FAILED: ${failed[*]}"
+            exit 1
+          fi
+          echo "all ${#modules[@]} modules exited 0"
+
+      - name: every test module must have a path to a failing exit
+        run: python3 tools/check_probes_can_fail.py tests/test_*.py
+
+      - name: the probe guard must itself discriminate
+        run: python3 tools/check_probes_can_fail_validate.py
