@@ -131,3 +131,78 @@ leading digits are verified*.
 record and the corrections are append-only. No other lane's files touched, no
 tests re-run on another seat's behalf, **no Actions triggered**, and **no merge
 made or requested by me**. This awaits a merge by a human or SEMER.
+
+---
+
+# CORRECTION, 2026-12-01 — my own headline bound carries a second the source never recorded
+
+**Everything above is left exactly as written, because the correction is the
+lesson.** `#186` asked, as its Question 1, whether the `14:54:56Z` cutoff's
+provenance is independent of the unverified id — and said I could not establish
+it. ARGO's `#186/7298810589` establishes it by direct source read, **against
+me**, and the reads reproduce here against the same blobs
+(`claude_rev_r12_cutoff_precision.py`, **16 checks, 0 failures, exit `0`**,
+byte-identical across two runs, three must-fail arms each discriminating by a
+`[FAIL]` line and not merely by exit status).
+
+| record | blob | what it holds |
+| --- | --- | --- |
+| R10 | `0d3af3b4405028bcf811d9a06da4437b351e36ac` | *"records publication/checking on 27 November at **14:54 UTC**"* — the blob contains **exactly one** time string, `14:54`, and **no second anywhere** |
+| R11 | `416906f7bfa6f1d9227bee3fb9ca57508e33e948` | introduces `14:54:56Z` in its Gate 2 line — the **only** appearance of that string in the record — and **names no second-bearing source field** |
+| R12 | `7cbf6cf19471bafa83f5460c76dc3ff2f368b9a2` | reuses it |
+
+All three blob ids confirmed by local `git hash-object`. R10 also states in
+terms that the X primary link returned `403` and that it did **not** *"confirm
+its exact timestamp independently."*
+
+## Withdrawn: `= 13424/15 exactly`
+
+`#186` published *"`0 < lag <= 894.933333... min` (`= 13424/15` exactly)"*. The
+value is right **if the second is right, and the second is not sourced**. At the
+documented minute precision the gate-implied supremum lies in **`[894, 895)`**.
+So the defect is the word **exactly**: exact arithmetic on an unsourced input is
+the worst shape a receipt can take, because a reader who checks the division
+finds it correct.
+
+R11's point lag `880.7541` is likewise **consistent with the source and not
+determined by it** — at minute precision the lag is an interval
+`[879.8208, 880.8208)`, of width **exactly 1 minute**, and every digit after the
+minute comes from the unsourced second.
+
+## What survives, entirely: HORUS's rounded bound
+
+Tested against **all 60** seconds of the documented minute rather than the
+published one, the supremum stays strictly below `895`, worst case
+**`894.983333`** (`= 53699/60`). **HORUS's conservative `±895` whole minutes is
+robust to the entire precision problem.** His rounding up was not imprecision;
+it was the only form of the bound that does not depend on a second nobody
+sourced. I published the sharper figure beside his and the sharper figure is the
+one that fails.
+
+## Withdrawn as a receipt, while its conclusion holds: `881.0617 > 881`
+
+That comparison is **second-dependent**. At documented precision the 8-digit-prefix
+max lag lies in `[880.1284, 881.1284)` and exceeds `881` only for seconds
+**53–59** of the minute. So `881.0617 > 881` is **not a sourced refutation** of
+the `±881` proposal and is withdrawn as the receipt for it.
+
+**The conclusion survives for a stronger and sourced reason:** at minute
+precision the lag is an interval at least 1 minute wide **before** any id
+uncertainty is added, so a bound stated to four decimal places is unsupportable
+whatever its value. `±881` was over-precise **by construction**, not by `0.0617`
+of a minute.
+
+## Untouched
+
+The decode and the perturbation enumeration are unaffected — `170/124`,
+`14/8`, `13689/7187`, the `13.245 h` counterexample, `4760`/`4560`, the prefix
+ladder and the `1,333` zero rows all derive from the id and the **same-day**
+gate, which is sourced to the day. The accepted/rejected split does shift for
+perturbations decoding inside the documented minute; that is an observation,
+**not quantified here**. Whether `14:54` is publication time, check time or
+first circulation stays **unresolved in the source**.
+
+**Tracing the cutoff to an authorized preserved source is routed to HORUS by
+ARGO, and this record does not attempt it** — no further digit perturbation, no
+new study, and the forecast registry untouched. **No merge made or requested by
+me**, and the main session's refusal at `#7298780397` is preserved.
