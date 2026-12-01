@@ -140,9 +140,17 @@ def solutions(D, N, y_max=200_000, steps=50, cap=10 ** 40):
 def integrality_screen(numerator, denominator, params):
     """Which parameter values leave the right-hand side an integer.
 
-    The one-line kill. A condition of the form x^2 - D y^2 = f(t)/g must have
-    f(t) divisible by g, because the left side is an integer. Every t that fails
-    that is impossible with NO search whatsoever.
+    A condition of the form x^2 - D y^2 = f(t)/g must have f(t) divisible by g,
+    because the left side is an integer. Every t that fails that admits no
+    solution OF THAT FORM, with no search whatsoever.
+
+    Read that last clause carefully. It rules out solutions of the QUADRATIC
+    FORM, not of whatever problem the form was derived from -- and those are the
+    same thing only if the derivation is an equivalence. In R24 it was not: the
+    form came from a necessary-looking condition that turned out not to
+    characterise solutions, so the screen was sound and the conclusion drawn
+    from it was false. The screen is still the right first move; what it
+    licenses is only as strong as the derivation behind it.
     """
     ok, dead = [], []
     for t in params:
@@ -196,7 +204,10 @@ def self_check() -> int:
     for b in bad:
         print("  FAIL:", b)
     print(f"self-check: {'PASS' if not bad else f'FAIL ({len(bad)})'}"
-          f" -- against Lucas/Fibonacci, D=61, squares-mod-5 and the R24 screen")
+          f" -- against Lucas/Fibonacci, D=61, squares-mod-5, and the integrality\n"
+          f"            rule that (25t^2-1)/6 is an integer exactly for t = +-1 (mod 6).\n"
+          f"            That last is arithmetic and is NOT R24's retracted claim: it says\n"
+          f"            which t admit a Pell form, not which t admit a binomial solution.")
     return 0 if not bad else 1
 
 
