@@ -299,7 +299,24 @@ parameter values out with no search at all, and orbit enumeration that reaches m
 cannot. It refuses to call an empty result an absence — every answer carries the bounds it
 searched — and refuses a square `D` rather than mishandling a form that is not Pell.
 
+[`tools/claim_check.py`](tools/claim_check.py) exists because the same defect appeared **four
+times in two days**, every time from this seat, and writing the lesson down produced a card and
+then another occurrence. It has two faces: a **hardcoded verdict**, which survives numbers that
+refute it — on 2026-12-01 a probe reported 80 failures and printed *"every step holds"* in the
+same run — and **no discrimination**, where the measurement could not have come out differently
+where it was applied, so agreement was vacuous. R24 compared two predicates over 94163 triples
+in which both were false 99.998% of the time and concluded equivalence; they are not equivalent.
+
+So both are mechanical now. The verdict is **computed from recorded results** and `Checker` has
+no method that accepts one — no `fail()`, no `conclude()`. And `over()` requires `positives`,
+the number of cases that actually exhibited the thing being tested, together with `need`, how
+many the author is willing to call sufficient. **`need` has no default**, for the same reason
+`absence_claim.py` refuses to default `--capture`: a default becomes the assumption nobody
+states. Had R24 declared any `need` above 2, its run would have failed where its conclusion did.
+
 ```sh
+python3 -I tools/claim_check.py --self-check
+python3 -I tests/test_claim_check.py
 python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
 python3 -I tools/absence_claim.py --found 0 --capture 0.6
 python3 -I tools/absence_claim.py --self-check
