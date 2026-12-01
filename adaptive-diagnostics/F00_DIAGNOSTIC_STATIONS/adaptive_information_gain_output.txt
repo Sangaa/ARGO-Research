@@ -1,0 +1,7 @@
+INGRESS_DROP => ['INGRESS_DROP'] cost= 1 trace= [('D2', 'not_reached')]
+WORKER_STALL => ['WORKER_STALL'] cost= 1 trace= [('D2', 'stalled')]
+DB_LOCK => ['DB_LOCK'] cost= 1 trace= [('D2', 'started')]
+ACK_PATH_LOSS => ['ACK_PATH_LOSS'] cost= 6 trace= [('D2', 'completed'), ('E1', 'peer_alive_committed')]
+REMOTE_PEER_CRASH_AFTER_COMMIT => ['REMOTE_PEER_CRASH_AFTER_COMMIT'] cost= 6 trace= [('D2', 'completed'), ('E1', 'peer_crashed_after_commit')]
+EXPECTED_ADAPTIVE_COST 1.75
+ALWAYS_ON_ALL_TESTS_COST 11

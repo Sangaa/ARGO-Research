@@ -1,6 +1,6 @@
 {
   "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
-  "transfer_status": "SOURCE_ONLY_NON_CANONICAL",
+  "transfer_status": "SOURCE_COPY_REMOVED_BY_OWNER_DECISION",
   "source": {
     "repository": "Sangaa/ARGO-KOP",
     "commit": "1d26eff47733acdb60dc980d13f0183d58c89a39",
@@ -11,7 +11,8 @@
   "destination": {
     "repository": "Sangaa/ARGO-Research",
     "work_started_from_commit": "9320519bc23af9c71c4c3abb59431b9d24da57cc",
-    "directory": "voynich-geometry/"
+    "directory": "voynich-geometry/",
+    "directory_contents": "reproduction script, recorded output, this manifest and a removal record. The byte-identical source copy is NO LONGER PRESENT."
   },
   "preservation": {
     "source_retained": true,
@@ -20,10 +21,24 @@
   },
   "validation": {
     "source_blob_sha_reported_by_github": true,
-    "byte_identity_verified": true,
-    "destination_blob_sha": "07cb307b1fb67d0f3852168ae14a130fca95a3b8",
+    "byte_identity_verified": "true while the copy was present; the copy has since been removed",
+    "destination_blob_sha": "REMOVED (was 07cb307b1fb67d0f3852168ae14a130fca95a3b8)",
     "arithmetic_certificate": "conditional_on_transcribed_sequences",
     "image_validation": false,
     "human_peer_review": false
+  },
+  "removal": {
+    "removed_on": "2026-11-29",
+    "decided_by": "repository owner (Human Authority)",
+    "removed_path": "voynich-geometry/VOYNICH_GEOMETRY_SESSION_2026-10-24.md",
+    "removed_blob_sha": "07cb307b1fb67d0f3852168ae14a130fca95a3b8",
+    "published_from": "2026-11-28T20:09:38+02:00",
+    "published_until": "2026-11-29",
+    "reason": "The byte-identical copy defeated the redaction in the sibling lane voynich-geometric-patterns, which publishes a derivative of the same source whose stated purpose is to omit a personal interpretation attributed to the owner.",
+    "found_by": "verify_all_transfers.py cross-lane redaction check, CLAUDE, 2026-11-28",
+    "removal_undoes_publication": false,
+    "blob_remains_in_git_history": true,
+    "history_rewritten": false,
+    "effect": "Reduction in access, not erasure. This repository is public; the content was readable for the period above and the blob remains reachable in history and in any clone, fork, mirror or cache taken while present."
   }
 }

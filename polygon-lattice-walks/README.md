@@ -128,6 +128,19 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
+- [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
+  the separate exact-head review this seat promised and had not delivered, flagged as overdue
+  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+  path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
+  is the exact solution of a linear equation and no grid is used. The coordinate summary holds
+  the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
+  7-state** split wins below it, which identifies the "fourth summary" the earlier review
+  flagged and left unanalysed; and `29/30` lies strictly between `19/20` and `39/40`, so the
+  earlier review's `1/40` grid could not see it and naming `19/20` the threshold was an
+  error. The error made the earlier case **weaker** than the truth: the surviving region is
+  `1/30`, not `1/20`. Not a merge recommendation — the reviewer authored the record being
+  corrected. [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
+  [stdout](reviews/claude_rev_pr102_exact_boundary.log).
 - [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
   number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
   and both envelope switch points at `1/3` and `11/24` — then puts back the parameter

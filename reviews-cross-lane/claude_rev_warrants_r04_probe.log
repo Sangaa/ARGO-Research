@@ -1,0 +1,61 @@
+declared records parsed: 12
+
+========================================================================
+(A) FIDELITY -- was the snapshot race repeated?
+========================================================================
+  mismatches at R04's declared snapshot: 0 of 12
+  (P1) R04 did NOT repeat the race: True
+  CONFIRMED AND WORTH SAYING PLAINLY: R03 had one fingerprint that did
+  not match its own snapshot, I traced it to reading the parent and
+  labelling the child, and proposed resolving the SHA first. R04, the
+  next record in the same lane, has zero mismatches across 12 files.
+  The finding was acted on inside the hour. I am recording that because
+  a review that only ever reports defects cannot tell anyone whether
+  reporting them changes anything.
+
+========================================================================
+(B) SELECTION -- is the chosen record the most elaborated one?
+========================================================================
+One record per lane, chosen by the auditor. Compared against the records
+NOT chosen in the same lane, by size in bytes at the same snapshot.
+
+  lane                                  chosen    lane median   rank
+  pascal-singmaster                      20745           8722   3/41
+  polygon-lattice-walks                   5376           5998   36/50
+  information-need-price-feedback         8585           6956   4/13
+  failure-request-observation             5336           6922   3/4
+  cross-lane-claim-evidence-audit         3124           7815   4/4
+  robust-berth-buffer-allocation          5446           2009   6/23
+  temporary-resource-augmentation         3810           2720   1/2
+  gold-market                             4160           5180   35/55
+  thoth-longitudinal-self-audit          15020    (only 1 record(s); no choice to measure)
+  thoth-vision-perception                13880    (only 1 record(s); no choice to measure)
+  voynich-geometric-patterns              5608    (only 1 record(s); no choice to measure)
+  تدبرات                                     0    (only 0 record(s); no choice to measure)
+
+  lanes where a real choice existed: 8
+  chosen record LONGER than the lane's median unchosen: 4/8
+  chosen record in the lane's top 3 by size: 3/8
+  chosen record is the lane's LONGEST: 1/8
+  (P2) the chosen records skew long: False
+
+  PREDICTION REFUTED. The chosen records do not skew long, so this
+  particular selection worry does not apply and R04's wording
+  stands as far as this test can see.
+
+========================================================================
+WHAT THIS DOES NOT TEST
+========================================================================
+  * Whether any of R04's 12 readings is CORRECT. I did not re-derive a
+    single claim in its table; I tested its fidelity and its selection.
+  * Whether length actually tracks elaboration. It is a crude proxy, and a
+    short record can carry the whole chain in four lines. Its one
+    advantage over my R03 keyword table is that it is not lexical.
+  * Whether the auditor chose by elaboration or by some other criterion.
+    I measured the OUTCOME of the choice, not its intent, and the record
+    says it chose a 'representative' record, which is not a stated rule.
+
+EVIDENCE CLASS: MEASURED for the 12 fingerprint comparisons and every byte
+  size and rank. BOUNDED_PROXY for reading size as elaboration.
+
+PROBE=PASS

@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-07",
+  "status": "RR_Z_JOINT_G_NOISE_V_PARTIAL_PHASE_MAP_COMPLETE",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "script_file": "rr_z_joint_g_noise_v_partial_map.py",
+  "run_file": "RESEARCH_RR_Z_JOINT_G_NOISE_V_PARTIAL_PHASE_MAP.md",
+  "semantics": {
+    "record_noise": "usable(b,g_Z) = prior + (1-g_Z)*(b-prior)",
+    "same_specimen_usability": "CLAMP sends usability to min(current, v_partial)",
+    "act_payoff": "usability * exploit_value(usable_record)"
+  },
+  "threshold_curve": {
+    "g_0.00": 0.697368421053,
+    "g_0.10": 0.741477272727,
+    "g_0.20": 0.793209876543,
+    "g_0.30": 0.854729729730,
+    "g_0.40": 0.929104477612,
+    "g_0.45": 0.972440944882,
+    "g_0.47": 0.991143317230,
+    "g_0.48": "no survival at v=1.0",
+    "g_0.50": "no survival at v=1.0"
+  },
+  "fine_grid": {
+    "g_Z": "0.00..0.50 step 0.01",
+    "v_partial": "0.10..1.00 step 0.01",
+    "tested": 4641,
+    "survives": 867
+  },
+  "non_claims": [
+    "No global robustness volume claimed",
+    "No continuous open-region proof in the joint coordinate plane",
+    "No gamma_Z interaction in this map",
+    "No empirical NDT realism claimed"
+  ],
+  "human_action_required": "NONE"
+}

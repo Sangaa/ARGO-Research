@@ -18,8 +18,11 @@ attributed to whoever advanced it.
 
 Human Authority directed on **2026-11-28** that the house's Qur'an-first tadabbur
 material be gathered into one folder in the research record rather than left scattered
-across a private engineering repository. The material is THOTH's, captured across
-conversations of 2 and 6 November 2026.
+across ARGO-KOP. On **2026-11-29**, the owner asked for another branch-by-branch recovery.
+This lane now includes the November 2 and 6 source captures, a historical archive from the
+September 9 and October 1 tadabbur branches, plus separately attributed October 24 and
+November 10 session captures. These are mixed-author records; each source file retains its
+own status and provenance.
 
 It is published here for one reason only: **the method is transferable even though none
 of its content is settled.** What the four layers, the falsifier discipline and the
@@ -77,15 +80,49 @@ verification»**. يُقرأ هذا اللين على هذا الأساس أو �
 بيولوجيًا، أو أن «البلد» قد تشير إلى مصر — **مسجّلة كفرضيات مفتوحة للاختبار، ولم يُثبَت أيٌّ
 منها**، والوثيقة نفسها تسجّل الاعتراضات النصية عليها. تسجيل فرضية ليس تبنّيها.
 
+## الاستعادة التاريخية | Recovered historical records
+
+On 2026-11-29, 27 source files not yet present in ARGO-Research were recovered from the Tadabbur branches and session records listed in [HISTORICAL_TRANSFER_MANIFEST.json](HISTORICAL_TRANSFER_MANIFEST.json). Seventeen topic/session/candidate folders keep each record or related session series separate. Shared indexes, the proposed branch protocol, the session ledger, method/evidence ladder and checker are grouped in [the legacy support archive](archive/legacy-2026-09-to-10/README.md). The archive includes:
+
+| المسار | وصف موجز |
+|---|---|
+| [الكتاب والقرآن وأهل الكتاب والبشر والإنسان والإنس والجن](studies/2026-09-09__book-quran-ahl-al-kitab-human-jinn/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [نوح والفلك والذرية](studies/2026-09-09__noah-ark-lineage/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [رحلة التدبر المفتوحة (ثلاثة سجلات مترابطة)](sessions/2026-09-17__open-journey/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [الدابة ونوح والبشر والإنسان وخلق آدم](sessions/2026-09-28__dabbah-noah-human-adam/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [التقاط جلسات Claude المقارنة](sessions/2026-09-26-to-2026-10-01__claude-session-capture/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [آدم وإبليس وإبراهيم وإسرائيل والعودة](sessions/2026-10-01__adam-iblis-ibrahim-israel-return/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [الفجّ والسبل والحج والبيت](sessions/2026-10-01__fajj-subul-hajj-house/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [الروح والنفس والقرين والتناسخ](sessions/2026-10-01__ruh-nafs-qarin-tanasukh/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [الكتاب وإبراهيم والقبلة وطوى](sessions/2026-10-01__suhail-book-abraham-qibla-tuwa/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [طور سينين وطوى والجغرافيا المقدسة](sessions/2026-10-01__suhail-tur-sinin-tuwa-geography/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [الترتيل والآية والنسخ](sessions/2026-10-01__tartil-ayah-naskh/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [العمرة في القرآن](sessions/2026-10-01__umrah-in-quran/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [جلسة Claude المقارنة](sessions/2026-10-01__claude-comparative-session/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [المسخ والقردة والخنازير وطير عيسى](sessions/2026-10-01__masḵ-qirada-khanazir-tayr-isa/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [القرآن والحديث والميراث والمرض الأخير](sessions/2026-10-24__quran-hadith-inheritance-final-illness/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [فرضيات المالك وتصحيحات THOTH](sessions/2026-11-10__owner-hypotheses-and-corrections/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [مرشح مشروع تحليل أدلة الأحاديث (غير منفذ)](candidates/2026-09-09__hadith-evidence-analysis/README.md) | سجل مستقل، وتظل دعاواه منسوبة وغير متحققة حتى مراجعة مصادرها. |
+| [فهرس ومساند الفرع](archive/legacy-2026-09-to-10/README.md) | بروتوكول مقترح وفهارس وسجل جلسة وسلّم أدلة وأداة فحص؛ ليست نتائج مستقلة. |
+| [مؤشرات الزمن القرآنية (008–009C)](studies/2026-10__quran-temporal-operators/README.md) | 35 سجل THOTH و14 مراجعة Claude محفوظة نصيًا؛ ليست تفسيرًا ولا تحققًا دينيًا. | 
+| [التقويم القمري والمنازل ورصد السماء](studies/2026-10__lunar-calendar-manazil/README.md) | 16 سجلًا من الفرضيات والحسابات والتصحيحات؛ لا تثبت تقويمًا تاريخيًا. |
+
+On 2026-11-29, a further 65 source records were recovered from the mixed THOTH research transaction: 35 THOTH and 14 Claude records on Qur'anic temporal operators, and 16 lunar-calendar/manazil/sky-observation records. Only these topic-matched records were separated; phone and unrelated active-perception/project files were left in KOP. The combined manifest is [HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json](HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json). Their claims remain source-only and unverified.
+
+All copied source files remain unchanged in ARGO-KOP. No verse, historical, linguistic, medical, manuscript, or theological claim was validated by this transfer. The Hadith evidence-analysis item remains a project candidate, not an implementation or active study.
+
 ## الشهادة | The certificate
 
 ```sh
 python3 -I تدبرات/verify_transfer.py
 ```
 
-تتحقق من أن كل سجل **مطابق بايت ببايت** للمصدر في المستودع الخاص، بإعادة حساب معرّف Git
-للكائن ومقارنته بـ[`source_manifest.json`](source_manifest.json). النتيجة وقت النقل:
-**4 سجلات، 28,612 بايت، PASS.**
+هذه الشهادة تخص **أربعة سجلات الالتقاط الأولية فقط**، وقد أعادت حساب معرّفات Git
+ومقارنتها بـ[`source_manifest.json`](source_manifest.json) عند تشغيلها: **4 سجلات، 28,612 بايت، PASS**.
+هي لا تفحص الأرشيف التاريخي المضاف في 2026-11-29. لهذا الأرشيف سجل مستقل في
+[`HISTORICAL_TRANSFER_MANIFEST.json`](HISTORICAL_TRANSFER_MANIFEST.json)، يسجل لكل ملف فرعه
+ومعرّف المصدر ومساره وبصمة Git ومسار الوجهة؛ يجب عدم عرض شهادة السجلات الأربعة كأنها
+شهادة تحقق من الملفات التاريخية الـ27.
 
 وتقول الشهادة عن نفسها ما لا تثبته: **لا شيء عن المحتوى.** هي مجموع تحقق على نقل ملفات.
 

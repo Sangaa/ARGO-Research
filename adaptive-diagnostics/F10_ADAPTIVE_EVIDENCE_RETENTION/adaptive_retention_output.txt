@@ -1,0 +1,5 @@
+{'ring_size': 20, 'retained_events': 30, 'missing_required_events': [675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688], 'coverage': 0.6111111111111112}
+{'ring_size': 30, 'retained_events': 40, 'missing_required_events': [675, 676, 677, 678], 'coverage': 0.8888888888888888}
+{'ring_size': 34, 'retained_events': 44, 'missing_required_events': [], 'coverage': 1.0}
+{'ring_size': 40, 'retained_events': 50, 'missing_required_events': [], 'coverage': 1.0}
+BOUND_FORMULA minimum_ring_for_declared_prehistory_and_trigger_delay= 34

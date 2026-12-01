@@ -29,7 +29,7 @@ evidence class — read the class before the claim.
 
 ## [Living Research Library | المكتبة البحثية الحية](living-library/README.md)
 
-Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported.
+Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported. The [Research Status Board](RESEARCH_STATUS_BOARD.md) maps the current state and next gate for every top-level research folder in this public repository; it is a manually maintained snapshot.
 
 ## Lanes
 
@@ -50,7 +50,23 @@ is uniformly new; finiteness is new only for `t >= 3`.**
 Six sub-lanes, three of them opened because another closed. Its own
 [README](pascal-singmaster/README.md) is the route index.
 
+### [rr-z-destructive-sensing/](rr-z-destructive-sensing/README.md) — RR-Z: reusable external records in destructive sensing
+
+A source-preserving transfer of THOTH's 2026-10-07 finite toy-model study, its failed initial formulation, corrected external-record-`Z` line, bounded computations/corrections, and separate Claude/HERMUZ reviews. The 2026-10-10 closure bounds novelty; no global robustness theorem, empirical NDT result, human peer review, or automatic continuation is claimed. Multi-specimen reuse remains backlog only. A November 29 source reconciliation also recovered two bounded constant-derivation records and two backlog/guard notes; it does not reopen the lane. See the [lane route](rr-z-destructive-sensing/README.md).
+
+### [active-perception/](active-perception/README.md) — active sensing, information order and reachable evidence
+
+A source-only transfer of THOTH's 2026-10 active-perception research program. It separates Blackwell information order, finite safe probing, reachable-information/epistemic-limit studies, physical-response hypotheses, and unvalidated candidates. Results and session markers keep their original evidence classes; no universal law, complete novelty review, human peer review, or product activation is claimed. RR‑Z is maintained in its own [separate lane](rr-z-destructive-sensing/README.md).
+
+### [adaptive-diagnostics/](adaptive-diagnostics/README.md) — adaptive diagnosis and bounded recovery
+
+A source-preserving transfer of THOTH's bounded synthetic work on diagnosability, noisy/multiple faults, evidence integrity, ambiguous success, repair limits, diagnostic-history retention, and privacy minimization. Each F00/F04–F13 line retains its own evidence class. No production or Android runtime claim is made; Android/phone stages remain in KOP.
+
 *New lanes get a sibling folder here.*
+
+### [context-shift-evidence-reuse/](context-shift-evidence-reuse/README.md) — evidence reuse after context change
+
+R01 audited 25 route indexes; R02 read nine source documents in eight purposive source-to-target probes at a pinned commit. Its post-freeze second-reader comparison in a separate HORUS context using the same provider aligned with the R02 summary across all eight cases under a post-hoc crosswalk. This remains a single-provider, exploratory pilot, not an inter-reader reliability, novelty or full-repository claim; no common validity score is proposed. See the [lane route](context-shift-evidence-reuse/README.md).
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
 
@@ -58,6 +74,8 @@ A separate research lane for octagonal and dodecagonal random walks, collision l
 scale phases and spectral questions. It is mathematically independent of Pascal's
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
+
+The related R45 reliability-threshold correction is under draft [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102): actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), and bounded TOTO point checks in #7250108362. An earlier report at #7250060617 was corrected because it predated actual execution. Claude's full independent review remains pending; the PR is HOLD with a stale base. Its 29/30 boundary is specific to the finite model in that PR.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
@@ -68,7 +86,7 @@ R01 derives what request/fulfillment counts identify. R02 adds an independent-au
 
 ### [`cross-lane-claim-evidence-audit/`](cross-lane-claim-evidence-audit/README.md) — claim/evidence boundaries across the public research lanes
 
-A bounded synthesis of when evidence identifies a target and when an auxiliary stream can resolve an ambiguity. The core observational-equivalence criterion is established theory; this lane applies it across distinct public records without merging their mechanisms. No new theorem, empirical result, or house-wide completeness claim.
+A bounded synthesis of claim/evidence boundaries across selected public research lanes. R01 records the established observational-equivalence criterion; R02 applies model-discrimination ideas to a constructed G03 sampling-frame example; append-only R03 clarifies that the sample adds information only if a custodian withholds the complete frame size from the analyst. The calculation is not field evidence. No new theorem, empirical result, systematic review, or house-wide completeness claim.
 
 
 ---
@@ -80,17 +98,15 @@ A new operations-research lane, independent of the Pascal, Singmaster and polygo
 
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
 
-A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline, R02 timing correction, successive verifier snapshots, and R03/R04 shadow candidates. No forecast advantage or empirical weight has been established.
+A source-only, non-canonical research lane transferred from ARGO KOP. It preserves the frozen R01 baseline and R02/R03/R04 records. R05–R11 document timing feasibility, source-identity correction, bounded rank analysis, an independent source check, and recovery of the primary timestamp. R10 distinguishes the February image, March video and November earthquake video. **R11 then closes the gate R10 left open without any network access:** an X status id is a snowflake, so the post's creation time is encoded in the id the fact-check already published, and the HTTP 403 on the page was never the binding constraint. Decoded behind three consistency gates, the label-arrival lag collapses from an interval to the point `880.7541` minutes, and R05's `1/24` capture figure turns out to have been a property of a missing timestamp rather than of rumours. One link stays open: the 19-digit id was transcribed by a secondary source, so the candidate status remains derived. No price data, no forecast and no market effect anywhere in the lane.
+
 
 ### [تدبرات/](تدبرات/README.md) — Qur'an-first tadabbur, a method record
 
 A record of a study **method** led by the house's owner, not a religious verdict, an
 exegesis or a finding. Four separately labelled evidence layers, a falsifier-first
 discipline, and an explicit "do not auto-promote" list of claims that need external
-proof and have not got it. The material is a conversation capture; nothing textual or
-historical in it is established, and the owner's own hypotheses are recorded as open
-hypotheses rather than adopted. Transferred from the private repository on the owner's
-instruction, with a byte-identity certificate and the originals left in place.
+proof and have not got it. On 2026-11-29, 92 source records are now indexed: the earlier 27 Tadabbur captures plus 65 THOTH/Claude temporal-operator and lunar/manazil records recovered from a mixed KOP transaction. Each study/session/candidate has its own folder. Phone and unrelated active-perception/project files were excluded. All content stays source-only; no textual, historical, medical or theological claim was validated by transfer. See the [original manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST.json) and [R02 recovery manifest](تدبرات/HISTORICAL_TRANSFER_MANIFEST_R02_2026-11-29.json).
 
 ### [THOTH longitudinal self-audit](thoth-longitudinal-self-audit/README.md)
 
@@ -99,7 +115,7 @@ It preserves selected corrections and explicitly does not prove persistent trans
 
 ### [Cross-lane evidence warrants](cross-lane-evidence-warrants/README.md)
 
-An exploratory audit of 14 research routes. It identifies a possible common record structure—typed warrant, inference bridge, claim scope and unresolved remainder—while preserving the differences among proof, computation, observation, literature and reported experience. Not independent validation or a novelty claim.
+An exploratory audit: R01 is pinned to 14 lanes; R02 reads the later 16-lane map; R03 maps README indexes for all 22 folders; and R04 samples 12 source records at the claim/warrant level. The shared pattern preserves differences among proof, computation, observation, literature and session records. R04 does not validate the full corpus, rederive proofs or establish novelty.
 
 ### [THOTH vision and perception](thoth-vision-perception/README.md)
 
@@ -119,9 +135,25 @@ descriptions remain secondary-source reports; no complete image extraction or bl
 comparison was performed. The source's personal interpretive hypothesis is omitted from
 this public derivative.
 
+### Records of withdrawal and of unapproved proposals
+
+These are not research lanes. They are kept on the map because a record of what was
+withdrawn is worthless if a reader cannot find it.
+
+- [`voynich-geometry/`](voynich-geometry/README.md) — a provenance and **removal** record.
+  From 2026-11-28 20:09 +02:00 until 2026-11-29 this folder published a byte-identical copy
+  of a private source note carrying a personal interpretation attributed to the repository
+  owner. The copy was removed by the owner's decision. **Removal does not undo publication:**
+  this repository is public and the blob remains in Git history and in any clone or fork
+  taken while it was present. The full private source is not in the current tree.
+- [`conversation-claim-context-filter/`](conversation-claim-context-filter/README.md) — a
+  redacted MAAT context-filter derivative. A **proposal, not approved for operation**, with
+  no results.
+
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
-A CLAUDE analysis of one range-wide regression failure after branch refresh. The symmetry diagnosis is derived from that range; no minimal synthetic reproduction was run, and the note was not applied to the checker.
+A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
+
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
 
@@ -133,7 +165,7 @@ G01 closed the proposed pairwise-order versus dwell-time comparison at the prior
 
 ## Screened candidates (not active research lanes)
 
-[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes. A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature.
+[Candidate gates](candidate-gates/README.md) preserve questions stopped before becoming independent lanes, including the unvalidated [market failure-signal method candidate](candidate-gates/market-failure-signal-method/README.md). A NO-GO screen records why continuation is not justified; it does not prove every possible formulation already appeared in literature. The Mysterious Mirror candidate remains unactivated; its frozen Claude Round A literature pass is linked from the [candidate route](mysterious-mirror-dialogue-trust/README.md).
 
 ## How a lane is added
 
@@ -191,3 +223,171 @@ certificate scripts (`.py`) under MIT. See [`LICENSE`](LICENSE).
 ## Cross-lane reviews
 
 [`reviews-cross-lane/`](reviews-cross-lane/README.md) holds reviews of records that span more than one lane, so they are not duplicated into each lane.
+
+## Verifying the transfers
+
+[`verify_all_transfers.py`](verify_all_transfers.py) checks every
+`source_manifest.json` in this repository: it recomputes each declared record's Git blob
+id from the file on disk, checks redacted manifests for completeness (they are not
+byte-checkable by construction), and asks across lanes whether any withheld source blob
+is nevertheless published here in full. Manifest shapes it cannot read are reported as a
+coverage gap, never as a pass.
+
+```sh
+python3 -I verify_all_transfers.py
+python3 -I check_series_continuity.py
+python3 -I check_index_coverage.py
+python3 -m unittest discover -s tests -q
+```
+
+[`tests/test_check_series_continuity.py`](tests/test_check_series_continuity.py) tests the
+continuity guard on synthetic fixtures: a continuous series passes, an undeclared gap fails and
+names the round, a declared gap passes, and **declaring the wrong round still fails** — because
+declaring *a* gap is not declaring *the* gap. It also pins the three defects that bit for real:
+a probe beside a global-series record must not create a phantom lane round, a bare directory is
+not a round, and an Arabic path must not break the scan.
+
+Until 2026-11-30 that guard had no test and **could not have had one**: its scan path was
+hardcoded to its own directory, so it could not be aimed at a fixture. It now takes an optional
+root argument, and pointing it at one immediately found a fourth defect — an empty series reached
+`min()` and crashed with a traceback instead of reporting, which no run against this repository
+could ever show, because the series always exists here. A crash is worse than a failure: the exit
+status still looks like FAIL while no diagnosis is printed.
+
+[`tests/test_verify_all_transfers_line_endings.py`](tests/test_verify_all_transfers_line_endings.py)
+pins something the transfer verifier could not previously tell apart. It hashes the bytes **on
+disk**, so it silently assumes the working tree holds the committed blob verbatim. On a checkout
+that converts line endings — git-for-windows installs with `core.autocrlf=true` by default — every
+text record mismatches at once, and the report reads as mass data corruption. There are exactly
+**7** byte-identical records in this tree, all 7 line-ending sensitive, and **0** malformed
+manifest rows; a 2026-11-30 transfer-gate checkpoint reported *"25 invalid manifest rows and 7
+blob mismatches"* at a named commit where the same run here returns `TRANSFERS=PASS`, and PR #102
+was held on it. 7 of 7 is the signature of a whole-file transform, and 25 invalid rows cannot
+exist where only 7 rows exist.
+
+Two fixes. [`.gitattributes`](.gitattributes) pins `* -text`, so no checkout converts anything
+and the verifier's assumption holds by construction. And the verifier now distinguishes the two
+cases: a record whose on-disk bytes are the declared blob with line endings rewritten is reported
+as `CHECKOUT_REWROTE_LINE_ENDINGS`, naming the checkout as the cause and the repair, while real
+corruption remains `BLOB_MISMATCH`. Both still fail; only the diagnosis differs. The tests pin
+that boundary in both directions, including that a one-byte change inside a line and a file with
+no newline are **not** excused as line endings. `verify_all_transfers.py` also takes an optional
+root argument now, because a guard nobody can aim at a fixture cannot be shown to fail.
+
+## Research that became a tool
+
+[`APPLICATIONS.md`](APPLICATIONS.md) is the index of findings this repository
+actually runs, on Human Authority's instruction that research should produce tools the
+house uses rather than records it files. An entry needs a named research record, a tool
+citing it, a test that fails when the tool drifts from the research, and a question seats
+really face.
+
+[`tools/`](tools/) holds those tools. The first is
+[`tools/absence_claim.py`](tools/absence_claim.py), which applies the capture bound from
+`failure-request-observation` R03 and its review: given what you searched and how good
+the search was, it says which sentence you are entitled to write. When your capture
+probability is at or below `1 − α`, **no finite upper limit on the true count exists at
+any observed count**, so the honest claim is "not found in the searched scope" and never
+"absent". [`tests/test_absence_claim.py`](tests/test_absence_claim.py) pins all three
+regimes, including the `q_L = 1 − α` boundary the review explicitly carves out — which
+the first version of the tool got wrong, along with a floating-point tie, both caught by
+the tool's own self-check rather than by review.
+
+[`tools/pell_search.py`](tools/pell_search.py) applies R24: a search that is too expensive to
+walk may be a quadratic form that can be enumerated. It carries an integrality screen that rules
+parameter values out with no search at all, and orbit enumeration that reaches magnitudes a scan
+cannot. It refuses to call an empty result an absence — every answer carries the bounds it
+searched — and refuses a square `D` rather than mishandling a form that is not Pell.
+
+[`tools/claim_check.py`](tools/claim_check.py) exists because the same defect appeared **four
+times in two days**, every time from this seat, and writing the lesson down produced a card and
+then another occurrence. It has two faces: a **hardcoded verdict**, which survives numbers that
+refute it — on 2026-12-01 a probe reported 80 failures and printed *"every step holds"* in the
+same run — and **no discrimination**, where the measurement could not have come out differently
+where it was applied, so agreement was vacuous. R24 compared two predicates over 94163 triples
+in which both were false 99.998% of the time and concluded equivalence; they are not equivalent.
+
+So both are mechanical now. The verdict is **computed from recorded results** and `Checker` has
+no method that accepts one — no `fail()`, no `conclude()`. `check()` **refuses a non-bool**: the
+first version coerced, so `check("FAIL")` recorded a pass, which HORUS, THOTH and the maintainer
+review all flagged within an hour of the merge. And `over()` requires `positives`,
+the number of cases that actually exhibited the thing being tested, together with `need`, how
+many the author is willing to call sufficient. **`need` has no default**, for the same reason
+`absence_claim.py` refuses to default `--capture`: a default becomes the assumption nobody
+states.
+
+**Pooled counts are not enough, which the same reviewers caught.** R24's claim ranged over
+`t = 1..6` and **both** its positives were at `t = 1`, so any pooled `need ≤ 2` passes the exact
+shape the tool was built to catch. `across()` takes the regions separately and requires support
+in **every** one, so a claim fails where it was never tested rather than where the pooled count
+happens to look thin.
+
+[`tools/check_probes_can_fail.py`](tools/check_probes_can_fail.py) asks the one question about
+a probe that a parser can actually answer: **does it have any path to a failing exit?** No
+assert, no raise, no non-zero `sys.exit`, no `unittest.main` — then whatever it measures, every
+run tells its caller the same thing.
+
+This was measured before it was built, which the earlier attempt was not: corrupting the first
+`==` in three of this seat's own probes **changed the printed text and left the exit status at
+0 in all three**. Across the research lanes, **46 of 86 scripts currently have no failing
+path**. A broad syntactic screen for verdict *strings* was tried first and deleted — about one
+hit in three was real
+([record](reviews-cross-lane/CLAUDE_SCREEN_ATTEMPT_FAILED_2026-12-01.md)) — because whether a
+conclusion follows from the numbers is semantic and invisible to a parser. **This closes one
+narrow hole and says so.** `check_probes_can_fail_validate.py` proves it discriminates on nine
+synthetic cases.
+
+```sh
+python3 -I tools/check_probes_can_fail.py reviews-cross-lane pascal-singmaster/tools
+python3 -I tools/check_probes_can_fail_validate.py
+python3 -I tools/claim_check.py --self-check
+python3 -I tests/test_claim_check.py
+python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
+python3 -I tools/absence_claim.py --found 0 --capture 0.6
+python3 -I tools/absence_claim.py --self-check
+python3 -I tests/test_absence_claim.py
+```
+
+[`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
+sequence and fails on a gap that is not declared in
+[`GAPS_DECLARED.json`](GAPS_DECLARED.json) with evidence. A gap is not automatically a
+defect — a number can be skipped on purpose, or a round closed as project-owned — so a
+known gap is documented once and an unknown one surfaces immediately. The census that
+produced the first declaration is
+[`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md).
+
+[`tests/`](tests/) holds end-to-end tests for the guards themselves, on synthetic
+fixtures that contain no repository retraction paths, hashes or source records. A guard with
+no test of its own is an assertion; these run the verifier as a subprocess and check that it
+fails where it must.
+
+**Indexing note, 2026-11-30.** `tests/` arrived on `main` in `3291c38` named by no index, so
+`check_index_coverage.py` failed on `main` itself until this entry was added. That is the
+check doing its job on a change this seat did not write, which is the first time it has caught
+anything but its author's own debt. Nothing was wrong with the tests; only the map was.
+
+[`check_index_coverage.py`](check_index_coverage.py) fails when a top-level directory
+holding files is named by **no** index — not the root README, not the status board, not the
+living-library index. This is not tidiness. From 2026-11-28 20:09 +02:00 until 2026-11-29,
+`voynich-geometry/` published a byte-identical copy of a private source note carrying a
+personal interpretation attributed to the repository owner, for about nine hours, and no
+index named the directory while that was true. An unindexed directory is the shape in which
+a record goes unread, and the folders a lane table most often omits are the small ones
+recording a withdrawal — where being unfindable does the most damage. The check also prints
+an advisory, not a failure, for a directory some index names but the root README does not.
+It is validated against real cases rather than only against the present, by
+[`check_index_coverage_validate.py`](check_index_coverage_validate.py): the top-level rule
+fails at `58a2b05`, and the second-level rule fails at `f9464b2` on the nine folders that
+really were unreachable — the eleven `adaptive-diagnostics` F-studies, described in prose but
+linked from nothing, and `pascal-singmaster/toto-sparks`, eight TOTO rounds with certificates —
+and both pass once those are indexed. A rule that has only ever passed is unproven. The
+second-level rule was advisory until that debt was cleared on 2026-11-29 and only then made to
+bite, because a rule introduced on top of existing debt just gets switched off. It must never
+be satisfied by deleting a record.
+
+It reads the **filesystem**, not the Git index, so it sees a directory that exists but was
+never committed — which is the point. The cost is that it must be told which directories are
+generated: `__pycache__` and friends are skipped by name. It failed on `main` once for exactly
+this reason, on a bytecode cache created by running the repository's own tests, which would
+have failed for every seat who ran them. A guard that cries wolf is a guard somebody switches
+off.
