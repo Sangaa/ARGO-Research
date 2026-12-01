@@ -40,15 +40,21 @@ class VerdictCannotBeAsserted(unittest.TestCase):
         self.assertIn("VERDICT: FAIL", out)
         self.assertNotIn("VERDICT: PASS", out)
 
-    def test_truthy_is_coerced_to_bool(self):
-        # an `and` chain returns a truthy string; recording that as a pass is
-        # how a probe starts agreeing with itself
+    def test_a_non_bool_is_refused_not_coerced(self):
+        # The first version coerced with bool(), so check("FAIL") recorded a
+        # PASS and so did check({"ok": False}). HORUS, THOTH and the maintainer
+        # review all flagged it the same day. A probe whose helper returns a
+        # status string would have had its failures turned into successes by
+        # the guard written to prevent that.
+        for value in ("FAIL", "nonempty", {"ok": False}, 1, 0, None, []):
+            with self.subTest(value=value):
+                with self.assertRaises(TypeError):
+                    Checker(require_discrimination=False).check("x", value)
+
+    def test_real_bools_are_accepted(self):
         c = Checker(require_discrimination=False)
-        c.check("chain", True and "nonempty")
-        self.assertIs(c.results[0].ok, True)
-        c2 = Checker(require_discrimination=False)
-        c2.check("chain", "" or 0)
-        self.assertIs(c2.results[0].ok, False)
+        c.check("a", 1 == 1); c.check("b", 1 == 2)
+        self.assertEqual([r.ok for r in c.results], [True, False])
 
 
 class DiscriminationIsRequired(unittest.TestCase):
@@ -101,6 +107,78 @@ class DiscriminationIsRequired(unittest.TestCase):
         self.assertEqual(status, 0)
         # it still SAYS so, even when it does not fail the run
         self.assertIn("TOO LITTLE SUPPORT", out)
+
+
+class CountsAreValidated(unittest.TestCase):
+    """over() trusted whatever it was handed, so need=0 and need=None made the
+    support requirement vacuous -- the hole the parameter exists to close."""
+
+    def bad(self, **kw):
+        args = {"agreements": 10, "total": 10, "positives": 3, "need": 2}
+        args.update(kw)
+        with self.assertRaises((ValueError, TypeError)):
+            Checker().over("x", **args)
+
+    def test_need_zero_or_none_or_above_total(self):
+        self.bad(need=0); self.bad(need=None); self.bad(need=11)
+
+    def test_counts_out_of_range(self):
+        self.bad(positives=20); self.bad(positives=-1); self.bad(agreements=11)
+        self.bad(total=0)
+
+    def test_non_integers_including_bool(self):
+        self.bad(positives=1.5); self.bad(total=True); self.bad(need="2")
+
+
+class SupportMustBeWhereTheClaimIs(unittest.TestCase):
+    """The defect all three reviewers found: pooled positives say nothing about
+    WHERE the support sits. R24's claim ranged over t=1..6 and both its
+    positives were at t=1, so any pooled need <= 2 passes the exact shape."""
+
+    def test_pooled_need_still_passes_the_R24_shape(self):
+        c = Checker()
+        c.over("pooled", 94163, 94163, positives=2, need=2)
+        self.assertEqual(run(c)[0], 0, "pooled counts cannot catch R24")
+
+    def test_stratified_fails_it(self):
+        c = Checker()
+        c.across("W=0 iff diff=0",
+                 {"t=1": (300, 300, 2),
+                  **{f"t={t}": (15000, 15000, 0) for t in range(2, 7)}},
+                 need_each=1)
+        status, out = run(c)
+        self.assertEqual(status, 1)
+        self.assertIn("5 of 6 regions below 1 positives", out)
+
+    def test_support_in_every_region_passes(self):
+        c = Checker()
+        c.across("holds", {f"t={t}": (100, 100, 7) for t in range(1, 6)}, need_each=5)
+        self.assertEqual(run(c)[0], 0)
+
+    def test_a_disagreement_in_one_region_fails(self):
+        c = Checker()
+        c.across("holds", {"a": (100, 100, 7), "b": (99, 100, 7)}, need_each=5)
+        self.assertEqual(run(c)[0], 1)
+
+    def test_empty_strata_and_bad_need_are_refused(self):
+        with self.assertRaises(ValueError):
+            Checker().across("x", {}, need_each=1)
+        with self.assertRaises(ValueError):
+            Checker().across("x", {"a": (1, 1, 1)}, need_each=0)
+
+
+class BareChecksAreVisible(unittest.TestCase):
+    """A deterministic assertion legitimately needs no sample, so it must not
+    fail -- but a probe made only of them should say so rather than look like
+    it measured a population."""
+
+    def test_bare_checks_pass_but_are_counted(self):
+        c = Checker()
+        c.check("a deterministic fact", 2 + 2 == 4)
+        status, out = run(c)
+        self.assertEqual(status, 0)
+        self.assertIn("without support data 1", out)
+        self.assertIn("bare assertion", out)
 
 
 class CommandLine(unittest.TestCase):

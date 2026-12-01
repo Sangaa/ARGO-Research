@@ -44,6 +44,13 @@ import sys
 from dataclasses import dataclass, field
 
 
+def _ints(where: str, **vals):
+    for k, v in vals.items():
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise TypeError(f"{where}: {k} must be an int, got "
+                            f"{type(v).__name__} {v!r}")
+
+
 @dataclass
 class _Result:
     name: str
@@ -52,6 +59,7 @@ class _Result:
     total: int | None = None
     positives: int | None = None
     need: int | None = None
+    starved: list = field(default_factory=list)
 
     @property
     def discriminating(self) -> bool | None:
@@ -85,10 +93,23 @@ class Checker:
     results: list[_Result] = field(default_factory=list)
 
     def check(self, name: str, ok, detail: str = "") -> bool:
-        """One measurement. `ok` is coerced, because an `and` chain returns a
-        truthy string and a probe that records "nonempty" as a pass is back to
-        asserting its own conclusion."""
-        r = _Result(name, bool(ok), detail)
+        """One measurement. `ok` must be a real bool.
+
+        The first version coerced with bool(), which HORUS, THOTH and the
+        maintainer review all flagged on the same day: `check("FAIL")` recorded
+        a PASS, and so did `check({"ok": False})`. A probe whose measurement
+        helper returns a status string or a result object would have had its
+        failures silently converted into successes -- by the guard written to
+        stop exactly that. My own test asserted the coercion was correct.
+
+        So: strict. Write `check("x", a == b)`, not `check("x", a and b)`.
+        """
+        if ok is not True and ok is not False:
+            raise TypeError(
+                f"check({name!r}) needs a real bool, got {type(ok).__name__} "
+                f"{ok!r}. A truthy string or object would be recorded as a "
+                f"pass; write an explicit comparison instead of an `and` chain.")
+        r = _Result(name, ok, detail)
         self.results.append(r)
         return r.ok
 
@@ -107,8 +128,63 @@ class Checker:
         where the claim was false. Had `need` been stated at anything above 2,
         the run would have failed where the conclusion did.
         """
+        _ints(name, agreements=agreements, total=total, positives=positives,
+              need=need)
+        if total < 1:
+            raise ValueError(f"over({name!r}): total must be >= 1")
+        if not 0 <= agreements <= total:
+            raise ValueError(f"over({name!r}): agreements must be in 0..total")
+        if not 0 <= positives <= total:
+            raise ValueError(f"over({name!r}): positives must be in 0..total")
+        if not 1 <= need <= total:
+            raise ValueError(
+                f"over({name!r}): need must be in 1..total. need=0 or None "
+                f"would make the support requirement vacuous, which is the "
+                f"hole this parameter exists to close.")
         r = _Result(name, agreements == total, detail, total=total,
                     positives=positives, need=need)
+        self.results.append(r)
+        return r.ok
+
+    def across(self, name: str, strata: dict, need_each: int,
+               detail: str = "") -> bool:
+        """A claim over several regions, requiring support in EVERY region.
+
+        This is the R24 fix that `over()` alone does not give, and all three
+        reviewers said so independently. R24's claim ranged over t = 1..6; its
+        two positive cases were BOTH at t = 1. Pooled, that is "2 positives",
+        and any `need` of 2 or less passes it. Stratified, t = 2..6 each carry
+        ZERO support and the claim fails where it was actually false.
+
+        `strata` maps a region name to (agreements, total, positives). A region
+        with fewer than `need_each` positives is unsupported, and the check
+        fails -- a claim is only evidenced where it was tested, and pooling
+        destroys exactly that information.
+        """
+        if not strata:
+            raise ValueError(f"across({name!r}): no strata given")
+        if not isinstance(need_each, int) or isinstance(need_each, bool) \
+                or need_each < 1:
+            raise ValueError(f"across({name!r}): need_each must be an int >= 1")
+        agree = tot = pos = 0
+        starved = []
+        for region, triple in sorted(strata.items()):
+            a, t, pz = triple
+            _ints(f"{name}:{region}", agreements=a, total=t, positives=pz)
+            if t < 1 or not 0 <= a <= t or not 0 <= pz <= t:
+                raise ValueError(f"across({name!r}): bad counts for {region!r}")
+            agree += a; tot += t; pos += pz
+            if pz < need_each:
+                starved.append((region, pz))
+        d = detail
+        if starved:
+            shown = ", ".join(f"{r}={n}" for r, n in starved[:6])
+            d = (f"{len(starved)} of {len(strata)} regions below {need_each} "
+                 f"positives ({shown}){'; ' + detail if detail else ''}")
+        r = _Result(name, agree == tot and not starved, d,
+                    total=tot, positives=pos,
+                    need=need_each * len(strata))
+        r.starved = starved
         self.results.append(r)
         return r.ok
 
@@ -151,8 +227,14 @@ class Checker:
         print("=" * max(60, width + 24))
 
         bad, blind = self.failed, self.blind
+        unsupported = [r for r in self.results if r.discriminating is None]
         print(f"  checks {len(self.results)}   failed {len(bad)}   "
-              f"blind {len(blind)}")
+              f"blind {len(blind)}   without support data {len(unsupported)}")
+        if unsupported and len(unsupported) == len(self.results):
+            print("  Every check here is a bare assertion with no sample behind")
+            print("  it. That is fine for a deterministic fact and says nothing")
+            print("  about a claim over a population -- use over() or across()")
+            print("  for those.")
         if blind:
             print()
             print("  A CHECK THAT COULD NOT HAVE COME OUT DIFFERENTLY IS NOT")
@@ -205,11 +287,50 @@ def _self_check() -> int:
     if c.verdict() != 0 or c.blind:
         bad.append("a discriminating sample should pass")
 
-    # truthy-but-not-bool must be coerced
-    c = Checker("coercion", require_discrimination=False)
-    c.check("an and-chain", True and "nonempty")
-    if c.results[0].ok is not True:
-        bad.append("ok must be a real bool")
+    # a non-bool must be REFUSED, not coerced. The first version coerced, so
+    # check("FAIL") recorded a pass -- in the guard written to stop exactly
+    # that kind of thing.
+    for value in ("FAIL", "nonempty", {"ok": False}, 1, 0, None):
+        try:
+            Checker(require_discrimination=False).check("x", value)
+        except TypeError:
+            pass
+        else:
+            bad.append(f"check() accepted a non-bool: {value!r}")
+
+    # over() must refuse counts that make the support requirement vacuous
+    for kwargs in ({"need": 0}, {"need": 11}, {"positives": 20},
+                   {"positives": -1}, {"agreements": 11}):
+        args = {"agreements": 10, "total": 10, "positives": 3, "need": 2}
+        args.update(kwargs)
+        try:
+            Checker().over("x", **args)
+        except (ValueError, TypeError):
+            pass
+        else:
+            bad.append(f"over() accepted {kwargs}")
+    for kwargs in ({"need": None}, {"positives": 1.5}, {"total": True}):
+        args = {"agreements": 10, "total": 10, "positives": 3, "need": 2}
+        args.update(kwargs)
+        try:
+            Checker().over("x", **args)
+        except (ValueError, TypeError):
+            pass
+        else:
+            bad.append(f"over() accepted {kwargs}")
+
+    # R24 stratified: support exists only in one region out of six
+    c = Checker("R24 stratified")
+    c.across("W=0 iff diff=0",
+             {"t=1": (300, 300, 2), **{f"t={t}": (15000, 15000, 0) for t in range(2, 7)}},
+             need_each=1)
+    if c.verdict() != 1:
+        bad.append("a claim supported in only one region must fail")
+
+    c = Checker("supported everywhere")
+    c.across("holds", {f"t={t}": (100, 100, 7) for t in range(1, 6)}, need_each=5)
+    if c.verdict() != 0:
+        bad.append("support in every region should pass")
 
     # a sample with support but below what the author declared necessary
     c = Checker("under-supported")

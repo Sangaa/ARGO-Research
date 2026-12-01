@@ -308,11 +308,19 @@ where it was applied, so agreement was vacuous. R24 compared two predicates over
 in which both were false 99.998% of the time and concluded equivalence; they are not equivalent.
 
 So both are mechanical now. The verdict is **computed from recorded results** and `Checker` has
-no method that accepts one — no `fail()`, no `conclude()`. And `over()` requires `positives`,
+no method that accepts one — no `fail()`, no `conclude()`. `check()` **refuses a non-bool**: the
+first version coerced, so `check("FAIL")` recorded a pass, which HORUS, THOTH and the maintainer
+review all flagged within an hour of the merge. And `over()` requires `positives`,
 the number of cases that actually exhibited the thing being tested, together with `need`, how
 many the author is willing to call sufficient. **`need` has no default**, for the same reason
 `absence_claim.py` refuses to default `--capture`: a default becomes the assumption nobody
-states. Had R24 declared any `need` above 2, its run would have failed where its conclusion did.
+states.
+
+**Pooled counts are not enough, which the same reviewers caught.** R24's claim ranged over
+`t = 1..6` and **both** its positives were at `t = 1`, so any pooled `need ≤ 2` passes the exact
+shape the tool was built to catch. `across()` takes the regions separately and requires support
+in **every** one, so a claim fails where it was never tested rather than where the pooled count
+happens to look thin.
 
 ```sh
 python3 -I tools/claim_check.py --self-check
