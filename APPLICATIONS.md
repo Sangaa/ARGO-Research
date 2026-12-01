@@ -95,6 +95,24 @@ assumption nobody states.
 | **Test** | [`tests/test_pell_search.py`](tests/test_pell_search.py) — 14 cases |
 | **Question it answers** | *My search is too expensive and I am about to record "not found". Is the condition a quadratic form, and can I enumerate instead of walking?* |
 
+> **SCOPE CORRECTION, 2026-12-01.** The research record this entry cites, **R24, had its central
+> claim retracted the same day it was published**: `W = 0` is *not* equivalent to the binomial
+> condition, THOTH/TOTO and HORUS gave counterexamples, and the unconditional mod-6 exclusion
+> built on it is withdrawn. Raised against me and correct.
+>
+> **What that does and does not do to this tool.** `pell_search.py` is validated entirely
+> against results from **outside** this repository — Lucas/Fibonacci pairs, the classical
+> `D = 61` fundamental solution, the mod-5 residue obstruction — so **not one of its 14 tests
+> depends on R24**, and nothing in the tool changes. What was wrong is **this entry's framing**:
+> it presented the Singmaster application as a success story and quoted its numbers as though
+> they still stood.
+>
+> So the honest version: **the method is sound and the application that motivated it was
+> refuted.** A technique can be correct and still have been pointed at the wrong object, and
+> an applications index that only records the wins is not an index, it is advertising. The
+> numbers below are kept because they are what the tool did, with the retraction attached —
+> and the `t ≢ ±1 (mod 6)` exclusion they imply is **not** a result of this house.
+
 **Why this one.** The Singmaster lane was walking rows one at a time, reached `n ≈ 10³`, and
 recorded two cases as too expensive at 8.3M and 45.2M rows. Written as a quadratic form, the same
 condition gave an **integrality screen that killed most parameter values in one line** —
@@ -121,8 +139,10 @@ than silently mishandling a form that is not Pell.
 residue obstruction that makes `x² − 5y² = 3` impossible.
 
 **Limits carried over.** Base solutions are found by bounded search on `y`, so an empty base set
-is bounded and not an absence; orbits are truncated; and nothing here speaks to the Singmaster
-conjecture, only to one family of coincidences.
+is bounded and not an absence; orbits are truncated; nothing here speaks to the Singmaster
+conjecture; and **the application that produced this tool was itself refuted**, which is the
+sharpest limit of all — an entry here means the tool runs and is tested, never that the
+research it came from survived.
 
 ---
 
