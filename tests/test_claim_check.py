@@ -148,7 +148,7 @@ class SupportMustBeWhereTheClaimIs(unittest.TestCase):
                  need_each=1)
         status, out = run(c)
         self.assertEqual(status, 1)
-        self.assertIn("5 of 6 regions below 1 positives", out)
+        self.assertIn("5 of 6 tested regions below 1 positives", out)
 
     def test_support_in_every_region_passes(self):
         c = Checker()
