@@ -4,6 +4,12 @@ Run python3 -I tests/claim_check_detection_r18_demo.py PATH_TO_ARCHIVED_SOURCE. 
 region; all cases are frozen before evaluating any variant. Separate boolean
 root detection from exact returned root comparison. No true binomial roots
 or population accuracy claims are implied.
+
+r is an enumerated INPUT (intercept in 2*k-r), fixed by the nested ranges
+before the independent exhaustive reference loop computes exact. It is not
+computed from the expected label or returned root. Both reference and detector
+use the same synthetic function, so this tests search logic, not arithmetic
+of real binomial differences or a statistically independent oracle.
 """
 import ast
 import hashlib
