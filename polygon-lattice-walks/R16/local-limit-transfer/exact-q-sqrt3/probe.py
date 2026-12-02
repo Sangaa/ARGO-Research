@@ -35,6 +35,14 @@ for _ in range(11):
     directions.append(zeta_step(directions[-1]))
 assert len(set(directions))==12
 assert all(tuple(-v for v in x) in directions for x in directions)
+# Exact temporal-aperiodicity witnesses: a 2-step antipodal return and
+# the triangle zeta^0+zeta^4+zeta^8=0 give gcd(2,3)=1.
+assert all(directions[0][i]+directions[6][i]==0 for i in range(4)), "missing 2-step return"
+triangle=[directions[0],directions[4],directions[8]]
+if "--mutate-break-three-step" in sys.argv:
+    triangle[2]=directions[9]
+three_step=tuple(sum(v[i] for v in triangle) for i in range(4))
+assert three_step==(0,0,0,0), f"missing exact 3-step return: {three_step}"
 
 steps=[]
 for v in directions:
@@ -71,5 +79,6 @@ d=det(B)
 assert d[1]==0 and abs(d[0])==3, f"determinant={fmt(d)}, expected ±3"
 print("directions=12; antipodal=PASS")
 print("covariance=exact diag(1/2,1/2,1/2,1/2), off-diagonal=0 in Q(sqrt(3))")
+print("return_cycles=2,3; time_period_gcd=1; aperiodic=PASS")
 print(f"embedding_determinant={fmt(d)}")
 print("EXACT_Q_SQRT3_ASSERTIONS_PASS")

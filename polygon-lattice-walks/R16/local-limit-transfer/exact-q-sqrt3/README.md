@@ -1,34 +1,50 @@
-# R16 exact embedding arithmetic
+# R16 exact LLT inputs: embedding and time aperiodicity
 
 **TASK_ID:** HORUS-R16-EXACT-EMBEDDING-20261202-R01  
+**FOLLOWUP_TASK_ID:** HORUS-R16-LLT-APERIODICITY-20261202-R01  
 **SESSION_ID:** UNKNOWN (current ChatGPT context; no separate HORUS seat/session verified)  
-**Evidence class:** exact finite algebra over Q(sqrt(3)); current-context derivation, not independent review.
+**Evidence class:** exact finite algebra over Q(sqrt(3)) plus theorem-condition mapping; current-context derivation, not external review.
 
-## Frozen question and falsifier
+## Frozen questions and falsifiers
 
-Do the twelve R16 root directions, embedded in the two complex embeddings, have exactly covariance \(I_4/2\) and embedding determinant of magnitude 3?
+1. Do the twelve R16 root directions embedded in the two complex embeddings have exactly covariance \(I_4/2\) and embedding determinant magnitude 3?
+2. Is the time walk aperiodic, as required by the cited lattice local central limit theorem?
 
-The claim is falsified if any direction is missing/duplicated, the support is not antipodal, any exact covariance entry differs from the target, or the exact determinant is not ±3. The computation uses rational pairs \((p,q)\) representing \(p+q\sqrt3\), so the assertions are exact rather than floating point.
+These claims are falsified if a root is missing/duplicated, antipodality fails, any exact covariance entry differs, the exact determinant is not ±3, or the return-time gcd is not 1. Arithmetic uses rational pairs \((p,q)\) for \(p+q\sqrt3\), without floating point.
 
-## Provenance
+## Provenance and source
 
 - Main read at execution: `566336b43d05e50f0f8fc21e980a13f875986973`.
-- Source: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`.
-- Pre-supplement parent branch head: `cb3f00db1fe485938a04162b37ea87f0f0087c5b`.
+- R16 source: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`.
+- Pre-follow-up branch head: `690046bac96310050ee5146e72e5b2518f3657ca`.
 - Runtime: Python 3.12.16; standard library only.
+- LLT source: Gregory F. Lawler and Vlada Limic, *Random Walk: A Modern Introduction*, Cambridge University Press (2010), §1.1 and Theorem 2.1.1, pp. 3–4 and 23. The authors define their walks as bounded symmetric finite-range increments whose support generates \(\mathbb Z^d\), define aperiodicity by existence of an odd return, and state the local central limit theorem for aperiodic walks. [PDF preview, Chapter 2](https://api.pageplace.de/preview/DT0400.9780511741036_A24404746/preview-9780511741036_A24404746.pdf#page=36).
 
-## Result
+## Exact results
 
-The exact root recurrence generates 12 distinct vectors and the set is antipodal. Exact multiplication and accumulation in \(\mathbb Q(\sqrt3)\) gives covariance exactly \(\operatorname{diag}(1/2,1/2,1/2,1/2)\), with all off-diagonal entries zero. Exact Gaussian elimination gives embedding determinant \(3+0\sqrt3\). This matches the inputs used in the local-limit prefactor \(3/(4\pi^2 n^2)\).
+The cyclotomic recurrence generates 12 distinct coefficient vectors and the support is antipodal. The support contains \(e_0,e_1,e_2,e_3\), so it generates \(\mathbb Z^4\). The exact witnesses
+\[
+\zeta^0+\zeta^6=0, \qquad \zeta^0+\zeta^4+\zeta^8=0
+\]
+give return lengths 2 and 3. Their gcd is 1; in particular there is an odd return, so the walk is aperiodic under the cited convention.
 
-## Execution, failure, correction
+Exact arithmetic in \(\mathbb Q(\sqrt3)\) gives one-step embedded covariance exactly \(I_4/2\), all off-diagonal entries zero, and embedding determinant \(3+0\sqrt3\). The one-step law is symmetric, bounded, and full rank, so the hypotheses stated in the cited LLT are met.
 
-The source is [probe.py](probe.py), SHA-256 `74ae3523f5c7717475a68b40c2db8c46a18315668046b8b135c74e955449aec6`.
+For \(X_n-Y_n\), antipodality makes the difference a sum of \(2n\) iid steps. Its embedded covariance is \(nI_4\). The Gaussian density at zero is \(1/((2\pi)^2n^2)\); multiplying by the embedding lattice cell volume 3 gives
+\[
+\Pr(X_n-Y_n=0)\sim \frac{3}{4\pi^2n^2}.
+\]
+Equivalently in coefficient coordinates, \(\sqrt{\det(\Sigma_{2n})}=n^2/3\), yielding the same lattice mass. Time aperiodicity removes an alternating-period multiplier.
 
-- `python3 -I /tmp/argo_r16_exact_embedding.py` — direct exit 0; output in [probe.log](probe.log).
-- `python3 -I /tmp/argo_r16_exact_embedding.py --mutate-embedding` — direct exit 1 at the exact covariance assertion; output in [mutation.log](mutation.log).
-- The first version had already passed all exact assertions but failed while formatting a Fraction for output (unsupported `{fraction:+}` format), direct exit 1. This was a probe-reporting bug, not an arithmetic falsifier. The correction changed only formatting; the failure is retained in [initial_failure.log](initial_failure.log), and the corrected source was rerun.
+## Execution, failure and correction history
 
-## Scope and next gate
+The source is [probe.py](probe.py), SHA-256 `02da2a50e97187d156578d43f1988cc16eccced4bd350cc37a8339672c55a885`.
 
-**EXACT_EMBEDDING_INPUTS_CONFIRMED.** This settles the exact covariance and covolume inputs to the R16 LLT calculation. It does not independently prove the full local central limit theorem or other R16 claims; the standard LLT application and its broader research review remain subject to the existing PR #215 gate. No independent review or human peer review is claimed. The existing PR's maintainer/reviewer owns the next integration decision; this supplement does not merge the PR or change main.
+- `python3 -I /tmp/argo_r16_exact_embedding.py` — direct exit 0; exact output in [probe.log](probe.log).
+- `python3 -I /tmp/argo_r16_exact_embedding.py --mutate-embedding` — direct exit 1 at the exact covariance assertion.
+- `python3 -I /tmp/argo_r16_exact_embedding.py --mutate-break-three-step` — direct exit 1 at the exact return-cycle assertion.
+- The first version passed arithmetic assertions but failed while formatting a Fraction (`{fraction:+}`, exit 1); the first attempt to add the return-cycle output also introduced a literal newline syntax error (exit 1). Both failures and the corrected rerun are retained in [initial_failure.log](initial_failure.log). The mutation runs have real assertion failure paths.
+
+## Bounded verdict and next actor
+
+**EXACT_LLT_INPUTS_AND_APERIODICITY_CONFIRMED.** This settles the R16 support, exact covariance, covolume, and time-period inputs to the cited LLT calculation. It does not reproduce the book's general theorem proof or validate R16's later ideal-count, Bessel-sum, or period-minimality claims. No independent chair or human peer review is claimed. The maintainer/reviewer of existing PR #215 owns the next integration decision; this remains draft-only and does not alter `main`.

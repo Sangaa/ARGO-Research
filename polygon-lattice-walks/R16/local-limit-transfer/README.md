@@ -55,7 +55,7 @@ The artifacts are published on the existing open draft PR #215 branch because it
 
 ## Exact-arithmetic follow-up
 
-The first probe's floating-point covariance/determinant checks have an exact companion in [exact-q-sqrt3/README.md](exact-q-sqrt3/README.md). It verifies the full covariance matrix and determinant in Q(sqrt(3)), preserves one initial reporting failure and its correction, and includes a negative control.
+The first probe's floating-point covariance/determinant checks have an exact companion in [exact-q-sqrt3/README.md](exact-q-sqrt3/README.md). It verifies the full covariance matrix and determinant in Q(sqrt(3)), proves time-aperiodicity from exact 2- and 3-step returns, cites the LLT theorem used, preserves probe failures/corrections, and includes negative controls.
 
 ## Read-back
 
