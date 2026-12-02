@@ -1,0 +1,35 @@
+# Preserved probe failures and corrections
+
+## Initial exact-arithmetic version: output-formatting failure
+
+Command: `python3 -I /tmp/argo_r16_exact_embedding.py`  
+Python: 3.12.16  
+Direct exit: 1.
+
+The exact covariance assertions passed, but the report formatter used an unsupported signed format for `fractions.Fraction`; no successful result was claimed from this run. The formatter alone was corrected, then the probe was rerun successfully.
+
+```text
+directions=12; antipodal=PASS
+covariance=exact diag(1/2,1/2,1/2,1/2), off-diagonal=0 in Q(sqrt(3))
+Traceback (most recent call last):
+  File "/tmp/argo_r16_exact_embedding.py", line 74, in <module>
+    print(f"embedding_determinant={fmt(d)}")
+                                   ^^^^^^
+  File "/tmp/argo_r16_exact_embedding.py", line 19, in fmt
+    return f"({x[0]}{x[1]:+}*sqrt3)"
+                    ^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/fractions.py", line 427, in __format__
+    raise ValueError(
+ValueError: Invalid format specifier '+' for object of type 'Fraction'
+```
+
+## Aperiodicity-output edit: syntax failure
+
+During the follow-up edit, a literal `\n` was inserted between two print statements. The baseline and both mutation invocations returned direct exit 1 with this syntax error; no result was inferred from them. The line break was corrected and all three runs were repeated.
+
+```text
+  File "/tmp/argo_r16_exact_embedding.py", line 81
+    print("covariance=exact diag(1/2,1/2,1/2,1/2), off-diagonal=0 in Q(sqrt(3))")\nprint("return_cycles=2,3; time_period_gcd=1; aperiodic=PASS")
+                                                                                  ^
+SyntaxError: unexpected character after line continuation character
+```

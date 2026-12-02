@@ -1,0 +1,17 @@
+$ python3 -I /tmp/argo_r16_exact_embedding.py --mutate-embedding
+Python 3.12.16
+exit=1
+Traceback (most recent call last):
+  File "/tmp/argo_r16_exact_embedding.py", line 58, in <module>
+    assert C[i][j]==target, f"covariance[{i},{j}]={fmt(C[i][j])}, expected {fmt(target)}"
+           ^^^^^^^^^^^^^^^
+AssertionError: covariance[0,0]=(4/3 + 0*sqrt3), expected (1/2 + 0*sqrt3)
+
+$ python3 -I /tmp/argo_r16_exact_embedding.py --mutate-break-three-step
+Python 3.12.16
+exit=1
+Traceback (most recent call last):
+  File "/tmp/argo_r16_exact_embedding.py", line 45, in <module>
+    assert three_step==(0,0,0,0), f"missing exact 3-step return: {three_step}"
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: missing exact 3-step return: (0, 0, 1, -1)
