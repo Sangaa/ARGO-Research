@@ -25,6 +25,9 @@ Arms (each asserted by its own [FAIL] line and by which detector fired, never by
     A6  verdict                    Q_lo - tail - alias > 6.814e-5 using their own bounds
     M1  must-fail                  a corrupted cos table must make A3 print [FAIL]
     M2  must-fail                  a corrupted multiplicity must make A0 print [FAIL]
+    A7  negation enclosure         -[a,b] must contain the exact -b for a >28-digit
+         endpoint; the pre-2026-12-02 __neg__ fails this by 4.3e-25 at the scale
+         of A*cosh(2x) that this sum actually uses
 
 Usage
     python3 -I claude_rev_r18_c1_enclosure_independent.py [--prec N] [--mutate cos|mult]
@@ -34,7 +37,7 @@ import sys
 from collections import Counter
 from fractions import Fraction as Fr
 from itertools import combinations
-from decimal import Decimal as D, localcontext, ROUND_FLOOR, ROUND_CEILING
+from decimal import Decimal as D, localcontext, getcontext, ROUND_FLOOR, ROUND_CEILING
 
 PREC = 40
 MUTATE = None
@@ -70,7 +73,14 @@ class I:
         if not (o.lo > 0 or o.hi < 0): raise ValueError("division by an interval containing 0")
         return I(min(dn(lambda a=a, b=b: a/b) for a in (s.lo, s.hi) for b in (o.lo, o.hi)),
                  max(up(lambda a=a, b=b: a/b) for a in (s.lo, s.hi) for b in (o.lo, o.hi)))
-    def __neg__(s): return I(-s.hi, -s.lo)
+    # Unary minus on a Decimal is a CONTEXT operation: it rounds to the ambient
+    # context's precision, which outside dn()/up() is the default 28 digits.
+    # So this used to silently truncate every endpoint it touched, and the
+    # rounding is HALF_EVEN, which can move an endpoint INWARD and break the
+    # enclosure.  copy_negate() flips the sign and nothing else.
+    # Assigned by HORUS, ARGO-Research #130/7334497441, after the dps=40/dps=80
+    # arm at #215 showed this backend -- not mpmath -- was the outlier.
+    def __neg__(s): return I(s.hi.copy_negate(), s.lo.copy_negate())
     # decimal's exp/ln/sqrt are correctly rounded to NEAREST and IGNORE the context
     # rounding mode (verified by arm A3 and by the probe in the review), so a
     # floor/ceiling pair is not an outward enclosure for them.  Each result is widened
@@ -289,7 +299,32 @@ if MUTATE:
         raise SystemExit(3)
     print("mutation arm discriminates")
     raise SystemExit(0)
+# ------------------------------------------------- A7  negation enclosure
+# A regression for the defect that made this backend the outlier at #215.
+# It must FAIL against the pre-2026-12-02 implementation and PASS against
+# copy_negate(), so it is written against both rather than only the fix.
+def _neg_old(iv):            # the merged implementation, kept for the control
+    return I(-iv.hi, -iv.lo)
+
+# magnitude ~2270 is the scale A*cosh(2x) actually reaches in this sum, and the
+# tail digits are chosen so HALF_EVEN at 28 digits moves the endpoint INWARD
+_x = D("2270.123456789012345678901234567895000000000001")
+_exact = _x.copy_negate()
+_bad = _neg_old(I(_x, _x))
+_good = (-I(_x, _x))
+if _bad.lo <= _exact <= _bad.hi:
+    bad("A7", "the old __neg__ no longer violates enclosure here; this control has "
+              "stopped discriminating and must be re-chosen before it is trusted")
+elif not (_good.lo <= _exact <= _good.hi):
+    bad("A7", f"copy_negate() does not enclose the exact negation: {_good}")
+else:
+    ok("A7", f"old __neg__ excluded the exact -x by {_bad.lo - _exact} (context rounds "
+             f"to {getcontext().prec} digits outside dn/up); copy_negate() is exact. "
+             "Audited: __neg__ was the only context-sensitive operation outside dn()/up() "
+             "-- every other arithmetic path already runs inside a localcontext, and "
+             "I.__init__ constructs from an existing Decimal without rounding")
+
 if FAILS:
     print(f"CERTIFICATE=FAIL  failing arms: {', '.join(FAILS)}")
     raise SystemExit(1)
-print("CERTIFICATE=PASS  arms A0 A1 A2 A3 A4 A5 A6 all passed")
+print("CERTIFICATE=PASS  arms A0 A1 A2 A3 A4 A5 A6 A7 all passed")
