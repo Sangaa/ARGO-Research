@@ -61,3 +61,9 @@ At worktree HEAD `c02189577a8077b106725641e032565761d95b36` (branch `horus/r19-p
 - Direct process elapsed 15.660 s; exact exit 0.
 
 Neither interval excludes 0.05, so the predeclared falsifier did not fire. This is the first direct observation at planned (N), replacing the earlier status “not directly measured”; it does **not** establish that the test is nominally calibrated. With only 600 replicates, intervals remain broad and both over- and under-sizing of several percentage points remain compatible. This does not establish asymptotic behavior or validate the population-effect calculation. The run used the same deterministic seed family and algorithm as the source ladder, extended to the planned N; it ran in the fallback worktree, not the Codespace. It is same-provider evidence, not an independent review.
+
+
+
+## Failure-path gate and final rerun
+
+The executable artifact was tightened so an observed Wilson interval excluding 0.05 exits nonzero; `--self-test-failure-path` checks that a synthetic interval `[0.051,0.070]` activates that gate and the observed intervals do not. On the final script bytes (SHA-256 `ab45ce9fd28fbca92b014d60cc6580575501dc9618ceee6487c7dbb7d92f3f4b`), the failure-path self-test exited 0, then the direct planned-N run exited 0 in 14.792 s and reported `FALSIFIER_FIRED=False`. It reproduced the same seeded counts (27/600 polygon; 30/600 circle). The post-gate run is the recorded final result; its full output is appended to the log. The earlier 15.660 s run used the same seed/data algorithm before explicit failure-exit wiring and is retained as history.
