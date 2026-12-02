@@ -5,3 +5,19 @@ circle: rejects=30/600 size=0.050000 Wilson95=[0.035245,0.070480] contains_0.05=
 SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.
 ELAPSED=15.660
 EXACT_EXIT=0
+
+
+POST-GATE RERUN (final artifact SHA-256 ab45ce9fd28fbca92b014d60cc6580575501dc9618ceee6487c7dbb7d92f3f4b):
+SELF-TEST: python3 -I /tmp/horus_r19_m5_planned_n.py --self-test-failure-path
+FAILURE_PATH=PASS (a synthetic Wilson interval excluding 0.05 activates the gate)
+SELF_TEST_EXIT=0
+COMMAND: TIMEFORMAT='ELAPSED=%3R'; time python3 -I /tmp/horus_r19_m5_planned_n.py
+R19 M5 planned-N direct null-size check
+N=328452 reps=600 alpha=0.05 seed=[20261202, 777, 2] test=one-sided Welch
+polygon: rejects=27/600 size=0.045000 Wilson95=[0.031108,0.064681] contains_0.05=True
+circle: rejects=30/600 size=0.050000 Wilson95=[0.035245,0.070480] contains_0.05=True
+FALSIFIER_FIRED=False
+EXPERIMENT_STATUS=NOT_FALSIFIED_WITHIN_BOUNDED_RUN
+SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.
+ELAPSED=14.792
+EXACT_EXIT=0
