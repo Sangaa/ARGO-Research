@@ -50,6 +50,20 @@ Track falsifiable global XAU/USD and Egypt retail-gold forecasts prospectively, 
   `r` is *undefined* rather than 1. Recomputed from exact rank: identical windows give rank
   **1** on the union-only sample and rank **2** with non-event rows, **never 3**, while one
   non-event row lifts the disjoint case to full rank. Full rank is not an effect.
+- [R12 how much the three gates actually prove](R12/R12_2026-11-30_HOW_MUCH_THE_GATES_PROVE.md)
+  — measures a claim inside my own R11. R11 said one wrong digit would break the decode
+  and that its three consistency gates "would probably pass anyway", without measuring it.
+  Measured: a perturbed id passes all three gates **52.8%** of the time (72.9% for a single
+  wrong digit), and the recovered instant depends on only **9 of the 19 digits**, of which
+  the gates protect **3**. Digits 13–18 are the snowflake's machine and sequence bits and
+  do not affect the time at all; digits 0–3 are rejected by the gates on any error. So the
+  open transcription link narrows from 19 digits to 9, with the material risk in positions
+  5, 6, 7 — confirm those three and the residual error is under 17 seconds. R11's decode,
+  point lag and P-1/P-2 re-check are unchanged; what changes is the size of the protection
+  around the number, not the number. No evidence the id is mistranscribed, and nothing
+  about any market.
+  [Certificate](R12/r12_gate_discriminating_power.py) · [stdout](R12/r12_gate_discriminating_power.log).
+
 - [R11 the primary timestamp, from the id](R11/R11_2026-11-29_PRIMARY_TIMESTAMP_FROM_THE_ID.md)
   — R10 named the next gate as recovering the original X post, and got HTTP 403; so did I,
   and web.archive.org is blocked from here. **The 403 was never the binding constraint.** An

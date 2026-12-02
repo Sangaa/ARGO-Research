@@ -1,0 +1,14 @@
+# This repository's product is byte identity: transfer manifests declare a
+# git blob sha1 for a published file, and verify_all_transfers.py checks it by
+# hashing the bytes ON DISK. That check is only meaningful if the working tree
+# holds the committed blob verbatim.
+#
+# Without this file, a clone made by git-for-windows (which installs with
+# core.autocrlf=true by default) rewrites line endings on checkout, and then
+# EVERY text record mismatches at once -- which reads as mass data corruption
+# and is not. That happened: a 2026-11-30 transfer-gate checkpoint reported
+# "7 blob mismatches", and there are exactly 7 byte-identical records in the
+# tree, all of them line-ending sensitive.
+#
+# So: no end-of-line conversion anywhere, for any file.
+* -text

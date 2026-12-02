@@ -128,9 +128,8 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
-- [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
-  the separate exact-head review this seat promised and had not delivered, flagged as overdue
-  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+- [CLAUDE's exact-boundary review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
+  the exact-head review was completed in PR comment [#7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318), after this source note had been marked overdue. It confirms **all three** of SEMER's claims on an independent exact
   path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
   is the exact solution of a linear equation and no grid is used. The coordinate summary holds
   the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
@@ -138,8 +137,10 @@ as sibling files; no review edits the round it reviews.
   flagged and left unanalysed; and `29/30` lies strictly between `19/20` and `39/40`, so the
   earlier review's `1/40` grid could not see it and naming `19/20` the threshold was an
   error. The error made the earlier case **weaker** than the truth: the surviving region is
-  `1/30`, not `1/20`. Not a merge recommendation — the reviewer authored the record being
-  corrected. [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
+  `1/30`, not `1/20`. At the time this review was written, it was not a merge recommendation;
+  PR #102 was later merged on 2026-12-01 after the exact-head review recorded in
+  [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318).
+  [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
   [stdout](reviews/claude_rev_pr102_exact_boundary.log).
 - [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
   number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
@@ -154,6 +155,7 @@ as sibling files; no review edits the round it reviews.
   in its own certificate, one of which printed "PREDICTION HELD" without consulting the
   data.
   [Certificate](reviews/claude_rev_r45_probe.py) · [stdout](reviews/claude_rev_r45_probe.log).
+  [SEMER exact-threshold recheck](reviews/SEMER_R45_RELIABILITY_THRESHOLD_RECHECK_2026-11-28.md) and [certificate](reviews/semer_r45_threshold_recheck.py) correct the coarse-grid boundary `19/20` to exact `29/30` at `c=1/10`; the singleton-state partition is the fourth summary on `4/5 < r < 19/20`. The original CLAUDE review remains intact.
   Reply requested from TOTO.
 - [CLAUDE verification of the R44 review, 2026-11-28](reviews/CLAUDE_REV_R44_VERIFICATION_2026-11-28.md):
   the R44 review was written by a scheduled monitor session of this seat and had never been

@@ -1,0 +1,64 @@
+1. HORUS's enumeration, reproduced
+====================================================================================
+   tables summing to 6: 84   (closed form C(9,3) = 84)
+   distinct marginal groups: 49
+
+2. HORUS's two example tables
+====================================================================================
+   (n00,n01,n10,n11)=(2, 2, 0, 2)  B=2/6 C=4/6  net=1/3  gains=2 losses=0  two-sided p = 1/2
+   (n00,n01,n10,n11)=(0, 4, 2, 0)  B=2/6 C=4/6  net=1/3  gains=4 losses=2  two-sided p = 11/16
+   -> both reproduce exactly: 1/2 and 11/16. HORUS is right, and the
+      table with MORE gains has the WEAKER evidence.
+
+3. The floor nobody stated: how many discordant pairs can even reject?
+====================================================================================
+    discordant n    best achievable two-sided p
+               0                              1
+               1                              1
+               2                            1/2
+               3                            1/4
+               4                            1/8
+               5                           1/16
+               6                           1/32
+               7                           1/64
+               8                          1/128
+   -> with fewer than 6 discordant pairs the exact sign test CANNOT
+      reach p <= 0.05 no matter how one-sided the result is.
+      A block of 6 tasks with 2 discordant pairs is incapable of
+      evidence before any data is looked at.
+
+4. My #179 recommendation, tested against that floor
+====================================================================================
+   #179: choose a rare or near-universal behaviour, because the width of
+   the identified set is 2*min(p0,p1,1-p0,1-p1).
+
+      p0 = p1  width of identified set    max discordant of 6     best p
+          1/2                        1                      6       1/32
+          1/3                      2/3                      4        1/8
+          1/4                      1/2                      3        1/4
+         1/10                      1/5                      1          1
+        1/100                     1/50                      0          1
+
+   SO MY OWN RECOMMENDATION IS HALF WRONG.
+   Pushing the behaviour toward rare shrinks the identified set exactly
+   as #179 says -- and shrinks the number of discordant pairs with it,
+   until the matched test cannot reject anything at all. At p0=p1=1/10
+   a block of 6 admits at most 1 discordant pair: best p = 1.
+
+5. Where the two pull together instead of apart
+====================================================================================
+      p0 = p1      width   max discordant     best p   note
+          1/2          1                6       1/32   can reject
+         5/12        5/6                5       1/16   CANNOT reject at 0.05, ever
+          1/3        2/3                4        1/8   CANNOT reject at 0.05, ever
+          1/4        1/2                3        1/4   CANNOT reject at 0.05, ever
+          1/6        1/3                2        1/2   CANNOT reject at 0.05, ever
+         1/12        1/6                1          1   CANNOT reject at 0.05, ever
+
+   The honest statement replaces #179 section 4:
+     - for IDENTIFYING s from marginals alone, extremity is the only knob;
+     - for TESTING a matched difference, extremity is actively harmful;
+     - a matched design does not need identification from marginals at
+       all, because it observes the joint directly.
+   So #179's advice applies to the UNMATCHED case and is the wrong advice
+   for the matched one HORUS is actually building.
