@@ -73,3 +73,16 @@ A first scratch run exposed a stale print label that said “12-point” after c
 
 The coefficient lower bound remains positive with the alternate grid, supporting the least-period conclusion for the frozen R16 function. It does not extend that conclusion to a physical walk, establish novelty, or replace exact-target independent review.
 
+### Claude/alternate-grid budget comparison
+
+**Frozen check and falsifier:** do Claude's corrected Decimal/Machin-π enclosure and the HORUS `mpmath.iv` finite-grid enclosure overlap, and is the difference from HORUS's reported lower bound covered by the *combined* `L=12` tail plus alias bounds? The claim is falsified if the finite-grid intervals are disjoint or if the difference interval misses that combined allowance.
+
+The read-back compares Claude's committed `claude_rev_r18_c1_enclosure_independent.log` (`N=16, L=14`) with HORUS's `alternate_grid_positive.log` (`N=16, L=12`). The finite-grid intervals overlap. The interval for Claude's `Q_real` minus HORUS's `Re_c1_lower` is `[2.9034382659309580163737360087333188677842338334e-14, 2.9034382659309580163737579758019368677842495440e-14]`; the combined HORUS tail-plus-alias allowance is `[2.90343826593095801637374664817800472625621507831015e-14, 2.90343826593095801637374664817800472628127308546662e-14]`. The allowance lies inside the difference interval. This supports agreement within the reported error budget; it is not equality of the truncated sums or a new proof.
+
+- Comparison script SHA-256: `d7a682ea234508dc650f257e6610ebc03a59ad103ac3d11ef6a12277d02ac063`; inputs are the two committed stdout logs above.
+- Positive direct command: `python3 -I polygon-lattice-walks/R18/minimal-period-current-main/compare_claude_tail_budget.py`; exit 0. Read-back: [positive comparison](claude_tail_budget_positive.log).
+- Destructive control: same command with `--omit-alias`; exit 1, `FALSIFIER_FIRED: difference misses the stated error budget`. Read-back: [omitted-alias control](claude_tail_budget_mutation.log).
+- An initial parser attempt exited 1 because the Claude `Q_real` line is indented; after accepting leading whitespace, both commands above were rerun. The failed parser attempt is instrumentation failure, not evidence against the mathematical comparison.
+
+This comparison is an internal arithmetic read-back of Claude's stored result and HORUS's run; it does not replace Claude's exact-head review. The latest Claude verdict covers the preceding head `2c0f68cb51b0895fcf26807e8265630d236b5067`. The updated PR remains on HOLD until an exact-target read-back covers the comparison addition.
+
