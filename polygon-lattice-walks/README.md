@@ -17,14 +17,14 @@ The records below were moved as complete source/script/stdout triples from the h
 | R15 | Octagonal norm-orbit counts from prime splitting. | Exact bounded enumeration and a certified omitted norm tail. |
 | R16 | Dodecagonal difference lattice, norm spectrum and Gaussian phase model. | Exact finite norm checks; phase samples and Bessel quadrature were proxies. |
 | R17 | Pentagon and decagon models have an exact rescaled norm-spectrum relation; complementary collision observables differ. | Exact certificates and finite dynamic programming; no universal inverse classification. |
-| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. |
+| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. Bounded literature screen found structural prior art but no exact match; originality remains unassessed. [Screen](R18/LITERATURE_SCREEN_2026-12-02.md). |
 | R19 | Recovers step count `n`, scale `r`, and polygon order `m` from exact radial moments within the specified equal-step regular-polygon family; first discrepancy from the continuous-circle reference occurs at order `m`. | Derived exact moment identities plus bounded exact certificate checks; no orientation recovery, noisy inversion or uniqueness beyond the stated family. |
 
 ## Current position
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The remaining active questions include independent review of the local-limit transfer in R16/R18, a broader citation/database search after the bounded R18 literature screen, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -287,4 +287,8 @@ as sibling files; no review edits the round it reviews.
 
 ## R19 population power-plan recheck (2026-12-02)
 
-A separate analytic population-moment calculation reproduces the finite-sample plan inputs for the single noiseless pentagon-versus-circle case: `d_CF=0.7508617005624839`, `d_M5=0.004338588739532853`, and planned group sizes 11 and 328,452. The falsifier did not occur. This validates those population inputs and the normal-plan arithmetic only; it does not establish empirical power or general performance. Script, direct output and the first serialization failure are preserved in [the audit record](R19/population-effect-size-audit/README.md). Compared source: open draft [PR #216](https://github.com/Sangaa/ARGO-Research/pull/216), head `41783aafeb3115e4715f468a41945a81a1fe8241`; integration/review remains a separate gate.
+A separate analytic population-moment calculation reproduces the finite-sample plan inputs for the single noiseless pentagon-versus-circle case: `d_CF=0.7508617005624839`, `d_M5=0.004338588739532853`, and planned group sizes 11 and 328,452. This supports those population inputs and the normal-plan arithmetic only; it does not establish empirical power or general performance. Script, direct output and the first serialization failure are preserved in [the audit record](R19/population-effect-size-audit/README.md).
+
+Claude's exact-head review of R19 was merged as [PR #223](https://github.com/Sangaa/ARGO-Research/pull/223). Replaying its complete size-study log found that the review's “concern falsified” conclusion conflicts with its predeclared every-grid-cell falsifier: M5/polygon at `N=11` is 0.0633 with Wilson 95% interval `[0.0600,0.0668]`. The planned M5 `N=328452` was not in the size grid, so its planned-N size remains unknown. See the [correction record](reviews/HORUS_R19_SIZE_CORRECTION_2026-12-02.md). This does not refute the review's effect-size arithmetic or test direction.
+
+The R18 literature screen and Claude R18 negation-shift replay are linked in [the R18 screen](R18/LITERATURE_SCREEN_2026-12-02.md) and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
