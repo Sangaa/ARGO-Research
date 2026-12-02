@@ -290,3 +290,7 @@ as sibling files; no review edits the round it reviews.
 ## R19 noise-stability addendum
 
 [Results, corrections and bounded closure](R19/noise-stability/README.md) · [verbatim migrated source records and executable blocks](R19/noise-stability/THREAD_MIGRATION_2026-12-02.md). Staged on the existing PR #216 branch; remains subject to its review and merge gates.
+
+## R19 higher-moment follow-up
+
+[R19 high-moment versus radial-CF effect-size study](R19/higher-moment-vs-cf/README.md) · [executable certificate](R19/higher-moment-vs-cf/probe.mjs) · [stdout](R19/higher-moment-vs-cf/probe.log). In one noiseless known-parameter pentagon-vs-circle case, the selected CF population effect size exceeded the M5 statistic; sample-size ratio is asymptotic only and frequency selection uses the same fixed model.
