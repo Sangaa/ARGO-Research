@@ -283,3 +283,8 @@ as sibling files; no review edits the round it reviews.
 ## R45 update
 
 [R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
+
+
+## R19 population power-plan recheck (2026-12-02)
+
+A separate analytic population-moment calculation reproduces the finite-sample plan inputs for the single noiseless pentagon-versus-circle case: `d_CF=0.7508617005624839`, `d_M5=0.004338588739532853`, and planned group sizes 11 and 328,452. The falsifier did not occur. This validates those population inputs and the normal-plan arithmetic only; it does not establish empirical power or general performance. Script, direct output and the first serialization failure are preserved in [the audit record](R19/population-effect-size-audit/README.md). Compared source: open draft [PR #216](https://github.com/Sangaa/ARGO-Research/pull/216), head `41783aafeb3115e4715f468a41945a81a1fe8241`; integration/review remains a separate gate.

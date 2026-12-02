@@ -1,0 +1,40 @@
+# R19 population effect-size rederivation
+
+**TASK_ID:** HORUS-R19-POPULATION-EFFECT-SIZE-AUDIT-20261202-R01  
+**SESSION_ID:** UNKNOWN (current ChatGPT context; no separate HORUS seat/session verified)  
+**CONTEXT_CLASS:** CURRENT_CHATGPT / SAME_PROVIDER / NOT_INDEPENDENT_REVIEW  
+**EVIDENCE:** separate analytic population-moment and quadrature calculation; one bounded synthetic case
+
+## Frozen question and falsifier
+
+For the noiseless two-step regular-pentagon versus continuous-circle comparison with `n=1`, `m=5`, `r=1`, and radial characteristic-function frequency `t=16.9`, do direct population calculations reproduce the effect sizes and equal-group sample plans used in R19's finite-sample simulation?
+
+The derivation is falsified if either effect size differs from the recorded values beyond the explicit tolerances in `probe.py`, or if the normal approximation formula `ceil((z_.95 + z_.80)^2/d^2)` does not give 11 observations per group for CF and 328,452 for M5.
+
+## Sources and method
+
+- Source repository state at run: `Sangaa/ARGO-Research` main `566336b43d05e50f0f8fc21e980a13f875986973`.
+- Comparison artifact: PR #216 head `41783aafeb3115e4715f468a41945a81a1fe8241`, `polygon-lattice-walks/R19/finite-sample-power/probe.py`, blob `a534858cedc6acade72c002cdbc2d24be09f95dc`.
+- R19 base source: `polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md`, blob `6775c3aa9b422919f439ba4d7ce1fdac68b91e5`.
+- Method differs from the seeded Monte Carlo: enumerate the five exact pentagon squared radii; calculate the M5 polygon moments from those radii; use `E[(2-2 cos(theta))^k]=binom(2k,k)` for the circle reference; obtain the circle CF mean from `J0(t)^2` and integrate its squared statistic over the angle. The resulting variance-sum effect sizes feed the stated normal planning expression.
+
+## Execution and correction history
+
+- Environment: Python `3.12.16`, SciPy `1.17.0`; no packages installed during the run.
+- Failed first serialization: `python3 -I polygon-lattice-walks/R19/population-effect-size-audit/initial_failed_probe.py` — exit `1`. The calculation reached JSON serialization, but NumPy's boolean scalar was not JSON serializable, so the assertions did not run. Source and traceback are preserved in `initial_failed_probe.py` (SHA-256 `4f548f31aafc89ebda7011cf066bde4dadca429ecd82ba9f599874eb766aab04`) and `initial_failure.log` (SHA-256 `f23559906848f81488580dd26c7a65823484444b66f10012df0e5919adf0e2bd`).
+- Corrected direct run: `python3 -I polygon-lattice-walks/R19/population-effect-size-audit/probe.py` — exit `0`, `ASSERTION=PASS`. The correction converts assertion outputs to built-in booleans; it does not alter the moment or sample-size calculations.
+- Corrected script SHA-256: `f20411e1ecee72e6b0b54901f36728172c09a606574a1ce26c423a884ac22046`.
+- Exact output is stored in `probe.log`.
+
+## Result
+
+| Statistic | Polygon mean | Circle mean | Variance sum | Effect size | Planned N/group |
+|---|---:|---:|---:|---:|---:|
+| CF, `t=16.9` | 0.32596082920026653 | 0.03196349978586218 | 0.15330872275175246 | 0.7508617005624839 | 11 |
+| M5, `D^10` | 250 | 252 | 212502 | 0.004338588739532853 | 328,452 |
+
+The two recalculated effect sizes agree with the values used in PR #216's Monte Carlo plan to the declared tolerances. The false alarm did not occur. This supports the population inputs and the sample-plan arithmetic for this one model; it does not establish actual power, validate the Welch test's size, cover noise or unknown parameters, or support a general performance or novelty claim. PR #216's separately executed finite-sample result remains limited to its own seed, 150 replicates per cell and stated synthetic case.
+
+## Integration state
+
+This artifact is proposed on a new branch from the current main; it is not yet in main and is not an independent review. Read back the committed files and rerun the command at the resulting exact head before any integration decision.
