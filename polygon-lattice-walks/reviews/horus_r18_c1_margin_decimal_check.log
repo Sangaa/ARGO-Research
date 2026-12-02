@@ -1,0 +1,3 @@
+margin_lower = 0.0000681408584781492621765853153341172
+threshold_gap = 0.0000000008584781492621765853153341172
+PASS: exact-decimal lower bound exceeds threshold
