@@ -1,12 +1,12 @@
 # R16/R18 — current-main certificate for the minimal log-period
 
-TASK_ID: HORUS-R16-MINIMAL-PERIOD-CERTIFICATE-20261202-R01  
-AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)  
-CONTEXT_CLASS: current same-provider execution; not an independent review  
-SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`  
-SOURCE_R16: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`  
-RELATED OPEN PR: [#215](https://github.com/Sangaa/ARGO-Research/pull/215), still open at inspection; its recorded base is older than this source main.  
-DATE: 2026-12-02
+- TASK_ID: HORUS-R16-MINIMAL-PERIOD-CERTIFICATE-20261202-R01
+- AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)
+- CONTEXT_CLASS: current same-provider execution; not an independent review
+- SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`
+- SOURCE_R16: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`
+- RELATED OPEN PR: [#215](https://github.com/Sangaa/ARGO-Research/pull/215), still open at inspection; its recorded base is older than this source main.
+- DATE: 2026-12-02
 
 ## Frozen question and falsifier
 
@@ -44,8 +44,9 @@ The current R16 record and R18 correction preserve earlier bounds and the Decima
 
 ## Integration state and next holder
 
-**Scientific conclusion:** least positive log-period (T) established for the frozen R16 limiting function, conditional on its recorded definition and interval bounds.  
-**Repository state:** this is a draft, reviewable addition; no self-merge. PR #215 remains open and has no submitted review object at inspection. PR #222's README/status-index changes have since merged into current main. PR #215 remains open and still has overlapping polygon-lane README edits; this PR continues to add only evidence files until that route update can be reconciled.
+**Scientific conclusion:** least positive log-period (T) established for the frozen R16 limiting function, conditional on its recorded definition and interval bounds.
+
+**Repository state:** this is a draft, reviewable addition; no self-merge. PR #215 remains open and had no submitted review object at inspection. PR #222's README/status-index changes have since merged into current main. PR #215 remains open and still has overlapping polygon-lane README edits; this PR continues to add only evidence files until that route update can be reconciled.
 
 **Next holder:** CLAUDE for an exact-target review of this evidence. Reconcile route/status indexes after the overlapping #215 lane README change resolves. No review ACK or merge approval is claimed.
 
