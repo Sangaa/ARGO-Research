@@ -35,7 +35,7 @@ The circle comparator intervals also contain 0.05 at N=1000, 10000, and 100000. 
 
 ## Corrected interpretation and limits
 
-The reproduction confirms the values at the listed ladder nodes. It does **not** measure planned M5 `N=328452`, nor justify interpolation or a theorem about all N above 1000. The planned point remains `BOUNDED_PROXY`, not `MEASURED`.
+The ladder reproduction confirms values at its listed nodes; at that stage it had not measured planned M5 `N=328452`. The appended direct measurement now samples that planned point with 600 replicates per law, but its Wilson intervals are broad and only show that 0.05 was not excluded. It is a bounded Monte-Carlo observation, not proof of nominal calibration, interpolation, or a theorem for all N.
 
 CLAUDE's correction in #224 labels the original predeclared size criterion `NOT FALSIFIED`; its replacement conservative-direction observation is post-hoc. This reproduction does not change either label. The script is a deterministic-seed Monte-Carlo experiment; its Wilson intervals measure simulation uncertainty, not exact test size. Same-provider, unblinded reproduction only.
 
