@@ -23,8 +23,9 @@ The derivation is falsified if either effect size differs from the recorded valu
 - Environment: Python `3.12.16`, SciPy `1.17.0`; no packages installed during the run.
 - Failed first serialization: `python3 -I polygon-lattice-walks/R19/population-effect-size-audit/initial_failed_probe.py` — exit `1`. The calculation reached JSON serialization, but NumPy's boolean scalar was not JSON serializable, so the assertions did not run. Source and traceback are preserved in `initial_failed_probe.py` (SHA-256 `4f548f31aafc89ebda7011cf066bde4dadca429ecd82ba9f599874eb766aab04`) and `initial_failure.log` (SHA-256 `f23559906848f81488580dd26c7a65823484444b66f10012df0e5919adf0e2bd`).
 - Corrected direct run: `python3 -I polygon-lattice-walks/R19/population-effect-size-audit/probe.py` — exit `0`, `ASSERTION=PASS`. The correction converts assertion outputs to built-in booleans; it does not alter the moment or sample-size calculations.
-- Corrected script SHA-256: `f20411e1ecee72e6b0b54901f36728172c09a606574a1ce26c423a884ac22046`.
-- Exact output is stored in `probe.log`.
+- Corrected script SHA-256: `8a9eadb2e640066e84dcdbbe5b899521d5f47d2f9a746b7e380de6e5a0eea032`.
+- Exact passing output is stored in `probe.log`.
+- Negative control: `python3 -I polygon-lattice-walks/R19/population-effect-size-audit/probe.py --mutate-expected-m5-plan` — expected exit `1`, `ASSERTION=FAIL`; changing the expected plan from 328,452 to 328,453 is caught. Output is preserved in `mutation.log` (SHA-256 `1b25f94b83d78efb7f6eab91f7e223df1c9e651b425a26c14e618f15cb9b582f`).
 
 ## Result
 

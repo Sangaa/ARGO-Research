@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Analytic population-moment check for the R19 finite-sample power plan."""
+import argparse
 import json
 import math
 from scipy.integrate import quad
 from scipy.special import j0
 from math import comb
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--mutate-expected-m5-plan", action="store_true")
+args = parser.parse_args()
 
 N = 5
 T = 16.9
@@ -58,7 +63,7 @@ result = {
     "assertions": {
         "CF_effect_matches_published": bool(abs(d_cf - 0.7508617005) < 1e-9),
         "M5_effect_matches_published": bool(abs(d_m5 - 0.0043385887395) < 1e-10),
-        "sample_sizes_match_published": bool((n_cf, n_m5) == (11, 328452)),
+        "sample_sizes_match_published": bool((n_cf, n_m5) == (11, 328453 if args.mutate_expected_m5_plan else 328452)),
     },
 }
 print(json.dumps(result, indent=2, sort_keys=True))
