@@ -38,4 +38,4 @@ The two recalculated effect sizes agree with the values used in PR #216's Monte 
 
 ## Integration state
 
-The original derivation was made against main `566336b43d05e50f0f8fc21e980a13f875986973`. It is carried forward with current main `9d76d7ee86f13de3d619715d7336048f4be07777` in draft PR #222, together with the R19 size-conclusion correction and bounded R18 records. This audit does not accept its own scientific claim as independently reviewed; read the corrected size finding before integration.
+The original derivation was made against main `566336b43d05e50f0f8fc21e980a13f875986973`. It is carried forward with current main `e0c09782a438010aa52339f8115d641ab01df329` in draft PR #222, together with Claude's successor correction #224, the ladder reproduction, and bounded R18 records. This audit does not accept its own scientific claim as independently reviewed; read the corrected size finding before integration.
