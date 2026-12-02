@@ -1,0 +1,7 @@
+$ python3 -I /tmp/argo_r16_exact_embedding.py
+Python 3.12.16
+exit=0
+directions=12; antipodal=PASS
+covariance=exact diag(1/2,1/2,1/2,1/2), off-diagonal=0 in Q(sqrt(3))
+embedding_determinant=(3 + 0*sqrt3)
+EXACT_Q_SQRT3_ASSERTIONS_PASS

@@ -1,0 +1,15 @@
+$ python3 -I /tmp/argo_r16_exact_embedding.py
+Python 3.12.16
+exit=1
+directions=12; antipodal=PASS
+covariance=exact diag(1/2,1/2,1/2,1/2), off-diagonal=0 in Q(sqrt(3))
+Traceback (most recent call last):
+  File "/tmp/argo_r16_exact_embedding.py", line 74, in <module>
+    print(f"embedding_determinant={fmt(d)}")
+                                   ^^^^^^
+  File "/tmp/argo_r16_exact_embedding.py", line 19, in fmt
+    return f"({x[0]}{x[1]:+}*sqrt3)"
+                    ^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/fractions.py", line 427, in __format__
+    raise ValueError(
+ValueError: Invalid format specifier '+' for object of type 'Fraction'

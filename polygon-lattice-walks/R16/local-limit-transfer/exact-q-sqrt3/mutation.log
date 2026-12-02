@@ -1,0 +1,8 @@
+$ python3 -I /tmp/argo_r16_exact_embedding.py --mutate-embedding
+Python 3.12.16
+exit=1
+Traceback (most recent call last):
+  File "/tmp/argo_r16_exact_embedding.py", line 50, in <module>
+    assert C[i][j]==target, f"covariance[{i},{j}]={fmt(C[i][j])}, expected {fmt(target)}"
+           ^^^^^^^^^^^^^^^
+AssertionError: covariance[0,0]=(4/3 + 0*sqrt3), expected (1/2 + 0*sqrt3)

@@ -45,7 +45,7 @@ The exact source is [probe.py](probe.py), SHA-256 `1fb9f80d42e4d684837a4b4d02d37
 - `python3 -I /tmp/argo_r16_local_limit_transfer.py` — direct process exit 0; see [probe.log](probe.log).
 - `python3 -I /tmp/argo_r16_local_limit_transfer.py --mutate-drop-one` — direct process exit 1 at the 12-direction assertion; see [mutation.log](mutation.log). This negative control demonstrates a failure path.
 
-The exact coefficient recurrence and basis-difference checks use integer arithmetic. Covariance and determinant assertions use binary floating point with stated tolerances; they are numerical checks, not formal interval certificates.
+The exact coefficient recurrence and basis-difference checks use integer arithmetic. The covariance and determinant checks in this first probe use binary floating point with stated tolerances. A subsequent exact-arithmetic supplement now checks both in Q(sqrt(3)); it is linked below.
 
 ## Result and limits
 
@@ -53,6 +53,10 @@ The exact coefficient recurrence and basis-difference checks use integer arithme
 
 The artifacts are published on the existing open draft PR #215 branch because its R18 sidecar depends on the R16 local-limit premise. The PR remains open/draft; this work is not merged into `main`.
 
+## Exact-arithmetic follow-up
+
+The first probe's floating-point covariance/determinant checks have an exact companion in [exact-q-sqrt3/README.md](exact-q-sqrt3/README.md). It verifies the full covariance matrix and determinant in Q(sqrt(3)), preserves one initial reporting failure and its correction, and includes a negative control.
+
 ## Read-back
 
-After publication, record the exact branch head and verify byte-for-byte retrieval of all four artifact files here.
+Initial publication commit: `06c575b940f7347b7d23105f31d2423a26df86f5`; exact byte read-back confirmed for the four files in this folder. The exact-arithmetic supplement and its cross-link were added in a later commit; final branch head and full read-back are recorded after that commit.
