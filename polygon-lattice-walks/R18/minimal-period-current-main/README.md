@@ -45,5 +45,29 @@ The current R16 record and R18 correction preserve earlier bounds and the Decima
 ## Integration state and next holder
 
 **Scientific conclusion:** least positive log-period (T) established for the frozen R16 limiting function, conditional on its recorded definition and interval bounds.  
-**Repository state:** this is a draft, reviewable addition; no self-merge. PR #215 remains open and has no submitted review object at inspection. Its README edits and PR #222's README/status-index edits overlap; this artifact therefore adds only new files to avoid racing their index changes.  
-**Next holder:** an eligible exact-target reviewer/maintainer should review this certificate and then reconcile the route/status indexes alongside the open #215/#222 updates. No review ACK or merge approval is claimed.
+**Repository state:** this is a draft, reviewable addition; no self-merge. PR #215 remains open and has no submitted review object at inspection. PR #222's README/status-index changes have since merged into current main. PR #215 remains open and still has overlapping polygon-lane README edits; this PR continues to add only evidence files until that route update can be reconciled.
+
+**Next holder:** CLAUDE for an exact-target review of this evidence. Reconcile route/status indexes after the overlapping #215 lane README change resolves. No review ACK or merge approval is claimed.
+
+
+## Alternate-grid confirmation on the updated base
+
+After PR #222 merged, the frozen R16 source was re-read at current main
+`e6254eac4e08e5c6294d4869bc68bd6a63dfe825`; its blob remains
+`4ba4161b4c343e102a9346746dddec13b5a9141a`. An alternate centered-grid
+run changed the finite calculation from `N=12, L=11` to `N=16, L=12`.
+This is a same-provider robustness rerun of the same certificate method, not
+an independent review.
+
+**Falsifier:** the alternate outward interval fails to exceed the frozen
+`0.000068140` threshold, or the center-drop control exits successfully.
+
+- Environment: Python 3.12.16, mpmath 1.3.0, interval precision 38.
+- Script SHA-256: `92c2f11332194926bedcf669bbf39735e3644a1118402946e41459a9d7b0f6de`.
+- Positive direct command `python3 -I polygon-lattice-walks/R18/minimal-period-current-main/alternate_grid_probe.py`: exit 0, 14.821 s; `Re_c1_lower=0.0000681425623151401582961671488023852...`.
+- Destructive control `python3 -I polygon-lattice-walks/R18/minimal-period-current-main/alternate_grid_probe.py --mutate-drop-center`: exit 1, 14.723 s; `FALSIFIER_FIRED=True`.
+- Exact stdout: [positive](alternate_grid_positive.log) and [negative control](alternate_grid_mutation.log).
+
+A first scratch run exposed a stale print label that said “12-point” after changing `N` to 16. That output was discarded; the print now reads the live `N`, and both commands above were rerun. This preserves the instrumentation error rather than treating that first output as evidence.
+
+The coefficient lower bound remains positive with the alternate grid, supporting the least-period conclusion for the frozen R16 function. It does not extend that conclusion to a physical walk, establish novelty, or replace exact-target independent review.
