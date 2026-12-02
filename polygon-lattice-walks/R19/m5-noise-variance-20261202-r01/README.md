@@ -24,13 +24,13 @@ The planning proxy solves
 [
 1.96\sqrt{(V_{poly}+V_{circle})/N}\le |M_{5,poly}-M_{5,circle}|/2.
 ]
-It is **not** a finite-sample confidence guarantee.
+Here 1.96 is the deliberate conventional rounded value for z_.975, not the exact normal quantile. This is a 95% half-width criterion and **not** a finite-sample confidence guarantee. It is different from the lane's canonical noiseless plan N=328,452 per group, which targets 80% power at one-sided alpha=0.05. Thus the noiseless half-width proxy N=816,348 and the power-planning N=328,452 answer different questions; they are not contradictory.
 
 ## Exact result
 
 The exact target gap is (-2). The normal-proxy per-group sample counts are:
 
-| σ² on displacement | Exact polygon variance | Exact circle variance | N per group proxy |
+| σ² on displacement | Exact polygon variance | Exact circle variance | N per group for 95% half-width ≤ |gap|/2 |
 |---:|---:|---:|---:|
 | 0 | 91,250 | 121,252 | 816,348 |
 | 0.1 | 553,229,132,176 / 390,625 | 614,297,973,426 / 390,625 | 11,482,041 |
@@ -63,5 +63,6 @@ The sample counts use a normal approximation only. No Monte Carlo, finite-sample
 ## Handoff
 
 Draft / HOLD; no exact-target reviewer ACK or human-peer review is claimed. PR #222 is merged; this branch is refreshed to main `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`. Next holder: exact-target reviewer/maintainer; after review, update the R19 route with both the exact population result and this estimator-specific variance limitation.
+
 
 
