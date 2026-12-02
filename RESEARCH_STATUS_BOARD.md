@@ -44,6 +44,7 @@
 | [living-library](living-library/README.md) | Human-maintained navigation index; not a complete export or auto-updating catalog. | Sync important route/status corrections with this board and root README. |
 | [matrix-regression-range-scope](matrix-regression-range-scope/README.md) | Claude analysis plus 2026-11-28 R02 two-matrix synthetic reproduction; symmetry claim measured at function level; checker untouched and incident attribution remains derived. | Do not describe the minimal reproduction as absent; no checker fix or independent control validation. |
 | [voynich-geometry](voynich-geometry/README.md) | Publication/removal and provenance incident record. The byte-identical source copy was removed from the current tree on 2026-11-29; the blob remains in Git history/copies. | Removal reduces access, not erasure. Do not link or imply the source copy remains in the current tree. |
+| [census](census/) | Direct top-level tree census at `1594a50d9ec65e80814ddf94af45435d89a044de`: 27 content-bearing directories, including 26 current route READMEs and one census-support directory. This is an index/scope baseline, not a recursive file or historical-branch completeness claim. | Freeze this scope before candidate discovery; reconcile pending historical artifacts separately. Phone, BASIRA and project-owned content stays excluded. |
 
 ## Synchronization rule
 
