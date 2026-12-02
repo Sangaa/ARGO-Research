@@ -7,16 +7,17 @@ Status: `CURRENT TREE ENUMERATED / 27 TOP-LEVEL DIRECTORIES / 26 ROUTE READMES /
 
 > **هذا جرد مثبَّت على لحظة واحدة، وليس حالة حالية.**
 > الأرقام فوق صحيحة عند `1594a50d` بالظبط، وهو commit لا يتغير — فهي لا تبلى، لكن
-> الشجرة الحية تتحرك تحتها. خلال يومين من كتابة هذا السجل ظهر مجلدان جديدان
-> (`tools/` و`tests/`)، فصار الرقم الحي 29 بينما السطر أعلاه يقول 27، وكلاهما صحيح
-> في موضعه. هذا السجل موصول من الفهرس الحي ولوحة الحالة، حيث يقرأ الزائر العدد
+> الشجرة الحية تتحرك تحتها، وبسرعة: خلال يومين من كتابة هذا السجل ظهرت مجلدات
+> جديدة، وكل رقم حي أكتبه هنا سيبلى هو الآخر — فلن أكتب واحدًا. هذا السجل موصول
+> من الفهرس الحي ولوحة الحالة، حيث يقرأ الزائر العدد
 > على أنه الآن؛ فقبل الاستشهاد بأي رقم منه أعد القياس على `main` الحالي.
 >
 > **This is a pinned census, not a current state.** The figures above are exact at
 > `1594a50d`, an immutable commit, so they do not decay — but the live tree moves
-> underneath them. Two directories appeared within two days of this record, making
-> the live count 29 against the 27 above; both are right where they stand.
-> Re-measure against current `main` before quoting any number from here.
+> underneath them, and fast: new directories appeared within two days of this
+> record. No live count is written here, because that number would go stale too —
+> which is the whole point. Re-measure against current `main` before quoting any
+> number from this file.
 
 ## النطاق والطريقة
 
