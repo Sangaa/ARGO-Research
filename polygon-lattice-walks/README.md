@@ -24,7 +24,9 @@ The records below were moved as complete source/script/stdout triples from the h
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The R19 noise-stability question is now **BOUNDED_RESULT / CLOSED_FOR_THIS_SCOPE** in the existing PR #216 branch: within the tested synthetic family, radial-CF sign classification survived the stated calibration variants, while n/r inversion remained unstable. The evidence, failed variants, corrections, exact commands and limitations are recorded in [the R19 noise-stability addendum](R19/noise-stability/README.md); this does not establish general robustness or unbounded n recovery.
+
+The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -283,3 +285,17 @@ as sibling files; no review edits the round it reviews.
 ## R45 update
 
 [R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
+
+
+## R19 noise-stability addendum
+
+[Results, corrections and bounded closure](R19/noise-stability/README.md) · [verbatim migrated source records and executable blocks](R19/noise-stability/THREAD_MIGRATION_2026-12-02.md). Staged on the existing PR #216 branch; remains subject to its review and merge gates.
+
+## R19 higher-moment follow-up
+
+[R19 high-moment versus radial-CF effect-size study](R19/higher-moment-vs-cf/README.md) · [executable certificate](R19/higher-moment-vs-cf/probe.mjs) · [stdout](R19/higher-moment-vs-cf/probe.log). In one noiseless known-parameter pentagon-vs-circle case, the selected CF population effect size exceeded the M5 statistic; sample-size ratio is asymptotic only and frequency selection uses the same fixed model.
+
+
+## R19 targeted prior-art screen
+
+[Bounded literature result](R19/PRIOR_ART_SCREEN_2026-12-02.md): adjacent root-of-unity walk-count and polygon-distance work was found, but no exact match for radial-moment recovery of polygon order in this targeted screen. Novelty remains unresolved; a separate CLAUDE challenge is pending, not ACKed.

@@ -1,0 +1,63 @@
+$ python3 -I /tmp/argo_r19_finite_sample_power.py
+Python 3.12.16
+exit=0
+{
+  "arms": {
+    "CF": [
+      {
+        "N_per_group": 5,
+        "power": 0.44,
+        "rejections": 66,
+        "wilson95": [
+          0.3630449619604422,
+          0.519951467363727
+        ]
+      },
+      {
+        "N_per_group": 11,
+        "power": 0.8333333333333334,
+        "rejections": 125,
+        "wilson95": [
+          0.7655341358309921,
+          0.884485701256957
+        ]
+      },
+      {
+        "N_per_group": 22,
+        "power": 0.9866666666666667,
+        "rejections": 148,
+        "wilson95": [
+          0.9526930912996325,
+          0.9963358708487731
+        ]
+      }
+    ],
+    "case": "n=1,m=5,r=1; noiseless; t=16.9; one-sided Welch tests; alpha=.05",
+    "effect_size_planning_ratio_CF_over_M5": 3.349043391424013e-05,
+    "grid_N": {
+      "CF": [
+        5,
+        11,
+        22
+      ],
+      "M5": [
+        164226,
+        328452,
+        656904
+      ]
+    },
+    "planned_N": {
+      "CF": 11,
+      "M5": 328452
+    },
+    "replicates_per_cell": 150,
+    "seed": [
+      20261202,
+      5,
+      169
+    ],
+    "task": "HORUS-R19-FINITE-SAMPLE-POWER-20261202-R01"
+  }
+}
+CHECKS={"CF": {"double_above_0.80": true, "half_below_0.80": true, "planned_power_0.70_to_0.90": true}, "M5": {"double_above_0.80": true, "half_below_0.80": true, "planned_power_0.70_to_0.90": true}}
+ASSERTION=PASS

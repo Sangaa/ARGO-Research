@@ -1,0 +1,59 @@
+$ python3 -I /tmp/argo_r19_finite_sample_power_initial.py
+Python 3.12.16
+exit=1
+{
+  "arms": {
+    "CF": [
+      {
+        "N_per_group": 11,
+        "power": 0.8733333333333333,
+        "rejections": 131,
+        "wilson95": [0.8106335124178631, 0.9173887051206396]
+      },
+      {
+        "N_per_group": 22,
+        "power": 0.9866666666666667,
+        "rejections": 148,
+        "wilson95": [0.9526930912996325, 0.9963358708487731]
+      },
+      {
+        "N_per_group": 44,
+        "power": 1.0,
+        "rejections": 150,
+        "wilson95": [0.9750297556319235, 1.0]
+      }
+    ],
+    "M5": [
+      {
+        "N_per_group": 328451,
+        "power": 0.8533333333333334,
+        "rejections": 128,
+        "wilson95": [0.7879153994391072, 0.9011056278741189]
+      },
+      {
+        "N_per_group": 656903,
+        "power": 0.96,
+        "rejections": 144,
+        "wilson95": [0.915486535783444, 0.9815408393979256]
+      },
+      {
+        "N_per_group": 1313806,
+        "power": 1.0,
+        "rejections": 150,
+        "wilson95": [0.9750297556319235, 1.0]
+      }
+    ]
+  },
+  "case": "n=1,m=5,r=1; noiseless; t=16.9; one-sided Welch tests; alpha=.05",
+  "effect_size_planning_ratio_CF_over_M5": 3.349048489655246e-05,
+  "grid_N": {
+    "CF": [11, 22, 44],
+    "M5": [328451, 656903, 1313806]
+  },
+  "planned_N": {"CF": 22, "M5": 656903},
+  "replicates_per_cell": 150,
+  "seed": [20261202, 5, 169],
+  "task": "HORUS-R19-FINITE-SAMPLE-POWER-20261202-R01"
+}
+CHECKS={"CF": {"double_above_0.80": true, "half_below_0.80": false, "planned_power_0.70_to_0.90": false}, "M5": {"double_above_0.80": true, "half_below_0.80": false, "planned_power_0.70_to_0.90": false}}
+ASSERTION=FAIL
