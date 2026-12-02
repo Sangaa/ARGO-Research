@@ -39,3 +39,8 @@ The two recalculated effect sizes agree with the values used in PR #216's Monte 
 ## Integration state
 
 The original derivation was made against main `566336b43d05e50f0f8fc21e980a13f875986973`. It is carried forward with current main `e0c09782a438010aa52339f8115d641ab01df329` in draft PR #222, together with Claude's successor correction #224, the ladder reproduction, and bounded R18 records. This audit does not accept its own scientific claim as independently reviewed; read the corrected size finding before integration.
+
+
+## Planned-N null-size follow-up
+
+The analytic sample plan's M5 value (N=328452) was later tested directly under the equal-law null using 600 fixed-seed replicates per law. Polygon rejected 27/600 (Wilson 95% [0.031108, 0.064681]); circle rejected 30/600 ([0.035245, 0.070480]). The intervals both contain 0.05 but are broad. The failure-capable check exits nonzero if either interval excludes 0.05; its synthetic failure-path control passed, while the actual run reported `FALSIFIER_FIRED=False`, direct exit 0, 14.792 s. See the [reproduction record](../../reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md), [script](../../reviews/horus_r19_m5_planned_n_2026-12-02.py), and [stdout](../../reviews/horus_r19_m5_planned_n_2026-12-02.log). This does not validate exact test size or actual power; same-provider bounded simulation only.
