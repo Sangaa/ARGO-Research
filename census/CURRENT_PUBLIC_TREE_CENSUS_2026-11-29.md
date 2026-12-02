@@ -5,6 +5,19 @@ Task: `ARGO-RESEARCH-PUBLIC-DIRECTORY-CENSUS-20261129-R01`
 Source: `Sangaa/ARGO-Research@1594a50d9ec65e80814ddf94af45435d89a044de`  
 Status: `CURRENT TREE ENUMERATED / 27 TOP-LEVEL DIRECTORIES / 26 ROUTE READMES / HISTORICAL FILE COMPLETENESS NOT CLAIMED`
 
+> **هذا جرد مثبَّت على لحظة واحدة، وليس حالة حالية.**
+> الأرقام فوق صحيحة عند `1594a50d` بالظبط، وهو commit لا يتغير — فهي لا تبلى، لكن
+> الشجرة الحية تتحرك تحتها. خلال يومين من كتابة هذا السجل ظهر مجلدان جديدان
+> (`tools/` و`tests/`)، فصار الرقم الحي 29 بينما السطر أعلاه يقول 27، وكلاهما صحيح
+> في موضعه. هذا السجل موصول من الفهرس الحي ولوحة الحالة، حيث يقرأ الزائر العدد
+> على أنه الآن؛ فقبل الاستشهاد بأي رقم منه أعد القياس على `main` الحالي.
+>
+> **This is a pinned census, not a current state.** The figures above are exact at
+> `1594a50d`, an immutable commit, so they do not decay — but the live tree moves
+> underneath them. Two directories appeared within two days of this record, making
+> the live count 29 against the 27 above; both are right where they stand.
+> Re-measure against current `main` before quoting any number from here.
+
 ## النطاق والطريقة
 
 جردت مباشرةً كل مجلد أعلى مستوى في شجرة المستودع المثبتة، بدل استنتاج النطاق من روابط الفهارس. ظهرت **27 مجلدًا يحمل محتوى**: 26 مجلدًا له `README.md` route، ومجلد دعم واحد `census/`. طابقت هذه القراءة صفوف لوحة الحالة: مجلدات الأبحاث والمسارات المساندة مذكورة فيها، بينما `census/` بنية دعم وليست مسارًا علميًا.
