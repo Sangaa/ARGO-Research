@@ -1,15 +1,19 @@
 SOURCE_MAIN=ddd013cf62f2fb438a9c3b1199058936d057c866
 SOURCE_R19_BLOB=6775c3aa9b422919f439ba4d47ce1fdac68b91e5
-CORRECTED_SCRIPT_SHA256=2340570340462e3f7eda6931b56beb8ae00b45edce46b69b5e3507e12e10ccf0
-INITIAL_FAILURE_SCRIPT_SHA256=4245afa914f0b51dd9fea9dfed0cd4d9ded8312d7b1f6af4249ce58eb47b9791
+CORRECTED_SCRIPT_SHA256=16c757107b7c389b5c5822bfbaac93217328fd7a761812d5fdc7cb01199f319b
+INITIAL_ROOT_AVERAGE_FAILURE_SHA256=4245afa914f0b51dd9fea9dfed0cd4d9ded8312d7b1f6af4249ce58eb47b9791
+INITIAL_MUTATION_CONTROL_SHA256=2340570340462e3f7eda6931b56beb8ae00b45edce46b69b5e3507e12e10ccf0
 ENVIRONMENT=Python 3.12.16; standard library only; exact Fraction arithmetic
 
-INITIAL FAILED ATTEMPT
+PRESERVED INITIAL SCIENTIFIC FAILURE
 COMMAND: python3 -I r19_noise_variance.py
 DIRECT_EXIT=1
-RESULT=FAIL; R19 target gap changed: -202
-CAUSE: divided the coefficient sum by m after root-of-unity averaging; this inserted an extra factor 1/5.
-CORRECTION: retain the sum of coefficients with exponent divisible by 5, without an additional division.
+OUTPUT: RESULT=FAIL; R19 target gap changed: -202
+CAUSE: root-average surviving coefficient sum was divided by 5 a second time.
+CORRECTION: sum the coefficients at exponents divisible by 5 without dividing again.
+
+PRESERVED INITIAL MUTATION-HARNESS ISSUE
+The first mutation harness returned exit 1 unconditionally whenever --mutate-inverse was supplied. Its actual earlier run did print a counterexample, but the exit code alone could not prove detection. The exact script is preserved separately as initial_mutation_control.py.
 
 CORRECTED POSITIVE RUN
 COMMAND: python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py
@@ -29,9 +33,9 @@ sigma2=5: Var_poly=937854425716250; Var_circle=937927718006252; N95_normal_proxy
 RESULT=PASS
 DIRECT_EXIT=0
 
-NEGATIVE CONTROL
+CORRECTED NEGATIVE CONTROL
 COMMAND: python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py --mutate-inverse
-DIRECT_EXIT=1 (expected)
-first counterexample: sigma2=1/10; mutated inverse detected
-RESULT=FAILURE_PATH_LIVE
 DIRECT_EXIT=1
+NEGATIVE_CONTROL=PASS (mutated inverse detected)
+first counterexample: (Fraction(1, 10), 'mutated inverse detected')
+RESULT=EXPECTED_MUTANT_FAILURE
