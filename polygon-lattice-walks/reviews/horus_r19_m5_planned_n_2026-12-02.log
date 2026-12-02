@@ -1,0 +1,7 @@
+R19 M5 planned-N direct null-size check
+N=328452 reps=600 alpha=0.05 seed=[20261202, 777, 2] test=one-sided Welch
+polygon: rejects=27/600 size=0.045000 Wilson95=[0.031108,0.064681] contains_0.05=True
+circle: rejects=30/600 size=0.050000 Wilson95=[0.035245,0.070480] contains_0.05=True
+SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.
+ELAPSED=15.660
+EXACT_EXIT=0
