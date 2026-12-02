@@ -1,4 +1,4 @@
-SOURCE_MAIN=ddd013cf62f2fb438a9c3b1199058936d057c866
+SOURCE_MAIN=e6254eac4e08e5c6294d4869bc68bd6a63dfe825
 SOURCE_R19_BLOB=6775c3aa9b422919f439ba4d47ce1fdac68b91e5
 SCRIPT_SHA256=90c7a1e9d99e621d41531ff84e981350a2e118b866b05f51e4bde14a563114f7
 ENVIRONMENT=Python 3.12.16; standard library only; exact Fraction arithmetic
@@ -7,7 +7,7 @@ COMMAND: python3 -I polygon-lattice-walks/R19/gaussian-moment-gap-20261202-r01/p
 DIRECT_EXIT=0
 ELAPSED=0.930503 seconds
 R19 additive Gaussian moment-gap check (exact Fractions)
-source main: ddd013cf62f2fb438a9c3b1199058936d057c866
+source main: e6254eac4e08e5c6294d4869bc68bd6a63dfe825
 source R19 blob: 6775c3aa9b422919f439ba4d47ce1fdac68b91e5
 noise model: add Z directly to D; Z coordinates iid N(0,sigma2)
 n=1..4; m=3..10; r^2 in {1,9/4}; sigma2 in {0,1/10,1/2,1,10}
@@ -23,7 +23,7 @@ COMMAND: python3 -I polygon-lattice-walks/R19/gaussian-moment-gap-20261202-r01/p
 DIRECT_EXIT=1 (expected failure-path result)
 ELAPSED=1.077013 seconds
 R19 additive Gaussian moment-gap check (exact Fractions)
-source main: ddd013cf62f2fb438a9c3b1199058936d057c866
+source main: e6254eac4e08e5c6294d4869bc68bd6a63dfe825
 source R19 blob: 6775c3aa9b422919f439ba4d47ce1fdac68b91e5
 noise model: add Z directly to D; Z coordinates iid N(0,sigma2)
 n=1..4; m=3..10; r^2 in {1,9/4}; sigma2 in {0,1/10,1/2,1,10}
@@ -34,3 +34,4 @@ RESULT=FAIL
 first counterexample: (1, 3, Fraction(1, 1), Fraction(1, 10), 1, 'polygon inverse mismatch')
 total failed assertions: 3282
 DIRECT_EXIT=1
+

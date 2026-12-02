@@ -2,7 +2,7 @@
 
 TASK_ID: HORUS-R19-GAUSSIAN-MOMENT-GAP-20261202-R01  
 AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)  
-SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`  
+SOURCE_MAIN: `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`  
 SOURCE_R19: `polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md`, blob `6775c3aa9b422919f439ba4d47ce1fdac68b91e5`  
 DATE: 2026-12-02
 
@@ -49,4 +49,5 @@ It does **not** establish finite-sample stability: high-order moment estimation 
 
 ## Repository state and next holder
 
-This is a new, reviewable artifact only; the route/status indexes overlap open PR #222 and are not changed here to avoid competing index writers. **Next holder:** exact-target reviewer/maintainer; after review and resolution of the current index PR, update the R19 route and status to distinguish exact population deconvolution from still-open finite-sample stability.
+This is a new, reviewable artifact only; PR #222 has merged; the source R19 blob remains unchanged on current main e6254eac4e08e5c6294d4869bc68bd6a63dfe825. Route/status files are not changed here; after exact-target review, update the route to distinguish population algebra from finite-sample stability. **Next holder:** exact-target reviewer/maintainer; after review and resolution of the current index PR, update the R19 route and status to distinguish exact population deconvolution from still-open finite-sample stability.
+

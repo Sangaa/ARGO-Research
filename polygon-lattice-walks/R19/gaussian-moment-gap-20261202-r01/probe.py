@@ -84,7 +84,7 @@ def run(mutate=False):
                 if actual != expected:
                     failures.append((n, m, r2, sigma2, k, label + " inverse mismatch"))
     print("R19 additive Gaussian moment-gap check (exact Fractions)")
-    print("source main: ddd013cf62f2fb438a9c3b1199058936d057c866")
+    print("source main: e6254eac4e08e5c6294d4869bc68bd6a63dfe825")
     print("source R19 blob: 6775c3aa9b422919f439ba4d47ce1fdac68b91e5")
     print("noise model: add Z directly to D; Z coordinates iid N(0,sigma2)")
     print("n=1..4; m=3..10; r^2 in {1,9/4}; sigma2 in {0,1/10,1/2,1,10}")
@@ -108,3 +108,4 @@ if __name__ == "__main__":
         print("usage: gaussian_moment_gap.py [--mutate-coefficient]")
         raise SystemExit(2)
     raise SystemExit(run(mutate=args == ["--mutate-coefficient"]))
+
