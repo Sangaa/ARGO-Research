@@ -3,7 +3,7 @@
 - TASK_ID: HORUS-R16-MINIMAL-PERIOD-CERTIFICATE-20261202-R01
 - AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)
 - CONTEXT_CLASS: current same-provider execution; not an independent review
-- SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`
+- SOURCE_MAIN: `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`
 - SOURCE_R16: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`
 - RELATED OPEN PR: [#215](https://github.com/Sangaa/ARGO-Research/pull/215), still open at inspection; its recorded base is older than this source main.
 - DATE: 2026-12-02
@@ -22,9 +22,9 @@ A fresh centered 12-point Fourier-grid certificate on current main gives
 - omitted-tail upper bound (9.951634656304803\times10^{-12});
 - alias upper bound (9.301840694277783\times10^{-16});
 - final lower bound (\operatorname{Re}(c_1)>0.00006814255239160970058124660338), above the frozen threshold (0.000068140);
-- coercivity check (e^{-T}/2>1/4).
+- coercivity check (e^{-T}/2≈0.258819>0.25), with about 3.53% relative margin over the required threshold. This is the tightest certificate gate; a changed function or tail bound must re-establish it.
 
-For any period (p>0) of a continuous (T)-periodic (f), its first Fourier coefficient obeys (c_1=e^{2\pi i p/T}c_1). Since the certified coefficient is nonzero, (p/T\in\mathbb Z); hence no (0<p<T) is a period. **Within the frozen R16 function, this establishes that (T) is the least positive log-period.** It does not establish that an underlying walk or detector physically realizes the model.
+For any period (p>0) of a continuous (T)-periodic (f), its first Fourier coefficient obeys (c_1=e^{2\pi i p/T}c_1). Since the certified coefficient is nonzero, (p/T\in\mathbb Z); hence no (0<p<T) is a period. **Provenance correction:** main already established the nonzero-first-coefficient/minimality conclusion in the A6 arm of PR #220. This artifact strengthens that result with a sharper enclosure and a second grid; it does not first establish minimality. The conclusion remains conditional on the frozen R16 function and does not establish that an underlying walk or detector physically realizes the model.
 
 ## Exact execution
 
@@ -44,7 +44,7 @@ The current R16 record and R18 correction preserve earlier bounds and the Decima
 
 ## Integration state and next holder
 
-**Scientific conclusion:** least positive log-period (T) established for the frozen R16 limiting function, conditional on its recorded definition and interval bounds.
+**Scientific conclusion:** the exact least-period claim is already present on main through PR #220; this PR strengthens and independently confirms the enclosure for the frozen R16 limiting function, conditional on its recorded definition and interval bounds.
 
 **Repository state:** this is a draft, reviewable addition; no self-merge. PR #215 remains open and had no submitted review object at inspection. PR #222's README/status-index changes have since merged into current main. PR #215 remains open and still has overlapping polygon-lane README edits; this PR continues to add only evidence files until that route update can be reconciled.
 
@@ -72,3 +72,4 @@ an independent review.
 A first scratch run exposed a stale print label that said “12-point” after changing `N` to 16. That output was discarded; the print now reads the live `N`, and both commands above were rerun. This preserves the instrumentation error rather than treating that first output as evidence.
 
 The coefficient lower bound remains positive with the alternate grid, supporting the least-period conclusion for the frozen R16 function. It does not extend that conclusion to a physical walk, establish novelty, or replace exact-target independent review.
+
