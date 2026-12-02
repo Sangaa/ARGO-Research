@@ -1,0 +1,60 @@
+# R19 — exact variance shows the cost of deconvolving the fifth moment
+
+TASK_ID: HORUS-R19-M5-NOISE-VARIANCE-20261202-R01  
+AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)  
+SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`  
+SOURCE_R19: `polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md`, blob `6775c3aa9b422919f439ba4d47ce1fdac68b91e5`  
+DATE: 2026-12-02
+
+## Frozen question and falsifier
+
+For the R19 (n=1,m=5,r=1) pentagon-versus-circle example, what is the exact variance of the unbiased fifth-moment deconvolution statistic under known isotropic Gaussian displacement noise, and how large is a normal-approximation sample-size proxy?
+
+Falsifier declared before execution: the exact polygon-minus-circle (M_5) gap is not (-2), the deconvolved statistic fails to recover its expectation, or either exact variance is negative. A mutation that changes the inverse coefficient must trip the error gate.
+
+## Derivation
+
+Let (S=|D+Z|^2), and
+[
+Q_5(S)=sum_{j=0}^5(-2\sigma^2)^j j!\binom5j^2 S^{5-j}.
+]
+Under the known-noise model, (E[Q_5]=M_5). Its variance is calculated exactly from (E[S^q]) for (q\le10). The base pentagon moments come from the Laurent polynomial ((2-z-z^{-1})^q): average over fifth roots retains coefficients whose exponent is divisible by 5; the circle average retains only exponent zero. All calculations use rational coefficients and Python `Fraction`.
+
+The planning proxy solves
+[
+1.96\sqrt{(V_{poly}+V_{circle})/N}\le |M_{5,poly}-M_{5,circle}|/2.
+]
+It is **not** a finite-sample confidence guarantee.
+
+## Exact result
+
+The exact target gap is (-2). The normal-proxy per-group sample counts are:
+
+| σ² on displacement | Exact polygon variance | Exact circle variance | N per group proxy |
+|---:|---:|---:|---:|
+| 0 | 91,250 | 121,252 | 816,348 |
+| 0.1 | 553,229,132,176 / 390,625 | 614,297,973,426 / 390,625 | 11,482,041 |
+| 0.5 | 243,406,400 | 249,178,082 | 1,892,312,547 |
+| 1 | 9,148,221,850 | 9,214,399,212 | 70,541,845,072 |
+| 2 | 802,305,201,650 | 803,446,185,572 | 6,168,654,529,153 |
+| 5 | 937,854,425,716,250 | 937,927,718,006,252 | 7,206,004,683,324,364 |
+
+Thus exact population deconvolution remains identifiable, while this raw fifth-moment estimator becomes rapidly impractical even at modest noise. At σ²=0.1 the proxy is already about 14 times the noiseless value.
+
+## Failed first attempt retained
+
+The initial Laurent-average implementation divided the sum of the surviving coefficients by 5. That was wrong: the root average of each surviving monomial is already 1, so no further division is applied. The initial script produced the impossible gap (-202) and exited 1. The correction was made before the reported successful run; the faulty code remains in [initial_failure.py](initial_failure.py) (SHA-256 `4245afa914f0b51dd9fea9dfed0cd4d9ded8312d7b1f6af4249ce58eb47b9791)). This correction is a result, not discarded scratch.
+
+## Execution and limits
+
+- Environment: Python 3.12.16, standard library only; exact Fraction arithmetic.
+- Positive command: `python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py`; direct exit 0.
+- Mutation command: same with `--mutate-inverse`; direct exit 1, first detected at σ²=0.1.
+- Corrected script SHA-256: `2340570340462e3f7eda6931b56beb8ae00b45edce46b69b5e3507e12e10ccf0`.
+- Actual outputs and exits: [probe.log](probe.log).
+
+The sample counts use a normal approximation only. No Monte Carlo, finite-sample coverage, robust estimator, unknown-noise case, or field measurement was performed. The variance result is exact for this estimator and this fixed model, not a theorem about all ways to distinguish the distributions.
+
+## Handoff
+
+Draft / HOLD; no review ACK or human-peer review is claimed. The route/status indexes overlap open PR #222, so this PR contains only unique evidence. Next holder: exact-target reviewer/maintainer; after review, update the R19 route with both the exact population result and this estimator-specific variance limitation.
