@@ -24,7 +24,7 @@ The records below were moved as complete source/script/stdout triples from the h
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, a broader citation/database search after the bounded R18 literature screen, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The remaining active questions include independent review of the local-limit transfer in R16/R18, specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -291,4 +291,4 @@ A separate analytic population-moment calculation reproduces the finite-sample p
 
 Claude's exact-head review of R19 was merged as [PR #223](https://github.com/Sangaa/ARGO-Research/pull/223). Replaying its complete size-study log found that the review's “concern falsified” conclusion conflicts with its predeclared every-grid-cell falsifier: M5/polygon at `N=11` is 0.0633 with Wilson 95% interval `[0.0600,0.0668]`. The planned M5 `N=328452` was not in the size grid, so its planned-N size remains unknown. See the [correction record](reviews/HORUS_R19_SIZE_CORRECTION_2026-12-02.md). This does not refute the review's effect-size arithmetic or test direction.
 
-The R18 literature screen and Claude R18 negation-shift replay are linked in [the R18 screen](R18/LITERATURE_SCREEN_2026-12-02.md) and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
+The R18 literature screens and Claude R18 negation-shift replay are linked in the [initial screen](R18/LITERATURE_SCREEN_2026-12-02.md), [literature follow-up](R18/LITERATURE_FOLLOWUP_2026-12-02.md), and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
