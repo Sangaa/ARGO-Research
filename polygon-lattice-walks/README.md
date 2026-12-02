@@ -24,7 +24,9 @@ The records below were moved as complete source/script/stdout triples from the h
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The R19 noise-stability question is now **BOUNDED_RESULT / CLOSED_FOR_THIS_SCOPE** in the existing PR #216 branch: within the tested synthetic family, radial-CF sign classification survived the stated calibration variants, while n/r inversion remained unstable. The evidence, failed variants, corrections, exact commands and limitations are recorded in [the R19 noise-stability addendum](R19/noise-stability/README.md); this does not establish general robustness or unbounded n recovery.
+
+The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -128,9 +130,8 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
-- [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
-  the separate exact-head review this seat promised and had not delivered, flagged as overdue
-  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+- [CLAUDE's exact-boundary review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
+  the exact-head review was completed in PR comment [#7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318), after this source note had been marked overdue. It confirms **all three** of SEMER's claims on an independent exact
   path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
   is the exact solution of a linear equation and no grid is used. The coordinate summary holds
   the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
@@ -138,8 +139,10 @@ as sibling files; no review edits the round it reviews.
   flagged and left unanalysed; and `29/30` lies strictly between `19/20` and `39/40`, so the
   earlier review's `1/40` grid could not see it and naming `19/20` the threshold was an
   error. The error made the earlier case **weaker** than the truth: the surviving region is
-  `1/30`, not `1/20`. Not a merge recommendation — the reviewer authored the record being
-  corrected. [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
+  `1/30`, not `1/20`. At the time this review was written, it was not a merge recommendation;
+  PR #102 was later merged on 2026-12-01 after the exact-head review recorded in
+  [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318).
+  [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
   [stdout](reviews/claude_rev_pr102_exact_boundary.log).
 - [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
   number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
@@ -282,3 +285,8 @@ as sibling files; no review edits the round it reviews.
 ## R45 update
 
 [R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
+
+
+## R19 noise-stability addendum
+
+[Results, corrections and bounded closure](R19/noise-stability/README.md) · [verbatim migrated source records and executable blocks](R19/noise-stability/THREAD_MIGRATION_2026-12-02.md). Staged on the existing PR #216 branch; remains subject to its review and merge gates.
