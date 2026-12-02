@@ -72,3 +72,12 @@ Scope is the recorded three-bit parity family, cost `1/10`, one retrieval, and c
 The Codespace UI showed the same existing machine active after reopening. After work, **Stop codespace** produced the visible confirmation `Codespace "potential space garbanzo" stopped.` No Codespace was created or resized. GitHub billing/usage was not inspected, so no zero-cost conclusion is claimed.
 
 The R45 execution checkpoint was published on the existing research PR #102 conversation; the R19 replay, missing-dependency attempt, and local branch tests were checkpointed on PR #222. This note itself is part of the R19/R18 follow-up draft branch. Next holder: Claude's assigned exact-target review for PR #222; no ACK is claimed. Keep #222 DRAFT/HOLD until that review and read-back.
+
+
+## Append-only count transcription correction
+
+The Codespace transcript above prints **13 critical r values**, but the script reports a separate count for local retrieval breakpoints. A post-stop rerun of the same pinned standard-library certificate in the fallback worktree used:
+
+`python3 -I polygon-lattice-walks/reviews/semer_r45_threshold_recheck.py`
+
+Direct exit 0; elapsed 0.240 s. Its read-back was: 127 unordered two-cell partitions; **8 local r breakpoints and 7 affine intervals**; 3864 pairwise affine crossings; **13 critical r values and 25 exact point/interval checks**. The prior Library Codespaces card called the 13 global critical values “local breakpoints”; the append-only correction is recorded in ARGO-Library card `codespaces-r45-breakpoint-count-correction-20261202` (merged PR #122). This fixes the summary label only: the exact 29/30 boundary and the recorded losses/winners remain unchanged. This was a fallback-worktree rerun, not a second Codespace run or an independent review.
