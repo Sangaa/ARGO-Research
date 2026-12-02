@@ -1,0 +1,28 @@
+How many roots does BRUTE FORCE find, per t, over the full k range?
+==============================================================================
+  t      n range   roots found   examples
+  1    2t+2..399             2   [(15, 5), (104, 39)]
+  2    2t+2..399             0   []
+  3    2t+2..399             0   []
+  4    2t+2..399             0   []
+  5    2t+2..399             0   []
+  6    2t+2..399             0   []
+  7    2t+2..399             0   []
+  8    2t+2..399             0   []
+
+-> the positive control exists ONLY at t = 1. For every t >= 2 the
+   detector is never once observed to fire, and the record uses its
+   silence as evidence of non-existence.
+
+Does solve_row fire at t >= 2 when a root IS present? Plant one.
+==============================================================================
+   solve_row firing anywhere for t in (2,3), n < 4000: None
+   synthetic root planted at (n,k,t)=(137, 11, 3): solve_row returns 11   -> DETECTOR FIRES
+
+   This is a positive control for t >= 2 that the record never ran.
+
+Does _diff encode the intended equation C(n,k) = C(n-t, k+t)?
+==============================================================================
+   34013 triples checked against real binomial coefficients, mismatches: 0
+     C(15,5) == C(14,6): True   (3003)
+     C(104,39) == C(103,40): True   (61218182743304701891431482520)

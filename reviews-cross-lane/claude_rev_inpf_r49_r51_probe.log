@@ -1,0 +1,77 @@
+========================================================================
+PART 1 -- verify R49 / R50
+========================================================================
+Jury conditions for lam^2 - lam + a:
+   |a| < 1 ;  1 - 1 + a > 0  => a > 0 ;  1 + 1 + a > 0 => a > -2
+   intersection = 0 < a < 1   <- R49's claim: CONFIRMED
+
+a=1 roots: 0.500000+0.866025j, 0.500000-0.866025j   |lam| = 1.000000000000
+   arg = +/-0.333333*pi  -> order 6  <- R49's six-step cycle: CONFIRMED
+   exact orbit e[0..6] = ['1', '1', '0', '-1', '-1', '0', '1']  -> e[6]==e[0]: True
+
+R50 threshold  a* = 2 cos(d*pi/(2d+1)) = 2 sin(pi/(4d+2)):
+   d=0  2cos=2.0000000000  2sin=2.0000000000  identical=True
+   d=1  2cos=1.0000000000  2sin=1.0000000000  identical=True
+   d=2  2cos=0.6180339887  2sin=0.6180339887  identical=True
+   d=3  2cos=0.4450418679  2sin=0.4450418679  identical=True
+   d=4  2cos=0.3472963553  2sin=0.3472963553  identical=True
+   d=0 -> 2 (R48 interval), d=1 -> 1 (R49 interval): CONFIRMED
+
+========================================================================
+PART 2 -- the optimum R50 does not give
+========================================================================
+p(lam) = lam^(d+1) - lam^d + a.  p'(lam) = lam^(d-1)((d+1)lam - d),
+so the only nonzero critical point is lam* = d/(d+1). A double root
+there forces  a_opt = lam*^d (1 - lam*) = d^d/(d+1)^(d+1),
+and the spectral radius is then exactly  rho_min = d/(d+1).
+
+ d  a* (stability limit)      a_opt (exact)  a_opt/a*  rho_min=d/(d+1)  max|root| numeric
+ 0          2.0000000000       1 (deadbeat)    0.5000     0.0000000000       0.0000000000
+ 1          1.0000000000                1/4    0.2500     0.5000000000       0.5000000000
+ 2          0.6180339887               4/27    0.2397     0.6666666667       0.6666666703
+ 3          0.4450418679             27/256    0.2370     0.7500000000       0.7500000000
+ 4          0.3472963553           256/3125    0.2359     0.8000000000       0.8000000000
+ 5          0.2846296765         3125/46656    0.2353     0.8333333333       0.8333333333
+ 6          0.2410733605       46656/823543    0.2350     0.8571428571       0.8571428571
+ 7          0.2090569265    823543/16777216    0.2348     0.8750000000       0.8750000000
+ 8          0.1845367189 16777216/387420489    0.2347     0.8888888889       0.8888888889
+
+So delay does not only shrink the SAFE gain range -- it puts a hard
+floor under how fast the system can EVER converge, whatever gain is
+chosen. Deadbeat (rho=0) exists only at d=0. And the best gain sits at
+roughly a QUARTER of the stability limit for every delay
+(ratio -> (1/e)/(pi/2) = 0.2342 as d grows), so tuning near the
+boundary R50 computes is the worst place to sit.
+   limit of a_opt/a* = 0.234199
+   half-life of the error at the optimum ~ ln2 / ln((d+1)/d)
+      d=1   half-life ~ 1.00 steps
+      d=2   half-life ~ 1.71 steps
+      d=5   half-life ~ 3.80 steps
+      d=10  half-life ~ 7.27 steps
+      d=50  half-life ~ 35.00 steps
+
+========================================================================
+PART 3 -- sharpen R51: the identified set is ALL of [0,1]
+========================================================================
+R51's Model A gives ACE 1, Model B gives ACE 0, same observational law.
+Family B(beta): U~Bern(1/2); D=U; each actor responds to D with prob
+beta and to U with prob 1-beta. Since D=U in the observational world,
+A_i=U either way, so the observed joint law is IDENTICAL for every beta.
+Under do(D=d):  E[Y|do(D=d)] = beta*d + (1-beta)*E[U]
+   => ACE = beta*1 - beta*0 = beta.
+
+    beta   obs law identical   E[Y|do(0)]   E[Y|do(1)]      ACE
+       0                True          1/2          1/2        0
+     1/8                True         7/16         9/16      1/8
+     1/4                True          3/8          5/8      1/4
+     1/2                True          1/4          3/4      1/2
+     3/4                True          1/8          7/8      3/4
+     7/8                True         1/16        15/16      7/8
+       1                True            0            1        1
+
+Every beta in [0,1] reproduces R51's exact observational distribution
+and yields ACE = beta. So the identified set is the FULL interval [0,1]
+-- the entire logically possible range. The observational law here has
+not merely insufficient identifying power but EXACTLY ZERO: no
+assumption-free bound can be narrower, and R51's two models are the two
+endpoints of a continuum, not an isolated pair.

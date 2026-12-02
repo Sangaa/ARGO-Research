@@ -1,0 +1,39 @@
+1. The counterexamples, against real binomial coefficients
+==============================================================================
+   (n,k,t)=(113,34,13)
+      W = 0   x^2-5v^2 = 704   (25t^2-1)/6 = 704
+      C(113,34) == C(100,47) ?  False
+      _diff != 0 ?  True      admissibility n-2k-3t = 6
+      => W = 0 AND NOT A SOLUTION: True
+   (n,k,t)=(236,74,23)
+      W = 0   x^2-5v^2 = 2204   (25t^2-1)/6 = 2204
+      C(236,74) == C(213,97) ?  False
+      _diff != 0 ?  True      admissibility n-2k-3t = 19
+      => W = 0 AND NOT A SOLUTION: True
+   both counterexamples confirmed: True
+
+2. How much power did R24's equivalence check have?
+==============================================================================
+   triples examined        : 94163
+   W = 0 points            : 2
+   _diff = 0 points        : 2
+   agreements              : 94163  (100.000%)
+   BOTH PREDICATES FALSE   : 94161 of 94163  (99.998%)
+
+   The check agreed because almost nothing in the box was true, not
+   because the claim held. Every W = 0 point it saw was one of the two
+   t = 1 roots, so it had ZERO power to separate the hypotheses for any
+   t >= 2 -- which is precisely the defect the detector re-audit had
+   diagnosed in this same lane two hours earlier.
+
+3. What survives
+==============================================================================
+   The algebra from W = 0 to x^2 - 5v^2 = (25t^2-1)/6 is exact and
+   unaffected: it is a rewriting of W = 0, and W = 0 is still a
+   necessary condition for the Q^(2t-2) coefficient to vanish.
+   What is destroyed is the claim that W = 0 characterises SOLUTIONS,
+   and therefore the unconditional mod-6 exclusion built on it.
+
+   t=  1: W=0 points in n<260:  2   of which solutions: 2
+   t= 13: W=0 points in n<260:  1   of which solutions: 0
+   t= 23: W=0 points in n<260:  1   of which solutions: 0
