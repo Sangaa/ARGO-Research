@@ -1,5 +1,6 @@
 """Direct planned-size check for R19 M5 at N=328452; bounded simulation."""
 import math
+import sys
 import numpy as np
 from scipy.stats import t as tdist
 
@@ -38,10 +39,34 @@ def wilson(k, n, z=1.959963984540054):
     return center-half, center+half
 
 
-print("R19 M5 planned-N direct null-size check")
-print(f"N={N} reps={REPS} alpha={ALPHA} seed={SEED} test=one-sided Welch")
-for law in ("polygon", "circle"):
-    rejects = sum(one_test(draw(law, N), draw(law, N)) for _ in range(REPS))
-    lo, hi = wilson(rejects, REPS)
-    print(f"{law}: rejects={rejects}/{REPS} size={rejects/REPS:.6f} Wilson95=[{lo:.6f},{hi:.6f}] contains_0.05={lo <= ALPHA <= hi}")
-print("SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.")
+def falsifier_fired(intervals):
+    return any(lo > ALPHA or hi < ALPHA for lo, hi in intervals)
+
+
+def main():
+    if sys.argv[1:] == ["--self-test-failure-path"]:
+        assert falsifier_fired([(0.051, 0.070)])
+        assert not falsifier_fired([(0.031108, 0.064681), (0.035245, 0.070480)])
+        print("FAILURE_PATH=PASS (a synthetic Wilson interval excluding 0.05 activates the gate)")
+        return 0
+    if sys.argv[1:]:
+        print("usage: script.py [--self-test-failure-path]")
+        return 2
+
+    print("R19 M5 planned-N direct null-size check")
+    print(f"N={N} reps={REPS} alpha={ALPHA} seed={SEED} test=one-sided Welch")
+    intervals = []
+    for law in ("polygon", "circle"):
+        rejects = sum(one_test(draw(law, N), draw(law, N)) for _ in range(REPS))
+        lo, hi = wilson(rejects, REPS)
+        intervals.append((lo, hi))
+        print(f"{law}: rejects={rejects}/{REPS} size={rejects/REPS:.6f} Wilson95=[{lo:.6f},{hi:.6f}] contains_0.05={lo <= ALPHA <= hi}")
+    fired = falsifier_fired(intervals)
+    print("FALSIFIER_FIRED=" + str(fired))
+    print("EXPERIMENT_STATUS=" + ("FALSIFIED" if fired else "NOT_FALSIFIED_WITHIN_BOUNDED_RUN"))
+    print("SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.")
+    return 1 if fired else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
