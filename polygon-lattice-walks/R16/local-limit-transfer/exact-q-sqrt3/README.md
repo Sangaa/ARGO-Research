@@ -48,3 +48,17 @@ The source is [probe.py](probe.py), SHA-256 `02da2a50e97187d156578d43f1988cc16ec
 ## Bounded verdict and next actor
 
 **EXACT_LLT_INPUTS_AND_APERIODICITY_CONFIRMED.** This settles the R16 support, exact covariance, covolume, and time-period inputs to the cited LLT calculation. It does not reproduce the book's general theorem proof or validate R16's later ideal-count, Bessel-sum, or period-minimality claims. No independent chair or human peer review is claimed. The maintainer/reviewer of existing PR #215 owns the next integration decision; this remains draft-only and does not alter `main`.
+
+
+## Internal audit and current-head replay
+
+At branch head `f6aa6420564926a5f137720398d21f298b61a8ab`, a separate internal subagent audited this exact probe blob `ac962357aa59ee4043ac990e17705aeef296430f). It found the 2/3-step witnesses, full-rank support, covariance, determinant, aperiodicity mapping, and lattice-volume normalization consistent; its classification was **INTERNAL / SAME-PROVIDER**, not HERMUZ, CLAUDE, an external review, or human peer review. It did not review other R16 claims.
+
+The only later source change before current head `a5bff1c35ed04cc9f0bca233a282fc878ed78c7f` corrected the preserved syntax-error transcript; the probe blob stayed identical. I fetched that exact current-head source and reran it directly:
+
+- `python3 -I /tmp/argo_r16_exact_embedding.py` — exit 0, exact assertions pass.
+- `python3 -I /tmp/argo_r16_exact_embedding.py --mutate-embedding` — exit 1 at the exact covariance assertion.
+- `python3 -I /tmp/argo_r16_exact_embedding.py --mutate-break-three-step` — exit 1 at the exact 3-step return assertion.
+- SHA-256: `02da2a50e97187d156578d43f1988cc16eccced4bd350cc37a8339672c55a885`.
+
+These are current-source replays, not a new independent chair review.
