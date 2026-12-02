@@ -95,12 +95,21 @@ def main(mutate=False):
             failures.append((sigma2, "exact identity/variance failure"))
         n95 = ceil_fraction((F(49,25)**2 * (vp+vc)) / (gap*gap/4))
         print(f"sigma2={sigma2}: Var_poly={vp}; Var_circle={vc}; N95_normal_proxy_per_group={n95}")
+    if mutate:
+        detected = any(item[1] == "mutated inverse detected" for item in failures)
+        if detected:
+            print("NEGATIVE_CONTROL=PASS (mutated inverse detected)")
+            print("first counterexample:", next(item for item in failures if item[1] == "mutated inverse detected"))
+            print("RESULT=EXPECTED_MUTANT_FAILURE")
+            return 1
+        print("NEGATIVE_CONTROL=FAIL (mutated inverse escaped)")
+        return 0
     if failures:
         print("RESULT=FAIL")
         print("first counterexample:", failures[0])
         return 1
-    print("RESULT=FAILURE_PATH_LIVE" if mutate else "RESULT=PASS")
-    return 1 if mutate else 0
+    print("RESULT=PASS")
+    return 0
 
 
 if __name__ == "__main__":
