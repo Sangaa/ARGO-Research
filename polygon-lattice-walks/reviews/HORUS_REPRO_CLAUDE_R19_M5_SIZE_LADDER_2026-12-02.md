@@ -48,3 +48,16 @@ Claude's R16 LLT input review is now merged in PR #225 at this source main. That
 The owner later authorized Workspace Trust for the ARGO-Research folder only. At the same source main, the existing Codespace terminal verified Python 3.14.2 and absence of NumPy. The M5 ladder invocation therefore failed before its calculations with `ModuleNotFoundError: No module named 'numpy'`, direct exit `1`, 0.074 s. No library was installed. This is not a Codespace result for the R19 ladder.
 
 To keep the Codespace run useful without changing its packages, the existing standard-library-only R45 exact envelope certificate was run and recorded separately in [the Codespace R45 note](HORUS_CODESPACES_R45_REPLAY_2026-12-02.md). The Codespace was stopped, reopened to exercise restart and terminal access, then stopped again; the GitHub UI confirmed `stopped`. Billing was not inspected.
+
+
+## Direct measurement at the planned M5 N
+
+**Frozen question:** Under the M5 equal-law null, does the one-sided Welch test's rejection-rate Wilson 95% interval at the planned 328452 observations per group exclude nominal 0.05? **Falsifier:** either polygon or circle interval excludes 0.05. This is a bounded Monte-Carlo check, not proof of exact calibration.
+
+At worktree HEAD `c02189577a8077b106725641e032565761d95b36` (branch `horus/r19-population-effect-size-audit-resume-20261202`), Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, Linux x86_64, ran a fixed-seed direct simulation (`N=328452`, 600 replicates per law; seed `[20261202,777,2]`). The execution source was `/tmp/horus_r19_m5_planned_n.py`; its exact bytes (SHA-256 `802ef866a4f6c58871cacee8c3834438d7bd520c473a745d33403f02ae8b9eb1`) are preserved as [the reproducible script](horus_r19_m5_planned_n_2026-12-02.py), with [stdout and exit marker](horus_r19_m5_planned_n_2026-12-02.log).
+
+- Polygon: 27/600 = 0.045000; Wilson 95% [0.031108, 0.064681].
+- Circle: 30/600 = 0.050000; Wilson 95% [0.035245, 0.070480].
+- Direct process elapsed 15.660 s; exact exit 0.
+
+Neither interval excludes 0.05, so the predeclared falsifier did not fire. This is the first direct observation at planned (N), replacing the earlier status “not directly measured”; it does **not** establish that the test is nominally calibrated. With only 600 replicates, intervals remain broad and both over- and under-sizing of several percentage points remain compatible. This does not establish asymptotic behavior or validate the population-effect calculation. The run used the same deterministic seed family and algorithm as the source ladder, extended to the planned N; it ran in the fallback worktree, not the Codespace. It is same-provider evidence, not an independent review.
