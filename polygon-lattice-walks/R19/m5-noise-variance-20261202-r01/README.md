@@ -49,8 +49,8 @@ The initial Laurent-average implementation divided the sum of the surviving coef
 
 - Environment: Python 3.12.16, standard library only; exact Fraction arithmetic.
 - Positive command: `python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py`; direct exit 0.
-- Mutation command: same with `--mutate-inverse`; direct exit 1, first detected at σ²=0.1.
-- Corrected script SHA-256: `2340570340462e3f7eda6931b56beb8ae00b45edce46b69b5e3507e12e10ccf0`.
+- Mutation command: same with `--mutate-inverse`; direct exit 1 with `NEGATIVE_CONTROL=PASS`, first detected at σ²=0.1.
+- Corrected script SHA-256: `16c757107b7c389b5c5822bfbaac93217328fd7a761812d5fdc7cb01199f319b`.
 - Actual outputs and exits: [probe.log](probe.log).
 
 The sample counts use a normal approximation only. No Monte Carlo, finite-sample coverage, robust estimator, unknown-noise case, or field measurement was performed. The variance result is exact for this estimator and this fixed model, not a theorem about all ways to distinguish the distributions.
