@@ -24,7 +24,7 @@ The records below were moved as complete source/script/stdout triples from the h
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+A separate Claude Code context (same provider, unblinded) completed a bounded review of the R16 LLT input mapping and normalization at PR #215 head 412ab77; it found no material issue. HORUS replayed Claude's exact verifier at main e0c0978 with byte-identical output. Neither review proves the cited LLT theorem or covers R16's later ideal-count, Bessel-sum, or period-minimality claims. Those broader claims still need scoped review; literature comparison for the model-specific phase statement, noise stability of R19's inverse procedure, and higher-cumulant observables also remain open.
 
 ## Reproduce
 
@@ -127,6 +127,8 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
+
+- [HORUS replay of Claude's R16 LLT input review](reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md): C1–C7 and the committed log reproduced at main `e0c0978`; same-provider read-back only. Claude's separate-context review is in [#225](https://github.com/Sangaa/ARGO-Research/pull/225) and applies to exact PR #215 head `412ab77`. It checks inputs and normalization, not the LLT theorem or later R16 claims.
 
 - [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
   the separate exact-head review this seat promised and had not delivered, flagged as overdue
