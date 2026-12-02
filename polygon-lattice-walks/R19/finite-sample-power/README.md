@@ -57,3 +57,13 @@ The predeclared falsifier was not observed: both corrected planned sizes land in
 Limits: only 150 replicates per cell, one noiseless known-parameter pentagon-versus-circle pair, one pre-fixed frequency, and no independent null-size calibration. The Welch procedure and observed intervals do not establish an exact power guarantee. Gaussian noise, frequency-selection cost, unknown parameters, other \(n,m\), and field data remain open. No novelty or general performance claim is made.
 
 The artifacts are staged on the existing #216 draft branch. The maintainer/reviewer of PR #216 owns the next integration decision; this result has not been merged into `main`.
+
+
+## Publication and current-head read-back
+
+The six files in this directory were published in commit `13297d85c102a306d907b1a40ea5451b8244012a` on the existing PR #216 branch. At that commit, all six paths were fetched from GitHub and compared byte-for-byte with the prepared artifacts; all six matched. The PR remained OPEN/DRAFT and `main` remained `566336b43d05e50f0f8fc21e980a13f875986973`.
+
+The corrected `probe.py` was then fetched from that exact commit (blob `a534858cedc6acade72c002cdbc2d24be09f95dc`) and replayed directly at the published source:
+- `python3 -I /tmp/argo_r19_finite_sample_power.py` — exit 0, identical power table and `ASSERTION=PASS`.
+- `python3 -I /tmp/argo_r19_finite_sample_power.py --mutate-quarter-samples` — exit 1, both estimator arms fail the declared target-power check.
+- Replayed source SHA-256: `91a21b44ef7a3e812eb556e1be8d197d2756433fc5346f31802c975f4a79c65c`.
