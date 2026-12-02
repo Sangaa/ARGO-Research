@@ -294,3 +294,8 @@ as sibling files; no review edits the round it reviews.
 ## R19 higher-moment follow-up
 
 [R19 high-moment versus radial-CF effect-size study](R19/higher-moment-vs-cf/README.md) · [executable certificate](R19/higher-moment-vs-cf/probe.mjs) · [stdout](R19/higher-moment-vs-cf/probe.log). In one noiseless known-parameter pentagon-vs-circle case, the selected CF population effect size exceeded the M5 statistic; sample-size ratio is asymptotic only and frequency selection uses the same fixed model.
+
+
+## R19 targeted prior-art screen
+
+[Bounded literature result](R19/PRIOR_ART_SCREEN_2026-12-02.md): adjacent root-of-unity walk-count and polygon-distance work was found, but no exact match for radial-moment recovery of polygon order in this targeted screen. Novelty remains unresolved; a separate CLAUDE challenge is pending, not ACKed.
