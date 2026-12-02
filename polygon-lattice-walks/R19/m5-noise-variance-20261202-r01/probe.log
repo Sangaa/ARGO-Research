@@ -1,41 +1,34 @@
-SOURCE_MAIN=ddd013cf62f2fb438a9c3b1199058936d057c866
+SOURCE_MAIN=e6254eac4e08e5c6294d4869bc68bd6a63dfe825
 SOURCE_R19_BLOB=6775c3aa9b422919f439ba4d47ce1fdac68b91e5
-CORRECTED_SCRIPT_SHA256=16c757107b7c389b5c5822bfbaac93217328fd7a761812d5fdc7cb01199f319b
-INITIAL_ROOT_AVERAGE_FAILURE_SHA256=4245afa914f0b51dd9fea9dfed0cd4d9ded8312d7b1f6af4249ce58eb47b9791
-INITIAL_MUTATION_CONTROL_SHA256=2340570340462e3f7eda6931b56beb8ae00b45edce46b69b5e3507e12e10ccf0
 ENVIRONMENT=Python 3.12.16; standard library only; exact Fraction arithmetic
 
-PRESERVED INITIAL SCIENTIFIC FAILURE
-COMMAND: python3 -I r19_noise_variance.py
+PRE-CORRECTION EVIDENCE (PR head 2198ccd919c53a0444e0ac7f09c71434c5f49a96)
+COMMAND: python3 -I probe.py --mutate-inverse
 DIRECT_EXIT=1
-OUTPUT: RESULT=FAIL; R19 target gap changed: -202
-CAUSE: root-average surviving coefficient sum was divided by 5 a second time.
-CORRECTION: sum the coefficients at exponents divisible by 5 without dividing again.
+OUTPUT: NEGATIVE_CONTROL=PASS (mutated inverse detected); first counterexample sigma2=1/10.
+INTERPRETATION: the detected-mutant path returned failure, making successful detection look like test failure.
 
-PRESERVED INITIAL MUTATION-HARNESS ISSUE
-The first mutation harness returned exit 1 unconditionally whenever --mutate-inverse was supplied. Its actual earlier run did print a counterexample, but the exit code alone could not prove detection. The exact script is preserved separately as initial_mutation_control.py.
+FALSIFYING ESCAPE-PATH REPRODUCTION
+CONTROL: suppressed the injected coefficient while leaving the mutation checker active.
+COMMAND: python3 -I probe_escaped.py --mutate-inverse
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=FAIL (mutated inverse escaped)
+CONCLUSION: false-success exit; this falsified the claim that the original gate rejected an escaping mutation.
 
 CORRECTED POSITIVE RUN
-COMMAND: python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py
+COMMAND: python3 -I probe.py
 DIRECT_EXIT=0
-R19 m=5 exact Gaussian-deconvolution variance
-source main: ddd013cf62f2fb438a9c3b1199058936d057c866
-source R19 blob: 6775c3aa9b422919f439ba4d47ce1fdac68b91e5
-model: n=1, r=1; pentagon vs continuous circle; independent isotropic Gaussian noise on D
-target M5 gap: -2
-planning criterion: normal 95% half-width <= |gap|/2; no coverage guarantee
-sigma2=0: Var_poly=91250; Var_circle=121252; N95_normal_proxy_per_group=816348
-sigma2=1/10: Var_poly=553229132176/390625; Var_circle=614297973426/390625; N95_normal_proxy_per_group=11482041
-sigma2=1/2: Var_poly=243406400; Var_circle=249178082; N95_normal_proxy_per_group=1892312547
-sigma2=1: Var_poly=9148221850; Var_circle=9214399212; N95_normal_proxy_per_group=70541845072
-sigma2=2: Var_poly=802305201650; Var_circle=803446185572; N95_normal_proxy_per_group=6168654529153
-sigma2=5: Var_poly=937854425716250; Var_circle=937927718006252; N95_normal_proxy_per_group=7206004683324364
-RESULT=PASS
-DIRECT_EXIT=0
+RESULT=PASS; target gap=-2; exact variances and N proxies match the table in README.md.
 
-CORRECTED NEGATIVE CONTROL
-COMMAND: python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py --mutate-inverse
-DIRECT_EXIT=1
-NEGATIVE_CONTROL=PASS (mutated inverse detected)
-first counterexample: (Fraction(1, 10), 'mutated inverse detected')
-RESULT=EXPECTED_MUTANT_FAILURE
+CORRECTED MUTATION RUN
+COMMAND: python3 -I probe.py --mutate-inverse
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=PASS (mutated inverse detected); first counterexample sigma2=1/10; RESULT=EXPECTED_MUTANT_FAILURE.
+
+ESCAPED-MUTATION REGRESSION
+COMMAND: python3 -I mutation_gate_regression.py
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=FAIL (mutated inverse escaped); ESCAPED_MUTATION_GATE=PASS (probe rejected an undetected mutation).
+
+The regression harness exits nonzero if the probe returns success for an undetected mutation. Direct exit statuses were read from each command invocation, not from a pipeline.
+

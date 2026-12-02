@@ -2,7 +2,7 @@
 
 TASK_ID: HORUS-R19-M5-NOISE-VARIANCE-20261202-R01  
 AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)  
-SOURCE_MAIN: `ddd013cf62f2fb438a9c3b1199058936d057c866`  
+SOURCE_MAIN: `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`  
 SOURCE_R19: `polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md`, blob `6775c3aa9b422919f439ba4d47ce1fdac68b91e5`  
 DATE: 2026-12-02
 
@@ -49,12 +49,19 @@ The initial Laurent-average implementation divided the sum of the surviving coef
 
 - Environment: Python 3.12.16, standard library only; exact Fraction arithmetic.
 - Positive command: `python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py`; direct exit 0.
-- Mutation command: same with `--mutate-inverse`; direct exit 1 with `NEGATIVE_CONTROL=PASS`, first detected at σ²=0.1.
-- Corrected script SHA-256: `16c757107b7c389b5c5822bfbaac93217328fd7a761812d5fdc7cb01199f319b`.
+- Mutation command: same with `--mutate-inverse`; direct exit 0 with `NEGATIVE_CONTROL=PASS`, first detected at σ²=0.1.
+- Escape-path regression: `python3 -I polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/mutation_gate_regression.py`; direct exit 0 only when an undetected mutation is rejected with a nonzero probe result.
+- Corrected probe SHA-256: `883b4ed7d165b8de08eb0e9b75dc5ea61bed8b332dd585e48dd7b6b52888e968`; regression SHA-256: `3c1ef31d076741e1792d4ed74231b5590d5a3dfec88106027afb55ed639dac2e`.
 - Actual outputs and exits: [probe.log](probe.log).
+
+## Mutation-gate correction
+
+On the pre-correction PR head `2198ccd919c53a0444e0ac7f09c71434c5f49a96`, the declared mutant-detection branch returned exit 1 when the mutation was detected and exit 0 when it escaped. A controlled run with the injected coefficient suppressed printed `NEGATIVE_CONTROL=FAIL (mutated inverse escaped)` but exited 0. The exit polarity was reversed. The corrected probe exits 0 when the negative control detects the mutation and exits 1 if the mutation escapes. The new regression harness suppresses the injected mutation and checks that `main()` returns nonzero; it would itself exit 1 if the gate regressed.
 
 The sample counts use a normal approximation only. No Monte Carlo, finite-sample coverage, robust estimator, unknown-noise case, or field measurement was performed. The variance result is exact for this estimator and this fixed model, not a theorem about all ways to distinguish the distributions.
 
 ## Handoff
 
-Draft / HOLD; no review ACK or human-peer review is claimed. The route/status indexes overlap open PR #222, so this PR contains only unique evidence. Next holder: exact-target reviewer/maintainer; after review, update the R19 route with both the exact population result and this estimator-specific variance limitation.
+Draft / HOLD; no exact-target reviewer ACK or human-peer review is claimed. PR #222 is merged; this branch is refreshed to main `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`. Next holder: exact-target reviewer/maintainer; after review, update the R19 route with both the exact population result and this estimator-specific variance limitation.
+
+

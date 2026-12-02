@@ -76,7 +76,7 @@ def main(mutate=False):
         print("RESULT=FAIL; R19 target gap changed:", gap)
         return 1
     print("R19 m=5 exact Gaussian-deconvolution variance")
-    print("source main: ddd013cf62f2fb438a9c3b1199058936d057c866")
+    print("source main: e6254eac4e08e5c6294d4869bc68bd6a63dfe825")
     print("source R19 blob: 6775c3aa9b422919f439ba4d47ce1fdac68b91e5")
     print("model: n=1, r=1; pentagon vs continuous circle; independent isotropic Gaussian noise on D")
     print("target M5 gap:", gap)
@@ -101,9 +101,9 @@ def main(mutate=False):
             print("NEGATIVE_CONTROL=PASS (mutated inverse detected)")
             print("first counterexample:", next(item for item in failures if item[1] == "mutated inverse detected"))
             print("RESULT=EXPECTED_MUTANT_FAILURE")
-            return 1
+            return 0
         print("NEGATIVE_CONTROL=FAIL (mutated inverse escaped)")
-        return 0
+        return 1
     if failures:
         print("RESULT=FAIL")
         print("first counterexample:", failures[0])
@@ -118,3 +118,4 @@ if __name__ == "__main__":
         print("usage: r19_noise_variance.py [--mutate-inverse]")
         raise SystemExit(2)
     raise SystemExit(main(mutate=args == ["--mutate-inverse"]))
+

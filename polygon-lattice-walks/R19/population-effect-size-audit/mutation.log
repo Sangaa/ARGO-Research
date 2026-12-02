@@ -1,0 +1,42 @@
+{
+  "CF": {
+    "effect_size": 0.7508617005624839,
+    "means_polygon_circle": [
+      0.32596082920026653,
+      0.03196349978586218
+    ],
+    "planned_N_per_group": 11,
+    "variances_polygon_circle": [
+      0.11381288978795509,
+      0.03949583296379737
+    ]
+  },
+  "CF_over_M5_N_ratio": 3.349043391424013e-05,
+  "M5": {
+    "effect_size": 0.004338588739532853,
+    "means_polygon_circle": [
+      250.00000000000006,
+      252
+    ],
+    "planned_N_per_group": 328452,
+    "variances_polygon_circle": [
+      91250.00000000003,
+      121252
+    ]
+  },
+  "assertions": {
+    "CF_effect_matches_published": true,
+    "M5_effect_matches_published": true,
+    "sample_sizes_match_published": false
+  },
+  "case": "n=1, m=5, r=1, noiseless, CF t=16.9",
+  "polygon_D2": [
+    0.0,
+    1.381966011250105,
+    3.618033988749895,
+    3.618033988749895,
+    1.3819660112501055
+  ],
+  "question": "Do analytic population effect sizes reproduce R19's CF and M5 sample plans?"
+}
+ASSERTION=FAIL
