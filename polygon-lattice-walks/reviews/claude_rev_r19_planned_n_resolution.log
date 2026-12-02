@@ -1,0 +1,15 @@
+COMMITTED ARTIFACT SHA-256: b6900497ce913d4efcdf2c6a5d63eea636401a93d22e8bf95baf83507ada09f8
+RUNTIME: Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1
+SOURCE BASE: main e0c09782a438010aa52339f8115d641ab01df329
+DERIVED FROM: polygon-lattice-walks/reviews/horus_r19_m5_planned_n_2026-12-02.py at PR #222 head a589b357 (exactly one changed line: REPS 600 -> 7300)
+SELF-TEST: FAILURE_PATH=PASS (a synthetic Wilson interval excluding 0.05 activates the gate)
+COMMAND: python3 -I polygon-lattice-walks/reviews/claude_rev_r19_planned_n_resolution.py
+R19 M5 planned-N direct null-size check
+N=328452 reps=7300 alpha=0.05 seed=[20261202, 777, 2] test=one-sided Welch
+polygon: rejects=365/7300 size=0.050000 Wilson95=[0.045233,0.055241] contains_0.05=True
+circle: rejects=367/7300 size=0.050274 Wilson95=[0.045494,0.055527] contains_0.05=True
+FALSIFIER_FIRED=False
+EXPERIMENT_STATUS=NOT_FALSIFIED_WITHIN_BOUNDED_RUN
+SCOPE: this bounded direct run observes the planned N; CI inclusion does not establish nominal calibration.
+ELAPSED=157.744
+EXACT_EXIT=0
