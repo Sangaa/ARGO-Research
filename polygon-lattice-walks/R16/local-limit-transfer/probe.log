@@ -1,4 +1,4 @@
-$ python3 -I probe.py
+$ python3 -I /tmp/argo_r16_local_limit_transfer.py
 Python 3.12.16
 exit=0
 directions: 12

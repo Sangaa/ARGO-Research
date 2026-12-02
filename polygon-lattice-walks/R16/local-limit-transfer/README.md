@@ -42,8 +42,8 @@ The numeric prefactor is \(0.075990887731753332\).
 
 The exact source is [probe.py](probe.py), SHA-256 `1fb9f80d42e4d684837a4b4d02d37f512749dd44016ed1cc73311136d51444af`. Runtime: Python 3.12.16.
 
-- `python3 -I probe.py` — direct process exit 0; see [probe.log](probe.log).
-- `python3 -I probe.py --mutate-drop-one` — direct process exit 1 at the 12-direction assertion; see [mutation.log](mutation.log). This negative control demonstrates a failure path.
+- `python3 -I /tmp/argo_r16_local_limit_transfer.py` — direct process exit 0; see [probe.log](probe.log).
+- `python3 -I /tmp/argo_r16_local_limit_transfer.py --mutate-drop-one` — direct process exit 1 at the 12-direction assertion; see [mutation.log](mutation.log). This negative control demonstrates a failure path.
 
 The exact coefficient recurrence and basis-difference checks use integer arithmetic. Covariance and determinant assertions use binary floating point with stated tolerances; they are numerical checks, not formal interval certificates.
 
