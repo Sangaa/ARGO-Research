@@ -89,6 +89,7 @@ class PairedCountsTests(unittest.TestCase):
         })
         self.assertEqual(output["gains_a_over_b"], 0)
         self.assertEqual(output["losses_a_under_b"], 1)
+        self.assertEqual(output["direction_convention"], "gains=A-only (A=1,B=0); losses=B-only (A=0,B=1)")
 
     def test_rejects_mismatched_ids_and_nonbinary_values(self):
         with self.assertRaises(ValueError):
