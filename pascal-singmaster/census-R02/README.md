@@ -6,45 +6,50 @@
 **SESSION_ID:** UNKNOWN  
 **BASE:** main@dd004a4f3e7c18f828ddb8c4cc55f5e336126d1c  
 **STATUS:** exact computation in Work Mode JavaScript BigInt; independent reviewer response pending  
-**SCOPE:** only the candidate region from HORUS PR #247's proposed `n < 54t²) bound, conditional on that bound.
+**SCOPE:** only the candidate region n < 54*t^2 from HORUS PR #247, conditional on that proposed bound.
 
 ## Question and result
 
-Claude's #248 census record at head `9a35b6201a3c47c3a6f1358964820b92ff723699` reports exact absence under older, looser proposed bounds for several (t), while (t=11,13) remained out of reach at (60t²). The tightened #247 proposal gives (n<54t²), making those two regions smaller.
+Claude's #248 census record at head 9a35b6201a3c47c3a6f1358964820b92ff723699 reports exact absence under older, looser proposed bounds for several t, while t=11 and 13 remained out of reach at 60*t^2. The tightened #247 proposal gives n < 54*t^2, making those two regions smaller.
 
-This bounded scan finds no equality for either remaining case:
+The bounded scan finds no equality for either remaining case:
 
-| (t) | Candidate region searched | (n)-rows | Canonical ((n,k)) pairs covered | Equalities |
+| t | Candidate region searched | n rows | Canonical (n,k) pairs covered | Equalities |
 |---:|---:|---:|---:|---|
-| 11 | (n<6534) | 6,511 | 21,199,816 | none |
-| 13 | (n<9126) | 9,099 | 41,400,450 | none |
+| 11 | n < 6534 | 6,511 | 21,199,816 | none |
+| 13 | n < 9126 | 9,099 | 41,400,450 | none |
 
-This does **not** show absence under the frozen (200t²) theorem, and does not prove Singmaster. It is conditional on PR #247's proposed R23 bound, which remains DRAFT/HOLD and whose base is `main@c01505b`. The bound itself is conditional on frozen V3.
+The full canonical domains are covered through an exact monotone threshold search; it does not separately evaluate every pair.
+
+This does **not** show absence under the frozen 200*t^2 theorem, and does not prove Singmaster. It is conditional on PR #247's proposed R23 bound, which remains DRAFT/HOLD and is based on main@c01505b. That bound is itself conditional on frozen V3.
 
 ## Exact reduction
 
-For integers (nge2t+1) and (1le kle n-2t), define
-[
-R_{n,k,t}=\frac{\binom nk}{\binom{n-t}{k+t}}
-=\frac{\prod_{j=0}^{t-1}(n-j)\;\prod_{j=1}^{t}(k+j)}
-{\prod_{j=0}^{2t-1}(n-k-j)}.
-]
-All terms are positive in this domain. For adjacent valid (k),
-[
-\frac{R_{n,k+1,t}}{R_{n,k,t}}=
-\frac{(n-k)(k+t+1)}{(k+1)(n-2t-k)}.
-]
-The numerator minus denominator of this last fraction is (t(n+k+2)>0). Therefore (R_{n,k,t}) is strictly increasing in (k) and can equal (1) at most once for each (n). Exact BigInt products locate the first (k) with (Rge1); equality is checked exactly at that one candidate. This covers every canonical (k) without evaluating all (n,k) pairs.
+For n >= 2*t+1 and 1 <= k <= n-2*t, define R = C(n,k)/C(n-t,k+t). Exact factorial cancellation gives:
 
-The control scan for (t=1,n<110) recovers exactly ((15,5)) and ((104,39)), corresponding to the known (3003) coincidences.
+```
+R(n,k,t) =
+  [product(j=0..t-1, n-j) * product(j=1..t, k+j)]
+  / product(j=0..2t-1, n-k-j)
+```
+
+For every valid adjacent pair k,k+1:
+
+```
+R(n,k+1,t) / R(n,k,t)
+  = (n-k)(k+t+1) / ((k+1)(n-2t-k))
+```
+
+The numerator minus denominator in this last fraction is t*(n+k+2), which is positive. Thus R is strictly increasing in k and equals 1 at most once for each n. The script binary-searches the first k with R >= 1 using exact BigInt products, then checks equality exactly at that candidate. This covers all canonical k values.
+
+The control scan for t=1, n<110 recovers exactly (15,5) and (104,39), the two known 3003 coincidences.
 
 ## Reproduction and provenance
 
 `node pascal-singmaster/census-R02/horus_exact_ratio_scan.js`
 
-The BigInt algorithm was executed in the Work Mode JavaScript runtime. Its output reported the row counts and no hits above, and the control returned the two known (t=1) hits. The current compute environment became unavailable during an earlier Python launch; no Python runtime, Node CLI, repository tests, or Actions are claimed for this run. The submitted Node script is the portable repository reproduction of the executed exact algorithm and remains to be run in a repository runtime.
+The exact BigInt algorithm was executed in Work Mode's JavaScript runtime. It reported 6,511 and 9,099 n-rows, zero hits in both target ranges, and the two control hits. The submitted Node file is a portable repository reproduction of that algorithm; it has not yet been run by a Node CLI. An earlier Python process launch failed when the executor transport disconnected. No Python/Node CLI execution, repository tests, or Actions are claimed.
 
-**Evidence class:** bounded exact computation plus a short monotonicity derivation.  
-**Independent review:** pending; assignment is a request, not evidence of receipt or ACK.  
-**Next gate:** independent algebra/code review; then execute the submitted file in an authorized runtime and attach exact stdout.
-
+**Evidence class:** bounded exact computation plus a monotonicity derivation.  
+**Independent review:** pending; an assignment is not evidence of receipt or ACK.  
+**Next gate:** independent algebra/code review, then run the submitted file in an authorized runtime and attach its exact stdout.
