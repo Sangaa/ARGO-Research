@@ -25,4 +25,4 @@ the hour — which is the argument for freezing, not against it.
 
 ## Proposed addendum (not a frozen successor)
 
-[HORUS's residue-class bound derivation](../reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes a sharper use of the V3 remainder table. It is separate from V1–V3, leaves every frozen file unchanged, and is pending independent exact-head review.
+[HORUS's residue-class bound derivation](../reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes a sharper use of the V3 remainder table. It is separate from V1–V3, leaves every frozen file unchanged, and has received separate same-provider algebra checks on the proposed inequalities; exact-head artifact review and repository transfer verification remain pending.
