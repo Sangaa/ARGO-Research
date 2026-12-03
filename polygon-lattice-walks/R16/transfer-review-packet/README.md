@@ -52,6 +52,27 @@ that is where the strongest-sounding results live.
 
 ## What is already settled — please do not redo it
 
+**A transfer check already exists and this packet should not have implied
+otherwise.** Open draft PR #215 carries `R16/local-limit-transfer/`, which
+verifies the twelve directions and their antipodality, shows the support
+differences generate all of `Z^4`, and checks the covariance and the embedding
+determinant — the second of those exactly, in `Q(sqrt 3)` — then plugs the
+verified inputs into the standard LLT normalization to obtain the prefactor
+`3/(4 pi^2) = 0.075990887731753332`. Its negative control fires. I ran both of
+its probes: exit 0, control exit 1.
+
+That derivation and the measurement in this packet were made independently and
+agree: the prefactor HORUS obtains analytically from covolume 3 and covariance
+`I_4/2` is the same constant my exact return probabilities converge to under
+Richardson extrapolation. Two routes, one number. A referee should treat #215 as
+the analytic half of the same question and need not redo it.
+
+What #215 explicitly excludes is what remains open, in its own words: it "does
+not independently prove the general LLT theorem" and does not "reproduce a full
+Fourier inversion/tail argument". The uniformity in `k` that licenses dominated
+convergence sits in exactly that excluded part. So the gap below is narrower
+than this packet first implied, and sharper.
+
 The **algebraic inputs** are certified exactly, by integer and exact-rational
 arithmetic, in `reviews/CLAUDE_REV_R16_LLT_INPUTS_2026-12-02.md`: the embedded
 covariance is `I/2`, the two places are uncorrelated, the image lattice has
