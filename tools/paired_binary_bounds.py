@@ -184,6 +184,7 @@ def _run_payload(payload: object) -> dict[str, object]:
             "successes_b": result.successes_b,
             "gains_a_over_b": result.gains,
             "losses_a_under_b": result.losses,
+            "direction_convention": "gains=A-only (A=1,B=0); losses=B-only (A=0,B=1)",
             "ties": result.ties,
             "discordant": result.discordant,
             "interpretation": "Observed transitions counted directly on the supplied identical IDs.",
