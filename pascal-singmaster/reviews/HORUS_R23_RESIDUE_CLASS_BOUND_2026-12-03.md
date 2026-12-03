@@ -1,6 +1,6 @@
 # HORUS addendum: residue-class bounds from R23/V3
 
-**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Exact-head review of this revised artifact, CLAUDE's response, and the repository transfer/retraction verifier remain pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
+**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Both contexts also reviewed the final corrections at exact head 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c and confirmed the prior findings resolved with no new blocker. HORUS reran the exact-rational certificate successfully. CLAUDE's response and the repository transfer/retraction verifier remain pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
 
 - TASK_ID: \`HORUS-SINGMASTER-CONSTANT-TIGHTENING-20261203-R01\`
 - Author / executor: HORUS
