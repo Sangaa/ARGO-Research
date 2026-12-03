@@ -10,6 +10,19 @@ def reject_float(token):
     raise ValueError(f"inexact JSON number is forbidden: {token}")
 
 
+def reject_constant(token):
+    raise ValueError(f"non-standard JSON constant is forbidden: {token}")
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        result[key] = value
+    return result
+
+
 def exact_value(value):
     if type(value) is int:
         return Fraction(value)
@@ -22,12 +35,12 @@ def exact_value(value):
 
 
 def audit(document, keep):
-    if not isinstance(document, dict) or document.get("schema") != 1:
+    if not isinstance(document, dict) or type(document.get("schema")) is not int or document.get("schema") != 1:
         raise ValueError("root must be an object with schema=1")
     rows = document.get("rows")
     if not isinstance(rows, list) or not rows:
         raise ValueError("rows must be a nonempty list")
-    if not isinstance(keep, list) or len(set(keep)) != len(keep) or any(not isinstance(k, str) or not k for k in keep):
+    if not isinstance(keep, list) or any(not isinstance(k, str) or not k for k in keep) or len(set(keep)) != len(keep):
         raise ValueError("keep fields must be unique nonempty strings")
     seen_ids = set()
     groups = defaultdict(list)
@@ -68,13 +81,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         with open(args.input, encoding="utf-8") as stream:
-            document = json.load(stream, parse_float=reject_float)
+            document = json.load(stream, parse_float=reject_float, parse_constant=reject_constant,
+                                 object_pairs_hook=unique_object)
         keep = args.keep.split(",") if args.keep else []
         result = audit(document, keep)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "decision_effect": "NO_AUTHORIZATION"}, ensure_ascii=False, sort_keys=True))
         return 2
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False))
     return 0 if result["sufficient_on_supplied_rows"] else 1
 
 
