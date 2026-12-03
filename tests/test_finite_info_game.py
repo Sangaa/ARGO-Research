@@ -122,8 +122,46 @@ class FiniteInfoGameTests(unittest.TestCase):
         import copy
         broken = copy.deepcopy(self.suite)
         broken["examples"][1]["certificate"]["root_options"][0]["value"] = "0"
+        broken["examples"] = [broken["examples"][1]]
+        broken["count"] = 1
         with self.assertRaisesRegex(ValueError, "root option values"):
-            verifier.verify_suite({"examples": [broken["examples"][1]]})
+            verifier.verify_suite(broken)
+
+    def test_independent_verifier_rejects_inconsistent_child_value(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        branch = broken["examples"][1]["certificate"]["policy"]["branches"][0]
+        branch["child_value"] = "999"
+        with self.assertRaisesRegex(ValueError, "wrong child value"):
+            verifier.verify_suite(broken)
+
+    def test_independent_verifier_rejects_extra_posterior_state(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        branch = broken["examples"][1]["certificate"]["policy"]["branches"][0]
+        branch["posterior"]["ghost"] = "0"
+        with self.assertRaisesRegex(ValueError, "posterior state keys"):
+            verifier.verify_suite(broken)
+
+    def test_independent_verifier_rejects_empty_suite_and_parser_mismatches(self):
+        import copy
+        empty = copy.deepcopy(self.suite)
+        empty["examples"] = []
+        with self.assertRaisesRegex(ValueError, "at least one example"):
+            verifier.verify_suite(empty)
+
+        extra_state = copy.deepcopy(self.suite)
+        puzzle = extra_state["examples"][0]["puzzle"]
+        question = puzzle["questions"][0]
+        question["likelihoods"]["ghost"] = dict(question["likelihoods"]["s0"])
+        with self.assertRaisesRegex(ValueError, "exactly the declared states"):
+            verifier.verify_suite({**extra_state, "examples": [extra_state["examples"][0]], "count": 1})
+
+        extra_action = copy.deepcopy(self.suite)
+        puzzle = extra_action["examples"][0]["puzzle"]
+        puzzle["losses"]["ghost"] = dict(puzzle["losses"]["abstain"])
+        with self.assertRaisesRegex(ValueError, "losses must define exactly"):
+            verifier.verify_suite({**extra_action, "examples": [extra_action["examples"][0]], "count": 1})
 
     def test_invalid_probability_mass_is_rejected(self):
         data = dict(self.examples[0]["puzzle"])

@@ -28,6 +28,8 @@ def fail(message: str) -> None:
 
 
 def read_model(raw: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        fail("puzzle must be an object")
     states = tuple(raw["states"])
     if not states or len(set(states)) != len(states):
         fail("states must be nonempty and unique")
@@ -37,21 +39,32 @@ def read_model(raw: dict[str, Any]) -> dict[str, Any]:
 
     questions = []
     names = set()
+    if not isinstance(raw["questions"], list):
+        fail("questions must be a list")
     for q in raw["questions"]:
+        if not isinstance(q, dict):
+            fail("each question must be an object")
         if q["name"] in names:
             fail("duplicate question name")
         names.add(q["name"])
         if not isinstance(q.get("available", True), bool):
             fail("question availability is not Boolean")
-        outcomes = tuple(next(iter(q["likelihoods"].values())).keys())
+        likelihood_map = q.get("likelihoods")
+        if not isinstance(likelihood_map, dict) or set(likelihood_map) != set(states):
+            fail("likelihoods must define exactly the declared states")
+        if any(not isinstance(likelihood_map[s], dict) for s in states):
+            fail("each likelihood row must be an object")
+        outcomes = tuple(likelihood_map[states[0]].keys())
+        if not outcomes:
+            fail("each question must have at least one outcome")
+        if any(tuple(likelihood_map[s].keys()) != outcomes for s in states):
+            fail("question outcome ordering differs by state")
         likelihoods = tuple(
-            tuple(Q(q["likelihoods"][s][o]) for o in outcomes) for s in states
+            tuple(Q(likelihood_map[s][o]) for o in outcomes) for s in states
         )
         if not outcomes or any(sum(row, Fraction()) != 1 or any(x < 0 for x in row)
                                for row in likelihoods):
             fail("invalid likelihood row")
-        if any(tuple(q["likelihoods"][s].keys()) != outcomes for s in states):
-            fail("question outcome ordering differs by state")
         cost = Q(q["cost"])
         if cost < 0:
             fail("negative question cost")
@@ -63,7 +76,12 @@ def read_model(raw: dict[str, Any]) -> dict[str, Any]:
     actions = tuple(raw["actions"])
     if not actions or len(set(actions)) != len(actions):
         fail("actions must be nonempty and unique")
-    losses = tuple(tuple(Q(raw["losses"][a][s]) for s in states) for a in actions)
+    loss_map = raw.get("losses")
+    if not isinstance(loss_map, dict) or set(loss_map) != set(actions):
+        fail("losses must define exactly the declared actions")
+    if any(not isinstance(loss_map[a], dict) or set(loss_map[a]) != set(states) for a in actions):
+        fail("each loss row must define exactly the declared states")
+    losses = tuple(tuple(Q(loss_map[a][s]) for s in states) for a in actions)
     if any(x < 0 for row in losses for x in row):
         fail("negative terminal loss")
     abstain = raw["abstain_action"]
@@ -74,6 +92,8 @@ def read_model(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(certificate, dict):
+        fail("certificate must be an object")
     model = read_model(raw)
     states, questions, actions = model["states"], model["questions"], model["actions"]
     prior, losses = model["prior"], model["losses"]
@@ -101,6 +121,8 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
 
     def audit_tree(node: dict[str, Any], belief: tuple[Fraction, ...],
                    remaining: frozenset[int], path: tuple[str, ...]) -> tuple[Fraction, Fraction, int]:
+        if not isinstance(node, dict):
+            fail(f"policy node must be an object at {path}")
         kind = node.get("kind")
         if kind == "stop":
             action = node.get("action")
@@ -128,6 +150,8 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
                                   for si in range(len(states)))
                 expected[outcome] = (mass, posterior)
         branches = node.get("branches", [])
+        if not isinstance(branches, list) or any(not isinstance(branch, dict) for branch in branches):
+            fail(f"branches must be a list of objects at {path}")
         branch_names = [branch.get("outcome") for branch in branches]
         if len(branch_names) != len(set(branch_names)) or set(branch_names) != set(expected):
             fail(f"missing or duplicated positive-mass branch at {path}")
@@ -140,11 +164,15 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
             if Q(branch["probability"]) != mass:
                 fail(f"wrong branch probability at {path + (outcome,)}")
             supplied_posterior = branch.get("posterior", {})
+            if not isinstance(supplied_posterior, dict) or set(supplied_posterior) != set(states):
+                fail(f"posterior state keys do not match the model at {path + (outcome,)}")
             if {s: Q(supplied_posterior.get(s, "0")) for s in states} != dict(zip(states, posterior)):
                 fail(f"wrong posterior at {path + (outcome,)}")
             child_q, child_loss, child_nodes = audit_tree(
                 branch["policy"], posterior, remaining - {qi}, path + (outcome,)
             )
+            if Q(branch.get("child_value")) != child_q + child_loss:
+                fail(f"wrong child value at {path + (outcome,)}")
             query_cost += mass * child_q
             terminal_loss += mass * child_loss
             node_count += child_nodes
@@ -161,6 +189,10 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
             fail(f"policy is not optimal at {path}")
         return query_cost, terminal_loss, node_count
 
+    if certificate.get("objective") != "expected_question_cost_plus_terminal_loss":
+        fail("objective label does not match the evaluated model")
+    if certificate.get("states") != list(states):
+        fail("certificate state list does not match the puzzle")
     if tuple(Q(certificate["prior"][s]) for s in states) != prior:
         fail("certificate prior does not match puzzle prior")
     if certificate["available_questions"] != [questions[i]["name"] for i in sorted(initially_available)]:
@@ -212,8 +244,17 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
 
 
 def verify_suite(suite: dict[str, Any]) -> list[dict[str, Any]]:
+    if not isinstance(suite, dict) or suite.get("schema") != "finite_info_game_examples_v1":
+        fail("unsupported example suite schema")
+    rows = suite.get("examples")
+    if not isinstance(rows, list) or not rows:
+        fail("example suite must contain at least one example")
+    if suite.get("count") != len(rows):
+        fail("suite count does not match example rows")
     verified = []
-    for row in suite["examples"]:
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("puzzle"), dict):
+            fail("each example must contain a puzzle object")
         verified.append(verify_one(row["puzzle"], row["certificate"]))
     return verified
 
@@ -222,8 +263,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--examples", type=Path, default=Path(__file__).with_name("examples.json"))
     args = parser.parse_args()
-    suite = json.loads(args.examples.read_text(encoding="utf-8"))
-    verified = verify_suite(suite)
+    try:
+        suite = json.loads(args.examples.read_text(encoding="utf-8"))
+        verified = verify_suite(suite)
+    except (AttributeError, IndexError, KeyError, StopIteration, TypeError, ValueError) as error:
+        print(f"INVALID: {error}")
+        return 2
     print(f"VERIFIED {len(verified)} examples; {sum(row['policy_nodes'] for row in verified)} policy nodes")
     for row in verified:
         print(f"{row['puzzle']}: value={row['value']}, nodes={row['policy_nodes']}, root_options={row['root_options']}")
