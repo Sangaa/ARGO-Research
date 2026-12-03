@@ -54,12 +54,14 @@ for residue, delta, L, R, c, expected_lower, expected_upper in rows:
     prev = c - 1
     prev_lower = -F(L) + F(1, prev) + 24 * k / prev**2
     prev_upper = F(R) - 24 * k / prev**2
-    failed_at = "upper" if prev_upper <= 0 else (
-        "lower" if prev_lower >= 0 else None
-    )
-    require(failed_at is not None, f"C-1 unexpectedly passes for {residue}")
+    failed_at = []
+    if prev_upper <= 0:
+        failed_at.append("upper")
+    if prev_lower >= 0:
+        failed_at.append("lower")
+    require(failed_at, f"C-1 unexpectedly passes for {residue}")
     print(f"t mod 6={residue}: C={c}; lower={lower}; upper={upper}; "
-          f"C-1 fails at {failed_at}")
+          f"C-1 fails at {'+'.join(failed_at)}")
 
 # The ±1 class has W=0 only for t>=5. Uniform K(11/24) proves C=27
 # for all t>=5; the sharper exact t=5 delta checks the binding endpoint.
@@ -72,7 +74,7 @@ require(zero27 == F(71849, 97920) and zero27 > 0,
         "sharp W=0 margin at C=27,t=5 changed")
 require(zero26 == F(-45573, 282880) and zero26 <= 0,
         "C=26 should fail the W=0 strict-sign test at t=5")
-require(-F(1) + 24 * k0 / 25 == F(-663023, 42163200),
+require(F(1) - 24 * k0 / 25 == F(-663023, 42163200),
         "C=5 upper failure for residue 0 changed")
 require(-F(3) + F(1, 3) + 24 * k2 / 9 ==
         F(32037487, 45416448),
