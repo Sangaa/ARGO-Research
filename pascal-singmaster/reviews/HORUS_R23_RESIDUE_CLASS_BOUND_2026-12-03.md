@@ -34,7 +34,7 @@ Then \(|d_i|\le\delta(t)t^2\) and \(|z_i|\le u/2+\delta(t)u^2\le a(\delta(t))u\)
 The fifth term uses \(\sum_{m\ge4}|z|^m/m\le |z|^4/[4(1-|z|)]\); \(K\) is increasing over the positive \(\delta\) values used here.
 
 The classwise upper bounds on \(\delta(t)\) are:
-- \\(t\\equiv0,\\pm1\\pmod6\\), so \\(t\\ge5\\) under the scope \\(t\\ge2\\): \\(\\delta(t)\\le11/24\\);
+- \(t\equiv0,\pm1\pmod6\), so \(t\ge5\) under the scope \(t\ge2\): \(\delta(t)\le11/24\);
 - \(t\equiv\pm2\pmod6\), \(t\ge2\): \(\delta(t)\le19/32\);
 - \(t\equiv3\pmod6\), \(t\ge3\): \(\delta(t)\le53/108\).
 
