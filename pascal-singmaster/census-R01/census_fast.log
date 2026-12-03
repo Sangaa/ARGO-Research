@@ -1,0 +1,25 @@
+CENSUS -- frozen bounds, binary search on the cancelled identity
+  t=  2  n <      800       0.0s  NONE
+  t=  3  n <     1800       0.0s  NONE
+  t=  4  n <     3200       0.0s  NONE
+  t=  5  n <     5000       0.1s  NONE
+  t=  6  n <     7200       0.1s  NONE
+  t=  7  n <     9800       0.2s  NONE
+  t=  8  n <    12800       0.2s  NONE
+  t=  9  n <    16200       0.3s  NONE
+  t= 10  n <    20000       0.4s  NONE
+  t= 11  n <    24200       0.6s  NONE
+  t= 12  n <    28800       0.8s  NONE
+  t= 13  n <    33800       1.0s  NONE
+  t= 14  n <    39200       1.4s  NONE
+  t= 15  n <    45000       1.4s  NONE
+  t= 16  n <    51200       1.7s  NONE
+  t= 17  n <    57800       2.1s  NONE
+  t= 18  n <    64800       3.1s  NONE
+  t= 19  n <    72200       3.5s  NONE
+  t= 20  n <    80000       4.2s  NONE
+  t= 21  n <    88200       5.0s  NONE
+  t= 22  n <    96800       5.9s  NONE
+  t= 23  n <   105800       7.3s  NONE
+  t= 24  n <   115200       7.6s  NONE
+  t= 25  n <   125000       9.9s  NONE

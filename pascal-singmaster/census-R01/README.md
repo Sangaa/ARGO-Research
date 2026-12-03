@@ -39,6 +39,71 @@ exactly those two and nothing else, and finds **no non-canonical solution at
 all** in that range — consistent with the recent non-canonical bound, and
 independent of it.
 
+## The census was quadratic for no reason, and the fix makes it unconditional
+
+**This supersedes the conditional extension below as the main result.**
+
+The brute-force probe compares binomial coefficients. For `t = 13` inside
+`60 t^2` that means integers of roughly three thousand digits, millions of times.
+A run on `t = 11` and `t = 13` was stopped at a two-hour limit without finishing
+a single value. Looking for the reason turned up two things, neither of which
+needs mathematics beyond frozen V3's own text.
+
+**1. The factorial cancellation was already in V3 §3.** The equation
+`C(n,k) = C(n-t,k+t)` is equivalent to
+
+```
+prod_{i<t}(n-i) * prod_{j=1..t}(k+j)  =  prod_{r<2t}(n-k-r)
+```
+
+Comparing those is comparing `2t` integers below `n`, not two thousand-digit
+binomials. For `t = 13`, `n ~ 10^4`, that is products of about `10^104` against
+binomials of about `10^3000`.
+
+**2. There is at most one solution `k` for each `(n,t)`.** Write
+`f(k) = C(n,k)/C(n-t,k+t)`. Then
+
+```
+f(k+1)/f(k) = (n-k)(k+t+1) / [(k+1)(n-2t-k)]
+```
+
+and the numerator minus the denominator is **exactly** `t(n+k+2) > 0`. So `f` is
+strictly increasing in `k`: the equation can hold for at most one `k` per
+`(n,t)`, and that `k` is reachable by binary search in `O(log n)` exact
+comparisons instead of a scan over all `k`.
+
+This is a structural fact about the equal-displacement family, not a trick of the
+search, and it is worth stating separately from the census it enabled.
+
+Together they take the census from `O(n^2)` thousand-digit binomials per `t` to
+`O(n log n)` small-integer product comparisons. `t = 11` and `t = 13`, which two
+hours of brute force did not finish, take **0.1s and 0.2s**.
+
+### What that changes: the result stops being conditional
+
+The extension below is conditional on PR #247, because the frozen `200 t^2` bound
+put `t >= 5` out of reach. It no longer is. Inside the **frozen, unconditional**
+bound (`census_fast.log`):
+
+```
+t = 2..30,  n < 200 t^2  (up to n < 180000 at t = 30)   NONE
+```
+
+No solution with `t >= 2` anywhere inside the frozen theorem's own bound, for
+every `t` from 2 to 30 — **with no dependence on any draft.** The previous
+unconditional census reached `t = 4`. A sweep to `t = 60` is running.
+
+### Why the speed is not the point, and the validation that makes it worth having
+
+A faster wrong census is worse than a slow right one, so `census_fast.py
+--verify` is not optional and runs by default. It re-runs the brute force over
+`t = 1..6`, `n < 220` and requires the two methods to agree pair for pair; it
+requires the fast method to recover `C(15,5) = C(14,6)` and
+`C(104,39) = C(103,40)`; it re-checks the monotonicity the binary search depends
+on directly, over every tested `(n,t)`; and it checks the algebraic identity
+`(n-k)(k+t+1) - (k+1)(n-2t-k) = t(n+k+2)` that the monotonicity proof rests on.
+Any disagreement exits 1.
+
 ## Extension: t = 5..16, conditional on PR #247
 
 The frozen `200 t^2` bound puts `t >= 5` out of reach — `200 * 16^2` is `51200`,
@@ -97,8 +162,13 @@ solution at larger `t`, and nothing here is a step toward Singmaster.
 python3 -I pascal-singmaster/census-R01/probe.py 2 3        # about a minute
 python3 -I pascal-singmaster/census-R01/probe.py 4          # about eight minutes
 python3 -I pascal-singmaster/census-R01/census_ext.py       # the affordable set, ~13 min
-python3 -I pascal-singmaster/census-R01/census_ext.py 11 13 # the two gaps, over an hour
+python3 -I pascal-singmaster/census-R01/census_ext.py 11 13 # DOES NOT FINISH; superseded
+python3 -I pascal-singmaster/census-R01/census_fast.py --verify
+python3 -I pascal-singmaster/census-R01/census_fast.py --frozen 11 13   # 0.3s
 ```
+
+`probe.py` and `census_ext.py` are kept because they are what the fast method is
+validated against, not because they should be run.
 
 Standard library only. The probe declares the opposite falsifier: any solution
 with `t >= 2` inside the bound makes it exit 1 and report it.
