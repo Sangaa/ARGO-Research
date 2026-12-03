@@ -20,6 +20,7 @@ def load_module(name, path):
 
 solver = load_module("finite_info_game_solver", TOOLS / "solver.py")
 generator = load_module("finite_info_game_generator", TOOLS / "generate_examples.py")
+verifier = load_module("finite_info_game_verifier", TOOLS / "verify_examples.py")
 
 
 class FiniteInfoGameTests(unittest.TestCase):
@@ -111,6 +112,18 @@ class FiniteInfoGameTests(unittest.TestCase):
             solver.solve(puzzle, remaining_mask=-1)
         with self.assertRaisesRegex(ValueError, "remaining_mask"):
             solver.solve(puzzle, remaining_mask=(1 << len(puzzle.questions)))
+
+    def test_independent_verifier_checks_all_policy_nodes_and_root_options(self):
+        checked = verifier.verify_suite(self.suite)
+        self.assertEqual(len(checked), 10)
+        self.assertEqual(sum(row["policy_nodes"] for row in checked), 40)
+
+    def test_independent_verifier_rejects_corrupted_certificate(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        broken["examples"][1]["certificate"]["root_options"][0]["value"] = "0"
+        with self.assertRaisesRegex(ValueError, "root option values"):
+            verifier.verify_suite({"examples": [broken["examples"][1]]})
 
     def test_invalid_probability_mass_is_rejected(self):
         data = dict(self.examples[0]["puzzle"])

@@ -21,10 +21,11 @@ where `P(o|b,q)=Σ_s b(s)P(o|s,q)` and `b^{q,o}(s)=b(s)P(o|s,q)/P(o|b,q)`. All i
 ```sh
 python3 -I active-perception/finite-info-game-r01/generate_examples.py --seed 9276 --count 10 --output active-perception/finite-info-game-r01/examples.json
 python3 -I tests/test_finite_info_game.py
+python3 -I active-perception/finite-info-game-r01/verify_examples.py
 python3 -I active-perception/finite-info-game-r01/play.py --example 1 --seed 1
 ```
 
-The committed seed produces ten examples with complete policy trees, exact root-option values, expected query cost, expected terminal loss, and the gap to the next root choice. The suite includes a matched-world pair where changing only the terminal loss matrix changes the unique optimal first question (`q3` versus `q1`), an honest abstention case, four distinct optimal question choices across the generated cases, and controls for raw entropy-greedy and cheapest-first rules. The finite generator rejection-samples until these coverage conditions hold; the resulting ten examples are not a random sample from any real population.
+The committed seed produces ten examples with complete policy trees, exact root-option values, expected query cost, expected terminal loss, and the gap to the next root choice. `verify_examples.py` uses a separate exact-rational evaluator, not `solver.solve`, to check each policy node, branch probability/posterior, legal question, objective decomposition, and root alternative. At the committed seed it reports ten examples and forty policy nodes verified. The suite includes a matched-world pair where changing only the terminal loss matrix changes the unique optimal first question (`q3` versus `q1`), an honest abstention case, four distinct optimal question choices across the generated cases, and controls for raw entropy-greedy and cheapest-first rules. The finite generator rejection-samples until these coverage conditions hold; the resulting ten examples are not a random sample from any real population.
 
 Example `case-06-25` has a unique exact optimum `q2`, while raw entropy-greedy chooses `q1`; forcing that first question and then using the optimal continuation costs `23/480` more in expected objective value. This is a bounded counterexample to using raw entropy reduction as a universal decision rule, not a general theorem about greedy methods.
 
