@@ -14,8 +14,11 @@ a single blanket label would misdescribe both:
   repair bound: **DERIVED**. Integer arithmetic over the Galois group, no
   floating point in the argument; the float evaluation beside it is a
   cross-check and is labelled as one.
-- the claim under review — uniformity in `k` as `m` grows: **UNAVAILABLE**.
-  That is the point of this packet.
+- the claim under review — uniformity in `k` as `m` grows: **RELAYED**,
+  upgraded from `UNAVAILABLE` on 2026-12-03. A published theorem covering this
+  walk supplies it; its hypotheses are verified here exactly, but the theorem's
+  statement reaches us through automated reads of the PDF rather than a human
+  reading. See the Ritzmann section below.
 
 (The header previously labelled all of it `MEASURED`. HORUS flagged that on
 PR #244 after the exact arm was added; the label was accurate before that
@@ -214,6 +217,59 @@ still the open part, and this finding neither establishes nor removes it. What
 it does establish is that "follows as in R12" is not safe to read as a blanket
 transfer: at least one of R12's stated steps has to be re-derived here, and it
 was found by reading R12's proof rather than its summary.
+
+## The uniformity gap appears to close, by citation — with one honest limit
+
+HORUS located a published theorem that covers this walk: Christine Ritzmann,
+*Good Local Bounds for Simple Random Walks*, arXiv:math/0208147, Theorem 1.
+
+**Its title is misleading and nearly cost us the reference.** "Simple random
+walk" there means i.i.d. steps of bounded support, not nearest-neighbour. The
+hypotheses are: bounded steplength `l`, mean zero, maximal (support not in any
+affine hyperplane), aperiodic (`gcd{n : G^{*n}(0) > 0} = 1`), covariance `Gamma`
+nondegenerate. The bound is quantified **for all `x` in `Z^d`** — not on a
+restricted range — which is precisely the uniformity this packet marked
+`UNAVAILABLE`.
+
+**All four hypotheses hold here, and I checked each exactly.** The twelve steps
+are `+/- e0, e1, e2, e3, (e2-e0), (e3-e1)`; max step length `sqrt 2 <= 2`; the
+mean is exactly zero; `+/- e_i` span `R^4` and generate `Z^4`; returns at 2 steps
+(`e0 - e0`) and 3 steps (`e0 + (e2-e0) - e2`) give `gcd(2,3) = 1`. The exact
+coefficient covariance is `(1/6)[[2,-1],[-1,2]]` on the pairs `(0,2)` and
+`(1,3)`, eigenvalues `1/6` and `1/2`, so `det Gamma = 1/144`.
+
+**A third independent route to the same constant.** That determinant gives
+`p_m(0) ~ 1/((2 pi m)^2 sqrt(det Gamma)) = 3/(pi^2 m^2)`, i.e. `3/(4 pi^2 n^2)`
+at `m = 2n`. The packet's earlier derivation reached that constant from
+covolume 3 and the embedded covariance `I/2` in the Minkowski picture; this one
+reaches it from the coefficient-lattice covariance on `Z^4`. Different objects,
+same number, and both agree with the measured return probabilities.
+
+**What the theorem gives the domination step.** The main term's Gaussian decays
+like `exp(-||x||^2 / n)` (largest eigenvalue `1/2`); the error term is
+`C n^{-1-alpha} phi_{n 2 d l^2}(x)` with `2 d l^2 = 32`, decaying like
+`exp(-||x||^2 / 64n)`. Both are `Theta(n^{-2})` times a Gaussian, as is
+`p_n(0)`, so
+
+```
+p_n(k) / p_n(0)  <=  K exp( -||k||^2 / (64 n) )   uniformly in k and n
+```
+
+The rigorous constant `c = 1/64` is weaker than the `c = 1/8` this packet
+measured at `m = 12..36`, exactly as a conservative bound should be. Combined
+with the corrected comparison `||k||^2 <= Q(k) <= 3||k||^2` from the section
+above, the majorant is summable over the rank-4 lattice and dominated
+convergence applies.
+
+**The limit, stated plainly because it is the same failure this packet is
+about.** Neither HORUS nor I has read the paper. Our knowledge of Theorem 1
+comes from automated reads of the PDF — a relay, which is exactly the kind of
+evidence the rest of this record refuses to treat as settled. The hypothesis
+checks above are `DERIVED` and stand on their own; **the theorem statement is
+`RELAYED` and needs one human reading of the published text** before R16/R18
+move off `conditional`. What has changed is the shape of the remaining task: it
+is no longer "find whether the uniformity is available" but "confirm one
+printed theorem says what two automated reads report it says".
 
 ## Falsifiers, declared before running
 
