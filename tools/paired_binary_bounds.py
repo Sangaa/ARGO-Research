@@ -16,6 +16,7 @@ from typing import TextIO
 
 @dataclass(frozen=True)
 class MarginalBounds:
+    """Conditional coupling bounds: gains are A-only (A=1, B=0); losses are B-only (A=0, B=1)."""
     population_id: str
     population_size: int
     successes_a: int
@@ -32,6 +33,7 @@ class MarginalBounds:
 
 @dataclass(frozen=True)
 class PairedCounts:
+    """Observed matched counts: gains are A-only (A=1, B=0); losses are B-only (A=0, B=1)."""
     population_size: int
     successes_a: int
     successes_b: int
@@ -163,6 +165,7 @@ def _run_payload(payload: object) -> dict[str, object]:
             "successes_b": result.successes_b,
             "gain_count_bounds": list(result.gains),
             "loss_count_bounds": list(result.losses),
+            "direction_convention": "gains=A-only (A=1,B=0); losses=B-only (A=0,B=1)",
             "discordant_count_bounds": list(result.discordant),
             "attainable_gain_loss_pairs": [list(pair) for pair in result.gain_loss_pairs],
             "interpretation": (
@@ -180,7 +183,7 @@ def _run_payload(payload: object) -> dict[str, object]:
             "successes_a": result.successes_a,
             "successes_b": result.successes_b,
             "gains_a_over_b": result.gains,
-            "losses_a_to_b": result.losses,
+            "losses_a_under_b": result.losses,
             "ties": result.ties,
             "discordant": result.discordant,
             "interpretation": "Observed transitions counted directly on the supplied identical IDs.",
