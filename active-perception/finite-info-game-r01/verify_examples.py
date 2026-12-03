@@ -102,6 +102,9 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
     prior, losses = model["prior"], model["losses"]
     initially_available = frozenset(i for i, q in enumerate(questions) if q["available"])
 
+    if certificate.get("puzzle") != raw.get("name", "unnamed"):
+        fail("certificate puzzle name does not match the model")
+
     def terminal_risk(belief: tuple[Fraction, ...], action_i: int) -> Fraction:
         return sum((p * loss for p, loss in zip(belief, losses[action_i])), Fraction())
 

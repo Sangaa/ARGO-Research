@@ -157,6 +157,13 @@ class FiniteInfoGameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "prior must define exactly"):
             verifier.verify_suite(broken)
 
+    def test_independent_verifier_rejects_mismatched_puzzle_name(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        broken["examples"][1]["certificate"]["puzzle"] = "insufficient-evidence-control"
+        with self.assertRaisesRegex(ValueError, "puzzle name does not match"):
+            verifier.verify_suite(broken)
+
     def test_independent_verifier_rejects_empty_suite_and_parser_mismatches(self):
         import copy
         empty = copy.deepcopy(self.suite)
