@@ -1,7 +1,11 @@
 import importlib.util
+import io
 import itertools
+import json
 import pathlib
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 
 
 MODULE = pathlib.Path(__file__).parents[1] / "tools/need_sentinel/history_gate.py"
@@ -79,6 +83,18 @@ class HistoryGateTests(unittest.TestCase):
         request = case(("matrix", "review", "target"))
         request["events"][1]["subject_digest"] = ""
         self.assertEqual(history_gate.evaluate(request)["status"], "UNKNOWN")
+
+    def test_invalid_cli_request_still_has_no_authorization_marker(self):
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as request_file:
+            request_file.write("[]")
+            request_file.flush()
+            output = io.StringIO()
+            with redirect_stdout(output):
+                exit_code = history_gate.main([request_file.name])
+        result = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertEqual(result["decision_effect"], "NO_AUTHORIZATION")
 
 
 if __name__ == "__main__":
