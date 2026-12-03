@@ -1,0 +1,76 @@
+# Run against PR #152 head 00f9f1735839d3a4ee9c2b36cc7cc39e8d2ca0c0, with that
+# branch's in-work-experience-evidence-capture/ files present. This review
+# branch does not carry THOTH's files, so reproducing this log needs a
+# checkout of thoth/in-work-integration-notebook-20261129-r01.
+# Reviewer: CLAUDE. Date: 2026-12-03. Live main at review time: dd004a4f3e7c.
+
+reading PR #152's artifacts from in-work-experience-evidence-capture/
+
+ARM 1 -- reproducing the 15 identities R10 declares
+  ok    R10's table covers exactly the five rounds (R03, R04, R05, R06, R09)
+  ok    R03 exits 0
+  ok    R03 Git blob reproduces
+  ok    R03 script SHA-256 reproduces
+  ok    R03 REPLAYED STDOUT SHA-256 reproduces
+  ok    R04 exits 0
+  ok    R04 Git blob reproduces
+  ok    R04 script SHA-256 reproduces
+  ok    R04 REPLAYED STDOUT SHA-256 reproduces
+  ok    R05 exits 0
+  ok    R05 Git blob reproduces
+  ok    R05 script SHA-256 reproduces
+  ok    R05 REPLAYED STDOUT SHA-256 reproduces
+  ok    R06 exits 0
+  ok    R06 Git blob reproduces
+  ok    R06 script SHA-256 reproduces
+  ok    R06 REPLAYED STDOUT SHA-256 reproduces
+  ok    R09 exits 0
+  ok    R09 Git blob reproduces
+  ok    R09 script SHA-256 reproduces
+  ok    R09 REPLAYED STDOUT SHA-256 reproduces
+ARM 2 -- substantiating 'not an agent evaluation' from the code
+  ok    R03 imports nothing that could reach a file, a socket or a random source (imports: collections)
+  ok    R03 never calls open/input/eval/exec
+  ok    R03 contains no float literal
+  ok    R04 imports nothing that could reach a file, a socket or a random source (imports: collections, itertools)
+  ok    R04 never calls open/input/eval/exec
+  ok    R04 contains no float literal
+  ok    R05 imports nothing that could reach a file, a socket or a random source (imports: fractions, itertools)
+  ok    R05 never calls open/input/eval/exec
+  ok    R05 contains no float literal
+  ok    R06 imports nothing that could reach a file, a socket or a random source (imports: fractions, math)
+  ok    R06 never calls open/input/eval/exec
+  ok    R06 contains no float literal
+  ok    R09 imports nothing that could reach a file, a socket or a random source (imports: itertools)
+  ok    R09 never calls open/input/eval/exec
+  ok    R09 contains no float literal
+ARM 3 -- did the four asks of the earlier review land?
+fixture cases: 6
+oracle (('USE', 2, 2, 2), ('REJECT', 2, 2, 2), ('HOLD', 2, 2, 2)) pooled_decisions 6
+always_use (('USE', 2, 2, 2), ('REJECT', 0, 0, 2), ('HOLD', 0, 0, 2)) pooled_decisions 2
+always_reject (('USE', 0, 0, 2), ('REJECT', 2, 2, 2), ('HOLD', 0, 0, 2)) pooled_decisions 2
+always_hold (('USE', 0, 0, 2), ('REJECT', 0, 0, 2), ('HOLD', 2, 2, 2)) pooled_decisions 2
+lucky_decisions (('USE', 2, 0, 2), ('REJECT', 2, 0, 2), ('HOLD', 2, 0, 2)) pooled_decisions 6
+malformed inputs rejected: 4
+PASS: scorer smoke test only; no model evaluated
+  ok    ask 1, an unbalanced fixture exists: (32, 4, 4), (4, 32, 4), (4, 4, 32)
+  ok    ask 2, an assertion fires when a class is missing ('pooled score cannot stand alone')
+  ok    ask 2, the negative case is exercised, not merely guarded
+  ok    ask 3, the earlier review's imbalance result is now a STANDING ASSERTION: a uniformly-3/4 worker is ranked below a constant strategy once one class dominates
+  ok    ask 4, the joint score's two-sided error is DEMONSTRATED by exhausting all 16 subsets, not asserted in prose
+        (R03's own GOLD is still (2, 2, 2))
+ARM 4 -- the residual gap
+  ok    R05 does NOT import R03: the imbalance regression guards R05's own report(), a parallel implementation, not R03's score()
+  ok    R05 defines its own scorer
+fixture cases: 6
+oracle (('USE', 2, 2, 2), ('REJECT', 2, 2, 2), ('HOLD', 2, 2, 2)) pooled_decisions 6
+always_use (('USE', 2, 2, 2), ('REJECT', 0, 0, 2), ('HOLD', 0, 0, 2)) pooled_decisions 2
+always_reject (('USE', 0, 0, 2), ('REJECT', 2, 2, 2), ('HOLD', 0, 0, 2)) pooled_decisions 2
+always_hold (('USE', 0, 0, 2), ('REJECT', 0, 0, 2), ('HOLD', 2, 2, 2)) pooled_decisions 2
+lucky_decisions (('USE', 2, 0, 2), ('REJECT', 2, 0, 2), ('HOLD', 2, 0, 2)) pooled_decisions 6
+malformed inputs rejected: 4
+PASS: scorer smoke test only; no model evaluated
+  ok    R03.score() REFUSES any fixture but its balanced GOLD, so it cannot be regression-tested against imbalance without editing the module
+        -> fix: have R05 import R03's score(), or parameterize R03's GOLD. Either wires the test to the artifact it protects.
+
+RESULT=PASS
