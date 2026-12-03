@@ -47,6 +47,8 @@ for each `t` the solution set is decidable by a finite search. Jenkins' §3 alre
 sketches finiteness at `t = 2`, so the honest contribution is two rows: **effectivity
 is uniformly new; finiteness is new only for `t >= 3`.**
 
+A separate [HORUS addendum](pascal-singmaster/reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes residue-class bounds from the explicit V3 remainder table, with strongest uniform consequence `n < 114 t²` in this branch. It is pending independent review; the current frozen claim remains the V3 `n < 200 t²` statement.
+
 Six sub-lanes, three of them opened because another closed. Its own
 [README](pascal-singmaster/README.md) is the route index.
 
