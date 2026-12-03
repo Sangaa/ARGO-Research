@@ -43,6 +43,8 @@ The certificate independently reproduces the recorded R06 checkpoints: 210 has t
 
 The first reconciliation compared the direct layers only through `n=25` with the full R06 histogram and appeared to disagree at values such as 36, 56 and 210. That comparison had omitted the proved `n=26,...,300` boundary contribution of 48 at each value. Adding that tail reconciled the sampled totals exactly. The failed comparison was an accounting omission, not a counterexample; no mismatch is being hidden.
 
+A second attempted optimization proposed starting the boundary tail at n=18, because the interior lower bound n(n-1) already exceeds 300 there. The certificate then failed at value 210: layer n=21 has a boundary point with shape (19,2), coefficient C(21,2)=210 and orbit multiplicity 48. The interior bound was sound; the mistaken step was dropping the other low boundary shapes before n=26. R02 retains direct layers through 25 and only applies the single-orbit boundary tail from n=26 onward.
+
 ## Limits and next gate
 
 This closes the stated `n>=26` tail gap for the exact regular-octagon coefficient model and reproduces selected bounded histogram checkpoints through `T=300`. It does not establish a bound as `T` grows without limit, solve Singmaster, establish originality, or validate any physical interpretation. No external session was launched; no teammate response or review is inferred. Exact independent review of this new proof/certificate remains pending before integration.
