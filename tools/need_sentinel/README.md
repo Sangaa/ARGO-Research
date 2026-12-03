@@ -98,6 +98,17 @@ cost parameters can reproduce the optimum; the comparison is against the
 stated fixed baselines, not a claim that Bayesian methods universally
 outperform deterministic optimization. The likelihoods and priors are
 synthetic assumptions, not calibrated from house records.
+
+For a general prior `p=P(G)`, the target miss probability is `(1+2p)/4` and
+the posterior after a miss is `3p/(1+2p)`. The continuation choice after a
+miss switches from STOP to FULL at posterior `3/10`, equivalently at `p=1/8`.
+The global first-policy regions among the four declared choices are: STOP for
+`0 ≤ p < 1/32`; STOP and target-then-STOP tie at `p=1/32` with value `1/32`;
+target-then-STOP for `1/32 < p < 1/8`; both target continuations tie at
+`p=1/8` with value `13/128`; and target-then-FULL for `1/8 < p ≤ 1`.
+FULL-first is strictly dominated throughout, since target-then-FULL costs at
+most `149/640 < 3/10`. The evaluator reports every optimal policy and minimum
+cost at the two tie points instead of assuming a unique winner.
 Regardless of the chooser's output, only the deterministic gate reports its
 advisory status, and no component authorizes an operational action. A future
 operational use would need an authenticated source for the actual latest

@@ -40,8 +40,6 @@ def evaluate(prior_good: F) -> dict[str, object]:
     }
     minimum = min(costs.values())
     winners = [name for name, cost in costs.items() if cost == minimum]
-    if len(winners) != 1:
-        raise AssertionError(f"expected a unique optimum, got {winners}")
 
     return {
         "prior_good": str(prior_good),
@@ -54,16 +52,20 @@ def evaluate(prior_good: F) -> dict[str, object]:
         "miss_probability": str(miss_probability),
         "posterior_good_after_miss": str(posterior_good_after_miss),
         "policy_costs": {name: str(cost) for name, cost in costs.items()},
-        "optimal_policy": winners[0],
+        "optimal_policy": winners[0] if len(winners) == 1 else "tie",
+        "optimal_policies": winners,
+        "minimum_cost": str(minimum),
         "decision_effect": "NO_AUTHORIZATION",
     }
 
 
 def evaluate_all() -> dict[str, dict[str, object]]:
-    """Return two exact cases where a miss crosses or stays below FULL_COST."""
+    """Return two interior cases and both exact global decision boundaries."""
     return {
         "1/4": evaluate(F(1, 4)),
         "1/16": evaluate(F(1, 16)),
+        "1/32": evaluate(F(1, 32)),
+        "1/8": evaluate(F(1, 8)),
     }
 
 
@@ -78,11 +80,24 @@ def main() -> int:
         if (row["posterior_good_after_miss"], row["optimal_policy"],
                 row["policy_costs"][policy]) != (posterior, policy, cost):
             return 1
+    if results["1/32"]["optimal_policies"] != ["stop", "target_then_stop_on_miss"]:
+        return 1
+    if results["1/32"]["minimum_cost"] != "1/32":
+        return 1
+    if results["1/8"]["optimal_policies"] != [
+        "target_then_stop_on_miss", "target_then_full_on_miss"
+    ]:
+        return 1
+    if results["1/8"]["minimum_cost"] != "13/128":
+        return 1
+    if any("full_first" in row["optimal_policies"] for row in results.values()):
+        return 1
     print(json.dumps({"model": "synthetic_state_dependent_query_r01",
                       "cases": results,
                       "limits": [
                           "Synthetic likelihoods and losses are not operational estimates.",
                           "The four policies exhaust only the stated single-use query set.",
+                          "Exact ties are reported as all optimal policies rather than rejected.",
                           "The deterministic history gate remains the final status check.",
                           "The chooser does not establish actual checkpoint freshness or authorize action.",
                       ]}, indent=2, sort_keys=True))

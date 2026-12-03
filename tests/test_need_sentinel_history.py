@@ -91,6 +91,19 @@ class HistoryGateTests(unittest.TestCase):
         self.assertEqual(results["1/16"]["optimal_policy"], "target_then_stop_on_miss")
         self.assertEqual(results["1/16"]["policy_costs"]["target_then_stop_on_miss"], "7/128")
 
+    def test_state_dependent_query_model_reports_exact_ties(self):
+        results = query_choice.evaluate_all()
+        self.assertEqual(results["1/32"]["optimal_policy"], "tie")
+        self.assertEqual(results["1/32"]["optimal_policies"], [
+            "stop", "target_then_stop_on_miss"
+        ])
+        self.assertEqual(results["1/32"]["minimum_cost"], "1/32")
+        self.assertEqual(results["1/8"]["optimal_policy"], "tie")
+        self.assertEqual(results["1/8"]["optimal_policies"], [
+            "target_then_stop_on_miss", "target_then_full_on_miss"
+        ])
+        self.assertEqual(results["1/8"]["minimum_cost"], "13/128")
+
     def test_complete_gate_outcomes_remain_advisory_under_query_model(self):
         good = history_gate.evaluate(case(("matrix", "review", "target")))
         bad = history_gate.evaluate(case(("review", "matrix", "target")))
