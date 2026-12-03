@@ -70,6 +70,17 @@ class HistoryGateTests(unittest.TestCase):
         self.assertEqual(duplicate_order_result["status"], "UNKNOWN")
         self.assertEqual(duplicate_order_result["reason"], "EVENT_ORDER_AMBIGUOUS")
 
+    def test_missing_required_event_kind_has_specific_reason(self):
+        request = case(("matrix", "review", "target"))
+        request["events"] = [
+            event for event in request["events"] if event["kind"] != "review"
+        ]
+        result = history_gate.evaluate(request)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertEqual(result["reason"], "REQUIRED_EVENT_MISSING")
+        self.assertEqual(result["retrieve"], "event_order_and_binding")
+        self.assertEqual(result["decision_effect"], "NO_AUTHORIZATION")
+
     def test_invalid_tree_digest_is_unknown(self):
         self.assertEqual(history_gate.evaluate({})["status"], "UNKNOWN")
 
