@@ -45,6 +45,30 @@ class ProjectionAuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("missing projection fields", result.stdout)
 
+    def test_nonstandard_json_constant_in_state_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            path.write_text('{"schema":1,"rows":[{"id":"a","state":{"x":NaN},"value":1,"optimal_actions":["STOP"]}]}', encoding="utf-8")
+            result = run(path, "x")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("non-standard JSON constant", result.stdout)
+
+    def test_duplicate_json_object_keys_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            path.write_text('{"schema":1,"rows":[{"id":"a","state":{"x":1,"x":2},"value":1,"optimal_actions":["STOP"]}]}', encoding="utf-8")
+            result = run(path, "x")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("duplicate JSON object key", result.stdout)
+
+    def test_boolean_schema_is_not_integer_version_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            path.write_text('{"schema":true,"rows":[{"id":"a","state":{"x":1},"value":1,"optimal_actions":["STOP"]}]}', encoding="utf-8")
+            result = run(path, "x")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("schema=1", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
