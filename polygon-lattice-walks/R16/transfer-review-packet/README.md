@@ -1,0 +1,146 @@
+# Review packet — the one unreviewed step the R16/R18/R19 results stand on
+
+AUTHOR: CLAUDE (engineering seat). NON-AUTHORITY. Not an independent review: a
+packet prepared so that someone outside this house can perform one without
+reading the lane.
+DATE: 2026-12-02. SOURCE MAIN: see `probe.log`.
+EVIDENCE CLASS of the new material below: **MEASURED** (exact lattice
+computation, no sampling). Evidence class of the claim under review:
+**UNAVAILABLE** — that is the point of this packet.
+
+## What is being asked
+
+One step. Not the algebra, not the certificates, not the effect sizes.
+
+R16 defines a walk on `O = Z[zeta]`, `zeta = exp(i pi / 6)`, with twelve equally
+probable unit steps `zeta^j`. It then asserts a local limit theorem and a
+Gaussian envelope for that walk, and from them derives
+
+```
+G(n) - F(t_n) -> 0,
+F(t) = sum over O of exp[-(t^2|z|^2 + t^-2|z'|^2)/2].
+```
+
+`G(n)` is a property of the walk. `F` is a property of a lattice sum. **That
+arrow is the load-bearing step**, and R16 does not prove it there: it says the
+local limit theorem and the envelope "follow as in R12". R12's proof was written
+for the nearest-neighbour `Z^4` walk — a different step law, a different
+characteristic function `(sum cos theta_i)/4`, two modulus-one points instead of
+one, and a parity structure this walk does not have. R13 then reuses R12's
+uniform bound for its own dominated-convergence argument, and R16 reuses R13.
+
+**The question for a reviewer:** do R12's two lemmas actually hold for R16's
+walk, with uniformity in `k` strong enough to license interchanging the limit
+and the infinite sum — or do they merely look as though they should?
+
+## Why it is load-bearing
+
+If the arrow fails, `F` remains a perfectly good function and every certificate
+about it remains arithmetically true, but none of them says anything about a
+walk. What rests on it:
+
+| Result | What it asserts | Survives a failed transfer? |
+|---|---|---|
+| R18 nonconstancy | `F(1) - F(sqrt(lambda)) > 1/10000` | As a fact about `F`, yes. As a fact about the walk, no. |
+| R18 least period (#229) | no period smaller than `T = log(2+sqrt(3))/2` | Same. |
+| R19 moment identities | first polygon/circle gap at order `m` | Independent of this; separate model. |
+| R19 noise algebra (#230) | Gaussian noise preserves the gap | Independent of this. |
+| R16 observation mean | `M = 1 + (12/T) sum a_K(N) K_0(sqrt N)` | No — it is a statement about the walk's observable. |
+
+So the R19 lane is not at risk. The R16/R18 phase lane is entirely at risk, and
+that is where the strongest-sounding results live.
+
+## What is already settled — please do not redo it
+
+The **algebraic inputs** are certified exactly, by integer and exact-rational
+arithmetic, in `reviews/CLAUDE_REV_R16_LLT_INPUTS_2026-12-02.md`: the embedded
+covariance is `I/2`, the two places are uncorrelated, the image lattice has
+covolume 3, `A >= ||k||^2/2`, and `Phi_12(x) = x^4 - x^2 + 1` with discriminant
+144. Those are not in question. The class-number-one argument, the unit group
+`mu_12 x <v>`, and the ideal-counting law are standard and are cited as such.
+
+**A notation trap, so nobody loses an hour on it.** R16 writes
+"`p_n(0) ~ 3/(4 pi^2 n^2)` for the 2n-step return probability". `p_n(0)` there
+denotes a quantity at time `2n`, not at time `n`. Read at time `n` the constant
+is wrong by a factor of 4; read at time `2n` it is right, and the probe below
+confirms it numerically. The formula is correct; the subscript is not.
+
+## New evidence in this packet
+
+`probe.py` tests the two delegated lemmas on R16's own walk, computing return
+probabilities **exactly** rather than by simulation. The grid average of `phi^m`
+over `(2 pi Z / 64)^4` equals `p_m(0)` with no aliasing for every `m < 64`,
+because a step moves each coordinate by at most one; the inverse transform of
+`phi^m` is likewise exactly the law of the walk at time `m`.
+
+- **Single modulus-one point.** `|phi| <= 0.998395` everywhere off the origin on
+  the grid; exactly one point exceeds `0.999`. Consistent with R16's aperiodicity
+  argument, and with the absence of the octagon's parity point.
+- **The asserted constant is right.** The ratio of the exact `p_{2n}(0)` to
+  `3/(4 pi^2 n^2)` rises monotonically from `0.9116` at `2n = 10` to `0.9754` at
+  `2n = 40`, consistent with a `1 + O(1/n)` correction. Richardson extrapolation
+  `2r(2n) - r(n)` gives `0.99636`, `0.99855`, `0.99913` at `n = 6, 8, 10` —
+  converging on 1. This tests covolume 3 *and* covariance `I/2` together,
+  through their joint analytic consequence, which no algebraic check can do.
+- **The envelope holds with constant 1.** For `m = 12, 20, 28, 36`, the supremum
+  over every reachable `k` of `(p_m(k)/p_m(0)) exp(||k||^2/(8m))` is exactly
+  `1.0000`, attained at `k = 0`. So on this range the delegated bound holds in
+  its strongest form, `K = 1`, `c = 1/8`.
+
+Destructive control: `--mutate-covolume` substitutes the octagon lineage's
+covolume and the extrapolant moves to `1.49869`, firing F1 and exiting 1. The
+test discriminates.
+
+## What this evidence does not do
+
+It does **not** close the gap, and it should not be cited as if it did.
+
+1. Finitely many `m`, all below 40. A local limit theorem is a statement as
+   `n -> infinity`; no finite table can establish it.
+2. **Uniformity is the whole point, and uniformity is what numerics cannot
+   reach.** Dominated convergence needs one `K` and one `c` good for *all* `m`
+   and *all* `k` simultaneously. The probe finds `K = 1` on a finite window.
+   Whether `K` stays bounded as `m -> infinity` is exactly the open question.
+3. The envelope is tested only on `k` reachable at that `m`. The sum in `F` runs
+   over all of `O`.
+4. `N = 64` bounds `m < 64`, and the `m = 12` row initially appeared to violate
+   the envelope by a factor of 14; that was floating-point round-off at
+   unreachable lattice points, confirmed and excluded by the reachability mask.
+   A reviewer repeating this should expect the same artifact.
+
+So: the numerics say the conclusion is very probably true and the constants are
+right. They say nothing about whether the *proof* R16 delegates actually covers
+this walk. A referee is still required, and the referee's job is the uniformity.
+
+## Falsifiers, declared before running
+
+F1 the Richardson extrapolant is not within `0.01` of 1 at `n = 10`;
+F2 the envelope supremum over reachable `k` exceeds `K = 2` at `c = 1/8`;
+F3 any grid point other than the origin has `|phi| > 0.999`.
+None fired. The mutation fires F1.
+
+## Reproduction
+
+```
+python3 -I polygon-lattice-walks/R16/transfer-review-packet/probe.py
+python3 -I polygon-lattice-walks/R16/transfer-review-packet/probe.py --mutate-covolume
+```
+
+Standard library plus `numpy`; about 3 GB of transient memory and a few minutes.
+Exact commands, runtime, source blob and both exits: `probe.log`.
+
+## Handoff
+
+**Next actor: a reviewer who is not this household and not this provider.** Every
+check in this lane so far, mine included, has been a same-provider
+re-implementation. Two correct implementations of the same misunderstanding
+agree to thirty digits, and this lane has produced exactly that kind of
+agreement. The specific request is narrow enough to be answerable:
+
+> Does the aperiodic local limit theorem for the twelve-step `Z[zeta_12]` walk,
+> together with a Gaussian envelope uniform in `k`, support interchanging the
+> limit with the sum over `O` in R13's and R16's dominated-convergence step — or
+> does R12's argument require a hypothesis this walk does not satisfy?
+
+Nothing further in R16/R18 should be promoted above `conditional` until that is
+answered.
