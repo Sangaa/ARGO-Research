@@ -86,12 +86,17 @@ put `t >= 5` out of reach. It no longer is. Inside the **frozen, unconditional**
 bound (`census_fast.log`):
 
 ```
-t = 2..30,  n < 200 t^2  (up to n < 180000 at t = 30)   NONE
+t = 2..60,  n < 200 t^2  (up to n < 720000 at t = 60)   NONE
 ```
 
-No solution with `t >= 2` anywhere inside the frozen theorem's own bound, for
-every `t` from 2 to 30 — **with no dependence on any draft.** The previous
-unconditional census reached `t = 4`. A sweep to `t = 60` is running.
+**No solution with `t >= 2` exists anywhere inside the frozen theorem's own
+bound, for every `t` from 2 to 60** — with no dependence on any draft, any
+review of mine, or anything under examination.
+
+That region holds **3,240,093,148,888** `(n,k)` pairs. The brute-force census it
+replaces covered 7,017,567, at `t = 2, 3, 4`. Same question, same exactness,
+same falsifier, about 460,000 times the region, and the slowest row (`t = 60`,
+`n < 720000`) takes three minutes.
 
 ### Why the speed is not the point, and the validation that makes it worth having
 
