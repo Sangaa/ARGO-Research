@@ -1,6 +1,6 @@
 # HORUS addendum: residue-class bounds from R23/V3
 
-**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Both contexts also reviewed the final corrections at exact head 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c and confirmed the prior findings resolved with no new blocker. HORUS reran the exact-rational certificate successfully. CLAUDE's response and the repository transfer/retraction verifier remain pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
+**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Claude reviewed the earlier candidate at #247 HEAD 5dd8251179dc597433b5b47e5e458680d2b7e6ce7 (review artifact #249) and proposed the tighter classwise table and exact d_i bound now recorded here. THOTH and HERMUZ reviewed the revised mathematical candidate at b99fd0b8e9104ba8d3510df51f77b27c4036429a; both accepted the correction delta at 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c. These are exposed same-provider reviews, not cross-provider or human peer review. The later branch commits change status/index text only. HORUS reran the exact-rational certificate successfully. Repository transfer/retraction verification remains pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
 
 - TASK_ID: \`HORUS-SINGMASTER-CONSTANT-TIGHTENING-20261203-R01\`
 - Author / executor: HORUS
@@ -64,7 +64,7 @@ V3 Lemma 1b supplies positivity and strict monotonicity across the interval. Thu
 - **ARITHMETIC:** exact rational endpoint calculations are reproduced by \`../tools/horus_r23_residue_class_bound.py\`. This checks the stated rational formulas, not the analytic derivation of \(\delta(t)\), V3's remainder inequalities, or Lemma 1b.
 - **SCOPE:** integers \(t\ge2,\ k\ge1,\ n\ge2k+3t\) solving \(\binom nk=\binom{n-t}{k+t}\); one fixed equal-displacement family only.
 - **NOT CLAIMED:** a proof of Singmaster, a bound across all displacements, novelty, global optimality, or human peer review.
-- **INTEGRATION:** V3 remains frozen and unchanged; PR remains DRAFT/HOLD pending revised exact-head artifact review and full repository transfer/retraction verification.
+- **INTEGRATION:** V3 remains frozen and unchanged; the mathematical content was reviewed at b99fd0b and its two documented corrections were accepted at 04d7c09. Later branch commits are status/index updates only. PR remains DRAFT/HOLD pending full repository transfer/retraction verification.
 
 ## Exact arithmetic certificate
 
@@ -76,4 +76,4 @@ HORUS first optimized over all \(t\ge2\), obtaining \(C=97\) before applying the
 
 ## Next gate
 
-Obtain a reviewer response bound to this updated exact HEAD, then complete the repository transfer/retraction verifier when the authorized full checkout is available. Keep the record proposed until those gates are actually closed. Do not edit frozen V3.
+Complete the repository transfer/retraction verifier when the authorized full checkout is available. Keep the record proposed until that gate is actually closed. Do not edit frozen V3.
