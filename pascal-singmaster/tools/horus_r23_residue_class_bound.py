@@ -65,6 +65,9 @@ for residue, delta, L, R, c, expected_lower, expected_upper in rows:
 
 # The ±1 class has W=0 only for t>=5. Uniform K(11/24) proves C=27
 # for all t>=5; the sharper exact t=5 delta checks the binding endpoint.
+require(-F(24) + F(1, 27) + 24 * k0 / 27**2 ==
+        F(-29419131409, 1229478912),
+        "C=27 lower endpoint for residue ±1 changed")
 uniform_zero27 = F(24) - 24 * k0 * 25 / 27
 zero27 = F(24) - 24 * k5 * 25 / 27
 zero26 = F(24) - 24 * k5 * 25 / 26
