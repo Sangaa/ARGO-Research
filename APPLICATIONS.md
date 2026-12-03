@@ -158,7 +158,7 @@ research it came from survived.
 
 The intervals are: gains `[max(0,a−b), min(a,N−b)]`, losses `[max(0,b−a), min(b,N−a)]`, and discordant pairs `[|a−b|, min(a+b,2N−a−b)]`. Gains and losses are **coupled** through the same `t`; their separate interval endpoints cannot be combined arbitrarily. For example, at `N=6, a=2, b=4`, the attainable gain/loss pairs are exactly `(0,2)`, `(1,3)`, `(2,4)`, and discordance ranges from 2 to 6.
 
-If the same item IDs and binary outcomes still exist for both methods, the paired mode checks identical ID sets and counts observed gains, losses and ties directly. It does not infer a coupling from margins. The marginal mode requires equal denominators and the same non-empty population label, but that label is supplied by the caller and does not verify cohort membership. Neither mode estimates sampling uncertainty, licenses a significance or sample-size claim, or identifies a causal mechanism.
+Direction is explicit in the helper and CLI: `gains` means A-only (`A=1, B=0`), while `losses` means B-only (`A=0, B=1`). In paired mode these are directly observed; in marginal mode they remain coupled through the same overlap count. If the same item IDs and binary outcomes still exist for both methods, the paired mode checks identical ID sets and counts those observed gains, losses and ties directly. It does not infer a coupling from margins. The marginal mode requires equal denominators and the same non-empty population label, but that label is supplied by the caller and does not verify cohort membership. Neither mode estimates sampling uncertainty, licenses a significance or sample-size claim, or identifies a causal mechanism.
 
 ```sh
 cat <<'JSON' | python3 -I tools/paired_binary_bounds.py
