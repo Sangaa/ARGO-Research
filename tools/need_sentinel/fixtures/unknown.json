@@ -2,6 +2,7 @@
   "decision_sensitive": true,
   "tree_digest": "tree-A",
   "attempt_id": "attempt-A",
+  "latest_checkpoint": "checkpoint-A",
   "history_complete": false,
   "events": []
 }
