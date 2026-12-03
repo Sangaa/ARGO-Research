@@ -21,7 +21,7 @@ For a threshold `Q >= C t^2), use `(t^2-1)x <= 1/C` and `t^4x^2 <= 1/C^2`. The e
 
 - At `W=-L`: normalized sign is at most `-L + 1/C + 54/C^2`.
 - At `W=R>=1`: normalized sign is at least `R - 54/C^2`.
-- At `W=0`: normalized sign is at least `t^2-1 - 54t^2/C`. By the bracket, `R=0) only for `t ≡ ±1 (mod 6)`, hence `t>=5`.
+- At `W=0`: normalized sign is at least `t^2-1 - 54t^2/C`. By the bracket, `R=0` only for `t ≡ ±1 (mod 6)`, hence `t>=5`.
 
 Applying the four V3 bracket rows yields the smallest integer `C` for which these particular coarse sign inequalities are strict:
 
@@ -35,6 +35,15 @@ Applying the four V3 bracket rows yields the smallest integer `C` for which thes
 For `t ≡ ±1`, the zero-endpoint margin is `t²-1-54t²/57=t²/19-1`, whose minimum for the allowed class (`t>=5`) is `6/19>0`. The lower endpoint is also strictly negative. In the other three classes, `W=0` is outside the bracket's attainable residue set, and the two nonzero endpoint inequalities are strict.
 
 Lemma 1b supplies positivity and strict monotonicity over the interval as in V3. Thus the unique zero lies inside the bracket's empty open interval, contradicting attainability, whenever `Q>=Ct²`. Therefore `Q<Ct²`. From V3's `n<=2Q-t-1`, the displayed `n`-bounds follow. The strongest uniform consequence of this piecewise statement is `n<114t²` for this equal-displacement branch.
+
+## Claim/evidence boundary
+
+- **WHAT WAS DERIVED:** the residue-class upper bounds stated above, conditional on V3's expansion, remainder decomposition, bracket and monotonicity lemmas.
+- **SCOPE:** integers `t>=2`, `k>=1`, `n>=2k+3t`, and solutions of `C(n,k)=C(n-t,k+t)`; only the fixed equal-displacement branch in that canonical region.
+- **METHOD:** keep the exact `9/4` sum from V3 §5, combine it with each mod-24 bracket row, and force opposite signs at the endpoints (or the special `W=0` endpoint).
+- **EVIDENCE:** a written inequality derivation plus an exact-rational arithmetic certificate. The certificate is a finite check of endpoint arithmetic, not an independent proof of V3's lemma.
+- **LIMITATION:** no independent review, no human peer review, no originality screen specific to this tightening, no globally optimal constant, and no bound on multiplicity across all displacements.
+- **EVIDENCE CLASS:** DERIVED conditional on V3's mathematical steps; MEASURED for the exact-rational certificate execution only.
 
 ## Exact arithmetic certificate
 
