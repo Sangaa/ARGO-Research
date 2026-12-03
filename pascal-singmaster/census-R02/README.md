@@ -44,6 +44,12 @@ The numerator minus denominator in this last fraction is t*(n+k+2), which is pos
 
 The control scan for t=1, n<110 recovers exactly (15,5) and (104,39), the two known 3003 coincidences.
 
+The exact output from the executed inline BigInt run was:
+
+```json
+{"1":{"limit":110,"checked":107,"hits":[[15,5],[104,39]],"pairs":5778},"11":{"limit":6534,"checked":6511,"hits":[],"pairs":21199816},"13":{"limit":9126,"checked":9099,"hits":[],"pairs":41400450}}
+```
+
 ## Reproduction and provenance
 
 `node pascal-singmaster/census-R02/horus_exact_ratio_scan.js`
