@@ -83,6 +83,13 @@ class PairedCountsTests(unittest.TestCase):
         self.assertEqual((result.population_size, result.gains, result.losses, result.ties), (3, 1, 0, 2))
         self.assertEqual(result.mode, "observed_pairs")
 
+    def test_single_item_direction_is_explicit(self):
+        output = paired_binary_bounds._run_payload({
+            "mode": "paired", "a": {"item": 0}, "b": {"item": 1},
+        })
+        self.assertEqual(output["gains_a_over_b"], 0)
+        self.assertEqual(output["losses_a_under_b"], 1)
+
     def test_rejects_mismatched_ids_and_nonbinary_values(self):
         with self.assertRaises(ValueError):
             paired_binary_bounds.paired_counts({"task-1": 1}, {"task-2": 0})
@@ -113,6 +120,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(output["loss_count_bounds"], [2, 4])
         self.assertEqual(output["discordant_count_bounds"], [2, 6])
         self.assertIn("not inferred", output["interpretation"])
+        self.assertEqual(output["direction_convention"], "gains=A-only (A=1,B=0); losses=B-only (A=0,B=1)")
 
     def test_cli_rejects_incompatible_populations(self):
         result = self.run_cli({
@@ -132,7 +140,7 @@ class CommandLineTests(unittest.TestCase):
         })
         self.assertEqual(result.returncode, 0, result.stderr)
         output = json.loads(result.stdout)
-        self.assertEqual((output["gains_a_over_b"], output["losses_a_to_b"], output["ties"]), (1, 0, 2))
+        self.assertEqual((output["gains_a_over_b"], output["losses_a_under_b"], output["ties"]), (1, 0, 2))
         self.assertEqual(output["mode"], "observed_pairs")
 
 
