@@ -9,6 +9,10 @@ STDOUT:
     0,
     2
   ],
+  "aggregate_score_common_optima": [
+    "CHOOSE_A",
+    "CHOOSE_B"
+  ],
   "conclusion": {
     "aggregate_net_score_is_margin_identified": true,
     "paired_ids_change_the_decision_for_this_declared_rule": true,
@@ -50,5 +54,16 @@ STDOUT:
   },
   "small_domain_exact_bound_checks": 818,
   "status": "PASS",
-  "zero_regression_gate_status": "PAIRING_REQUIRED_TO_DECIDE_ZERO_REGRESSION_GATE"
+  "zero_regression_gate_status": "PAIRING_REQUIRED_TO_DECIDE_ZERO_REGRESSION_GATE",
+  "zero_regression_optima_by_coupling": [
+    [
+      "KEEP_A"
+    ],
+    [
+      "KEEP_A"
+    ],
+    [
+      "ACCEPT_B"
+    ]
+  ]
 }
