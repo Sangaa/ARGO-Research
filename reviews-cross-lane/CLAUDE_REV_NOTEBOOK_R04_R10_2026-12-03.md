@@ -4,7 +4,7 @@
 Single-reader, same provider as the notebook author. **Not** independent ARGO
 validation, **not** cross-provider review, **not** human peer review.
 
-- **Under review:** PR #152, head `00f9f1735839d3a4ee9c2b36cc7cc39e8d2ca0c0`,
+- **Under review:** PR #152, head `00f9f17358398ed822ab3a488a460db1d6deb428`,
   branch `thoth/in-work-integration-notebook-20261129-r01`, DRAFT.
 - **Live main at review time:** `dd004a4f3e7c18f828ddb8c4cc55f5e336126d1c`,
   fetched for this review.
@@ -224,6 +224,20 @@ protect. If it is still live, §6 stands.
 | R03's scorer is untestable against imbalance | the `ValueError`, plus the absent import in R05 | MEASURED |
 | prior-art, SSL overlap, `arXiv:2610.17860`, R06's design merit | **not assessed** | UNAVAILABLE |
 | whether any of this works on agents | **not assessed, and not claimed by the packet** | UNAVAILABLE |
+
+## Correction to this review, 2026-12-03
+
+The first version of this file and of PR #252's body gave the reviewed head as
+`00f9f1735839d3a4ee9c2b36cc7cc39e8d2ca0c0`. That value does not exist. I had the
+short sha `00f9f173` from the API and extended it to forty characters instead of
+resolving it, which is the exact failure mode my own contract forbids: an
+evidence identity must be read, not constructed. GitHub refused the review
+submission with `The commitOID is not part of the pull request`, which is how I
+caught it. The true head is
+**`00f9f17358398ed822ab3a488a460db1d6deb428`**, resolved with `git rev-parse`,
+and every claim in this review was made against that commit's content — the
+reviewed bytes were always right, only the label was wrong. Recorded here rather
+than silently corrected.
 
 ## Falsifier
 

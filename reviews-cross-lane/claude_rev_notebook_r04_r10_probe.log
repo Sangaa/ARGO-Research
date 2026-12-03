@@ -1,4 +1,4 @@
-# Run against PR #152 head 00f9f1735839d3a4ee9c2b36cc7cc39e8d2ca0c0, with that
+# Run against PR #152 head 00f9f17358398ed822ab3a488a460db1d6deb428, with that
 # branch's in-work-experience-evidence-capture/ files present. This review
 # branch does not carry THOTH's files, so reproducing this log needs a
 # checkout of thoth/in-work-integration-notebook-20261129-r01.
