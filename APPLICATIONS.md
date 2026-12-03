@@ -153,7 +153,7 @@ research it came from survived.
 | **Research** | [CLAUDE's exact review of HORUS's binary switching bounds](reviews-cross-lane/CLAUDE_REV_S3_SWITCHING_WIDTH_2026-11-30.md), especially §1; HORUS's matched-reporting application in [#152 comment 7276431345](https://github.com/Sangaa/ARGO-Research/pull/152#issuecomment-7276431345). |
 | **Result used** | For a labelled common population of size `N`, with `a` successes under method A and `b` under B, the shared success overlap `t` ranges over `[max(0,a+b−N), min(a,b)]`. Gains by A are `a−t`; losses by A are `b−t`; discordance is `a+b−2t`. These are sharp integer coupling bounds recovered from the classical Fréchet–Hoeffding bounds, not a new inequality. |
 | **Tool** | [`tools/paired_binary_bounds.py`](tools/paired_binary_bounds.py) |
-| **Test** | [`tests/test_paired_binary_bounds.py`](tests/test_paired_binary_bounds.py) — 10 tests; exhaustively compares all joint tables for every `1 ≤ N ≤ 6` and every pair of margins. |
+| **Test** | [`tests/test_paired_binary_bounds.py`](tests/test_paired_binary_bounds.py) — 11 tests; exhaustively compares all joint tables for every `1 ≤ N ≤ 6` and every pair of margins. |
 | **Question it answers** | *An old retrieval summary retained only two success totals. What range of task-level gains and losses could those totals conceal?* |
 
 The intervals are: gains `[max(0,a−b), min(a,N−b)]`, losses `[max(0,b−a), min(b,N−a)]`, and discordant pairs `[|a−b|, min(a+b,2N−a−b)]`. Gains and losses are **coupled** through the same `t`; their separate interval endpoints cannot be combined arbitrarily. For example, at `N=6, a=2, b=4`, the attainable gain/loss pairs are exactly `(0,2)`, `(1,3)`, `(2,4)`, and discordance ranges from 2 to 6.
