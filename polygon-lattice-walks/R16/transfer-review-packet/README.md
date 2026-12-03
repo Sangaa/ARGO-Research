@@ -133,6 +133,65 @@ So: the numerics say the conclusion is very probably true and the constants are
 right. They say nothing about whether the *proof* R16 delegates actually covers
 this walk. A referee is still required, and the referee's job is the uniformity.
 
+## Found since: one hypothesis R12 names is false here
+
+R12 does not leave its domination step implicit. It justifies the final
+comparison with a named identity, twice:
+
+> "The identity `|z(k)|^2+|z'(k)|^2 = 2||k||_2^2` follows by expanding the two
+> quadratic forms."
+
+> "The map `w -> (z(w),z'(w))` is an invertible real-linear image of the integer
+> lattice into `R^4`, **by the norm identity**."
+
+**That identity is false for `Z[zeta_12]`.** Evaluating `|z|^2+|z'|^2` on the
+coefficient basis `1, zeta, zeta^2, zeta^3` gives the Gram matrix
+
+```
+[[2 0 1 0]
+ [0 2 0 1]
+ [1 0 2 0]
+ [0 1 0 2]]
+```
+
+that is, `2(a^2+b^2+c^2+d^2) + 2(ac+bd)`, matching the embeddings to `7.1e-14`
+over all 2401 lattice points with `|k_i| <= 3`. R12's identity requires this
+matrix to be `2*I`, i.e. eigenvalues `2,2,2,2`. The form splits into two copies
+of `[[2,1],[1,2]]`, so its eigenvalues are `3,3,1,1`. Counterexamples are small
+and immediate: at `k = (1,0,1,0)` the left side is `6` and `2||k||^2` is `4`; at
+`k = (1,0,-1,0)` the left side is `2` and `2||k||^2` is `4`.
+
+**The step survives, but not for the reason given.** The form is positive
+definite, so
+
+```
+||k||^2  <=  |z|^2 + |z'|^2  <=  3 ||k||^2
+```
+
+with both bounds attained. R12's Gaussian tail in `||k||` therefore still
+dominates a Gaussian in `|z'|`, with the constant `K2` divided by 3; and the
+coordinate map remains an invertible real-linear image, which is true of any
+Minkowski embedding of a rank-4 ring of integers and does not need the
+identity at all.
+
+So the citation is **not justified as written** — the sentence R16 inherits
+asserts something false about this lattice — while the conclusion it supports
+is repairable with an explicit constant. A referee should be told this before
+being asked the broader uniformity question, because it is one concrete
+instance of exactly the failure mode the question is about: an argument that is
+correct for its own walk, cited for a walk where one of its stated steps does
+not hold.
+
+Probe and log: `norm_identity_probe.py`, `norm_identity_probe.log`. Its declared
+falsifier is the opposite outcome — if the Gram matrix had been `2*I` the probe
+exits 1 having found nothing.
+
+**This does not close the packet's question.** Uniformity in `k` as `m` grows is
+still the open part, and this finding neither establishes nor removes it. What
+it does establish is that "follows as in R12" is not safe to read as a blanket
+transfer: at least one of R12's stated steps has to be re-derived here, and it
+was found by reading R12's proof rather than its summary.
+
 ## Falsifiers, declared before running
 
 F1 the Richardson extrapolant is not within `0.01` of 1 at `n = 10`;

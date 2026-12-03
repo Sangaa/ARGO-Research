@@ -1,0 +1,17 @@
+SCRIPT SHA-256: dcccc8c04110cb698e11816500e70bbaa7d075c72be776aa6be8ee93e558df1e
+RUNTIME: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39 | python 3.13.18
+BASE: main c01505bda603fa1fd512b13a7d824ee82fabf65e
+R12 SOURCE BLOB: a7dc6ee7628c4f5fc36943e81eb33f3f43fe3a14
+COMMAND: python3 -I polygon-lattice-walks/R16/transfer-review-packet/norm_identity_probe.py
+Gram form vs embeddings, 2401 lattice points, max |error| = 7.105e-14
+Gram matrix == 2*I (R12's identity)?  False
+ratio (|z|^2+|z'|^2)/||k||^2 over the box: [1.000000, 3.000000]
+the form splits into two copies of [[2,1],[1,2]]; eigenvalues 3,3,1,1
+
+R12's identity needs eigenvalues 2,2,2,2. Here they are 3,3,1,1, so the
+identity is FALSE for this walk. The form is still positive definite, so
+||k||^2 <= |z|^2+|z'|^2 <= 3||k||^2 and the domination still goes through
+with the Gaussian constant divided by 3 -- but via positive-definiteness,
+not via the identity R12 names.
+RESULT=PASS (identity refuted; repair bound established)
+EXACT_EXIT=0
