@@ -1,0 +1,110 @@
+import importlib.util
+import json
+import pathlib
+import sys
+import unittest
+from fractions import Fraction
+
+
+ROOT = pathlib.Path(__file__).parents[1]
+TOOLS = ROOT / "active-perception/finite-info-game-r01"
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+solver = load_module("finite_info_game_solver", TOOLS / "solver.py")
+generator = load_module("finite_info_game_generator", TOOLS / "generate_examples.py")
+
+
+class FiniteInfoGameTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.suite = json.loads((TOOLS / "examples.json").read_text(encoding="utf-8"))
+        cls.examples = cls.suite["examples"]
+
+    def test_seeded_generator_reproduces_committed_examples(self):
+        self.assertEqual(generator.generate(9276, 10), self.suite)
+
+    def test_insufficient_evidence_control_abstains(self):
+        first = self.examples[0]
+        cert = first["certificate"]
+        self.assertEqual(cert["first_action_kind"], "stop")
+        self.assertEqual(cert["optimal_first_action"], "abstain")
+        self.assertEqual(cert["value"], "1/10")
+        self.assertGreater(Fraction(cert["baselines"]["greedy_regret_exact"]), 0)
+
+    def test_same_world_different_goal_changes_unique_optimal_first_question(self):
+        by_world = {}
+        for row in self.examples:
+            by_world.setdefault(row["puzzle"]["world_id"], []).append(row)
+        pairs = [rows for rows in by_world.values() if len(rows) > 1]
+        self.assertTrue(pairs)
+        pair = pairs[0]
+        self.assertEqual(pair[0]["puzzle"]["prior"], pair[1]["puzzle"]["prior"])
+        self.assertEqual(pair[0]["puzzle"]["questions"], pair[1]["puzzle"]["questions"])
+        self.assertNotEqual(pair[0]["puzzle"]["goal"], pair[1]["puzzle"]["goal"])
+        self.assertNotEqual(pair[0]["certificate"]["optimal_first_action"],
+                            pair[1]["certificate"]["optimal_first_action"])
+        self.assertGreater(Fraction(pair[0]["certificate"]["uniqueness_margin"]), 0)
+        self.assertGreater(Fraction(pair[1]["certificate"]["uniqueness_margin"]), 0)
+
+    def test_suite_includes_cost_and_entropy_counterexamples(self):
+        self.assertGreaterEqual(self.suite["optimal_first_question_count"], 3)
+        self.assertTrue(self.suite["has_entropy_greedy_counterexample"])
+        self.assertTrue(self.suite["has_cheapest_first_counterexample"])
+        self.assertTrue(any(Fraction(row["certificate"]["baselines"]["greedy_regret_exact"]) > 0
+                            for row in self.examples if row["certificate"]["baselines"]["greedy_regret_exact"]))
+        self.assertTrue(any(Fraction(row["certificate"]["baselines"]["cheapest_regret_exact"]) > 0
+                            for row in self.examples if row["certificate"]["baselines"]["cheapest_regret_exact"]))
+
+    def test_every_certificate_decomposes_exact_expected_cost(self):
+        for row in self.examples:
+            cert = row["certificate"]
+            self.assertEqual(Fraction(cert["value"]),
+                             Fraction(cert["expected_question_cost"]) +
+                             Fraction(cert["expected_terminal_loss"]))
+            self.assertEqual(cert["objective"], "expected_question_cost_plus_terminal_loss")
+
+    def test_unavailable_questions_are_never_in_policy_search(self):
+        row = self.examples[0]
+        puzzle = solver.load_puzzle(row["puzzle"])
+        cert = solver.solve(puzzle)
+        self.assertEqual(cert["available_questions"], ["uninformative"])
+        self.assertNotIn("ASK:unavailable_precise", [x["choice"] for x in cert["root_options"]])
+
+    def test_policy_never_repeats_a_question_and_root_certificate_matches(self):
+        for row in self.examples:
+            cert = row["certificate"]
+            root_values = [Fraction(option["value"]) for option in cert["root_options"]]
+            self.assertEqual(Fraction(cert["value"]), min(root_values))
+            def check(policy, asked):
+                if policy["kind"] == "stop":
+                    return
+                question = policy["question"]
+                self.assertNotIn(question, asked)
+                for branch in policy["branches"]:
+                    check(branch["policy"], asked | {question})
+            check(cert["policy"], set())
+
+    def test_non_boolean_availability_is_rejected(self):
+        data = json.loads(json.dumps(self.examples[0]["puzzle"]))
+        data["questions"][0]["available"] = "false"
+        with self.assertRaisesRegex(ValueError, "availability must be a boolean"):
+            solver.load_puzzle(data)
+
+    def test_invalid_probability_mass_is_rejected(self):
+        data = dict(self.examples[0]["puzzle"])
+        data["prior"] = dict(data["prior"])
+        data["prior"]["s0"] = "1/3"
+        with self.assertRaises(ValueError):
+            solver.load_puzzle(data)
+
+
+if __name__ == "__main__":
+    unittest.main()
