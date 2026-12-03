@@ -8,6 +8,7 @@ alternative using Fraction arithmetic.
 from __future__ import annotations
 
 import argparse
+import math
 import json
 from fractions import Fraction
 from functools import lru_cache
@@ -92,6 +93,16 @@ def read_model(raw: dict[str, Any]) -> dict[str, Any]:
         fail("abstention action is missing")
     return {"states": states, "prior": prior, "questions": tuple(questions),
             "actions": actions, "losses": losses, "abstain": abstain}
+
+
+def shannon_bits(belief) -> float:
+    """Entropy in bits, computed here so the check does not reuse solver.py."""
+    total = 0.0
+    for p in belief:
+        f = float(p)
+        if f > 0.0:
+            total -= f * math.log2(f)
+    return total
 
 
 def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, Any]:
@@ -249,8 +260,77 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
     expected_margin = encode(margin) if margin is not None else None
     if certificate["uniqueness_margin"] != expected_margin:
         fail("root uniqueness margin is wrong")
+    # ---- baselines -------------------------------------------------------
+    # The certificate's baselines block carries the pilot's one substantive
+    # claim -- that raw entropy-greedy is beaten, and by exactly how much.
+    # Until now nothing re-derived it: byte-for-byte regeneration proves the
+    # file matches the generator, which is not the same as the numbers being
+    # right. These checks use this verifier's own already-independent
+    # root_options and its own entropy, never the generator or solver.
+    # solver.solve() emits no baselines block; the generator adds it. Verify it
+    # when it is there, and say so in the result either way, so a caller can
+    # tell "checked and correct" from "nothing to check".
+    baselines = certificate.get("baselines")
+    if baselines is not None and not isinstance(baselines, dict):
+        fail("baselines must be an object when present")
+    option_values = dict(root_options)
+    optimum_value = optimum(prior, initially_available)
+
+    tie_broken = False
+    gains = []
+    for qi in sorted(initially_available):
+        q = questions[qi]
+        expected_h = 0.0
+        for oi in range(len(q["outcomes"])):
+            mass = sum((prior[si] * q["likelihoods"][si][oi]
+                        for si in range(len(states))), Fraction())
+            if not mass:
+                continue
+            posterior = tuple(prior[si] * q["likelihoods"][si][oi] / mass
+                              for si in range(len(states)))
+            expected_h += float(mass) * shannon_bits(posterior)
+        gains.append((shannon_bits(prior) - expected_h, qi, q["name"]))
+
+    if gains and baselines:
+        # Declared tie-break is highest gain then lowest index. Entropy is
+        # computed in binary floating point, so a near-tie would make the
+        # baseline an artifact of rounding rather than of the model: refuse to
+        # certify it instead of silently reproducing whichever side won.
+        ranked = sorted(gains, key=lambda row: (-row[0], row[1]))
+        gap = ranked[0][0] - ranked[1][0] if len(ranked) > 1 else None
+        # An exact tie is legitimate and is settled by the declared rule
+        # (highest gain, then lowest index); case-08-27 is one. A gap that is
+        # merely tiny is not: the baseline would then be an artifact of binary
+        # rounding, so refuse to certify it rather than reproduce whichever
+        # side happened to win.
+        if gap is not None and 0.0 < gap < 1e-9:
+            fail("entropy-greedy baseline rests on a float-rounding margin")
+        tie_broken = gap == 0.0
+        greedy_name = ranked[0][2]
+        if baselines.get("entropy_greedy_first") != greedy_name:
+            fail("entropy-greedy first question does not match independent gains")
+        if baselines.get("entropy_greedy_information_gain_bits") != format(ranked[0][0], ".8f"):
+            fail("reported entropy gain does not match independent computation")
+        greedy_value = option_values.get(f"ASK:{greedy_name}")
+        if Q(baselines["forced_greedy_first_exact_value"]) != greedy_value:
+            fail("forced entropy-greedy value does not match independent evaluation")
+        if Q(baselines["greedy_regret_exact"]) != greedy_value - optimum_value:
+            fail("entropy-greedy regret does not match independent evaluation")
+
+        cheapest_name = min(((questions[qi]["cost"], qi, questions[qi]["name"])
+                             for qi in initially_available))[2]
+        if baselines.get("cheapest_first") != cheapest_name:
+            fail("cheapest-first question does not match independent costs")
+        cheapest_value = option_values.get(f"ASK:{cheapest_name}")
+        if Q(baselines["forced_cheapest_first_exact_value"]) != cheapest_value:
+            fail("forced cheapest-first value does not match independent evaluation")
+        if Q(baselines["cheapest_regret_exact"]) != cheapest_value - optimum_value:
+            fail("cheapest-first regret does not match independent evaluation")
+
     return {"puzzle": puzzle_name, "value": encode(optimum(prior, initially_available)),
-            "policy_nodes": node_count, "root_options": len(root_options)}
+            "policy_nodes": node_count, "root_options": len(root_options),
+            "greedy_tie_broken": bool(gains and baselines) and tie_broken,
+            "baselines_checked": baselines is not None}
 
 
 def verify_suite(suite: dict[str, Any]) -> list[dict[str, Any]]:
@@ -281,7 +361,10 @@ def main() -> int:
         return 2
     print(f"VERIFIED {len(verified)} examples; {sum(row['policy_nodes'] for row in verified)} policy nodes")
     for row in verified:
-        print(f"{row['puzzle']}: value={row['value']}, nodes={row['policy_nodes']}, root_options={row['root_options']}")
+        tie = " [entropy tie broken by declared order]" if row.get("greedy_tie_broken") else ""
+        if not row.get("baselines_checked"):
+            tie += " [no baselines block]"
+        print(f"{row['puzzle']}: value={row['value']}, nodes={row['policy_nodes']}, root_options={row['root_options']}{tie}")
     return 0
 
 
