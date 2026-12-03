@@ -42,6 +42,13 @@ class HistoryGateTests(unittest.TestCase):
         request["events"][1]["subject_digest"] = "tree-other"
         self.assertEqual(history_gate.evaluate(request)["status"], "HOLD")
 
+    def test_wrong_target_binding_is_hold(self):
+        request = case(("matrix", "review", "target"))
+        request["events"][2]["subject_digest"] = "tree-other"
+        result = history_gate.evaluate(request)
+        self.assertEqual(result["status"], "HOLD")
+        self.assertFalse(result["decision_signature"]["same_tree_binding"])
+
     def test_missing_or_incomplete_history_is_unknown(self):
         missing = case(("matrix", "target"))
         incomplete = case(("matrix", "review", "target"), complete=False)
@@ -54,7 +61,9 @@ class HistoryGateTests(unittest.TestCase):
         duplicate_order = case(("matrix", "review", "target"))
         duplicate_order["events"][2]["seq"] = 2
         self.assertEqual(history_gate.evaluate(duplicate_kind)["status"], "UNKNOWN")
-        self.assertEqual(history_gate.evaluate(duplicate_order)["status"], "UNKNOWN")
+        duplicate_order_result = history_gate.evaluate(duplicate_order)
+        self.assertEqual(duplicate_order_result["status"], "UNKNOWN")
+        self.assertEqual(duplicate_order_result["reason"], "EVENT_ORDER_AMBIGUOUS")
 
     def test_invalid_tree_digest_is_unknown(self):
         self.assertEqual(history_gate.evaluate({})["status"], "UNKNOWN")
