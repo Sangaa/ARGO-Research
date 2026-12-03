@@ -117,10 +117,16 @@ def solve(puzzle: Puzzle, belief: tuple[Fraction, ...] | None = None,
     """
     if belief is None:
         belief = puzzle.prior
+    if len(belief) != len(puzzle.states):
+        raise ValueError("belief length must match the puzzle state count")
     if sum(belief, Fraction()) != 1 or any(p < 0 for p in belief):
         raise ValueError("belief must be a probability vector")
+    available_mask = sum((1 << i) for i, q in enumerate(puzzle.questions) if q.available)
     if remaining_mask is None:
-        remaining_mask = sum((1 << i) for i, q in enumerate(puzzle.questions) if q.available)
+        remaining_mask = available_mask
+    elif (not isinstance(remaining_mask, int) or isinstance(remaining_mask, bool)
+          or remaining_mask < 0 or remaining_mask & ~available_mask):
+        raise ValueError("remaining_mask must contain only available question bits")
 
     @lru_cache(maxsize=None)
     def value(belief_key: tuple[Fraction, ...], mask: int) -> tuple[Fraction, Fraction, Fraction, dict[str, Any]]:

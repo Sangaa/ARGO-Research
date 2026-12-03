@@ -28,6 +28,8 @@ The committed seed produces ten examples with complete policy trees, exact root-
 
 Example `case-06-25` has a unique exact optimum `q2`, while raw entropy-greedy chooses `q1`; forcing that first question and then using the optimal continuation costs `23/480` more in expected objective value. This is a bounded counterexample to using raw entropy reduction as a universal decision rule, not a general theorem about greedy methods.
 
+A smaller exact witness uses two equally likely states, two symmetric binary classification questions, unit error loss, and abstention loss `7/16`. Question `H` has error `1/8` and cost `1/4`; question `L` has error `1/4` and cost `1/16`. Their raw entropy gains are `1-h₂(1/8) ≈ 0.4564` and `1-h₂(1/4) ≈ 0.1887`, so entropy-greedy uniquely chooses `H`. Exact values are `STOP=7/16`, `ASK:H=3/8`, and `ASK:L=5/16`; the exact solver chooses `L` with margin `1/16`. After `H`, asking `L` cannot improve expected classification loss because the stronger `H` likelihood ratio determines the decision even when the answers disagree. After `L`, `H` would reduce expected loss by only `1/8` at cost `1/4`, so the optimal continuation stops. The local rational solver reproduces the root comparison. This is a two-state/two-question witness for this baseline, not a claim about all information-gain methods.
+
 The `play.py` command samples one hidden state and question outcomes from the declared model, then lets a person select questions and a terminal action. The reveal and score are synthetic. The reported expected optimum is a model value, not a guarantee for one sampled game.
 
 ## Prior work and scope
@@ -43,6 +45,6 @@ Cost-sensitive active feature acquisition and adaptive sequential testing are es
 
 ## Falsifiers and limitations
 
-The tests check invalid likelihood mass, unavailable questions, an uninformative channel, the abstention path, a same-world goal switch, exact objective decomposition, and deterministic regeneration. Any mismatch between the declared rational model and its certificate, or a policy that asks an unavailable/repeated question, falsifies this pilot.
+The tests check invalid probability mass and availability types, malformed optional belief/mask inputs, unavailable questions, an uninformative channel, the abstention path, a same-world goal switch, exact objective decomposition, policy legality, and deterministic regeneration. Any mismatch between the declared rational model and its certificate, or a policy that asks an unavailable/repeated question, falsifies this pilot.
 
 The model assumes the finite state is sufficient to make question outcomes conditionally independent. It does not cover correlated outcomes beyond that assumption, changing or adversarial worlds, learning unknown reliability, time-varying availability, player preferences, social fairness, engagement, difficulty, or a human-subject study. The generator may select for unique optimal actions and counterexamples, so its case counts do not estimate frequency. Abstention losses are declared by the puzzle author; fairness cannot be inferred without a defensible external scoring rule. Exact dynamic programming grows exponentially with the number of questions. The code contains no product name, monetization plan, distinctive private design, private operational cases, or external data.

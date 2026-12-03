@@ -98,6 +98,20 @@ class FiniteInfoGameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "availability must be a boolean"):
             solver.load_puzzle(data)
 
+    def test_solver_rejects_malformed_optional_belief_and_question_mask(self):
+        puzzle = solver.load_puzzle(self.examples[0]["puzzle"])
+        with self.assertRaisesRegex(ValueError, "belief length"):
+            solver.solve(puzzle, belief=(Fraction(1),))
+        with self.assertRaisesRegex(ValueError, "belief must be a probability vector"):
+            solver.solve(puzzle, belief=tuple(Fraction(1) for _ in puzzle.states))
+        unavailable_i = next(i for i, q in enumerate(puzzle.questions) if not q.available)
+        with self.assertRaisesRegex(ValueError, "remaining_mask"):
+            solver.solve(puzzle, remaining_mask=(1 << unavailable_i))
+        with self.assertRaisesRegex(ValueError, "remaining_mask"):
+            solver.solve(puzzle, remaining_mask=-1)
+        with self.assertRaisesRegex(ValueError, "remaining_mask"):
+            solver.solve(puzzle, remaining_mask=(1 << len(puzzle.questions)))
+
     def test_invalid_probability_mass_is_rejected(self):
         data = dict(self.examples[0]["puzzle"])
         data["prior"] = dict(data["prior"])
