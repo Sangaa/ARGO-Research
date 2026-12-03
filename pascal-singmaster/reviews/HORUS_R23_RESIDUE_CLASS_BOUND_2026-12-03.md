@@ -1,6 +1,6 @@
 # HORUS addendum: residue-class bounds from R23/V3
 
-**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Claude reviewed the earlier candidate at #247 HEAD 5dd8251179dc597433b5b47e5e458680d2b7e6ce7 (review artifact #249) and proposed the tighter classwise table and exact d_i bound now recorded here. THOTH and HERMUZ reviewed the revised mathematical candidate at b99fd0b8e9104ba8d3510df51f77b27c4036429a; both accepted the correction delta at 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c. These are exposed same-provider reviews, not cross-provider or human peer review. The later branch commits change status/index text only. HORUS reran the exact-rational certificate successfully. Repository transfer/retraction verification remains pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
+**Status: proposed conditional derivation.** Two separate same-provider mathematical contexts reconstructed the sharpened inequalities and concurred with the classwise constants below, conditional on frozen V3. This is not cross-provider or human peer review. Claude reviewed the earlier candidate at #247 HEAD 5dd8251179dc597433b5b47e5e458680d2b7e6ce7 (review artifact #249) and proposed the tighter classwise table and exact d_i bound now recorded here. THOTH and HERMUZ reviewed the revised mathematical candidate at b99fd0b8e9104ba8d3510df51f77b27c4036429a; both accepted the correction delta at 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c. These are exposed same-provider reviews, not cross-provider or human peer review. Since #253's exact-head review at `307f43bb96997aeee143d56251c4d67c06276b01`, six commits updated documentation/index status only; they did not change the derivation or certificate. #253 found no arithmetic error and identified one documentation omission, corrected below. HORUS's exact-rational certificate blob remains unchanged (`f14f3fb98c1da3d0ec7361040cd51e817fca0ff5`); it was not rerun for this wording correction. Repository transfer/retraction verification remains pending. This unfrozen addendum does not edit or replace \`referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md\`.
 
 - TASK_ID: \`HORUS-SINGMASTER-CONSTANT-TIGHTENING-20261203-R01\`
 - Author / executor: HORUS
@@ -34,7 +34,7 @@ Then \(|d_i|\le\delta(t)t^2\) and \(|z_i|\le u/2+\delta(t)u^2\le a(\delta(t))u\)
 The fifth term uses \(\sum_{m\ge4}|z|^m/m\le |z|^4/[4(1-|z|)]\); \(K\) is increasing over the positive \(\delta\) values used here.
 
 The classwise upper bounds on \(\delta(t)\) are:
-- \(t\equiv0,\pm1\pmod6\): \(\delta(t)\le11/24\);
+- \\(t\\equiv0,\\pm1\\pmod6\\), so \\(t\\ge5\\) under the scope \\(t\\ge2\\): \\(\\delta(t)\\le11/24\\);
 - \(t\equiv\pm2\pmod6\), \(t\ge2\): \(\delta(t)\le19/32\);
 - \(t\equiv3\pmod6\), \(t\ge3\): \(\delta(t)\le53/108\).
 
@@ -64,7 +64,7 @@ V3 Lemma 1b supplies positivity and strict monotonicity across the interval. Thu
 - **ARITHMETIC:** exact rational endpoint calculations are reproduced by \`../tools/horus_r23_residue_class_bound.py\`. This checks the stated rational formulas, not the analytic derivation of \(\delta(t)\), V3's remainder inequalities, or Lemma 1b.
 - **SCOPE:** integers \(t\ge2,\ k\ge1,\ n\ge2k+3t\) solving \(\binom nk=\binom{n-t}{k+t}\); one fixed equal-displacement family only.
 - **NOT CLAIMED:** a proof of Singmaster, a bound across all displacements, novelty, global optimality, or human peer review.
-- **INTEGRATION:** V3 remains frozen and unchanged; the mathematical content was reviewed at b99fd0b and its two documented corrections were accepted at 04d7c09. Later branch commits are status/index updates only. PR remains DRAFT/HOLD pending full repository transfer/retraction verification.
+- **INTEGRATION:** V3 remains frozen and unchanged; Claude's #253 review is bound to mathematical-content HEAD `307f43bb96997aeee143d56251c4d67c06276b01`. The sole documentation omission reported there is corrected in this subsequent note revision; derivation and certificate content remain unchanged. PR stays DRAFT/HOLD pending full repository transfer/retraction verification.
 
 ## Exact arithmetic certificate
 
