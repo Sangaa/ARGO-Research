@@ -29,6 +29,7 @@ result can be sound and its application still be narrower than the result.
 | `claim_check.py` | whether a verdict is supported by the measurements it is printed next to, per declared region | this repository's own repeated defect |
 | `check_probes_can_fail.py` | whether a probe has any path to a failing exit at all | the same |
 | `check_probes_can_fail_validate.py` | whether the previous tool discriminates, on synthetic cases | the same |
+| `need_sentinel/history_gate.py` | whether a complete supplied synthetic history satisfies an ordered-review rule | R45/F06/R49/R50 finite pilot; prototype only |
 
 ## Rules for anything added here
 
@@ -39,7 +40,7 @@ result can be sound and its application still be narrower than the result.
    does not understand is an error, never a pass.
 4. The entry in `APPLICATIONS.md` is part of adding the tool, not a follow-up.
 
-## Limit of this README
+Need/Sentinel is an exploratory, synthetic-only prototype. It has no house-runtime, GitHub, production, or governance authority; see its [scope and limits](need_sentinel/README.md).\n\n## Limit of this README
 
 This is a route document. It says what is here and under what rules; it does
 not certify that any tool is correct, that its source result is accepted, or

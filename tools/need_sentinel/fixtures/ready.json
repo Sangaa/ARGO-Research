@@ -1,0 +1,10 @@
+{
+  "decision_sensitive": true,
+  "tree_digest": "tree-A",
+  "history_complete": true,
+  "events": [
+    {"kind": "matrix", "seq": 1, "subject_digest": "tree-A"},
+    {"kind": "review", "seq": 2, "subject_digest": "tree-A"},
+    {"kind": "target", "seq": 3, "subject_digest": "tree-A"}
+  ]
+}

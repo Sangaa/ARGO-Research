@@ -157,6 +157,7 @@ Named so they are not rediscovered, with the reason each is still a candidate.
 | `active-perception/blackwell-order` — identification limits | a screen for review designs that cannot identify what they claim to measure | needs a review design expressed formally enough to test, which no lane currently writes down |
 | `cross-lane-evidence-warrants` — claim-level warrants | a checker that fails a record whose claim has no stated warrant | the warrant vocabulary is still being corrected; building on it now would pin a moving definition |
 
+| R45 selective retrieval + F06 ambiguous outcome + R49/R50 delay models | [Need/Sentinel](tools/need_sentinel/README.md) — a decision-sensitive event-history screen | The prototype uses only six synthetic event orders; no task-linked operational case set or shared engineering ACK has validated its fit. |
 A candidate moves up when conditions 1–4 hold. **"It would be nice" is not one
 of them**, and an application built on a result whose scope does not reach the
 problem is worse than none, because it carries the research's authority to a
