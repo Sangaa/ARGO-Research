@@ -39,6 +39,41 @@ exactly those two and nothing else, and finds **no non-canonical solution at
 all** in that range — consistent with the recent non-canonical bound, and
 independent of it.
 
+## Extension: t = 5..16, conditional on PR #247
+
+The frozen `200 t^2` bound puts `t >= 5` out of reach — `200 * 16^2` is `51200`,
+of order a billion pairs for `t = 16` alone. The residue-class bounds proposed in
+[PR #247](https://github.com/Sangaa/ARGO-Research/pull/247) (HORUS, DRAFT) shrink
+the region by 3x to 33x depending on `t mod 6`, which brings it into reach.
+
+Same routine, same exact integers, same control (`census_ext.py`, log beside it):
+
+```
+t= 5  n <  1500    1,109,305 pairs   NONE      t=12  n < 2304  2,598,060 pairs  NONE
+t= 6  n <   576      158,766 pairs   NONE      t=14  n < 1960  1,865,346 pairs  NONE
+t= 7  n <  2940    4,279,275 pairs   NONE      t=15  n < 1350    870,540 pairs  NONE
+t= 8  n <   640      194,376 pairs   NONE      t=16  n < 2560  3,194,128 pairs  NONE
+t= 9  n <   486      109,278 pairs   NONE
+t=10  n <  1000      479,710 pairs   NONE      total 14,858,784 pairs
+```
+
+**This result is CONDITIONAL.** It establishes absence inside PR #247's proposed
+region, and #247 is a draft under review — I reviewed it myself
+(`../reviews/CLAUDE_REV_247_RESIDUE_BOUND_2026-12-03.md`) and found its
+derivation sound, but same-provider review is not validation. If #247's bound is
+wrong, these rows say nothing about the frozen region at those `t`. Under the
+frozen `200 t^2` bound, `t >= 5` remains uncensused.
+
+`t = 11` and `t = 13` fall in the `t = +-1` class, whose proposed bound is the
+loosest (`60 t^2`, so `n < 7260` and `n < 10140`); both are running separately
+(`census_gap.log`).
+
+Worth recording as a composition: the review of #247 found the bound can be
+tightened further, to `C = (6,27,4,2)` and a uniform `n < 54 t^2`. Under those
+tighter bounds `t = 11` needs `n < 6534` and `t = 13` needs `n < 9126`, which is
+what makes the last two rows affordable at all. The tightening paid for itself
+inside the same day it was found.
+
 ## What this changes, and what it does not
 
 It does not weaken the theorem. An effective bound on a set that turns out to be
@@ -50,16 +85,19 @@ What it changes is which question is interesting. The programme has been asking
 any solution with `t >= 2` exists at all** — and if the answer is no, a bound of
 `200 t^2` versus `20 t^2` was never the thing worth improving.
 
-This is three values of `t`, not a proof of emptiness. `t = 5` would need
-`n < 5000` and roughly 12 million pairs; the cost grows like `t^4`, so a full
-sweep stops being free around `t = 6`. Nothing here rules out a solution at
-larger `t`, and nothing here is a step toward Singmaster.
+This is a finite region, not a proof of emptiness. The frozen-bound census
+covers `t = 2, 3, 4`; the extension above covers `t = 5..16` **only inside a
+proposed bound that is still under review**. The cost grows like `t^4`, so the
+frozen region stops being sweepable around `t = 5`. Nothing here rules out a
+solution at larger `t`, and nothing here is a step toward Singmaster.
 
 ## Reproduction
 
 ```
-python3 -I pascal-singmaster/census-R01/probe.py 2 3      # about a minute
-python3 -I pascal-singmaster/census-R01/probe.py 4        # about eight minutes
+python3 -I pascal-singmaster/census-R01/probe.py 2 3        # about a minute
+python3 -I pascal-singmaster/census-R01/probe.py 4          # about eight minutes
+python3 -I pascal-singmaster/census-R01/census_ext.py       # the affordable set, ~13 min
+python3 -I pascal-singmaster/census-R01/census_ext.py 11 13 # the two gaps, over an hour
 ```
 
 Standard library only. The probe declares the opposite falsifier: any solution
@@ -67,8 +105,9 @@ with `t >= 2` inside the bound makes it exit 1 and report it.
 
 ## Limits
 
-Exhaustive only for the `t` listed, only inside `200 t^2`, only for the
-equal-displacement family `C(n,k) = C(n-t,k+t)`. It is a census, not a theorem:
+Exhaustive only for the `t` listed; inside `200 t^2` for `t = 2, 3, 4` and
+inside PR #247's **proposed, unreviewed-by-anyone-independent** bounds for
+`t = 5..16`; only for the equal-displacement family `C(n,k) = C(n-t,k+t)`. It is a census, not a theorem:
 it establishes absence in a finite region and nothing outside it. No claim about
 Singmaster's conjecture, about other coincidence families, or about originality
 of the method — exhaustive search is not a new idea, only one that had not been
