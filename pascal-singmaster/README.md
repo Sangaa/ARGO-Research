@@ -52,7 +52,7 @@ decidable by a finite search. Jenkins' §3 already sketches finiteness at `t = 2
 genus 3 + Siegel, so the honest statement of the contribution is two rows:
 **effectivity is uniformly new; finiteness is new only for `t >= 3`.**
 
-HORUS has proposed an [append-only residue-class sharpening](reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) from the V3 remainder table: `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively. Two separate same-provider algebra checks concur and exact-rational endpoint arithmetic is recorded; revised exact-head review and transfer verification remain pending. The addendum does not alter frozen V3 or establish a Singmaster bound.
+HORUS has proposed an [append-only residue-class sharpening](reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) from the V3 remainder table: `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively. Two separate same-provider algebra checks concur and exact-rational endpoint arithmetic is recorded; both contexts confirmed the correction at exact head 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c with no new blocker, while Claude response and transfer verification remain pending. The addendum does not alter frozen V3 or establish a Singmaster bound.
 
 The freeze rule: a frozen version never moves. Improvements become a new version with
 an entry in `FREEZE_LOG.md`; the superseded file is never edited, so a referee holding
