@@ -82,6 +82,8 @@ require(-F(3) + F(1, 3) + 24 * k2 / 9 ==
 require(-F(8) + F(1, 1) + 24 * k3 ==
         F(13292010143, 682763904),
         "C=1 lower failure for residue 3 changed")
+require(F(16) - 24 * k3 == F(-7147135007, 682763904),
+        "C=1 upper failure for residue 3 changed")
 print(f"t mod 6=±1: uniform W0(C=27)={uniform_zero27}; "
       f"sharp W0(t=5,C=27)={zero27}; C=26 gives {zero26}")
 print("EXACT RATIONAL ENDPOINT CHECK PASS")
