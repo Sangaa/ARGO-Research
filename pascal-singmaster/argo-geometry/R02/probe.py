@@ -21,7 +21,6 @@ for n in range(1, EXACT_LAYERS + 1):
             next_layer[tuple(point[i] + step[i] for i in range(4))] += count
     layer = next_layer
     assert sum(layer.values()) == 8**n
-
     path_total += 8**n
     current = Counter(count for count in layer.values() if 1 < count <= CUTOFF)
     histogram.update(current)
