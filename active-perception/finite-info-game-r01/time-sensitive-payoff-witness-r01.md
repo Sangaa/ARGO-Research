@@ -45,6 +45,6 @@ If evidence validity expires after retrieval, a resolved bit alone suffices only
 
 ## Independent reviews and limits
 
-THOTH and HERMUZ each inspected the pinned R02 source in separate ChatGPT contexts and accepted the exact arithmetic and state-boundary witness. These were separate same-provider reviews, not cross-provider or human-peer review. Neither reviewer ran tests or changed repository files.
+In the first pass, THOTH reviewed fixed-R02 sufficiency and derived the query-cost-only variant; HERMUZ reviewed the time-varying-loss witness and its model boundary. In exact-head follow-up at 4457d3aa3a6e31f2d414ca89ea630a08b55133dc, both checked the primary G-only terminal-loss witness and identified the README link and review-provenance wording corrected here. These were separate ChatGPT contexts from the same provider, not cross-provider or human-peer review. Neither reviewer ran tests or changed repository files.
 
 The witness is synthetic and exact for the declared two-phase model. It supplies no real-world loss scale, retrieval price, expiry distribution, empirical calibration, novelty, or operational authority. The one-bit sufficiency claim applies only to this two-phase witness; richer timing rules may require a larger state.
