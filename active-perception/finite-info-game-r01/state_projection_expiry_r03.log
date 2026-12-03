@@ -1,0 +1,82 @@
+COMMAND: python3 -I tools/state_projection_audit.py tests/fixtures/state_projection_expiry_r03.json --keep belief,resolved,remaining
+DIRECT_EXIT=1
+{
+  "conflicts": [
+    {
+      "projection": {
+        "belief": "1/2",
+        "remaining": [
+          "FULL"
+        ],
+        "resolved": false
+      },
+      "rows": [
+        {
+          "id": "ready",
+          "optimal_actions": [
+            "FULL"
+          ],
+          "state": {
+            "belief": "1/2",
+            "remaining": [
+              "FULL"
+            ],
+            "resolved": false
+          },
+          "value": "2/5"
+        },
+        {
+          "id": "expired",
+          "optimal_actions": [
+            "STOP"
+          ],
+          "state": {
+            "belief": "1/2",
+            "remaining": [
+              "FULL"
+            ],
+            "resolved": false
+          },
+          "value": "1/2"
+        }
+      ]
+    }
+  ],
+  "decision_effect": "NO_AUTHORIZATION",
+  "projection_fields": [
+    "belief",
+    "resolved",
+    "remaining"
+  ],
+  "scope": "finite supplied rows only; not a solver or coverage proof",
+  "sufficient_on_supplied_rows": false
+}
+
+COMMAND: python3 -I tools/state_projection_audit.py tests/fixtures/state_projection_expiry_r03.json --keep belief,resolved,remaining,time_left
+DIRECT_EXIT=0
+{
+  "conflicts": [],
+  "decision_effect": "NO_AUTHORIZATION",
+  "projection_fields": [
+    "belief",
+    "resolved",
+    "remaining",
+    "time_left"
+  ],
+  "scope": "finite supplied rows only; not a solver or coverage proof",
+  "sufficient_on_supplied_rows": true
+}
+
+COMMAND: python3 -I tools/state_projection_audit.py tests/fixtures/state_projection_expiry_negative_r03.json --keep belief,resolved,remaining
+DIRECT_EXIT=0
+{
+  "conflicts": [],
+  "decision_effect": "NO_AUTHORIZATION",
+  "projection_fields": [
+    "belief",
+    "resolved",
+    "remaining"
+  ],
+  "scope": "finite supplied rows only; not a solver or coverage proof",
+  "sufficient_on_supplied_rows": true
+}
