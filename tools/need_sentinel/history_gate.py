@@ -111,7 +111,13 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(request, dict):
             raise ValueError("request root must be an object")
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
-        print(json.dumps({"status": "UNKNOWN", "reason": "INVALID_REQUEST", "detail": str(exc)}))
+        print(json.dumps({
+            "status": "UNKNOWN",
+            "reason": "INVALID_REQUEST",
+            "detail": str(exc),
+            "decision_effect": "NO_AUTHORIZATION",
+            "authority": "ADVISORY_SYNTHETIC_ONLY",
+        }))
         return 2
     print(json.dumps(evaluate(request), sort_keys=True))
     return 0
