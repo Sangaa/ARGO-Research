@@ -13,6 +13,11 @@ SPEC = importlib.util.spec_from_file_location("need_sentinel_history", MODULE)
 history_gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(history_gate)
 
+QUERY_MODULE = pathlib.Path(__file__).parents[1] / "tools/need_sentinel/query_choice_r01.py"
+QUERY_SPEC = importlib.util.spec_from_file_location("need_sentinel_query_choice", QUERY_MODULE)
+query_choice = importlib.util.module_from_spec(QUERY_SPEC)
+QUERY_SPEC.loader.exec_module(query_choice)
+
 
 def case(order, *, digest="tree-A", complete=True):
     events = [
@@ -67,6 +72,32 @@ class HistoryGateTests(unittest.TestCase):
 
     def test_invalid_tree_digest_is_unknown(self):
         self.assertEqual(history_gate.evaluate({})["status"], "UNKNOWN")
+
+    def test_consistent_caller_supplied_old_checkpoint_is_not_authenticated(self):
+        request = case(("matrix", "review", "target"))
+        request["latest_checkpoint"] = "checkpoint-old"
+        for event in request["events"]:
+            event["checkpoint_id"] = "checkpoint-old"
+        result = history_gate.evaluate(request)
+        self.assertEqual(result["status"], "READY")
+        self.assertEqual(result["decision_effect"], "NO_AUTHORIZATION")
+
+    def test_state_dependent_query_model_exactly_enumerates_policies(self):
+        results = query_choice.evaluate_all()
+        self.assertEqual(results["1/4"]["posterior_good_after_miss"], "1/2")
+        self.assertEqual(results["1/4"]["optimal_policy"], "target_then_full_on_miss")
+        self.assertEqual(results["1/4"]["policy_costs"]["target_then_full_on_miss"], "77/640")
+        self.assertEqual(results["1/16"]["posterior_good_after_miss"], "1/6")
+        self.assertEqual(results["1/16"]["optimal_policy"], "target_then_stop_on_miss")
+        self.assertEqual(results["1/16"]["policy_costs"]["target_then_stop_on_miss"], "7/128")
+
+    def test_complete_gate_outcomes_remain_advisory_under_query_model(self):
+        good = history_gate.evaluate(case(("matrix", "review", "target")))
+        bad = history_gate.evaluate(case(("review", "matrix", "target")))
+        self.assertEqual(good["status"], "READY")
+        self.assertEqual(bad["status"], "HOLD")
+        self.assertEqual(good["decision_effect"], "NO_AUTHORIZATION")
+        self.assertEqual(bad["decision_effect"], "NO_AUTHORIZATION")
 
     def test_decision_insensitive_task_does_not_request_history(self):
         result = history_gate.evaluate({"decision_sensitive": False})

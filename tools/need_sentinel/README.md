@@ -40,9 +40,12 @@ history; it never resolves missing evidence by guessing.
 Every result has `decision_effect=NO_AUTHORIZATION`. In particular,
 `NOT_APPLICABLE` means this gate did not evaluate the decision; it is not a
 permission to proceed. A missing or different attempt or checkpoint identifier
-returns `UNKNOWN`, so a same-tree event from an earlier attempt or checkpoint
-cannot satisfy this toy rule. The prototype still trusts its caller's sensitivity and completeness
-claims and does not authenticate event provenance.
+returns `UNKNOWN` when it differs from the request's supplied attempt or
+checkpoint. The gate does not authenticate that the request's checkpoint is
+actually the latest one: if the caller supplies an older checkpoint in the
+request and every event consistently carries that same older identifier, the
+gate can return advisory `READY`. It checks internal consistency, not external
+freshness or event provenance. Every status remains `NO_AUTHORIZATION`.
 
 ## Evidence and limits
 
@@ -64,3 +67,38 @@ No actual operational history, GOV-014A record, user data, production decision,
 or house-side cost was evaluated. A next phase needs a reviewed, public-safe
 synthetic case set and a shared engineering owner before integration with the
 Library search engine or any house workflow.
+
+## R01 query-choice witness
+
+`python3 -I tools/need_sentinel/query_choice_r01.py` exactly enumerates a second,
+synthetic model with two latent history states (`G` would yield advisory
+`READY`; `B` would yield advisory `HOLD` on a complete, correctly bound event
+bundle). A single targeted query costs `1/128` and returns the complete bundle
+with probability `1/4` in `G` and `3/4` in `B`; a single full-history query
+costs `3/10` and returns the bundle. An unresolved `G` has loss 1, while
+unresolved `B` and correctly resolved histories have loss 0. This is a toy
+missed-advisory loss, not an operational or safety loss.
+
+For prior `P(G)=1/4`, a miss has probability `3/8` and posterior `P(G|miss)=1/2`.
+The exact optimal policy is targeted retrieval followed by full retrieval only
+on a miss, with expected cost-plus-loss `77/640`; it is cheaper than stopping
+(`1/4`), full retrieval first (`3/10`), or one targeted attempt then stopping
+(`25/128`). For prior `P(G)=1/16`, a miss has probability `9/32` and posterior
+`P(G|miss)=1/6`; the optimum is targeted retrieval then stop on a miss, at
+`7/128`, versus `1/16` for stopping immediately. Thus the same query channel
+supports different miss continuations across the two priors.
+
+The four policies exhaust only the stated single-use action set: stop, full
+first, target then stop on miss, or target then full on miss. The
+`target_then_stop_on_miss` policy is the deterministic minimum-evidence
+baseline here: make the one lower-cost targeted attempt and stop with UNKNOWN
+if no complete bundle is returned. A repeated-target or multi-stage claim is
+outside this witness. A deterministic policy supplied with the same model and
+cost parameters can reproduce the optimum; the comparison is against the
+stated fixed baselines, not a claim that Bayesian methods universally
+outperform deterministic optimization. The likelihoods and priors are
+synthetic assumptions, not calibrated from house records.
+Regardless of the chooser's output, only the deterministic gate reports its
+advisory status, and no component authorizes an operational action. A future
+operational use would need an authenticated source for the actual latest
+checkpoint and validated likelihoods; neither is provided here.
