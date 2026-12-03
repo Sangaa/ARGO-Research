@@ -143,6 +143,13 @@ class FiniteInfoGameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "posterior state keys"):
             verifier.verify_suite(broken)
 
+    def test_independent_verifier_rejects_extra_certificate_prior_state(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        broken["examples"][1]["certificate"]["prior"]["ghost"] = "1"
+        with self.assertRaisesRegex(ValueError, "certificate prior keys"):
+            verifier.verify_suite(broken)
+
     def test_independent_verifier_rejects_empty_suite_and_parser_mismatches(self):
         import copy
         empty = copy.deepcopy(self.suite)
@@ -162,6 +169,27 @@ class FiniteInfoGameTests(unittest.TestCase):
         puzzle["losses"]["ghost"] = dict(puzzle["losses"]["abstain"])
         with self.assertRaisesRegex(ValueError, "losses must define exactly"):
             verifier.verify_suite({**extra_action, "examples": [extra_action["examples"][0]], "count": 1})
+
+    def test_verifier_cli_handles_zero_denominator_without_traceback(self):
+        import contextlib
+        import copy
+        import io
+        import tempfile
+        from unittest.mock import patch
+
+        broken = copy.deepcopy(self.suite)
+        branch = broken["examples"][1]["certificate"]["policy"]["branches"][0]
+        branch["child_value"] = "1/0"
+        with tempfile.TemporaryDirectory() as tempdir:
+            examples_path = pathlib.Path(tempdir) / "examples.json"
+            examples_path.write_text(json.dumps(broken), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(sys, "argv", ["verify_examples.py", "--examples", str(examples_path)]), \
+                 contextlib.redirect_stdout(output):
+                exit_code = verifier.main()
+        self.assertEqual(exit_code, 2)
+        self.assertIn("INVALID:", output.getvalue())
+        self.assertNotIn("Traceback", output.getvalue())
 
     def test_invalid_probability_mass_is_rejected(self):
         data = dict(self.examples[0]["puzzle"])

@@ -193,7 +193,10 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
         fail("objective label does not match the evaluated model")
     if certificate.get("states") != list(states):
         fail("certificate state list does not match the puzzle")
-    if tuple(Q(certificate["prior"][s]) for s in states) != prior:
+    certificate_prior = certificate.get("prior")
+    if not isinstance(certificate_prior, dict) or set(certificate_prior) != set(states):
+        fail("certificate prior keys do not match the puzzle states")
+    if tuple(Q(certificate_prior[s]) for s in states) != prior:
         fail("certificate prior does not match puzzle prior")
     if certificate["available_questions"] != [questions[i]["name"] for i in sorted(initially_available)]:
         fail("available question list does not match puzzle")
@@ -266,7 +269,7 @@ def main() -> int:
     try:
         suite = json.loads(args.examples.read_text(encoding="utf-8"))
         verified = verify_suite(suite)
-    except (AttributeError, IndexError, KeyError, StopIteration, TypeError, ValueError) as error:
+    except (ArithmeticError, AttributeError, IndexError, KeyError, StopIteration, TypeError, ValueError) as error:
         print(f"INVALID: {error}")
         return 2
     print(f"VERIFIED {len(verified)} examples; {sum(row['policy_nodes'] for row in verified)} policy nodes")
