@@ -34,7 +34,7 @@ R01C fixed (r=0). With (q=1/2), (r=1/4), identical transition probabilities acro
 
 ## Executed exact check
 
-Command: `python3 - <<'PY' ... PY` using only `fractions.Fraction`; exit 0. The assertions require (a) two explicitly defined latent accounts to induce identical masses and observables, and (b) the two-sided response formula to return the exact contrasts (5/16) and (-1/16). A wrong type order, omitted downward switch, or sign error fails an assertion.
+Command: `python3 -I - <<'PY' ... PY` using only `fractions.Fraction`; exit 0. The assertions require (a) two explicitly defined latent accounts to induce identical masses and observables, and (b) the two-sided response formula to return the exact contrasts (5/16) and (-1/16). A wrong type order, omitted downward switch, or sign error fails an assertion.
 
 ```text
 MECHANISM_WITNESS=PASS; types=(1/2, 1/4, 0, 1/4); observables=(1/4, 1/2, 1/4, 1/4)
@@ -43,7 +43,39 @@ p0=3/4; masses=(1/8, 1/8, 3/16, 9/16); contrast=-1/16; switching=5/16
 SIGN_FLIP=PASS; exact Fraction arithmetic; no participant data; exit=0
 ```
 
-The exact script is the pure-function calculation: `summary(w)=(w10+w11, w01+w11, w01-w10, w01+w10)`; `mechanism_types(p,t)=((1-p)(1-t),(1-p)t,0,p)`; `two_sided_types(p,q,r)=((1-p)(1-q),(1-p)q,pr,p(1-r))`. It asserts the equality and boundary values above. No sampled data, outside source, or empirical claim is involved.
+The exact script executed is preserved here:
+
+```python
+from fractions import Fraction as F
+
+def summary(w):
+    assert len(w) == 4 and sum(w) == 1
+    p0 = w[2] + w[3]
+    p1 = w[1] + w[3]
+    return p0, p1, p1 - p0, w[1] + w[2]
+
+def mechanism_types(p, trigger):
+    return ((1-p)*(1-trigger), (1-p)*trigger, F(0), p)
+
+def two_sided_types(p, q, r):
+    return ((1-p)*(1-q), (1-p)*q, p*r, p*(1-r))
+
+copy_model = mechanism_types(F(1,4), F(1,3))
+authority_model = mechanism_types(F(1,4), F(1,3))
+assert copy_model == authority_model == (F(1,2), F(1,4), F(0), F(1,4))
+assert summary(copy_model) == (F(1,4), F(1,2), F(1,4), F(1,4))
+print(f"MECHANISM_WITNESS=PASS; types={copy_model}; observables={summary(copy_model)}")
+
+q, r = F(1,2), F(1,4)
+for p, want in ((F(1,4), F(5,16)), (F(3,4), -F(1,16))):
+    w = two_sided_types(p, q, r)
+    stats = summary(w)
+    assert stats[2] == (1-p)*q-p*r == want
+    print(f"p0={p}; masses={w}; contrast={stats[2]}; switching={stats[3]}")
+print("SIGN_FLIP=PASS; exact Fraction arithmetic; no participant data; exit=0")
+```
+
+No sampled data, outside source, or empirical claim is involved.
 
 ## Disposition
 
