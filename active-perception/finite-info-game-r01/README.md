@@ -12,7 +12,7 @@ The input declares a finite state set `S`, prior `b`, questions `q` with costs `
 
 For belief `b` and remaining questions `A`, the solver uses the exact Bellman recursion
 
-`V(b,A) = min { min_d Σ_s b(s)L(d,s), min_{q∈A} [c(q) + Σ_o P(o|b,q)V(b^{q,o}, A\{q})] }`,
+`V(b,A) = min { min_d Σ_s b(s)L(d,s), min_{q∈A} [c(q) + Σ_o P(o|b,q)V(b^{q,o}, A\\{q})] }`,
 
 where `P(o|b,q)=Σ_s b(s)P(o|s,q)` and `b^{q,o}(s)=b(s)P(o|s,q)/P(o|b,q)`. All inputs and reported policy values use rational arithmetic. On exact ties, the solver stops before asking another question; otherwise it follows the declared action/question order for deterministic tie-breaking.
 
@@ -29,7 +29,7 @@ The committed seed produces ten examples with complete policy trees, exact root-
 
 Example `case-06-25` has a unique exact optimum `q2`, while raw entropy-greedy chooses `q1`; forcing that first question and then using the optimal continuation costs `23/480` more in expected objective value. This is a bounded counterexample to using raw entropy reduction as a universal decision rule, not a general theorem about greedy methods.
 
-A smaller exact witness uses two equally likely states, two symmetric binary classification questions, unit error loss, and abstention loss `7/16`. Question `H` has error `1/8` and cost `1/4`; question `L` has error `1/4` and cost `1/16`. Their raw entropy gains are `1-h₂(1/8) ≈ 0.4564` and `1-h₂(1/4) ≈ 0.1887`, so entropy-greedy uniquely chooses `H`. Exact values are `STOP=7/16`, `ASK:H=3/8`, and `ASK:L=5/16`; the exact solver chooses `L` with margin `1/16`. After `H`, asking `L` cannot improve expected classification loss because the stronger `H` likelihood ratio determines the decision even when the answers disagree. After `L`, `H` would reduce expected loss by only `1/8` at cost `1/4`, so the optimal continuation stops. The local rational solver reproduces the root comparison. This is a two-state/two-question witness for this baseline, not a claim about all information-gain methods.
+A smaller exact witness uses two equally likely states, two symmetric binary classification questions, unit error loss, and abstention loss `7/16`. Question `H` has error `1/8` and cost `1/4`; question `L` has error `1/4) and cost `1/16`. Their raw entropy gains are `1-h₂(1/8) ≈ 0.4564` and `1-h₂(1/4) ≈ 0.1887`, so entropy-greedy uniquely chooses `H`. Exact values are `STOP=7/16`, `ASK:H=3/8`, and `ASK:L=5/16`; the exact solver chooses `L` with margin `1/16`. After `H`, asking `L` cannot improve expected classification loss because the stronger `H` likelihood ratio determines the decision even when the answers disagree. After `L`, `H` would reduce expected loss by only `1/8` at cost `1/4`, so the optimal continuation stops. The local rational solver reproduces the root comparison. This is a two-state/two-question witness for this baseline, not a claim about all information-gain methods.
 
 The `play.py` command samples one hidden state and question outcomes from the declared model, then lets a person select questions and a terminal action. The reveal and score are synthetic. The reported expected optimum is a model value, not a guarantee for one sampled game.
 
@@ -53,7 +53,7 @@ The model assumes the finite state is sufficient to make question outcomes condi
 
 ## R02 — resolution-aware Need/Sentinel fit check
 
-[HORUS's exact state-augmentation check](finite-info-game-r01/need_sentinel_resolved_r01.md) adds a resolved/unresolved state to the synthetic #236 query model and compares the recursive DP with #236's direct policy enumeration and #238's fixed-loss solver. It matches all policy ties at the four published priors and an exact grid of 1,025 priors; at the same prior \(p=1\) and FULL-only query mask, resolved and unresolved continuation values differ (0 versus \(3/10\)), establishing why this bit is required for this model. The executable certificate and five regression tests run with:
+[HORUS's exact state-augmentation check](finite-info-game-r01/need_sentinel_resolved_r01.md) adds a resolved/unresolved state to the synthetic #236 query model and compares the recursive DP with #236's direct policy enumeration and #238's fixed-loss solver. It matches all policy ties at the four published priors and an exact grid of 1,025 priors; at the same prior \\(p=1\\) and FULL-only query mask, resolved and unresolved continuation values differ (0 versus \\(3/10\\)), establishing why this bit is required for this model. The executable certificate and five regression tests run with:
 
 ```sh
 python3 -I active-perception/finite-info-game-r01/verify_need_sentinel_resolved_r01.py
@@ -61,3 +61,7 @@ python3 -I tests/test_need_sentinel_resolved_state.py
 ```
 
 Synthetic model only; no operational cost or authority claim.
+
+## R03 — time-sensitive payoff boundary
+
+[HORUS's exact finite witness](finite-info-game-r01/time-sensitive-payoff-witness-r01.md) shows that adding a time-dependent terminal loss can make the same posterior, resolved flag, and remaining-query mask require opposite unique actions. This bounds the R02 sufficiency claim to its fixed-parameter model; it does not identify a defect in R02 or establish an operational timing rule.
