@@ -17,7 +17,7 @@ Retain the explicit coefficient sum in the V3 remainder table. The six displayed
 `1/2 + 1/4 + 1/4 + 1/12 + 1/2 + 2/3 = 9/4`,
 so the same expansion argument gives `|E| <= (9/4)t^5 x^4`, stronger than the headline `3t^5x^4` used in V3 §5. At a bracket endpoint, the normalized error is therefore at most `54t^4x^2`; at the degenerate endpoint `W=0`, after division by `t x^3/24`, it is at most `54t^4x`.
 
-For a threshold `Q >= C t^2), use `(t^2-1)x <= 1/C` and `t^4x^2 <= 1/C^2`. The exact endpoint sign bounds are:
+For a threshold `Q >= C t^2`, use `(t^2-1)x <= 1/C` and `t^4x^2 <= 1/C^2`. The exact endpoint sign bounds are:
 
 - At `W=-L`: normalized sign is at most `-L + 1/C + 54/C^2`.
 - At `W=R>=1`: normalized sign is at least `R - 54/C^2`.
