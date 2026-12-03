@@ -22,16 +22,20 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
         return {
             "status": "NOT_APPLICABLE",
             "reason": "ORDERED_REVIEW_DOES_NOT_AFFECT_THIS_DECISION",
+            "decision_effect": "NO_AUTHORIZATION",
             "authority": "ADVISORY_SYNTHETIC_ONLY",
         }
     if request.get("decision_sensitive") is not True:
         return _unknown("DECISION_SENSITIVITY_UNSPECIFIED", "task_rule")
     tree_digest = request.get("tree_digest")
+    attempt_id = request.get("attempt_id")
     events = request.get("events")
     complete = request.get("history_complete")
 
     if not isinstance(tree_digest, str) or not tree_digest:
         return _unknown("MISSING_TREE_DIGEST", "tree_digest")
+    if not isinstance(attempt_id, str) or not attempt_id:
+        return _unknown("MISSING_ATTEMPT_ID", "attempt_id")
     if complete is not True:
         return _unknown("HISTORY_NOT_CONFIRMED_COMPLETE", "event_order_and_binding")
     if not isinstance(events, list):
@@ -46,8 +50,13 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
             return _unknown("UNEXPECTED_OR_DUPLICATE_EVENT", "event_order_and_binding")
         seq = event.get("seq")
         digest = event.get("subject_digest")
-        if type(seq) is not int or seq < 0 or not isinstance(digest, str):
+        event_attempt = event.get("attempt_id")
+        if type(seq) is not int or seq < 0 or not isinstance(digest, str) or not digest:
             return _unknown("MALFORMED_EVENT_FIELDS", "event_order_and_binding")
+        if not isinstance(event_attempt, str) or not event_attempt:
+            return _unknown("MISSING_EVENT_ATTEMPT_ID", "event_attempt_provenance")
+        if event_attempt != attempt_id:
+            return _unknown("STALE_OR_FOREIGN_ATTEMPT", "event_attempt_provenance")
         by_kind[kind] = event
 
     if set(by_kind) != set(REQUIRED):
@@ -70,6 +79,7 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
         "status": "READY" if ready else "HOLD",
         "reason": "ORDER_AND_BINDING_SATISFY_TOY_RULE" if ready else "TOY_RULE_NOT_SATISFIED",
         "decision_signature": signature,
+        "decision_effect": "NO_AUTHORIZATION",
         "authority": "ADVISORY_SYNTHETIC_ONLY",
     }
 
@@ -79,6 +89,7 @@ def _unknown(reason: str, needed: str) -> dict[str, Any]:
         "status": "UNKNOWN",
         "reason": reason,
         "retrieve": needed,
+        "decision_effect": "NO_AUTHORIZATION",
         "authority": "ADVISORY_SYNTHETIC_ONLY",
     }
 
