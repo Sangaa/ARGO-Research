@@ -6,6 +6,7 @@ import json
 import importlib.util
 from pathlib import Path
 import sys
+from fractions import Fraction
 
 
 _SELECTOR_PATH = Path(__file__).with_name("selector.py")
@@ -71,6 +72,21 @@ def main() -> int:
     assert zero_gate.pairing_required_for_oracle_optimal_action
     assert not aggregate_choice.pairing_required_for_oracle_optimal_action
     assert set(aggregate_choice.common_optimal_actions) == {"CHOOSE_A", "CHOOSE_B"}
+    cheap_pairing = selector.compare_worst_case_retrieval(
+        4, 2, 2, selector.zero_regression_gate(), Fraction(1, 2)
+    )
+    tied_pairing = selector.compare_worst_case_retrieval(
+        4, 2, 2, selector.zero_regression_gate(), Fraction(1)
+    )
+    costly_pairing = selector.compare_worst_case_retrieval(
+        4, 2, 2, selector.zero_regression_gate(), Fraction(3, 2)
+    )
+    assert cheap_pairing.robust_value_of_pairing == 1
+    assert cheap_pairing.worst_loss_without_pairing == 1
+    assert cheap_pairing.worst_loss_after_pairing_before_cost == 0
+    assert cheap_pairing.retrieve_is_strictly_better
+    assert not tied_pairing.retrieve_is_strictly_better
+    assert not costly_pairing.retrieve_is_strictly_better
 
     checked_margins = 0
     for size in range(1, 13):
@@ -91,6 +107,13 @@ def main() -> int:
         "zero_regression_gate_status": no_regression_status(4, 2, 2),
         "zero_regression_optima_by_coupling": [list(x) for x in zero_gate.optimal_actions_by_table],
         "aggregate_score_common_optima": list(aggregate_choice.common_optimal_actions),
+        "robust_value_of_pairing": str(cheap_pairing.robust_value_of_pairing),
+        "worst_loss_without_pairing": str(cheap_pairing.worst_loss_without_pairing),
+        "worst_loss_after_pairing_before_cost": str(cheap_pairing.worst_loss_after_pairing_before_cost),
+        "worst_loss_after_pairing_cost_1_2": str(cheap_pairing.worst_loss_after_pairing),
+        "retrieve_at_cost_1_2": cheap_pairing.retrieve_is_strictly_better,
+        "retrieve_at_cost_1": tied_pairing.retrieve_is_strictly_better,
+        "retrieve_at_cost_3_2": costly_pairing.retrieve_is_strictly_better,
         "small_domain_exact_bound_checks": checked_margins,
         "conclusion": {
             "aggregate_net_score_is_margin_identified": True,

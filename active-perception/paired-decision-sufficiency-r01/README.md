@@ -27,7 +27,14 @@ where `max(0,a+b-N) <= t <= min(a,b)` and every integer in that interval is atta
 
 For the specific **zero-regression gate**, paired IDs are not needed when the margins already prove either no regression (`upper=0`) or at least one regression (`lower>0`). If the interval contains both zero and a positive count, the gate cannot be decided from margins; matched IDs are required to learn which compatible table occurred. This is a decision-specific sufficiency result, not a rule that all analyses need pairing.
 
-More generally, let `Γ(m)` be all joint tables compatible with the observed margins `m`, and let `Opt(γ)` be the minimizing actions for a declared loss at table `γ`. There is a single action that is optimal under every compatible table exactly when `intersection_{γ in Γ(m)} Opt(γ)` is nonempty. If it is empty, margins cannot select an oracle-optimal action for every compatible pairing. The accompanying `selector.py` implements this finite check for caller-supplied exact loss functions. A minimax or regret-tolerant decision may still be possible without IDs; claiming an expected value of retrieving IDs also requires a model for the distribution of pairings and retrieval cost.
+More generally, let `Γ(m)` be all joint tables compatible with the observed margins `m`, and let `Opt(γ)` be the minimizing actions for a declared loss at table `γ`. There is a single action that is optimal under every compatible table exactly when `intersection_{γ in Γ(m)} Opt(γ)` is nonempty. If it is empty, margins cannot select an oracle-optimal action for every compatible pairing. The accompanying `selector.py` implements this finite check for caller-supplied exact loss functions.
+
+The selector also compares a no-ID minimax decision with perfect pairing under a declared exact retrieval cost `c`:
+
+`R0 = min_d max_{γ in Γ(m)} L(d,γ)`  
+`R1(c) = c + max_{γ in Γ(m)} min_d L(d,γ)`.
+
+It says pairing is strictly preferred under this worst-case criterion only when `R1(c) < R0`. This is not an expected value of information; that requires a distribution over pairings and a retrieval-cost model.
 
 ## Minimal witness
 
@@ -43,10 +50,10 @@ The aggregate score difference is zero in every row, so margins suffice for that
 
 ## Reproduction
 
-Run `python3 -I active-perception/paired-decision-sufficiency-r01/probe.py`. It enumerates all three witness couplings, checks the selector's action invariance, and checks the sharp A-only bounds and table enumeration against every possible binary margin pair for `1 <= N <= 12` (818 margin triples). The recorded run used Python 3.12.16 and exited 0; full stdout is in `probe.log`. SHA-256: selector `086b179d830d3e41fa1c03b82ec00abfe1da9addf45725c899fc42df7abfc500`; probe `210211e6f8dd38f7d8aa5942c1ff64b61cf65816279931af9331172ce0f2e836`; log `b74ad3dc0974980d147e4b65b2faea08bda98e97d71048c95c41ecd73391de78`. The enumeration is an exact finite check of the stated formulas, not empirical evidence.
+Run `python3 -I active-perception/paired-decision-sufficiency-r01/probe.py`. It enumerates all three witness couplings, checks the selector's action invariance and retrieval-cost comparison, and checks the sharp A-only bounds and table enumeration against every possible binary margin pair for `1 <= N <= 12` (818 margin triples). The recorded run used Python 3.12.16 and exited 0; full stdout is in `probe.log`. SHA-256: selector `77a7ba413291e97e1ef2004f38da1ee3f8df8f4448fad6ddb37929d7b362c901`; probe `fa311c2c9b78ac580e2400ca0bcdf2d8c1702ca84f4df5590f172b1a09a46458`; log `1fd8778c6b4dd8488c324c90bd3abcb617e15064c8bc42f47b88a49d935071e9`. The enumeration is an exact finite check of the stated formulas, not empirical evidence.
 
 ## Limits and next use
 
-The result assumes equal denominators and that both margins refer to the same labelled population; matching population labels are caller assertions, not proof of cohort identity. It is binary and finite, with no sampling uncertainty, missing IDs, or causal interpretation. Loss functions must be supplied by the caller and return exact integer or rational values; the selector does not establish that a loss is appropriate. The zero-regression decision is a declared synthetic policy, not an operational recommendation. This is a research prototype under the lane, not integrated into the repository's general tools.
+The result assumes equal denominators and that both margins refer to the same labelled population; matching population labels are caller assertions, not proof of cohort identity. It is binary and finite, with no sampling uncertainty, missing IDs, or causal interpretation. Loss functions and retrieval costs must be supplied by the caller and return exact integer or rational values; the selector does not establish that either is appropriate. The zero-regression decision is a declared synthetic policy, not an operational recommendation. This is a research prototype under the lane, not integrated into the repository's general tools.
 
-Next useful extension: model retrieval cost and a declared distribution or robust criterion over compatible tables. Do not infer expected value of information without an explicit coupling distribution.
+Next useful extension: define and justify task-specific loss functions for more than one synthetic binary outcome problem. Do not infer expected value of information without an explicit coupling distribution.

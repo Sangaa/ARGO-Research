@@ -52,8 +52,15 @@ STDOUT:
     "successes_A": 2,
     "successes_B": 2
   },
+  "retrieve_at_cost_1": false,
+  "retrieve_at_cost_1_2": true,
+  "retrieve_at_cost_3_2": false,
+  "robust_value_of_pairing": "1",
   "small_domain_exact_bound_checks": 818,
   "status": "PASS",
+  "worst_loss_after_pairing_before_cost": "0",
+  "worst_loss_after_pairing_cost_1_2": "1/2",
+  "worst_loss_without_pairing": "1",
   "zero_regression_gate_status": "PAIRING_REQUIRED_TO_DECIDE_ZERO_REGRESSION_GATE",
   "zero_regression_optima_by_coupling": [
     [

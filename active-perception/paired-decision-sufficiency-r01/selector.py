@@ -27,6 +27,25 @@ class DecisionResult:
         return not self.common_optimal_actions
 
 
+@dataclass(frozen=True)
+class RetrievalResult:
+    worst_loss_without_pairing: Fraction
+    worst_loss_after_pairing_before_cost: Fraction
+    retrieval_cost: Fraction
+
+    @property
+    def worst_loss_after_pairing(self) -> Fraction:
+        return self.worst_loss_after_pairing_before_cost + self.retrieval_cost
+
+    @property
+    def robust_value_of_pairing(self) -> Fraction:
+        return self.worst_loss_without_pairing - self.worst_loss_after_pairing_before_cost
+
+    @property
+    def retrieve_is_strictly_better(self) -> bool:
+        return self.worst_loss_after_pairing < self.worst_loss_without_pairing
+
+
 def _integer(value: object, name: str, minimum: int) -> int:
     if type(value) is not int or value < minimum:
         raise ValueError(f"{name} must be an integer >= {minimum}")
@@ -89,6 +108,45 @@ def assess_decision(
         optimal_actions_by_table=tuple(optimal_sets),
         common_optimal_actions=tuple(action for action in action_losses if action in common),
     )
+
+
+def compare_worst_case_retrieval(
+    population_size: int,
+    successes_a: int,
+    successes_b: int,
+    action_losses: Mapping[str, Loss],
+    retrieval_cost: int | Fraction,
+) -> RetrievalResult:
+    """Compare no-ID minimax loss with perfect-pairing minimax loss plus cost.
+
+    This explicitly uses a worst-case criterion over all tables compatible
+    with the margins. It does not estimate a probability of any pairing.
+    """
+    if isinstance(retrieval_cost, float) or type(retrieval_cost) not in (int, Fraction):
+        raise ValueError("retrieval_cost must be an exact nonnegative integer or Fraction")
+    cost = Fraction(retrieval_cost)
+    if cost < 0:
+        raise ValueError("retrieval_cost must be nonnegative")
+    if not isinstance(action_losses, Mapping) or not action_losses:
+        raise ValueError("action_losses must be a non-empty mapping")
+    if any(not isinstance(name, str) or not name.strip() for name in action_losses):
+        raise ValueError("action names must be non-empty strings")
+    if any(not callable(loss) for loss in action_losses.values()):
+        raise ValueError("each action loss must be callable")
+
+    tables = feasible_tables(population_size, successes_a, successes_b)
+    losses_by_table: list[dict[str, Fraction]] = []
+    for table in tables:
+        row: dict[str, Fraction] = {}
+        for action, loss in action_losses.items():
+            value = loss(table)
+            if isinstance(value, float) or type(value) not in (int, Fraction):
+                raise ValueError("losses must return exact integers or Fractions")
+            row[action] = Fraction(value)
+        losses_by_table.append(row)
+    no_info = min(max(row[action] for row in losses_by_table) for action in action_losses)
+    after_info = max(min(row.values()) for row in losses_by_table)
+    return RetrievalResult(no_info, after_info, cost)
 
 
 def zero_regression_gate() -> dict[str, Loss]:
