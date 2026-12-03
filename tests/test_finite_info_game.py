@@ -164,6 +164,16 @@ class FiniteInfoGameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "puzzle name does not match"):
             verifier.verify_suite(broken)
 
+    def test_independent_verifier_accepts_solver_certificate_for_numeric_name(self):
+        import copy
+        puzzle_data = copy.deepcopy(self.examples[1]["puzzle"])
+        puzzle_data["name"] = 7
+        puzzle = solver.load_puzzle(puzzle_data)
+        certificate = solver.solve(puzzle)
+        self.assertEqual(certificate["puzzle"], "7")
+        checked = verifier.verify_one(puzzle_data, certificate)
+        self.assertEqual(checked["puzzle"], "7")
+
     def test_independent_verifier_rejects_empty_suite_and_parser_mismatches(self):
         import copy
         empty = copy.deepcopy(self.suite)

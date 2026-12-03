@@ -101,8 +101,9 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
     states, questions, actions = model["states"], model["questions"], model["actions"]
     prior, losses = model["prior"], model["losses"]
     initially_available = frozenset(i for i, q in enumerate(questions) if q["available"])
+    puzzle_name = str(raw.get("name", "unnamed"))
 
-    if certificate.get("puzzle") != raw.get("name", "unnamed"):
+    if certificate.get("puzzle") != puzzle_name:
         fail("certificate puzzle name does not match the model")
 
     def terminal_risk(belief: tuple[Fraction, ...], action_i: int) -> Fraction:
@@ -248,7 +249,7 @@ def verify_one(raw: dict[str, Any], certificate: dict[str, Any]) -> dict[str, An
     expected_margin = encode(margin) if margin is not None else None
     if certificate["uniqueness_margin"] != expected_margin:
         fail("root uniqueness margin is wrong")
-    return {"puzzle": raw.get("name", "unnamed"), "value": encode(optimum(prior, initially_available)),
+    return {"puzzle": puzzle_name, "value": encode(optimum(prior, initially_available)),
             "policy_nodes": node_count, "root_options": len(root_options)}
 
 
