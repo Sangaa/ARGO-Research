@@ -1,0 +1,63 @@
+error: --cost must be exact: use an integer or a ratio like 1/2, not '0.5'
+A. independent verification of selector.py (PR #246)
+  ok    feasible_tables matches brute force on all 818 margin triples, 1<=N<=12
+  ok    the sharp A-only interval max(0,a-b)..min(a,N-b) matches the enumeration in every triple
+  ok    no margin triple yields an empty table set, so assess_decision has no IndexError path
+  ok    every enumerated table is nonnegative, sums to N, and reproduces both margins
+  ok    robust_value_of_pairing is identical at cost 0, 1 and 3/2 (it is the gross value) -- hence net_value_of_ids here
+  ok    robust_value_of_pairing is >= 0 in every triple (minimax inequality), so >0 is not evidence to retrieve
+B. the sufficiency interface
+  ok    N=4,A=2,B=2 is not settled by margins
+  ok    three compatible pairings
+  ok    A-only ranges 0..2
+  ok    cost 1/2 justifies fetching
+  ok    net value is gross minus cost
+  ok    cost 0: fetch=True -- worth it
+  ok    cost 0: net == gross - cost
+  ok    cost 1/2: fetch=True -- worth it
+  ok    cost 1/2: net == gross - cost
+  ok    cost 1: fetch=False -- a tie, which does not justify retrieval
+  ok    cost 1: net == gross - cost
+  ok    cost 3/2: fetch=False -- costs more than it saves
+  ok    cost 3/2: net == gross - cost
+  ok    aggregate-score with A ahead is settled by margins alone
+  ok    at-most with k=0 reduces to the zero-regression gate
+  ok    at-most k=1 is still not settled when A-only reaches 2
+  ok    at-most k=2 is settled: ACCEPT_B is optimal for every pairing
+  ok    exact() rejects '0.5'
+  ok    exact() rejects '1e3'
+  ok    exact() rejects '-1'
+  ok    exact() rejects ''
+  ok    exact() rejects 'x'
+  ok    exact() rejects '1/0'
+  ok    exact() parses '3/4'
+  ok    assess rejects unknown gate
+  ok    assess rejects negative k
+{
+  "inputs": {
+    "population_size": 4,
+    "successes_a": 2,
+    "successes_b": 2,
+    "gate": "zero-regression",
+    "gate_args": {},
+    "retrieval_cost": "1/2"
+  },
+  "enough_without_ids": false,
+  "action_if_enough": null,
+  "compatible_pairings": 3,
+  "a_only_range": [
+    0,
+    2
+  ],
+  "worst_loss_without_ids": "1",
+  "worst_loss_with_ids_before_cost": "0",
+  "gross_value_of_ids": "1",
+  "net_value_of_ids": "1/2",
+  "fetch_the_ids": true,
+  "verdict": "the margins do not settle it, and fetching the IDs is worth its cost under this criterion (net 1/2)",
+  "criterion": "worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing"
+}
+  ok    the CLI exits 0 on a well-formed call
+  ok    the CLI exits 2 on a decimal cost
+
+RESULT=PASS
