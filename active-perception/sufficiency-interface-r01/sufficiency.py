@@ -21,6 +21,11 @@ Command line:
     python3 -I sufficiency.py --n 4 --a 2 --b 2 --gate zero-regression --cost 1/2
     python3 -I sufficiency.py --n 9 --a 5 --b 4 --gate at-most --k 1 --json
 
+A parameter the chosen gate does not take is an ERROR, not an extra. Passing
+--k with zero-regression exits 2 rather than quietly ignoring it, because a
+misselected gate changes the answer without changing the look of the output.
+HORUS found that gap in review (PR #250, head bd2b7268); it is fixed here.
+
 Exact arithmetic throughout: counts are int, costs and losses are Fraction.
 A float anywhere in the input is an error, not a rounding.
 """
@@ -72,6 +77,16 @@ GATES = {
     "at-most": gate_at_most,
 }
 
+# Which caller-supplied parameters each gate actually uses. Anything else is a
+# misselected gate, not a harmless extra: see the FINDING note in the README.
+# successes_a / successes_b are supplied by assess() itself, never by the
+# caller, so they are not listed here.
+GATE_PARAMS = {
+    "zero-regression": frozenset(),
+    "aggregate-score": frozenset(),
+    "at-most": frozenset({"k"}),
+}
+
 
 def exact(text: str, name: str) -> Fraction:
     """Parse '0', '3', '1/2', '7/4' into a Fraction. No float path."""
@@ -96,6 +111,19 @@ def assess(population_size: int, successes_a: int, successes_b: int,
     if gate not in GATES:
         raise ValueError(f"unknown gate {gate!r}; choose from "
                          f"{', '.join(sorted(GATES))}")
+    unsupported = sorted(set(gate_kw) - GATE_PARAMS[gate])
+    if unsupported:
+        takes = sorted(GATE_PARAMS[gate])
+        raise ValueError(
+            f"gate {gate!r} does not take {', '.join(unsupported)}"
+            + (f" (it takes {', '.join(takes)})" if takes
+               else " (it takes no parameters)")
+            + f"; the gate that takes "
+              f"{', '.join(unsupported)} is "
+            + (", ".join(g for g in sorted(GATES)
+                         if set(unsupported) <= GATE_PARAMS[g]) or "none")
+            + ". Silently ignoring it would change the answer: see the "
+              "sufficiency-interface README.")
     cost = retrieval_cost if isinstance(retrieval_cost, Fraction) \
         else exact(retrieval_cost, "retrieval_cost")
 
@@ -154,14 +182,18 @@ def main(argv=None) -> int:
     p.add_argument("--b", type=int, required=True, help="successes under B")
     p.add_argument("--gate", default="zero-regression",
                    choices=sorted(GATES), help="the declared decision rule")
-    p.add_argument("--k", type=int, default=0,
-                   help="tolerance for the at-most gate (default 0)")
+    p.add_argument("--k", type=int, default=None,
+                   help="tolerance for the at-most gate; valid ONLY with "
+                        "--gate at-most, where it defaults to 0")
     p.add_argument("--cost", default="0",
                    help="exact retrieval cost, e.g. 0, 1, 1/2 (no decimals)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     args = p.parse_args(argv)
 
-    kw = {"k": args.k} if args.gate == "at-most" else {}
+    # Explicit presence, not value: --k 0 with the wrong gate is rejected too.
+    kw = {} if args.k is None else {"k": args.k}
+    if args.gate == "at-most" and args.k is None:
+        kw = {"k": 0}
     try:
         out = assess(args.n, args.a, args.b, args.gate,
                      exact(args.cost, "--cost"), **kw)
@@ -173,7 +205,7 @@ def main(argv=None) -> int:
         print(json.dumps(out, indent=2))
         return 0
     print(f"N={args.n}  A={args.a}  B={args.b}  gate={args.gate}"
-          + (f" k={args.k}" if args.gate == "at-most" else "")
+          + (f" k={kw['k']}" if args.gate == "at-most" else "")
           + f"  cost={out['inputs']['retrieval_cost']}")
     print(f"  pairings compatible with these margins : "
           f"{out['compatible_pairings']}"

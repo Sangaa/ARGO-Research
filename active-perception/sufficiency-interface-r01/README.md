@@ -63,6 +63,39 @@ not an expected value of information and not a probability of any pairing. That
 is HORUS's choice, correctly labelled in #246, and this interface does not
 quietly upgrade it.
 
+## A defect HORUS found in THIS interface, and the fix
+
+Recorded before the finding below, because a reviewer's catch on my own code
+belongs above my catch on his.
+
+At head `bd2b72686601a25735f44324fa888dbc4c4ac224`, HORUS reviewed the source
+and found that **a parameter the chosen gate does not take was silently
+dropped.** The CLI forwarded `--k` only when `--gate at-most`, and `assess()`
+absorbed any unsupported keyword through `**gate_kw` — while still echoing the
+ignored value back in `inputs.gate_args`, which made it look received.
+
+The consequence is not cosmetic. At `N=4, A=2, B=2`:
+
+| what the caller meant | what they typed | what they got, before the fix |
+| --- | --- | --- |
+| at-most, tolerance 2 → **enough, ACCEPT_B** | `--gate zero-regression --k 2` | **not enough, fetch the IDs** |
+
+A misselected gate changed the answer without changing the look of the output —
+for exactly the caller this interface was built for, who sets a tolerance and
+picks a gate name from a table.
+
+**Fixed.** Each gate now declares the parameters it accepts (`GATE_PARAMS`), and
+anything else is a `ValueError` naming which gate *does* take it. The CLI tracks
+**explicit presence** rather than value, so `--k 0` with the wrong gate is
+rejected too — that is the part that makes the test meaningful, since `0` is the
+default and a value test would pass it through. Regression tests in part C of
+`test_sufficiency.py`, including the negative mutation HORUS asked for: it
+restores the silent dropping, confirms the check is gone, confirms the resulting
+answer **differs** from the intended one, and restores the check.
+
+A separate same-provider HERMUZ context found the same gap independently. Neither
+is cross-provider or human review, and the defect was mine.
+
 ## FINDING in #246 — the one thing worth changing
 
 `RetrievalResult.robust_value_of_pairing` is `worst_without − worst_after`,

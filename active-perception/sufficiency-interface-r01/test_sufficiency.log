@@ -1,4 +1,6 @@
 error: --cost must be exact: use an integer or a ratio like 1/2, not '0.5'
+error: gate 'zero-regression' does not take k (it takes no parameters); the gate that takes k is at-most. Silently ignoring it would change the answer: see the sufficiency-interface README.
+error: gate 'zero-regression' does not take k (it takes no parameters); the gate that takes k is at-most. Silently ignoring it would change the answer: see the sufficiency-interface README.
 A. independent verification of selector.py (PR #246)
   ok    feasible_tables matches brute force on all 818 margin triples, 1<=N<=12
   ok    the sharp A-only interval max(0,a-b)..min(a,N-b) matches the enumeration in every triple
@@ -59,5 +61,39 @@ B. the sufficiency interface
 }
   ok    the CLI exits 0 on a well-formed call
   ok    the CLI exits 2 on a decimal cost
+C. misselected gate is an error, not an extra (HORUS, #250)
+  ok    assess rejects zero-regression with {'k': 2}
+  ok    assess rejects zero-regression with {'k': 0}
+  ok    assess rejects aggregate-score with {'k': 1}
+  ok    assess rejects zero-regression with {'tolerance': 2}
+  ok    at-most still accepts k=0
+  ok    at-most still accepts k=1
+  ok    at-most still accepts k=2
+  ok    the CLI exits 2 on --k with zero-regression
+  ok    the CLI exits 2 on an explicit --k 0 with the default gate
+N=4  A=2  B=2  gate=at-most k=0  cost=0
+  pairings compatible with these margins : 3  (A-only ranges 0..2)
+  enough without the IDs                 : NO
+  worst loss  without IDs / with IDs     : 1 / 0 + cost
+  value of the IDs       gross / net     : 1 / 1
+  fetch the IDs                          : YES
+
+  the margins do not settle it, and fetching the IDs is worth its cost under this criterion (net 1).
+  criterion: worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing.
+  ok    the CLI still exits 0 for at-most with k defaulted
+N=4  A=2  B=2  gate=at-most k=2  cost=0
+  pairings compatible with these margins : 3  (A-only ranges 0..2)
+  enough without the IDs                 : YES  -> ACCEPT_B
+  worst loss  without IDs / with IDs     : 0 / 0 + cost
+  value of the IDs       gross / net     : 0 / 0
+  fetch the IDs                          : NO
+
+  the margins already settle it: ACCEPT_B is optimal for every pairing the data allows, so there is nothing to fetch.
+  criterion: worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing.
+  ok    the CLI still exits 0 for at-most --k 2
+  ok    mutation applied: with the check removed, assess accepts k again
+  ok    and the silently-dropped answer DIFFERS from the intended one (False vs True), so the gap changed results
+  ok    mutation reverted: the check is live again
+  ok    every gate declares its accepted parameters, so a new gate cannot be added without deciding what it takes
 
 RESULT=PASS

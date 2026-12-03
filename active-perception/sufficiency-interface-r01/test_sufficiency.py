@@ -161,9 +161,85 @@ def part_b() -> None:
           "the CLI exits 2 on a decimal cost")
 
 
+def part_c() -> None:
+    """The gap HORUS found in review of PR #250 head bd2b7268: a parameter the
+    chosen gate does not take was silently dropped, so a misselected gate
+    changed the answer without changing the look of the output."""
+    print("C. misselected gate is an error, not an extra (HORUS, #250)")
+
+    # API: an unsupported gate parameter must raise, not be absorbed.
+    for gate, kw in (("zero-regression", {"k": 2}),
+                     ("zero-regression", {"k": 0}),
+                     ("aggregate-score", {"k": 1}),
+                     ("zero-regression", {"tolerance": 2})):
+        try:
+            sufficiency.assess(4, 2, 2, gate, F(0), **kw)
+            ok = False
+        except ValueError:
+            ok = True
+        check(ok, f"assess rejects {gate} with {kw}")
+
+    # at-most must still accept k, including k=0 explicitly.
+    for k in (0, 1, 2):
+        try:
+            sufficiency.assess(4, 2, 2, "at-most", F(0), k=k)
+            ok = True
+        except ValueError:
+            ok = False
+        check(ok, f"at-most still accepts k={k}")
+
+    # CLI: explicit presence, not value -- --k 0 with the wrong gate is
+    # rejected too, which is what makes "explicit presence" the right test.
+    check(sufficiency.main(["--n", "4", "--a", "2", "--b", "2",
+                            "--gate", "zero-regression", "--k", "2"]) == 2,
+          "the CLI exits 2 on --k with zero-regression")
+    check(sufficiency.main(["--n", "4", "--a", "2", "--b", "2",
+                            "--k", "0"]) == 2,
+          "the CLI exits 2 on an explicit --k 0 with the default gate")
+    check(sufficiency.main(["--n", "4", "--a", "2", "--b", "2",
+                            "--gate", "at-most"]) == 0,
+          "the CLI still exits 0 for at-most with k defaulted")
+    check(sufficiency.main(["--n", "4", "--a", "2", "--b", "2",
+                            "--gate", "at-most", "--k", "2"]) == 0,
+          "the CLI still exits 0 for at-most --k 2")
+
+    # The negative mutation HORUS asked for: restore silent dropping and show
+    # this test would fail. Also shows the bug was consequential, not cosmetic.
+    saved = dict(sufficiency.GATE_PARAMS)
+    try:
+        sufficiency.GATE_PARAMS["zero-regression"] = frozenset({"k"})  # mutant
+        try:
+            mutant = sufficiency.assess(4, 2, 2, "zero-regression", F(0), k=2)
+            raised = False
+        except ValueError:
+            raised = True
+        check(not raised,
+              "mutation applied: with the check removed, assess accepts k again")
+        intended = sufficiency.assess(4, 2, 2, "at-most", F(0), k=2)
+        check(mutant["enough_without_ids"] != intended["enough_without_ids"],
+              "and the silently-dropped answer DIFFERS from the intended one "
+              f"({mutant['enough_without_ids']} vs "
+              f"{intended['enough_without_ids']}), so the gap changed results")
+    finally:
+        sufficiency.GATE_PARAMS.clear()
+        sufficiency.GATE_PARAMS.update(saved)
+
+    try:
+        sufficiency.assess(4, 2, 2, "zero-regression", F(0), k=2)
+        restored = False
+    except ValueError:
+        restored = True
+    check(restored, "mutation reverted: the check is live again")
+
+    check(set(sufficiency.GATE_PARAMS) == set(sufficiency.GATES),
+          "every gate declares its accepted parameters, so a new gate cannot "
+          "be added without deciding what it takes")
+
+
 def main() -> int:
     part_a()
     part_b()
+    part_c()
     if FAILS:
         print(f"\nFALSIFIED: {len(FAILS)} check(s) failed")
         for f in FAILS:
