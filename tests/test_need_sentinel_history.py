@@ -12,10 +12,10 @@ SPEC.loader.exec_module(history_gate)
 
 def case(order, *, digest="tree-A", complete=True):
     events = [
-        {"kind": kind, "seq": n, "subject_digest": digest, "attempt_id": "attempt-A"}
+        {"kind": kind, "seq": n, "subject_digest": digest, "attempt_id": "attempt-A", "checkpoint_id": "checkpoint-A"}
         for n, kind in enumerate(order, start=1)
     ]
-    return {"decision_sensitive": True, "tree_digest": "tree-A", "attempt_id": "attempt-A", "history_complete": complete, "events": events}
+    return {"decision_sensitive": True, "tree_digest": "tree-A", "attempt_id": "attempt-A", "latest_checkpoint": "checkpoint-A", "history_complete": complete, "events": events}
 
 
 class HistoryGateTests(unittest.TestCase):
@@ -67,6 +67,13 @@ class HistoryGateTests(unittest.TestCase):
         result = history_gate.evaluate(request)
         self.assertEqual(result["status"], "UNKNOWN")
         self.assertEqual(result["reason"], "STALE_OR_FOREIGN_ATTEMPT")
+
+    def test_stale_checkpoint_is_unknown_even_with_same_tree_and_attempt(self):
+        request = case(("matrix", "review", "target"))
+        request["events"][1]["checkpoint_id"] = "checkpoint-old"
+        result = history_gate.evaluate(request)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertEqual(result["reason"], "STALE_OR_FOREIGN_CHECKPOINT")
 
     def test_empty_digest_is_unknown_not_hold(self):
         request = case(("matrix", "review", "target"))
