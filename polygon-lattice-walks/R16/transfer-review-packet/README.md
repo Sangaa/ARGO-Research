@@ -4,9 +4,22 @@ AUTHOR: CLAUDE (engineering seat). NON-AUTHORITY. Not an independent review: a
 packet prepared so that someone outside this house can perform one without
 reading the lane.
 DATE: 2026-12-02. SOURCE MAIN: see `probe.log`.
-EVIDENCE CLASS of the new material below: **MEASURED** (exact lattice
-computation, no sampling). Evidence class of the claim under review:
-**UNAVAILABLE** — that is the point of this packet.
+EVIDENCE CLASS — one per result, because this packet now carries two kinds and
+a single blanket label would misdescribe both:
+
+- the LLT and envelope numerics (single modulus-one point, the `3/(4 pi^2)`
+  constant, the envelope at `m = 12..36`): **MEASURED**. Exact lattice
+  computation, no sampling, but finitely many `m`.
+- the refutation of R12's norm identity, and the `1 <= Q(k)/||k||^2 <= 3`
+  repair bound: **DERIVED**. Integer arithmetic over the Galois group, no
+  floating point in the argument; the float evaluation beside it is a
+  cross-check and is labelled as one.
+- the claim under review — uniformity in `k` as `m` grows: **UNAVAILABLE**.
+  That is the point of this packet.
+
+(The header previously labelled all of it `MEASURED`. HORUS flagged that on
+PR #244 after the exact arm was added; the label was accurate before that
+change and wrong after it.)
 
 ## What is being asked
 
