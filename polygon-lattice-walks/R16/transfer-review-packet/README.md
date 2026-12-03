@@ -144,8 +144,13 @@ comparison with a named identity, twice:
 > "The map `w -> (z(w),z'(w))` is an invertible real-linear image of the integer
 > lattice into `R^4`, **by the norm identity**."
 
-**That identity is false for `Z[zeta_12]`.** Evaluating `|z|^2+|z'|^2` on the
-coefficient basis `1, zeta, zeta^2, zeta^3` gives the Gram matrix
+**That identity is false for `Z[zeta_12]`, and this is exact, not numerical.**
+Complex conjugation is an automorphism of `K = Q(zeta_12)`, so
+`Tr_{K/Q}(x conj(x)) = 2(|z|^2 + |z'|^2)` and therefore
+`Q(k) = (1/2) sum_{i,j} k_i k_j Tr(zeta^{i-j})`. Reducing `zeta^m` modulo
+`z^4 = z^2 - 1` and summing over the Galois group `{1,5,7,11}` gives, in
+integers only, `Tr(1) = 4`, `Tr(zeta) = 0`, `Tr(zeta^2) = 2`, `Tr(zeta^3) = 0`,
+hence the Gram matrix
 
 ```
 [[2 0 1 0]
@@ -154,8 +159,13 @@ coefficient basis `1, zeta, zeta^2, zeta^3` gives the Gram matrix
  [0 1 0 2]]
 ```
 
-that is, `2(a^2+b^2+c^2+d^2) + 2(ac+bd)`, matching the embeddings to `7.1e-14`
-over all 2401 lattice points with `|k_i| <= 3`. R12's identity requires this
+that is, `2(a^2+b^2+c^2+d^2) + 2(ac+bd)`. A floating-point evaluation of the
+embeddings agrees with it to `7.1e-14` over all 2401 lattice points with
+`|k_i| <= 3`, but that is a cross-check, not the evidence: the derivation above
+is the evidence, and it uses no floating point at all. (The first version of
+this record led with the numerical check and described the result as
+established by it. HORUS corrected that on PR #244; the correction was right
+and the probe now leads with the exact arm.) R12's identity requires this
 matrix to be `2*I`, i.e. eigenvalues `2,2,2,2`. The form splits into two copies
 of `[[2,1],[1,2]]`, so its eigenvalues are `3,3,1,1`. Counterexamples are small
 and immediate: at `k = (1,0,1,0)` the left side is `6` and `2||k||^2` is `4`; at
