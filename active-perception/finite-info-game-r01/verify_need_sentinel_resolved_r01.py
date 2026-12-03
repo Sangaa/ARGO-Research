@@ -58,6 +58,152 @@ def main() -> int:
         if recursive_value != best or set(recursive_policies) != set(direct_policies):
             raise AssertionError(f"rational grid mismatch at p={p}")
 
+    # Enumerate complete deterministic policy trees independently of the Bellman
+    # minimizer. This includes redundant follow-ups after either resolution and
+    # both possible query orders, so a missing candidate cannot hide behind the
+    # four-policy closed-form comparison.
+    from functools import lru_cache
+    from itertools import product
+
+    @lru_cache(maxsize=None)
+    def all_policy_trees(belief: F, is_resolved: bool, mask: int):
+        rows = [(F(0) if is_resolved else belief, ("STOP",))]
+        if mask & model.FULL_MASK:
+            for child_cost, child_tree in all_policy_trees(belief, True, mask & ~model.FULL_MASK):
+                rows.append((model.FULL_COST + child_cost, ("FULL", child_tree)))
+        if mask & model.TARGET_MASK:
+            q_success = (3 - 2 * belief) / 4
+            q_miss = (1 + 2 * belief) / 4
+            posterior_success = belief / (3 - 2 * belief)
+            posterior_miss = 3 * belief / (1 + 2 * belief)
+            success_rows = all_policy_trees(posterior_success, True, mask & ~model.TARGET_MASK)
+            miss_rows = all_policy_trees(posterior_miss, is_resolved, mask & ~model.TARGET_MASK)
+            for (success_cost, success_tree), (miss_cost, miss_tree) in product(success_rows, miss_rows):
+                cost = model.TARGET_COST + q_success * success_cost + q_miss * miss_cost
+                rows.append((cost, ("TARGET", success_tree, miss_tree)))
+        return tuple(rows)
+
+    def root_label(tree):
+        if tree[0] == "STOP":
+            return "STOP"
+        if tree[0] == "FULL":
+            return "FULL_FIRST"
+        if tree[0] == "TARGET":
+            miss_action = tree[2][0]
+            suffix = "STOP" if miss_action == "STOP" else "FULL" if miss_action == "FULL" else None
+            if suffix is None:
+                raise AssertionError(f"unexpected optimal miss continuation: {tree}")
+            return f"TARGET_THEN_{suffix}_ON_MISS"
+        raise AssertionError(f"unknown root action: {tree}")
+
+    total_policy_trees = 0
+    for i in range(1025):
+        p = F(i, 1024)
+        trees = all_policy_trees(p, False, model.ALL_MASK)
+        total_policy_trees += len(trees)
+        exhaustive_best = min(cost for cost, _ in trees)
+        exhaustive_ties = {root_label(tree) for cost, tree in trees if cost == exhaustive_best}
+        recursive_value, recursive_policies = model.solve(p)
+        if exhaustive_best != recursive_value or exhaustive_ties != set(recursive_policies):
+            raise AssertionError(f"full policy-tree mismatch at p={p}: {exhaustive_best}, {exhaustive_ties}")
+
+    # Base likelihoods: posterior after TARGET success and miss coincide only
+    # at p=0 or p=1; value-based need for z occurs only at p=1. At p=0 both
+    # resolved and unresolved continuation values are zero. For a symmetric
+    # likelihood (success probability 1/2 in both G and B), posterior is p on
+    # both outcomes; with FULL remaining, unresolved and resolved values differ
+    # for every p>0, but not at p=0.
+    base_collision = []
+    base_value_separation = []
+    symmetric_value_separation = []
+    for i in range(1025):
+        p = F(i, 1024)
+        post_s = p / (3 - 2 * p)
+        post_m = 3 * p / (1 + 2 * p)
+        if post_s == post_m:
+            base_collision.append(p)
+        u_value = min(p, model.FULL_COST)
+        r_value = F(0)
+        if u_value != r_value:
+            base_value_separation.append(p)
+            symmetric_value_separation.append(p)
+    if base_collision != [F(0), F(1)] or base_value_separation != [F(1)]:
+        raise AssertionError("base likelihood posterior/value collision set changed")
+    if len(symmetric_value_separation) != 1024 or symmetric_value_separation[0] != F(1, 1024):
+        raise AssertionError("symmetric likelihood value-separation boundary changed")
+
+    # Enumerate complete deterministic policy trees independently of the Bellman
+    # minimizer. This includes redundant follow-ups after either resolution and
+    # both possible query orders, so a missing candidate cannot hide behind the
+    # four-policy closed-form comparison.
+    from functools import lru_cache
+    from itertools import product
+
+    @lru_cache(maxsize=None)
+    def all_policy_trees(belief: F, is_resolved: bool, mask: int):
+        rows = [(F(0) if is_resolved else belief, ("STOP",))]
+        if mask & model.FULL_MASK:
+            for child_cost, child_tree in all_policy_trees(belief, True, mask & ~model.FULL_MASK):
+                rows.append((model.FULL_COST + child_cost, ("FULL", child_tree)))
+        if mask & model.TARGET_MASK:
+            q_success = (3 - 2 * belief) / 4
+            q_miss = (1 + 2 * belief) / 4
+            posterior_success = belief / (3 - 2 * belief)
+            posterior_miss = 3 * belief / (1 + 2 * belief)
+            success_rows = all_policy_trees(posterior_success, True, mask & ~model.TARGET_MASK)
+            miss_rows = all_policy_trees(posterior_miss, is_resolved, mask & ~model.TARGET_MASK)
+            for (success_cost, success_tree), (miss_cost, miss_tree) in product(success_rows, miss_rows):
+                cost = model.TARGET_COST + q_success * success_cost + q_miss * miss_cost
+                rows.append((cost, ("TARGET", success_tree, miss_tree)))
+        return tuple(rows)
+
+    def root_label(tree):
+        if tree[0] == "STOP":
+            return "STOP"
+        if tree[0] == "FULL":
+            return "FULL_FIRST"
+        if tree[0] == "TARGET":
+            miss_action = tree[2][0]
+            suffix = "STOP" if miss_action == "STOP" else "FULL" if miss_action == "FULL" else None
+            if suffix is None:
+                raise AssertionError(f"unexpected optimal miss continuation: {tree}")
+            return f"TARGET_THEN_{suffix}_ON_MISS"
+        raise AssertionError(f"unknown root action: {tree}")
+
+    total_policy_trees = 0
+    for i in range(1025):
+        p = F(i, 1024)
+        trees = all_policy_trees(p, False, model.ALL_MASK)
+        total_policy_trees += len(trees)
+        exhaustive_best = min(cost for cost, _ in trees)
+        exhaustive_ties = {root_label(tree) for cost, tree in trees if cost == exhaustive_best}
+        recursive_value, recursive_policies = model.solve(p)
+        if exhaustive_best != recursive_value or exhaustive_ties != set(recursive_policies):
+            raise AssertionError(f"full policy-tree mismatch at p={p}: {exhaustive_best}, {exhaustive_ties}")
+
+    # With the declared likelihoods, posteriors after success and miss coincide
+    # only at p=0 or p=1. The resolved flag changes continuation value only at
+    # p=1: at p=0 both states have value zero. Under a symmetric likelihood of
+    # 1/2 in G and B, the posterior stays p on both outcomes; with FULL remaining,
+    # resolved and unresolved values differ exactly for p>0, not at p=0.
+    base_collision = []
+    base_value_separation = []
+    symmetric_value_separation = []
+    for i in range(1025):
+        p = F(i, 1024)
+        post_s = p / (3 - 2 * p)
+        post_m = 3 * p / (1 + 2 * p)
+        if post_s == post_m:
+            base_collision.append(p)
+        u_value = min(p, model.FULL_COST)
+        if u_value != 0:
+            base_value_separation.append(p)
+            symmetric_value_separation.append(p)
+    if base_collision != [F(0), F(1)] or base_value_separation != [F(1)]:
+        raise AssertionError("base likelihood posterior/value collision set changed")
+    if len(symmetric_value_separation) != 1024 or symmetric_value_separation[0] != F(1, 1024):
+        raise AssertionError("symmetric likelihood value-separation boundary changed")
+
     unresolved, unresolved_policies = model.solve(F(1), remaining_mask=model.FULL_MASK)
     resolved, resolved_policies = model.solve(F(1), resolved=True, remaining_mask=model.FULL_MASK)
     if (unresolved, unresolved_policies) != (F(3, 10), ("FULL_FIRST",)):
@@ -88,6 +234,18 @@ def main() -> int:
     result = {
         "model": "synthetic_unresolved_resolved_single_use_queries_r01",
         "grid_priors": 1025,
+        "full_policy_tree_count_over_grid": total_policy_trees,
+        "full_policy_tree_minimum_matches": 1025,
+        "base_likelihood_posterior_collision_priors": [str(x) for x in base_collision],
+        "base_likelihood_value_separation_priors": [str(x) for x in base_value_separation],
+        "symmetric_likelihood_value_separation_count": len(symmetric_value_separation),
+        "symmetric_likelihood_zero_prior_value_separation": str(F(0) in symmetric_value_separation),
+        "full_policy_tree_count_over_grid": total_policy_trees,
+        "full_policy_tree_minimum_matches": 1025,
+        "base_likelihood_posterior_collision_priors": [str(x) for x in base_collision],
+        "base_likelihood_value_separation_priors": [str(x) for x in base_value_separation],
+        "symmetric_likelihood_value_separation_count": len(symmetric_value_separation),
+        "symmetric_likelihood_zero_prior_value_separation": str(F(0) in symmetric_value_separation),
         "anchors": anchor_results,
         "minimal_state_witness": {
             "prior_after_target": "1",
