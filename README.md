@@ -47,7 +47,7 @@ for each `t` the solution set is decidable by a finite search. Jenkins' §3 alre
 sketches finiteness at `t = 2`, so the honest contribution is two rows: **effectivity
 is uniformly new; finiteness is new only for `t >= 3`.**
 
-A separate [HORUS addendum](pascal-singmaster/reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes residue-class bounds from the explicit V3 remainder table, with classwise `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively (uniformly `n < 54t²` in this branch). Two separate same-provider contexts reviewed the candidate and its final corrections through exact head 04d7c097b02ad93b35ecc5c71f7ace99b0cbdd1c; both confirmed the corrections with no new blocker. Transfer verification remains pending; the current frozen claim remains the V3 `n < 200 t²` statement.
+A separate [HORUS addendum](pascal-singmaster/reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes residue-class bounds from the explicit V3 remainder table, with classwise `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively (uniformly `n < 54t²` in this branch). Claude's review of the earlier 5dd8251 candidate proposed this tighter table; two separate same-provider contexts reviewed the revised math at b99fd0b and accepted its corrections at 04d7c09. This is not cross-provider or human peer review. Transfer verification remains pending; frozen V3 remains unchanged.
 
 Six sub-lanes, three of them opened because another closed. Its own
 [README](pascal-singmaster/README.md) is the route index.
