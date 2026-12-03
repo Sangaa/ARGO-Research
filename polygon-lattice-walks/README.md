@@ -24,7 +24,7 @@ The records below were moved as complete source/script/stdout triples from the h
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The remaining active questions include independent review of the local-limit transfer in R16/R18 — prepared for an outside referee as a self-contained request in the [transfer review packet](R16/transfer-review-packet/README.md), which also records an exact numerical test of the two lemmas R16 delegates to R12 and states precisely why that test cannot close the gap — specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
