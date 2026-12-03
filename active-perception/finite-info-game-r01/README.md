@@ -49,3 +49,15 @@ Cost-sensitive active feature acquisition and adaptive sequential testing are es
 The tests check invalid probability mass and availability types, malformed optional belief/mask inputs, unavailable questions, an uninformative channel, the abstention path, a same-world goal switch, exact objective decomposition, policy legality, and deterministic regeneration. Any mismatch between the declared rational model and its certificate, or a policy that asks an unavailable/repeated question, falsifies this pilot.
 
 The model assumes the finite state is sufficient to make question outcomes conditionally independent. It does not cover correlated outcomes beyond that assumption, changing or adversarial worlds, learning unknown reliability, time-varying availability, player preferences, social fairness, engagement, difficulty, or a human-subject study. The generator may select for unique optimal actions and counterexamples, so its case counts do not estimate frequency. Abstention losses are declared by the puzzle author; fairness cannot be inferred without a defensible external scoring rule. Exact dynamic programming grows exponentially with the number of questions. The code contains no product name, monetization plan, distinctive private design, private operational cases, or external data.
+
+
+## R02 — resolution-aware Need/Sentinel fit check
+
+[HORUS's exact state-augmentation check](finite-info-game-r01/need_sentinel_resolved_r01.md) adds a resolved/unresolved state to the synthetic #236 query model and compares the recursive DP with #236's direct policy enumeration and #238's fixed-loss solver. It matches all policy ties at the four published priors and an exact grid of 1,025 priors; at the same prior \(p=1\) and FULL-only query mask, resolved and unresolved continuation values differ (0 versus \(3/10\)), establishing why this bit is required for this model. The executable certificate and five regression tests run with:
+
+```sh
+python3 -I active-perception/finite-info-game-r01/verify_need_sentinel_resolved_r01.py
+python3 -I tests/test_need_sentinel_resolved_state.py
+```
+
+Synthetic model only; no operational cost or authority claim.
