@@ -29,6 +29,7 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
         return _unknown("DECISION_SENSITIVITY_UNSPECIFIED", "task_rule")
     tree_digest = request.get("tree_digest")
     attempt_id = request.get("attempt_id")
+    checkpoint_id = request.get("latest_checkpoint")
     events = request.get("events")
     complete = request.get("history_complete")
 
@@ -36,6 +37,8 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
         return _unknown("MISSING_TREE_DIGEST", "tree_digest")
     if not isinstance(attempt_id, str) or not attempt_id:
         return _unknown("MISSING_ATTEMPT_ID", "attempt_id")
+    if not isinstance(checkpoint_id, str) or not checkpoint_id:
+        return _unknown("MISSING_CHECKPOINT_ID", "latest_checkpoint")
     if complete is not True:
         return _unknown("HISTORY_NOT_CONFIRMED_COMPLETE", "event_order_and_binding")
     if not isinstance(events, list):
@@ -51,12 +54,17 @@ def evaluate(request: dict[str, Any]) -> dict[str, Any]:
         seq = event.get("seq")
         digest = event.get("subject_digest")
         event_attempt = event.get("attempt_id")
+        event_checkpoint = event.get("checkpoint_id")
         if type(seq) is not int or seq < 0 or not isinstance(digest, str) or not digest:
             return _unknown("MALFORMED_EVENT_FIELDS", "event_order_and_binding")
         if not isinstance(event_attempt, str) or not event_attempt:
             return _unknown("MISSING_EVENT_ATTEMPT_ID", "event_attempt_provenance")
         if event_attempt != attempt_id:
             return _unknown("STALE_OR_FOREIGN_ATTEMPT", "event_attempt_provenance")
+        if not isinstance(event_checkpoint, str) or not event_checkpoint:
+            return _unknown("MISSING_EVENT_CHECKPOINT_ID", "event_checkpoint_provenance")
+        if event_checkpoint != checkpoint_id:
+            return _unknown("STALE_OR_FOREIGN_CHECKPOINT", "event_checkpoint_provenance")
         by_kind[kind] = event
 
     if set(by_kind) != set(REQUIRED):
