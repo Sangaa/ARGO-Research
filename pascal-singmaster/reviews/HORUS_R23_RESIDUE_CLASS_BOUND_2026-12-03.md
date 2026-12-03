@@ -13,7 +13,7 @@
 
 ## Corrected result
 
-Let \(s_i\) be the integer index in V3's factorization. Use its exact range \(|s_i|\le (t-1)/2\), not the relaxed \(t/2\). Combining the displayed V3 endpoint formula with \(|W|\le24\) gives
+Let \(i\) be the integer index in V3's factorization, and write \(s_i\) for its centered offset. It can be half-integral when \(t\) is even. Its exact range is \(|s_i|\le (t-1)/2\), not the relaxed \(t/2\). Combining the displayed V3 endpoint formula with \(|W|\le24\) gives
 \[
  |d_i|\le \frac{|W|+5t^2+1}{24}+\frac{|s_i|}{2}+|s_i|^2
  \le \frac{11t^2-6t+25}{24}.
