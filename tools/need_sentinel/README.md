@@ -13,10 +13,10 @@ source observation that can change the decision?
 This first fixture uses three events: a matrix is frozen, a review is recorded,
 and a target change is made. Its toy rule says the target is `READY` only when
 the matrix precedes the review, the review precedes the target, and both records
-bind the same tree digest. All six permutations preserve the same final tree
-digest and checkpoint string. The distinguishing signature is the two order
-relations plus the digest binding; missing or malformed history returns
-`UNKNOWN`.
+bind the same tree digest and current attempt identifier. All six permutations
+preserve the same final tree digest and checkpoint string. The distinguishing
+signature is the two order relations plus the digest binding; missing, stale,
+or malformed history returns `UNKNOWN`.
 
 ## Run
 
@@ -37,6 +37,13 @@ runtime retrieval cost. The JSON CLI returns `UNKNOWN` unless the caller
 explicitly states that event order matters and supplies a complete, well-formed
 history; it never resolves missing evidence by guessing.
 
+Every result has `decision_effect=NO_AUTHORIZATION`. In particular,
+`NOT_APPLICABLE` means this gate did not evaluate the decision; it is not a
+permission to proceed. A missing or different attempt identifier returns
+`UNKNOWN`, so a same-tree event from an earlier attempt cannot satisfy this
+toy rule. The prototype still trusts its caller's sensitivity and completeness
+claims and does not authenticate event provenance.
+
 ## Evidence and limits
 
 The exploratory design draws on the finite selective-retrieval decision model
@@ -50,8 +57,9 @@ workflows.
 
 The finite falsifiers are: any permutation with a different tree/checkpoint
 summary; more than one `READY` order under the frozen toy rule; a missing,
-duplicate, or unbound event yielding `READY`; or a decision-insensitive control
-requesting history. The tests cover the decision flips and fail-closed cases.
+duplicate, stale, or unbound event yielding `READY`; or a decision-insensitive
+control requesting history or implying authorization. The tests cover the
+decision flips and fail-closed cases.
 No actual operational history, GOV-014A record, user data, production decision,
 or house-side cost was evaluated. A next phase needs a reviewed, public-safe
 synthetic case set and a shared engineering owner before integration with the
