@@ -18,12 +18,13 @@ def main() -> int:
     results = []
     for order in orders:
         events = [
-            {"kind": kind, "seq": i, "subject_digest": "tree-A"}
+            {"kind": kind, "seq": i, "subject_digest": "tree-A", "attempt_id": "attempt-A"}
             for i, kind in enumerate(order, start=1)
         ]
         request = {
             "decision_sensitive": True,
             "tree_digest": "tree-A",
+            "attempt_id": "attempt-A",
             "latest_checkpoint": "same-checkpoint",
             "history_complete": True,
             "events": events,
