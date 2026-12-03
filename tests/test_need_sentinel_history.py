@@ -12,10 +12,10 @@ SPEC.loader.exec_module(history_gate)
 
 def case(order, *, digest="tree-A", complete=True):
     events = [
-        {"kind": kind, "seq": n, "subject_digest": digest}
+        {"kind": kind, "seq": n, "subject_digest": digest, "attempt_id": "attempt-A"}
         for n, kind in enumerate(order, start=1)
     ]
-    return {"decision_sensitive": True, "tree_digest": "tree-A", "history_complete": complete, "events": events}
+    return {"decision_sensitive": True, "tree_digest": "tree-A", "attempt_id": "attempt-A", "history_complete": complete, "events": events}
 
 
 class HistoryGateTests(unittest.TestCase):
@@ -59,6 +59,19 @@ class HistoryGateTests(unittest.TestCase):
         result = history_gate.evaluate({"decision_sensitive": False})
         self.assertEqual(result["status"], "NOT_APPLICABLE")
         self.assertNotIn("retrieve", result)
+        self.assertEqual(result["decision_effect"], "NO_AUTHORIZATION")
+
+    def test_stale_or_foreign_attempt_is_unknown_even_with_same_tree(self):
+        request = case(("matrix", "review", "target"))
+        request["events"][1]["attempt_id"] = "attempt-previous"
+        result = history_gate.evaluate(request)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertEqual(result["reason"], "STALE_OR_FOREIGN_ATTEMPT")
+
+    def test_empty_digest_is_unknown_not_hold(self):
+        request = case(("matrix", "review", "target"))
+        request["events"][1]["subject_digest"] = ""
+        self.assertEqual(history_gate.evaluate(request)["status"], "UNKNOWN")
 
 
 if __name__ == "__main__":
