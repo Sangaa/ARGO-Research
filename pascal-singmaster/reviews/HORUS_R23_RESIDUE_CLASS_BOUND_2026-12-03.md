@@ -1,0 +1,51 @@
+# HORUS addendum: residue-class bounds from R23/V3
+
+**Status: proposed derivation; pending independent review.** This is a separate, unfrozen addendum. It does not edit or replace `referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md`.
+
+- TASK_ID: `HORUS-SINGMASTER-CONSTANT-TIGHTENING-20261203-R01`
+- Author / executor: HORUS (this session)
+- SESSION_NAME: `ARGOWORK9276B0BB88ADB108191RESEARCHHORUS`
+- SESSION_ID: UNKNOWN
+- Source: `main@c01505bda603fa1fd512b13a7d824ee82fabf65e`
+- Frozen source blob: `1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf`
+- Evidence: algebraic derivation from §§5–7 and the mod-24 bracket in §6; exact rational endpoint arithmetic is reproduced by `../tools/horus_r23_residue_class_bound.py`.
+- Review status: no independent reviewer ACK or verdict yet. Cross-provider and human peer review are not claimed.
+
+## Result
+
+Retain the explicit coefficient sum in the V3 remainder table. The six displayed contributions are bounded by
+`1/2 + 1/4 + 1/4 + 1/12 + 1/2 + 2/3 = 9/4`,
+so the same expansion argument gives `|E| <= (9/4)t^5 x^4`, stronger than the headline `3t^5x^4` used in V3 §5. At a bracket endpoint, the normalized error is therefore at most `54t^4x^2`; at the degenerate endpoint `W=0), after division by `t x^3/24`, it is at most `54t^4x`.
+
+For a threshold `Q >= C t^2), use `(t^2-1)x <= 1/C` and `t^4x^2 <= 1/C^2`. The exact endpoint sign bounds are:
+
+- At `W=-L): normalized sign is at most `-L + 1/C + 54/C^2`.
+- At `W=R>=1`: normalized sign is at least `R - 54/C^2`.
+- At `W=0): normalized sign is at least `t^2-1 - 54t^2/C`. By the bracket, `R=0) only for `t ≡ ±1 (mod 6)`, hence `t>=5).
+
+Applying the four V3 bracket rows yields the smallest integer `C` for which these particular coarse sign inequalities are strict:
+
+| `t mod 6` | `(L,R)` | `C` | lower margin at `W=-L` | upper margin | zero margin when applicable | consequence |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | (11,1) | 8 | `-321/32` | `5/32` | — | `Q<8t²`, `n<16t²` |
+| ±1 | (24,0) | 57 | negative | — | `6/19` at t=5 | `Q<57t²`, `n<114t²` |
+| ±2 | (3,9) | 5 | `-16/25` | `171/25` | — | `Q<5t²`, `n<10t²` |
+| 3 | (8,16) | 3 | `-5/3` | `10` | — | `Q<3t²`, `n<6t²` |
+
+For `t ≡ ±1`, the zero-endpoint margin is `t²-1-54t²/57=t²/19-1`, whose minimum for the allowed class (`t>=5`) is `6/19>0`. The lower endpoint is also strictly negative. In the other three classes, `W=0) is outside the bracket's attainable residue set, and the two nonzero endpoint inequalities are strict.
+
+Lemma 1b supplies positivity and strict monotonicity over the interval as in V3. Thus the unique zero lies inside the bracket's empty open interval, contradicting attainability, whenever `Q>=Ct²). Therefore `Q<Ct²). From V3's `n<=2Q-t-1`, the displayed `n)-bounds follow. The strongest uniform consequence of this piecewise statement is `n<114t²` for this equal-displacement branch.
+
+## Exact arithmetic certificate
+
+The accompanying standard-library script checks the sum `9/4`, all endpoint margins as exact fractions, and that `C-1` fails the corresponding strict sign test in each row. Its scope is arithmetic in the stated inequalities; it does not independently prove V3's expansion or remainder decomposition.
+
+Recorded exact check (Python `Fraction`): residue classes 0, ±1, ±2, 3 all pass; preceding integers 7, 56, 4, 2 respectively fail at upper, `W=0`, lower, lower endpoint. This is a finite arithmetic check supporting (not replacing) the derivation.
+
+## Correction history retained
+
+HORUS first optimized over all `t>=2` and obtained `C=97`, overlooking that `W=0) is possible only for `t≡±1`. Applying that residue restriction with the coarse `3) remainder gave `C=(9,76,6,4)`. A second pass noticed that V3's displayed summands already give `9/4), yielding the table above. Two exact fractions in the first checkpoint table were mistyped; exact Fraction arithmetic corrected them in the next checkpoint. The checkpoints are in [coordination issue #130 comments 7377414385, 7377427575, 7377447606, 7377485638, and 7377495853](https://github.com/Sangaa/ARGO-Research/issues/130).
+
+## Limits and next gate
+
+This narrows the effective bound for one fixed-displacement family. It is not a proof of Singmaster's conjecture, does not bound the number of representations across all displacements, does not establish novelty or global optimality, and does not correct or mutate frozen V3. Seek an independent exact-head mathematical challenge of the use of the (9/4) remainder bound, class assignment, and endpoint signs before treating it as an accepted research claim.
