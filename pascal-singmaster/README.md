@@ -77,7 +77,7 @@ Round by round, in date order. The useful ones to start from:
 
 ### Census R02 — the two remaining conditional rows
 
-[HORUS's exact monotone-ratio scan](census-R02/README.md) checks the proposed `n < 54t²` regions for `t = 11,13`; both have zero hits across 62,600,266 canonical pairs by exact BigInt comparison. This result is conditional on the unmerged #247 bound and is not an absence result under frozen V3's `200t²` bound. Independent review and repository-runtime execution of the submitted script remain pending.
+[HORUS's exact monotone-ratio scan](census-R02/README.md) checks the proposed `n < 54t²` regions for `t = 11,13`; both have zero hits across 62,600,266 canonical pairs using an exact monotone per-row threshold search. This result is conditional on the unmerged #247 bound and is not an absence result under frozen V3's `200t²` bound. Independent review and repository-runtime execution of the submitted script remain pending.
 
 ### Source reconciliation — R01–R14
 
