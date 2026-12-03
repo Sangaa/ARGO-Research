@@ -150,6 +150,13 @@ class FiniteInfoGameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "certificate prior keys"):
             verifier.verify_suite(broken)
 
+    def test_independent_verifier_rejects_extra_model_prior_state(self):
+        import copy
+        broken = copy.deepcopy(self.suite)
+        broken["examples"][1]["puzzle"]["prior"]["ghost"] = "1"
+        with self.assertRaisesRegex(ValueError, "prior must define exactly"):
+            verifier.verify_suite(broken)
+
     def test_independent_verifier_rejects_empty_suite_and_parser_mismatches(self):
         import copy
         empty = copy.deepcopy(self.suite)

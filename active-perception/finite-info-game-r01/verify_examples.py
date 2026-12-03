@@ -33,7 +33,10 @@ def read_model(raw: dict[str, Any]) -> dict[str, Any]:
     states = tuple(raw["states"])
     if not states or len(set(states)) != len(states):
         fail("states must be nonempty and unique")
-    prior = tuple(Q(raw["prior"][s]) for s in states)
+    prior_map = raw.get("prior")
+    if not isinstance(prior_map, dict) or set(prior_map) != set(states):
+        fail("prior must define exactly the declared states")
+    prior = tuple(Q(prior_map[s]) for s in states)
     if any(p <= 0 for p in prior) or sum(prior, Fraction()) != 1:
         fail("prior is not a strictly positive probability vector")
 
