@@ -37,9 +37,9 @@ R01C fixed (r=0). With (q=1/2), (r=1/4), identical transition probabilities acro
 Command: `python3 -I - <<'PY' ... PY` using only `fractions.Fraction`; exit 0. The assertions require (a) two explicitly defined latent accounts to induce identical masses and observables, and (b) the two-sided response formula to return the exact contrasts (5/16) and (-1/16). A wrong type order, omitted downward switch, or sign error fails an assertion.
 
 ```text
-MECHANISM_WITNESS=PASS; types=(1/2, 1/4, 0, 1/4); observables=(1/4, 1/2, 1/4, 1/4)
-p0=1/4; masses=(3/8, 3/8, 1/16, 3/16); contrast=5/16; switching=7/16
-p0=3/4; masses=(1/8, 1/8, 3/16, 9/16); contrast=-1/16; switching=5/16
+MECHANISM_WITNESS=PASS; copy_types=(Fraction(1, 2), Fraction(1, 4), Fraction(0, 1), Fraction(1, 4)); authority_types=(Fraction(1, 2), Fraction(1, 4), Fraction(0, 1), Fraction(1, 4)); observables=(Fraction(1, 4), Fraction(1, 2), Fraction(1, 4), Fraction(1, 4))
+p0=1/4; masses=(Fraction(3, 8), Fraction(3, 8), Fraction(1, 16), Fraction(3, 16)); contrast=5/16; switching=7/16
+p0=3/4; masses=(Fraction(1, 8), Fraction(1, 8), Fraction(3, 16), Fraction(9, 16)); contrast=-1/16; switching=5/16
 SIGN_FLIP=PASS; exact Fraction arithmetic; no participant data; exit=0
 ```
 
@@ -54,17 +54,21 @@ def summary(w):
     p1 = w[1] + w[3]
     return p0, p1, p1 - p0, w[1] + w[2]
 
-def mechanism_types(p, trigger):
-    return ((1-p)*(1-trigger), (1-p)*trigger, F(0), p)
+def copy_process_types(p, copy_trigger):
+    return ((1-p)*(1-copy_trigger), (1-p)*copy_trigger, F(0), p)
+
+def authority_process_types(p, cue_one, cue_two):
+    authority_trigger = 1 - (1-cue_one)*(1-cue_two)
+    return ((1-p)*(1-authority_trigger), (1-p)*authority_trigger, F(0), p)
 
 def two_sided_types(p, q, r):
     return ((1-p)*(1-q), (1-p)*q, p*r, p*(1-r))
 
-copy_model = mechanism_types(F(1,4), F(1,3))
-authority_model = mechanism_types(F(1,4), F(1,3))
-assert copy_model == authority_model == (F(1,2), F(1,4), F(0), F(1,4))
-assert summary(copy_model) == (F(1,4), F(1,2), F(1,4), F(1,4))
-print(f"MECHANISM_WITNESS=PASS; types={copy_model}; observables={summary(copy_model)}")
+copy = copy_process_types(F(1,4), F(1,3))
+authority = authority_process_types(F(1,4), F(1,6), F(1,5))
+assert copy == authority == (F(1,2), F(1,4), F(0), F(1,4))
+assert summary(copy) == (F(1,4), F(1,2), F(1,4), F(1,4))
+print(f"MECHANISM_WITNESS=PASS; copy_types={copy}; authority_types={authority}; observables={summary(copy)}")
 
 q, r = F(1,2), F(1,4)
 for p, want in ((F(1,4), F(5,16)), (F(3,4), -F(1,16))):
