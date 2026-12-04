@@ -1,0 +1,44 @@
+INSTRUMENT IDENTITY
+  census_fast.py  git hash-object = e1c6a1cda10c2c85b6e4c4160d37016cd4f58b71
+  bytes = 10963  sha256 = 788acb9f450c8d31
+  [PASS] V0 instrument is the blob at live main :: e1c6a1cda10c2c85b6e4c4160d37016cd4f58b71
+
+V1 -- the published --verify, run as published
+  [PASS] V1a exit 0 :: rc=0
+  [PASS] V1b coverage identical for t=1..8
+  [PASS] V1c the guard's own mutation arm reports CAUGHT
+  [PASS] V1d the guard's mutation is reverted
+  [PASS] V1e verification PASS
+
+V2 -- is there a LIVE divergence today between census_brute's loop and brute_pairs?
+   BRUTE_PAIRS_VS_CENSUS_BRUTE_PAIRCOUNT_MISMATCHES= []
+  [PASS] V2 brute_pairs() equals census_brute()'s own examined-pair count today :: BRUTE_PAIRS_VS_CENSUS_BRUTE_PAIRCOUNT_MISMATCHES= []
+
+M1 (must fail) -- put the real defect back in census_fast's own loop: 2*t+1 -> 2*t+2
+  [PASS] M1a the coverage check reports MISSING pairs :: ['t=1  coverage vs brute force: MISSING [(3, 1)] EXTRA []']
+  [PASS] M1b --verify names the coverage failure
+  [PASS] M1c exit is non-zero AND the failure has the declared shape (C108) :: rc=1
+
+M2 (the finding) -- mutate census_brute's OWN loop so it stops examining k=1,
+                    the exact row class #255 was about. brute_pairs() is untouched.
+  [PASS] M2a exactly one source site differs from the subject :: ['<         for k in range(1, n - 2 * t + 1):', '>         for k in range(2, n - 2 * t + 1):']
+  [PASS] M2b the coverage check still reports identical for ALL t=1..8 :: 8/8
+  [PASS] M2c the guard's own mutation arm still reports CAUGHT (it tests the fast side only)
+  [PASS] M2d --verify still prints verification PASS
+  [PASS] M2e --verify still exits 0 with the reference loop broken :: rc=0
+  [PASS] M2f the findings comparison does not catch it either (no AGREE row turns DISAGREE)
+
+M3 -- prove the M2 mutation actually changed the reference traversal
+   T_PAIRS_BRUTEPAIRS= [(1, 2211, 2278), (2, 2080, 2145), (3, 1953, 2016), (4, 1830, 1891), (5, 1711, 1770), (6, 1596, 1653), (7, 1485, 1540), (8, 1378, 1431)]
+ANY_MISMATCH= True
+  [PASS] M3a under M2 the reference loop examines FEWER pairs than brute_pairs() claims :: T_PAIRS_BRUTEPAIRS= [(1, 2211, 2278), (2, 2080, 2145), (3, 1953, 2016), (4, 1830, 1891), (5, 1711, 1770), (6, 1596, 1653), (7, 1485, 1540), (8, 1378, 1431)]
+ANY_MISMATCH= True
+
+M4 -- would #255's own remedy, applied to the reference side, have caught M2?
+   REMEDY_WOULD_CATCH= True [(1, 2211, 2278), (2, 2080, 2145), (3, 1953, 2016)]
+  [PASS] M4a comparing census_brute's OWN reported pair count against brute_pairs() catches M2 :: REMEDY_WOULD_CATCH= True [(1, 2211, 2278), (2, 2080, 2145), (3, 1953, 2016)]
+
+POSTCONDITION
+  [PASS] subject file byte-identical after all arms
+
+RESULT=PASS
