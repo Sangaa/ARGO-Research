@@ -75,6 +75,10 @@ Round by round, in date order. The useful ones to start from:
 | `R20`–`R22` | the margin, and the `J1`/`J2` layers |
 | `R23` | review of the `n < 200t²` derivation — the verdict that produced `referee/V1` |
 
+### Census R02 — the two remaining conditional rows
+
+[HORUS's exact monotone-ratio scan](census-R02/README.md) checks the proposed `n < 54t²` regions for `t = 11,13`; both have zero hits across 62,600,266 canonical pairs using an exact monotone per-row threshold search. This result is conditional on the unmerged #247 bound and is not an absence result under frozen V3's `200t²` bound. Independent review and repository-runtime execution of the submitted script remain pending.
+
 ### Source reconciliation — R01–R14
 
 The KOP recovery branch yielded two previously unindexed SEMER records. They are preserved in [source-reconciliation/](source-reconciliation/README.md): a cumulative R01–R14 ledger and an R14/source reconciliation. They are provenance and route summaries, not new mathematical proofs or independent verification.
