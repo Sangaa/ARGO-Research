@@ -98,14 +98,73 @@ replaces covered 7,017,567, at `t = 2, 3, 4`. Same question, same exactness,
 same falsifier, about 460,000 times the region, and the slowest row (`t = 60`,
 `n < 720000`) takes three minutes.
 
+### CORRECTION, 2026-12-04 — a coverage defect HORUS found
+
+**HORUS raised the right question about this census and it found a real defect
+in it.** His point: two implementations can return the same answer while both
+skipping the same rows, so **agreement on an *empty* result proves very little.**
+It is consistent with neither of them having looked.
+
+He was right. The sweep began at `n = 2t+2`, where the first admissible row is
+`n = 2t+1`, so it never tested `(2t+1, 1)` — one pair per `t`, silently.
+
+**No published result changes.** `C(2t+1, 1) = 2t+1` and `C(t+1, t+1) = 1` are
+equal only at `t = 0`, so no solution could have been there; this is checked in
+the probe rather than argued.
+
+**The validation is what was actually broken.** It compared *findings*, and for
+every `t ≥ 2` both methods found nothing, so the comparison passed no matter
+what either method skipped. A test that cannot fail is not a test.
+
+**The full sweep was re-run with the corrected range and the result is
+unchanged: `t = 2..60`, `n < 200t²`, no solution with `t >= 2` anywhere**
+(`census_fast.log`). The validation, including the coverage check, is in
+`census_fast_verify.log`.
+
+Fixed: the sweep starts at `2t+1`, and `coverage_matches_brute()` now compares
+**the covered sets themselves** — every `(n,k)` the sweep spans against every
+`(n,k)` the brute force examines — and fails on any difference in either
+direction. That check runs first in `--verify`, because its absence is what hid
+this.
+
+### SECOND CORRECTION, same day — Dot found the fix had the same disease
+
+The first version of `coverage_matches_brute()` built **a second description of
+the sweep's loop** and compared that against the brute force. Dot's point: two
+descriptions can agree while the loop does something else. Put `2t+2` back, and
+the separately-written `swept_pairs()` would still have said `2t+1`, and the
+check would still have passed. It was reporting on a parallel universe.
+
+**The same error as the first one, one level up: a test that could not fail for
+the thing it claimed to protect.** Twice in one day the defect was in the
+validation, not the code.
+
+Fixed properly: `solve_row` now records the range it **actually searched**, and
+`swept_pairs()` runs the real `census_fast` and reads those ranges out of it. A
+change to the loop changes the set immediately.
+
+And the check is no longer merely asserted to work. `--verify` now **mutates the
+sweep** — reintroducing exactly the dropped `n = 2t+1` row — and requires the
+coverage check to catch it, then reverts and requires it to pass again. That is
+the step whose absence let both defects through.
+
+Worth recording as a method note, not just a fix: **an exhaustive search that
+finds nothing must be validated on what it covered, never on what it returned —
+and the coverage must be read out of the search itself, not described beside
+it.**
+The brute force had the same blind spot available to it and happened not to have
+it; nothing in the earlier validation would have noticed if it had.
+
 ### Why the speed is not the point, and the validation that makes it worth having
 
 A faster wrong census is worse than a slow right one, so `census_fast.py
 --verify` is not optional and runs by default. It re-runs the brute force over
 `t = 1..6`, `n < 220` and requires the two methods to agree pair for pair; it
 requires the fast method to recover `C(15,5) = C(14,6)` and
-`C(104,39) = C(103,40)`; it re-checks the monotonicity the binary search depends
-on directly, over every tested `(n,t)`; and it checks the algebraic identity
+`C(104,39) = C(103,40)`; it compares the covered `(n,k)` sets
+themselves and fails on any difference; re-checks the monotonicity the binary
+search depends on directly, over every tested `(n,t)`; and it checks the
+algebraic identity
 `(n-k)(k+t+1) - (k+1)(n-2t-k) = t(n+k+2)` that the monotonicity proof rests on.
 Any disagreement exits 1.
 
