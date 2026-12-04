@@ -56,3 +56,6 @@ CENSUS -- frozen bounds, binary search on the cancelled identity
   t= 56  n <   627200     117.3s  NONE
   t= 57  n <   649800     125.4s  NONE
   t= 58  n <   672800     131.1s  NONE
+  t= 59  n <   696200     142.1s  NONE
+  t= 60  n <   720000     153.2s  NONE
+RESULT=NONE for t in 2..60

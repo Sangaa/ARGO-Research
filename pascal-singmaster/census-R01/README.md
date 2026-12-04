@@ -116,6 +116,11 @@ the probe rather than argued.
 every `t ≥ 2` both methods found nothing, so the comparison passed no matter
 what either method skipped. A test that cannot fail is not a test.
 
+**The full sweep was re-run with the corrected range and the result is
+unchanged: `t = 2..60`, `n < 200t²`, no solution with `t >= 2` anywhere**
+(`census_fast.log`). The validation, including the coverage check, is in
+`census_fast_verify.log`.
+
 Fixed: the sweep starts at `2t+1`, and `coverage_matches_brute()` now compares
 **the covered sets themselves** — every `(n,k)` the sweep spans against every
 `(n,k)` the brute force examines — and fails on any difference in either
