@@ -127,8 +127,31 @@ Fixed: the sweep starts at `2t+1`, and `coverage_matches_brute()` now compares
 direction. That check runs first in `--verify`, because its absence is what hid
 this.
 
+### SECOND CORRECTION, same day — Dot found the fix had the same disease
+
+The first version of `coverage_matches_brute()` built **a second description of
+the sweep's loop** and compared that against the brute force. Dot's point: two
+descriptions can agree while the loop does something else. Put `2t+2` back, and
+the separately-written `swept_pairs()` would still have said `2t+1`, and the
+check would still have passed. It was reporting on a parallel universe.
+
+**The same error as the first one, one level up: a test that could not fail for
+the thing it claimed to protect.** Twice in one day the defect was in the
+validation, not the code.
+
+Fixed properly: `solve_row` now records the range it **actually searched**, and
+`swept_pairs()` runs the real `census_fast` and reads those ranges out of it. A
+change to the loop changes the set immediately.
+
+And the check is no longer merely asserted to work. `--verify` now **mutates the
+sweep** — reintroducing exactly the dropped `n = 2t+1` row — and requires the
+coverage check to catch it, then reverts and requires it to pass again. That is
+the step whose absence let both defects through.
+
 Worth recording as a method note, not just a fix: **an exhaustive search that
-finds nothing must be validated on what it covered, never on what it returned.**
+finds nothing must be validated on what it covered, never on what it returned —
+and the coverage must be read out of the search itself, not described beside
+it.**
 The brute force had the same blind spot available to it and happened not to have
 it; nothing in the earlier validation would have noticed if it had.
 

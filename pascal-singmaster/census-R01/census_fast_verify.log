@@ -7,6 +7,8 @@ VERIFY -- fast method against the exact-binomial brute force
   t=6  coverage vs brute force: identical
   t=7  coverage vs brute force: identical
   t=8  coverage vs brute force: identical
+  mutation (sweep drops row n=2t+1): CAUGHT
+  mutation reverted: coverage identical again
   t=1, n<130  fast: [(15, 5, 1), (104, 39, 1)]
   t=1  n<220  fast [(15, 5, 1), (104, 39, 1)] brute [(15, 5, 1), (104, 39, 1)]  23,653 pairs  AGREE
   t=2  n<220  fast NONE                   brute NONE                    23,220 pairs  AGREE

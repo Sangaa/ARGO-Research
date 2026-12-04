@@ -66,15 +66,21 @@ def right(n: int, k: int, t: int) -> int:
     return prod(range(n - k - 2 * t + 1, n - k + 1))
 
 
-def solve_row(n: int, t: int):
+def solve_row(n: int, t: int, record=None):
     """The unique k in [1, n-2t] with C(n,k) = C(n-t,k+t), or None.
 
     Unique by the strict monotonicity above. Binary search on the sign of
     left - right, which is increasing in k.
+
+    `record`, when given, is appended the (n, lo, hi) this call actually
+    searched. The coverage check reads that instead of a second description of
+    the loop -- see coverage_matches_brute().
     """
     lo, hi = 1, n - 2 * t
     if hi < lo:
         return None
+    if record is not None:
+        record.append((n, lo, hi))
     while lo <= hi:
         mid = (lo + hi) // 2
         d = left(n, mid, t) - right(n, mid, t)
@@ -87,13 +93,13 @@ def solve_row(n: int, t: int):
     return None
 
 
-def census_fast(t: int, limit: int):
+def census_fast(t: int, limit: int, record=None):
     found = []
     # n starts at 2t+1, the first row where k = 1 is admissible. It began at
     # 2t+2 until HORUS raised the coverage question on 2026-12-04; see
     # coverage_matches_brute() and the CORRECTION note in the README.
     for n in range(2 * t + 1, limit):
-        k = solve_row(n, t)
+        k = solve_row(n, t, record)
         if k is not None:
             found.append((n, k, t))
     return found
@@ -113,14 +119,20 @@ def census_brute(t: int, limit: int):
 
 
 def swept_pairs(t: int, limit: int) -> set:
-    """Every (n,k) the fast sweep's rows span -- what it WOULD test, not what
-    the binary search touches. This is the set whose coverage is claimed."""
-    out = set()
-    for n in range(2 * t + 1, limit):
-        hi = n - 2 * t
-        for k in range(1, hi + 1):
-            out.add((n, k))
-    return out
+    """Every (n,k) THE REAL SWEEP covered, read out of the sweep itself.
+
+    Dot, 2026-12-04: the first version of this built a second description of
+    the loop and compared that. Two descriptions can agree while the loop does
+    something else -- put the 2t+2 back and this function, written separately,
+    would still have said 2t+1 and the check would still have passed. So it ran
+    the sweep in a parallel universe and reported on that one.
+
+    It now calls census_fast and reads the ranges solve_row actually searched,
+    so any change to the loop changes this set.
+    """
+    rec = []
+    census_fast(t, limit, record=rec)
+    return {(n, k) for n, lo, hi in rec for k in range(lo, hi + 1)}
 
 
 def brute_pairs(t: int, limit: int) -> set:
@@ -154,7 +166,30 @@ def coverage_matches_brute(limit: int = 70) -> bool:
         print(f"  t={t}  coverage vs brute force: {mark}")
         if missing or extra:
             ok = False
-    return ok
+
+    # Can this check fail? Reintroduce the original defect and require it to be
+    # caught. Without this the check is only asserted to work.
+    global solve_row
+    real = solve_row
+
+    def drops_first_row(n, t, record=None):
+        if n == 2 * t + 1:          # exactly the row the first version skipped
+            return None
+        return real(n, t, record)
+
+    solve_row = drops_first_row
+    try:
+        caught = bool(brute_pairs(3, limit) - swept_pairs(3, limit))
+    finally:
+        solve_row = real
+    print(f"  mutation (sweep drops row n=2t+1): "
+          f"{'CAUGHT' if caught else 'NOT CAUGHT -- the check is inert'}")
+    if not caught:
+        ok = False
+
+    still = not (brute_pairs(3, limit) - swept_pairs(3, limit))
+    print(f"  mutation reverted: {'coverage identical again' if still else 'STILL BROKEN'}")
+    return ok and still
 
 
 def verify() -> bool:
