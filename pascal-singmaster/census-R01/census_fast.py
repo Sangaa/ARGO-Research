@@ -89,7 +89,10 @@ def solve_row(n: int, t: int):
 
 def census_fast(t: int, limit: int):
     found = []
-    for n in range(2 * t + 2, limit):
+    # n starts at 2t+1, the first row where k = 1 is admissible. It began at
+    # 2t+2 until HORUS raised the coverage question on 2026-12-04; see
+    # coverage_matches_brute() and the CORRECTION note in the README.
+    for n in range(2 * t + 1, limit):
         k = solve_row(n, t)
         if k is not None:
             found.append((n, k, t))
@@ -109,12 +112,62 @@ def census_brute(t: int, limit: int):
     return found, pairs
 
 
+def swept_pairs(t: int, limit: int) -> set:
+    """Every (n,k) the fast sweep's rows span -- what it WOULD test, not what
+    the binary search touches. This is the set whose coverage is claimed."""
+    out = set()
+    for n in range(2 * t + 1, limit):
+        hi = n - 2 * t
+        for k in range(1, hi + 1):
+            out.add((n, k))
+    return out
+
+
+def brute_pairs(t: int, limit: int) -> set:
+    """Every (n,k) the brute force examines, taken from the same loop it runs."""
+    out = set()
+    for n in range(1, limit):
+        for k in range(1, n - 2 * t + 1):
+            if k + t > n - t:
+                break
+            out.add((n, k))
+    return out
+
+
+def coverage_matches_brute(limit: int = 70) -> bool:
+    """HORUS, 2026-12-04: two implementations can return the same answer while
+    both skipping the same rows, so agreement on an EMPTY result proves very
+    little. Compare the covered SETS, not the findings.
+
+    This check was missing from the first version, and it found a real defect:
+    the sweep started at n = 2t+2 and so never tested (2t+1, 1). No solution
+    lives there -- C(2t+1,1) = 2t+1 and C(t+1,t+1) = 1 are equal only at t = 0
+    -- so no published result changes, but the coverage claim was wrong and the
+    validation could not have caught it.
+    """
+    ok = True
+    for t in range(1, 9):
+        missing = brute_pairs(t, limit) - swept_pairs(t, limit)
+        extra = swept_pairs(t, limit) - brute_pairs(t, limit)
+        mark = "identical" if not (missing or extra) else \
+            f"MISSING {sorted(missing)[:4]} EXTRA {sorted(extra)[:4]}"
+        print(f"  t={t}  coverage vs brute force: {mark}")
+        if missing or extra:
+            ok = False
+    return ok
+
+
 def verify() -> bool:
-    """The fast method must agree with brute force everywhere it is run, and
-    must recover the two known t=1 coincidences. Without this the speed is
-    worthless."""
+    """The fast method must cover exactly what brute force covers, agree with it
+    everywhere it is run, and recover the two known t=1 coincidences. Without
+    this the speed is worthless."""
     print("VERIFY -- fast method against the exact-binomial brute force")
     ok = True
+
+    # Coverage first: it is the check whose absence hid a real defect.
+    if not coverage_matches_brute():
+        print("  FAIL: the fast sweep does not cover what brute force covers")
+        ok = False
 
     # the two known solutions, which only exist at t = 1
     fast1 = census_fast(1, 130)
