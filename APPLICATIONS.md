@@ -146,7 +146,21 @@ research it came from survived.
 
 ---
 
-## 3. Candidates, not yet applied
+## 3. When expiry makes time decision-relevant
+
+| | |
+| --- | --- |
+| **Research** | [Finite information game R03](active-perception/finite-info-game-r01/state_projection_expiry_r03.md) |
+| **Result** | A constructed finite witness shows that belief, resolution status and remaining-query mask can collide while the optimal action/value changes with time-to-expiry. A negative control shows time need not be retained when it cannot change the decision. |
+| **Tool** | [`tools/state_projection_audit.py`](tools/state_projection_audit.py) |
+| **Test** | [`tests/test_state_projection_audit.py`](tests/test_state_projection_audit.py) — 5 cases; expiry and negative-control fixtures |
+| **Question it answers** | *Does this proposed compressed state merge supplied rows with different exact values or optimal-action sets?* |
+
+The helper is deliberately a supplied-row falsifier. Exit 1 means it found a collision; exit 0 means no collision was found in the rows supplied, not that the projection is sufficient over all reachable states. It rejects JSON floats and labels every result `NO_AUTHORIZATION`. The exact expiry construction, commands, outputs and limitations are in the linked record. This application does not extend #242 beyond its fixed synthetic transition/payoff contract.
+
+---
+
+## 4. Candidates, not yet applied
 
 Named so they are not rediscovered, with the reason each is still a candidate.
 
