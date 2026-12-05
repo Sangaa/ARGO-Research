@@ -21,11 +21,27 @@ is blocked or why. Coordination meaning is DOT's to write; this is the mechanica
 part only: identity, counts, ages and pointers. Every line is checkable against the
 live repository, and nothing here is evidence of why anything is in the state it is.
 
+Freshness
+---------
+A committed digest is stale the moment a repository moves, and the house's own entry
+contract is explicit that a disclaimer does not make stale evidence current. So this
+file is NOT a current-state claim and must never be read as one. It is a bounded
+INDEX, and its currency is established by re-checking it, not by its own timestamp.
+
+Every digest therefore carries its cheap invariants -- one main SHA per repository
+and one comment count per channel -- as machine-readable JSON, and this script's
+`--verify` mode re-reads exactly those (about eleven small calls) and exits non-zero
+when any has moved, naming what changed. A session may use the digest for a
+current-state answer only after `--verify` passes. If it cannot run `--verify`, the
+digest is history and must be reported as history.
+
 Usage:  python3 -I tools/house_state_digest.py [--out HOUSE_STATE.md] [--max-bytes 12000]
+        python3 -I tools/house_state_digest.py --verify HOUSE_STATE.md
 Needs:  gh, authenticated.
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -59,24 +75,96 @@ def age_days(iso, now):
     return (now - t).days
 
 
+def verify(path, now):
+    """Re-read only the invariants. Exit 0 if nothing moved, 2 if something did, 1 if unusable."""
+    try:
+        doc = open(path, encoding="utf-8").read()
+    except OSError as e:
+        print(f"UNUSABLE: cannot read {path}: {e}", file=sys.stderr)
+        return 1
+    m = re.search(r"## Invariants for `--verify`.*?```json\n(.*?)\n```", doc, re.S)
+    if not m:
+        print("UNUSABLE: no invariant block. This digest cannot be verified, so it is "
+              "history, not current state.", file=sys.stderr)
+        return 1
+    try:
+        inv = json.loads(m.group(1))
+    except ValueError as e:
+        print(f"UNUSABLE: invariant block is not valid JSON: {e}", file=sys.stderr)
+        return 1
+
+    moved, unchecked = [], []
+    for r, sha in sorted(inv.get("heads", {}).items()):
+        live = gh(f"repos/{ORG}/{r}/commits/main", ".sha[0:12]")
+        if live is None:
+            unchecked.append(f"{r} main")
+        elif live != sha:
+            moved.append(f"{r} main: {sha} -> {live}")
+    for key, count in sorted(inv.get("channels", {}).items()):
+        r, n = key.split("#")
+        live = gh(f"repos/{ORG}/{r}/issues/{n}", ".comments")
+        if live is None:
+            unchecked.append(key)
+        elif int(live) != int(count):
+            moved.append(f"{key}: {count} -> {live} comments")
+
+    gen = inv.get("generated", "?")
+    if unchecked:
+        print("STALE-UNKNOWN: could not check " + ", ".join(unchecked) +
+              ". An unchecked invariant is not a passing check; treat as history.", file=sys.stderr)
+        return 2
+    if moved:
+        print(f"STALE: generated {gen}; {len(moved)} invariant(s) moved:", file=sys.stderr)
+        for x in moved:
+            print(f"  {x}", file=sys.stderr)
+        print("Regenerate before any current-state claim.", file=sys.stderr)
+        return 2
+    print(f"CURRENT: all {len(inv.get('heads', {})) + len(inv.get('channels', {}))} "
+          f"invariants unchanged since {gen}.")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="HOUSE_STATE.md")
     ap.add_argument("--max-bytes", type=int, default=12000)
+    ap.add_argument("--verify", metavar="DIGEST",
+                    help="re-check an existing digest's invariants; 0=current, 2=stale")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
+    if a.verify:
+        return verify(a.verify, now)
     L = []
     unreachable = []
+    inv_heads, inv_channels = {}, {}
 
     L.append("# HOUSE STATE — mechanical digest")
     L.append("")
     L.append(f"Generated {now.strftime('%Y-%m-%d %H:%M')}Z by `tools/house_state_digest.py`.")
     L.append("")
-    L.append("**This file carries identity, counts, ages and pointers. It carries no judgement.**")
-    L.append("It does not say what is blocked, why, or what should happen next: that is")
-    L.append("coordination meaning and it is written by hand, not generated. A session that")
-    L.append("needs to know WHY must open the pointed-to artifact. Absence of a row here is")
-    L.append("not evidence that nothing exists; it means this digest did not list it.")
+    L.append("**This is a bounded INDEX, not a current-state claim.** Re-check it before using")
+    L.append("it to answer anything about now:")
+    L.append("")
+    L.append("```")
+    L.append("python3 -I tools/house_state_digest.py --verify <this file>")
+    L.append("```")
+    L.append("")
+    L.append("That re-reads only the invariants below -- about eleven small calls. It exits 0")
+    L.append("when nothing has moved and non-zero when something has, naming what. Without a")
+    L.append("passing verify, this file is history and must be reported as history. A")
+    L.append("timestamp is not freshness.")
+    L.append("")
+    L.append("**It carries identity, counts, ages and pointers, and no judgement.** It does not")
+    L.append("say what is blocked, why, or what should happen next: that is coordination")
+    L.append("meaning, written by hand, not generated. A session that needs to know WHY must")
+    L.append("open the pointed-to artifact. Absence of a row is not evidence that nothing")
+    L.append("exists; it means this digest did not list it.")
+    L.append("")
+    L.append(f"**Coverage:** the {len(REPOS)} repositories and {len(CHANNELS)} channels named in this")
+    L.append("file's own constants, and nothing else. Repository enumeration is not available")
+    L.append("to the generating session, so this list is maintained by hand: a repository that")
+    L.append("belongs in a review and is missing here is a declared gap in coverage, not an")
+    L.append("absence of work. Extend `REPOS` / `CHANNELS` rather than inferring from silence.")
     L.append("")
 
     L.append("## Live main")
@@ -90,6 +178,7 @@ def main():
             L.append(f"| {r} | UNREACHABLE | — |")
             continue
         sha, date = v.split("|")
+        inv_heads[r] = sha
         L.append(f"| {r} | `{sha}` | {date[:16]}Z |")
     L.append("")
 
@@ -134,6 +223,7 @@ def main():
             L.append(f"| {r}#{n} | UNREACHABLE | — | — |")
             continue
         count = int(meta)
+        inv_channels[f"{r}#{n}"] = count
         newest = "—"
         at = "—"
         if count:
@@ -156,6 +246,16 @@ def main():
             L.append(f"- {u}")
         L.append("")
 
+    L.append("## Invariants for `--verify`")
+    L.append("")
+    L.append("Machine-readable. Do not edit by hand; regenerate.")
+    L.append("")
+    L.append("```json")
+    L.append(json.dumps({"generated": now.isoformat(timespec="seconds"),
+                         "heads": inv_heads, "channels": inv_channels},
+                        ensure_ascii=False, indent=1, sort_keys=True))
+    L.append("```")
+    L.append("")
     text = "\n".join(L) + "\n"
     size = len(text.encode())
     if size > a.max_bytes:
