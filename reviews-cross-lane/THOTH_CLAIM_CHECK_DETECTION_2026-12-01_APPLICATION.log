@@ -1,0 +1,8 @@
+Python 3.13.5 fixtures 1300 regions 20
+original PASS_DECLARED_FIXTURES TP/TN/FP/FN 440 860 0 0 exact mismatch 0
+always_none FAIL_FIXTURES TP/TN/FP/FN 0 860 0 440 exact mismatch 440
+skip_singletons FAIL_FIXTURES TP/TN/FP/FN 400 860 0 40 exact mismatch 40
+exclude_low FAIL_FIXTURES TP/TN/FP/FN 300 860 0 140 exact mismatch 140
+exclude_high FAIL_FIXTURES TP/TN/FP/FN 300 860 0 140 exact mismatch 140
+return_crossing_without_equality FAIL_FIXTURES TP/TN/FP/FN 440 560 300 0 exact mismatch 300
+application control failures 0 []
