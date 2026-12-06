@@ -51,7 +51,7 @@ def main():
         check("fresh.md", doc, 0, "CURRENT")
 
         # 2. a moved head must be caught
-        head = re.search(r'"(ARGO-\w+)": "([0-9a-f]{12})"', doc)
+        head = re.search(r'"([\w.-]+@[\w./-]+)": "([0-9a-f]{12})"', doc)
         if head:
             check("moved_head.md",
                   doc.replace(f'"{head.group(2)}"', '"000000000000"', 1), 2, "STALE")
@@ -59,7 +59,7 @@ def main():
             failures.append("no head invariant found to mutate")
 
         # 3. a changed comment count must be caught
-        ch = re.search(r'"(ARGO-[\w-]+#\d+)": (\d+)', doc)
+        ch = re.search(r'"([\w.-]+#\d+)": (\d+)', doc)
         if ch:
             check("moved_count.md",
                   doc.replace(f'"{ch.group(1)}": {ch.group(2)}',
@@ -74,6 +74,35 @@ def main():
         check("corrupt.md",
               re.sub(r"```json\n.*?\n```", "```json\n{not json\n```", doc, flags=re.S),
               1, "UNUSABLE")
+
+        # 6-8. DOT, ARGO-KOP #928, 2026-12-05: she ran this code against a controlled
+        # transport and found that empty or absent invariant maps returned CURRENT after
+        # ZERO calls -- a check that passes having checked nothing. The first version of
+        # this self-test could not catch that, because every case it tried MUTATED an
+        # existing value and none REMOVED one. Deletion is its own mutation and needs its
+        # own case; "I changed a value and it was caught" does not cover "I removed all
+        # the values".
+        def swap_block(obj):
+            return re.sub(r"(## Invariants for `--verify`.*?```json\n).*?(\n```)",
+                          lambda m: m.group(1) + obj + m.group(2), doc, flags=re.S)
+
+        check("empty_maps.md",
+              swap_block('{"generated":"2026-01-01T00:00:00","heads":{},"channels":{}}'),
+              1, "UNUSABLE")
+        check("absent_maps.md",
+              swap_block('{"generated":"2026-01-01T00:00:00"}'), 1, "UNUSABLE")
+        check("half_empty.md",
+              swap_block('{"generated":"2026-01-01T00:00:00",'
+                         '"heads":{"ARGO-KOP@main":"2e2a8e47ad4b"},"channels":{}}'),
+              1, "UNUSABLE")
+
+    # Blind spots this self-test does NOT cover, named rather than faked. DOT found both
+    # by running verify against a controlled transport; neither moves any invariant, so
+    # verify passes and SHOULD pass -- they are outside what it reads, and the digest says
+    # so in its own "What --verify cannot see" section. Simulating them here would require
+    # editing a live comment or closing a live PR, which is not this test's business.
+    print("\nNOT COVERED (declared, not faked): a PR closed without merge at an unchanged "
+          "head; a comment edited in place leaving its count unchanged.")
 
     if failures:
         print("\nRESULT=FAIL -- the freshness check is not sound:", file=sys.stderr)

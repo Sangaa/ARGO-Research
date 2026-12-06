@@ -47,7 +47,21 @@ import sys
 from datetime import datetime, timezone
 
 ORG = "Sangaa"
-REPOS = ["ARGO-KOP", "ARGO-Research", "ARGO-Library", "ARGO-Ziryab", "PHONE_MAINTENANCE"]
+# repository -> the ref the path owners declared as operational. NOT the default branch:
+# DOT verified (ARGO-KOP #928, 2026-12-05) that of the seven repositories in SEMER's task,
+# one has a default branch of `code-only` and not `main`, and warned that a default branch
+# must not be assumed to be the authorized operational ref. So this is recorded by hand.
+# An unreachable ref is reported as UNREACHABLE and is NEVER evidence of no activity.
+REPOS = {
+    "ARGO-KOP": "main",
+    "ARGO-Research": "main",
+    "ARGO-Library": "main",
+    "ARGO-Ziryab": "main",
+    "PHONE_MAINTENANCE": "main",
+    # Two further repositories are in SEMER's seven and absent here because this session
+    # cannot enumerate the organization's repositories. Their names and operational refs
+    # must be added by their path owners. Their absence is a declared coverage gap.
+}
 # Channels worth a pointer, never a body read.
 CHANNELS = [("ARGO-KOP", 758), ("ARGO-KOP", 928), ("ARGO-KOP", 926), ("ARGO-KOP", 919),
             ("ARGO-Library", 129), ("ARGO-Library", 130)]
@@ -93,16 +107,33 @@ def verify(path, now):
         print(f"UNUSABLE: invariant block is not valid JSON: {e}", file=sys.stderr)
         return 1
 
-    moved, unchecked = [], []
-    for r, sha in sorted(inv.get("heads", {}).items()):
-        live = gh(f"repos/{ORG}/{r}/commits/main", ".sha[0:12]")
+    heads, channels = inv.get("heads") or {}, inv.get("channels") or {}
+    if not isinstance(heads, dict) or not isinstance(channels, dict):
+        print("UNUSABLE: invariant block is malformed. Treat as history.", file=sys.stderr)
+        return 1
+    # DOT, ARGO-KOP #928, 2026-12-05: empty or missing maps previously returned CURRENT after
+    # zero calls -- a check that passes having checked nothing. It must fail closed instead.
+    if not heads or not channels:
+        print(f"UNUSABLE: degenerate invariant set ({len(heads)} refs, {len(channels)} "
+              f"channels). A verify that checks nothing must not report CURRENT. "
+              f"Regenerate the digest.", file=sys.stderr)
+        return 1
+
+    moved, unchecked, calls = [], [], 0
+    for key, sha in sorted(heads.items()):
+        r, _, ref = key.partition("@")
+        ref = ref or "main"
+        live = gh(f"repos/{ORG}/{r}/commits/{ref}", ".sha[0:12]")
+        calls += 1
         if live is None:
-            unchecked.append(f"{r} main")
+            # An unreachable ref is an unchecked invariant. It is never "no activity".
+            unchecked.append(f"{r}@{ref}")
         elif live != sha:
-            moved.append(f"{r} main: {sha} -> {live}")
-    for key, count in sorted(inv.get("channels", {}).items()):
-        r, n = key.split("#")
+            moved.append(f"{r}@{ref}: {sha} -> {live}")
+    for key, count in sorted(channels.items()):
+        r, _, n = key.partition("#")
         live = gh(f"repos/{ORG}/{r}/issues/{n}", ".comments")
+        calls += 1
         if live is None:
             unchecked.append(key)
         elif int(live) != int(count):
@@ -119,8 +150,14 @@ def verify(path, now):
             print(f"  {x}", file=sys.stderr)
         print("Regenerate before any current-state claim.", file=sys.stderr)
         return 2
-    print(f"CURRENT: all {len(inv.get('heads', {})) + len(inv.get('channels', {}))} "
-          f"invariants unchanged since {gen}.")
+    checked = len(heads) + len(channels)
+    if calls != checked or calls == 0:
+        print(f"UNUSABLE: made {calls} calls for {checked} invariants. A verify whose work "
+              f"does not match its claim must not report CURRENT.", file=sys.stderr)
+        return 1
+    print(f"CURRENT: all {checked} invariants unchanged since {gen} "
+          f"({calls} calls). See 'What --verify cannot see' before treating this as "
+          f"'nothing has happened'.")
     return 0
 
 
@@ -167,24 +204,24 @@ def main():
     L.append("absence of work. Extend `REPOS` / `CHANNELS` rather than inferring from silence.")
     L.append("")
 
-    L.append("## Live main")
+    L.append("## Tracked refs")
     L.append("")
-    L.append("| repo | main | committed |")
-    L.append("|---|---|---|")
-    for r in REPOS:
-        v = gh(f"repos/{ORG}/{r}/commits/main", ".sha[0:12] + \"|\" + .commit.committer.date")
+    L.append("| repo | tracked ref | head | committed |")
+    L.append("|---|---|---|---|")
+    for r, ref in REPOS.items():
+        v = gh(f"repos/{ORG}/{r}/commits/{ref}", ".sha[0:12] + \"|\" + .commit.committer.date")
         if v is None:
-            unreachable.append(f"{r} main")
-            L.append(f"| {r} | UNREACHABLE | — |")
+            unreachable.append(f"{r} ({ref})")
+            L.append(f"| {r} | `{ref}` | UNREACHABLE | — |")
             continue
         sha, date = v.split("|")
-        inv_heads[r] = sha
-        L.append(f"| {r} | `{sha}` | {date[:16]}Z |")
+        inv_heads[f"{r}@{ref}"] = sha
+        L.append(f"| {r} | `{ref}` | `{sha}` | {date[:16]}Z |")
     L.append("")
 
     L.append("## Open work, newest first")
     L.append("")
-    for r in REPOS:
+    for r in REPOS:  # dict iteration yields repository names
         raw = gh(f"repos/{ORG}/{r}/issues?state=open&sort=updated&per_page={MAX_ROWS}",
                  '[.[] | {n:.number, pr:(.pull_request!=null), c:.comments, u:.updated_at, t:.title, d:.draft}]')
         if raw is None:
@@ -246,9 +283,24 @@ def main():
             L.append(f"- {u}")
         L.append("")
 
+    L.append("## What `--verify` cannot see")
+    L.append("")
+    L.append("It re-reads the invariants below and nothing else. DOT established by running it")
+    L.append("against a controlled transport (ARGO-KOP #928, 2026-12-05) that these changes")
+    L.append("leave every invariant untouched, so a verify PASS does not rule them out:")
+    L.append("")
+    L.append("- a pull request closed without merge, or reopened, while the head does not move;")
+    L.append("- a comment edited in place — the comment count is unchanged;")
+    L.append("- anything on a ref this file does not track, including a repository absent above;")
+    L.append("- a repository added to the house after this digest was generated.")
+    L.append("")
+    L.append("So a PASS means **these invariants have not moved**, never **nothing has happened**.")
+    L.append("For a decision that turns on any of the four, open the artifact.")
+    L.append("")
     L.append("## Invariants for `--verify`")
     L.append("")
-    L.append("Machine-readable. Do not edit by hand; regenerate.")
+    L.append(f"Machine-readable. Do not edit by hand; regenerate. Verifying costs "
+             f"{len(inv_heads) + len(inv_channels)} small calls, one per invariant.")
     L.append("")
     L.append("```json")
     L.append(json.dumps({"generated": now.isoformat(timespec="seconds"),
@@ -256,6 +308,10 @@ def main():
                         ensure_ascii=False, indent=1, sort_keys=True))
     L.append("```")
     L.append("")
+    if not inv_heads and not inv_channels:
+        print("REFUSED: no invariant could be read, so the digest would verify as CURRENT "
+              "having checked nothing. Nothing written.", file=sys.stderr)
+        return 1
     text = "\n".join(L) + "\n"
     size = len(text.encode())
     if size > a.max_bytes:
