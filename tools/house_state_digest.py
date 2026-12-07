@@ -156,8 +156,9 @@ def verify(path, now):
               f"does not match its claim must not report CURRENT.", file=sys.stderr)
         return 1
     print(f"CURRENT: all {checked} invariants unchanged since {gen} "
-          f"({calls} calls). See 'What --verify cannot see' before treating this as "
-          f"'nothing has happened'.")
+          f"({calls} calls). This says the counters have not moved. It does NOT say the "
+          f"digest was complete when written -- check its 'Not reached in this run' "
+          f"section for pointers that failed to read. See also 'What --verify cannot see'.")
     return 0
 
 
@@ -261,12 +262,20 @@ def main():
             continue
         count = int(meta)
         inv_channels[f"{r}#{n}"] = count
-        newest = "—"
+        # WASL, ARGO-KOP #928, 2026-12-07: a failed second read used to render as a bare
+        # dash with no entry in "Not reached", so a gap in the digest was indistinguishable
+        # from a channel that genuinely has no comments -- and `--verify` returned CURRENT
+        # either way, because the counter had not moved. Completeness of the read indicators
+        # is not the same thing as stability of the counter. An unread pointer is now said.
+        newest = "none yet"   # legitimate: the channel has no comments
         at = "—"
         if count:
+            newest = "UNREAD"
             page = (count + 99) // 100
             last = gh(f"repos/{ORG}/{r}/issues/{n}/comments?per_page=100&page={page}",
                       '[.[] | {i:.id, c:.created_at}] | last')
+            if not last:
+                unreachable.append(f"{r}#{n} newest-comment pointer")
             if last:
                 o = json.loads(last)
                 newest, at = str(o["i"]), o["c"][:16] + "Z"
@@ -292,7 +301,12 @@ def main():
     L.append("- a pull request closed without merge, or reopened, while the head does not move;")
     L.append("- a comment edited in place — the comment count is unchanged;")
     L.append("- anything on a ref this file does not track, including a repository absent above;")
-    L.append("- a repository added to the house after this digest was generated.")
+    L.append("- a repository added to the house after this digest was generated;")
+    L.append("- **whether this digest was complete when it was written.** `--verify` checks")
+    L.append("  that the counters have not moved, which is a different thing. A pointer that")
+    L.append("  failed to read is listed under *Not reached in this run* and shown as")
+    L.append("  `UNREAD`; a channel with no comments shows `none yet`. The two are not the")
+    L.append("  same and the digest no longer prints a bare dash for either.")
     L.append("")
     L.append("So a PASS means **these invariants have not moved**, never **nothing has happened**.")
     L.append("For a decision that turns on any of the four, open the artifact.")
