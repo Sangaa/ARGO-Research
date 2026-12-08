@@ -1,0 +1,15 @@
+control (t=1, n<110): [(15, 5, 1), (104, 39, 1)]
+census under the PROPOSED residue-class bounds of PR #247 (DRAFT)
+  t= 5  t%6=5  n <   1500    1,109,305 pairs     30.4s  NONE
+  t= 6  t%6=0  n <    576      158,766 pairs      0.9s  NONE
+  t= 7  t%6=1  n <   2940    4,279,275 pairs    359.3s  NONE
+  t= 8  t%6=2  n <    640      194,376 pairs      1.2s  NONE
+  t= 9  t%6=3  n <    486      109,278 pairs      0.4s  NONE
+  t=10  t%6=4  n <   1000      479,710 pairs      7.7s  NONE
+  t=12  t%6=0  n <   2304    2,598,060 pairs    144.3s  NONE
+  t=14  t%6=2  n <   1960    1,865,346 pairs     79.7s  NONE
+  t=15  t%6=3  n <   1350      870,540 pairs     20.7s  NONE
+  t=16  t%6=4  n <   2560    3,194,128 pairs    213.6s  NONE
+  total 14,858,784 pairs
+  out of reach in this runtime: t=(11, 13) (60t^2 = [7260, 10140])
+RESULT=NONE (conditional on PR #247)
