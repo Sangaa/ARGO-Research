@@ -53,15 +53,26 @@ ORG = "Sangaa"
 # must not be assumed to be the authorized operational ref. So this is recorded by hand.
 # An unreachable ref is reported as UNREACHABLE and is NEVER evidence of no activity.
 REPOS = {
+    # The seven repositories of this house, named by the Owner on 2026-12-08. Everything
+    # else under the organization is old work, experiments, or Ahmed's, and is out of scope.
     "ARGO-KOP": "main",
     "ARGO-Research": "main",
     "ARGO-Library": "main",
-    "ARGO-Ziryab": "main",
     "PHONE_MAINTENANCE": "main",
-    # Two further repositories are in SEMER's seven and absent here because this session
-    # cannot enumerate the organization's repositories. Their names and operational refs
-    # must be added by their path owners. Their absence is a declared coverage gap.
+    "ARGO-Ziryab": "main",
+    "ZIRYAB_STUDIO": "main",
+    # BASIRA_CAMERA's operational ref is NOT `main`: its default branch is `code-only`.
+    # That is the case WASL warned about (ARGO-KOP #928, 2026-12-07) -- a default branch
+    # must not be assumed to be the authorized operational ref, and an unreachable ref must
+    # never be read as absence of activity. Listing it is scope only: the digest reads a
+    # head. BASIRA's WORK is paused by the Owner and nothing here resumes or touches it.
+    "BASIRA_CAMERA": "code-only",
 }
+# This list is maintained by hand because the session cannot enumerate the organization's
+# repositories, and a wrong list is silent: a report of "no activity in X" built on a tool
+# that does not track X measures nothing. On 2026-12-08 this file tracked five of the seven
+# and the two it missed were the two that had been quietest -- which is the direction that
+# makes the error invisible.
 # Channels worth a pointer, never a body read.
 CHANNELS = [("ARGO-KOP", 758), ("ARGO-KOP", 928), ("ARGO-KOP", 926), ("ARGO-KOP", 919),
             ("ARGO-Library", 129), ("ARGO-Library", 130)]
