@@ -76,6 +76,7 @@ REPOS = {
 # Channels worth a pointer, never a body read.
 CHANNELS = [("ARGO-KOP", 758), ("ARGO-KOP", 928), ("ARGO-KOP", 926), ("ARGO-KOP", 919),
             ("ARGO-Library", 129), ("ARGO-Library", 130)]
+PAGE = 5          # bounded retrieval: never ask for more comments than needed to read one
 STALE_DAYS = 7
 MAX_ROWS = 12
 
@@ -118,6 +119,12 @@ def verify(path, now):
         print(f"UNUSABLE: invariant block is not valid JSON: {e}", file=sys.stderr)
         return 1
 
+    # HERMUZ, same review: a top-level list or null raised on .get instead of being
+    # refused in a controlled way. A malformed file is refused, never partly trusted.
+    if not isinstance(inv, dict):
+        print(f"UNUSABLE: the invariant block is a {type(inv).__name__}, not an object. "
+              f"Treat as history.", file=sys.stderr)
+        return 1
     heads, channels = inv.get("heads") or {}, inv.get("channels") or {}
     if not isinstance(heads, dict) or not isinstance(channels, dict):
         print("UNUSABLE: invariant block is malformed. Treat as history.", file=sys.stderr)
@@ -154,10 +161,20 @@ def verify(path, now):
               file=sys.stderr)
         return 1
     if unknown:
-        # Not fatal: the digest is wider than this tool's scope, so it was written by a
-        # different configuration. Say so rather than silently checking a subset.
-        print("NOTE: the digest declares invariants outside this tool's configuration, "
-              "which will not be checked: " + ", ".join(sorted(unknown)), file=sys.stderr)
+        # HERMUZ, ARGO-KOP #928, 2026-12-08: this branch used to print that unknown keys
+        # "will not be checked" and then the loops below iterated every key, unknown ones
+        # included. Two faults in one: the file under inspection could add network scope
+        # of its own choosing, and the final CURRENT line claimed the scope matched this
+        # tool's configuration when it did not. The message described a behaviour the code
+        # did not have -- the same shape as the defects this tool exists to catch.
+        # Fail closed, before any call is made.
+        print("UNUSABLE: the digest declares invariants outside this tool's configuration: "
+              + ", ".join(sorted(unknown)) +
+              ". It was written by a different configuration, and a file under inspection "
+              "does not get to widen this tool's scope. No request was made. Verify it with "
+              "the tool that wrote it, or add these to REPOS/CHANNELS deliberately.",
+              file=sys.stderr)
+        return 1
 
     moved, unchecked, calls = [], [], 0
     for key, sha in sorted(heads.items()):
@@ -312,8 +329,13 @@ def main():
         at = "—"
         if count:
             newest = "UNREAD"
-            page = (count + 99) // 100
-            last = gh(f"repos/{ORG}/{r}/issues/{n}/comments?per_page=100&page={page}",
+            # HERMUZ, same review: the house's bounded-retrieval rule withdraws bulk
+            # fetching, and this asked for 100 comments to read one. A page of five
+            # reaches the same last comment: at 795 comments that is page 159, at 1216
+            # it is page 244. The projection and the race qualification are unchanged --
+            # a comment added between the count and this call moves the last page.
+            page = (count + PAGE - 1) // PAGE
+            last = gh(f"repos/{ORG}/{r}/issues/{n}/comments?per_page={PAGE}&page={page}",
                       '[.[] | {i:.id, c:.created_at}] | last')
             if not last:
                 unreachable.append(f"{r}#{n} newest-comment pointer")
