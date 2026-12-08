@@ -45,6 +45,11 @@ import selector  # noqa: E402  (path set above; HORUS's module, unmodified)
 Loss = selector.Loss
 
 
+# A sentinel, so "k was not supplied" is distinguishable from any value a caller
+# could pass -- including 0, which is a meaningful tolerance and not an absence.
+_REQUIRED = object()
+
+
 def gate_zero_regression(**_kw) -> Mapping[str, Loss]:
     """Accept B only if no A-only success is given up. HORUS's gate, verbatim."""
     return selector.zero_regression_gate()
@@ -56,13 +61,30 @@ def gate_aggregate_score(successes_a: int, successes_b: int,
     return selector.aggregate_score_choice(successes_a, successes_b)
 
 
-def gate_at_most(k: int, **_kw) -> Mapping[str, Loss]:
+def gate_at_most(k: int = _REQUIRED, **_kw) -> Mapping[str, Loss]:
     """Accept B if at most k A-only successes are given up.
 
     The operational generalization of the zero-regression gate, which is the
     k = 0 case. A caller who can tolerate losing one item sets k = 1 rather
-        than writing a loss function.
+    than writing a loss function.
+
+    The API requires k and the CLI defaults it to 0. HORUS flagged that
+    difference (PR #250, 2026-12-08) and asked that it be made deliberate
+    rather than left to a bare TypeError, so: it is deliberate, and it runs
+    in the direction this tool exists for. The whole point is that the gate
+    is DECLARED, and an at-most gate whose tolerance nobody stated is an
+    undeclared decision rule. An API caller therefore cannot obtain one by
+    omission. The CLI's 0 is a declaration too -- it is made in the help text
+    and printed back on every run -- so it is visible, not assumed.
+
+    Both interfaces now fail the same way when k is missing: a ValueError in
+    this tool's own vocabulary, never a bare TypeError from the call itself.
     """
+    if k is _REQUIRED:
+        raise ValueError(
+            "gate 'at-most' requires k: an at-most gate with an unstated "
+            "tolerance is an undeclared decision rule. Pass k explicitly "
+            "(k=0 reproduces the zero-regression gate).")
     if type(k) is not int or k < 0:
         raise ValueError("k must be an integer >= 0")
     return {
@@ -184,7 +206,9 @@ def main(argv=None) -> int:
                    choices=sorted(GATES), help="the declared decision rule")
     p.add_argument("--k", type=int, default=None,
                    help="tolerance for the at-most gate; valid ONLY with "
-                        "--gate at-most, where it defaults to 0")
+                        "--gate at-most, where this CLI declares 0 on your "
+                        "behalf and prints it back. The Python API requires k "
+                        "and refuses to assume one.")
     p.add_argument("--cost", default="0",
                    help="exact retrieval cost, e.g. 0, 1, 1/2 (no decimals)")
     p.add_argument("--json", action="store_true", help="machine-readable output")

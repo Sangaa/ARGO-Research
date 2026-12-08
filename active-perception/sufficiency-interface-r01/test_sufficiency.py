@@ -240,6 +240,32 @@ def main() -> int:
     part_a()
     part_b()
     part_c()
+    # HORUS, PR #250, 2026-12-08: the API requires k while the CLI declares 0. He asked
+    # that the difference be documented or deliberately aligned rather than left as a bare
+    # TypeError that silently equates two interfaces. Pinned here as intended behaviour, so
+    # a later tidy-up that gives the API a default must delete a check that says why.
+    print("\nAPI / CLI tolerance declaration (HORUS, PR #250)")
+    try:
+        sufficiency.assess(5, 3, 3, "at-most", F(0))
+        check(False, "the API accepted an at-most gate with no declared tolerance")
+    except ValueError as exc:
+        check("requires k" in str(exc),
+              "the API refuses an at-most gate with no tolerance, in this tool's own error")
+    except TypeError as exc:
+        check(False, f"bare TypeError instead of this tool's error: {exc}")
+
+    a = sufficiency.assess(5, 3, 3, "at-most", F(0), k=0)
+    b = sufficiency.assess(5, 3, 3, "zero-regression", F(0))
+    check(a["enough_without_ids"] == b["enough_without_ids"],
+          "k=0 is a real declared tolerance, not an absence: it reproduces zero-regression")
+
+    import subprocess
+    cli = subprocess.run([sys.executable, "-I", str(HERE / "sufficiency.py"),
+                          "--n", "5", "--a", "3", "--b", "3", "--gate", "at-most"],
+                         capture_output=True, text=True, timeout=60)
+    check(cli.returncode == 0 and "k=0" in cli.stdout,
+          "the CLI may supply 0, but it declares it out loud on every run")
+
     if FAILS:
         print(f"\nFALSIFIED: {len(FAILS)} check(s) failed")
         for f in FAILS:
