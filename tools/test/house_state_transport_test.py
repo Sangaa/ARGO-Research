@@ -160,6 +160,43 @@ def main():
                 good, detail = False, f"raised {type(exc).__name__}"
             ok(f"a top-level {name} is refused in a controlled way", good, detail)
 
+        # --- 5. SEMER asked for the control explicitly: put the bulk request back and
+        # require this test to reject it. A page-size assertion nobody has watched fail
+        # is an assertion nobody has tested. Mutation control, not out-of-range.
+        m2 = load()
+        m2.PAGE = 100
+        m2.REPOS = {"ARGO-KOP": "main"}
+        m2.CHANNELS = [("ARGO-KOP", 758)]
+        seen5 = digest_with(m2, {758: 795}, Path(d) / "mut.md")
+        cc = [p for p in seen5 if "/comments?" in p]
+        reintroduced = any(int(x) > 5 for x in re.findall(r"per_page=(\d+)", " ".join(cc)))
+        ok("reintroducing per_page=100 IS caught by the page-size check", reintroduced,
+           "the check cannot see a widened page, so it was never a check")
+
+        # --- 6. SEMER: a nonzero count whose page yields no comment must be reported,
+        # not crashed through. `jq ... | last` on an empty page returns the string "null".
+        m3 = load()
+        m3.REPOS = {"ARGO-KOP": "main"}
+        m3.CHANNELS = [("ARGO-KOP", 758)]
+        gh3, _ = recorder({758: 795})
+
+        def empty_page(path, jq=None):
+            return "null" if "/comments?" in path else gh3(path, jq)
+
+        m3.gh = empty_page
+        out6 = Path(d) / "empty.md"
+        sys.argv = ["x", "--out", str(out6)]
+        try:
+            code6 = m3.main()
+            body6 = out6.read_text(encoding="utf-8")
+            good6 = (code6 == 0 and "## Not reached in this run" in body6
+                     and "no comment" in body6 and "| `UNREAD` |" in body6)
+            det6 = f"exit={code6}"
+        except Exception as exc:                          # noqa: BLE001 - that is the defect
+            good6, det6 = False, f"raised {type(exc).__name__}"
+        ok("a nonzero count with an empty page is reported, not crashed through",
+           good6, det6)
+
     if bad:
         print("\nRESULT=FAIL", file=sys.stderr)
         for b in bad:

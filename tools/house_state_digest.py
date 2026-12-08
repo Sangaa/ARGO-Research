@@ -30,7 +30,7 @@ INDEX, and its currency is established by re-checking it, not by its own timesta
 
 Every digest therefore carries its cheap invariants -- one main SHA per repository
 and one comment count per channel -- as machine-readable JSON, and this script's
-`--verify` mode re-reads exactly those (about eleven small calls) and exits non-zero
+`--verify` mode re-reads exactly those -- one small call each -- and exits non-zero
 when any has moved, naming what changed. A session may use the digest for a
 current-state answer only after `--verify` passes. If it cannot run `--verify`, the
 digest is history and must be reported as history.
@@ -245,7 +245,12 @@ def main():
     L.append("python3 -I tools/house_state_digest.py --verify <this file>")
     L.append("```")
     L.append("")
-    L.append("That re-reads only the invariants below -- about eleven small calls. It exits 0")
+    # Derived from the configuration, which is known here. An earlier version computed it
+    # from inv_heads/inv_channels, which are still empty at this point in the build and so
+    # printed "0 small calls" -- a wrong number that looks computed is worse than a wrong
+    # number that looks written, because nobody re-checks the first kind.
+    L.append(f"That re-reads only the invariants below -- "
+             f"{len(REPOS) + len(CHANNELS)} small calls, one each. It exits 0")
     L.append("when nothing has moved and non-zero when something has, naming what. Without a")
     L.append("passing verify, this file is history and must be reported as history. A")
     L.append("timestamp is not freshness.")
@@ -337,11 +342,21 @@ def main():
             page = (count + PAGE - 1) // PAGE
             last = gh(f"repos/{ORG}/{r}/issues/{n}/comments?per_page={PAGE}&page={page}",
                       '[.[] | {i:.id, c:.created_at}] | last')
-            if not last:
-                unreachable.append(f"{r}#{n} newest-comment pointer")
+            # SEMER, ARGO-KOP #928, 2026-12-08: a nonzero count with an empty or missing
+            # result must be REPORTED. `jq ... | last` on an empty page yields the string
+            # "null", which is truthy -- the old code then indexed None and crashed. A
+            # deleted comment between the count and this call is enough to produce it.
+            o = None
             if last:
-                o = json.loads(last)
+                try:
+                    o = json.loads(last)
+                except ValueError:
+                    o = None
+            if isinstance(o, dict) and "i" in o and "c" in o:
                 newest, at = str(o["i"]), o["c"][:16] + "Z"
+            else:
+                unreachable.append(f"{r}#{n} newest-comment pointer "
+                                   f"(count {count} but the page gave no comment)")
         warn = " **too large to read**" if count >= 300 else ""
         L.append(f"| {r}#{n} | {count}{warn} | `{newest}` | {at} |")
     L.append("")
@@ -372,7 +387,7 @@ def main():
     L.append("  same and the digest no longer prints a bare dash for either.")
     L.append("")
     L.append("So a PASS means **these invariants have not moved**, never **nothing has happened**.")
-    L.append("For a decision that turns on any of the four, open the artifact.")
+    L.append("For a decision that turns on any of the above, open the artifact.")
     L.append("")
     L.append("## Invariants for `--verify`")
     L.append("")
