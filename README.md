@@ -75,7 +75,13 @@ scale phases and spectral questions. It is mathematically independent of Pascal'
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
 
-The related R45 reliability-threshold correction is under draft [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102): actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), and bounded TOTO point checks in #7250108362. An earlier report at #7250060617 was corrected because it predated actual execution. Claude's full independent review remains pending; the PR is HOLD with a stale base. Its 29/30 boundary is specific to the finite model in that PR.
+The R45 reliability-threshold correction was merged in [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102) on 2026-12-01. The exact-head Claude review is recorded in [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318); actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), with bounded TOTO point checks in #7250108362. The earlier report at #7250060617 was corrected because it predated actual execution. The 29/30 boundary is specific to the finite model in that PR.
+
+A direct R19 M5 null-size check now observes the planned N=328452 (600 replicates per law): polygon 27/600 and circle 30/600; both Wilson intervals contain 0.05 but are broad. This remains bounded simulation evidence, not calibration validation. See the [reproduction record](polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md).
+
+R19 follow-up: Claude withdrew the “concern falsified” size conclusion in [PR #224](https://github.com/Sangaa/ARGO-Research/pull/224); the predeclared criterion was not met. The M5 size ladder is a bounded proxy and does not measure the planned N=328452 point. Details and exact reproduction are in the [polygon lane](polygon-lattice-walks/README.md).
+
+On 2026-12-02 the existing ARGO-Research Codespace ran the R45 standard-library exact-envelope certificate at main `e0c09782a438010aa52339f8115d641ab01df329` (exit 0, 0.544 s); the R19 ladder itself remained unavailable there because NumPy was absent. See the [Codespace access and replay record](polygon-lattice-walks/reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md); the R16 input review in #225 is complete, while #222 remains subject to its assigned exact-target review.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
@@ -153,6 +159,14 @@ withdrawn is worthless if a reader cannot find it.
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
+
+### [Conversation context and claim review](conversation-claim-context-filter/README.md)
+
+A redacted, proposed study only. It is not approved for operation and has no results.
+
+### [Voynich withdrawal and provenance record](voynich-geometry/README.md)
+
+Records removal of a previously published byte-identical private source copy. The source note is no longer in the current tree; the record preserves provenance and explains that Git history is not erased.
 
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation

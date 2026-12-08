@@ -1,0 +1,27 @@
+$ python claude_rev_r18_iv_precision_arm.py 40
+mpmath 1.4.1  iv.dps=40  vectors=707281  groups=49509
+  node 16/16 done  t=80s
+Q_real_lo = 0.0000681425623441745409554767289661220825480728854
+Q_real_hi = 0.0000681425623441745409554767289661236368982836705
+width     = 1.55435021078506050235830891942874737806328879e-36
+elapsed   = 80s
+exit 0
+
+$ python claude_rev_r18_iv_precision_arm.py 80
+mpmath 1.4.1  iv.dps=80  vectors=707281  groups=49509
+  node 16/16 done  t=107s
+Q_real_lo = 0.00006814256234417454095547672896612279246795143867784241615686996308154751540802507993488
+Q_real_hi = 0.00006814256234417454095547672896612279246795143867784241615686996308154751555081177153738
+width     = 1.427866916024971757075443915226165184461260299512137768105182457409722387201817148453e-76
+elapsed   = 107s
+exit 0
+
+comparisons, exact Decimal arithmetic at prec 100:
+  dps=80 inside dps=40                            True
+  dps=80 inside HORUS's published interval        True
+  dps=40 intersects HORUS's published interval    True
+  dps=80 disjoint from the decimal backend        True
+  gap, dps=80 high endpoint to decimal low endpoint
+    5.6892101200502258217935474074596513003691845248444918822846262E-28
+  the earlier decimal certificate measured
+    5.68921012002e-28

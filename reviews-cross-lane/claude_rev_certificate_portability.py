@@ -46,9 +46,32 @@ for f in files:
         for lit in sorted(set(TEXT_ABS.findall(text))):
             path_hits.append((f, lit))
     else:
+        # A DOCSTRING is an ast.Constant too, so collecting every string
+        # constant counts a path a module merely TALKS ABOUT as one it reads.
+        # HORUS raised this on #213 and then executed the control: a module
+        # whose docstring is "/tmp/reader/report.py" was collected although no
+        # file operation touches it, while a path in a `#` comment was
+        # correctly ignored -- because comments are not in the AST at all and
+        # docstrings are. That is the same confusion the regex version had,
+        # one layer down: the parser removed the comment case and left this one.
+        #
+        # Measured on main@e43a2a36 this changes no count -- every one of the
+        # nine live hits is a real value and none is docstring-only -- so this
+        # repairs a latent over-report, not a wrong figure. It would have fired
+        # the first time anyone wrote a path into a docstring, which is exactly
+        # what #207's explanatory comment nearly did.
+        docstrings = set()
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.Module, ast.FunctionDef,
+                              ast.AsyncFunctionDef, ast.ClassDef)):
+                body = getattr(n, "body", None)
+                if (body and isinstance(body[0], ast.Expr)
+                        and isinstance(body[0].value, ast.Constant)
+                        and isinstance(body[0].value.value, str)):
+                    docstrings.add(id(body[0].value))
         lits = {n.value for n in ast.walk(tree)
                 if isinstance(n, ast.Constant) and isinstance(n.value, str)
-                and ABS.match(n.value)}
+                and ABS.match(n.value) and id(n) not in docstrings}
         for lit in sorted(lits):
             path_hits.append((f, lit))
     if "subprocess" in text:
