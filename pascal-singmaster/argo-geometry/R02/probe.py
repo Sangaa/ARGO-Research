@@ -1,8 +1,12 @@
 """Independent exact certificate for the regular-octagon R06 cutoff."""
 from collections import Counter, defaultdict
+from math import comb
 
 CUTOFF = 300
 EXACT_LAYERS = 25
+# The single-orbit tail requires all other nonvertex coefficients above cap.
+# The interior bound is >= n*(n-1), which is stronger at this cutoff.
+assert comb(EXACT_LAYERS + 1, 2) > CUTOFF, "tail cutoff no longer justified"
 STEPS = tuple(
     tuple(sign if axis == coordinate else 0 for axis in range(4))
     for coordinate in range(4)
