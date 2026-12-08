@@ -1,0 +1,59 @@
+transcribed id      2126107277409255552
+recovered time      2026-11-27T00:14:10.754000Z
+gates on it         PASS (this is R11's result, reproduced)
+
+How many WRONG ids still pass R11's three gates?
+==============================================================================================
+one digit wrong                    variants=170     PASS ALL THREE GATES=124    (72.9%)
+                                   median time error among passers = 0.0 min
+                                   worst  time error among passers = 13.25 h  (id 2126307277409255552, 2026-11-27T13:28:54.470000Z)
+two adjacent digits swapped        variants=14      PASS ALL THREE GATES=8      (57.1%)
+                                   median time error among passers = 0.0 min
+                                   worst  time error among passers = 4.17 h  (id 2126170277409255552, 2026-11-27T04:24:31.124000Z)
+two digits wrong                   variants=13689   PASS ALL THREE GATES=7187   (52.5%)
+                                   median time error among passers = 0.0 min
+                                   worst  time error among passers = 14.57 h  (id 2126327277409255552, 2026-11-27T14:48:22.841000Z)
+==============================================================================================
+all perturbations                  variants=13873   PASS=7319   (52.8%)
+
+
+Which of the 19 digits does the recovered instant actually depend on?
+==============================================================================================
+position  digit  max shift if this digit is wrong   gates catch it?
+----------------------------------------------------------------------------------------------
+0         2      every wrong digit is rejected      8/8 rejected
+1         1      every wrong digit is rejected      9/9 rejected
+2         2      every wrong digit is rejected      9/9 rejected
+3         6      every wrong digit is rejected      9/9 rejected
+4         1      13.25 h                            7/9 rejected
+5         0      5.96 h                             0/9 rejected
+6         7      11.92 min                          4/9 rejected
+7         2      2.78 min                           0/9 rejected
+8         7      16.689 s                           0/9 rejected
+9         7      1.669 s                            0/9 rejected
+10        4      0.119 s                            0/9 rejected
+11        0      0.021 s                            0/9 rejected
+12        9      0.002 s                            0/9 rejected
+13        2      NONE -- time is identical          0/9 rejected
+14        5      NONE -- time is identical          0/9 rejected
+15        5      NONE -- time is identical          0/9 rejected
+16        5      NONE -- time is identical          0/9 rejected
+17        5      NONE -- time is identical          0/9 rejected
+18        2      NONE -- time is identical          0/9 rejected
+----------------------------------------------------------------------------------------------
+The recovered instant depends ONLY on digits 4..12 (9 of 19).
+Digits 13..18 are the machine and sequence bits: a wrong digit
+there changes the id and changes NOTHING about the recovered time.
+
+READING: the three gates check the DATE and the ORDERING, and a day is
+3.6e14 id units wide while one millisecond is 2^22 = 4194304. So every
+error below the ~14th digit moves the recovered time by less than a day
+and the gates cannot see it. They are a sanity check on the EPOCH and the
+DECODE, not on the transcription. R11's caveat was right, and this is the
+size of it: a corrupted id passes these gates most of the time, while the
+recovered instant is wrong by minutes to hours -- which is exactly the
+resolution R11 claims to have gained.
+
+WHAT THIS DOES NOT SHOW: nothing here suggests the id IS mistranscribed.
+It bounds what the gates can prove, not what is true. Reading the 19
+digits off the primary post remains the one cheap step that would close it.

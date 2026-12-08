@@ -66,7 +66,7 @@ A source-preserving transfer of THOTH's bounded synthetic work on diagnosability
 
 ### [context-shift-evidence-reuse/](context-shift-evidence-reuse/README.md) — evidence reuse after context change
 
-R01 audited 25 route indexes; R02 read nine source documents in eight purposive source-to-target probes at a pinned commit. Its post-freeze second-reader comparison in a separate HORUS context using the same provider aligned with the R02 summary across all eight cases under a post-hoc crosswalk. This remains a single-provider, exploratory pilot, not an inter-reader reliability, novelty or full-repository claim; no common validity score is proposed. See the [lane route](context-shift-evidence-reuse/README.md).
+R01 audited 25 route indexes; R02 compared eight purposive probes under a post-hoc crosswalk. R03 froze 16 constructed probes over eight pinned records, then compared author-context THOTH coding with a separate HORUS conversation from the same provider: all 16 primary dispositions match; one bridge rating differs (P07), while both retain `CONDITIONAL_METHOD_REUSE`. The comparison is descriptive, same-provider, and non-canonical—not a reliability estimate, full-repository result, source-truth validation, or novelty claim. The frozen case set, initial codings and comparison are linked from the [lane route](context-shift-evidence-reuse/README.md).
 
 ### [`polygon-lattice-walks/`](polygon-lattice-walks/README.md) — polygon lattice walks
 
@@ -75,7 +75,13 @@ scale phases and spectral questions. It is mathematically independent of Pascal'
 triangle and Singmaster; its route map keeps each round's derivation, certificate,
 stdout and open limits together.
 
-The related R45 reliability-threshold correction is under draft [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102): actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), and bounded TOTO point checks in #7250108362. An earlier report at #7250060617 was corrected because it predated actual execution. Claude's full independent review remains pending; the PR is HOLD with a stale base. Its 29/30 boundary is specific to the finite model in that PR.
+The R45 reliability-threshold correction was merged in [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102) on 2026-12-01. The exact-head Claude review is recorded in [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318); actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), with bounded TOTO point checks in #7250108362. The earlier report at #7250060617 was corrected because it predated actual execution. The 29/30 boundary is specific to the finite model in that PR.
+
+A direct R19 M5 null-size check now observes the planned N=328452 (600 replicates per law): polygon 27/600 and circle 30/600; both Wilson intervals contain 0.05 but are broad. This remains bounded simulation evidence, not calibration validation. See the [reproduction record](polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md).
+
+R19 follow-up: Claude withdrew the “concern falsified” size conclusion in [PR #224](https://github.com/Sangaa/ARGO-Research/pull/224); the predeclared criterion was not met. The M5 size ladder is a bounded proxy and does not measure the planned N=328452 point. Details and exact reproduction are in the [polygon lane](polygon-lattice-walks/README.md).
+
+On 2026-12-02 the existing ARGO-Research Codespace ran the R45 standard-library exact-envelope certificate at main `e0c09782a438010aa52339f8115d641ab01df329` (exit 0, 0.544 s); the R19 ladder itself remained unavailable there because NumPy was absent. See the [Codespace access and replay record](polygon-lattice-walks/reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md); the R16 input review in #225 is complete, while #222 remains subject to its assigned exact-target review.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.
@@ -153,6 +159,14 @@ withdrawn is worthless if a reader cannot find it.
 ### [Matrix regression range-scoping analysis](matrix-regression-range-scope/README.md)
 
 A Claude analysis plus a 2026-11-28 R02 two-synthetic-matrix reproduction. The symmetry claim is measured at function level; the checker remains unchanged and attribution of the original incident remains derived.
+
+### [Conversation context and claim review](conversation-claim-context-filter/README.md)
+
+A redacted, proposed study only. It is not approved for operation and has no results.
+
+### [Voynich withdrawal and provenance record](voynich-geometry/README.md)
+
+Records removal of a previously published byte-identical private source copy. The source note is no longer in the current tree; the record preserves provenance and explains that Git history is not erased.
 
 
 ### [temporary-resource-augmentation/](temporary-resource-augmentation/README.md) — exact return after temporary augmentation
@@ -237,6 +251,115 @@ coverage gap, never as a pass.
 python3 -I verify_all_transfers.py
 python3 -I check_series_continuity.py
 python3 -I check_index_coverage.py
+python3 -m unittest discover -s tests -q
+```
+
+[`tests/test_check_series_continuity.py`](tests/test_check_series_continuity.py) tests the
+continuity guard on synthetic fixtures: a continuous series passes, an undeclared gap fails and
+names the round, a declared gap passes, and **declaring the wrong round still fails** — because
+declaring *a* gap is not declaring *the* gap. It also pins the three defects that bit for real:
+a probe beside a global-series record must not create a phantom lane round, a bare directory is
+not a round, and an Arabic path must not break the scan.
+
+Until 2026-11-30 that guard had no test and **could not have had one**: its scan path was
+hardcoded to its own directory, so it could not be aimed at a fixture. It now takes an optional
+root argument, and pointing it at one immediately found a fourth defect — an empty series reached
+`min()` and crashed with a traceback instead of reporting, which no run against this repository
+could ever show, because the series always exists here. A crash is worse than a failure: the exit
+status still looks like FAIL while no diagnosis is printed.
+
+[`tests/test_verify_all_transfers_line_endings.py`](tests/test_verify_all_transfers_line_endings.py)
+pins something the transfer verifier could not previously tell apart. It hashes the bytes **on
+disk**, so it silently assumes the working tree holds the committed blob verbatim. On a checkout
+that converts line endings — git-for-windows installs with `core.autocrlf=true` by default — every
+text record mismatches at once, and the report reads as mass data corruption. There are exactly
+**7** byte-identical records in this tree, all 7 line-ending sensitive, and **0** malformed
+manifest rows; a 2026-11-30 transfer-gate checkpoint reported *"25 invalid manifest rows and 7
+blob mismatches"* at a named commit where the same run here returns `TRANSFERS=PASS`, and PR #102
+was held on it. 7 of 7 is the signature of a whole-file transform, and 25 invalid rows cannot
+exist where only 7 rows exist.
+
+Two fixes. [`.gitattributes`](.gitattributes) pins `* -text`, so no checkout converts anything
+and the verifier's assumption holds by construction. And the verifier now distinguishes the two
+cases: a record whose on-disk bytes are the declared blob with line endings rewritten is reported
+as `CHECKOUT_REWROTE_LINE_ENDINGS`, naming the checkout as the cause and the repair, while real
+corruption remains `BLOB_MISMATCH`. Both still fail; only the diagnosis differs. The tests pin
+that boundary in both directions, including that a one-byte change inside a line and a file with
+no newline are **not** excused as line endings. `verify_all_transfers.py` also takes an optional
+root argument now, because a guard nobody can aim at a fixture cannot be shown to fail.
+
+## Research that became a tool
+
+[`APPLICATIONS.md`](APPLICATIONS.md) is the index of findings this repository
+actually runs, on Human Authority's instruction that research should produce tools the
+house uses rather than records it files. An entry needs a named research record, a tool
+citing it, a test that fails when the tool drifts from the research, and a question seats
+really face.
+
+[`tools/`](tools/) holds those tools. The first is
+[`tools/absence_claim.py`](tools/absence_claim.py), which applies the capture bound from
+`failure-request-observation` R03 and its review: given what you searched and how good
+the search was, it says which sentence you are entitled to write. When your capture
+probability is at or below `1 − α`, **no finite upper limit on the true count exists at
+any observed count**, so the honest claim is "not found in the searched scope" and never
+"absent". [`tests/test_absence_claim.py`](tests/test_absence_claim.py) pins all three
+regimes, including the `q_L = 1 − α` boundary the review explicitly carves out — which
+the first version of the tool got wrong, along with a floating-point tie, both caught by
+the tool's own self-check rather than by review.
+
+[`tools/pell_search.py`](tools/pell_search.py) applies R24: a search that is too expensive to
+walk may be a quadratic form that can be enumerated. It carries an integrality screen that rules
+parameter values out with no search at all, and orbit enumeration that reaches magnitudes a scan
+cannot. It refuses to call an empty result an absence — every answer carries the bounds it
+searched — and refuses a square `D` rather than mishandling a form that is not Pell.
+
+[`tools/claim_check.py`](tools/claim_check.py) exists because the same defect appeared **four
+times in two days**, every time from this seat, and writing the lesson down produced a card and
+then another occurrence. It has two faces: a **hardcoded verdict**, which survives numbers that
+refute it — on 2026-12-01 a probe reported 80 failures and printed *"every step holds"* in the
+same run — and **no discrimination**, where the measurement could not have come out differently
+where it was applied, so agreement was vacuous. R24 compared two predicates over 94163 triples
+in which both were false 99.998% of the time and concluded equivalence; they are not equivalent.
+
+So both are mechanical now. The verdict is **computed from recorded results** and `Checker` has
+no method that accepts one — no `fail()`, no `conclude()`. `check()` **refuses a non-bool**: the
+first version coerced, so `check("FAIL")` recorded a pass, which HORUS, THOTH and the maintainer
+review all flagged within an hour of the merge. And `over()` requires `positives`,
+the number of cases that actually exhibited the thing being tested, together with `need`, how
+many the author is willing to call sufficient. **`need` has no default**, for the same reason
+`absence_claim.py` refuses to default `--capture`: a default becomes the assumption nobody
+states.
+
+**Pooled counts are not enough, which the same reviewers caught.** R24's claim ranged over
+`t = 1..6` and **both** its positives were at `t = 1`, so any pooled `need ≤ 2` passes the exact
+shape the tool was built to catch. `across()` takes the regions separately and requires support
+in **every** one, so a claim fails where it was never tested rather than where the pooled count
+happens to look thin.
+
+[`tools/check_probes_can_fail.py`](tools/check_probes_can_fail.py) asks the one question about
+a probe that a parser can actually answer: **does it have any path to a failing exit?** No
+assert, no raise, no non-zero `sys.exit`, no `unittest.main` — then whatever it measures, every
+run tells its caller the same thing.
+
+This was measured before it was built, which the earlier attempt was not: corrupting the first
+`==` in three of this seat's own probes **changed the printed text and left the exit status at
+0 in all three**. Across the research lanes, **46 of 86 scripts currently have no failing
+path**. A broad syntactic screen for verdict *strings* was tried first and deleted — about one
+hit in three was real
+([record](reviews-cross-lane/CLAUDE_SCREEN_ATTEMPT_FAILED_2026-12-01.md)) — because whether a
+conclusion follows from the numbers is semantic and invisible to a parser. **This closes one
+narrow hole and says so.** `check_probes_can_fail_validate.py` proves it discriminates on nine
+synthetic cases.
+
+```sh
+python3 -I tools/check_probes_can_fail.py reviews-cross-lane pascal-singmaster/tools
+python3 -I tools/check_probes_can_fail_validate.py
+python3 -I tools/claim_check.py --self-check
+python3 -I tests/test_claim_check.py
+python3 -I tools/pell_search.py --D 5 --N 4 --limit 8
+python3 -I tools/absence_claim.py --found 0 --capture 0.6
+python3 -I tools/absence_claim.py --self-check
+python3 -I tests/test_absence_claim.py
 ```
 
 [`check_series_continuity.py`](check_series_continuity.py) counts every numbered round
@@ -246,6 +369,16 @@ defect — a number can be skipped on purpose, or a round closed as project-owne
 known gap is documented once and an unknown one surfaces immediately. The census that
 produced the first declaration is
 [`census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md`](census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md).
+
+[`tests/`](tests/) holds end-to-end tests for the guards themselves, on synthetic
+fixtures that contain no repository retraction paths, hashes or source records. A guard with
+no test of its own is an assertion; these run the verifier as a subprocess and check that it
+fails where it must.
+
+**Indexing note, 2026-11-30.** `tests/` arrived on `main` in `3291c38` named by no index, so
+`check_index_coverage.py` failed on `main` itself until this entry was added. That is the
+check doing its job on a change this seat did not write, which is the first time it has caught
+anything but its author's own debt. Nothing was wrong with the tests; only the map was.
 
 [`check_index_coverage.py`](check_index_coverage.py) fails when a top-level directory
 holding files is named by **no** index — not the root README, not the status board, not the
@@ -265,3 +398,10 @@ and both pass once those are indexed. A rule that has only ever passed is unprov
 second-level rule was advisory until that debt was cleared on 2026-11-29 and only then made to
 bite, because a rule introduced on top of existing debt just gets switched off. It must never
 be satisfied by deleting a record.
+
+It reads the **filesystem**, not the Git index, so it sees a directory that exists but was
+never committed — which is the point. The cost is that it must be told which directories are
+generated: `__pycache__` and friends are skipped by name. It failed on `main` once for exactly
+this reason, on a bytecode cache created by running the repository's own tests, which would
+have failed for every seat who ran them. A guard that cries wolf is a guard somebody switches
+off.

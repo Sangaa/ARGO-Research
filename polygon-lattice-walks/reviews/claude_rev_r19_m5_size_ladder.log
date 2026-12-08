@@ -1,0 +1,14 @@
+M5 arm, one-sided Welch, nominal alpha = 0.05, null = both samples from the same law
+law             N   reps     size  wilson95            contains .05
+polygon        22  20000   0.0454  [0.0426,0.0484]   NO
+polygon       100  20000   0.0469  [0.0440,0.0499]   NO
+polygon      1000  20000   0.0493  [0.0463,0.0523]   yes
+polygon     10000   4000   0.0558  [0.0491,0.0633]   yes
+polygon    100000    600   0.0567  [0.0408,0.0781]   yes
+circle         22  20000   0.0502  [0.0473,0.0533]   yes
+circle        100  20000   0.0494  [0.0465,0.0525]   yes
+circle       1000  20000   0.0500  [0.0471,0.0532]   yes
+circle      10000   4000   0.0467  [0.0406,0.0537]   yes
+circle     100000    600   0.0517  [0.0366,0.0724]   yes
+
+planned M5 N = 328452 : NOT DIRECTLY MEASURED (bounded proxy above)
