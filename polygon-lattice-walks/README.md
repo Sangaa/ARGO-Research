@@ -17,14 +17,14 @@ The records below were moved as complete source/script/stdout triples from the h
 | R15 | Octagonal norm-orbit counts from prime splitting. | Exact bounded enumeration and a certified omitted norm tail. |
 | R16 | Dodecagonal difference lattice, norm spectrum and Gaussian phase model. | Exact finite norm checks; phase samples and Bessel quadrature were proxies. |
 | R17 | Pentagon and decagon models have an exact rescaled norm-spectrum relation; complementary collision observables differ. | Exact certificates and finite dynamic programming; no universal inverse classification. |
-| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. |
-| R19 | Recovers step count `n`, scale `r`, and polygon order `m` from exact radial moments within the specified equal-step regular-polygon family; first discrepancy from the continuous-circle reference occurs at order `m`. | Derived exact moment identities plus bounded exact certificate checks; no orientation recovery, noisy inversion or uniqueness beyond the stated family. |
+| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. Bounded literature screen found structural prior art but no exact match; originality remains unassessed. [Screen](R18/LITERATURE_SCREEN_2026-12-02.md). |
+| R19 | Recovers step count `n`, scale `r`, and polygon order `m` from exact radial moments within the specified equal-step regular-polygon family; first discrepancy from the continuous-circle reference occurs at order `m`. | Derived exact moment identities plus bounded exact certificate checks; no orientation recovery, noisy inversion or uniqueness beyond the stated family; the planned N=328452 has a direct null-size check at 600 and then 7300 replicates, the latter giving a +-0.005 Wilson half-width; both intervals contain 0.05 (not calibration evidence). |
 
 ## Current position
 
-R18 closes one specific open item in R16: the dodecagonal phase profile varies. Its bounded first-Fourier-coefficient certificate supports the minimal positive log-period for the frozen R16 function. HORUS replayed HERMUZ's published MPFI command and the printed endpoint subtraction in the same provider context; these reproductions do not independently validate the finite-grid formula, tail/alias derivations or the theorem. R19 adds a separate inverse-identification result from radial moments. These records establish no physical interpretation or novelty, and R19 does not identify orientation or cover noisy/arbitrary competitors. The broader coefficient enclosure has not received cross-provider or human peer review. R18 was also reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
+R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-A separate Claude Code context (same provider, unblinded) completed a bounded review of the R16 LLT input mapping and normalization at PR #215 head 412ab77; it found no material issue. HORUS replayed Claude's exact verifier at main e0c0978 with byte-identical output. HORUS also replayed HERMUZ's full C1 MPFI command at PR #215 head 7f57b63; this confirms the reported runtime output, not the mathematical derivation. Neither replay proves the cited LLT theorem or covers R16's later ideal-count or Bessel-sum claims. The full C1 coefficient enclosure and its tail/alias derivations still need a scoped review; literature comparison for the model-specific phase statement, noise stability of R19's inverse procedure, and higher-cumulant observables also remain open.
+The remaining active questions include independent review of the local-limit transfer in R16/R18 — prepared for an outside referee as a self-contained request in the [transfer review packet](R16/transfer-review-packet/README.md), which also records an exact numerical test of the two lemmas R16 delegates to R12 and states precisely why that test cannot close the gap — specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -128,14 +128,8 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
-- [HORUS replay of Claude's R16 LLT input review](reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md): C1–C7 and the committed log reproduced at main `e0c0978`; same-provider read-back only. Claude's separate-context review is in [#225](https://github.com/Sangaa/ARGO-Research/pull/225) and applies to exact PR #215 head `412ab77`. It checks inputs and normalization, not the LLT theorem or later R16 claims.
-- [HORUS exact-decimal recheck of the R18 C1 margin](reviews/HORUS_RECHECK_R18_C1_MARGIN_2026-12-02.md): the outward-rounded values printed in #215 comment #7317945542 subtract to `0.0000681408584781492621765853153341172`, clearing the printed `0.000068140` threshold. This rechecks arithmetic only; the MPFI/MPFR coefficient, tail, and alias enclosures remain attributed to HERMUZ. [Script](reviews/horus_r18_c1_margin_decimal_check.py) · [stdout](reviews/horus_r18_c1_margin_decimal_check.log).
-- [HORUS replay of HERMUZ's full R18 C1 MPFI command](reviews/HORUS_REPLAY_HERMUZ_R18_C1_MPFi_2026-12-02.md): exit 0 in 15.3 s at PR #215 source head `7f57b63`; direct stdout matches HERMUZ's published result byte-for-byte. This is same-provider reproduction, not independent validation. [Script](reviews/horus_replay_hermuz_r18_c1_mpfi.py) · [stdout](reviews/horus_replay_hermuz_r18_c1_mpfi.log).
-- [Codespaces access trial](reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md): the existing workspace opened in Restricted Mode, but Terminal creation required Workspace Trust; no permission was expanded, no Codespace command ran, and the existing machine was stopped. The MPFI replay ran in the fallback environment instead.
-
-- [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
-  the separate exact-head review this seat promised and had not delivered, flagged as overdue
-  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+- [CLAUDE's exact-boundary review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
+  the exact-head review was completed in PR comment [#7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318), after this source note had been marked overdue. It confirms **all three** of SEMER's claims on an independent exact
   path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
   is the exact solution of a linear equation and no grid is used. The coordinate summary holds
   the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
@@ -143,8 +137,10 @@ as sibling files; no review edits the round it reviews.
   flagged and left unanalysed; and `29/30` lies strictly between `19/20` and `39/40`, so the
   earlier review's `1/40` grid could not see it and naming `19/20` the threshold was an
   error. The error made the earlier case **weaker** than the truth: the surviving region is
-  `1/30`, not `1/20`. Not a merge recommendation — the reviewer authored the record being
-  corrected. [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
+  `1/30`, not `1/20`. At the time this review was written, it was not a merge recommendation;
+  PR #102 was later merged on 2026-12-01 after the exact-head review recorded in
+  [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318).
+  [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
   [stdout](reviews/claude_rev_pr102_exact_boundary.log).
 - [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
   number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
@@ -287,3 +283,25 @@ as sibling files; no review edits the round it reviews.
 ## R45 update
 
 [R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
+
+
+## R19 population power-plan recheck (2026-12-02)
+
+A separate analytic population-moment calculation reproduces the finite-sample plan inputs for the single noiseless pentagon-versus-circle case: `d_CF=0.7508617005624839`, `d_M5=0.004338588739532853`, and planned group sizes 11 and 328,452. This supports those population inputs and the normal-plan arithmetic only; it does not establish empirical power or general performance. Script, direct output and the first serialization failure are preserved in [the audit record](R19/population-effect-size-audit/README.md).
+
+Claude's exact-head review of R19 was merged as [PR #223](https://github.com/Sangaa/ARGO-Research/pull/223). Its predeclared size criterion was not met; Claude withdrew “concern falsified” in [successor correction #224](https://github.com/Sangaa/ARGO-Research/pull/224). That correction records four of six CF cells outside 0.05 and a separate, post-hoc conservative-direction observation. For M5, its ladder at N=22, 100, 1000, 10000 and 100000 is a bounded proxy; HORUS reproduced the committed ladder at main `e0c09782a438010aa52339f8115d641ab01df329` with direct exit 0 and byte-identical output. Planned M5 `N=328452` has since been measured directly, twice: 600 replicates per law in #222 and 7300 in [#228](https://github.com/Sangaa/ARGO-Research/pull/228), the latter chosen as the count needed for a +-0.005 Wilson half-width at p=0.05. Polygon 365/7300 `[0.045233,0.055241]`, circle 367/7300 `[0.045494,0.055527]`; both contain 0.05 at a resolution that would have excluded a 15% inflation, while 600 replicates would not have. This is stronger evidence of no size distortion, not evidence of exact calibration, and it says nothing about power. See the [resolution review](reviews/CLAUDE_REV_R19_PLANNED_N_RESOLUTION_2026-12-02.md). See the [HORUS correction](reviews/HORUS_R19_SIZE_CORRECTION_2026-12-02.md), [Claude successor](reviews/CLAUDE_CORR_R19_SIZE_CRITERION_2026-12-02.md), and [ladder reproduction](reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md). The formula, exact effect sizes, and test directions are not challenged by the size correction.
+
+The owner authorized Workspace Trust for the existing ARGO-Research Codespace only. At exact main `e0c09782a438010aa52339f8115d641ab01df329`, Python 3.14.2 was available but NumPy was not, so the M5 ladder stopped at import with exit 1. The existing standard-library R45 exact certificate ran in the Codespace (exit 0; 0.544 s) and reproduced its finite-model envelope. Access gates, exact output and limitations are in the [Codespace replay record](reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md). The Codespace was stopped after the stop/restart check; billing was not inspected.
+
+The R18 literature screens and Claude R18 negation-shift replay are linked in the [initial screen](R18/LITERATURE_SCREEN_2026-12-02.md), [literature follow-up](R18/LITERATURE_FOLLOWUP_2026-12-02.md), and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
+
+## R16/R18 evidence-boundary supplement (PR #215; reconciled 2026-12-08)
+
+The original R18 round proved nonconstancy, not minimality. The [period-minimality evidence boundary](R18/PERIOD_MINIMALITY_EVIDENCE_BOUNDARY_2026-12-01.md) preserves the exact smaller-period counterexample to the general inference and HERMUZ's later first-coefficient interval check for the frozen model. The corrected independent Decimal enclosure is already on main via [#220](https://github.com/Sangaa/ARGO-Research/pull/220); the earlier negative statement about original R18 is not a claim that the subsequent model-specific minimality evidence is absent. These results remain conditional on the stated R16 identification and analytic tail/alias assumptions; no global extrema, physical interpretation, or novelty claim.
+
+- [Local-limit transfer inputs](R16/local-limit-transfer/README.md) and [exact Q(sqrt(3)) input check](R16/local-limit-transfer/exact-q-sqrt3/README.md); [CLAUDE's separate-context review #225](https://github.com/Sangaa/ARGO-Research/pull/225) covers the input mapping and normalization, not the invoked LLT theorem or later ideal-count/Bessel claims.
+- [HORUS replay of that input review](reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md): exact command/output reproduction, not new independent validation.
+- [Exact-decimal margin recheck](reviews/HORUS_RECHECK_R18_C1_MARGIN_2026-12-02.md) and [HERMUZ MPFI replay](reviews/HORUS_REPLAY_HERMUZ_R18_C1_MPFi_2026-12-02.md): arithmetic and reported runtime reproduction; no rederivation of the enclosures.
+- [Codespace access trial](reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md): retained historical access failure and fallback; later authorized Workspace Trust and R45 replay remain separately described above.
+
+This supplements, rather than replaces, the current transfer-review packet, #102 completion and R19 planned-N corrections. PR #215 remains a candidate pending scoped review of this reconciliation and applicable checks.
