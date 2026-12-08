@@ -38,8 +38,19 @@ class RetrievalResult:
         return self.worst_loss_after_pairing_before_cost + self.retrieval_cost
 
     @property
-    def robust_value_of_pairing(self) -> Fraction:
+    def gross_value_of_pairing(self) -> Fraction:
+        """Worst-case loss reduction before paying for retrieval."""
         return self.worst_loss_without_pairing - self.worst_loss_after_pairing_before_cost
+
+    @property
+    def net_value_of_pairing(self) -> Fraction:
+        """Worst-case loss reduction after retrieval cost; may be negative."""
+        return self.gross_value_of_pairing - self.retrieval_cost
+
+    @property
+    def robust_value_of_pairing(self) -> Fraction:
+        """Compatibility alias for GROSS value, not the retrieval decision."""
+        return self.gross_value_of_pairing
 
     @property
     def retrieve_is_strictly_better(self) -> bool:
