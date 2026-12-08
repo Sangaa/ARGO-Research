@@ -1,0 +1,18 @@
+SCRIPT SHA-256: 0c11cbb8cfa89bc21dd91534f82d4ddcc34eccd92aaeda98ba65d43ff1205e79
+RUNTIME: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39 | python 3.13.18 | stdlib only
+BASE: main c01505bda603fa1fd512b13a7d824ee82fabf65e
+FROZEN THEOREM BLOB: 1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf
+COMMAND: python3 -I pascal-singmaster/census-R01/probe.py 2 3
+CONTROL t=1, n<110: [(15, 5, 1), (104, 39, 1)]
+  control recovers C(15,5)=C(14,6)=3003 and C(104,39)=C(103,40); the search works.
+
+t=2: every (n,k) with n < 800       316,410 pairs      2.9s  solutions: NONE
+t=3: every (n,k) with n < 1800    1,608,321 pairs     53.1s  solutions: NONE
+
+total pairs tested: 1,924,731
+no solution with t >= 2 exists anywhere inside the theorem's own bound,
+for the t values tested. The bound is effective and, so far, vacuous.
+RESULT=PASS
+EXACT_EXIT=0
+--- t=4 run separately, same code, 473.7 s ---
+t=4: every (n,k) with n < 3200    5,092,836 pairs    473.7s  solutions: NONE
