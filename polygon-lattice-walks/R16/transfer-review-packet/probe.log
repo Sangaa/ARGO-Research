@@ -1,0 +1,53 @@
+SCRIPT SHA-256: 7e441769ceca0ac445ed4935fd0d3dbd4ba5edbc4fdb9e38976c246927f7d8b8
+RUNTIME: Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39 | python 3.13.18 | numpy 2.5.3
+SOURCE MAIN: 76bdeef0aa3df11f029fde0188bf13890cc3d662
+R16 SOURCE BLOB: 4ba4161b4c343e102a9346746dddec13b5a9141a
+COMMAND: python3 -I polygon-lattice-walks/R16/transfer-review-packet/probe.py
+==================== positive ====================
+cov of embedding zeta^1: diag=0.500000,0.500000 offdiag=5.55e-17
+cov of embedding zeta^5: diag=0.500000,0.500000 offdiag=2.78e-16
+cross-covariance between the two places: 2.04e-16
+
+phi(0)=1.000000000000  max|phi| off origin=0.998394908891  points with |phi|>0.999: 1
+
+  2n    exact p_2n(0)     predicted         ratio
+   10   2.771044e-03     3.039636e-03     0.9116
+   12   1.947648e-03     2.110858e-03     0.9227
+   14   1.446007e-03     1.550834e-03     0.9324
+   16   1.116439e-03     1.187358e-03     0.9403
+   18   8.880486e-04     9.381591e-04     0.9466
+   20   7.232196e-04     7.599089e-04     0.9517
+   22   6.003653e-04     6.280239e-04     0.9560
+   24   5.063516e-04     5.277145e-04     0.9595
+   26   4.328089e-04     4.496502e-04     0.9625
+   28   3.741980e-04     3.877086e-04     0.9652
+   30   3.267341e-04     3.377373e-04     0.9674
+   32   2.877597e-04     2.968394e-04     0.9694
+   34   2.553646e-04     2.629442e-04     0.9712
+   36   2.281472e-04     2.345398e-04     0.9727
+   38   2.050601e-04     2.105011e-04     0.9742
+   40   1.853080e-04     1.899772e-04     0.9754
+
+  Richardson 2r(2n)-r(n) (-> 1 iff the constant is right)
+    n=  6:  0.99636
+    n=  8:  0.99855
+    n= 10:  0.99913
+
+  sup over reachable k of p_m(k)/p_m(0)*exp(+0.125||k||^2/m)
+    m= 12  K_emp=1.0000
+    m= 20  K_emp=1.0000
+    m= 28  K_emp=1.0000
+    m= 36  K_emp=1.0000
+
+RESULT=PASS  (both delegated lemmas hold for this walk as stated)
+EXACT_EXIT=0
+==================== destructive control: --mutate-covolume ====================
+  sup over reachable k of p_m(k)/p_m(0)*exp(+0.125||k||^2/m)
+    m= 12  K_emp=1.0000
+    m= 20  K_emp=1.0000
+    m= 28  K_emp=1.0000
+    m= 36  K_emp=1.0000
+
+FALSIFIER_FIRED: F1: extrapolant 1.49869 is not within 0.01 of 1
+RESULT=FAIL
+EXACT_EXIT=1

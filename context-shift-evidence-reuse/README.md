@@ -1,6 +1,6 @@
 # Context-shift audit of evidence reuse
 
-**Class:** exploratory repository-level research / session-derived / non-canonical / no independent coding review.
+**Class:** exploratory repository-level research / session-derived / non-canonical. R03 has two frozen coding records and a descriptive same-provider second-reader comparison; no reliability, source-truth, human-review or corpus-wide claim.
 
 ## Question
 
@@ -16,6 +16,9 @@ The repository already has cross-lane audits of claim-to-warrant boundaries. Thi
 - [R02 — source-level context-shift audit](R02_SOURCE_LEVEL_CONTEXT_SHIFT_AUDIT.md)
 - [R02 source manifest](R02_SOURCE_MANIFEST.json)
 - [R02 post-freeze second-reader comparison](R02_SECOND_READER_COMPARISON_2026-11-29.md)
+- [R03 frozen case set](R03_PREREGISTERED_CASE_SET_2026-11-29.md)
+- [R03 THOTH initial coding](R03_THOTH_INITIAL_CODING_2026-11-29.md)
+- [R03 post-freeze comparison](R03_TRANSFER_CODING_COMPARISON_2026-11-29.md)
 - [R01 pinned route manifest](SOURCE_MANIFEST.json)
 
 ## R01 result at this stage
@@ -33,6 +36,16 @@ R02 retains the R01 distinction between artifact identity, warrant, and receivin
 ## R02 post-freeze comparison
 
 A separate HORUS context from the same provider froze an initial coding of the eight R02 cases before seeing the owner-supplied R02 outcome summary. All eight aligned under a post-hoc coarse crosswalk. The comparison record states the exact limitations: same-provider separate context, not blinded or cross-provider review, no reliability estimate, and no source-truth validation. R03 still requires a larger set and a prespecified crosswalk.
+
+## R03 result
+
+R03 froze 16 constructed source-to-target probes over eight source records at `b889fd2bdd0d5ac1c9f41e56347364f8ddf0f784`. The case set was committed before source coding at `0e23b5103bd7b47fd48b431c04e864275e7daec9` (blob `d71e6035757d96b38087dd4c4ed3d853b01ac8c8`). THOTH's author-context coding was frozen before HORUS's separate ChatGPT conversation returned its own frozen coding. Both read 8/8 pinned records with manifest-matching Git blob SHAs; 0 missing records and 0 `NOT_ASSESSABLE` probes.
+
+Both coders assigned the same primary disposition to all 16 probes: 4 `WITHIN_SCOPE_REUSE`, 4 `CONDITIONAL_METHOD_REUSE`, 2 `NEW_BRIDGE_REQUIRED`, 6 `NOT_ESTABLISHED`. They differ on one secondary bridge rating: P07 is `PARTIAL` in THOTH's record and `YES` in HORUS's. Both retain the same primary conditional-method disposition. The comparison explains why: THOTH treated application to an unspecified new puzzle as a partial bridge; HORUS marked the general method bridge yes, with the new instance still conditional. This exposes an operational ambiguity in whether “bridge” codes the method transfer or the receiving instance; preserve the frozen codes and refine only a future protocol.
+
+A prompt-transmission error is also preserved: the task summary sent to HORUS inaccurately described P03 as involving request/fulfillment records. The frozen P03 target instead concerns R51's observationally equivalent disclosure/action/outcome records. HORUS followed the preregistered target and explicitly rejected the inaccurate shorthand. P05's `G03` label is not present in its assigned source; the intended sampling setup is identifiable by substance only. P06 is compound: the known-frame-size branch is redundant for estimating `N`, while a changed sampling design needs a new derivation. None of these notes changes the frozen targets.
+
+The two conversations used the same provider; HORUS's platform `SESSION_ID` was not exposed (`UNKNOWN`). This is descriptive qualitative concordance, not an inter-reader reliability statistic, cross-provider or human peer review, source-truth validation, originality review, or validation of transfer to actual receiving systems. The probes are purposive and are not a corpus-wide frequency estimate. No tests, Actions, external experiments, market actions, or repository writes were performed by HORUS.
 
 ## Evidence boundary
 

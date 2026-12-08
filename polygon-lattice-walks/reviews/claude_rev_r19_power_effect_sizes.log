@@ -1,0 +1,10 @@
+CF: Delta=+0.2939973294  vP=0.113813  vC=0.039496
+     d_exact=0.750861700562  d_in_code=0.7508617005  rel.diff=8.32e-11  N=11
+     sign(Delta)=+  direction_in_code=+1  MATCH
+M5: Delta=-2.0000000000  vP=91250.000000  vC=121252.000000
+     d_exact=0.004338588740  d_in_code=0.0043385887395  rel.diff=7.62e-12  N=328452
+     sign(Delta)=-  direction_in_code=-1  MATCH
+
+exact: E_circle[(2-2cos)^5] = C(10,5) = 252;  E_polygon = 250;  Delta = -2 exactly
+
+RESULT=PASS  planning constants, directions and the exact identity all reproduce

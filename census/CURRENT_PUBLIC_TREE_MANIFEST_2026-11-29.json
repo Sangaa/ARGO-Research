@@ -1,0 +1,287 @@
+{
+  "schema": "ARGO-RESEARCH-CURRENT-PUBLIC-DIRECTORY-CENSUS/V1",
+  "census_date": "2026-11-29",
+  "repository": "Sangaa/ARGO-Research",
+  "source_commit": "1594a50d9ec65e80814ddf94af45435d89a044de",
+  "unit": "Every top-level directory returned by the GitHub contents API at the pinned commit; 27 total, with 26 current README route folders and one census-support folder.",
+  "method": "Direct top-level directory listing, followed by exact-commit retrieval of every route README and the census-support file. Scope is not derived from README/status/library links.",
+  "results": {
+    "top_level_directories": 27,
+    "route_readmes": 26,
+    "route_readmes_missing": [],
+    "support_directories": [
+      "census"
+    ],
+    "old_route_census_manifest": "context-shift-evidence-reuse/SOURCE_MANIFEST.json at a11af10270e7395b6e142723e02279ee539c5866 covered 25 route indexes; this snapshot contains the additional context-shift-evidence-reuse route."
+  },
+  "route_indexes": [
+    {
+      "directory": "active-perception",
+      "path": "active-perception/README.md",
+      "blob_sha": "ee2e4ab413117ac29f16db2773c6b0c4d35a497c",
+      "characters": 3400,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "adaptive-diagnostics",
+      "path": "adaptive-diagnostics/README.md",
+      "blob_sha": "92c21d534e4d3b0bb67d4d162d04fea3a1ffd164",
+      "characters": 3334,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "candidate-gates",
+      "path": "candidate-gates/README.md",
+      "blob_sha": "1a51e1e15d569a980da3b50ccfbcdab8bccdf7b2",
+      "characters": 1811,
+      "inventory_class": "SCREENED_OR_PROPOSED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "container-yard-retrieval-order",
+      "path": "container-yard-retrieval-order/README.md",
+      "blob_sha": "3d67ffa934356cbc298e690c4e9c5e02783988ee",
+      "characters": 3612,
+      "inventory_class": "SCREENED_OR_PROPOSED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "context-shift-evidence-reuse",
+      "path": "context-shift-evidence-reuse/README.md",
+      "blob_sha": "e9ad54ac4981fb461c4c6ddf1a56b46e20991212",
+      "characters": 4682,
+      "inventory_class": "CROSS_LANE_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "conversation-claim-context-filter",
+      "path": "conversation-claim-context-filter/README.md",
+      "blob_sha": "e9ea63445a3dcb79d714f2c5c65e7d326514f76f",
+      "characters": 444,
+      "inventory_class": "SCREENED_OR_PROPOSED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "cross-lane-claim-evidence-audit",
+      "path": "cross-lane-claim-evidence-audit/README.md",
+      "blob_sha": "bb2a053b7e16e77f7b4dc6b82f73a5fa8ffb3453",
+      "characters": 2123,
+      "inventory_class": "CROSS_LANE_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "cross-lane-evidence-warrants",
+      "path": "cross-lane-evidence-warrants/README.md",
+      "blob_sha": "0df4d50a0dc413a052be070efbba61ebc98a8f5a",
+      "characters": 3400,
+      "inventory_class": "CROSS_LANE_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "failure-request-observation",
+      "path": "failure-request-observation/README.md",
+      "blob_sha": "af3bcb9125c4397970cb46a90a6facd507b95f52",
+      "characters": 1930,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "gold-market",
+      "path": "gold-market/README.md",
+      "blob_sha": "24a408a9af3d1d4416226c8b4dfafed82fc77f72",
+      "characters": 9883,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "in-work-experience-evidence-capture",
+      "path": "in-work-experience-evidence-capture/README.md",
+      "blob_sha": "a80b850b0bf4f37db9f8417ee1ad6839d5ec5722",
+      "characters": 435,
+      "inventory_class": "SCREENED_OR_PROPOSED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "information-need-price-feedback",
+      "path": "information-need-price-feedback/README.md",
+      "blob_sha": "505fd01264e810d720253c16b9e9c23a7a722e10",
+      "characters": 7276,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "living-library",
+      "path": "living-library/README.md",
+      "blob_sha": "440ad628cdc1de409c0f8661ae6bca3fefb5da3e",
+      "characters": 16151,
+      "inventory_class": "INDEX_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "matrix-regression-range-scope",
+      "path": "matrix-regression-range-scope/README.md",
+      "blob_sha": "67dfb01eb26db04c7350b54e5f9d55d293916813",
+      "characters": 1522,
+      "inventory_class": "CROSS_LANE_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "mysterious-mirror-dialogue-trust",
+      "path": "mysterious-mirror-dialogue-trust/README.md",
+      "blob_sha": "29654ca5e6a5a046eb70b614459873db6e8701df",
+      "characters": 645,
+      "inventory_class": "SCREENED_OR_PROPOSED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "pascal-singmaster",
+      "path": "pascal-singmaster/README.md",
+      "blob_sha": "06ee2bfb26718db793c0032ca211b55bdf2f3edf",
+      "characters": 15221,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "polygon-lattice-walks",
+      "path": "polygon-lattice-walks/README.md",
+      "blob_sha": "800d166ef3842977f903c4359f22edbbb20941fe",
+      "characters": 24054,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "reviews-cross-lane",
+      "path": "reviews-cross-lane/README.md",
+      "blob_sha": "906bdb658239f021795ab11d64acae03a11a5c93",
+      "characters": 15459,
+      "inventory_class": "REVIEW_SUPPORT",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "robust-berth-buffer-allocation",
+      "path": "robust-berth-buffer-allocation/README.md",
+      "blob_sha": "d724e3d99f2f1f4303bb7a7996884a6e4ec1f49b",
+      "characters": 5858,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "rr-z-destructive-sensing",
+      "path": "rr-z-destructive-sensing/README.md",
+      "blob_sha": "abfeeb541cbcaefc6a187a74f9bb39f597ca5282",
+      "characters": 6022,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "temporary-resource-augmentation",
+      "path": "temporary-resource-augmentation/README.md",
+      "blob_sha": "4ac42ea0162d346f91933ddc01471af3e905d92a",
+      "characters": 1992,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "thoth-longitudinal-self-audit",
+      "path": "thoth-longitudinal-self-audit/README.md",
+      "blob_sha": "f59a73f0613d1689f0c2d0e376b88854b9373798",
+      "characters": 861,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "thoth-vision-perception",
+      "path": "thoth-vision-perception/README.md",
+      "blob_sha": "3ff7a89ef61f08b0bc1df55b94261d935e3d94eb",
+      "characters": 926,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "voynich-geometric-patterns",
+      "path": "voynich-geometric-patterns/README.md",
+      "blob_sha": "43bbe11e3f701d5f51fbc4aecc92030d3be648ab",
+      "characters": 1397,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH_REDACTED_DERIVATIVE",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "voynich-geometry",
+      "path": "voynich-geometry/README.md",
+      "blob_sha": "a891bcf67494f4a43088e86452671880bee27d9e",
+      "characters": 2453,
+      "inventory_class": "WITHDRAWAL_AND_PROVENANCE_RECORD",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    },
+    {
+      "directory": "تدبرات",
+      "path": "تدبرات/README.md",
+      "blob_sha": "9111d2524a49baf3c0ce41c17adaf36417f8da5c",
+      "characters": 11067,
+      "inventory_class": "ACTIVE_OR_RETAINED_RESEARCH_SESSION_DERIVED",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE"
+    }
+  ],
+  "support_records": [
+    {
+      "path": "census/CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md",
+      "blob_sha": "f353ed38f723ffba13ff8d97a89a8ea4bfe82740",
+      "status": "FOUND_IN_PINNED_PUBLIC_TREE",
+      "inventory_class": "CENSUS_SUPPORT"
+    }
+  ],
+  "exclusions": [
+    {
+      "item": "thoth-basira-camera and phone-maintenance-trash-restore",
+      "status": "EXCLUDED_BY_OWNER_DECISION / RETRACTED_FROM_PUBLIC_EXPORT",
+      "evidence": "RETRACTED_RECORDS.json at the source snapshot; path/blob registry only; withheld contents were not opened or copied."
+    },
+    {
+      "item": "Android/phone stages F01-F03 and F14, phone/BASIRA-mixed active-perception records and unrelated project/curriculum items",
+      "status": "EXCLUDED_AT_SOURCE_LANE_MANIFESTS",
+      "evidence": "Respective public route indexes; not reopened for this census."
+    },
+    {
+      "item": "voynich-geometry full private source copy",
+      "status": "REMOVED_FROM_CURRENT_TREE; WITHDRAWAL_RECORD_RETAINED",
+      "evidence": "Current route README and source manifest; the removed blob remains in Git history, so no source content is linked or copied."
+    },
+    {
+      "item": "non-topic historical KOP and project material",
+      "status": "EXCLUDED / NOT_RETRIEVED",
+      "evidence": "Per-lane transfer manifests and recorded exclusions; no private/project payload was fetched."
+    }
+  ],
+  "unavailable": [
+    {
+      "item": "TOTO global rounds R46-R48",
+      "status": "UNAVAILABLE; NEVER RECORDED IN ANY REPOSITORY",
+      "evidence": "CENSUS_GATE_TOTO_COVERAGE_2026-11-29.md and GAPS_DECLARED.json; do not reconstruct from conversation fragments."
+    }
+  ],
+  "pending": [
+    {
+      "item": "Full file-by-file and historical-branch reconciliation across every lane",
+      "status": "PENDING / NOT CLAIMED COMPLETE",
+      "evidence": "This census is a current-tree directory/route-index census, not a complete per-artifact audit of private or historical branches."
+    },
+    {
+      "item": "R03 transfer-coding results",
+      "status": "DRAFT_OUT_OF_MAIN",
+      "evidence": "Open draft PR #143; it uses source snapshot b889fd2bdd0d5ac1c9f41e56347364f8ddf0f784 and is not part of this current-main snapshot."
+    },
+    {
+      "item": "Polygon R45 exact-threshold correction",
+      "status": "DRAFT_OUT_OF_MAIN",
+      "evidence": "Open PR #102 per current polygon route index; not part of this current-main snapshot."
+    }
+  ],
+  "limitations": [
+    "A route README being present does not establish that every record in that lane was migrated, indexed, current or verified.",
+    "This census does not enumerate every commit, historical branch, fork, private working file, or every file recursively under all 27 directories.",
+    "The current main tree is a moving snapshot; any new synthesis must cite this commit and carry forward later append-only corrections.",
+    "No phone, BASIRA, product or private project content was opened or transferred."
+  ]
+}

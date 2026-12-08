@@ -1,0 +1,22 @@
+VERIFY -- fast method against the exact-binomial brute force
+  t=1  coverage vs brute force: identical
+  t=2  coverage vs brute force: identical
+  t=3  coverage vs brute force: identical
+  t=4  coverage vs brute force: identical
+  t=5  coverage vs brute force: identical
+  t=6  coverage vs brute force: identical
+  t=7  coverage vs brute force: identical
+  t=8  coverage vs brute force: identical
+  mutation (sweep drops row n=2t+1): CAUGHT
+  mutation reverted: coverage identical again
+  t=1, n<130  fast: [(15, 5, 1), (104, 39, 1)]
+  t=1  n<220  fast [(15, 5, 1), (104, 39, 1)] brute [(15, 5, 1), (104, 39, 1)]  23,653 pairs  AGREE
+  t=2  n<220  fast NONE                   brute NONE                    23,220 pairs  AGREE
+  t=3  n<220  fast NONE                   brute NONE                    22,791 pairs  AGREE
+  t=4  n<220  fast NONE                   brute NONE                    22,366 pairs  AGREE
+  t=5  n<220  fast NONE                   brute NONE                    21,945 pairs  AGREE
+  t=6  n<220  fast NONE                   brute NONE                    21,528 pairs  AGREE
+  left-right strictly increasing in k over every tested (n,t): YES
+  (n-k)(k+t+1) - (k+1)(n-2t-k) == t(n+k+2) identically: YES
+  verification PASS
+
