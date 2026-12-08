@@ -111,13 +111,42 @@ def verify(path, now):
     if not isinstance(heads, dict) or not isinstance(channels, dict):
         print("UNUSABLE: invariant block is malformed. Treat as history.", file=sys.stderr)
         return 1
-    # DOT, ARGO-KOP #928, 2026-12-05: empty or missing maps previously returned CURRENT after
-    # zero calls -- a check that passes having checked nothing. It must fail closed instead.
+    # DOT/WASL, ARGO-KOP #928, 2026-12-05: empty or missing maps previously returned CURRENT
+    # after zero calls -- a check that passes having checked nothing. Fail closed instead.
     if not heads or not channels:
         print(f"UNUSABLE: degenerate invariant set ({len(heads)} refs, {len(channels)} "
               f"channels). A verify that checks nothing must not report CURRENT. "
               f"Regenerate the digest.", file=sys.stderr)
         return 1
+
+    # HERMUZ, ARGO-KOP #928, 2026-12-07, free-invention lab: testing the sensitivity of the
+    # conditions that exist can never reveal a condition that is absent -- he deleted one
+    # condition from a verifier, watched the remaining four pass their sensitivity tests
+    # completely, and the verifier still admitted false evidence. His fix is a reference
+    # that fixes the expected result from OUTSIDE the checker's own logic.
+    #
+    # Applied here. Until now `verify` took its scope from the digest's own invariant block,
+    # so a digest covering one repository out of five and one channel out of six returned
+    # CURRENT after two calls -- every invariant it declared was genuinely unchanged, and the
+    # answer was still worthless. Fixing the empty case left the partial case wide open.
+    # The reference this file does not own is the generator's own configuration.
+    expected_heads = {f"{r}@{ref}" for r, ref in REPOS.items()}
+    expected_channels = {f"{r}#{n}" for r, n in CHANNELS}
+    missing = (expected_heads - set(heads)) | (expected_channels - set(channels))
+    unknown = (set(heads) - expected_heads) | (set(channels) - expected_channels)
+    if missing:
+        print(f"UNUSABLE: the digest covers {len(heads) + len(channels)} of "
+              f"{len(expected_heads) + len(expected_channels)} invariants this tool tracks. "
+              f"Every invariant it does declare may be unchanged and the answer still be "
+              f"worthless. Missing: " + ", ".join(sorted(missing)) +
+              ". Regenerate, or correct REPOS/CHANNELS if the scope really did shrink.",
+              file=sys.stderr)
+        return 1
+    if unknown:
+        # Not fatal: the digest is wider than this tool's scope, so it was written by a
+        # different configuration. Say so rather than silently checking a subset.
+        print("NOTE: the digest declares invariants outside this tool's configuration, "
+              "which will not be checked: " + ", ".join(sorted(unknown)), file=sys.stderr)
 
     moved, unchecked, calls = [], [], 0
     for key, sha in sorted(heads.items()):
@@ -155,7 +184,8 @@ def verify(path, now):
         print(f"UNUSABLE: made {calls} calls for {checked} invariants. A verify whose work "
               f"does not match its claim must not report CURRENT.", file=sys.stderr)
         return 1
-    print(f"CURRENT: all {checked} invariants unchanged since {gen} "
+    print(f"CURRENT: all {checked} invariants unchanged since {gen}, and the digest's "
+          f"scope matches this tool's configuration "
           f"({calls} calls). This says the counters have not moved. It does NOT say the "
           f"digest was complete when written -- check its 'Not reached in this run' "
           f"section for pointers that failed to read. See also 'What --verify cannot see'.")

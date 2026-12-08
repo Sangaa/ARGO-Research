@@ -13,6 +13,7 @@ Needs network and an authenticated `gh`, like the generator itself.
 Run: python3 -I tools/test/house_state_digest_selftest.py
 Exit 0 = the freshness check is sound. Exit 1 = it is not, and must not be trusted.
 """
+import json
 import re
 import subprocess
 import sys
@@ -91,6 +92,31 @@ def main():
               1, "UNUSABLE")
         check("absent_maps.md",
               swap_block('{"generated":"2026-01-01T00:00:00"}'), 1, "UNUSABLE")
+        # 9-10. HERMUZ, ARGO-KOP #928, 2026-12-07: the sensitivity of the conditions that
+        # exist cannot reveal a condition that is absent. Before his principle was applied,
+        # a digest covering one repository and one channel returned CURRENT after two calls:
+        # every invariant it declared really was unchanged, and the answer was worthless.
+        # Deleting ALL the invariants was caught; deleting MOST of them was not. The cases
+        # below are the partial ones, and they fail against any version that takes its scope
+        # from the digest instead of from the generator's own configuration.
+        inv = json.loads(re.search(r"```json\n(.*?)\n```", doc, re.S).group(1))
+        first_head = {k: inv["heads"][k] for k in list(inv["heads"])[:1]}
+        first_chan = {k: inv["channels"][k] for k in list(inv["channels"])[:1]}
+
+        check("one_of_each.md",
+              swap_block(json.dumps({"generated": inv["generated"],
+                                     "heads": first_head, "channels": first_chan})),
+              1, "UNUSABLE")
+        check("one_ref_dropped.md",
+              swap_block(json.dumps({"generated": inv["generated"],
+                                     "heads": {k: v for k, v in list(inv["heads"].items())[1:]},
+                                     "channels": inv["channels"]})),
+              1, "UNUSABLE")
+        check("one_channel_dropped.md",
+              swap_block(json.dumps({"generated": inv["generated"], "heads": inv["heads"],
+                                     "channels": {k: v for k, v in list(inv["channels"].items())[1:]}})),
+              1, "UNUSABLE")
+
         check("half_empty.md",
               swap_block('{"generated":"2026-01-01T00:00:00",'
                          '"heads":{"ARGO-KOP@main":"2e2a8e47ad4b"},"channels":{}}'),
