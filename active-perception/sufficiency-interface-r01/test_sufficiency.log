@@ -1,0 +1,115 @@
+# Exact-target revalidation of the sufficiency interface
+DATE: 2026-12-10
+PYTHON: 3.12.16
+INTERFACE HEAD: 9b3129e36c782330f3ead36fb52f3ea243317f23
+TARGET #246 HEAD: 259c007610bdf0351e593cecd373cacbcece8aa5
+TARGET selector.py blob: d1ab59e0fe73f5c14c80bc98b4691f6e3989a109
+COMMAND: python3 -I active-perception/sufficiency-interface-r01/test_sufficiency.py
+EXIT: 0
+
+error: --cost must be exact: use an integer or a ratio like 1/2, not '0.5'
+error: gate 'zero-regression' does not take k (it takes no parameters); the gate that takes k is at-most. Silently ignoring it would change the answer: see the sufficiency-interface README.
+error: gate 'zero-regression' does not take k (it takes no parameters); the gate that takes k is at-most. Silently ignoring it would change the answer: see the sufficiency-interface README.
+A. independent verification of selector.py (PR #246)
+  ok    feasible_tables matches brute force on all 818 margin triples, 1<=N<=12
+  ok    the sharp A-only interval max(0,a-b)..min(a,N-b) matches the enumeration in every triple
+  ok    no margin triple yields an empty table set, so assess_decision has no IndexError path
+  ok    every enumerated table is nonnegative, sums to N, and reproduces both margins
+  ok    robust_value_of_pairing is identical at cost 0, 1 and 3/2 (it is the gross value) -- hence net_value_of_ids here
+  ok    robust_value_of_pairing is >= 0 in every triple (minimax inequality), so >0 is not evidence to retrieve
+B. the sufficiency interface
+  ok    N=4,A=2,B=2 is not settled by margins
+  ok    three compatible pairings
+  ok    A-only ranges 0..2
+  ok    cost 1/2 justifies fetching
+  ok    net value is gross minus cost
+  ok    cost 0: fetch=True -- worth it
+  ok    cost 0: net == gross - cost
+  ok    cost 1/2: fetch=True -- worth it
+  ok    cost 1/2: net == gross - cost
+  ok    cost 1: fetch=False -- a tie, which does not justify retrieval
+  ok    cost 1: net == gross - cost
+  ok    cost 3/2: fetch=False -- costs more than it saves
+  ok    cost 3/2: net == gross - cost
+  ok    aggregate-score with A ahead is settled by margins alone
+  ok    at-most with k=0 reduces to the zero-regression gate
+  ok    at-most k=1 is still not settled when A-only reaches 2
+  ok    at-most k=2 is settled: ACCEPT_B is optimal for every pairing
+  ok    exact() rejects '0.5'
+  ok    exact() rejects '1e3'
+  ok    exact() rejects '-1'
+  ok    exact() rejects ''
+  ok    exact() rejects 'x'
+  ok    exact() rejects '1/0'
+  ok    exact() parses '3/4'
+  ok    assess rejects unknown gate
+  ok    assess rejects negative k
+{
+  "inputs": {
+    "population_size": 4,
+    "successes_a": 2,
+    "successes_b": 2,
+    "gate": "zero-regression",
+    "gate_args": {},
+    "retrieval_cost": "1/2"
+  },
+  "enough_without_ids": false,
+  "action_if_enough": null,
+  "compatible_pairings": 3,
+  "a_only_range": [
+    0,
+    2
+  ],
+  "worst_loss_without_ids": "1",
+  "worst_loss_with_ids_before_cost": "0",
+  "gross_value_of_ids": "1",
+  "net_value_of_ids": "1/2",
+  "fetch_the_ids": true,
+  "verdict": "the margins do not settle it, and fetching the IDs is worth its cost under this criterion (net 1/2)",
+  "criterion": "worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing"
+}
+  ok    the CLI exits 0 on a well-formed call
+  ok    the CLI exits 2 on a decimal cost
+C. misselected gate is an error, not an extra (HORUS, #250)
+  ok    assess rejects zero-regression with {'k': 2}
+  ok    assess rejects zero-regression with {'k': 0}
+  ok    assess rejects aggregate-score with {'k': 1}
+  ok    assess rejects zero-regression with {'tolerance': 2}
+  ok    at-most still accepts k=0
+  ok    at-most still accepts k=1
+  ok    at-most still accepts k=2
+  ok    the CLI exits 2 on --k with zero-regression
+  ok    the CLI exits 2 on an explicit --k 0 with the default gate
+N=4  A=2  B=2  gate=at-most k=0  cost=0
+  pairings compatible with these margins : 3  (A-only ranges 0..2)
+  enough without the IDs                 : NO
+  worst loss  without IDs / with IDs     : 1 / 0 + cost
+  value of the IDs       gross / net     : 1 / 1
+  fetch the IDs                          : YES
+
+  the margins do not settle it, and fetching the IDs is worth its cost under this criterion (net 1).
+  criterion: worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing.
+  ok    the CLI still exits 0 for at-most with k defaulted
+N=4  A=2  B=2  gate=at-most k=2  cost=0
+  pairings compatible with these margins : 3  (A-only ranges 0..2)
+  enough without the IDs                 : YES  -> ACCEPT_B
+  worst loss  without IDs / with IDs     : 0 / 0 + cost
+  value of the IDs       gross / net     : 0 / 0
+  fetch the IDs                          : NO
+
+  the margins already settle it: ACCEPT_B is optimal for every pairing the data allows, so there is nothing to fetch.
+  criterion: worst case over every pairing compatible with the margins; not an expected value of information, and not a probability of any pairing.
+  ok    the CLI still exits 0 for at-most --k 2
+  ok    mutation applied: with the check removed, assess accepts k again
+  ok    and the silently-dropped answer DIFFERS from the intended one (False vs True), so the gap changed results
+  ok    mutation reverted: the check is live again
+  ok    every gate declares its accepted parameters, so a new gate cannot be added without deciding what it takes
+
+API / CLI tolerance declaration (HORUS, PR #250)
+  ok    the API refuses an at-most gate with no tolerance, in this tool's own error
+  ok    k=0 is a real declared tolerance, not an absence: it reproduces zero-regression
+  ok    the CLI may supply 0, but it declares it out loud on every run
+  ok    the JSON names the effective k, so a machine reader sees the declaration too
+  ok    an explicit zero gives the same verdict through the CLI as through the API
+
+RESULT=PASS
