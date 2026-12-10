@@ -77,8 +77,14 @@ def gate_at_most(k: int = _REQUIRED, **_kw) -> Mapping[str, Loss]:
     omission. The CLI's 0 is a declaration too -- it is made in the help text
     and printed back on every run -- so it is visible, not assumed.
 
-    Both interfaces now fail the same way when k is missing: a ValueError in
-    this tool's own vocabulary, never a bare TypeError from the call itself.
+    The two interfaces therefore do NOT behave the same way when k is absent,
+    and that asymmetry is deliberate: the API refuses, the CLI supplies 0 and
+    prints it. What they share is narrower -- when a gate does refuse, it
+    refuses in this tool's own vocabulary, a ValueError naming the missing
+    declaration, never a bare TypeError from the call itself.
+    (Corrected after HORUS's review of PR #250: the previous wording claimed
+    both interfaces fail identically, which contradicted the paragraph above
+    it and was false of the CLI.)
     """
     if k is _REQUIRED:
         raise ValueError(

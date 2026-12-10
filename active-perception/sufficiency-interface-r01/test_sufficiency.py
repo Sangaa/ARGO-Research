@@ -266,6 +266,25 @@ def main() -> int:
     check(cli.returncode == 0 and "k=0" in cli.stdout,
           "the CLI may supply 0, but it declares it out loud on every run")
 
+    # HORUS, PR #250, 2026-12-10: he asked that the JSON carry the effective k and that
+    # an explicit zero give the same answer through both doors. Without these, the CLI's
+    # declaration lives only in prose a machine reader never sees.
+    import json as _json
+    cli_json = subprocess.run([sys.executable, "-I", str(HERE / "sufficiency.py"),
+                               "--n", "5", "--a", "3", "--b", "3", "--gate", "at-most",
+                               "--json"], capture_output=True, text=True, timeout=60)
+    payload = _json.loads(cli_json.stdout) if cli_json.returncode == 0 else {}
+    check(payload.get("inputs", {}).get("gate_args") == {"k": 0},
+          "the JSON names the effective k, so a machine reader sees the declaration too")
+
+    cli_zero = subprocess.run([sys.executable, "-I", str(HERE / "sufficiency.py"),
+                               "--n", "5", "--a", "3", "--b", "3", "--gate", "at-most",
+                               "--k", "0", "--json"], capture_output=True, text=True, timeout=60)
+    zero_payload = _json.loads(cli_zero.stdout) if cli_zero.returncode == 0 else {}
+    check(zero_payload.get("enough_without_ids") == a["enough_without_ids"]
+          and zero_payload.get("inputs", {}).get("gate_args") == {"k": 0},
+          "an explicit zero gives the same verdict through the CLI as through the API")
+
     if FAILS:
         print(f"\nFALSIFIED: {len(FAILS)} check(s) failed")
         for f in FAILS:
