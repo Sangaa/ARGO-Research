@@ -94,8 +94,8 @@ def main():
         m = load()
         m.REPOS = {"ARGO-KOP": "main"}
         m.CHANNELS = [("ARGO-KOP", 758), ("ARGO-KOP", 928), ("ARGO-KOP", 1), ("ARGO-KOP", 5),
-                      ("ARGO-KOP", 6), ("ARGO-KOP", 783)]
-        counts = {758: 795, 928: 0, 1: 1, 5: 5, 6: 6, 783: 1216}
+                      ("ARGO-KOP", 6), ("ARGO-KOP", 783), ("ARGO-KOP", 100), ("ARGO-KOP", 101)]
+        counts = {758: 795, 928: 0, 1: 1, 5: 5, 6: 6, 783: 1216, 100: 100, 101: 101}
         seen = digest_with(m, counts, Path(d) / "g.md")
         comment_calls = [p for p in seen if "/comments?" in p]
         pages = re.findall(r"per_page=(\d+)", " ".join(comment_calls))
@@ -113,6 +113,12 @@ def main():
         ok("counts 1 and 5 are one page, 6 is two",
            (asked.get(1), asked.get(5), asked.get(6)) == (1, 1, 2),
            f"got {(asked.get(1), asked.get(5), asked.get(6))}")
+        # SEMER, #258 review at 29bccea: her independent arithmetic covered 100 -> 20 and
+        # 101 -> 21; the shipped fixtures tested the exact-multiple boundary only at 5/6,
+        # where an off-by-one in the ceiling is hardest to see because both answers are small.
+        ok("the exact-multiple boundary also holds away from the small cases: 100 -> 20, 101 -> 21",
+           (asked.get(100), asked.get(101)) == (20, 21),
+           f"got {(asked.get(100), asked.get(101))}")
 
         # --- 2. verify's transport is exactly the configured scope ---
         m = load()
