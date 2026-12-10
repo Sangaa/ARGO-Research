@@ -10,6 +10,7 @@ PASS = 'PASS_DECLARED_FIXTURES'
 FAIL = 'FAIL_FIXTURES'
 INCOMPLETE = 'INCOMPLETE_FIXTURES'
 INVALID = 'INVALID_OBSERVATIONS'
+UNSAT = 'UNSATISFIABLE_PLAN'
 
 
 class Detection(unittest.TestCase):
@@ -37,15 +38,36 @@ class Detection(unittest.TestCase):
 
     def test_positive_only_cannot_support_both(self):
         p = Plan(self.plan.requirements, self.cases[:1])
-        self.assertEqual(p.evaluate([('p', True)]).status, INCOMPLETE)
+        self.assertEqual(p.evaluate([('p', True)]).status, UNSAT)
 
     def test_negative_only_cannot_support_both(self):
         p = Plan(self.plan.requirements, self.cases[1:])
-        self.assertEqual(p.evaluate([('n', False)]).status, INCOMPLETE)
+        self.assertEqual(p.evaluate([('n', False)]).status, UNSAT)
 
     def test_missing_region(self):
         p = Plan(self.plan.requirements + (Requirement('other', 1, 1),), self.cases)
-        self.assertEqual(p.evaluate(self.good).status, INCOMPLETE)
+        self.assertEqual(p.evaluate(self.good).status, UNSAT)
+
+    def test_impossible_plan_even_after_all_cases_run(self):
+        p = Plan((Requirement('target', 5, 0),),
+                 tuple(Case('target', str(i), True) for i in range(2)))
+        good = [('0', True), ('1', True)]
+        r = p.evaluate(good)
+        self.assertEqual((r.status, r.exit_code), (UNSAT, 1))
+        self.assertFalse(r.regions[0].declared_support_ok)
+        self.assertEqual(r.regions[0].missing, 0)
+        self.assertEqual(p.evaluate([('0', False), ('1', True)]).status, FAIL)
+        self.assertEqual(p.evaluate(good + [('0', True)]).status, INVALID)
+
+    def test_feasible_plan_can_finish(self):
+        p = Plan((Requirement('target', 5, 0),),
+                 tuple(Case('target', str(i), True) for i in range(5)))
+        good = [(str(i), True) for i in range(5)]
+        r = p.evaluate(good[:2])
+        self.assertEqual((r.status, r.exit_code), (INCOMPLETE, 1))
+        self.assertTrue(r.regions[0].declared_support_ok)
+        self.assertFalse(r.regions[0].support_ok)
+        self.assertEqual((p.evaluate(good).status, p.evaluate(good).exit_code), (PASS, 0))
 
     def test_missed_positive_and_false_alarm(self):
         for data in ([('p', False), ('n', False)], [('p', True), ('n', True)]):
@@ -84,6 +106,11 @@ class Detection(unittest.TestCase):
             self.assertIn(result.status, name)
             self.assertIn('finite fixtures', name)
             self.assertIn('required +1/-1', detail)
+        impossible = Plan(self.plan.requirements, self.cases[:1]).evaluate([('p', True)])
+        sink = Sink()
+        self.assertFalse(impossible.record_in(sink, 'detector'))
+        self.assertIn(UNSAT, sink.calls[0][0])
+        self.assertIn('declared +1/-0', sink.calls[0][2])
         pure = Plan((Requirement('target', 1, 0),), self.cases[:1])
         self.assertTrue(pure.evaluate([('p', True)]).record_in(Sink(), 'positive arm'))
 

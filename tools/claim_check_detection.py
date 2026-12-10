@@ -47,6 +47,7 @@ class RegionResult:
 
     @property
     def declared_support_ok(self):
+        """Whether the frozen plan contains enough reference cases at all."""
         return self.positive >= self.min_positive and self.negative >= self.min_negative
 
     @property
@@ -68,6 +69,8 @@ class Result:
             return "INVALID_OBSERVATIONS"
         if any(r.fp or r.fn for r in self.regions):
             return "FAIL_FIXTURES"
+        if any(not r.declared_support_ok for r in self.regions):
+            return "UNSATISFIABLE_PLAN"
         if any(r.missing or not r.support_ok for r in self.regions):
             return "INCOMPLETE_FIXTURES"
         return "PASS_DECLARED_FIXTURES"
@@ -83,6 +86,7 @@ class Result:
         detail = "; ".join(
             f"{r.region}: observed +{r.observed_positive}/-{r.observed_negative}, "
             f"required +{r.min_positive}/-{r.min_negative}, "
+            f"declared +{r.positive}/-{r.negative}, "
             f"FP={r.fp}, FN={r.fn}, missing={r.missing}, invalid={r.invalid}"
             for r in self.regions)
         if self.unexpected or self.duplicates:
