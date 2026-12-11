@@ -102,3 +102,98 @@ than dismissed. It checked out.
 | `verify_n6_counterexample.py` + `.log` | independent recomputation of the counterexample from the matrix alone |
 | `controls_exhaustive.py` + `.log` | exhaustive `n = 2..5`, annealing `n = 6` |
 | `search.py` | the search that found both examples, with its realization check |
+
+---
+
+# UPDATE 2026-12-11, later: the maximum is not just exceeded, it is determined
+
+A blind replication was run: a fresh agent was given **only Definitions 1.2 and 3.1 and
+the task**, with no sight of Conjecture 6.1's values, of the Zenodo deposit, or of
+anything above. It was asked to compute the maximum for `n = 2..7` from scratch.
+
+It returned more than a counterexample. It returned a **proved closed form**:
+
+```
+M(2) = 3,  M(3) = 6,  and for n >= 4:
+    M(n) = n^2 - n        n even
+    M(n) = n^2 - n - 1    n odd
+```
+
+| n | A263511 (Conjecture 6.1) | proved | |
+|---|---|---|---|
+| 2 | 3 | 3 | agree |
+| 3 | 6 | 6 | agree |
+| 4 | 12 | 12 | agree |
+| 5 | 19 | 19 | agree |
+| 6 | **29** | **30** | differ |
+| 7 | **40** | **41** | differ |
+| 8 | **54** | **56** | differ |
+
+So Conjecture 6.1 is correct for `n <= 5` and fails from `n = 6` onward. The agreement up
+to 5 is a coincidence: the conjectured sequence is a cellular-automaton count and the true
+one is an elementary quadratic.
+
+## The proof, in outline
+
+With `δ` injective (ties never help — refining a tie can only split balls, never merge
+them) each centre contributes exactly `n` nested balls, so the multiset has `n^2` members
+and `M(n) = n^2 - (forced duplicates)`. Three forcings:
+
+1. **The whole space** is a ball at every centre: `n - 1` duplicates.
+2. **A mutual nearest pair always exists.** The nearest-neighbour map has no fixed point,
+   and no cycle of length `>= 3`: around a cycle `c_1 -> ... -> c_k -> c_1` the distances
+   would have to strictly decrease and return to themselves. So every component of its
+   functional graph ends in a 2-cycle. That pair's size-2 ball is produced twice.
+3. **For odd `n`, two centres share a farthest point.** The same cycle argument, reversed,
+   shows the farthest map also has only 2-cycles and no fixed point. If it were injective
+   it would be a permutation all of whose cycles have length 2 — a fixed-point-free
+   involution — which does not exist on an odd number of points. So it is not injective,
+   and two centres give the same size-`(n-1)` ball. For `n >= 5` this is a *second*
+   duplicate, since `n - 1 != 2`.
+
+Hence `M(n) <= n^2 - n`, and `<= n^2 - n - 1` for odd `n >= 5`. Constructions meeting both
+bounds exist, so they are equalities.
+
+## What was checked here, independently of the agent that produced it
+
+`crosscheck_second_witness.py` recounts **the agent's own two configurations** with this
+lane's checker — not the agent's — rebuilding the distance matrix and following
+Definitions 1.2 and 3.1 directly:
+
+- `n = 6`: **30 balls**, all axioms including the triangle inequality. Its only
+  coincidences are `{0,1}` (mutual nearest) and the whole space — exactly the forced two.
+- `n = 7`: **41 balls**, all axioms. Coincidences: `{0,6}` (mutual nearest), the whole
+  space, and `{0,1,2,4,5,6}` from centres 0 and 2 — the size-6 collision the parity
+  argument predicts.
+
+Its configurations are **different from the ones found earlier in this lane** — a
+different order of the pairs, the same counts. Two independent searches, two different
+witnesses, the same maxima.
+
+`upper_bound_lemmas.py` machine-checks the two structural claims the bound rests on, over
+28,000 random orders for `n = 3..9`:
+
+```
+nearest-neighbour map: longest cycle seen = 2, violations = 0
+farthest map:          longest cycle seen = 2, violations = 0
+odd n: farthest map injective in 0 of 16,000 trials
+```
+
+## What this changes about the limits stated above
+
+The earlier section says 30 is a lower bound and not a proven maximum. **That is now
+superseded**: 30 and 41 match proved upper bounds, so they are the maxima. The earlier
+wording is left in place rather than edited, because it was the honest state of the
+evidence at the time and the change is the point.
+
+The one risk that does **not** change is the reading of Definition 3.1. Everything still
+rests on a cut `(A,B)` allowing `B` empty. The blind agent reached the same reading from
+the same definition without seeing ours, which is weak independent support — it is not a
+reading of the source paper by a second person.
+
+## Files added
+
+| file | what it does |
+|---|---|
+| `crosscheck_second_witness.py` + `.log` | recount of the blind agent's two configurations with this lane's own checker |
+| `upper_bound_lemmas.py` + `.log` | machine check of the two cycle lemmas, 28,000 random orders |
