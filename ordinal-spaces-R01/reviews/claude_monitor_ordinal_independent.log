@@ -1,0 +1,26 @@
+[ OK ] W1 witness order lists all 15 pairs of a 6-set exactly once  got=True expected=True
+[ OK ] W2a all 15 distances distinct and positive  got=True expected=True
+[ OK ] W2b triangle inequality holds on all 120 ordered triples (violations)  got=0 expected=0
+[ OK ] W3 witness ball count is 30, where Conjecture 6.1 asserts the maximum is 29  got=30 expected=30
+[ OK ] W4 ball-instances before dedup = n*n = 36, so coincidences = 6  got=6 expected=6
+[ OK ] W5 the whole space is a ball (reached from every centre, -5)  got=True expected=True
+[ OK ] W6 exactly one mutually-nearest pair, and it is {0,5}  got=[[0, 5]] expected=[[0, 5]]
+[ OK ] W7 coincidences accounted for: 5 (whole space) + 1 (that pair) = 6  got=6 expected=6
+[ OK ] C0 trivial upper bound n^2-(n-1) reproduces the record's column  got=[3, 7, 13, 21, 31] expected=[3, 7, 13, 21, 31]
+       n=2: 1 orders enumerated exhaustively, max balls = 3
+       n=3: 6 orders enumerated exhaustively, max balls = 6
+       n=4: 720 orders enumerated exhaustively, max balls = 12
+       n=5: 3628800 orders enumerated exhaustively, max balls = 19
+[ OK ] C2 exhaustive max at n=2 equals the conjecture's A263511 value  got=3 expected=3
+[ OK ] C3 exhaustive max at n=3 equals the conjecture's A263511 value  got=6 expected=6
+[ OK ] C4 exhaustive max at n=4 equals the conjecture's A263511 value  got=12 expected=12
+[ OK ] C5 exhaustive max at n=5 equals the conjecture's A263511 value  got=19 expected=19
+[ OK ] M1 must-fail: a model dropping the singleton {c} agrees with A263511 at n=3 in 0 orders  got=0 expected=0
+[ OK ] M2 must-fail: at least one adjacent swap of the witness drops it below 30  got=True expected=True
+       (adjacent swaps that lower the count: 3 of 14 -> [4, 6, 12])
+[ OK ] M3 must-fail control: a duplicated pair fails the cover test W1 uses  got=False expected=False
+[ OK ] S1 an independent random search also reaches 30 at n=6  got=True expected=True
+       30-ball orders found: 492 of 200000 random orders (0.25%)
+[ OK ] S2 and no random order exceeded 30 (consistent with 31 being unreachable)  got=30 expected=30
+
+ALL CHECKS OK

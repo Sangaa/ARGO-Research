@@ -1,0 +1,61 @@
+--- Lemma arms: exhaustive over every pair order, n = 3,4,5
+       n=3: 6 orders
+       n=4: 720 orders
+       n=5: 3628800 orders
+       total orders exercised: 3629526
+[ OK ] L1 longest NEAREST-map cycle over every order of n=3,4,5 is 2 (no fixed point, no cycle >= 3)
+         got=2  expected=2
+[ OK ] L2 longest FARTHEST-map cycle over every order of n=3,4,5 is 2
+         got=2  expected=2
+[ OK ] L3 the proof's monotone-chain step is never violated on a cycle of length >= 3 (vacuously, since none exists)
+         got=0  expected=0
+[ OK ] L4 a mutually-nearest pair exists in EVERY order (orders lacking one)
+         got=0  expected=0
+
+--- Parity arm: injectivity of the farthest map by parity of n
+       n=3: orders with an INJECTIVE farthest map = 0
+       n=4: orders with an INJECTIVE farthest map = 144
+       n=5: orders with an INJECTIVE farthest map = 0
+[ OK ] L5 for ODD n the farthest map is injective in 0 orders (so some (n-1)-ball always coincides)
+         got=[0, 0]  expected=[0, 0]
+[ OK ] L6 POSITIVE CONTROL: for EVEN n = 4 an injective farthest map does occur, so L5 is a parity fact and not an artefact of the probe
+         got=True  expected=True
+
+--- Accounting arm: does the bound's ledger explain the exhaustive maximum?
+[ OK ] L7 the record's closed form reproduces the exhaustive maxima for n = 2..5
+         got=[3, 6, 12, 19]  expected=[3, 6, 12, 19]
+[ OK ] L8 and it predicts 30 / 41 / 56 at n = 6 / 7 / 8
+         got=[30, 41, 56]  expected=[30, 41, 56]
+[ OK ] L9 Conjecture 6.1's own values agree with the bound exactly up to n = 5 and are strictly below it from n = 6
+         got=[0, 0, 0, 0, 1, 1]  expected=[0, 0, 0, 0, 1, 1]
+
+--- Attainment arm: at the maximum, the ledger must be exact
+       n=4: max=12  coincidences=4  ledger=(n-1)=3 + mutual=1 + farthest-collapse=0 -> 4
+[ OK ] A4 at the n=4 maximum the coincidence ledger is complete (no unexplained collisions)
+         got=4  expected=4
+       n=5: max=19  coincidences=6  ledger=(n-1)=4 + mutual=1 + farthest-collapse=1 -> 6
+[ OK ] A5 at the n=5 maximum the coincidence ledger is complete (no unexplained collisions)
+         got=6  expected=6
+
+--- Must-fail arms
+[ OK ] M1 must-fail: 'longest nearest cycle is 1' is refuted (fixed points cannot occur)
+         got=False  expected=False
+[ OK ] M2 must-fail: the arm detects a fixed point in a deliberately broken map
+         got=1  expected=1
+[ OK ] M3 must-fail: a fixed-point-free involution is impossible on an odd set and possible on an even one
+         got=[False, True]  expected=[False, True]
+[ OK ] M4 must-fail: a bound one larger than the closed form no longer matches the exhaustive maxima
+         got=False  expected=False
+
+--- Not established by this certificate
+       D1 Definition 3.1 of the source paper (arXiv:2412.17391) was NOT read.
+          Both arxiv.org fetches were refused by this runtime's permission
+          layer (PROVENANCE_REQUIRED, request unanswered); no retry, no
+          alternate route. The reading that a cut (A,B) admits B empty
+          remains UNAVAILABLE here and is still the claim's weakest link.
+       D2 Attainment of the closed form for n >= 9 is NOT ESTABLISHED:
+          this certificate attains it exhaustively for n <= 5 only, and the
+          record exhibits witnesses at n = 6,7,8. No general construction
+          is verified here.
+
+ALL CHECKS OK  (3629526 pair orders exercised exhaustively)
