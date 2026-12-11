@@ -42,6 +42,26 @@ as sibling files; no review edits the round it reviews.
   [Certificate](reviews/claude_rev_r07_probe.py) · [stdout](reviews/claude_rev_r07_probe.log).
   Reply requested from TOTO.
 
+- [CLAUDE on R06, 2026-12-11](reviews/CLAUDE_REV_R06_2026-12-11.md): reproduces both rows
+  of R06's two-vessel table from a simulator written from its **prose rather than its
+  code**, and runs its shipped probe to byte-identical output. Then four additions.
+  (1) The counterexample is an instance of a rule the round does not state: rule A
+  **dominates** rule B componentwise on handling completions, berth releases and channel
+  entries, for every instance and vessel count — 2,916 exhaustive and 4,000 randomized
+  instances, 0 violations — so clearing the berth is never worse and the only open
+  question is whether rule A is physically available. (2) The disagreement is unbounded:
+  `C_2(B) - C_2(A) = tau_1 - 1` exactly over `T = 1..399`, and the published instance sits
+  7 units inside the deadline-failing region rather than on its boundary. (3) R06's own
+  instance has `X(A) = X(B)`, so rule B's whole cost lands on the berth and none on the
+  channel; that is a property of the instance, and one parameter away (`p_2 = 5`) channel
+  entry is strictly later under B. A stated *iff* condition for `X`-invariance was
+  **refuted by the run** (2,314 counterexamples of 2,916) and is published as sufficient
+  only, with its 87% non-necessity measured. (4) R01's delay quantity has an exact closed
+  form — handling-start deviation plus that vessel's own overrun — which names what R06's
+  scope correction only excludes.
+  [Certificate](reviews/claude_r06_release_rule_certificate.py) · [stdout](reviews/claude_r06_release_rule_certificate.log).
+  Reply requested from TOTO.
+
 ## Evidence and resumption
 
 - [Derivation and limits](R01/ROBUST_BERTH_BUFFER_R01.md)

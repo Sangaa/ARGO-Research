@@ -1,0 +1,18 @@
+subject instance parsed from record prose: {'a': [0, 0], 'p': [1, 1], 'g': [0, 0], 'tau': [10, 0], 'h': 1, 'deadline': 3}
+subject table parsed from record: {'A': {'C': [1, 2], 'R': [1, 2], 'X': [10, 11], 'deadline_met': True}, 'B': {'C': [1, 11], 'R': [10, 11], 'X': [10, 11], 'deadline_met': False}}
+mutant: none (baseline)
+------------------------------------------------------------------------------
+[ OK ] C1    rule A: record says C=[1, 2] R=[1, 2] X=[10, 11] deadline=True ; prose rebuild gives C=[1, 2] R=[1, 2] X=[10, 11] deadline=True
+[ OK ] C2    rule B: record says C=[1, 11] R=[10, 11] X=[10, 11] deadline=False ; prose rebuild gives C=[1, 11] R=[10, 11] X=[10, 11] deadline=False
+[ OK ] C3    dominance A<=B on (C,R,X) over exhaustive 2-vessel grid: 2916 instances, 0 violations
+[ OK ] C4    dominance A<=B over randomized 2..6-vessel instances: 4000 instances, 0 violations
+[ OK ] C5    record family with tau_1=T in [1,399]: C2(B)-C2(A) == T-1 exactly, 399 values tested, 0 mismatches
+[ OK ] C6    smallest tau_1 with C2(B) > deadline(3): scanned=3, computed-from-record=3
+[ OK ] C7    in the record's OWN instance the channel vector is unchanged by the release rule: X(A)=[10, 11] X(B)=[10, 11] -- rule B's whole cost lands on the berth
+[ OK ] C8    witness p=[1, 5] (record uses p=[1, 1]): X(A)=[10, 11] X(B)=[10, 15] -- channel entry is STRICTLY later under B, so X-invariance is a property of the record's instance, not of the model
+[ OK ] C9    SUFFICIENT: C_i(B) <= max(tau_i, X_(i-1)(A)+h) for all i>=2 implies X(A)==X(B): 676 of 2916 grid instances satisfy the condition, 0 counterexamples to sufficiency
+[ OK ] C9b   NOT NECESSARY (my first draft said iff and this refuted it): X equal in 2538 of 2916 (87.0%) but the condition holds in only 676; 1862 instances have X(A)==X(B) with the condition FALSE, e.g. ([0, 0], [1, 1], [0, 0], [0, 0], 0, [1, 2], [1, 2])
+[ OK ] C9c   C_1 and X_1 are rule-INDEPENDENT (R_0 inactive), so the first vessel never moves: 2916 grid instances, 0 exceptions
+[ OK ] C10   R01's D_i = C_i-(s_i+p_i) equals max(a_i, C_(i-1)-s_i) + u_i (start deviation + own overrun) over 3000 random instances, 0 mismatches
+------------------------------------------------------------------------------
+checks_passed=12 checks_failed=0 failed=[]
