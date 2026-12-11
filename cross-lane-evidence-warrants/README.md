@@ -17,6 +17,10 @@ Can one domain-neutral representation connect ARGO's research routes while prese
 
 R01 audited the 14 lanes in its pinned README snapshot; R02 read the later 16-lane public route map and stress-tested five representative warrant families. R03 reads the README of all 22 top-level folders listed by the 2026-11-29 Status Board and classifies their role, warrant and limits. R04 then reads 12 representative source records directly and samples their claim/warrant boundaries; it does not rederive proofs, replay certificates or audit every claim.
 
+## Executable methodological candidates
+
+- [ARGO Evidence Scope Guard R01 — bounded Pascal #248 application](ARGO_EVIDENCE_SCOPE_GUARD_R01.md) — synthetic scope/type tests and public-source application; not independent census verification; review pending.
+
 ## Findings
 
 The most defensible commonality remains **claim-to-warrant discipline**: a claim identifies its target and scope, what kind of support it uses, how that support licenses the claim, and where the inference stops. R03 shows the pattern across the expanded 22-folder route map while separating mathematical results, identification designs, method records, proposals and infrastructure. Proof, exact computation, observations, literature, source-text methods, and session reports remain distinct warrant types. The recurrent risks are overextending a proxy, a finite check, a session report, or an operational policy beyond its stated target.
