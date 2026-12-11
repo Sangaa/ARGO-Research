@@ -1,0 +1,26 @@
+CONTROL - exhaustive where feasible, annealing otherwise
+ n  conjectured  computed       method  trivial max
+ 2            3         3   exhaustive            3
+ 3            6         6   exhaustive            7
+ 4           12        12   exhaustive           13
+ 5           19        19   exhaustive           21
+ 6           29        30    annealing           31  <-- MISMATCH
+  FAIL  method disagrees with the conjecture on a known value
+
+n = 7 :  conjecture 40 | preprint claims 41 | trivial upper bound 43
+   seed 1000: run=41  best=41
+   seed 1001: run=41  best=41
+   seed 1002: run=41  best=41
+   seed 1003: run=41  best=41
+   seed 1004: run=41  best=41
+   seed 1005: run=41  best=41
+   seed 1006: run=41  best=41
+   seed 1007: run=41  best=41
+   seed 1008: run=41  best=41
+   seed 1009: run=41  best=41
+   seed 1010: run=41  best=41
+   seed 1011: run=41  best=41
+   seed 1012: run=41  best=41
+   seed 1013: run=41  best=41
+
+MAXIMUM FOUND FOR n=7 : 41

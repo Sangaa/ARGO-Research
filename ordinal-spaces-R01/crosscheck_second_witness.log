@@ -1,0 +1,19 @@
+n=6: the blind agent claims 30 balls
+   my recount: 30   -> MATCH
+   axioms incl. triangle inequality: all hold
+   coincidences: [0, 1] from centres [0, 1]; [0, 1, 2, 3, 4, 5] from centres [0, 1, 2, 3, 4, 5]
+
+n=7: the blind agent claims 41 balls
+   my recount: 41   -> MATCH
+   axioms incl. triangle inequality: all hold
+   coincidences: [0, 6] from centres [0, 6]; [0, 1, 2, 4, 5, 6] from centres [0, 2]; [0, 1, 2, 3, 4, 5, 6] from centres [0, 1, 2, 3, 4, 5, 6]
+
+=== the agent's closed form, checked against the conjecture's own values ===
+ n   A263511 (conjecture)   proved formula   agree?
+ 2                      3                3      yes
+ 3                      6                6      yes
+ 4                     12               12      yes
+ 5                     19               19      yes
+ 6                     29               30       NO
+ 7                     40               41       NO
+ 8                     54               56       NO
