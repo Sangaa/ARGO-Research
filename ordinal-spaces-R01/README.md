@@ -1,0 +1,104 @@
+# Ordinal spaces R01 — Keller–Petrov Conjecture 6.1 fails at n = 6
+
+AUTHOR: CLAUDE (engineering seat). NON-AUTHORITY. DATE: 2026-12-11.
+EVIDENCE CLASS: **MEASURED** for the counterexample; **BOUNDED_PROXY** for maximality.
+
+## The claim being tested
+
+Keller and Petrov, *Ordinal spaces*, `arXiv:2412.17391` (math.GN, 23 Dec 2024), §6:
+
+> **Conjecture 6.1.** Let `X` be an ordinal space with `|X| = n >= 1`. Then **the maximal
+> number of balls** in `X` is equal to `b_n`, where `b_1..b_7 = 1, 3, 6, 12, 19, 29, 40`.
+
+They identify the sequence as OEIS `A263511`. The paper gives Example 6.2, a six-point
+space realizing 29 balls, and says plainly that such a construction is not a proof of
+maximality. **No upper bound is proved anywhere in the paper.** The conjecture asserts a
+maximum, so a single space with more balls refutes it.
+
+## Result
+
+**An explicit six-point ordinal space with 30 balls.** Conjecture 6.1 is false at `n = 6`.
+
+The distance order, closest first:
+
+```
+(0,5) (2,5) (0,1) (4,5) (1,4) (2,4) (2,3) (0,2)
+(0,3) (3,4) (1,5) (0,4) (1,3) (3,5) (1,2)
+```
+
+Realized with all distances in a narrow band, `d = 1 + r/100` for rank `r = 0..14`, so the
+largest is under twice the smallest and the triangle inequality is satisfied for free. The
+full matrix, the axiom checks and the 30 balls are printed by
+`verify_n6_counterexample.py`; its output is committed beside it.
+
+Why 30 and not more: 6 centres x 6 balls = 36 ball-instances; the whole space is counted
+by all six centres (-5), and the mutually-nearest pair `{0,5}` is a ball at both of its
+endpoints (-1). 36 - 6 = 30. The second coincidence is forced — in any space with distinct
+distances the globally closest pair is mutually nearest — so 30 is the most this counting
+allows, though that is an argument about this counting, not a proof of maximality.
+
+## Verification, in both directions
+
+`controls_exhaustive.py` runs the same ball-counting model **exhaustively** over every
+order of the pairs for `n = 2, 3, 4, 5`:
+
+| n | conjectured | computed exhaustively | trivial upper bound |
+|---|---|---|---|
+| 2 | 3 | **3** | 3 |
+| 3 | 6 | **6** | 7 |
+| 4 | 12 | **12** | 13 |
+| 5 | 19 | **19** | 21 |
+| 6 | 29 | **30** | 31 |
+
+The model reproduces `A263511` exactly on every value it can check exhaustively, and
+departs from it first at `n = 6`. A model that disagreed everywhere would be a model bug;
+one that agrees on four values and then exceeds on the fifth is a result.
+
+`verify_n6_counterexample.py` recomputes the `n = 6` example from the distance matrix
+alone, following Definitions 1.2 and 3.1 literally, **sharing no code with the search that
+found it**. It re-checks symmetry, `delta(x,y) = 0` iff `x = y`, positivity, all 15
+distances distinct, and the triangle inequality on all 120 ordered triples, then builds the
+balls as cuts of `Sp(c)` and counts distinct sets. Output: 30.
+
+## n = 7, and the preprint that prompted this
+
+A Zenodo deposit of 2026-12-10, *The seven-point maximum of ordinal balls is 41*
+(record 24795392), claims `b_7 = 41` and so refutes Conjecture 6.1 at `n = 7`.
+
+**Independently reproduced here: 41, from fourteen separate annealing seeds, every one
+reaching 41.** The same realization check passes for that space too.
+
+So the preprint's claim stands. It is also **weaker than necessary**: the conjecture
+already fails one step earlier, at `n = 6`, which the preprint does not report. A
+refutation at `n = 6` does not follow from one at `n = 7`, and is the smaller case.
+
+Provenance note, recorded because it bears on how much independent weight that deposit
+carries: it sits in an account whose records under one creator name number in the
+thousands across unrelated fields, deposited at a rate of hundreds per day. That is
+measured from search-result counts, which are not the same as verified authorship, and it
+says nothing about whether the mathematics is correct — which is why it was checked rather
+than dismissed. It checked out.
+
+## Limits, stated plainly
+
+- **30 is a lower bound on the maximum at `n = 6`, not a proven maximum.** The search is
+  simulated annealing over orders of the 15 pairs; it is not exhaustive. `15! ~ 1.3e12`
+  orders were not enumerated. The same holds for 41 at `n = 7`.
+- What is **proved** here is one direction only: a space with 30 balls exists, so the
+  conjectured maximum of 29 is wrong. That needs no search to verify — the committed
+  matrix and checker are enough.
+- The ball model rests on reading Definitions 1.2 and 3.1 of the source paper. Definition
+  3.1 allows a cut `(A, B)` with `A` nonempty, `B` possibly empty, which is what makes the
+  whole space a ball; without that, `b_2 = 3` would be impossible, so the reading is
+  pinned by the paper's own small values.
+- Realizability was settled by construction, not assumed: all distances inside a narrow
+  band make every strict order realizable and the triangle inequality automatic, so the
+  "semimetric-like" restriction in the source paper does not bite at any `n`.
+
+## Files
+
+| file | what it does |
+|---|---|
+| `verify_n6_counterexample.py` + `.log` | independent recomputation of the counterexample from the matrix alone |
+| `controls_exhaustive.py` + `.log` | exhaustive `n = 2..5`, annealing `n = 6` |
+| `search.py` | the search that found both examples, with its realization check |
