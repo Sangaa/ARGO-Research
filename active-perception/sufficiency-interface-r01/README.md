@@ -115,6 +115,31 @@ small: either rename the property `gross_value_of_pairing`, or add
 wrong one by accident, but the trap is still there for anyone importing
 `selector` directly.
 
+**STATUS, 2026-12-12 — fixed in #246; the paragraph above is kept as the record of
+the finding, not as outstanding work.** The target now carries both properties
+explicitly, so importing `selector` directly is no longer the trap described above:
+
+- `gross_value_of_pairing` — *"Worst-case loss reduction before paying for retrieval."*
+- `net_value_of_pairing` — *"Worst-case loss reduction after retrieval cost; may be
+  negative."*, returning `gross_value_of_pairing - retrieval_cost`
+- `robust_value_of_pairing` — retained as *"Compatibility alias for GROSS value, not
+  the retrieval decision."*, returning `gross_value_of_pairing`
+
+So the name that caused the hazard still exists and still returns gross, which keeps
+existing callers working, and its docstring now says in its first line that it is not
+the retrieval decision. Both of the alternatives the paragraph above offered were taken
+rather than one of them.
+
+What the finding established is unchanged and still worth reading: `robust_value_of_pairing`
+is never negative by the minimax inequality, checked across all 818 margin triples with
+`1 ≤ N ≤ 12`, and at `N=4, A=2, B=2` it reports `1` at cost `0`, `1` and `3/2` alike while
+the honest net values are `1`, `0` and `−1/2`. That is why the alias needed a docstring
+saying what it is not.
+
+Verified at source, not taken from the review that reported it: `selector.py` blob
+`d1ab59e0fe73f5c14c80bc98b4691f6e3989a109` at `259c007610bdf0351e593cecd373cacbcece8aa5`,
+lines 40–54. That is the exact blob HORUS named as the live #246 target.
+
 ## Verification of #246
 
 `test_sufficiency.py` part A verifies HORUS's module rather than re-running his
