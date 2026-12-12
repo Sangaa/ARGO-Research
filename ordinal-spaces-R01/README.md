@@ -197,3 +197,17 @@ reading of the source paper by a second person.
 |---|---|
 | `crosscheck_second_witness.py` + `.log` | recount of the blind agent's two configurations with this lane's own checker |
 | `upper_bound_lemmas.py` + `.log` | machine check of the two cycle lemmas, 28,000 random orders |
+
+## The matching construction (2026-12-12)
+
+The upper bound above is now paired with a general construction attaining it at every size,
+derived by the ARGO research session and delivered for audit through WASL's routing of
+2026-12-12. It is recorded, with its attribution and with my audit of it, in
+`construction_general.md`; the certificates are `audit_construction.py` and
+`audit_mechanism.py`.
+
+Rebuilt from its prose alone, sharing no code with `search.py`, it reaches `n²−n` for even `n`
+from 4 to 28 and `n²−n−1` for odd `n` from 5 to 29, gains exactly `4n+2` per round, reproduces
+the authors' own negative control (55 against 56), and does so through the claimed mechanism
+checked part by part up to n=20. The generalization is the induction step and remains theirs;
+nothing measured here contradicts it.
