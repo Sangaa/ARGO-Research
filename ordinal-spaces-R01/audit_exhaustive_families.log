@@ -1,0 +1,20 @@
+fam | n -> n+2 | all balls | family union | unaccounted | verdict
+even|  4 ->  6 |        30 |           30 |           0 | EXHAUSTIVE
+even|  6 ->  8 |        56 |           56 |           0 | EXHAUSTIVE
+even|  8 -> 10 |        90 |           90 |           0 | EXHAUSTIVE
+even| 10 -> 12 |       132 |          132 |           0 | EXHAUSTIVE
+even| 12 -> 14 |       182 |          182 |           0 | EXHAUSTIVE
+even| 14 -> 16 |       240 |          240 |           0 | EXHAUSTIVE
+odd |  5 ->  7 |        41 |           41 |           0 | EXHAUSTIVE
+odd |  7 ->  9 |        71 |           71 |           0 | EXHAUSTIVE
+odd |  9 -> 11 |       109 |          109 |           0 | EXHAUSTIVE
+odd | 11 -> 13 |       155 |          155 |           0 | EXHAUSTIVE
+odd | 13 -> 15 |       209 |          209 |           0 | EXHAUSTIVE
+
+deviations: none
+
+So the three families PARTITION the expanded space's balls, and the count is
+exactly N(n)+4n+2 rather than at least. The proof only needs the lower bound;
+this is a stronger property of the same decomposition, and it is the authors'
+decomposition, not a different one.
+RESULT=PASS

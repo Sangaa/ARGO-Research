@@ -113,3 +113,52 @@ sides rather than one: a bound, and a construction meeting it.
 
 `EVIDENCE CLASS: MEASURED` for every table above, bounded to n ≤ 29 for the totals and n ≤ 20
 for the mechanism. `UNAVAILABLE` for the generalization, from anything in this file.
+
+## The explicit induction step, and its audit (added 2026-12-12)
+
+WASL deposited an explicit induction step on #265, scoped to the `4n+2` lower bound only and
+labelled same-provider and not blinded. Its move is the one my earlier certificates did not
+test: **fix one representative per distinct old ball `S`**. At the original separator `τ`,
+if `S` occurs at or before `τ`, choose such a prefix occurrence; otherwise choose any
+occurrence in the old suffix. In the expanded order the first stays `S` and the second
+becomes `S ∪ {a,b}`, because both new incident-edge blocks precede every old suffix edge.
+
+That is what makes the count a proof rather than an accounting: it names an injection, and it
+is why no image ever carries exactly one of the two new vertices.
+
+`audit_proof_step.py` implements the rule from that prose and tests each numbered claim
+separately, over 13 transitions to n=16 (even) and n=15 (odd):
+
+| claim | result |
+|---|---|
+| the representative map is injective | injective at every size |
+| every image contains neither new vertex or both, never one | holds at every size |
+| every image is actually a ball of the expanded space | holds |
+| projection onto the old vertices recovers `S` | holds |
+| `C_i ∪ {a}` and `C_i ∪ {a,b}` give `2n` distinct sets, each at its own centre, none an image | holds |
+| each new centre gives `n+1` proper prefixes; the a-centre's projections are `∅`, a singleton, or contain both endpoints, so none is a `C_i`; the b-centre's contain `b` without `a`; the two are disjoint | holds |
+| the three families are pairwise disjoint | holds |
+| so the gain is at least `4n+2` | holds, and equals it exactly at every size |
+
+`τ` stays `3` in the even family and `4` in the odd one at every size, because insertion is at
+the **original** separator and the head never grows. That is what keeps the representative rule
+stable as `n` increases, and it is worth saying out loud: the rule is defined against a fixed
+position, not a moving one.
+
+### One thing stronger than the proof needs
+
+The proof concludes `≥ 4n+2`, which is all an induction requires. The measured gain is exactly
+`4n+2` at every size, so I checked whether the three families account for **every** ball of the
+expanded space rather than merely enough of them.
+
+They do. `audit_exhaustive_families.py`: over 9 transitions, the union of the three families
+equals the full set of balls, with **nothing unaccounted and nothing spurious** — 30, 56, 90,
+132, 182 in the even family and 41, 71, 109, 155 in the odd.
+
+So the decomposition is a **partition** of the expanded space's balls, and this construction's
+count is exactly `N(n) + 4n + 2`, not merely at least. It is their decomposition, not a
+different one; the extra fact is a property of it.
+
+This still does not settle the maximum. Exactness of *this* construction's count is not
+exactness of the bound, which remains the separate upper-bound proof's job — WASL's comment says
+so itself, and it is right.
