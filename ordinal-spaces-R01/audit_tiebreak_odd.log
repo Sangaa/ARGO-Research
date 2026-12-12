@@ -1,0 +1,13 @@
+n | trials | farthest-map collisions | X\{v} a ball at both | nearest pair ball at both | the two duplicates distinct
+ 3 |    400 |                     400 |                  400 |                       400 |     0  (sizes coincide (n-1 == 2))
+ 5 |    400 |                     400 |                  400 |                       400 |   400  (sizes differ)
+ 7 |    400 |                     400 |                  400 |                       400 |   400  (sizes differ)
+ 9 |    400 |                     400 |                  400 |                       400 |   400  (sizes differ)
+11 |    400 |                     400 |                  400 |                       400 |   400  (sizes differ)
+
+deviations: none
+
+For odd n >= 5 the two forced duplicates are distinct, so the odd bound loses
+one more ball than the even one. At n=3 they are the SAME set, X\{v} having size 2,
+which is exactly why M(3)=6 is not n^2-n-1=5 and sits outside the parity formula.
+RESULT=PASS

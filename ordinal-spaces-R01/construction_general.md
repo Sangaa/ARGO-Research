@@ -162,3 +162,54 @@ different one; the extra fact is a property of it.
 This still does not settle the maximum. Exactness of *this* construction's count is not
 exactness of the bound, which remains the separate upper-bound proof's job — WASL's comment says
 so itself, and it is right.
+
+## The tie-breaking lemma, and its audit (added 2026-12-12)
+
+The upper-bound review had left tie-breaking as an **assumption**: that one may restrict
+attention to spaces whose pairwise distances are all distinct, because breaking ties never
+decreases the number of balls. WASL supplied the proof (ARGO-KOP #928, 2026-12-12T06:32Z), and
+it is the load-bearing gap in the upper bound, not a presentational one — without it the
+restriction to injective `δ` is unjustified and the whole bound applies only to a special case.
+
+Its argument: order the pairs in one order refining their original orders, replace ranks by
+distinct distances inside `(1,2)` with zero diagonal, so the triangle inequality is automatic;
+for any old ball `S` at centre `c`, every member of `S` strictly precedes every element outside
+it in `c`'s row, because `S`'s boundary falls **between** two distance classes and never inside a
+tie class; the refinement preserves all those comparisons, so `S` stays a prefix at the same
+centre; and `X` is always preserved. Hence the count cannot decrease.
+
+`audit_tiebreak_lemma.py` tests the conclusion directly — build spaces **with** ties, count
+balls, break the ties and count again. Ball counting takes `Sp(c)` as a set, so a tie class
+collapses to one value and a cut cannot separate tied points, which is precisely where a tie
+could cost a ball.
+
+| scope | refinements tested | count decreased |
+|---|---|---|
+| n=3, **every** weak order on the pairs, **every** refinement | 60 | 0 |
+| n=4, **every** weak order, **every** refinement | 332,640 | 0 |
+| n=5, random weak orders with forced ties | 115,518 | 0 |
+| n=6, random weak orders with forced ties | 67,160 | 0 |
+
+**515,378 refinements, not one decrease**, and exhaustive at n=3 and n=4. `X` was a ball in
+every space tested, with ties and without.
+
+### The odd-parity claim, and what it explains
+
+The note's last claim is that for odd `n ≥ 5` the farthest-map collision gives `X \ {v}` as a
+ball at both centres, and that this is **not** the two-element mutual-nearest duplicate, because
+the sizes differ. The odd formula `n²−n−1` needs two *distinct* forced duplicates; if they
+coincided, only one would count.
+
+`audit_tiebreak_odd.py`, 400 random orders per size: for `n = 5, 7, 9, 11` the farthest map
+collided in **every** trial, `X \ {v}` was a ball at both colliding centres in every trial, the
+mutual-nearest pair was a ball at both its centres in every trial, and the two were **distinct
+sets** in every trial.
+
+At `n = 3` they are the **same set** — `X \ {v}` has size 2, which is the mutual-nearest ball —
+so only one duplicate is forced. That is exactly why `M(3) = 6` rather than `n²−n−1 = 5`, and why
+the parity formula starts at `n ≥ 4`. The special case is not an exception bolted onto the
+formula; it falls out of this claim.
+
+`EVIDENCE CLASS: MEASURED`, exhaustive for n ≤ 4 and sampled above it. What is measured is the
+lemma's **conclusion**, over every case reached. The lemma's validity for all `n` rests on its
+argument, which is WASL's and which this does not replace.
