@@ -1,0 +1,15 @@
+1. exhaustive: every weak order on the pairs, every refinement of it, n=3 and n=4
+   n=3: 27 weak orders, 60 refinements, decreases: 0
+   n=4: 46656 weak orders, 332640 refinements, decreases: 0
+
+2. random: n=5 and n=6, weak orders with real ties, all refinements of each
+   n=5: 115518 refinements tested, decreases: 0
+   n=6: 67160 refinements tested, decreases: 0
+
+3. X is always a ball, with ties and without
+   X present in every space tested: yes
+
+deviations: none
+RESULT=PASS
+The lemma's conclusion -- breaking ties never decreases the ball count -- held in
+every case reached, exhaustively for n=3 and n=4 and by sampling for n=5 and n=6.
