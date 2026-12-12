@@ -176,6 +176,41 @@ def verify(path, now):
               file=sys.stderr)
         return 1
 
+    # SEMER, ARGO-KOP #928, 2026-12-12: the key set and the map types were validated,
+    # the individual VALUES were not, and the channel comparison coerced them:
+    # `int(live) != int(count)`. She ran the expression on six values -- count=5.9
+    # and count='5' and count=True all compared EQUAL to live='5' and reported
+    # unchanged, while count='x' and count=None raised ValueError and TypeError as a
+    # traceback instead of a controlled refusal. A float that rounds to the right
+    # integer is not the right integer, and a traceback is not a verdict.
+    #
+    # Her finding named the channels. The heads map had the sibling defect and she did
+    # not have to find it twice: `live != sha` does not coerce, so a malformed sha --
+    # an int, a bool, None -- compares unequal to a real one and is reported as STALE.
+    # A stored value this tool cannot read is UNUSABLE, never "something moved".
+    #
+    # Both are refused BEFORE any network read, as she asked, so a malformed digest
+    # costs no calls.
+    bad = []
+    for key, sha in sorted(heads.items()):
+        if type(sha) is not str or not re.fullmatch(r"[0-9a-f]{7,40}", sha):
+            bad.append(f"heads[{key!r}] = {sha!r} ({type(sha).__name__}); "
+                       f"expected a lowercase hex commit sha")
+    for key, count in sorted(channels.items()):
+        # type(x) is int rather than isinstance: bool is a subclass of int, and True
+        # is not a comment count. isinstance would have admitted it.
+        if type(count) is not int or count < 0:
+            bad.append(f"channels[{key!r}] = {count!r} ({type(count).__name__}); "
+                       f"expected a non-negative int")
+    if bad:
+        print("UNUSABLE: stored invariant values this tool cannot compare. No request was "
+              "made. A value it must coerce to compare is a value it cannot verify:",
+              file=sys.stderr)
+        for x in bad:
+            print(f"  {x}", file=sys.stderr)
+        print("Regenerate the digest. Treat this file as history.", file=sys.stderr)
+        return 1
+
     moved, unchecked, calls = [], [], 0
     for key, sha in sorted(heads.items()):
         r, _, ref = key.partition("@")
@@ -193,7 +228,10 @@ def verify(path, now):
         calls += 1
         if live is None:
             unchecked.append(key)
-        elif int(live) != int(count):
+        elif int(live) != count:
+            # `count` is now guaranteed a non-negative int by the check above, so only
+            # the live value -- which arrives as text from the API -- is converted. The
+            # old `int(count)` was the coercion SEMER's controls walked through.
             moved.append(f"{key}: {count} -> {live} comments")
 
     gen = inv.get("generated", "?")
