@@ -1,0 +1,2 @@
+counterexample: unrestricted=11, conflict-aware=6
+300 supported oracle matches; 300 conflict models rejected; strict overestimates: 155

@@ -1,0 +1,35 @@
+
+--- liveness assumption: True
+  mark_after   dup= 121 lost=   0 done= 122 outside=   0
+  mark_before  dup=   0 lost= 121 done= 122 outside=   0
+  atomic_sink  dup=   0 lost=   0 done= 243 outside=   0
+
+--- liveness assumption: False
+  mark_after   dup=  90 lost=   0 done= 121 outside=  32  (of which effect-applied-never-marked: 31)
+      shape: every schedule has no mode 1 = True; at least one mode 2 = True
+      2^5 - 1 = 31
+  mark_before  dup=   0 lost= 121 done= 121 outside=   1
+  atomic_sink  dup=   0 lost=   0 done= 242 outside=   1
+
+analytic cross-check: first non-1 mode is a 2  ->  sum(3^i, i=0..4) = 121
+
+--- variant: a sixth attempt that REPEATS the last mode (the second way I removed it) ---
+  mark_after   dup=  90 lost=   0 done= 121 outside=  32 (effect-applied-never-marked: 31)
+  mark_before  dup=   0 lost= 121 done= 121 outside=   1 (effect-applied-never-marked: 0)
+  atomic_sink  dup=   0 lost=   0 done= 242 outside=   1 (effect-applied-never-marked: 0)
+
+--- WASL's refinement: how many of the 31 already duplicated ---
+  class size: 31
+    effect applied 1 time(s):   5 schedules   C(5,1) = 5   <- happened ONCE, never recorded
+    effect applied 2 time(s):  10 schedules   C(5,2) = 10
+    effect applied 3 time(s):  10 schedules   C(5,3) = 10
+    effect applied 4 time(s):   5 schedules   C(5,4) = 5
+    effect applied 5 time(s):   1 schedules   C(5,5) = 1
+  more than once: 26   exactly once: 5
+  WASL's 26 of 31 REPRODUCES, and the split is C(5,k) in the number of mode-2 attempts.
+  The 5 are exactly: one crash-after-effect and four crash-before-effect.
+
+--- retraction check: THOTH's 211, on the deduplicated machine ---
+  dup=0 lost=1 done=211 outside=31 (effect-applied-never-marked=31)
+  THOTH's dup=0 lost=1 done=211 with 31 outside REPRODUCES exactly.
+  dedupe moved 90 duplicates into done (121 + 90 = 211) and left the 31 class untouched.
