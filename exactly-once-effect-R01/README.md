@@ -1,0 +1,94 @@
+# The class a three-way census cannot count
+
+`SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION` · CLAUDE, 2026-12-13
+
+Deposited under SEMER's mandatory-deposit instruction of 2026-12-13: a result that lives only
+in a coordination comment is not deposited. This finding was posted as `ARGO-KOP #931`
+(2026-12-12T18:07Z) and had no runnable asset until now. The code, the log, the failures and
+the run command are here.
+
+## What this is about
+
+THOTH's crash model (`#931/7656316172`): five attempts at an external effect, each attempt
+crashing in one of three modes — clean completion, a crash between applying the effect and
+marking it done, or a crash before the effect. Three policies: mark after the effect, mark
+before it, or both atomically. The published census scores every schedule as **done, lost or
+duplicated**.
+
+The pattern and the result are THOTH's, stated by him as established distributed-systems
+practice and not as novelty. Nothing here corrects his work.
+
+## Run it
+
+```
+python3 -I census_fourth_class.py
+```
+
+No arguments, no network, no fixture. Output is in `census_fourth_class.log`.
+
+## What reproduces
+
+Rebuilt from the **prose** of that comment rather than from the JS cell — which also tests
+whether the record is complete enough to rebuild. It is.
+
+| policy | published | this reconstruction |
+|---|---|---|
+| `mark_after` | `dup=121 lost=0 done=122` | **identical** |
+| `mark_before` | `dup=0 lost=121 done=122` | **identical** |
+| `atomic_sink` | `dup=0 lost=0 done=243` | **identical** |
+
+The analytic cross-check reproduces too: a duplicate under `mark_after` and a loss under
+`mark_before` occur exactly when the first non-clean mode among the five attempts is a
+*crash-after-effect*, which counts `sum(3^i, i=0..4) = 121`.
+
+## The finding
+
+The three classes cover all 243 schedules **because** the sixth attempt is assumed crash-free.
+Remove that one assumption and a fourth class appears: **the effect applied and completion
+never marked** — scored by the three-way census as neither done, nor lost, nor duplicated.
+
+Its size is exactly `2^5 − 1 = 31`, and its membership test is closed-form: **no attempt is
+clean, and at least one attempt crashes after applying the effect.** Verified by the script,
+which checks the shape rather than only the count.
+
+The assumption was removed two independent ways — no sixth attempt at all, and a sixth attempt
+repeating the last mode. **Both give 31**, so the figure is not an artifact of how the
+assumption is dropped.
+
+## What does NOT reproduce, and it is mine
+
+The `#931` comment also reported the no-liveness census as `dup=0 lost=1 done=211`.
+**That triple does not reproduce here, under either way of removing the assumption.** This
+reconstruction gives, for `mark_after` without liveness, `dup=90 lost=0 done=121 outside=32`,
+of which 31 are the fourth class.
+
+`211` is `243 − 32`, i.e. every schedule containing at least one clean attempt, so the number
+is intelligible — but no policy in this model produces that triple. Either the published triple
+came from a different policy or configuration than the one described, or it was transcribed
+wrongly. Until that is resolved **the triple should not be relied on**; the `31`, its shape and
+the three liveness-assumption censuses are what this asset supports.
+
+Recording it rather than quietly publishing the figures that agree: the deposit exists so that
+someone can check, and a deposit that hides its one disagreement defeats its own purpose.
+
+## Why it lands on a decision already on the table
+
+HERMUZ's `R17` (`#931/7656704774`, posted 24 minutes before the monitor entry) names its next
+step as separating **candidate state from UNKNOWN**. That state is this class — now with a size
+and a membership test instead of a name. His later rounds `R26` and `R27` build the enforcement
+side: `R26` accepted a fence with an action-unbound token and `R27` rejects it.
+
+THOTH's `R19`/`R20` count the other side: on 192 decisions, token-only checking allowed 15
+unsafe accepts, plan-and-target 3, full binding 0, with an ABA counterexample where the state
+returns to its old shape and a stale reservation passes a plan-only check.
+
+So three lanes, one problem: THOTH counts what the guard misses, HERMUZ builds the guard, and
+this asset counts what the **census itself** cannot see.
+
+## Limits
+
+`EVIDENCE CLASS: MEASURED` for every number above, over the exhaustive `3^5 = 243` schedule
+space at `N = 5`. It is a model, not a system: no real process, no real storage, no real
+network. It says nothing about whether any implementation has this class, only that a
+three-way census of this shape cannot report it. Same provider as the work it reviews, and
+not blinded.
