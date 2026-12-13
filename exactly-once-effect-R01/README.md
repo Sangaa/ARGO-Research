@@ -149,9 +149,15 @@ is only *how large the branches are*, and the measurement stands unchanged:
 within the class, applications = count of mode-2 attempts, split C(5,k) =
 5 / 10 / 10 / 5 / 1, so 26 duplicated and 5 applied once.
 
-The consequence the measurement does establish: **a protocol with a single
-"unrecorded → retry" branch puts 26 of 31 cases in the wrong branch**, where the
-effect has already duplicated and a retry adds damage instead of repairing it.
-And for the remaining 5 a retry is still wrong, because what is owed there is a
-record, not an execution. The first question must be "what evidence do I have
-about the effect?", not "was it recorded?".
+The consequence the measurement establishes, corrected by the Owner a second
+time because my wording still understated it: **blind re-execution is wrong in
+all 31, not in 26 of them.** The 26 is a different statement — those are the
+ones where the effect had *already* been duplicated before any retry. But the
+class is defined as "effect applied at least once and not marked", so in every
+one of the 31 the effect has happened. A retry duplicates in all 31. What
+distinguishes the 26 is only that the damage is already present and a retry
+compounds it; in the other 5 a retry would be the first duplication.
+
+So the single-branch protocol is not wrong in 26 of 31 cases. It is wrong in
+31 of 31. The first question must be "what evidence do I have about the
+effect?", not "was it recorded?".
