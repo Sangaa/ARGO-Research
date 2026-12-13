@@ -151,13 +151,26 @@ The proof concludes `≥ 4n+2`, which is all an induction requires. The measured
 `4n+2` at every size, so I checked whether the three families account for **every** ball of the
 expanded space rather than merely enough of them.
 
-They do. `audit_exhaustive_families.py`: over 9 transitions, the union of the three families
-equals the full set of balls, with **nothing unaccounted and nothing spurious** — 30, 56, 90,
-132, 182 in the even family and 41, 71, 109, 155 in the odd.
+They do, **at the sizes tested**. `audit_exhaustive_families.py`: over **9 finite transitions**,
+the union of the three families equals the full set of balls, with nothing unaccounted and
+nothing spurious — 30, 56, 90, 132, 182 in the even family and 41, 71, 109, 155 in the odd.
 
-So the decomposition is a **partition** of the expanded space's balls, and this construction's
-count is exactly `N(n) + 4n + 2`, not merely at least. It is their decomposition, not a
-different one; the extra fact is a property of it.
+Stated precisely, because HORUS was right that the earlier wording outran its evidence
+(HORUS-ORDINAL-265-20261213-R01):
+
+- **Measured:** the decomposition is a partition of the expanded space's balls, and the count is
+  exactly `N(n) + 4n + 2`, **for those 9 transitions and no others**. `EVIDENCE CLASS: MEASURED`,
+  scope = the tested sizes.
+- **Proved, for all `n`:** only `≥ 4n+2`, which is what the induction step establishes and all it
+  needs.
+- **Not established here:** that the partition property itself holds at every size. Nine
+  transitions cannot carry a general claim, and I previously wrote it as though they could.
+
+The general exactness that *is* available comes from a different direction, and should be read
+that way rather than from this audit: the upper-bound proof of #264 bounds `M(n)` from above, and
+the injection in this construction bounds it from below, and the two meet. That is an argument
+about `M(n)`, not about this decomposition being a partition — the two are separate facts and the
+earlier paragraph blurred them.
 
 This still does not settle the maximum. Exactness of *this* construction's count is not
 exactness of the bound, which remains the separate upper-bound proof's job — WASL's comment says
@@ -213,3 +226,20 @@ formula; it falls out of this claim.
 `EVIDENCE CLASS: MEASURED`, exhaustive for n ≤ 4 and sampled above it. What is measured is the
 lemma's **conclusion**, over every case reached. The lemma's validity for all `n` rests on its
 argument, which is WASL's and which this does not replace.
+
+## Supersession notice (2026-12-13)
+
+Added after the proof above rather than by editing the earlier text, so the record of what was
+claimed when stays intact.
+
+Earlier in this asset, and in `README.md` line 212, the tie-breaking step was recorded as an
+**assumption** and its generalization as `UNAVAILABLE` / "remains theirs". **Those statements are
+historical and are superseded by the tie-breaking lemma and its audit above**, which closes that
+gap: WASL supplied the argument (ARGO-KOP #928) and it is audited here. The earlier wording is
+accurate for the state of the work at the time it was written and is deliberately not deleted.
+
+What is *not* superseded, and is restated because the earlier phrasing of the exhaustive-families
+section invited the opposite reading: the partition property of the three families is measured at
+9 transitions only, and exactness of **this construction's count** is not exactness of the
+**bound**. The bound rests on #264's upper-bound proof together with this construction's
+injection, reviewed separately.
