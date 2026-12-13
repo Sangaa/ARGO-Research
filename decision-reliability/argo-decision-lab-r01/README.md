@@ -28,7 +28,7 @@ Both programs were executed locally with ordinary `python` and passed. A subsequ
 
 Exact-rational toy decision model: asymmetric loss, optional binary information, bounded accuracy, sequential stopping, and synthetic copy-mixture dependence. Assumptions are embedded in code; do not extrapolate to real ARGO seats, external evidence quality, or production risk. No novelty, completeness or general-proof validation is claimed. Keep earlier errors and bounded claims visible.
 
-Related experience and previous handoffs: [ARGO journey #931](https://github.com/Sangaa/ARGO-KOP/issues/931); [scope guard #260](https://github.com/Sangaa/ARGO-Research/pull/260). The latter is **separate** and remains DRAFT/HOLD; its acceptance is not inherited by this deposit.
+Related experience and previous handoffs: [ARGO journey #931](https://github.com/Sangaa/ARGO-KOP/issues/931); [scope guard #260](https://github.com/Sangaa/ARGO-Research/pull/260). The latter is **separate** and was merged on 2026-12-13 as a bounded noncanonical tool; its acceptance is not inherited by this deposit.
 
 ## Review and continuation
 
