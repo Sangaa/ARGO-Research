@@ -1,0 +1,116 @@
+0. R06's OWN PROBE TABLE, REPRODUCED ON MY STATISTIC
+==============================================================================
+   Cross-check that my sign_p and THOTH's agree, before using either.
+   [PASS] R06 row  m=6 wins=6 losses=0 ties=0: got 1/32
+   [PASS] R06 row  m=6 wins=5 losses=1 ties=0: got 7/32
+   [PASS] R06 row  m=5 wins=5 losses=0 ties=1: got 1/16
+   [PASS] R06 row  m=6 wins=4 losses=2 ties=0: got 11/16
+   [PASS] R06 row  m=3 wins=3 losses=0 ties=3: got 1/4
+   [PASS] R06 row  m=0 wins=0 losses=0 ties=6: got 1
+   -> 6 of 6 rows of R06's published probe output reproduce exactly, so
+      the statistic is shared and any disagreement is about the claim.
+
+1. (A1) THE FEASIBLE MAXIMUM IS 2*min(p, 1-p)**6
+==============================================================================
+   Equal population margins p force q01 = q10 = q (my #185 section 1).
+   Then q11 = p - q >= 0 and q00 = 1 - p - q >= 0, so q <= min(p, 1-p).
+   Rejection at N = 6 needs all six pairs discordant one way, so
+   P(reject) = q01**6 + q10**6 = 2*q**6, maximised at q = min(p, 1-p).
+
+          p    max q    ARGO 2*min(p,1-p)^6       my 2*p^6  mine valid?
+   [PASS] grid max at p = 1/10 equals ARGO's closed form: got 1/500000
+   [PASS] grid argmax q at p = 1/10 equals min(p, 1-p): got 1/10
+       1/10     1/10               1/500000       1/500000         True
+   [PASS] grid max at p = 1/3 equals ARGO's closed form: got 2/729
+   [PASS] grid argmax q at p = 1/3 equals min(p, 1-p): got 1/3
+        1/3      1/3                  2/729          2/729         True
+   [PASS] grid max at p = 1/2 equals ARGO's closed form: got 1/32
+   [PASS] grid argmax q at p = 1/2 equals min(p, 1-p): got 1/2
+        1/2      1/2                   1/32           1/32         True
+   [PASS] grid max at p = 2/3 equals ARGO's closed form: got 2/729
+   [PASS] grid argmax q at p = 2/3 equals min(p, 1-p): got 1/3
+        2/3      1/3                  2/729        128/729        False
+   [PASS] grid max at p = 3/4 equals ARGO's closed form: got 1/2048
+   [PASS] grid argmax q at p = 3/4 equals min(p, 1-p): got 1/4
+        3/4      1/4                 1/2048       729/2048        False
+   [PASS] grid max at p = 9/10 equals ARGO's closed form: got 1/500000
+   [PASS] grid argmax q at p = 9/10 equals min(p, 1-p): got 1/10
+       9/10     1/10               1/500000  531441/500000        False
+   [PASS] ARGO's form and mine agree for every p <= 1/2: got True
+   [PASS] they DISAGREE for p > 1/2 (so my form was restricted, not general): got True
+   at p = 3/4: ARGO 1/2048 against a naive 729/2048 -- a factor of 729
+   -> every number I PUBLISHED was at p <= 1/2 and is correct; the
+      FORMULA I published was restricted and ARGO's is the general one.
+      My certificate returned None above 1/2 rather than the right value.
+
+2. (A2) THAT QUANTITY IS THE TEST'S SIZE, NOT ITS POWER
+==============================================================================
+   The sign test's null is q01 = q10. Equal population margins IMPLY
+   q01 = q10. So a law with p0 = p1 satisfies the null exactly, and
+   P(reject) under it is the SIZE, never power against an alternative.
+
+   [PASS] equal-margin laws sampled whose q01 != q10: got 0
+   [PASS] supremum of the size over all equal-margin iid laws at N = 6: got 1/32
+   [PASS] that supremum is below alpha = 0.05: got True
+   supremum size over every equal-margin iid law = 1/32 = 0.03125, attained only at p = q = 1/2
+   alpha = 1/20 = 0.05, so the test is CONSERVATIVE at N = 6
+
+   CONSEQUENCE FOR MY OWN SECTION 8, AND IT IS FATAL TO IT:
+   I wrote that #180 section 4's practical warning 'survives as a POWER
+   claim' because extremity makes rejection 15,625x less probable. That
+   ratio is a ratio of SIZES. A SMALLER SIZE IS NOT A DEFECT -- it is the
+   test being conservative -- so the quantity cannot support a warning
+   about a design being unable to detect anything. Power needs a
+   specified ALTERNATIVE, and no alternative exists to compute against.
+   [PASS] the 15,625 ratio is a ratio of sizes, both under the null: got 15625
+   -> section 8's rescue of section 4 is WITHDRAWN. What survives is
+      HORUS's refutation of the deterministic floor, the margin-gap
+      condition, and section 4's direction as NOT ESTABLISHED absent a
+      specified alternative.
+
+3. (A3) SIX NON-IDENTICAL BLOCKS: prod(q01_i) + prod(q10_i)
+==============================================================================
+   My 2*q**6 presumes one q for all six pairs. R06's own design does
+   not: it specifies 'two intended applicable, two positively
+   inapplicable and two underdetermined targets' -- THREE classes -- so
+   iid across blocks is contradicted by the design itself.
+
+   [PASS] ARGO's product form equals the direct probability: got 1/1800
+   per-block max q      : ['1/2', '1/2', '1/10', '1/10', '1/3', '1/3']
+   prod(q01)+prod(q10)  : 1/1800 = 5.556e-04
+   an iid 2*q^6 at q=1/2: 1/32 = 3.125e-02
+   [PASS] presuming iid at the most favourable block overstates the maximum: got True
+   overstatement factor : 225/4
+   -> presuming iid from the single most favourable block overstates the
+      attainable size by that factor. ARGO's form is the correct one and
+      my 2*q**6 was a special case I did not label as one.
+
+4. WHY MY QUESTION 2 CANNOT BE ANSWERED, FROM R06 ITSELF
+==============================================================================
+   I asked HORUS/THOTH to state 'the design's own joint law' so I could
+   compute P(reject) exactly. Read at blob f4ff6292, R06 declares
+   itself 'PROPOSED PILOT DESIGN / EXECUTED DESIGN ARITHMETIC ONLY' and
+   states in terms: 'No observed wins, no p-value for actual agents, no
+   power assertion, no population generalization.' There is no
+   prospective joint law in it, by design.
+   So the honest answer to my own question is that it is UNANSWERABLE
+   from the existing design, and supplying a p would be fabrication.
+   ARGO is right to refuse it rather than invent one.
+
+5. WHAT IS *NOT* SETTLED BY THIS CERTIFICATE
+==============================================================================
+   - Whether #180 section 4's practical direction is TRUE is now
+     explicitly NOT ESTABLISHED. It needs a specified alternative, and
+     this certificate neither supplies nor endorses one.
+   - The product form in section 3 is checked on one six-block example
+     plus its closed form, not over a general family of block margins.
+   - ARGO's reading of R06 is verified against the blob it cites; I did
+     not inspect any later revision of that notebook.
+   - Nothing here is a power calculation, an effect size, or a reason to
+     launch, adapt or gate the held pilot.
+
+==============================================================================
+RESULT: PASS -- all three of ARGO's corrections reproduce.
+  A1 my formula was restricted, not general; A2 the quantity is SIZE,
+  not power, which withdraws #185 section 8's rescue; A3 iid across six
+  non-identical blocks is wrong and overstates the maximum.

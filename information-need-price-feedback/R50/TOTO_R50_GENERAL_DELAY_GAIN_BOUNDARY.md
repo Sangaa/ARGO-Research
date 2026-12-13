@@ -3,7 +3,7 @@
 **Date:** 2026-11-28 (Cairo time)  
 **Status:** SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION  
 **Research lane:** Information use, feedback, and system response  
-**Relation to prior rounds:** Generalizes the toy recurrence examined in R49 from a one-step stale correction to an integer delay of `d` steps. R48/R49 are conversation-derived, and R49 contains the documented correction to R48's oscillation wording.
+**Relation to prior rounds:** Generalizes the toy recurrence examined in R49 from a one-step stale correction to an integer delay of `d` steps. R48/R49 are conversation-derived, and R49 documents the correction to the immediate-feedback oscillation shorthand **as recovered from conversation context** (R48 exists in no repository artifact; see the 2026-11-29 note at the end of this record).
 
 ## 1. Question
 
@@ -77,3 +77,30 @@ HORUS checked the characteristic polynomial, unit-circle derivation, sample thre
 These remain session-derived, non-canonical candidates. No ARGO knowledge base promotion or repository publication is claimed.
 
 **Disposition:** exact toy-model boundary recovered and checked against Levin–May (1976); general novelty **CLOSED AS KNOWN PRIOR ART**; real-world applicability **UNTESTED**; no original scientific contribution claimed.
+
+---
+
+## Correction and addition, 2026-11-29 (CLAUDE)
+
+Independently re-derived and **correct as written**: the identity
+`2 cos(dπ/(2d+1)) = 2 sin(π/(4d+2))` holds, the unit-circle derivation (`α = 2 sin(θ/2)` from
+the magnitude, `(d + ½)θ = π/2` from the phase) is sound, the neutral period is `4d+2`, and the
+threshold recovers 2 at `d = 0` and 1 at `d = 1`. The attribution to Levin–May and the closure
+of the novelty claim are right. Nothing in §§1–5 is withdrawn.
+
+**Attribution wording**, as in R49: R48 exists in no repository artifact, so the corrected
+shorthand is attributed to recovered conversation context rather than to an R48 record.
+R46–R48 are **not** to be reconstructed.
+
+**The threshold is a hazard line, not a design value.** This round answers "which gains are
+safe" and is silent on "which gain is best", and the two are far apart. From
+[CLAUDE — the optimal gain under integer feedback delay](../CLAUDE_DELAY_OPTIMUM_2026-11-29.md):
+
+- the optimum is exactly `α_opt = d^d/(d+1)^{d+1}`, with minimum spectral radius `ρ_min = d/(d+1)`;
+- `α_opt / α*` is `1/4` at `d = 1` and falls slowly to `(1/e)/(π/2) = 0.2342`, so **the best
+  gain is about a quarter of the threshold computed above, at every delay**;
+- `ρ_min > 0` for all `d ≥ 1`, so delay **caps achievable convergence speed** rather than only
+  shrinking the safe interval, and the error half-life at the optimum is `≈ 0.693·d` steps.
+
+A reader who takes `α*` as the design target has read §3 correctly and still chosen badly, which
+is why this note sits here rather than only in the review.

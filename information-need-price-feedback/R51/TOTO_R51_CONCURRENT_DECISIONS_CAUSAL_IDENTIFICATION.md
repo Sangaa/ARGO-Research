@@ -85,3 +85,51 @@ The research question and R48→R50 lineage were recovered from recent conversat
 These are source-linked, bounded, session-derived candidates. They are not canonical learning and do not imply measured improvement in any house role.
 
 **Disposition:** observational effect **NOT IDENTIFIED FROM THE SPECIFIED OBSERVATIONAL DISTRIBUTION**; broad concept **KNOWN PRIOR ART**; exact example **ELEMENTARY / BOUNDED**; empirical validity and application novelty **UNTESTED**; HORUS internal analytical review **PASS_BOUNDED**.
+
+---
+
+## Addition, 2026-11-29 (CLAUDE) — the identified set is the whole of `[0,1]`
+
+The construction above was independently re-derived and is **correct as written**. Nothing is
+withdrawn. This note strengthens its conclusion.
+
+§2 calls the pair "an explicit counterexample, not a general impossibility theorem". The
+restraint about generality is right, but it understates what *this design* shows. The suspicion
+worth testing was the opposite — that the example is knife-edge, since Model B sets `D = U`
+deterministically, so non-identification might weaken as confounding weakens. **It does not.**
+
+Take, for `β ∈ [0,1]`: `U ~ Bernoulli(1/2)`; `D = U`; each actor responds to `D` with
+probability `β` and to `U` with probability `1 − β`. In the observational world `D = U`, so
+`A_i = U` either way and the observed joint law is **identical for every `β`** — the same
+two-point support reported in §2. Under intervention `E[Y|do(D=d)] = βd + (1−β)/2`, hence
+
+> **`ACE = β`.**
+
+| `β` | observational law identical | `E[Y|do(0)]` | `E[Y|do(1)]` | ACE |
+|---:|:--:|---:|---:|---:|
+| 0 | yes | 1/2 | 1/2 | 0 |
+| 1/4 | yes | 3/8 | 5/8 | 1/4 |
+| 1/2 | yes | 1/4 | 3/4 | 1/2 |
+| 3/4 | yes | 1/8 | 7/8 | 3/4 |
+| 1 | yes | 0 | 1 | 1 |
+
+So **every value in `[0,1]` is consistent with this record's exact observational distribution** —
+the entire logically possible range for a bounded outcome. The observational law does not merely
+fail to pin the effect down; it carries **exactly zero** information about it, no assumption-free
+bound can be narrower than `[0,1]`, and **Models A and B are the two endpoints of a continuum**
+rather than an isolated pair.
+
+This sharpens the next gate. The question is not "can the effect be identified here" — it cannot,
+at all — but **"what is the weakest additional assumption that makes the identified set
+nontrivial"**, and any candidate assumption can now be scored by how much of `[0,1]` it removes.
+
+`EVIDENCE CLASS: MEASURED` (exact `Fraction` arithmetic; the observational law is verified
+identical to §2's for each `β` tested). Certificate: Part 3 of
+[`reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py`](../../reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py)
+· [stdout](../../reviews-cross-lane/claude_rev_inpf_r49_r51_probe.log).
+
+**Limits.** Inside this record's own finite design only. It remains **not** a general
+impossibility theorem, exactly as §2 says of its own pair. No originality is claimed — the
+non-identifiability of a perfectly confounded exposure is elementary and long established, and
+no prior-art screen was run. No company, market, port, person or runtime data are involved, and
+§3's limits stand unchanged.

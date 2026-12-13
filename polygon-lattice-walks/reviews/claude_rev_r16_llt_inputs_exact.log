@@ -1,0 +1,11 @@
+[PASS] C1: recurrence closed after 12 steps; z^12 coefficients = (1, 0, 0, 0)
+[PASS] C1b: zeta^12 = 1 in the coefficient recurrence
+[PASS] C2: 12 distinct vectors, antipodal = True
+[PASS] C3: difference lattice index in Z^4 = 1 (diagonal [1, 1, 1, 1]); 1 means it IS Z^4
+[PASS] C4a: sum of the 12 embedded steps = [(Fraction(0, 1), Fraction(0, 1)), (Fraction(0, 1), Fraction(0, 1)), (Fraction(0, 1), Fraction(0, 1)), (Fraction(0, 1), Fraction(0, 1))] (mean zero)
+[PASS] C4: one-step covariance equals I_4/2 exactly
+[PASS] C5: embedding determinant = 3 + 0*sqrt3  -> |det| = 3
+[PASS] C6: 12 two-step returns, 24 three-step returns, gcd(2,3)=1 -> aperiodic
+[PASS] C7: covolume/(2pi)^2 = 3/(4 pi^2) = 0.07599088773175333; record states 0.075990887731753332
+
+RESULT=PASS

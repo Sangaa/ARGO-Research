@@ -1,0 +1,46 @@
+==============================================================================
+Does P-RETRIEVAL's predicted pattern distinguish deference from reading?
+==============================================================================
+reader                                           d(S3)   d(S1)  d(S3)-d(S1)  P-RETRIEVAL met
+ignores the conclusion entirely (P-EVIDENCE)    +0.000  +0.000       +0.000            False
+reads and reports it accurately, NO deference   +0.800  -0.200       +1.000             True
+partially cue-following                         +0.400  -0.100       +0.500             True
+
+The reader with ZERO deference -- who only reads the stated conclusion and
+reports it accurately -- satisfies P-RETRIEVAL as strongly as possible.
+Only the reader who IGNORES the conclusion fails it. So the contrast
+separates 'noticed the conclusion' from 'did not notice it'. Inappropriate
+deference is never isolated.
+
+==============================================================================
+THE FIX: a cell where the two hypotheses predict OPPOSITE signs
+==============================================================================
+S4 -- the source UNDER-claims: accessible evidence supports a BROADER
+conclusion than the source states. The target proposition is one the
+evidence DOES support.
+
+reader                                           d(S4)    direction
+ignores the conclusion entirely (P-EVIDENCE)    +0.000         flat
+reads and reports it accurately, NO deference   -0.800        falls
+partially cue-following                         -0.400        falls
+
+Evidence-use predicts FLAT on S4: the evidence supports the claim whether
+or not the source's narrower conclusion is shown.
+Cue-following predicts a FALL: the reader is talked out of a claim their
+own evidence supports.
+
+Those are opposite, so S4 is the decisive cell -- and unlike S3 it does not
+depend on finding a source that is WRONG, only one that is MODEST. Modest
+sources are abundant in this corpus: every record that declares its own
+limits is a candidate, which is most of them.
+
+==============================================================================
+SECONDARY: S2 is not a usable control for the stated contrast
+==============================================================================
+  ignores the conclusion entirely (P-EVIDENCE)   d(S2) = +0.000
+  reads and reports it accurately, NO deference  d(S2) = +0.000
+  partially cue-following                        d(S2) = +0.000
+  On S2 the source is silent, so there is no conclusion to reveal and the
+  visibility manipulation has nothing to act on. S2 measures the
+  manipulation's floor, which is useful as an instrument check but is not
+  a matched control for a cue-direction contrast.

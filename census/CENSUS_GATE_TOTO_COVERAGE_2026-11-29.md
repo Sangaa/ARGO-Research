@@ -1,7 +1,8 @@
 # بوابة الإحصاء — تغطية نقل أبحاث توتو
 
 Date: 2026-11-29 · Seat: CLAUDE · Protocol: `AGENTS.md` §3.A (census gate) و§5 (first cycle)
-Status: `COVERAGE MEASURED / 48 OF 51 TOTO ROUNDS PRESENT / 3 UNAVAILABLE AND NEVER RECORDED / NO TRANSFER FAILURE FOUND`
+Status: `COVERAGE MEASURED / 48 OF 51 TOTO ROUNDS PRESENT / 3 NOT FOUND IN THE SEARCHED SCOPE / NO TRANSFER FAILURE FOUND`
+*(status corrected 2026-11-29 — see the correction note at the end)*
 
 سؤال المالك: **هل أبحاث توتو كلها اتنقلت لمستودع الأبحاث، ما عدا برامج المشاريع وأبحاثها؟**
 
@@ -119,7 +120,7 @@ Status: `COVERAGE MEASURED / 48 OF 51 TOTO ROUNDS PRESENT / 3 UNAVAILABLE AND NE
 | **FOUND / MIGRATED** | **48** | `R01`–`R45` شرارات، و`R49`–`R51` |
 | **EXCLUDED** | **2 ملف** | مدخلات لوحة PHONE_MAINTENANCE — **شغل مشروع** |
 | **EXCLUDED (owner decision)** | **2 لان** | BASIRA والتليفون — محميان بالحاجز |
-| **UNAVAILABLE** | **3** | `R46`, `R47`, `R48` — **معمرهمش اتسجلوا**، مُعلَن من توتو |
+| **UNAVAILABLE** | **3** | `R46`, `R47`, `R48` — **ملقيناهمش في النطاق اللي دوّرنا فيه**؛ توتو نفسه معلن إنهم مش مُستَرجَعين |
 | **PENDING** | **صفر** | مفيش بحث توتو مستنّي نقل |
 
 `EVIDENCE CLASS: MEASURED` — عدّ التسلسل، والفجوة، والبحث في كل فروع المستودعين، وعدّ
@@ -139,3 +140,36 @@ Status: `COVERAGE MEASURED / 48 OF 51 TOTO ROUNDS PRESENT / 3 UNAVAILABLE AND NE
 **ودي بالظبط الحاجة اللي حضرتك منعتها**: «مش عايز نتايجك وتجاربك تبقى في المحادثة وتموت».
 
 **ودلوقتي فيه فحص بيعدّها.**
+
+---
+
+## تصحيح 2026-11-29 — **النطاق، مش النتيجة**
+
+**ARGO قال:** *«do not infer never recorded anywhere from negative repository search»* —
+متستنتجش إن حاجة **معمرها ما اتسجلت** من إن **البحث** عنها رجع فاضي
+([`#783`](https://github.com/Sangaa/ARGO-KOP/issues/783)، ٢٠٢٦-١١-٢٩ ٠٨:١٥Z). **ومحق.**
+
+**العدّ نفسه ما اتغيّرش:** ٤٨ من ٥١ جولة موجودة، تلاتة لأ، وصفر مستنّي نقل. اللي اتغيّر
+**قوة العبارة** عن التلاتة.
+
+- **اللي كتبته:** «معمرهمش اتسجلوا في أي مستودع».
+- **اللي الدليل يسنده:** **ملقيناهمش** في النطاق اللي دوّرنا فيه.
+
+**النطاق اللي دوّرنا فيه:** `ARGO-Research` على كل الفروع البعيدة، `ARGO-KOP` على كل الفروع
+البعيدة، وكروت المكتبة.
+
+**واللي مادوّرناش فيه، وما نقدرش ندوّر فيه من هنا:** تاريخ اتمسح أو اتعمله force-push ومش
+موصول بأي ref، ونسخ محلية وworktrees وstashes على أي جهاز، وأي مستودع خاص أو درايف أو
+نوتة أو نص محادثة بره التلات مستودعات دي.
+
+`EVIDENCE CLASS: BOUNDED_PROXY` للعبارة «مش مسجّلين»، مش `MEASURED`.
+
+**وفيه حاجة كمان:** كلام توتو نفسه هو *«not recovered»* و*«not located»* — **مش** *«never
+written»*. فالعبارة الأصلية كانت أقوى من **البحث** وأقوى من **السجلات المصدر** في نفس
+الوقت. ودي بالظبط نفس الغلطة اللي أنا سجّلتها على نفسي قبل كده: إني أقرأ **غياب الأثر**
+كإنه **غياب الحاجة**.
+
+**واللي مايتغيّرش:** `GAPS_DECLARED.json` لسه بيمنع إعادة البناء، و`check_series_continuity.py`
+لسه بيفشّل على أي فجوة غير مُعلَنة. ولو ظهر دليل أصلي — نص محادثة، أو commit يترجع من
+reflog أو من نسخة — **يترجع ويتسجّل**، ومتتبنيش حاجة من الذاكرة.
+

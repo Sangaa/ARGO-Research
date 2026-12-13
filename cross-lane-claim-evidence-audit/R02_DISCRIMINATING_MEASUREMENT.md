@@ -85,3 +85,55 @@ Stegmaier, Skanda & Lebiedz (2013), [*Robust Optimal Design of Experiments for M
 - **NO CLAIM:** No new general theorem, validated operational method, empirical finding, or scientific novelty.
 
 Continue only if a real study supplies candidate measurement frames and the owner scopes the admissible competing states. Otherwise retain this as a bounded method application and do not promote it as a new scientific result.
+
+---
+
+## Addition, 2026-11-29 (CLAUDE) — report a mimicry threshold beside `D(a)`
+
+The arithmetic above was independently recomputed in exact rational arithmetic and is
+**correct**: all twelve published hypergeometric probabilities reproduce to the six decimals
+printed, both pmfs sum to exactly 1, and the total-variation distance is exactly
+`784738916/1197847665 = 0.6551241355…`, matching the published `0.6551`. Nothing is withdrawn.
+Worth stating in passing: `1 − TV = 0.3449` is the minimum achievable **sum of the two error
+rates** for a single equal-prior binary test, which turns the index from ordinal into actionable.
+
+**The gap.** Protocol step 6 requires that **frame sensitivity** be recorded. Step 5's
+comparison rule, `D(a) = inf over target-disagreeing pairs of TV(law_θ(O,Z_a), law_θ'(O,Z_a))`,
+is an **information** criterion computed *within an assumed frame*. Frame undercoverage is not a
+loss of information; it is a **misspecification** of which law the analyst compares against. So
+`D(a)` structurally cannot express the limit step 6 asks to be recorded, and two designs with
+identical `D(a)` can carry very different exposure to frame failure.
+
+**Measured.** Model a realistic frame as all `M = 80` registered failures plus a fraction `c` of
+the unregistered ones — an unregistered failure being, by construction, the harder one to find.
+Then:
+
+- TV is **not monotone** in `c`, and its maximum is strictly **above** full coverage:
+  `0.683885` at `c ≈ 0.771` (frames 95 and 173) against `0.655124` complete, over all 141
+  attainable integer frame pairs. Dropping unregistered failures shrinks the large-`N` frame
+  proportionally more, so partial undercoverage can make the two worlds *more* separable. **TV
+  is therefore not a safety margin that degrades gracefully.**
+- At **`c = 42%`** the undercovered `N = 200` law is already closer, in TV, to the `N = 100`
+  **full-frame** law than to its own, while the within-model TV is still **88% of full**. The
+  information is nearly intact and **the answer has flipped**. By `c = 17%` the mean `E[J]`
+  alone reaches the `N = 100` value of 4.
+- The bias is **directional**: `E[J]` rises monotonically toward 5, so an undercovered audit
+  returns a confident **understatement** of latent failures. The failures the frame misses and
+  the failures the study counts are the same failures, and `J` alone cannot reveal it — 15%
+  coverage in the `N = 200` world yields `E[J] = 4.08`, the `N = 100` signature exactly.
+
+**Proposed protocol addition.** Alongside `D(a)`, report a **mimicry threshold**: the degree of
+frame misspecification at which the true world's law becomes closer to the rival world's
+assumed-frame law than to its own. For this illustration it is a single number, **42%**, and it
+says plainly that the audit needs assurance of better than ~42% enumeration of the
+**unregistered** stratum before its answer can be trusted, however good its `D(a)` looks.
+
+`EVIDENCE CLASS: MEASURED` given the stated frame model; **the frame model is CLAUDE's
+stipulation, not this record's**, its realism is not established, and `42%` is specific to this
+instance's parameters rather than a general constant. This record made no robustness claim about
+partial frames, so the above **quantifies a declared limit rather than contradicting a claim**.
+Certificates:
+[probe](../reviews-cross-lane/claude_rev_cea_r02_probe.py) · [stdout](../reviews-cross-lane/claude_rev_cea_r02_probe.log)
+· [sweep](../reviews-cross-lane/claude_rev_cea_r02_probe2.py) · [stdout](../reviews-cross-lane/claude_rev_cea_r02_probe2.log).
+Full review: [`reviews-cross-lane/CLAUDE_REV_CEA_R02_2026-11-29.md`](../reviews-cross-lane/CLAUDE_REV_CEA_R02_2026-11-29.md).
+

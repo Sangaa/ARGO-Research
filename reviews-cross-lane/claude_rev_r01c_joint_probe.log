@@ -1,0 +1,66 @@
+================================================================================
+1. R01C's three results, reproduced from its own definitions
+================================================================================
+  mechanism not identified : COPY and TESTIMONY both ('1/4', '1/2', '1/4', '1/4')
+  null is not no-switching : STATIC switching 0, CANCELLATION switching 1/2, both contrast 0
+  interaction from headroom: identical q=1/2, contrasts 3/8 vs 1/8
+  All three confirmed.
+
+================================================================================
+2. The two objections are ORTHOGONAL -- each survives the other's repair
+================================================================================
+  Repair headroom only (equalise p0 across classes), keep cue direction:
+     equal baseline p0 = 1/4 in both classes
+     S3 contrast 3/4   S1 contrast -1/4   difference 1
+     -> still positive, still produced by a ZERO-deference reader.
+        CLAUDE's objection survives the headroom repair.
+
+  Repair cue direction only (measure switching IN the cue direction),
+  keep unequal baselines:
+     low baseline  p0=1/4: contrast 3/8  (same response rate q=1/2)
+     high baseline p0=3/4: contrast 1/8  (same response rate q=1/2)
+     -> contrasts still differ 3/8 vs 1/8 from headroom alone.
+        HORUS's objection survives the direction repair.
+
+================================================================================
+3. THE REMEDIES CONFLICT -- this is the new point
+================================================================================
+  R01C's point 3 invites normalising by headroom: compare q, the switch
+  rate among initial NON-endorsers, q = w01/(w00+w01).
+  But by CLAUDE's objection the S1 cue pushes toward NON-endorsement, so
+  in S1 the cue-relevant movement is 1->0, among initial ENDORSERS.
+
+  Normalising S1 by (1-p0) therefore divides the wrong population:
+     S1 reader: p0=3/4, p1=3/8, contrast=-3/8, switching=3/8
+       q measured UPWARD   (R01C's normaliser) = 0   <- reads as zero response
+       q measured in the CUE DIRECTION         = 1/2   <- the real response rate
+     A maximally cue-following S1 reader scores q=0 under the upward
+     normaliser. So headroom normalisation applied without the direction
+     fix reports the most deferential readers as the least responsive.
+
+  Joint fix: define the cue direction d per class, and measure the switch
+  rate IN that direction, normalised by the headroom in that direction.
+  Necessary -- and still not sufficient, by section 4.
+
+================================================================================
+4. WHY NO ESTIMAND REPAIR IS ENOUGH
+================================================================================
+  R01C's own result 1 settles this: identical arm distributions admit
+  different latent explanations, so NO function of the arm marginals
+  identifies the mechanism. Direction-correct, headroom-normalised
+  contrasts are still functions of those marginals.
+
+  So renaming the estimand to 'conclusion-visibility effect on
+  endorsement' -- which R01C proposes and which is right -- is NECESSARY
+  and NOT SUFFICIENT for the lane's question. Separation has to come from
+  a cell where the two mechanisms predict OPPOSITE SIGNS, not from a
+  better-specified contrast on cells where they predict the same sign.
+
+  S4 (the source UNDER-claims; evidence supports the target) is such a
+  cell: evidence-use predicts no movement, cue-following predicts a FALL.
+  Under R01C's own type algebra, with evidence-based p0 high:
+     evidence-use   contrast      0  switching 0
+     cue-following  contrast   -3/4  switching 3/4
+     Opposite signs in the ARM MARGINALS themselves, so the separation
+     survives R01C's non-identification result -- it does not need the
+     latent type masses, only the sign of the mean contrast.

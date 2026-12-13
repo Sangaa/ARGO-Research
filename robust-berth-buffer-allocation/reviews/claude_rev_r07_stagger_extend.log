@@ -1,0 +1,17 @@
+======================================================================================
+Reproduction of their grid, then four extensions beyond it
+======================================================================================
+CONTROL: their grid (nondecreasing a, p<=2, n<=4)    instances=10290   comparisons=58730    failures=0
+A: NON-MONOTONE arrivals (all permutations)          instances=77700   comparisons=457800   failures=0
+B: n=5, nondecreasing a in 0..3, p<=2                instances=10752   comparisons=75264    failures=0
+C: a in 0..7, p in {1,2,3}, n<=3                     instances=32292   comparisons=158112   failures=0
+D: NON-MONOTONE a in 0..5, p in {1,2,3}, n<=3        instances=49248   comparisons=243648   failures=0
+
+======================================================================================
+TOTAL FAILURES ACROSS ALL EXTENSIONS: 0
+======================================================================================
+No counterexample. The formula survives every direction I pushed it,
+including non-monotone arrivals -- the case their stated scope permits
+and their grid never tested. That is a strictly stronger empirical
+footing than the record claims, and the claim's scope wording can now
+match what has actually been checked.

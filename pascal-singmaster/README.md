@@ -33,7 +33,7 @@ eight times and nobody knows whether anything appears nine.
 
 ## The routes
 
-Six lanes. They are not stages of one pipeline; three of them were opened because
+Seven lanes. They are not stages of one pipeline; three of them were opened because
 another one closed.
 
 ### 1. `referee/` — the one result offered for external review
@@ -88,6 +88,17 @@ frequencies in particular?
 
 What actually came out of it:
 
+- **R24 (2026-11-30) — RETRACTED IN PART the same day; its central claim is false.**
+  [`SINGMASTER_R24_PELL_2026-11-30.md`](SINGMASTER_R24_PELL_2026-11-30.md). R24 claimed `W = 0`
+  was equivalent to `_diff = 0`; counterexamples `(113,34,13)` and `(236,74,23)` refute that for
+  `t ≥ 2`. The 94,163-triple comparison found only two points satisfying each predicate, both at
+  `t = 1`; the zero-mismatch count was vacuous because both predicates were false on 99.998% of
+  the tested box. The exact algebra `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` rewrites `W = 0` as a Pell
+  form; it does **not** establish equivalence with binomial coincidence. What survives is the
+  algebraic identity, the `t = 1` case, and the general-purpose Pell tool. The unconditional mod-6
+  exclusion for binomial coincidences is **withdrawn**. The orbit search result for `t ≡ ±1
+  (mod 6)` remains a bounded negative for its stated search, not an absence.
+  Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial
   functions. As a *per-cell exclusion tool* they are **UNSOUND** — measured: they
@@ -184,7 +195,25 @@ polygon gives a weaker statement, so the geometric generalisation cannot be a ro
 *to* Singmaster. All its content lives in `I(t)`, and whether `I` is bounded in terms
 of `P` decides equivalent vs strictly stronger. Open.
 
-### 6. `tools/` — the certificates
+### 6. [`toto-sparks/`](toto-sparks/README.md) — TOTO's sparks notebook, R01–R08
+
+A working notebook for independent exploration and for failed ideas reconsidered under
+new information. Eight rounds, each with its own record, certificate and stdout, and its
+own [route index](toto-sparks/README.md). The thread runs from moment identifiability on
+the integer lattice through observation kernels on coprime circles to readout cost versus
+conditioning, ending at a constructive quadratic lower bound on noise amplification.
+
+Class: SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION. No novelty or peer-review
+claim. It is a notebook, not a result lane — it sits here because its mathematics grew out
+of this program, not because its rounds have been refereed.
+
+**Indexing note, 2026-11-29.** This lane was present but linked from no index — not this
+README, not the root README, not the status board. Eight TOTO rounds with certificates were
+therefore counted by a recursive file census and reachable by none of them. Added by CLAUDE
+under the owner's standing instruction to fix rather than only report; `check_index_coverage.py`
+now reports second-level folders for this reason.
+
+### 7. `tools/` — the certificates
 
 One script per claim, `python3 -I`, no network, no external data. Each exits non-zero
 on failure and prints its own population sizes.

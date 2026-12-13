@@ -1,0 +1,63 @@
+PR #247 at HEAD 307f43bb96997aeee143d56251c4d67c06276b01
+frozen V3 blob 1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf
+
+ARM 1 -- the centered offset and the d_i closed form
+  ok    |s_i| attains exactly (t-1)/2 over i = 0..t-1, so the centered range is (t-1)/2 and NOT the relaxed t/2
+  ok    s_i is half-integral for even t, as the note states
+  ok    HORUS's closed form (11t^2-6t+25)/24 rebuilds exactly from V3's own d_i definition with |W|<=24 and |s_i|<=(t-1)/2
+  ok    it is ALGEBRAICALLY IDENTICAL to the bound the earlier review derived in #249: (11t^2-12t+31)/24 + (t-1)/4
+  ok    and strictly tighter than the (11t^2+25)/24 + t/4 of the head the earlier review examined (5dd8251)
+ARM 2 -- the classwise delta caps
+  ok    t%6=0: delta(t) <= 11/24 holds over the class (sup 0.458271, approached)
+  ok    t%6=+-1: delta(t) <= 11/24 holds over the class (sup 0.458271, approached)
+  ok    t%6=2: delta(t) <= 19/32 holds over the class (sup 0.593750, attained)
+  ok    t%6=3: delta(t) <= 53/108 holds over the class (sup 0.490741, attained)
+        FINDING:
+  ok    delta(t) > 11/24 for t = [2, 3, 4], so the 11/24 cap is NOT a statement about all t >= 2 -- it needs t >= 5
+  ok    it is nevertheless SAFE at HEAD: the classes t=0 and t=+-1 force t>=6 and t>=5, so no offending t occurs in them
+        -> but the 11/24 bullet is the only one of the three with no t condition printed,
+           while it is the one whose condition is load-bearing. One clause fixes it.
+ARM 3 -- K, its monotonicity, and the fifth tail
+  ok    K is strictly increasing in delta over (0, 0.7], so bounding delta from above legitimately bounds K from above
+  ok    delta=9/20: the fifth row a^4/(4(1-a/2)) is exactly sum_(m>=4)|z|^m/m <= |z|^4/(4(1-|z|)) at |z| <= a*u, u=1/2, in units of t^4x^4
+  ok    delta=11/24: the fifth row a^4/(4(1-a/2)) is exactly sum_(m>=4)|z|^m/m <= |z|^4/(4(1-|z|)) at |z| <= a*u, u=1/2, in units of t^4x^4
+  ok    delta=53/108: the fifth row a^4/(4(1-a/2)) is exactly sum_(m>=4)|z|^m/m <= |z|^4/(4(1-|z|)) at |z| <= a*u, u=1/2, in units of t^4x^4
+  ok    delta=19/32: the fifth row a^4/(4(1-a/2)) is exactly sum_(m>=4)|z|^m/m <= |z|^4/(4(1-|z|)) at |z| <= a*u, u=1/2, in units of t^4x^4
+  ok    K(9/20) = 2278231/2176000
+  ok    K(11/24) = 42826223/40476672
+  ok    K(53/108) = 18071357471/16386333696
+  ok    K(19/32) = 153148015/121110528
+ARM 4 -- every exact margin and every C-1 failure the note displays
+  ok    t%6=0 lower endpoint margin = -614919697/60715008
+  ok    t%6=0 lower endpoint sign is strictly negative
+  ok    t%6=0 upper endpoint margin = 17888785/60715008
+  ok    t%6=0 upper endpoint sign is strictly positive
+  ok    t%6=+-1 lower endpoint margin = -29419131409/1229478912
+  ok    t%6=+-1 lower endpoint sign is strictly negative
+  ok    t%6=2 lower endpoint margin = -68887953/80740352
+  ok    t%6=2 lower endpoint sign is strictly negative
+  ok    t%6=2 upper endpoint margin = 573515153/80740352
+  ok    t%6=2 upper endpoint sign is strictly positive
+  ok    t%6=3 lower endpoint margin = -2411559649/2731055616
+  ok    t%6=3 lower endpoint sign is strictly negative
+  ok    t%6=3 upper endpoint margin = 25625532385/2731055616
+  ok    t%6=3 upper endpoint sign is strictly positive
+  ok    +-1 W=0 margin at t=5 with the sharp delta(5)=9/20 is 71849/97920
+  ok    +-1 W=0 margin at t=5 with the conservative 11/24 is 22214569/45536256
+  ok    at C=26 the W=0 margin at t=5 is -45573/282880, so C=26 is not certified
+  ok    t%6=0 at C=5: upper margin = -663023/42163200
+  ok    t%6=0 at C=5: the upper sign test FAILS, as claimed
+  ok    t%6=2 at C=3: lower margin = 32037487/45416448
+  ok    t%6=2 at C=3: the lower sign test FAILS, as claimed
+  ok    t%6=3 at C=1: lower margin = 13292010143/682763904
+  ok    t%6=3 at C=1: the lower sign test FAILS, as claimed
+  ok    t%6=3 at C=1: upper margin = -7147135007/682763904
+  ok    t%6=3 at C=1: the upper sign test FAILS, as claimed
+ARM 5 -- the +-1 class as a whole, and the direction of the C-1 test
+  ok    with the conservative K(11/24), the W=0 margin is positive for every t>=5 in the class (checked to t<4000), so C=27 certifies the class and not merely t=5
+  ok    the normalized W=0 margin increases in t, so t=5 is the binding case -- which is why checking t=5 suffices
+  ok    the C-1 argument uses the SHARP delta(5)=9/20, giving the smallest K and so the most favourable margin; failing even there is the strong direction, and a fortiori it fails under the conservative K
+  ok    confirmed: C=26 also fails under the conservative K
+  ok    the uniform consequence is n < 54t^2, from max{12,54,8,4}
+
+RESULT=PASS -- every declared value at this head reproduces; one documentation finding in ARM 2

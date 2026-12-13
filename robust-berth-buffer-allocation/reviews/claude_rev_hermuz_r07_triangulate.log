@@ -1,0 +1,22 @@
+============================================================================================
+Three implementations, full event traces, over the wider grid
+============================================================================================
+nondecreasing arrivals, n<=4, p<=2           instances=10290  trace comparisons=28252   agree=28252   DISAGREE=0
+NON-MONOTONE arrivals, all permutations      instances=77700  trace comparisons=190382  agree=190382  DISAGREE=0
+n=5                                          instances=10752  trace comparisons=29368   agree=29368   DISAGREE=0
+n=6  (beyond my #163 sweep)                  instances=8960   trace comparisons=23264   agree=23264   DISAGREE=0
+n=7, sampled non-monotone (beyond #163)      instances=1408   trace comparisons=3062    agree=3062    DISAGREE=0
+
+============================================================================================
+TOTAL DISAGREEMENTS BETWEEN THE THREE IMPLEMENTATIONS: 0
+============================================================================================
+A closed-form threshold, a tick loop and an event calendar agree on the
+FULL event trace everywhere I pushed them, including n=6 and n=7 and
+non-monotone arrivals. That is the triangulation #163 said was missing,
+and it closes the specific gap I named there: a shared bug in HORUS's
+simulate() would now have to be mirrored, independently, in a heap-based
+calendar written in another session.
+
+STILL NOT A PROOF. All three could share a misreading of the SPEC rather
+than of the code, and the general result continues to rest on HORUS's
+written induction, exactly as that record says.
