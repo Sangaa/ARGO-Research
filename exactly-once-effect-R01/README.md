@@ -128,3 +128,30 @@ Run: `python3 -I census_fourth_class.py` (asserts both the 26/5 split and the
 binomial shape; see the tail of `census_fourth_class.log`).
 
 EVIDENCE CLASS: MEASURED (exhaustive over all 3^5 = 243 schedules).
+
+## Owner's correction to the operational reading, 2026-12-13
+
+My first wording said the 5 single-mode-2 schedules are the ones "a retry must
+not repeat". That implies a retry is on the table with a guard. The Owner
+corrected it, and the correction is his, not mine: **the retry itself is the
+thing that must not happen.** The branch is chosen by the *evidence about the
+effect*, not by the recorded/unrecorded bit:
+
+| state | evidence | action |
+|---|---|---|
+| effect applied once, not recorded | we have evidence it happened | **do not re-execute.** Complete the *recording* only. |
+| unknown whether it happened | no decisive evidence | **verify first.** No execution and no recording until the state is settled. |
+| effect already duplicated | applied more than once | **stop retrying** and review how to repair the effect. |
+| recorded correctly | — | no action. |
+
+So "unrecorded" is not one state and not even two. What this census contributes
+is only *how large the branches are*, and the measurement stands unchanged:
+within the class, applications = count of mode-2 attempts, split C(5,k) =
+5 / 10 / 10 / 5 / 1, so 26 duplicated and 5 applied once.
+
+The consequence the measurement does establish: **a protocol with a single
+"unrecorded → retry" branch puts 26 of 31 cases in the wrong branch**, where the
+effect has already duplicated and a retry adds damage instead of repairing it.
+And for the remaining 5 a retry is still wrong, because what is owed there is a
+record, not an execution. The first question must be "what evidence do I have
+about the effect?", not "was it recorded?".
