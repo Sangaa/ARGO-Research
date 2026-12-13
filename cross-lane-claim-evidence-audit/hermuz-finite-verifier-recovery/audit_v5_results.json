@@ -1,0 +1,44 @@
+{
+  "source_v4_sha256": "a8db061b91c816de7333bce635d3d41b6c2ad0f9955d9187b4be84b63b618e04",
+  "crosschecks": 320,
+  "greedy_not_minimum_cardinality": true,
+  "empty_witness_distinct": true,
+  "growth": [
+    {
+      "guards": 16,
+      "implicit_minimal_sets": "256",
+      "witness_size": 8,
+      "evaluations": 17,
+      "seconds": 9.133700000063527e-05
+    },
+    {
+      "guards": 32,
+      "implicit_minimal_sets": "65536",
+      "witness_size": 16,
+      "evaluations": 33,
+      "seconds": 0.00025426200000566723
+    },
+    {
+      "guards": 64,
+      "implicit_minimal_sets": "4294967296",
+      "witness_size": 32,
+      "evaluations": 65,
+      "seconds": 0.0010120220000047198
+    },
+    {
+      "guards": 128,
+      "implicit_minimal_sets": "18446744073709551616",
+      "witness_size": 64,
+      "evaluations": 129,
+      "seconds": 0.003929368999997962
+    },
+    {
+      "guards": 256,
+      "implicit_minimal_sets": "340282366920938463463374607431768211456",
+      "witness_size": 128,
+      "evaluations": 257,
+      "seconds": 0.018186217000000227
+    }
+  ],
+  "scope": "fixed finite monotone AND/OR; single inclusion-minimal witness; no exact counting or minimum cardinality; author-designed local tests"
+}

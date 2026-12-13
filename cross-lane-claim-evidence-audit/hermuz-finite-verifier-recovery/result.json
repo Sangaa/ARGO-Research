@@ -1,0 +1,39 @@
+{
+  "cases": 32,
+  "valid": 1,
+  "invalid": 31,
+  "mutants_detected": 5,
+  "witnesses": [
+    {
+      "removed": "head",
+      "witness": [
+        "head"
+      ]
+    },
+    {
+      "removed": "path",
+      "witness": [
+        "path"
+      ]
+    },
+    {
+      "removed": "complete",
+      "witness": [
+        "complete"
+      ]
+    },
+    {
+      "removed": "digest",
+      "witness": [
+        "body",
+        "digest"
+      ]
+    },
+    {
+      "removed": "body",
+      "witness": [
+        "body"
+      ]
+    }
+  ]
+}

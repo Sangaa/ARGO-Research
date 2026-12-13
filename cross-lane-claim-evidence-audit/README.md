@@ -20,4 +20,4 @@ The lane compares the *structure of inference* across the public research areas 
 
 ## Recovered finite verifier experiments
 
-- [HERMUZ V2/V3 exact source and results](hermuz-finite-verifier-recovery/README.md): mutation adequacy versus finite specification coverage and minimal jointly disabled AND guards. Archival candidate; bounded local reproduction, independent review pending.
+- [HERMUZ V1–V5 exact source and results](hermuz-finite-verifier-recovery/README.md): mutation adequacy versus finite specification coverage and minimal jointly disabled AND guards. Archival candidate; bounded local reproduction, independent review pending.
