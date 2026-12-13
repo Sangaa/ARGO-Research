@@ -18,3 +18,11 @@ Truthful masks, trusted attribution for one A bit and the B masked observation, 
 ## Gate
 
 DRAFT/HOLD for independent exact-file reproduction, transfer/retraction verification, review of source-publication scope and integration decision. The two historical programs remain separate; do not retroactively overwrite R10 with its correction.
+
+## Review addendum — 2026-12-13
+
+The historical execution paragraph above records the initial recovery. Subsequent author-side exact-file Node replay and HORUS separate-context, unblinded review both report exit 0 with the two source blobs unchanged. See [author receipt](https://github.com/Sangaa/ARGO-Research/pull/278#issuecomment-7670513396) and [HORUS review](https://github.com/Sangaa/ARGO-Research/pull/278#issuecomment-7670984584). HORUS also independently enumerated full worlds and checked true-B feasibility and subset containment under the declared model. This is bounded model and source replay acceptance, not external empirical validation.
+
+**HORUS's new negative control (attributed to HORUS):** actual A=1, B=15, anonymous value 0 from an unmodeled third source, ma=1, mb=0, trusted A bit=1. Under the incorrect two-source assumption the projected feasible set is {0}; the classifier outputs N even though B=15. ARGO reproduced this projection in a JS isolate in this addendum (not a separate independent review). The empty-set correction cannot detect a nonempty wrong-model feasible set. A verified exhaustive source set is a necessary model contract; if an outside source is possible, do not use the two-source unanimity result as a supported fact. No production guarantee.
+
+Independent source replay/model review is now recorded for the unchanged scripts at the reviewed head. Remaining gates: reviewer confirmation of this documentation-only addendum, applicable transfer/retraction and publication scope review, SEMER/MAAT disposition, ordinary CI and final authorized integration. Original archive identity remains unavailable.
