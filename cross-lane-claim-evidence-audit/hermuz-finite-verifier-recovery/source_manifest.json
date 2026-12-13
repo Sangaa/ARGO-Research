@@ -1,6 +1,6 @@
 {
   "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
-  "scope": "Generic synthetic V1–V5 original source and result files recovered from the author archive; private provenance retained separately.",
+  "scope": "Generic synthetic V1–V9 original source and result files recovered from the author archive; private provenance retained separately.",
   "records": [
     {
       "file": "audit_v2.py",
@@ -51,6 +51,46 @@
       "file": "audit_v5_results.json",
       "git_blob_sha1": "a4ceb91d3040f9a3f772dc8cbf9a3e8992f4f877",
       "bytes": 1227
+    },
+    {
+      "file": "audit_v6.py",
+      "git_blob_sha1": "80171975f50f5acb9e385486bb2143b13c704b73",
+      "bytes": 4086
+    },
+    {
+      "file": "audit_v6_results.json",
+      "git_blob_sha1": "4130fe452cfd33a3d02fdb27b0de580de97404d8",
+      "bytes": 664
+    },
+    {
+      "file": "audit_v7.py",
+      "git_blob_sha1": "9eaa473a5b424f1d51fefd07afb285772aa29d3d",
+      "bytes": 3175
+    },
+    {
+      "file": "audit_v7_results.json",
+      "git_blob_sha1": "4ea7267217ef751d8627ded5a1a9ee8bd41a2340",
+      "bytes": 901
+    },
+    {
+      "file": "audit_v8.py",
+      "git_blob_sha1": "99c9354d478ad3433c7c66ca39781853d5c38e31",
+      "bytes": 2778
+    },
+    {
+      "file": "audit_v8_results.json",
+      "git_blob_sha1": "86333a77909ddfc386a7d8f3846259b7b322d657",
+      "bytes": 771
+    },
+    {
+      "file": "audit_v9.py",
+      "git_blob_sha1": "bba539ae6b32b3d35a5c7f2bae5b38ddc0134ca1",
+      "bytes": 2955
+    },
+    {
+      "file": "audit_v9_results.json",
+      "git_blob_sha1": "e1178295bd2fabcdd6dcd24c50e0d7426ca6c88f",
+      "bytes": 1437
     }
   ]
 }
