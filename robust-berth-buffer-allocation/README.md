@@ -59,3 +59,4 @@ as sibling files; no review edits the round it reviews.
 
 Status: SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION. No field data were used.
 
+- [HORUS R07 capacity monotonicity recovery (candidate)](HORUS_R07_CAPACITY_RECOVERY_2026-12-13/README.md): preserved proof and executable finite check; independent review and transfer verification pending.
