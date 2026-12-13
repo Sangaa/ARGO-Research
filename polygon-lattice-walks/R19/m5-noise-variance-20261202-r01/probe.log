@@ -1,0 +1,34 @@
+SOURCE_MAIN=e6254eac4e08e5c6294d4869bc68bd6a63dfe825
+SOURCE_R19_BLOB=6775c3aa9b422919f439ba4d47ce1fdac68b91e5
+ENVIRONMENT=Python 3.12.16; standard library only; exact Fraction arithmetic
+
+PRE-CORRECTION EVIDENCE (PR head 2198ccd919c53a0444e0ac7f09c71434c5f49a96)
+COMMAND: python3 -I probe.py --mutate-inverse
+DIRECT_EXIT=1
+OUTPUT: NEGATIVE_CONTROL=PASS (mutated inverse detected); first counterexample sigma2=1/10.
+INTERPRETATION: the detected-mutant path returned failure, making successful detection look like test failure.
+
+FALSIFYING ESCAPE-PATH REPRODUCTION
+CONTROL: suppressed the injected coefficient while leaving the mutation checker active.
+COMMAND: python3 -I probe_escaped.py --mutate-inverse
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=FAIL (mutated inverse escaped)
+CONCLUSION: false-success exit; this falsified the claim that the original gate rejected an escaping mutation.
+
+CORRECTED POSITIVE RUN
+COMMAND: python3 -I probe.py
+DIRECT_EXIT=0
+RESULT=PASS; target gap=-2; exact variances and N proxies match the table in README.md.
+
+CORRECTED MUTATION RUN
+COMMAND: python3 -I probe.py --mutate-inverse
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=PASS (mutated inverse detected); first counterexample sigma2=1/10; RESULT=EXPECTED_MUTANT_FAILURE.
+
+ESCAPED-MUTATION REGRESSION
+COMMAND: python3 -I mutation_gate_regression.py
+DIRECT_EXIT=0
+OUTPUT: NEGATIVE_CONTROL=FAIL (mutated inverse escaped); ESCAPED_MUTATION_GATE=PASS (probe rejected an undetected mutation).
+
+The regression harness exits nonzero if the probe returns success for an undetected mutation. Direct exit statuses were read from each command invocation, not from a pipeline.
+

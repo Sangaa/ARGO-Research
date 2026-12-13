@@ -1,0 +1,17 @@
+SCRIPT SHA-256: 7dd15f3fbbabfccb4961d8f834a36a08a560b35bf57e8c4b51d7d3d6a84ee8a3
+RUNTIME: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1
+BASE: main 3b2413414a6cbb6c04b4724dfd96d60a90bdd611
+REVIEWS: PR #216 head 41783aaf, polygon-lattice-walks/R19/finite-sample-power/
+NOTE: an earlier draft seeded from str.__hash__, which Python randomises per
+      process; two runs then disagreed (0.8030 / 0.8033). Seed is now a literal.
+COMMAND: python3 -I polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py 20000
+N per group     = 328452
+replicates      = 20000   (139.0s)
+power           = 15965/20000 = 0.7983
+Wilson 95%      = [0.7926, 0.8038]
+contains 0.80   = True
+PR #216 at 150  = 130/150 = 0.8667  [0.8031, 0.9120]
+EXACT_EXIT=0
+--- reproducibility check: same command again ---
+power           = 15965/20000 = 0.7983
+Wilson 95%      = [0.7926, 0.8038]
