@@ -1,0 +1,2 @@
+500 comparisons; 12500 flow certificates; exact integer upper bounds: 340 max integer gap: 42
+strict gap control: optimum 0, best Lagrangian bound 5
