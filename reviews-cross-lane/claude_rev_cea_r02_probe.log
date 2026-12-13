@@ -1,0 +1,53 @@
+========================================================================
+PART 1 -- reproduce the record's table and TV
+========================================================================
+ j    N=100 exact  published    N=200 exact  published  ok
+ 0       0.000206   0.000206       0.075159   0.075159  OK
+ 1       0.005148   0.005148       0.259170   0.259170  OK
+ 2       0.047849   0.047849       0.349991   0.349991  OK
+ 3       0.207344   0.207344       0.231350   0.231350  OK
+ 4       0.420144   0.420144       0.074848   0.074848  OK
+ 5       0.319309   0.319309       0.009481   0.009481  OK
+
+both pmfs sum to 1 exactly: True
+TV exact            = 784738916/1197847665
+TV float            = 0.6551241355
+published           = 0.6551   -> REPRODUCED
+table reproduced    : True
+
+Interpretation the record does not state: for a single binary test with
+equal priors the minimum achievable sum of the two error rates is 1-TV
+                    = 0.3449
+
+========================================================================
+PART 2 -- frame coverage of the UNREGISTERED stratum
+========================================================================
+frame = all 80 registered + c*(N-80) unregistered
+
+     c  F(N=100)  F(N=200)        TV  % of full  E[J|100]  E[J|200]
+  100%       100       200    0.6551     100.0%     4.000     2.000
+   90%        98       188    0.6682     102.0%     4.082     2.128
+   75%        95       170    0.6751     103.1%     4.211     2.353
+   50%        90       140    0.6216      94.9%     4.444     2.857
+   35%        87       122    0.5346      81.6%     4.598     3.279
+   25%        85       110    0.5365      81.9%     4.706     3.636
+   15%        83        98    0.4740      72.4%     4.819     4.082
+   10%        82        92    0.3922      59.9%     4.878     4.348
+    5%        81        86    0.2480      37.9%     4.938     4.651
+    0%        80        80    0.0000       0.0%     5.000     5.000
+
+Directionality: E[J] under the TRUE world N=200 as the frame loses
+unregistered failures, against the value N=100 predicts with a full frame.
+  N=100, full frame      E[J] = 4.000   <-- the 'small N' signature
+  N=200, coverage 100%   E[J] = 2.000   gap to the N=100 signature = +2.000
+  N=200, coverage  50%   E[J] = 2.857   gap to the N=100 signature = +1.143
+  N=200, coverage  25%   E[J] = 3.636   gap to the N=100 signature = +0.364
+  N=200, coverage  10%   E[J] = 4.348   gap to the N=100 signature = -0.348
+  N=200, coverage   0%   E[J] = 5.000   gap to the N=100 signature = -1.000
+
+  -> the gap closes monotonically from above. An undercovered frame does
+     not look noisy; it looks like the SMALL-N world. The audit result
+     alone cannot distinguish 'N is small' from 'my frame missed the
+     unregistered failures', and those are the failures hardest to find.
+
+  TV falls below HALF its full-frame value once coverage drops to 5%.

@@ -1,0 +1,7 @@
+all partitions checked: 4157
+best one-bit summary n=3: 37/56
+optimal witness: ((0, 1, 2, 3, 4), (5, 6, 7)) (Fraction(37, 56), 0)
+linear maps checked: 5054
+coordinate summary: (Fraction(4, 7), 1)
+majority summary: (Fraction(9, 14), 0)
+all exact assertions passed

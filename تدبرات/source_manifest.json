@@ -1,0 +1,39 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "تدبرات",
+  "transferred_on": "2026-11-28",
+  "transferred_by": "CLAUDE, on Human Authority's explicit instruction",
+  "source_repository_main_at_transfer": "63e7ea8d0c90",
+  "originals_retained_in_source": true,
+  "note": "Copies are byte-identical to the source blobs. The originals stay in ARGO-KOP; nothing was deleted there. Memory/Family_House is protected-by-nature and removing a first-person record would need its own governed transaction, which this transfer is not.",
+  "records": [
+    {
+      "file": "records/2026-11-02__copilot-quran-knowledge-wisdom-source-first.json",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Memory/Family_House/THOTH/Original_Events/2026-11-02__copilot-quran-knowledge-wisdom-source-first.json",
+      "git_blob_sha1": "3b68d0fb0b460892949ec93a279bf360a5fdc81b",
+      "bytes": 1547
+    },
+    {
+      "file": "records/2026-11-02__copilot-tadabbur-transfer-blocked.json",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Memory/Family_House/THOTH/Original_Events/2026-11-02__copilot-tadabbur-transfer-blocked.json",
+      "git_blob_sha1": "66b0bd8e9ed5c1c96d7d142744ca7a92119b6915",
+      "bytes": 3104
+    },
+    {
+      "file": "records/2026-11-06_THOTH_QURAN_FIRST_TADABBUR_OWNER_COPILOT_SOURCE_NOTE.md",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Docs/Analysis/2026-11-06_THOTH_QURAN_FIRST_TADABBUR_OWNER_COPILOT_SOURCE_NOTE.md",
+      "git_blob_sha1": "cc22061eb9ae833d602a1a1323c2ac0317bccf09",
+      "bytes": 19586
+    },
+    {
+      "file": "records/2026-11-06__thoth-quran-first-tadabbur-owner-corrections-and-guarded-capture.json",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Memory/Family_House/THOTH/Original_Events/2026-11-06__thoth-quran-first-tadabbur-owner-corrections-and-guarded-capture.json",
+      "git_blob_sha1": "cb27e5cb373709353f08e2447762a9a27cff77ca",
+      "bytes": 4375
+    }
+  ]
+}

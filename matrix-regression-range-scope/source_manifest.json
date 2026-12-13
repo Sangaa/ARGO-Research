@@ -1,0 +1,22 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "matrix-regression-range-scope",
+  "transferred_on": "2026-11-28",
+  "transferred_by": "Explicit Owner instruction; current task executed under THOTH role invocation; session identity UNKNOWN/UNREGISTERED",
+  "original_author": "CLAUDE",
+  "seat_id": "THOTH (curator role invoked)",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; no repository TASK_ID supplied",
+  "source_repository_main": "Sangaa/ARGO-KOP@1d26eff47733acdb60dc980d13f0183d58c89a39",
+  "originals_retained_in_source": true,
+  "transfer_method": "UTF-8 text copy; target blob SHA required to match source Git blob SHA",
+  "records": [
+    {
+      "file": "MATRIX_REGRESSION_RANGE_SCOPING_2026-11-26.md",
+      "source_repository": "Sangaa/ARGO-KOP (private)",
+      "source_path": "Execution/Research/CLAUDE/MATRIX_REGRESSION_RANGE_SCOPING_2026-11-26.md",
+      "git_blob_sha1": "dc9924f028ca1fd7926d822632ee58468951498c",
+      "bytes": 4733
+    }
+  ]
+}

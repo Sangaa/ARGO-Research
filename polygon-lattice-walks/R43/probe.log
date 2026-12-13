@@ -1,0 +1,9 @@
+uniform cases: 108 exact formula checks: 1680
+supermodular marginal checks: 131220
+greedy counterexample cases: 98
+N=100 k=3 retained 10 no recovery 0.00074212 50% recovery 0.16600186
+N=100 k=3 retained 20 no recovery 0.00705009 50% recovery 0.21527520
+N=100 k=3 retained 50 no recovery 0.12121212 50% recovery 0.42045455
+N=100 k=3 retained 80 no recovery 0.50810142 50% recovery 0.72790662
+N=100 k=3 retained 100 no recovery 1.00000000 50% recovery 1.00000000
+all exact assertions passed; printed decimals are numerical proxies

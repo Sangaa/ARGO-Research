@@ -1,0 +1,61 @@
+{
+  "schema": "argo-research-source-manifest/v1",
+  "snapshot_commit": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+  "created_on": "2026-11-29",
+  "records": [
+    {
+      "path": "rr-z-destructive-sensing/records/PAPER_TECHNICAL_NOTE_RR_Z_AMORTIZED_DESTRUCTIVE_SENSING_2026-10-07.md",
+      "blob_sha": "b8c04e048a4bac9a0f2b7be6ea353855d6cafd6a",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/rr-z-destructive-sensing/records/PAPER_TECHNICAL_NOTE_RR_Z_AMORTIZED_DESTRUCTIVE_SENSING_2026-10-07.md"
+    },
+    {
+      "path": "gold-market/R11/R11_2026-11-29_PRIMARY_TIMESTAMP_FROM_THE_ID.md",
+      "blob_sha": "416906f7bfa6f1d9227bee3fb9ca57508e33e948",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/gold-market/R11/R11_2026-11-29_PRIMARY_TIMESTAMP_FROM_THE_ID.md"
+    },
+    {
+      "path": "failure-request-observation/R02_VALIDATION_AND_FINITE_SAMPLE_BOUNDS.md",
+      "blob_sha": "4761d42bbf4594563c073218c2d127f2afcd3bcb",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/failure-request-observation/R02_VALIDATION_AND_FINITE_SAMPLE_BOUNDS.md"
+    },
+    {
+      "path": "failure-request-observation/R03_HETEROGENEOUS_CAPTURE_BOUNDS.md",
+      "blob_sha": "8c95095710147f53c58ceb628a8c425b1175fea5",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/failure-request-observation/R03_HETEROGENEOUS_CAPTURE_BOUNDS.md"
+    },
+    {
+      "path": "pascal-singmaster/referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md",
+      "blob_sha": "1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/pascal-singmaster/referee/SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md"
+    },
+    {
+      "path": "active-perception/blackwell-order/RESEARCH_COUPLING_CUBE_EXACT_BOUNDARY_CLASSIFICATION.md",
+      "blob_sha": "fe758b17a613fcca6447df0e210fe24535ffce5b",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/active-perception/blackwell-order/RESEARCH_COUPLING_CUBE_EXACT_BOUNDARY_CLASSIFICATION.md"
+    },
+    {
+      "path": "polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md",
+      "blob_sha": "6775c3aa9b422919f439ba4d47ce1fdac68b91e5",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md"
+    },
+    {
+      "path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009C_AHILLA_MAWAQIT_BRIDGE_MICROPASS_2026-10-14.md",
+      "blob_sha": "d1825d10c301157c18d1450b6cd3d1636fbf3ef9",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009C_AHILLA_MAWAQIT_BRIDGE_MICROPASS_2026-10-14.md"
+    },
+    {
+      "path": "voynich-geometric-patterns/2026-10-24/VOYNICH_GEOMETRY_SESSION_REDACTED_DERIVATIVE.md",
+      "blob_sha": "151e446d89be07d0fa7681951fff0ac7d254f07e",
+      "revision": "a6471f49094f8ee74a11c79d14f2b74e2af6d2ee",
+      "source_url": "https://github.com/Sangaa/ARGO-Research/blob/a6471f49094f8ee74a11c79d14f2b74e2af6d2ee/voynich-geometric-patterns/2026-10-24/VOYNICH_GEOMETRY_SESSION_REDACTED_DERIVATIVE.md"
+    }
+  ]
+}

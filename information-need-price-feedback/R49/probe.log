@@ -1,0 +1,9 @@
+R49 bounded recurrence checks; exact rational arithmetic
+immediate_feedback_alpha=1 next_error_multiplier=0 deadbeat=True
+one_step_delay_alpha=1/4 jury_stable=True
+one_step_delay_alpha=1/2 jury_stable=True
+one_step_delay_alpha=1 jury_stable=False
+one_step_delay_alpha=5/4 jury_stable=False
+alpha=1_one_step_delay_cycle=0,-1,-1,0,1,1
+cycle_repeats_after=6
+LIMIT: finite arithmetic checks only; Jury theorem supplies the general stability proof.

@@ -1,0 +1,10 @@
+robust allocation cases: 4875 exact comparisons: 34125
+n | known tests (p=1%) | miss | known tests (p in [0,1]) | worst miss
+5 5 0.0103168 1 0.6561
+10 5 0.0062217 1 0.387420489
+20 6 0.00235103925 2 0.150094635
+50 7 0.000120424637 4 0.00785516721
+100 10 8.6314948e-07 7 5.55332867e-05
+zero-sensitivity floor checks: 51
+single hidden witness subset checks: 1022
+all exact assertions passed; displayed decimals are numerical proxies

@@ -1,0 +1,49 @@
+Sanity: does the factor form reproduce the archive's shifted()?
+==============================================================================
+   mismatches: 0   -> the factor form IS the archive's polynomial
+
+(2) Do the signed coefficients really give P(-L,Q)<0<P(R,Q) for all Q>=H?
+==============================================================================
+   t=21..40, X up to 1e6: violations 0
+
+(3) Are the left factors affine INCREASING in W, making positivity an
+    up-set and dP/dW > 0 -- including at |W| > 24?
+==============================================================================
+   factor slope in W is exactly 1 everywhere tested : yes
+   positivity of all factors is an up-set           : yes
+   P strictly increasing in W, incl. |W| > 24       : yes
+
+(5) The squeeze: with W <= -L or W >= R, can P ever be 0 at Q >= H?
+==============================================================================
+   zeros found outside the open bracket at Q >= H: 0
+
+VERDICT -- computed from the counters above, not written ahead of them
+==============================================================================
+   PASS  factor form matches the archive
+   PASS  endpoint signs hold for all Q >= H
+   PASS  factor slope in W is exactly 1
+   PASS  factor positivity is an up-set
+   PASS  P strictly increasing in W
+   PASS  no zeros outside the bracket at Q >= H
+
+   6/6 of the testable steps hold.
+   The chain is elementary once each left factor is seen to be affine
+   with slope 1 in W: a product of positive affine-increasing factors
+   increases, so no asymptotic or leading-coefficient argument is
+   needed -- exactly as HORUS and THOTH say.
+
+NOT CHECKED HERE, and now the only thing left:
+   the LATTICE LEMMA (V3 section 6) forcing an actual admissible W
+   outside the open bracket. Everything above is conditional on it. It
+   is a congruence argument, so a finite sweep cannot settle it and this
+   file does not pretend to. #190 verified the bracket TABLE against this
+   repository's own residue machinery, which checks the lemma's OUTPUT
+   and not its derivation.
+
+A DEFECT IN THIS PROBE'S OWN FIRST RUN, kept because it is the point:
+   the W list was not sorted, so a step from -8 to -24 was read as
+   increasing and 80 phantom non-monotonicities were reported -- and the
+   verdict text printed 'every step holds' anyway, because it was written
+   before the numbers. The list is sorted now and the verdict is computed
+   from the counters. A probe that can contradict its own output is not a
+   check.

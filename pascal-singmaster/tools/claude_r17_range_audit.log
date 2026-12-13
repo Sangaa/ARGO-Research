@@ -1,0 +1,28 @@
+1. Does bisection find every root, or only the ones its cap allows?
+========================================================================================
+   brute force over the FULL k range 0..n, against solve_row's bisection
+   2472 (t, n) pairs brute-forced over the full k range
+   missed by bisection: 0   spurious: 0
+
+2. Is _diff actually monotone in k, as bisection requires?
+========================================================================================
+   non-monotone (t, n) pairs inside the bisection interval: 0
+
+3. The hardcoded m < 400. Does it ever fail to find an endpoint?
+========================================================================================
+   (t, w0) pairs where factors_positive_from returns None: 0
+   -> None is returned silently. Whatever consumes it must be checked:
+      a cap that returns None is only safe if the caller refuses to
+      proceed, and is a hole if the caller treats it as 'no constraint'.
+
+4. How close does the real answer sit to the cap?
+========================================================================================
+     t   largest m needed    cap   margin
+     1                  1    400      399
+     5                  4    400      396
+     9                  8    400      392
+    13                 12    400      388
+    17                 16    400      384
+    21                 20    400      380
+    25                 23    400      377
+    29                 27    400      373

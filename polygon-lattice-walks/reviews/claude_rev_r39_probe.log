@@ -1,0 +1,62 @@
+C1. query cost: R39's leave-one-out scan against group testing on the SAME oracle
+        n  |S|  R39 queries  group test   ratio  both correct?
+        8    2            9           7     1.3x  True
+        8    3            9          13     0.7x  True
+        8    5            9          13     0.7x  True
+       16    2           17          15     1.1x  True
+       16    3           17          19     0.9x  True
+       16    5           17          25     0.7x  True
+       32    2           33          19     1.7x  True
+       32    3           33          23     1.4x  True
+       32    5           33          33     1.0x  True
+       64    2           65          23     2.8x  True
+       64    3           65          25     2.6x  True
+       64    5           65          41     1.6x  True
+      128    2          129          27     4.8x  True
+      128    3          129          35     3.7x  True
+      128    5          129          49     2.6x  True
+      256    2          257          27     9.5x  True
+      256    3          257          41     6.3x  True
+      256    5          257          61     4.2x  True
+      512    2          513          35    14.7x  True
+      512    3          513          49    10.5x  True
+      512    5          513          75     6.8x  True
+
+    group testing is cheaper in 16/21 rows, best saving 15x.
+    MY FIRST VERSION OF THIS CLAIM WAS TOO WIDE AND THE RUN CAUGHT IT.
+    The scan WINS on the small rows: [(8, 3), (8, 5), (16, 3), (16, 5), (32, 5)]
+    -- at n=8 the whole coordinate set costs 9 queries and bisection pays
+    for its own bookkeeping. The supportable claim is therefore bounded:
+    group testing beats the scan STRICTLY for every measured n >= 64; at
+    n = 32 it wins for |S| in (2,3) and TIES at |S| = 5 ([(32, 5)]); below
+    that the scan wins. The crossover moves right as |S| grows. The claim
+    is 'cheaper above a crossover this run locates', not 'always cheaper'.
+    R39's n+1 is linear in the NUMBER OF COORDINATES. The oracle's answer
+    carries one bit, and S needs about |S|*log2(n/|S|) bits, so the scan
+    pays n queries for an answer worth far fewer. The promise R39 already
+    assumes -- one monomial, exact oracle -- is what makes bisection legal.
+    C1 does not contradict R39: it says the stated n+1 is an upper bound
+    that is not of the right order, which is exactly what R39 left open.
+
+C2. the two-mechanism counterexample, counted exactly
+    inputs total        : 16
+    separating inputs   : 4  [(0, 0, 1, 1), (0, 1, 0, 1), (1, 0, 1, 0), (1, 1, 0, 0)]
+    agreeing inputs     : 12
+    A - B = (x1-x4)(x2-x3) on every input: True
+    R39's own stated facts, checked here before adding anything:
+      ok   both vanish on the zero vector
+      ok   both vanish on every singleton
+      ok   both are 2 on all ones
+      ok   both are 1 on every input with exactly one zero
+      ok   the ten calibration/discovery inputs are identical
+    so ONE well-chosen query separates, and a uniform random probe
+    separates with probability 4/16 = 0.25.
+    R39 says the four two-active inputs separate them, which is true; the
+    sharper statement is that those four are ALL of them, that any single
+    one suffices, and that a blind prober faces 1/4 per draw -- i.e. about
+    10 random probes for 95% confidence of noticing two mechanisms at all.
+    P(at least one separation in 10 uniform probes) = 0.9437
+
+======================================================================
+PASS -- both counter-claims hold as stated. Exact integer arithmetic;
+one fixed seed (39) for the C1 instances; C2 is exhaustive over the cube.

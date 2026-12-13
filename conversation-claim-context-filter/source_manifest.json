@@ -1,0 +1,15 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "conversation-claim-context-filter",
+  "transferred_on": "2026-11-28",
+  "provenance_class": "PRIVATE_SOURCE_REDACTED_DERIVATIVE",
+  "curator_role": "THOTH (invoked by user)",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; no repository TASK_ID supplied",
+  "source_repository": "Sangaa/ARGO-KOP (private)",
+  "source_record": "MAAT_CONTEXT_FILTER_V1_20261014.md",
+  "source_git_blob_sha1": "3ee52244398d79e6352f342b5afb4962bde7e91b",
+  "derivative_method": "Abstract method and study proposal only; private applied interpersonal vignette and identifying details omitted",
+  "original_retained_in_source": true,
+  "study_status": "PROPOSED; NOT APPROVED FOR OPERATION; NO EXPERIMENT OR RESULTS"
+}

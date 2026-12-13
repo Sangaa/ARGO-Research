@@ -1,0 +1,59 @@
+PART 1 -- pure relay (f = 1): k reports, one observation
+  s        k   naive P(C)    correct P(C)   probability error   log-odds error factor
+  11/20     5  0.731717      0.550000      0.181717          (s/(1-s))^4
+  3/5       5  0.883636      0.600000      0.283636          (s/(1-s))^4
+  7/10      5  0.985748      0.700000      0.285748          (s/(1-s))^4
+  4/5       5  0.999024      0.800000      0.199024          (s/(1-s))^4
+  9/10      5  0.999983      0.900000      0.099983          (s/(1-s))^4
+  19/20     5  1.000000      0.950000      0.050000          (s/(1-s))^4
+  99/100    5  1.000000      0.990000      0.010000          (s/(1-s))^4
+
+  (P1) log-odds inflation is exactly (k-1)*log(s/(1-s)):
+    ok   s=3/5    k= 2  odds inflation = 3/2 = (s/(1-s))^1
+    ok   s=3/5    k= 5  odds inflation = 81/16 = (s/(1-s))^4
+    ok   s=3/5    k=10  odds inflation = 19683/512 = (s/(1-s))^9
+    ok   s=9/10   k= 2  odds inflation = 9 = (s/(1-s))^1
+    ok   s=9/10   k= 5  odds inflation = 6561 = (s/(1-s))^4
+    ok   s=9/10   k=10  odds inflation = 387420489 = (s/(1-s))^9
+    P1 HOLDS (exact identity, every case above)
+
+PART 2 -- (P2) where is the PROBABILITY error largest? k = 5, fine sweep of s
+  error at s = 0.505  : 0.019980
+  error at s = 0.645  : 0.306922   <-- maximum
+  error at s = 0.995  : 0.005000
+  peak is strictly interior: True
+  error is non-monotonic in s: True
+  peak location by k:
+    k= 2  peak at s = 0.745   max error = 0.150129
+    k= 3  peak at s = 0.695   max error = 0.227069
+    k= 5  peak at s = 0.645   max error = 0.306922
+    k=10  peak at s = 0.590   max error = 0.384411
+    k=20  peak at s = 0.555   max error = 0.433084
+  peak moves toward s = 1/2 as k grows: True
+
+PART 3 -- partial fidelity: when does a relay carry real information?
+  k = 5, s = 7/10. Genuine observation count n = 1 + (k-1)*(1-f).
+   f      n    correct P(C)   naive P(C)   error
+  1      1    0.700000     0.985748    0.285748
+  3/4    2    0.844828     0.985748    0.140920
+  1/2    3    0.927027     0.985748    0.058721
+  1/4    4    0.967365     0.985748    0.018383
+  0      5    0.985748     0.985748    0.000000
+  error vanishes exactly at f = 0 (fully independent): True
+
+VERDICT (derived from the measurements above)
+  THE RULE IS RIGHT, AND ITS MAGNITUDE IS NOT WHERE INTUITION PUTS IT.
+  P1 confirmed: breaking the rule multiplies the posterior ODDS by
+    (s/(1-s))^(k-1) exactly -- unbounded as s -> 1.
+  P2 confirmed: but in PROBABILITY the damage peaks at moderate
+    reliability (k=5: s ~ 0.65) and shrinks toward both ends.
+    At high s one report already saturates the posterior, so there is
+    little room left to inflate. The rule therefore bites hardest on
+    MIDDLING sources, not on the most reliable ones.
+  And the peak drifts toward s = 1/2 as the relay chain lengthens: True
+
+SCOPE: one aggregation error under one symmetric-reliability relay model.
+  No deception, no selection, no shared bias beyond relay structure.
+  Says nothing about either record's redacted interpersonal subject matter.
+
+PROBE=PASS

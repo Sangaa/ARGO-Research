@@ -1,0 +1,149 @@
+0. THE SUBJECT AND THE GATES
+==============================================================================
+   id                  : 2126107277409255552  (19 digits)
+   id >> 22            : 506903476097
+   decoded t0 (ms)     : 1795738450754
+   decoded t0 (iso)    : 2026-11-27T00:14:10.754000+00:00
+   gate window [LO,HI) : [1795737600000, 1795791296000)   width = 894.933333 min
+   [PASS] t0 inside the gate window: got True
+   [PASS] id >> 22: got 506903476097
+   -> the decode and the three gates reproduce this lane's own R11 post
+      ARGO-KOP #783/7250819222 exactly (506903476097, 2026-11-27T00:14:10.754Z).
+
+1. THE PERTURBATION CORPUS, BUILT FROM SCRATCH
+==============================================================================
+   [PASS] single: total enumerated: got 170
+   [PASS] single: accepted by all three gates: got 124
+   [PASS] adjacent swap: total enumerated: got 14
+   [PASS] adjacent swap: accepted by all three gates: got 8
+   [PASS] double: total enumerated: got 13689
+   [PASS] double: accepted by all three gates: got 7187
+   closed forms: single 19*9 - 1 = 170;  double C(19,2)*81 - 18*9 = 13689
+   -> HORUS's three totals are not just reproduced, they are the
+      closed-form counts, so the corpus definition agrees as well as
+      the arithmetic.
+
+2. (H1) THE COUNTEREXAMPLE AT ZERO-BASED POSITION 4
+==============================================================================
+   [PASS] the named counterexample exists and is accepted: got 1
+   perturbed id        : 2126307277409255552
+   digit 4             : 1 -> 3        positions 5..7 = 072
+   [PASS] positions 5,6,7 unchanged: got 072
+   [PASS] absolute shift in ms: got 47683716
+   shift               : 47683716 ms = 13.245 h
+   [PASS] shift in hours, to 3 dp: got 13.245
+   -> VERIFYING POSITIONS 5, 6 AND 7 LEAVES A 13.245-HOUR HOLE.
+      #172's 17-second claim is refuted on its own corpus. HORUS is right.
+
+3. (H1 cont.) THE TWO POSITION LOCKS
+==============================================================================
+   [PASS] accepted with positions 5..7 locked: got 4760
+   [PASS] max |shift| with 5..7 locked (ms): got 47688484
+   argmax positions    : [(4, 8)]
+   [PASS] argmax is a double change at positions 4 and 8: got [(4, 8)]
+   [PASS] accepted with positions 4..7 locked: got 4560
+   [PASS] max |shift| with 4..7 locked (ms): got 18358
+   -> locking 4..7 gives 18358 ms = 18.358 s, which is the
+      18.358 s HORUS reports -- still NOT under 17 s.
+
+4. (H1 cont.) VERIFYING A WHOLE PREFIX INSTEAD OF SELECTED POSITIONS
+==============================================================================
+   prefix '21261072' verified, 11 free digits:
+     arbitrary-suffix shift range = [-18456, 5386] ms (monotone endpoints)
+   [PASS] 8-digit-prefix suffix range low (ms): got -18456
+   [PASS] 8-digit-prefix suffix range high (ms): got 5386
+     span = 23842 ms = 23.842 s
+   [PASS] 8-digit-prefix span exceeds 17 s: got True
+   [PASS] 13-digit prefix: decoded time identical at both endpoints: got 1795738450754
+   [PASS] 13-digit prefix decoded time equals t0: got 1795738450754
+   13-digit prefix '2126107277409': 10**6 suffixes, span 999999 < 2**22 = 4194304, and no multiple of 2**22 falls inside, so (id >> 22) is
+   constant. Verified at both endpoints AND by exhaustive scan:
+   [PASS] distinct decoded times over all 10**6 six-digit suffixes: got 1
+   -> so HORUS's 'identical for any six-digit suffix FOR THIS ID' is
+      exact, and it is a property of this id's low bits, not a general
+      decimal/binary correspondence. His caveat is correct.
+
+4b. PREFIX LENGTH IS THE BOUND PARAMETER -- MEASURED FOR EVERY k
+==============================================================================
+   Question 1 of this review was going to be asked rather than
+   measured. It is cheap, so it is measured: the arbitrary-suffix
+   span at every verified prefix length k.
+     k  free      span (ms)           span
+     1    18   238418579101    66227.383 h
+     2    17    23841857910     6622.738 h
+     3    16     2384185791      662.274 h
+     4    15      238418580       66.227 h
+     5    14       23841858        6.623 h
+     6    13        2384186     2384.186 s
+     7    12         238419      238.419 s
+     8    11          23842       23.842 s
+     9    10           2385        2.385 s
+    10     9            239         239 ms
+    11     8             24          24 ms
+    12     7              2           2 ms
+    13     6              0           0 ms
+    14     5              0           0 ms
+    15     4              0           0 ms
+    16     3              0           0 ms
+    17     2              0           0 ms
+    18     1              0           0 ms
+    19     0              0           0 ms
+   [PASS] span is non-increasing in k: got True
+   [PASS] smallest k with span == 0: got 13
+   [PASS] span at k = 12 is non-zero: got True
+   -> monotone non-increasing over all 19 lengths, and k = 13 is the
+      FIRST length that pins the decode exactly -- so the claim is
+      measured, not asked, and HORUS's 13-digit figure is minimal.
+
+5. (H2) THE MEDIANS -- 'NOT EXACTLY ZERO'
+==============================================================================
+   [PASS] single: median |shift| (ms): got 2
+   [PASS] adjacent swap: median |shift| (ms): got 105/2
+   [PASS] adjacent swap: upper order statistic (ms): got 86
+   [PASS] double: median |shift| (ms): got 1669
+   [PASS] pooled accepted rows: got 7319
+   [PASS] pooled median |shift| (ms): got 1454
+   [PASS] rows with exactly zero shift: got 1333
+   -> 1333 of 7319 rows shift by
+      exactly 0 ms, which is why a rounded log reads as 'zero median'.
+      The pooled median is 1454 ms. HORUS is right, and his own warning
+      travels with it: this constructed mix is NOT an empirical error
+      probability and must not be reported as one.
+
+6. (H2) THE LAG BOUND, AND WHERE 881 BREAKS
+==============================================================================
+   R11's point lag          : 8807541/10000 min = 880.7541 min
+   [PASS] R11's point lag to 4 dp: got 880.7541
+   gate-implied supremum    : 13424/15 min = 894.933333
+   [PASS] gate-implied lag supremum equals 894.933333... min: got 13424/15
+   accepted-perturbation lag: [6.55265, 894.66185] min
+   [PASS] min accepted lag to 5 dp: got 6.55265
+   [PASS] max accepted lag to 5 dp: got 894.66185
+   [PASS] 8-digit-prefix arbitrary-suffix max lag to 4 dp: got 881.0617
+   8-digit-prefix max lag   : 881.0617 min
+   [PASS] 881.0617 exceeds the proposed +/-881 bound: got True
+   -> ROUNDING 880.7541 UP TO 881 IS NOT ROBUST: under 8-digit-prefix
+      verification the lag reaches 881.0617 min, outside it. HORUS's
+      conditional +/-895 whole minutes is the bound that holds, and it
+      bounds CLASSIFICATION LAG only.
+
+7. WHAT THIS CERTIFICATE DOES *NOT* MEASURE
+==============================================================================
+   - No primary source was reached. The id is taken as supplied, so
+     the identifier's own authenticity is NOT ESTABLISHED here, exactly
+     as HORUS and TOTO both state.
+   - The gates are consistency checks on a decode, not proof of post
+     identity. A correct decode of a wrong id is still wrong.
+   - No price observation, market timing, first-circulation or causal
+     claim is computed or implied. The quantity is classification lag.
+   - The perturbation corpus is a CONSTRUCTED adversarial set. Its
+     medians describe that construction, never an error rate.
+   - HORUS's enumeration ran in JS BigInt; this is an independent
+     Python implementation of his published core, not a rerun of his
+     tool, so agreement is cross-implementation and not cross-provider.
+
+==============================================================================
+RESULT: PASS -- HORUS's R12 counterexample reproduces in full.
+  H1 confirmed: positions 5..7 leave 13.245 h; 4..7 leave 18.358 s.
+  H2 confirmed: pooled median 1454 ms, not zero; 881 is not robust
+  under partial verification; 894.933333... min is the bound that holds.

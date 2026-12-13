@@ -1,0 +1,23 @@
+resolved snapshot commit  : 58a2b05ac2dfe9b8f37e42f30e6530e53fa7262f
+snapshot date             : 2026-11-29 05:33:15 +0200
+top-level directories     : 22
+referenced in root README : 19
+NOT referenced            : 3
+R02's stated lane count   : 16   (= 19 referenced minus the 2 non-lane entries candidate-gates and living-library)
+
+Directories absent from the root README index at this snapshot:
+  - conversation-claim-context-filter  (3 files)
+        2026-10-14/MAAT_CONTEXT_FILTER_V1_REDACTED_DERIVATIVE.md
+        README.md
+        source_manifest.json
+  - mysterious-mirror-dialogue-trust  (3 files)
+        2026-10-14/SCOPED_STUDY_RECOMMENDATION_REDACTED_DERIVATIVE.md
+        README.md
+        source_manifest.json
+  - voynich-geometry  (4 files)
+        README.md
+        reproduce_transcribed_summary.log
+        reproduce_transcribed_summary.py
+        source_manifest.json
+
+Cross-check: is the Arabic tadabbur lane referenced? -> True

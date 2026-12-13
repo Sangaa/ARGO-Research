@@ -1,0 +1,171 @@
+{
+  "schema": "argo-historical-research-transfer/v1",
+  "transferred_on": "2026-11-29",
+  "source_repository": "Sangaa/ARGO-KOP",
+  "originals_retained_in_source": true,
+  "transfer_class": "source-preserving / non-canonical",
+  "content_validation": "NOT performed by transfer",
+  "scope": "Lunar calendar, manazil, Ramadan, and naked-eye sky-observation records (October 2026)",
+  "records": [
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_CALENDAR_MANAZIL_QURAN_OBSERVATION_CIVILIZATION_GRID_2026-10-11.md",
+      "source_blob_sha": "7e0148e5936d0d438f4b216cb37ebe3fcd94abd3",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_CALENDAR_MANAZIL_QURAN_OBSERVATION_CIVILIZATION_GRID_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 8224
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_CALENDAR_MANAZIL_REFOCUS_NOTE_2026-10-10.md",
+      "source_blob_sha": "2554f49523556db352ec79c2f7fbb29bf106858d",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_CALENDAR_MANAZIL_REFOCUS_NOTE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4717
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_CALENDAR_MANAZIL_RESEARCH_PASS_002_2026-10-10.md",
+      "source_blob_sha": "579d06c74c139e8e74bd7b7fa0199bbace100b3a",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_CALENDAR_MANAZIL_RESEARCH_PASS_002_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 5855
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_CALENDAR_QURAN_LEXICAL_OCCURRENCE_GRID_2026-10-11.md",
+      "source_blob_sha": "14f8b54412e51c3beaf17c6a50c30fe462c178f6",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_CALENDAR_QURAN_LEXICAL_OCCURRENCE_GRID_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 5339
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_MANSIONS_ANCIENT_USAGE_AND_MODERN_MAPPING_2026-10-10.md",
+      "source_blob_sha": "42c3ebbbc083ef15b2a5757a878d1c95dd577a3d",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_MANSIONS_ANCIENT_USAGE_AND_MODERN_MAPPING_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 8057
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_MANSIONS_NUMERIC_FIRST_PASS_2026-10-10.md",
+      "source_blob_sha": "5c831ce3d89ae29084dfd619d513c3f10f07fb01",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_MANSIONS_NUMERIC_FIRST_PASS_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 5277
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_LUNAR_SOURCE_HYGIENE_NON_NASA_BASELINE_2026-10-10.md",
+      "source_blob_sha": "3cfe4de66b8dd2edb52561a40f1e30156e6edd83",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_LUNAR_SOURCE_HYGIENE_NON_NASA_BASELINE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4095
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_NAKED_EYE_SKY_COMPUTATION_NOTE_2026-10-10.md",
+      "source_blob_sha": "331072de46cbb2556a0f92d5951cfb9a23430902",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_NAKED_EYE_SKY_COMPUTATION_NOTE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 3739
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_RAMADAN_EQUINOX_2026_ANCHOR_TEST_NOTE_2026-10-10.md",
+      "source_blob_sha": "84ef29bc4c82f4effc448af86048f629d8b0ff05",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_RAMADAN_EQUINOX_2026_ANCHOR_TEST_NOTE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4198
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_RAMADAN_EQUINOX_DEFINITION_AND_13_19_DAY_DISAMBIGUATION_2026-10-10.md",
+      "source_blob_sha": "10d7bca9b8e7ea90d7edef54b58cb10e5c5c34f5",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_RAMADAN_EQUINOX_DEFINITION_AND_13_19_DAY_DISAMBIGUATION_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4549
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_RAMADAN_SUHAIL_NASI_HYPOTHESIS_NOTE_2026-10-10.md",
+      "source_blob_sha": "ed9cdb7b50f6e5e0817806e63993b6b3c4f53176",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_RAMADAN_SUHAIL_NASI_HYPOTHESIS_NOTE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 5157
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_SESSION_SLEEP_HANDOFF_LUNAR_CALENDAR_MANAZIL_2026-10-10.md",
+      "source_blob_sha": "56d81fd90c6eafe3786d449fd23ae723f64d8ef0",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_SESSION_SLEEP_HANDOFF_LUNAR_CALENDAR_MANAZIL_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 7301
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_ZERO_LINE_QURAN_YUNUS_10_5_ADDENDUM_2026-10-10.md",
+      "source_blob_sha": "ad4ee098377f9fb25385b914d7fcca19f6d2be2a",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_ZERO_LINE_QURAN_YUNUS_10_5_ADDENDUM_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 3204
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_ZERO_LINE_QURAN_YUNUS_10_5_CORRECTION_AND_MANAZIL_RESEARCH_2026-10-10.md",
+      "source_blob_sha": "3e97b0c5cb9f4032cca5b9c943da628ebb63ae58",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_ZERO_LINE_QURAN_YUNUS_10_5_CORRECTION_AND_MANAZIL_RESEARCH_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 3389
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_ZERO_LINE_SIX_VS_SEVEN_CALENDAR_HYPOTHESIS_NOTE_2026-10-10.md",
+      "source_blob_sha": "42aff02bc9e676ed99e5865bf55a9f4d4b6d96cb",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_ZERO_LINE_SIX_VS_SEVEN_CALENDAR_HYPOTHESIS_NOTE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 3556
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_ZERO_LINE_YUNUS_10_5_CALCULATION_SCOPE_CORRECTION_2026-10-10.md",
+      "source_blob_sha": "78ceff055710a33818fc31e99cbe72877fd81a04",
+      "destination_path": "تدبرات/studies/2026-10__lunar-calendar-manazil/records/THOTH_ZERO_LINE_YUNUS_10_5_CALCULATION_SCOPE_CORRECTION_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 2877
+    }
+  ]
+}

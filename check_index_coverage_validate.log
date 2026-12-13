@@ -1,0 +1,15 @@
+before the indexing fix      f9464b2a467f  top-level unindexed=0  second-level unindexed=9  -> FAIL
+        - adaptive-diagnostics/F05_EVIDENCE_NATIVE_LOG  (4 files)
+        - adaptive-diagnostics/F06_AMBIGUOUS_SUCCESS_IDEMPOTENCY  (4 files)
+        - adaptive-diagnostics/F07_BOUNDED_SELF_REPAIR  (4 files)
+        - adaptive-diagnostics/F08_LONGITUDINAL_PATTERN_DIAGNOSIS  (4 files)
+        - adaptive-diagnostics/F09_MINIMUM_DIAGNOSTIC_HISTORY  (3 files)
+        - adaptive-diagnostics/F10_ADAPTIVE_EVIDENCE_RETENTION  (3 files)
+        - adaptive-diagnostics/F11_INTEGRATED_DIAGNOSTIC_RECOVERY_CANDIDATE  (5 files)
+        - adaptive-diagnostics/F13_LITERATURE_NOVELTY_BOUNDARY  (2 files)
+        - pascal-singmaster/toto-sparks  (25 files)
+after the indexing fix       6f7c7cadde9a  top-level unindexed=0  second-level unindexed=0  -> PASS
+
+discriminating: True
+The depth-2 rule fires on the nine folders that really were unreachable
+and passes once they are indexed, so it is not vacuous.

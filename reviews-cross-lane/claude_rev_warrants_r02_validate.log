@@ -1,0 +1,8 @@
+historical snapshot  58a2b05ac2df  dirs=22  unindexed=3  -> FAIL
+      - conversation-claim-context-filter  (3 files)
+      - mysterious-mirror-dialogue-trust  (3 files)
+      - voynich-geometry  (4 files)
+live HEAD            66c044734545  dirs=27  unindexed=0  -> PASS
+
+The rule fires on the real historical case and passes on live main,
+so the check is discriminating, not vacuous.

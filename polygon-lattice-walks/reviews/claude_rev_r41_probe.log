@@ -1,0 +1,94 @@
+A. R41's own numbers, reproduced
+   deterministic certificate threshold k >= m - d + 1, by exhaustive check
+   mismatches with k >= m-d+1 over m=1..8, all d, all k: 0
+
+   the published audit-budget table, m = 100, miss <= 1/20
+     d =  1: smallest k =  95   R41 says  95   ok   miss = 0.050000
+     d =  2: smallest k =  78   R41 says  78   ok   miss = 0.046667
+     d =  5: smallest k =  45   R41 says  45   ok   miss = 0.046206
+     d = 10: smallest k =  25   R41 says  25   ok   miss = 0.047887
+     d = 20: smallest k =  13   R41 says  13   ok   miss = 0.044320
+
+B. C1 — that bound is the MINIMAX VALUE, not one method's property
+   The audit is a zero-sum game. The adversary picks the discrepancy set D
+   with |D| = d; the auditor picks the queried set Q with |Q| = k; the audit
+   MISSES exactly when Q and D are disjoint. Two one-line computations bracket
+   the value from both sides:
+
+     AUDITOR plays uniform over k-subsets. For ANY fixed D,
+         P(Q disjoint from D) = C(m-d,k) / C(m,k).
+     So the auditor guarantees at most that, whatever the adversary does.
+
+     ADVERSARY plays uniform over d-subsets. For ANY fixed Q,
+         P(D disjoint from Q) = C(m-k,d) / C(m,d).
+     So the adversary forces at least that, whatever the auditor does.
+
+   And the two are the SAME number, because both equal
+         (m-d)! (m-k)! / ( m! (m-d-k)! ).
+   Upper bound equals lower bound, so it is the value, and uniform is optimal
+   for both players.
+   the identity C(m-d,k)/C(m,k) == C(m-k,d)/C(m,d): 364 exact pairs, 0 mismatch
+
+   and a brute-force confirmation on small instances, over ALL pure
+   strategies rather than by the argument above:
+     m   d   k   value C(m-d,k)/C(m,k)  max over D of uniform-Q  min over Q of uniform-D
+     5   2   2                    3/10                     3/10                     3/10
+     6   2   3                     1/5                      1/5                      1/5
+     6   3   2                     1/5                      1/5                      1/5
+     7   3   3                    4/35                     4/35                     4/35
+     8   2   4                    3/14                     3/14                     3/14
+   upper = lower = the stated expression in every case, so the game value
+   is pinned and uniform sampling is minimax-optimal.
+
+   WHY THIS MATTERS AND IS NOT PEDANTRY. R41 calls the expression "a conditional
+   detection guarantee, not a posterior probability". True, and the caution is
+   right. But a reader can still ask "could a cleverer audit of the same size do
+   better?" -- and R41 does not answer it. The answer is NO, and that converts
+   the number from a property of one procedure into a FLOOR on the whole problem.
+   A floor is what a budget argument needs: it says the cost cannot be argued
+   down by a better method, only by a stronger promise d or a different oracle.
+
+C. C2 — the price of certainty, which R41 never places side by side
+   m = 100.  certainty = m - d + 1.  95% confidence = smallest k with
+   miss <= 1/20.
+
+     d  certainty k   95% k   ratio   miss at the 95% k
+     1          100      95    1.1x            0.050000
+     2           99      78    1.3x            0.046667
+     5           96      45    2.1x            0.046206
+    10           91      25    3.6x            0.047887
+    20           81      13    6.2x            0.044320
+    50           51       5   10.2x            0.028142
+
+   widest gap at d = 50: 51 coordinates for certainty
+   against 5 for 95%, a factor of 10.2.
+   Both numbers are in R41. Their ratio is not, and the ratio is the
+   decision: certainty is bought at several times the price of near-
+   certainty.
+
+   AND THE DIRECTION IS THE OPPOSITE OF WHAT I FIRST WROTE. My draft said
+   the premium grows as the promise d WEAKENS. The table says the reverse
+   and I had the sign backwards: a larger d is a STRONGER promise -- any
+   wrong candidate is wrong in more places, so it is easier to catch --
+   and the premium rises with it, 1.1x at d=1 to 10.2x at d=50.
+
+   Corrected, the statement is sharper and more useful: the stronger the
+   promise, the more wasteful insisting on certainty becomes. Exactly
+   where sampling gets cheap is where demanding a full certificate costs
+   the most relative to what it adds. A lane about audit budgets should
+   have that sentence pointing the right way.
+
+D. What is NOT claimed
+   The minimax result is about this game only: a fixed candidate frozen
+   before the audit, exactly-d-or-more discrepancies, coordinate queries,
+   zero noise, sampling independent of the discrepancy locations. R41's
+   own warning stands unchanged and I repeat it rather than weaken it --
+   if the audit is chosen from previously observed data, or the candidate
+   is refit on it, neither R41's bound nor its minimax status applies.
+   Nothing here says h is probably true; both bounds are conditional on
+   the promise d, which must still be justified from outside.
+
+========================================================================
+PASS -- R41's threshold and its published table reproduce; the symmetry
+identity holds on 364 exact pairs; the game value is confirmed by
+brute force on five instances; and the certainty premium is measured.

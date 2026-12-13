@@ -1,0 +1,502 @@
+{
+  "schema": "argo-historical-research-transfer/v1",
+  "transferred_on": "2026-11-29",
+  "source_repository": "Sangaa/ARGO-KOP",
+  "originals_retained_in_source": true,
+  "transfer_class": "source-preserving / non-canonical",
+  "content_validation": "NOT performed by transfer",
+  "scope": "Qur'anic temporal-operator THOTH records and Claude reviews (October 2026)",
+  "records": [
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_008E_DUHAHA_PRONOUN_CORRECTION_ADDENDUM_2026-10-11.md",
+      "source_blob_sha": "939be7788e1378b38e8e3b89c2b23f5d589bd990",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_008E_DUHAHA_PRONOUN_CORRECTION_ADDENDUM_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 4061
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_008E_JALA_USAGE_POLISH_EXPOSURE_AND_DUHAHA_REFRAME_2026-10-11.md",
+      "source_blob_sha": "06ab4e03c5d8c9f9dd670dc2e382221df80f4652",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_008E_JALA_USAGE_POLISH_EXPOSURE_AND_DUHAHA_REFRAME_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 4841
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_008F_GHSHW_NIGHT_DARKNESS_COUPLING_ADDENDUM_2026-10-11.md",
+      "source_blob_sha": "110f99e094bddc049c941a1342f484165412d427",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_008F_GHSHW_NIGHT_DARKNESS_COUPLING_ADDENDUM_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 3512
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_008I_CONTROL_ADDENDUM_NASAKH_MAHQ_AND_PAIRING_RULE_2026-10-12.md",
+      "source_blob_sha": "eba2095f4fdc057a7a337345d6288386c79dbabb",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_008I_CONTROL_ADDENDUM_NASAKH_MAHQ_AND_PAIRING_RULE_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 7327
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_009B_WEAKENING_AND_RESEARCH_PRIORITY_GATE_2026-10-14.md",
+      "source_blob_sha": "dc61a03144da41fec04db1ccd117b7c3c85e440f",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_009B_WEAKENING_AND_RESEARCH_PRIORITY_GATE_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 6780
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_CLAUDE_FOLLOWUP_RESPONSE_ADDAD_FULL_FORM_INVENTORY_AND_IHSA_CONTROL_2026-10-13.md",
+      "source_blob_sha": "bd6861780a5dbb0cfaabb3fab7bc8e1d56ba5664",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_CLAUDE_FOLLOWUP_RESPONSE_ADDAD_FULL_FORM_INVENTORY_AND_IHSA_CONTROL_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 6174
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_CLAUDE_FOLLOWUP_RESPONSE_NASAKH_AND_ADDAD_FOR_009A_2026-10-12.md",
+      "source_blob_sha": "58984be89cce95fc56a62c379eb0805077bbc7a5",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_CLAUDE_FOLLOWUP_RESPONSE_NASAKH_AND_ADDAD_FOR_009A_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 6373
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_CLAUDE_FOLLOWUP_ROUTE_LOCK_008I_BEFORE_009B_2026-10-12.md",
+      "source_blob_sha": "0d446ebc3886e54a9306afc0e3ca8cb284fd5e72",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_CLAUDE_FOLLOWUP_ROUTE_LOCK_008I_BEFORE_009B_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 4545
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_CLAUDE_ROLE_DRIFT_AND_009A_SCOPE_LOCK_2026-10-13.md",
+      "source_blob_sha": "4ba215262a5d931a5373dc19971826aa73b62a70",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_CLAUDE_ROLE_DRIFT_AND_009A_SCOPE_LOCK_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 3909
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_DELTA_REVIEW_RESPONSE_F9_F12_AND_FORM_IV_DIRECTION_2026-10-13.md",
+      "source_blob_sha": "f53c87a6bc7ec03b4816dd5e1155ed9a3ef8f5ff",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_DELTA_REVIEW_RESPONSE_F9_F12_AND_FORM_IV_DIRECTION_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 6566
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_NIGHT_AS_ZERO_PIVOT_TRANSFORMATION_HYPOTHESIS_2026-10-11.md",
+      "source_blob_sha": "843f805a0cfbc7308ed7fe7a78abc95ad4d3756e",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_NIGHT_AS_ZERO_PIVOT_TRANSFORMATION_HYPOTHESIS_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 5458
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OCCURRENCE_BACKED_OVERLAY_GRID_PASS_007_2026-10-11.md",
+      "source_blob_sha": "82de1ca0598d9478ef4e332a3047f802d05140b9",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OCCURRENCE_BACKED_OVERLAY_GRID_PASS_007_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 8078
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_DHW_DUHAHA_PASS_008E1_2026-10-11.md",
+      "source_blob_sha": "1906c550d005f349fd147658dac60189d8909898",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_DHW_DUHAHA_PASS_008E1_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 4735
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_FLQ_PASS_008D_2026-10-11.md",
+      "source_blob_sha": "ca703b2fc43c61c2981cf76f3e1eff7ff80f5d2b",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_FLQ_PASS_008D_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 8191
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_GHSHW_PASS_008F_2026-10-11.md",
+      "source_blob_sha": "38de6382ff8234fe4255cc5c944d248f93bd7786",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_GHSHW_PASS_008F_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 1452
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_GHSHW_PASS_008F_REPAIRED_FORM_REGISTER_SPLIT_2026-10-13.md",
+      "source_blob_sha": "d96f2882f5aba61847a0925465819233b0264909",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_GHSHW_PASS_008F_REPAIRED_FORM_REGISTER_SPLIT_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 6118
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_JLW_PASS_008E_2026-10-11.md",
+      "source_blob_sha": "ae0b31b35050d913f63687364310756137f844df",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_JLW_PASS_008E_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 7588
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_KWR_PASS_008B_2026-10-11.md",
+      "source_blob_sha": "607e0d15e23c02ae97e316c2c445979e0654098e",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_KWR_PASS_008B_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 5586
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_MHW_NIGHT_SIGN_ERASURE_PASS_008I_2026-10-12.md",
+      "source_blob_sha": "c012428013a13e6a0ebd6fe06f6b5054d15f8178",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_MHW_NIGHT_SIGN_ERASURE_PASS_008I_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 7941
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_ORBIT_FLOW_FLK_SBH_PASS_008H_2026-10-11.md",
+      "source_blob_sha": "f769b953cbf5299ad2d6602a16fa05f69b68c806",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_ORBIT_FLOW_FLK_SBH_PASS_008H_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 8577
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_ORDER_GUARD_SBQ_DRK_PASS_008G_2026-10-11.md",
+      "source_blob_sha": "acb1940e964ddc65179605e03c430ab252feb4d0",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_ORDER_GUARD_SBQ_DRK_PASS_008G_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 6426
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_SLKH_PASS_008A_2026-10-11.md",
+      "source_blob_sha": "a37cbf06f5cc137b7ef24409272241dd40138575",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_SLKH_PASS_008A_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 6024
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_DOSSIER_WLJ_PASS_008C_2026-10-11.md",
+      "source_blob_sha": "3832d7425793784905a732b9755f4d3e0a063372",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_DOSSIER_WLJ_PASS_008C_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 7442
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_OPERATOR_FAMILY_DOSSIER_PROTOCOL_PASS_008_2026-10-11.md",
+      "source_blob_sha": "a69c5387b1f4509999f6cd26e48335e852e607aa",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_OPERATOR_FAMILY_DOSSIER_PROTOCOL_PASS_008_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 5207
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_008_MATRIX_REGISTER_TAGGING_AND_AGENT_GUARD_2026-10-13.md",
+      "source_blob_sha": "12e847b705544f5c6a20c3702527d26652b9b832",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_008_MATRIX_REGISTER_TAGGING_AND_AGENT_GUARD_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 6655
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009A_ADDAD_YEAR_COUNT_OUTPUT_2026-10-11.md",
+      "source_blob_sha": "3cafcfe3946596bc247d716207cd471dfe01e81f",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009A_ADDAD_YEAR_COUNT_OUTPUT_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 6302
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009A_ADDENDUM_ADDAD_FULL_FORM_INVENTORY_2026-10-13.md",
+      "source_blob_sha": "e1edc42934557cd32ac2f0127ea742e8f04df7bb",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009A_ADDENDUM_ADDAD_FULL_FORM_INVENTORY_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 8871
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009A_ADDENDUM_R1_R4_REPAIR_2026-10-13.md",
+      "source_blob_sha": "b7bd590309e01e11d23bde2742153b589086feb9",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009A_ADDENDUM_R1_R4_REPAIR_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 5983
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009B_HISAB_HASBAN_SENSE_PARTITION_2026-10-14.md",
+      "source_blob_sha": "8cd0145761a557223ebe176db827ef727ac75edb",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009B_HISAB_HASBAN_SENSE_PARTITION_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 13818
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009C_AHILLA_MAWAQIT_BRIDGE_MICROPASS_2026-10-14.md",
+      "source_blob_sha": "d1825d10c301157c18d1450b6cd3d1636fbf3ef9",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009C_AHILLA_MAWAQIT_BRIDGE_MICROPASS_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 13340
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_PASS_009_OUTPUT_AND_MENSURATION_LAYER_2026-10-11.md",
+      "source_blob_sha": "2fdc3ce2828d691051e64797b3eca98b1f29354a",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_PASS_009_OUTPUT_AND_MENSURATION_LAYER_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 6559
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_QURANIC_LEXICAL_NON_REDUNDANCY_RULE_2026-10-11.md",
+      "source_blob_sha": "d11ae969bf9daf175db514623ba09b28c2449282",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_QURANIC_LEXICAL_NON_REDUNDANCY_RULE_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 4715
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_RESPONSE_TO_CLAUDE_REVIEW_PASS_008_009A_TRIAGE_2026-10-12.md",
+      "source_blob_sha": "7f63f703753859b2913520aabd944aa6db010622",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_RESPONSE_TO_CLAUDE_REVIEW_PASS_008_009A_TRIAGE_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 9330
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_STATE_TRANSITION_TABLE_QURAN_TEMPORAL_OPERATORS_PASS_005_2026-10-11.md",
+      "source_blob_sha": "08269525652d33c613523560b16e5f6e03e6e4e5",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_STATE_TRANSITION_TABLE_QURAN_TEMPORAL_OPERATORS_PASS_005_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 7337
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_TWO_LAYER_OVERLAY_GEOMETRY_YASLAKHU_YUKAWWIR_PASS_006_2026-10-11.md",
+      "source_blob_sha": "2b2e997ff9b932c4f5965b5502fb50dee6c8a678",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/records/THOTH_TWO_LAYER_OVERLAY_GEOMETRY_YASLAKHU_YUKAWWIR_PASS_006_2026-10-11.md",
+      "transfer": "byte-identical",
+      "source_characters": 7844
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_009B_WEAKENING_CONFIRMED_AND_009C_PREREGISTRATION_2026-10-14.md",
+      "source_blob_sha": "4a7791b1e427d8fdfc55810992fe1399fa0f8085",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_009B_WEAKENING_CONFIRMED_AND_009C_PREREGISTRATION_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 4764
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_CONFIRMATION_F9_F12_REPAIRS_2026-10-14.md",
+      "source_blob_sha": "6b6668c9fd5d87ac2935e3e54390118bdcf7e9c8",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_CONFIRMATION_F9_F12_REPAIRS_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 8714
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_GATE_CONFIRMED_009B_2026-10-14.md",
+      "source_blob_sha": "d4ce6f099cd95c5b95b55d4c9c47650294b2cbf6",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_GATE_CONFIRMED_009B_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 4036
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_NOTE_ADAD_FORM_INVENTORY_GAPS_2026-10-12.md",
+      "source_blob_sha": "961df04a852880d8ea3eda93f56ea233a6106e61",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_NOTE_ADAD_FORM_INVENTORY_GAPS_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 5224
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_NOTE_PRE_009A_ADDENDUM_ADAD_FORMS_2026-10-12.md",
+      "source_blob_sha": "37e6b70b250f447cf8878c9b8f8641568074f146",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_NOTE_PRE_009A_ADDENDUM_ADAD_FORMS_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 5004
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_NOTE_REVIEWER_DRIFT_AND_009A_SCOPE_2026-10-13.md",
+      "source_blob_sha": "759da9a281ca05f3c0d602c4f73b615a99c91d31",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_NOTE_REVIEWER_DRIFT_AND_009A_SCOPE_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 3715
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_009A_ADDENDUM_2026-10-13.md",
+      "source_blob_sha": "7603cb15b6c59c41fa38d9daa5abf0ec9bbd876c",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_009A_ADDENDUM_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 6874
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_009B_HISAB_HASBAN_2026-10-14.md",
+      "source_blob_sha": "9d40faf005dd962b1a12946f8b020727b4c2ab22",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_009B_HISAB_HASBAN_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 8997
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_009C_AHILLA_MAWAQIT_2026-10-14.md",
+      "source_blob_sha": "339bd99c444b30dfa59cd5d7d6e3006c494aec84",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_009C_AHILLA_MAWAQIT_2026-10-14.md",
+      "transfer": "byte-identical",
+      "source_characters": 7906
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_ADDENDUM_THREE_REPAIRS_2026-10-13.md",
+      "source_blob_sha": "b6e8e9710bf10b2e2d55e5c7c53a8d878137f4a6",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_ADDENDUM_THREE_REPAIRS_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 13666
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_GHSHW_REGISTER_SPLIT_2026-10-13.md",
+      "source_blob_sha": "7d5d02e7291f3a5754a47801c2622d766d193f30",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_GHSHW_REGISTER_SPLIT_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 7376
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_THOTH_008I_MAHW_2026-10-12.md",
+      "source_blob_sha": "29eab2d3952fde79d7ea398df96f8cc5595e22c8",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_THOTH_008I_MAHW_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 5885
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_THOTH_QURANIC_TEMPORAL_OPERATORS_PASS_008_009A_2026-10-12.md",
+      "source_blob_sha": "9ee215feafdfc0971b3ac5b1ee63d31d1b95e9ca",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_THOTH_QURANIC_TEMPORAL_OPERATORS_PASS_008_009A_2026-10-12.md",
+      "transfer": "byte-identical",
+      "source_characters": 13235
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "claude/quran-temporal-operators-review-20261012",
+      "source_commit": "95c4a5a538a608171bcec364ed1daf6a2509d46d",
+      "source_path": "Execution/Research/CLAUDE/CLAUDE_REVIEW_THOTH_THREE_REPAIRS_2026-10-13.md",
+      "source_blob_sha": "f1a1e1c4509735c65755af08c26d93e7cb688da4",
+      "destination_path": "تدبرات/studies/2026-10__quran-temporal-operators/reviews/CLAUDE_REVIEW_THOTH_THREE_REPAIRS_2026-10-13.md",
+      "transfer": "byte-identical",
+      "source_characters": 9520
+    }
+  ],
+  "already_present_sources": []
+}

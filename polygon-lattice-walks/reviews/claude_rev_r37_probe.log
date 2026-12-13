@@ -1,0 +1,53 @@
+A. R37's disjoint case reproduces: greedy IS all-prefix optimal there
+   27 priors x 27 sensitivity triples x horizons 0..6 = 5103 checks
+   greedy != optimal in 0 of them
+   -> R37's theorem reproduces. The question is what happens with overlap.
+
+B. THE MARGIN QUESTION: does greedy fail when a test covers several classes?
+   Searching three-class instances with one broad test and two specialists.
+   FOUND. priors ['2/5', '2/5', '1/5'], sensitivities specialist-0 3/4, specialist-1 3/4, broad 1/3
+   horizon N = 2
+     greedy   M = 4/9  = 0.4444444444
+     optimal  M = 2/5  = 0.4000000000   at allocation (1, 1, 0)
+     greedy is worse by 11.1111% of the optimum
+   So the answer to R37's Margin question is YES: greedy can fail once
+   a test covers several classes at once.
+
+   WHY, and it is R37's own proof that says so. Its argument needs each
+   test's reduction stream to be NONINCREASING AND INDEPENDENT of the
+   others, so that current heads dominate all later entries. With overlap
+   a specialist's next reduction DEPENDS on how often the broad test ran,
+   because both multiply the same class term. The streams interleave, the
+   exchange argument loses its footing, and the theorem does not extend.
+   R37 states the disjointness dependence explicitly in its Margin, so
+   this is the predicted failure, confirmed with a witness rather than a
+   surprise.
+
+C. The other half: is a broad weaker test ever preferable to a specialist?
+   One class is covered ONLY by the broad test, so the specialists can
+   never reach it. Measuring where the optimum puts its first application:
+    p2 (broad-only class)  s_spec  s_broad  first pick   optimal N=1 alloc
+                     1/10     3/4      1/4  specialist           (0, 1, 0)
+                     1/10     3/4      1/2       broad           (0, 0, 1)
+                      1/4     3/4      1/4  specialist           (0, 1, 0)
+                      1/4     3/4      1/2       broad           (0, 0, 1)
+                      1/2     3/4      1/4       broad           (0, 0, 1)
+                      1/2     3/4      1/2       broad           (0, 0, 1)
+                     7/10     3/4      1/4       broad           (0, 0, 1)
+                     7/10     3/4      1/2       broad           (0, 0, 1)
+   The broad test wins as soon as the mass it alone can see is large
+   enough to beat a sharper look at a class the specialists already cover.
+   R37's model cannot express this because its methods are singletons, so
+   the comparison it asks for only exists in the extension.
+
+D. What is NOT claimed
+   No replacement rule. Greedy is shown to FAIL with overlap; nothing here
+   says what the optimal policy is, and the exhaustive search that found
+   the witness is not an algorithm for any useful size. No claim about
+   multiple simultaneous defects, unequal costs, false alarms or
+   nonstationary prevalence — all excluded by R37 and still excluded here.
+
+========================================================================
+PASS -- R37's disjoint theorem reproduces on 5103 instance-horizon
+checks, and its Margin question is answered with an exact rational
+witness, verified by hand as well as by search.

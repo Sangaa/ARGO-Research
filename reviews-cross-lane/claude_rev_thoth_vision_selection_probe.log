@@ -1,0 +1,53 @@
+nominal two-sided alpha = 0.05, df = 8, critical |t| = 2.3060
+true effect = 0 in every run.  40000 simulated experiments per rule.
+
+  retention rule                     false positives   mean estimate   sample SD   inflation
+  random 9 of 23 (effect-blind)          4.93%        +0.0002      0.971       1.0x
+  quality score corr. r=0.5 with effect  28.63%        +0.4732      0.882       5.7x
+  the 9 most positive of 23             97.98%        +0.9480      0.540      19.6x
+  the 9 most extreme of 23               5.00%        +0.0024      1.449       1.0x
+
+(P1) AS FIRST WRITTEN -- REFUTED, and this is the finding:
+   most-POSITIVE of 23:   97.98%   mean +0.9480   SD 0.540
+   most-EXTREME  of 23:    5.00%   mean +0.0024   SD 1.449
+   My prediction said BOTH would inflate. Magnitude selection does not.
+   MECHANISM, visible in the two columns above: |.| selection keeps a set
+   symmetric about zero, so it raises the sample SD while leaving the mean
+   at zero (+0.0024); a mean test divides by that larger SD and is
+   therefore unmoved. Signed selection moves the mean itself.
+   (P1') signed catastrophic AND magnitude at nominal AND SD inflated: True
+
+(P2) effect-blind selection leaves it at nominal:
+   random 9 of 23: 4.93%  (nominal 5%)   at nominal: True
+   SO THE RATIO 9-of-23 IS NOT BY ITSELF EVIDENCE OF ANYTHING.
+
+(P3) a rule correlated with the SIGNED effect interpolates:
+   effect-blind 4.93%  <  r=0.5 28.63%  <  fully signed 97.98%   ordered: True
+   (the comparison base is the SIGNED rule, not the magnitude rule --
+    the first version of this check used the magnitude rule and failed,
+    which is how the P1 refutation above was found)
+
+VERDICT (derived from the measurements above)
+  THE RECORD'S CAVEAT IS THE RIGHT CAVEAT, AND ITS SIZE DEPENDS ENTIRELY
+  ON ONE THING THE COUNTS CANNOT SHOW: WHETHER THE RULE SAW THE SIGN.
+  retaining the 9 most POSITIVE of 23:   98.0% false positives,
+    mean estimate +0.948 where the truth is 0  (20x nominal)
+  retaining the 9 most EXTREME of 23:    5.00% -- at nominal,
+    because the mean stays +0.002 while the SD rises to 1.45
+  a quality score correlated r=0.5 with the signed effect: 28.6%
+  effect-blind retention (random 9 of 23): 4.93%, i.e. nominal
+  So 9-of-23 is not a red flag and not a clean bill. Two rules a reader
+  would both describe as 'they kept the big ones' sit at 98% and 5%. The
+  record asks the right question by asking what was CONDITIONAL; the ratio
+  on its own cannot answer it in either direction.
+
+SCOPE, AND A HARD LIMIT
+  This measures what selection rules do at 9-of-23 under a true null.
+  It is NOT evidence about Grosjean et al. (2012) or any real study, whose
+  actual exclusion rule is not stated in the record and was not consulted
+  here. Legitimate quality-based exclusion is the 'random' row, not the
+  'largest' row. No claim is made or implied about that paper's conduct.
+  One-sample t on a single per-subject difference score; no multiplicity,
+  no clustering, no publication filter, normal errors.
+
+PROBE=PASS

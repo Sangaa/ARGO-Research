@@ -1,0 +1,4 @@
+SELECTED ['event_type', 'sequence_id', 'session_id', 'error_code', 'mutation_id', 'payload_digest']
+SELECTED_COST 9
+COVERED ['error_class', 'mutation', 'order', 'parameter_identity', 'session', 'transition']
+FULL_FIELD_COST 130

@@ -1,0 +1,127 @@
+{
+  "schema_version": "1",
+  "study_id": "ARGO-CROSS-LANE-EVIDENCE-WARRANTS-R01",
+  "created_at": "2026-11-28",
+  "source_repository": "Sangaa/ARGO-Research",
+  "source_commit": "210ca5143df48b5dbc4784a2a1fecb94726495ff",
+  "source_tree": "6e4fa2f8ca3774b8cf3c8368f36b2a1b7f59ac94",
+  "scope": {
+    "root_lanes": 14,
+    "pascal_internal_route_families": 6,
+    "tracked_blobs": 452,
+    "markdown_files": 215,
+    "python_files": 136,
+    "log_files": 79,
+    "json_files": 19,
+    "other_files": 3,
+    "coding_unit": "top-level lane route index, not each claim or file"
+  },
+  "sources": [
+    [
+      "README.md",
+      "93d5efc98c7af12ac609d1773d76a92fa57b25bb"
+    ],
+    [
+      "living-library/README.md",
+      "bf9af5a2c3629c5264c4bae6caa9d3469a20c4c2"
+    ],
+    [
+      "candidate-gates/README.md",
+      "f4885b18e199feb3bbd71404a0d1b63209a217ae"
+    ],
+    [
+      "pascal-singmaster/README.md",
+      "9895682016276ee7c5e0cbb26e37560ee6c6d39a"
+    ],
+    [
+      "pascal-singmaster/referee/README.md",
+      "0a68b7291390e6161203c41b59eac934b03b482e"
+    ],
+    [
+      "pascal-singmaster/argo-geometry/R01/README.md",
+      "6509d263ff2e03fe4263a5da78463502faa8ab3c"
+    ],
+    [
+      "pascal-singmaster/toto-sparks/README.md",
+      "6b36993f603d2d3c2d98199c98e365eb2210d80b"
+    ],
+    [
+      "polygon-lattice-walks/README.md",
+      "9f162ef72dc0156c03dba84d288ecc9ca2b55b8a"
+    ],
+    [
+      "information-need-price-feedback/README.md",
+      "505fd01264e810d720253c16b9e9c23a7a722e10"
+    ],
+    [
+      "information-need-price-feedback/EXPERIENCE_REUSE.md",
+      "792681b053227686d93a3ad5d5dc33ecf7a6a7c2"
+    ],
+    [
+      "failure-request-observation/README.md",
+      "af3bcb9125c4397970cb46a90a6facd507b95f52"
+    ],
+    [
+      "failure-request-observation/EXPERIENCE_REUSE.md",
+      "313b84a1e8824b672180f6041026543d2ad97938"
+    ],
+    [
+      "robust-berth-buffer-allocation/README.md",
+      "d724e3d99f2f1f4303bb7a7996884a6e4ec1f49b"
+    ],
+    [
+      "robust-berth-buffer-allocation/EXPERIENCE_REUSE.md",
+      "6f1f15dec8306a01b99624fba26911ec27b71629"
+    ],
+    [
+      "gold-market/README.md",
+      "6a62d5f0d1ed6c2f2a538b1ee33325667d75cbec"
+    ],
+    [
+      "تدبرات/README.md",
+      "52645e5ddf6459bda84b3af08eca57ac07ff2c79"
+    ],
+    [
+      "thoth-longitudinal-self-audit/README.md",
+      "f59a73f0613d1689f0c2d0e376b88854b9373798"
+    ],
+    [
+      "thoth-vision-perception/README.md",
+      "3ff7a89ef61f08b0bc1df55b94261d935e3d94eb"
+    ],
+    [
+      "in-work-experience-evidence-capture/README.md",
+      "a80b850b0bf4f37db9f8417ee1ad6839d5ec5722"
+    ],
+    [
+      "voynich-geometric-patterns/README.md",
+      "8822fba3c78f7db26ab8eb64f1fd56367ddf9213"
+    ],
+    [
+      "matrix-regression-range-scope/README.md",
+      "57a9625dbbb667f7f1cdd0cbad8320746d2771a7"
+    ],
+    [
+      "temporary-resource-augmentation/README.md",
+      "4ac42ea0162d346f91933ddc01471af3e905d92a"
+    ],
+    [
+      "container-yard-retrieval-order/README.md",
+      "3d67ffa934356cbc298e690c4e9c5e02783988ee"
+    ],
+    [
+      "conversation-claim-context-filter/README.md",
+      "e9ea63445a3dcb79d714f2c5c65e7d326514f76f"
+    ],
+    [
+      "mysterious-mirror-dialogue-trust/README.md",
+      "99c7fe726b34e9fbbe41a775ccc4da0faa909097"
+    ]
+  ],
+  "exclusions": [
+    "phone-maintenance project records",
+    "BASIRA project records",
+    "historical git revisions outside the pinned commit"
+  ],
+  "status": "SOURCE_ONLY / MANUAL ROUTE-INDEX CODING / NOT INDEPENDENTLY VALIDATED"
+}

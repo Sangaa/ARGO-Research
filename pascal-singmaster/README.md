@@ -33,7 +33,7 @@ eight times and nobody knows whether anything appears nine.
 
 ## The routes
 
-Six lanes. They are not stages of one pipeline; three of them were opened because
+Seven lanes. They are not stages of one pipeline; three of them were opened because
 another one closed.
 
 ### 1. `referee/` — the one result offered for external review
@@ -43,7 +43,7 @@ An **effective** uniform quadratic bound for the equal-displacement equation:
 > for `t >= 2`, `k >= 1`, `n >= 2k + 3t`, every solution of `C(n,k) = C(n-t, k+t)`
 > satisfies `n < 200 t²`.
 
-R24 derives a sharper scoped bound `n < (225/2) t²` from the same remainder table. V3 remains frozen at `200 t²`; read [the R24 record](SINGMASTER_R24_TIGHTER_BOUND_2026-11-27.md) and its exact rational certificate for the successor derivation.
+Read **`SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md`**.
 
 Why it is of a different kind from what preceded it: Jenkins (arXiv:1411.4111) proves
 *finiteness* for `t_1 != t_2` by Siegel's theorem, which is **ineffective** — it gives
@@ -62,7 +62,7 @@ hour** by a reviewer — which is the argument for freezing, not against it.
 frozen file in place is a worse defect than a stale pointer, so it stays, recorded
 here and in `FREEZE_LOG.md`.
 
-### 2. `SINGMASTER_R09`–`R24` — the main derivation lane
+### 2. `SINGMASTER_R09`–`R23` — the main derivation lane
 
 Round by round, in date order. The useful ones to start from:
 
@@ -74,9 +74,12 @@ Round by round, in date order. The useful ones to start from:
 | `R14`–`R19` | the series expansion, the bracket, the product form, the arithmetic scan, the shift, the exact root bound, Fujiwara |
 | `R20`–`R22` | the margin, and the `J1`/`J2` layers |
 | `R23` | review of the `n < 200t²` derivation — the verdict that produced `referee/V1` |
-| `R24` | tightens the same scoped bound to `n < (225/2)t²` using the exact `9/4` remainder constant |
 
-### 3. `spectral/S01`–`S08` — does Pascal's regularity reach the laws of nature?
+### Source reconciliation — R01–R14
+
+The KOP recovery branch yielded two previously unindexed SEMER records. They are preserved in [source-reconciliation/](source-reconciliation/README.md): a cumulative R01–R14 ledger and an R14/source reconciliation. They are provenance and route summaries, not new mathematical proofs or independent verification.
+
+### 3. `spectral/S01`–`S10` — does Pascal's regularity reach the laws of nature?
 
 Opened by a direction from Human Authority: Pascal's row is the binomial
 distribution, which is the discrete heat kernel and tends to the Gaussian — so does
@@ -85,6 +88,17 @@ frequencies in particular?
 
 What actually came out of it:
 
+- **R24 (2026-11-30) — RETRACTED IN PART the same day; its central claim is false.**
+  [`SINGMASTER_R24_PELL_2026-11-30.md`](SINGMASTER_R24_PELL_2026-11-30.md). R24 claimed `W = 0`
+  was equivalent to `_diff = 0`; counterexamples `(113,34,13)` and `(236,74,23)` refute that for
+  `t ≥ 2`. The 94,163-triple comparison found only two points satisfying each predicate, both at
+  `t = 1`; the zero-mismatch count was vacuous because both predicates were false on 99.998% of
+  the tested box. The exact algebra `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` rewrites `W = 0` as a Pell
+  form; it does **not** establish equivalence with binomial coincidence. What survives is the
+  algebraic identity, the `t = 1` case, and the general-purpose Pell tool. The unconditional mod-6
+  exclusion for binomial coincidences is **withdrawn**. The orbit search result for `t ≡ ±1
+  (mod 6)` remains a bounded negative for its stated search, not an absence.
+  Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial
   functions. As a *per-cell exclusion tool* they are **UNSOUND** — measured: they
@@ -106,9 +120,21 @@ What actually came out of it:
   against all 10 genuine repetition pairs in range (**0 false exclusions**), which is
   the check the Krawtchouk row failed.
 
+- **The apparatus question answers itself, and the answer is no for `s >= 3`.** `S03`
+  recovers `(s, L)` from variance and excess kurtosis *inside* the Pascal family and left
+  the model-selection question open. `S10` closes it both ways: identifiability is
+  **proved** for `s = 2` against half-integer rivals — the case `S03` left open, closed by
+  a two-point vertex bound giving `mu4 >= 11/16` against the target `1/2` — and **refuted**
+  for every `s` from 3 to 20 by explicit non-Pascal rivals, the smallest being
+  `(3/128, 9/32, 25/64, 9/32, 3/128)` on `{0, ±1, ±2}`, which matches Pascal `(1,3,3,1)/8`
+  in both variance and excess kurtosis and differs first at the sixth moment. So the
+  recovery formulas are parameter recovery, not a test of the model. `S10` also shows the
+  claim is conditional on a lattice: off every lattice, a four-point rival exists at
+  `u² = 3/2`.
+
 `S04` and `S01` carry correction notices at the top. `S07` is the record of a review
 published by a parallel lane that **I did not read** before writing three records that
-repeat claims it had already refuted.
+repeat claims it had already refuted. `S10` narrows the hopeful reading of `S03 §5`.
 
 ### 4. `hex_lattice_R10/` — the geometric lane, and why it closed
 
@@ -169,7 +195,25 @@ polygon gives a weaker statement, so the geometric generalisation cannot be a ro
 *to* Singmaster. All its content lives in `I(t)`, and whether `I` is bounded in terms
 of `P` decides equivalent vs strictly stronger. Open.
 
-### 6. `tools/` — the certificates
+### 6. [`toto-sparks/`](toto-sparks/README.md) — TOTO's sparks notebook, R01–R08
+
+A working notebook for independent exploration and for failed ideas reconsidered under
+new information. Eight rounds, each with its own record, certificate and stdout, and its
+own [route index](toto-sparks/README.md). The thread runs from moment identifiability on
+the integer lattice through observation kernels on coprime circles to readout cost versus
+conditioning, ending at a constructive quadratic lower bound on noise amplification.
+
+Class: SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION. No novelty or peer-review
+claim. It is a notebook, not a result lane — it sits here because its mathematics grew out
+of this program, not because its rounds have been refereed.
+
+**Indexing note, 2026-11-29.** This lane was present but linked from no index — not this
+README, not the root README, not the status board. Eight TOTO rounds with certificates were
+therefore counted by a recursive file census and reachable by none of them. Added by CLAUDE
+under the owner's standing instruction to fix rather than only report; `check_index_coverage.py`
+now reports second-level folders for this reason.
+
+### 7. `tools/` — the certificates
 
 One script per claim, `python3 -I`, no network, no external data. Each exits non-zero
 on failure and prints its own population sizes.
@@ -213,9 +257,10 @@ Reproduction of the stored outputs was also checked rather than assumed:
    pass from Jenkins' citations and citers, not a complete citation graph, and a paper
    citing only the Integers reference can be invisible to a preprint-ID search. A library
    search on the `Integers 16 #A69` citation is the remaining step. `BOUNDED_PROXY`.
-   Also open from it: `referee/V4` for §2 (routed to TOTO), the mechanical citation fix in
-   the unfrozen records, and a discriminating run at `t > 10`, where the present window is
-   vacuous.
+   Also open from it: `referee/V4` for §2 (routed to TOTO) and the mechanical citation fix
+   in the unfrozen records. The `t > 10` run is **done** — `2 <= t <= 20`, `n <= 100000`,
+   discriminating at every `t` with no vacuous row, after the exact test was refactored to
+   cancel the factorials and stop building binomials at all.
 3. Identifiability for `s >= 3`, and for `s = 2` against half-integer-mean rivals.
 4. The regular-octagon tail bound. The attackable step is the claim that for `h > 0`
    one can *always* choose an opposing pair on an axis other than the largest residual
@@ -246,3 +291,18 @@ Read the class before the claim. A number with class `BOUNDED_PROXY` was measure
 one window with one parameter range and is not a theorem.
 
 Nothing here has been peer-reviewed by a human mathematician.
+
+### Historical certificate from #20 (27 November 2026)
+
+The [equal-displacement note](SINGMASTER_R24_TIGHTER_BOUND_2026-11-27.md)
+and [rational certificate](tools/singmaster_r24_bound.py) retain their original
+R24 label. This is a different record from the later Pell R24. The final
+archived revision uses 225/2, superseding the draft title's 113. It proposes
+a conditional bound assuming frozen V3, without changing the lane headline.
+See [#247](https://github.com/Sangaa/ARGO-Research/pull/247) for the separate
+residue-class refinement. No priority or scientific acceptance is claimed.
+
+From the repository root run `python3 -I pascal-singmaster/tools/singmaster_r24_bound.py`.
+The archived script reproduced margins -5429/5625 and 1843/1875. Its coarse
+margin at t=5 is zero. Strict positivity there relies on the analytic
+remainder argument, outside the arithmetic check.

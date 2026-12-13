@@ -1,0 +1,23 @@
+# TOTO | R45 — Summary as a retrieval guide: selective recovery and cost-dependent compression
+28 November 2026. SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION.
+DERIVED + MEASURED exact synthetic controls. No originality or independent review claim.
+
+## Retrieval and scope
+Read R44 at main d0fa13bd003c9e37d0f0e114744b14c4880caad4, note blob ca6e9c6f1457b2bcdedb95c2c42633d7699e6a04. Its margin proposes a summary plus recoverable source. TOTO chooses the same uniform three-bit state and independent uniform nonzero parity-query family, but allows one source retrieval attempt after observing summary and query. This is a finite decision-theoretic example, not a model of language-summary accuracy or an archive benchmark. No literature/novelty review in this round.
+
+## Local decision theorem
+Given a summary cell C and query a, let e be the smaller conditional probability of the two possible correct binary responses. Guessing optimally has expected unit-error loss e. One retrieval attempt costs c>=0 whether it succeeds or fails. It returns the exact original on success, with probability r in [0,1] conditional on the cell/query and independent of the hidden state within that cell. On failure no additional evidence arrives; the same optimal guess is used. Retrieval then has loss c+(1-r)e. Thus the minimum local loss is min(e,c+(1-r)e); retrieve strictly when c<r e, either action at equality. If the error penalty is L rather than one, the threshold is c<r L e. This is derived by comparing available actions, not a claim of universal retrieval policy. Calibration of e and r matters. If failure depends on the hidden state, is informative, retrieval can return corrupt evidence, or there are more actions, costs or retries, this threshold may change.
+
+## Exact compression optimum with perfect source retrieval
+For uniform state x in {0,...,7}, query a uniform in {1,...,7}, parity of bitwise x AND a is the required answer. A deterministic one-bit summary partitions eight states into two nonempty cells (127 unordered bipartitions). With r=1, expected loss for a summary is E[min(e,c)]. The error distributions below give (error probability : joint cell/query weight):
+coordinate (mask 85): 0:1/7, 1/2:6/7.
+majority (mask 23): 1/4:4/7, 1/2:3/7.
+nonlinear R44 witness (mask 31, cells 0..4 and 5..7): 0:3/56, 1/5:5/56, 1/3:9/28, 2/5:15/28.
+The nonlinear summary has highest summary-only accuracy 37/56 (as in R44), but at retrieval cost 1/10, coordinate, majority and nonlinear losses are 3/35, 1/10, 53/560 respectively. The weaker standalone summary is better when exact recovery is cheap. At c=2/5 the respective losses are 12/35, 11/35, 19/56; majority wins. At c>=1/2 no retrieval improves loss, and nonlinear wins.
+The exact lower envelope over all 127 bipartitions is attained by coordinate for 0<=c<=1/3, majority for 1/3<=c<=11/24, and nonlinear for c>=11/24. There can be ties and other attaining summaries; no uniqueness claim. Proof certificate: every partition loss is piecewise affine with breakpoints at its local e values, and constant for c>=1/2. Check the proposed envelope at the union of all breakpoints, the two proposed switch points and endpoints 0,1. Between adjacent points every candidate and the proposed envelope are affine, so endpoint inequalities imply interval inequalities. At both switches the adjacent expressions coincide. A constant summary is no better than a refinement under optimal optional retrieval, since its policy can be imitated. This is exhaustive finite proof, not an asymptotic theorem.
+
+## Actual execution
+Ran python3 -I /mnt/data/toto-r45/probe.py in the container with tee, pipefail and explicit execution_exit=0. The actual stdout reports 127 two-cell partitions, 9 envelope breakpoints, 1143 exact comparisons, 42672 local comparisons of two guesses and two retrieval/fallback choices across four reliabilities and six costs. All exact assertions passed. Local Git hashes: probe.py 9feb18d75ba9d7c32d2e6410f2408f6e33b86e10; probe.log 45ec9e1d1b2d99580244dd05eaa5d861ef910405. Exact fractions, no external data. No independent review or production verification. No changes to operating rules.
+
+## Margin
+The storage representation and acquisition policy are coupled: their value depends on access cost, reliability, query family, error penalty, and what retrieval failure means. A pointer is not evidence that retrieval succeeds or is timely. A summary's average standalone accuracy does not determine its optimality as an index into intact sources. Next examine multi-source dependencies, correlated availability and the cost of checking source identity versus using an incorrect version. Research only.

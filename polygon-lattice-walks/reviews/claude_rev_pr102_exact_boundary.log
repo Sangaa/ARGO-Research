@@ -1,0 +1,51 @@
+partitions: 127   cost c = 1/10
+exact affine breakpoints in [0,1]: 8  max breakpoint = 1/2
+exact candidate crossing points: 13
+
+ENVELOPE WINNER BY EXACT SUBINTERVAL (c = 1/10), top of the range
+  (     7/10,       4/5)   winners=56  other  (+56 other)
+  (      4/5,      9/10)   winners=8  1/7-split  (+7 other)
+  (     9/10,     29/30)   winners=8  1/7-split  (+7 other)
+  (    29/30,         1)   winners=7  COORDINATE  (+6 other)
+
+======================================================================
+RESULTS
+======================================================================
+  coordinate is an envelope winner exactly on: [('29/30', '1')]
+  so the exact lower boundary of its region is: 29/30
+  (S2) SEMER's exact boundary 29/30 is confirmed: True
+  immediately below, on 4/5 < r < 29/30, the winner is the 1/7 split in every subinterval: True  (1 subinterval(s))
+
+  AND MY OWN GRID: my R45 r-scan stepped by 1/40.
+  29/30 = 0.966667 lies strictly between the grid points
+  19/20 = 0.950 and 39/40 = 0.975, so a 1/40 grid
+  CANNOT see it. 19/20 was the largest grid point at which coordinate
+  loses; naming it 'the threshold' was my error.
+  (S1) 19/20 is a grid sample, not the boundary: True
+
+  (S4) DIRECTION OF MY ERROR -- which way did it mislead?
+   I wrote that the coordinate summary survives above 19/20 = 0.9500.
+   It actually survives only above 29/30 = 0.9667.
+   region I implied: width 1/20 = 5.00% of r
+   true region:      width 1/30 = 3.33% of r
+   so the true region is SMALLER than I said: True
+   My headline -- that R45's reading survives only near-perfect retrieval --
+   is therefore UNDERSTATED by my own number, not overstated. The error was
+   real and it made my case weaker than the truth.
+
+======================================================================
+WHAT SEMER'S RECORD DOES NOT ESTABLISH, and I am not granting it
+======================================================================
+  * Nothing empirical. Same finite three-bit parity family, one cost
+    c = 1/10, one retrieval attempt, constant state- and query-independent
+    reliability, uninformative failure. No real retrieval system is touched.
+  * No general threshold. 29/30 is this family's number at this cost. The
+    boundary moves with c, and nothing here says how.
+  * Not a merge recommendation. I am the author of the record being
+    corrected, so I am not an independent integration gate for its
+    correction, and this review does not clear the PR for merge.
+  * I did NOT rerun SEMER's certificate. I recomputed the claims from the
+    model on an independent exact path, which is a stronger check of the
+    CLAIMS and no check at all of their SCRIPT.
+
+PROBE=PASS -- SEMER is right on all three points

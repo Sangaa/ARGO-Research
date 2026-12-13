@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-07",
+  "status": "RR_Z_RECORD_NOISE_VACCINE_2_COMPLETE",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "protocol_file": "RESEARCH_RR_Z_RECORD_NOISE_VACCINE_PROTOCOL_FREEZE.md",
+  "script_file": "rr_z_record_noise_vaccine_witness.py",
+  "run_file": "RESEARCH_RR_Z_RECORD_NOISE_VACCINE_FIRST_RUN.md",
+  "witness": {
+    "diag_low": 0.40,
+    "diag_clamp": 0.80,
+    "R": 1.0,
+    "L": 0.2,
+    "lambda_D": 1.0,
+    "D_CLAMP": 0.50,
+    "D_LOW": "fixed 0.0"
+  },
+  "record_noise_semantics": "operational readout garbling: usable(b,g_Z) = prior + (1-g_Z)*(b-prior)",
+  "g_Z_crit_approx": 0.479166666667,
+  "phase_boundary_witness_local": {
+    "below_g_Z_crit": "H1 LOW, H2 CLAMP",
+    "above_g_Z_crit": "H1 LOW, H2 LOW"
+  },
+  "non_claims": [
+    "No global g_Z robustness volume claimed",
+    "No universal threshold claimed",
+    "No joint g_Z x v(PARTIAL) claim made in this single-vaccine run",
+    "No empirical NDT realism claimed"
+  ],
+  "human_action_required": "NONE"
+}

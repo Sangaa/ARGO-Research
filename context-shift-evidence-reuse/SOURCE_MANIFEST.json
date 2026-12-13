@@ -1,0 +1,168 @@
+{
+  "schema": "ARGO-RESEARCH-SOURCE-MANIFEST/V1",
+  "study": "context-shift-evidence-reuse/R01",
+  "source_repository": "Sangaa/ARGO-Research",
+  "source_commit": "a11af10270e7395b6e142723e02279ee539c5866",
+  "source_tree": "a0dbc3acc3676564bc35c01a7b090cdf498912ce",
+  "unit": "All 25 board-indexed top-level README.md route files at pinned commit; route-level screening only.",
+  "transferred_phone_or_project_material": false,
+  "records": [
+    {
+      "path": "pascal-singmaster/README.md",
+      "blob_sha": "9895682016276ee7c5e0cbb26e37560ee6c6d39a",
+      "characters": 14870
+    },
+    {
+      "path": "rr-z-destructive-sensing/README.md",
+      "blob_sha": "108773ff3942adefdc77458c573138f2c6d028ce",
+      "characters": 5522
+    },
+    {
+      "path": "active-perception/README.md",
+      "blob_sha": "ee2e4ab413117ac29f16db2773c6b0c4d35a497c",
+      "characters": 3400
+    },
+    {
+      "path": "adaptive-diagnostics/README.md",
+      "blob_sha": "92c21d534e4d3b0bb67d4d162d04fea3a1ffd164",
+      "characters": 3334
+    },
+    {
+      "path": "polygon-lattice-walks/README.md",
+      "blob_sha": "800d166ef3842977f903c4359f22edbbb20941fe",
+      "characters": 24054
+    },
+    {
+      "path": "information-need-price-feedback/README.md",
+      "blob_sha": "505fd01264e810d720253c16b9e9c23a7a722e10",
+      "characters": 7276
+    },
+    {
+      "path": "failure-request-observation/README.md",
+      "blob_sha": "af3bcb9125c4397970cb46a90a6facd507b95f52",
+      "characters": 1930
+    },
+    {
+      "path": "cross-lane-claim-evidence-audit/README.md",
+      "blob_sha": "bb2a053b7e16e77f7b4dc6b82f73a5fa8ffb3453",
+      "characters": 2123
+    },
+    {
+      "path": "robust-berth-buffer-allocation/README.md",
+      "blob_sha": "d724e3d99f2f1f4303bb7a7996884a6e4ec1f49b",
+      "characters": 5858
+    },
+    {
+      "path": "gold-market/README.md",
+      "blob_sha": "24a408a9af3d1d4416226c8b4dfafed82fc77f72",
+      "characters": 9883
+    },
+    {
+      "path": "temporary-resource-augmentation/README.md",
+      "blob_sha": "4ac42ea0162d346f91933ddc01471af3e905d92a",
+      "characters": 1992
+    },
+    {
+      "path": "thoth-longitudinal-self-audit/README.md",
+      "blob_sha": "f59a73f0613d1689f0c2d0e376b88854b9373798",
+      "characters": 861
+    },
+    {
+      "path": "thoth-vision-perception/README.md",
+      "blob_sha": "3ff7a89ef61f08b0bc1df55b94261d935e3d94eb",
+      "characters": 926
+    },
+    {
+      "path": "voynich-geometric-patterns/README.md",
+      "blob_sha": "43bbe11e3f701d5f51fbc4aecc92030d3be648ab",
+      "characters": 1397
+    },
+    {
+      "path": "تدبرات/README.md",
+      "blob_sha": "52645e5ddf6459bda84b3af08eca57ac07ff2c79",
+      "characters": 5945
+    },
+    {
+      "path": "candidate-gates/README.md",
+      "blob_sha": "1a51e1e15d569a980da3b50ccfbcdab8bccdf7b2",
+      "characters": 1811
+    },
+    {
+      "path": "container-yard-retrieval-order/README.md",
+      "blob_sha": "3d67ffa934356cbc298e690c4e9c5e02783988ee",
+      "characters": 3612
+    },
+    {
+      "path": "conversation-claim-context-filter/README.md",
+      "blob_sha": "e9ea63445a3dcb79d714f2c5c65e7d326514f76f",
+      "characters": 444
+    },
+    {
+      "path": "mysterious-mirror-dialogue-trust/README.md",
+      "blob_sha": "99c7fe726b34e9fbbe41a775ccc4da0faa909097",
+      "characters": 474
+    },
+    {
+      "path": "in-work-experience-evidence-capture/README.md",
+      "blob_sha": "a80b850b0bf4f37db9f8417ee1ad6839d5ec5722",
+      "characters": 435
+    },
+    {
+      "path": "cross-lane-evidence-warrants/README.md",
+      "blob_sha": "0df4d50a0dc413a052be070efbba61ebc98a8f5a",
+      "characters": 3400
+    },
+    {
+      "path": "reviews-cross-lane/README.md",
+      "blob_sha": "836574337655a9edb248218f550944bd210a7efc",
+      "characters": 7472
+    },
+    {
+      "path": "living-library/README.md",
+      "blob_sha": "f29667d02d4b4d0dbe42f127b732b550733ac2e8",
+      "characters": 14168
+    },
+    {
+      "path": "matrix-regression-range-scope/README.md",
+      "blob_sha": "67dfb01eb26db04c7350b54e5f9d55d293916813",
+      "characters": 1522
+    },
+    {
+      "path": "voynich-geometry/README.md",
+      "blob_sha": "a891bcf67494f4a43088e86452671880bee27d9e",
+      "characters": 2453
+    }
+  ],
+  "prior_art_screen": [
+    {
+      "title": "Elements of External Validity: Framework, Design, and Analysis",
+      "url": "https://doi.org/10.1017/S0003055422000880",
+      "type": "primary research article"
+    },
+    {
+      "title": "Assessing context suitability of findings in evidence syntheses in healthcare",
+      "url": "https://doi.org/10.1002/jrsm.1453",
+      "type": "primary integrative review"
+    },
+    {
+      "title": "Uses and Reuses of Scientific Data: The Data Creators’ Advantage",
+      "url": "https://doi.org/10.1162/99608f92.fc14bf2d",
+      "type": "primary research article"
+    },
+    {
+      "title": "W3C Provenance XG Final Report",
+      "url": "https://www.w3.org/2005/Incubator/prov/XGR-prov-20101214/",
+      "type": "standards-group report"
+    },
+    {
+      "title": "Repetitive research: a conceptual space and terminology...",
+      "url": "https://doi.org/10.1007/s42803-023-00073-y",
+      "type": "primary conceptual article"
+    }
+  ],
+  "limits": [
+    "Bounded search, not systematic review.",
+    "Route-level only; no claim-level or artifact-completeness audit.",
+    "No independent coder or inter-rater analysis."
+  ]
+}

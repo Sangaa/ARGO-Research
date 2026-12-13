@@ -1,0 +1,12 @@
+{
+  "decision_sensitive": true,
+  "tree_digest": "tree-A",
+  "attempt_id": "attempt-A",
+  "latest_checkpoint": "checkpoint-A",
+  "history_complete": true,
+  "events": [
+    {"kind": "matrix", "seq": 1, "subject_digest": "tree-A", "attempt_id": "attempt-A", "checkpoint_id": "checkpoint-A"},
+    {"kind": "review", "seq": 2, "subject_digest": "tree-A", "attempt_id": "attempt-A", "checkpoint_id": "checkpoint-A"},
+    {"kind": "target", "seq": 3, "subject_digest": "tree-A", "attempt_id": "attempt-A", "checkpoint_id": "checkpoint-A"}
+  ]
+}

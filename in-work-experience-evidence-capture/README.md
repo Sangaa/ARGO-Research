@@ -1,0 +1,12 @@
+# In-work experience evidence capture
+
+**Class:** PROPOSED PILOT PROTOCOL / NONCANONICAL / NO LIVE RESULTS
+
+## Route
+
+- [Redacted R01 protocol](2026-11-28/IN_WORK_EXPERIENCE_EVIDENCE_CAPTURE_R01_REDACTED.md)
+- [Source manifest](source_manifest.json)
+
+The proposal defines event capture, provenance labels, handoff readback, safeguards and
+evaluation gates. It does not claim receipt, pilot execution, independent review or
+deployment.

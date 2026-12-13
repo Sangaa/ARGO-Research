@@ -1,0 +1,20 @@
+1. Does the published crosswalk actually score 8/8 as a match?
+   matches = 8 of 8   (reproduces the record's claim: True)
+
+2. Bucket concentration
+   not_established   6 of 8
+   conditional       1 of 8
+   bridge            1 of 8
+
+3. P(8/8) if the frozen reader had labelled uniformly at random
+   P(all 8 match) = 64/390625 = 1.638e-04
+   -> coarseness alone does NOT explain 8/8.  H2 refuted as sole cause.
+
+4. Residual real loss: which distinctions can the crosswalk NOT detect?
+   bucket 'not_established' absorbs 2 distinct frozen labels: NEW_BRIDGE_REQUIRED, NOT_ESTABLISHED
+   cases sitting in a non-injective bucket: 6 of 8
+   and the frozen reader actually used 2 different labels there: {'NEW_BRIDGE_REQUIRED': 4, 'NOT_ESTABLISHED': 2}
+   -> on those cases a genuine NEW_BRIDGE_REQUIRED vs NOT_ESTABLISHED
+      disagreement is UNDETECTABLE by construction, and the frozen reader
+      did draw that distinction. Agreement was scored at a resolution
+      COARSER than the frozen coding itself.

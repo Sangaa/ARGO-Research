@@ -1,0 +1,86 @@
+A. R45's setup: 127 unordered two-cell partitions
+
+   R45's quoted losses, r = 1
+     c = 1/10:
+       coordinate      3/35   R45 says     3/35   ok
+       majority        1/10   R45 says     1/10   ok
+       nonlinear     53/560   R45 says   53/560   ok
+     c = 2/5:
+       coordinate     12/35   R45 says    12/35   ok
+       majority       11/35   R45 says    11/35   ok
+       nonlinear      19/56   R45 says    19/56   ok
+
+   R45's standalone accuracy claim for the nonlinear summary
+     nonlinear standalone accuracy 37/56   R45 says 37/56   ok
+
+   R45's envelope switch points at r = 1
+     c =  1/4: best loss       3/14, attained by ['coordinate']
+     c =  2/5: best loss      11/35, attained by ['majority']
+     c =  3/4: best loss      19/56, attained by ['nonlinear']
+     switch c =   1/3: tie between ['coordinate', 'majority']
+     switch c = 11/24: tie between ['majority', 'nonlinear']
+   -> R45's envelope reproduces exactly.
+
+B. C2 — the envelope under IMPERFECT retrieval, which R45 does not compute
+   PREDICTION, written before this ran: as r falls, retrieval is worth
+   less, so the weak-but-indexable summary should lose ground, the strong
+   standalone summary should take over earlier, switch points should move
+   LEFT, and at r = 0 the best standalone summary should win everywhere.
+
+        r        c=0.1       c=0.25        c=0.4        c=0.6
+        1        coord        coord        major       nonlin
+      3/4       nonlin        major       nonlin       nonlin
+      1/2       nonlin       nonlin       nonlin       nonlin
+      1/4       nonlin       nonlin       nonlin       nonlin
+     1/10       nonlin       nonlin       nonlin       nonlin
+        0       nonlin       nonlin       nonlin       nonlin
+
+   and the switch points themselves, located exactly
+        r   coord -> major   major -> nonlin   summaries on envelope
+        1            27/80             37/80                       3
+      3/4             7/30                 0                       3
+      1/2              1/6                 0                       2
+      1/4             None                 0                       1
+        0             None                 0                       1
+
+   PREDICTION HELD on both halves. The first switch moves left as r
+   falls (['27/80', '7/30', '1/6']), and at r = 0 the envelope
+   collapses to one summary, because retrieval never arrives and
+   indexability is then worth nothing.
+
+   How much reliability does R45's headline need? Scanning r at c = 1/10,
+   the cost at which R45 awards the region to the coordinate summary:
+          r   winner at c = 1/10
+          1                coord
+      39/40                coord
+      19/20                other
+      37/40                other
+       9/10                other
+        4/5               nonlin
+        3/5               nonlin
+        2/5               nonlin
+        1/5               nonlin
+
+   The coordinate summary loses c = 1/10 as soon as r drops below
+   19/20: coord -> other. So R45's headline region
+   survives only within a few percent of perfect retrieval.
+
+   WHAT IT MEANS FOR R45. Its headline reading is 'the weaker standalone
+   summary is better when exact recovery is cheap'. Measured across r, the
+   sentence needs a second clause: cheap recovery is not enough, recovery must
+   also be RELIABLE. At r = 1/4 the coordinate summary has already lost the
+   region R45 awards it at c = 1/10. Cost and reliability are not
+   interchangeable even though both enter the local rule only through the
+   product r*e against c -- because the summary CHOICE integrates that
+   comparison over cells with different e, and the integral does not factor.
+
+C. What is NOT claimed
+   Same three-bit parity family, same one-bit deterministic summaries,
+   one retrieval attempt, failure uninformative, r constant across cells
+   and queries. R45 lists each of those as a condition and I have changed
+   exactly one thing -- the value of r -- and nothing else. A state-
+   dependent or query-dependent r is outside this and untested.
+
+========================================================================
+PASS -- R45's envelope, switch points and quoted losses all reproduce;
+and the envelope under imperfect retrieval behaves as predicted.

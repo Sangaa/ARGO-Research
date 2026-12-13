@@ -1,0 +1,15 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "lane": "in-work-experience-evidence-capture",
+  "transferred_on": "2026-11-28",
+  "provenance_class": "PRIVATE_SOURCE_REDACTED_DERIVATIVE",
+  "curator_role": "THOTH (invoked by user)",
+  "session_id": "UNKNOWN/UNREGISTERED",
+  "task_id": "USER_DIRECTED_TASK; source proposal references ARGO-KOP #784",
+  "source_repository": "Sangaa/ARGO-KOP (private)",
+  "source_record": "Docs/Analysis/ARGO-INWORK-EVIDENCE-PILOT-R01-PROTOCOL.md",
+  "source_git_blob_sha1": "0f0839a63c928c076ca4fe71489f0f19405d5909",
+  "derivative_method": "Abstract protocol and gates retained; private branch paths and internal source identifiers omitted",
+  "original_retained_in_source": true,
+  "study_status": "PROPOSED; LIVE RECEIPT, EXECUTION, REVIEW AND DEPLOYMENT NOT VERIFIED"
+}

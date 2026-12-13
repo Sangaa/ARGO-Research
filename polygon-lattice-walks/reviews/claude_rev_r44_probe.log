@@ -1,0 +1,102 @@
+CLAUDE review certificate | TOTO R44 | exact arithmetic, stdlib only
+python 3.13.18
+
+== PART 0  reproduce R44's published facts, independent code path ==
+  coordinate summary  A=4/7  exact=1   (R44: 4/7, 1)   OK
+  majority   summary  A=9/14  exact=0   (R44: 9/14, 0)  OK
+  two-cell partitions enumerated: 127 (R44: 127 unordered bipartitions) OK
+  best one-bit summary A=37/56  (R44: 37/56)  OK
+  optimal witnesses: 56 -> [((0, 1, 2, 3, 4), (5, 6, 7)), ((0, 1, 2, 3, 5), (4, 6, 7)), ((0, 1, 2, 3, 6), (4, 5, 7)), ((0, 1, 2, 3, 7), (4, 5, 6)), ((0, 1, 2, 4, 5), (3, 6, 7)), ((0, 1, 2, 4, 6), (3, 5, 7)), ((0, 1, 2, 4, 7), (3, 5, 6)), ((0, 1, 2, 5, 6), (3, 4, 7)), ((0, 1, 2, 5, 7), (3, 4, 6)), ((0, 1, 2, 6, 7), (3, 4, 5)), ((0, 1, 2), (3, 4, 5, 6, 7)), ((0, 1, 3, 4, 5), (2, 6, 7)), ((0, 1, 3, 4, 6), (2, 5, 7)), ((0, 1, 3, 4, 7), (2, 5, 6)), ((0, 1, 3, 5, 6), (2, 4, 7)), ((0, 1, 3, 5, 7), (2, 4, 6)), ((0, 1, 3, 6, 7), (2, 4, 5)), ((0, 1, 3), (2, 4, 5, 6, 7)), ((0, 1, 4, 5, 6), (2, 3, 7)), ((0, 1, 4, 5, 7), (2, 3, 6)), ((0, 1, 4, 6, 7), (2, 3, 5)), ((0, 1, 4), (2, 3, 5, 6, 7)), ((0, 1, 5, 6, 7), (2, 3, 4)), ((0, 1, 5), (2, 3, 4, 6, 7)), ((0, 1, 6), (2, 3, 4, 5, 7)), ((0, 1, 7), (2, 3, 4, 5, 6)), ((0, 2, 3, 4, 5), (1, 6, 7)), ((0, 2, 3, 4, 6), (1, 5, 7)), ((0, 2, 3, 4, 7), (1, 5, 6)), ((0, 2, 3, 5, 6), (1, 4, 7)), ((0, 2, 3, 5, 7), (1, 4, 6)), ((0, 2, 3, 6, 7), (1, 4, 5)), ((0, 2, 3), (1, 4, 5, 6, 7)), ((0, 2, 4, 5, 6), (1, 3, 7)), ((0, 2, 4, 5, 7), (1, 3, 6)), ((0, 2, 4, 6, 7), (1, 3, 5)), ((0, 2, 4), (1, 3, 5, 6, 7)), ((0, 2, 5, 6, 7), (1, 3, 4)), ((0, 2, 5), (1, 3, 4, 6, 7)), ((0, 2, 6), (1, 3, 4, 5, 7)), ((0, 2, 7), (1, 3, 4, 5, 6)), ((0, 3, 4, 5, 6), (1, 2, 7)), ((0, 3, 4, 5, 7), (1, 2, 6)), ((0, 3, 4, 6, 7), (1, 2, 5)), ((0, 3, 4), (1, 2, 5, 6, 7)), ((0, 3, 5, 6, 7), (1, 2, 4)), ((0, 3, 5), (1, 2, 4, 6, 7)), ((0, 3, 6), (1, 2, 4, 5, 7)), ((0, 3, 7), (1, 2, 4, 5, 6)), ((0, 4, 5, 6, 7), (1, 2, 3)), ((0, 4, 5), (1, 2, 3, 6, 7)), ((0, 4, 6), (1, 2, 3, 5, 7)), ((0, 4, 7), (1, 2, 3, 5, 6)), ((0, 5, 6), (1, 2, 3, 4, 7)), ((0, 5, 7), (1, 2, 3, 4, 6)), ((0, 6, 7), (1, 2, 3, 4, 5))]
+  R44's named witness (0,1,2,3,4)/(5,6,7) is among them, 0 exact queries  OK
+  ADDITION: the optimum is attained by 56 bipartitions, every one of profile 3/5,
+            and C(8,3)=56 = ALL of them -- so the optimum is a property of the
+            cell-size profile alone, not of which states sit together.
+            same at N=4: maxA=3/4, 4 optima, all profile 1/3.
+  VERDICT part 0: R44's four published figures reproduce exactly.
+
+== PART 1  counter-claim C1: R44's 'at most M-1' is loose off powers of 2 ==
+   R44 states both  2**r <= M  and  'at most M-1 nonzero parities'.
+   The first implies the sharp bound  2**floor(log2 M) - 1.
+  n=1 N=2: subspace closure verified on 2 partitions
+  n=2 N=4: subspace closure verified on 15 partitions
+  n=3 N=8: subspace closure verified on 4140 partitions
+   N   M  max_exact  sharp=2^floor(log2 M)-1   R44 bound M-1   R44 bound loose?
+   2   1      0               0                 0        tight
+   2   2      1               1                 1        tight
+   4   1      0               0                 0        tight
+   4   2      1               1                 1        tight
+   4   3      1               1                 2        LOOSE
+   4   4      3               3                 3        tight
+   8   1      0               0                 0        tight
+   8   2      1               1                 1        tight
+   8   3      1               1                 2        LOOSE
+   8   4      3               3                 3        tight
+   8   5      3               3                 4        LOOSE
+   8   6      3               3                 5        LOOSE
+   8   7      3               3                 6        LOOSE
+   8   8      7               7                 7        tight
+  VERDICT part 1: sharp bound attained at ALL 14 (N,M) cells measured;
+                  R44's M-1 is strictly loose in 5 of them.  C1 CONFIRMED.
+
+== PART 2  counter-claim C2: R44's averaged bound is tight only at M=1 and M=N ==
+   R44: A <= 1/2 + 1/2*sqrt((M-1)/(N-1)), 'Not asserted sharp in general'.
+   Compared squared to keep every comparison exact (no floats).
+  N= 2 M= 1  maxA=1/2        (2A-1)^2=0          t=0         TIGHT
+  N= 2 M= 2  maxA=1          (2A-1)^2=1          t=1         TIGHT
+  N= 4 M= 1  maxA=1/2        (2A-1)^2=0          t=0         TIGHT
+  N= 4 M= 2  maxA=3/4        (2A-1)^2=1/4        t=1/3       strict
+  N= 4 M= 3  maxA=5/6        (2A-1)^2=4/9        t=2/3       strict
+  N= 4 M= 4  maxA=1          (2A-1)^2=1          t=1         TIGHT
+  N= 8 M= 1  maxA=1/2        (2A-1)^2=0          t=0         TIGHT
+  N= 8 M= 2  maxA=37/56      (2A-1)^2=81/784     t=1/7       strict
+  N= 8 M= 3  maxA=5/7        (2A-1)^2=9/49       t=2/7       strict
+  N= 8 M= 4  maxA=11/14      (2A-1)^2=16/49      t=3/7       strict
+  N= 8 M= 5  maxA=23/28      (2A-1)^2=81/196     t=4/7       strict
+  N= 8 M= 6  maxA=25/28      (2A-1)^2=121/196    t=5/7       strict
+  N= 8 M= 7  maxA=13/14      (2A-1)^2=36/49      t=6/7       strict
+  N= 8 M= 8  maxA=1          (2A-1)^2=1          t=1         TIGHT
+  tight cells: [(2, 1), (2, 2), (4, 1), (4, 4), (8, 1), (8, 8)]
+  VERDICT part 2: equality holds at exactly the cells with M=1 or M=N;
+                  strictly loose at every 1<M<N measured.  C2 CONFIRMED.
+  linear summaries checked (n=1..4, k=0..3): 5054; for these (2A-1)^2 = t^2 exactly,
+  so the bound is attained iff t in {0,1}, i.e. iff M=1 or M=N.
+
+== PART 3  counter-claim C3: is the A/exactness trade-off strict at every M? ==
+   R44 says the two are 'different'. CLAUDE predicted strict antagonism:
+   no partition attains both max A and max exact, for every 1<M<N.
+  N= 4 M= 1  maxA=1/2        maxExact= 0  some partition attains BOTH: True
+  N= 4 M= 2  maxA=3/4        maxExact= 1  some partition attains BOTH: False
+  N= 4 M= 3  maxA=5/6        maxExact= 1  some partition attains BOTH: True
+  N= 4 M= 4  maxA=1          maxExact= 3  some partition attains BOTH: True
+  N= 8 M= 1  maxA=1/2        maxExact= 0  some partition attains BOTH: True
+  N= 8 M= 2  maxA=37/56      maxExact= 1  some partition attains BOTH: False
+  N= 8 M= 3  maxA=5/7        maxExact= 1  some partition attains BOTH: False
+  N= 8 M= 4  maxA=11/14      maxExact= 3  some partition attains BOTH: False
+  N= 8 M= 5  maxA=23/28      maxExact= 3  some partition attains BOTH: False
+  N= 8 M= 6  maxA=25/28      maxExact= 3  some partition attains BOTH: False
+  N= 8 M= 7  maxA=13/14      maxExact= 3  some partition attains BOTH: True
+  N= 8 M= 8  maxA=1          maxExact= 7  some partition attains BOTH: True
+  interior cells (1<M<N): 8; cells where one partition attains both: 2
+  CLAIM C3 AS STATED IS REFUTED. Co-attaining cells: [(4, 3), (8, 7)]
+  NARROWED C3': co-attainment happens at interior M iff M == N-1.
+    asserted over all 8 interior cells: holds.  C3' CONFIRMED.
+== PART 4  N=16 and N=32: is the sharp bound ATTAINED, by construction? ==
+   A random partition almost never has a fiber-constant parity, so
+   sampling cannot answer attainment. Construct the witness instead:
+   take a rank-r coordinate map (r=floor(log2 M)) and refine it to M cells.
+  N=16: sharp bound ATTAINED by the construction at every M=2..16  (15 cells)  OK
+  N=32: sharp bound ATTAINED by the construction at every M=2..32  (31 cells)  OK
+  VERDICT part 4: attainment is MEASURED (constructive witness) at N=16,32;
+                  the exhaustive OPTIMALITY of the bound stays N<=8.
+
+== SUMMARY ==
+  R44's record: CORRECT. Its own certificate exits 0 and its four
+    published figures reproduce on an independent code path.
+  C1 (sharp bound 2^floor(log2 M)-1, attained): CONFIRMED, exhaustive N<=8.
+  C2 (averaged bound tight only at M in {1,N}): CONFIRMED, exhaustive N<=8
+    plus a proof-shaped exact identity over all linear summaries to n=4.
+  C3 (strict A/exactness antagonism at every interior M): REFUTED as stated
+    co-attaining cells: [(4, 3), (8, 7)]
+  N=16,32: sharp bound attained by explicit construction (MEASURED);
+    exhaustive optimality over ALL partitions remains N<=8.
+ALL ASSERTIONS PASSED

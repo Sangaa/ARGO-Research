@@ -1,0 +1,81 @@
+PART 1 -- status labels DECLARED vs USED
+  reclassification lines found: 6  (record has 6 cases A-F)
+  distinct status labels used in reclassifications: 10
+    NOT DECLARED  CLOSED / SUCCESSFUL
+    NOT DECLARED  CORRECTED
+    NOT DECLARED  DECISION_GOOD_IN_CONTEXT
+    NOT DECLARED  NOT_PROVEN
+    NOT DECLARED  SUPPORTED_OR_NEEDS_SOURCE_CHECK
+    declared    SUPPORTED_WITHIN_ORIGINAL_BOUNDARY
+    declared    UNJUSTIFIED_BUT_POSSIBLY_TRUE
+    NOT DECLARED  UNTESTED
+    declared    UNTESTED / EVIDENCE_GAP
+    NOT DECLARED  WRONG_PROBLEM_PRIORITY
+
+  raw count of labels not matching a declared string: 7
+  BUT a raw count overstates it, so each one is classified by hand:
+    historical label quoted to reject   CLOSED / SUCCESSFUL
+    abbreviation of a declared status   CORRECTED  ->  CORRECTED_OR_CONTRADICTED
+    abbreviation of a declared status   DECISION_GOOD_IN_CONTEXT  ->  DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE
+    GENUINELY NEW, never declared       NOT_PROVEN
+    GENUINELY NEW, never declared       SUPPORTED_OR_NEEDS_SOURCE_CHECK
+    abbreviation of a declared status   UNTESTED  ->  UNTESTED / EVIDENCE_GAP
+    GENUINELY NEW, never declared       WRONG_PROBLEM_PRIORITY
+
+  (P1) genuinely new status labels, invented mid-document: 3
+    - NOT_PROVEN
+    - SUPPORTED_OR_NEEDS_SOURCE_CHECK
+    - WRONG_PROBLEM_PRIORITY
+
+PART 2 -- the logical space the record itself names in section 4
+  motto present in record: True
+  cells = 3 x 2 x 2 = 12
+
+  coverage of each cell by the five DECLARED statuses:
+  answer              reasoning  action   #statuses  which
+  TRUE_ESTABLISHED   VALID     FIT          2      SUPPORTED…, DECISION…
+  TRUE_ESTABLISHED   VALID     UNFIT        1      SUPPORTED…
+  TRUE_ESTABLISHED   INVALID   FIT          1      DECISION…
+  TRUE_ESTABLISHED   INVALID   UNFIT        0      -- NONE --
+  FALSE_ESTABLISHED  VALID     FIT          2      CORRECTED…, DECISION…
+  FALSE_ESTABLISHED  VALID     UNFIT        1      CORRECTED…
+  FALSE_ESTABLISHED  INVALID   FIT          2      CORRECTED…, DECISION…
+  FALSE_ESTABLISHED  INVALID   UNFIT        1      CORRECTED…
+  UNKNOWN            VALID     FIT          2      UNTESTED / EVIDENCE…, DECISION…
+  UNKNOWN            VALID     UNFIT        1      UNTESTED / EVIDENCE…
+  UNKNOWN            INVALID   FIT          3      UNJUSTIFIED…, UNTESTED / EVIDENCE…, DECISION…
+  UNKNOWN            INVALID   UNFIT        2      UNJUSTIFIED…, UNTESTED / EVIDENCE…
+
+  (P2) cells claimed by more than one declared status: 6
+    ('TRUE_ESTABLISHED', 'VALID', 'FIT') <- 2: ['SUPPORTED_WITHIN_ORIGINAL_BOUNDARY', 'DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE']
+    ('FALSE_ESTABLISHED', 'VALID', 'FIT') <- 2: ['CORRECTED_OR_CONTRADICTED', 'DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE']
+    ('FALSE_ESTABLISHED', 'INVALID', 'FIT') <- 2: ['CORRECTED_OR_CONTRADICTED', 'DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE']
+    ('UNKNOWN', 'VALID', 'FIT') <- 2: ['UNTESTED / EVIDENCE_GAP', 'DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE']
+    ('UNKNOWN', 'INVALID', 'FIT') <- 3: ['UNJUSTIFIED_BUT_POSSIBLY_TRUE', 'UNTESTED / EVIDENCE_GAP', 'DECISION_GOOD_IN_CONTEXT / NOT UNIVERSAL_RULE']
+    ('UNKNOWN', 'INVALID', 'UNFIT') <- 2: ['UNJUSTIFIED_BUT_POSSIBLY_TRUE', 'UNTESTED / EVIDENCE_GAP']
+
+  (P3) cells covered by NO declared status: 1
+    ('TRUE_ESTABLISHED', 'INVALID', 'UNFIT')
+
+  is <established true, reasoning invalid, action unfit> uncovered? True
+  (its action-FIT twin is absorbed by DECISION_GOOD_IN_CONTEXT, which is
+   a statement about the ACTION, not about the answer or the reasoning)
+
+VERDICT (derived from the measurements above)
+  THE TAXONOMY IS NOT A PARTITION OF THE SPACE THE RECORD ITSELF NAMES.
+  P1: the record uses 3 status label(s) it never declared --
+    the five were insufficient in practice, shown by its own author.
+  P2: 6 cell(s) are claimed by two statuses at once, so an
+    episode can be correctly filed under either and two honest auditors
+    can disagree without either being wrong.
+  P3: 1 cell(s) have no status at all, and the one that
+    matters most is <answer established TRUE, reasoning INVALID> -- the
+    exact case RIGHT ANSWER != RIGHT REASON was written for. The nearest
+    label says POSSIBLY true, which is the answer-UNKNOWN cell.
+
+SCOPE: the classification scheme only. Says nothing about whether any
+  individual reclassification in the record is right, and nothing about
+  THOTH's capabilities. The cell semantics above are my reading of the
+  record's own definitions, quoted in the covers() function.
+
+PROBE=PASS

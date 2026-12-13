@@ -1,0 +1,294 @@
+{
+  "schema": "ARGO-RESEARCH-TADABBUR-HISTORICAL-TRANSFER/V1",
+  "transferred_on": "2026-11-29",
+  "authorization": "User-directed recovery of untransferred research and tadabbur records; phone/BASIRA projects excluded.",
+  "source_repository": "Sangaa/ARGO-KOP",
+  "source_branches": [
+    {
+      "branch": "argo/tadabbur-capture-20260909",
+      "tip": "b9e746b077cafe453731d241b0313efd36d1009c"
+    },
+    {
+      "branch": "argo/tadabbur-capture-20261001-masḵ",
+      "tip": "d73ec358a1b4d455f53054796a46154e88821676"
+    },
+    {
+      "branch": "thoth/tadabbur-session-capture-20261110",
+      "tip": "7b94f6bf8fea3f90acffcd6f229e1d9045a9d103"
+    }
+  ],
+  "scope": "Historical Tadabbur branch records not present in the pre-transfer ARGO-Research tree. The 2026-11-10 branch's already-copied Nov 2 and Nov 6 files were excluded; only its unique Nov 10 session note is included.",
+  "originals_retained_in_source": true,
+  "records": [
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_ADAM_IBLIS_IBRAHIM_ISRAEL_RETURN_SESSION_2026-10-01.md",
+      "source_blob_sha": "520a61f531ff1868a9be16159a631b2124c2dd37",
+      "destination_path": "تدبرات/sessions/2026-10-01__adam-iblis-ibrahim-israel-return/ARGO_TADABBUR_ADAM_IBLIS_IBRAHIM_ISRAEL_RETURN_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 22524
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_BOOK_QURAN_AHL_ALKITAB_HUMAN_JINN_RESEARCH_2026-09-09.md",
+      "source_blob_sha": "9035a020a7c8543fa9608e2dc48dc918d42bc81d",
+      "destination_path": "تدبرات/studies/2026-09-09__book-quran-ahl-al-kitab-human-jinn/ARGO_TADABBUR_BOOK_QURAN_AHL_ALKITAB_HUMAN_JINN_RESEARCH_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 14200
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_BRANCH_PROTOCOL_2026-10-01.md",
+      "source_blob_sha": "b778ec1958238e5d1ede10d308ea9fa0df9d2ec8",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_BRANCH_PROTOCOL_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 7616
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_CAPTURE_INDEX_2026-09-09.md",
+      "source_blob_sha": "884d0fe59b26fac4572f4242f0bc89dd9ede498f",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_CAPTURE_INDEX_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 17803
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_CAPTURE_INDEX_2026-10-01.md",
+      "source_blob_sha": "6c65e0f3cb8e66a90853f3e80623b4345187b637",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_CAPTURE_INDEX_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 3258
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_CAPTURE_REGISTRY_2026-10-01.md",
+      "source_blob_sha": "17984f606c5e94114fb861dc907170614a91e54b",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_CAPTURE_REGISTRY_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 9429
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_DABBAH_NOAH_CREATION_ADAM_SESSION_2026-09-28.md",
+      "source_blob_sha": "f8f5e8b99f967fc42c01932f50d21a50fd6511f4",
+      "destination_path": "تدبرات/sessions/2026-09-28__dabbah-noah-human-adam/ARGO_TADABBUR_DABBAH_NOAH_CREATION_ADAM_SESSION_2026-09-28.md",
+      "transfer": "byte-identical",
+      "source_characters": 51527
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_FAJJ_SUBUL_HAJJ_HOUSE_SESSION_2026-10-01.md",
+      "source_blob_sha": "b9bf522e5a3109ce2ed911edc4bba6893155297a",
+      "destination_path": "تدبرات/sessions/2026-10-01__fajj-subul-hajj-house/ARGO_TADABBUR_FAJJ_SUBUL_HAJJ_HOUSE_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 6558
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_FULL_SESSION_LEDGER_2026-10-01.md",
+      "source_blob_sha": "c0ae3e29e6f1869b6c4e531d73b248cb4d83029f",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_FULL_SESSION_LEDGER_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 26877
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_METHOD_AND_EVIDENCE_LADDER_2026-09-09.md",
+      "source_blob_sha": "136b144dca0e78bc7ecb7c0ac7d0797b33bb0a18",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_METHOD_AND_EVIDENCE_LADDER_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 4574
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_NOAH_FULK_LINEAGE_RESEARCH_2026-09-09.md",
+      "source_blob_sha": "e06edf16cfef8b74b4a1d399a42210ba973e2e4f",
+      "destination_path": "تدبرات/studies/2026-09-09__noah-ark-lineage/ARGO_TADABBUR_NOAH_FULK_LINEAGE_RESEARCH_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 18038
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_RUH_NAFS_QARIN_TANASUKH_SESSION_2026-10-01.md",
+      "source_blob_sha": "e8c1c63472c5c89815465629d6228bc6865d51e4",
+      "destination_path": "تدبرات/sessions/2026-10-01__ruh-nafs-qarin-tanasukh/ARGO_TADABBUR_RUH_NAFS_QARIN_TANASUKH_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 9808
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_SUHAIL_BOOK_ABRAHAM_QIBLA_TUWA_SESSION_2026-10-01.md",
+      "source_blob_sha": "255b84d4fae2176f55d8268f4c7364f7beca3916",
+      "destination_path": "تدبرات/sessions/2026-10-01__suhail-book-abraham-qibla-tuwa/ARGO_TADABBUR_SUHAIL_BOOK_ABRAHAM_QIBLA_TUWA_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 20929
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_SUHAIL_TUR_SININ_TUWA_SACRED_GEOGRAPHY_SESSION_2026-10-01.md",
+      "source_blob_sha": "1b798288d09f15d3f24b171773de20714c453030",
+      "destination_path": "تدبرات/sessions/2026-10-01__suhail-tur-sinin-tuwa-geography/ARGO_TADABBUR_SUHAIL_TUR_SININ_TUWA_SACRED_GEOGRAPHY_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 11667
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_TARTIL_AYAH_NASKH_SESSION_2026-10-01.md",
+      "source_blob_sha": "7f1bd946fadb7ef4caa66bb9a9bd5a98656fb9d7",
+      "destination_path": "تدبرات/sessions/2026-10-01__tartil-ayah-naskh/ARGO_TADABBUR_TARTIL_AYAH_NASKH_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 14020
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_TOPIC_LEARNINGS_2026-09-09.md",
+      "source_blob_sha": "dea7ca99765bff18a84f17fd2c869ec9546e007e",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/ARGO_TADABBUR_TOPIC_LEARNINGS_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 9508
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_TADABBUR_UMRA_QURAN_SESSION_2026-10-01.md",
+      "source_blob_sha": "5d832e1664876ca675432c2952c95f4b2f718334",
+      "destination_path": "تدبرات/sessions/2026-10-01__umrah-in-quran/ARGO_TADABBUR_UMRA_QURAN_SESSION_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 7689
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/CLAUDE_TADABBUR_COMPARATIVE_SESSION_NASKH_NABI_HADITH_ABRAHAM_HOUSE_2026-10-01.md",
+      "source_blob_sha": "041647707ad992affc10af69badcc1242986e4df",
+      "destination_path": "تدبرات/sessions/2026-10-01__claude-comparative-session/CLAUDE_TADABBUR_COMPARATIVE_SESSION_NASKH_NABI_HADITH_ABRAHAM_HOUSE_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 24434
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/CLAUDE_TADABBUR_SESSION_CAPTURE_2026-10-01.md",
+      "source_blob_sha": "21cc45e549ea648c0ea2d91836e82171a4567d0d",
+      "destination_path": "تدبرات/sessions/2026-09-26-to-2026-10-01__claude-session-capture/CLAUDE_TADABBUR_SESSION_CAPTURE_2026-10-01.md",
+      "transfer": "byte-identical",
+      "source_characters": 25001
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/THOTH_TADABBUR_OPEN_JOURNEY_SESSION_2026-09-17.md",
+      "source_blob_sha": "eac3f29deec005c31933c75e5b92e0ade0e82852",
+      "destination_path": "تدبرات/sessions/2026-09-17__open-journey/THOTH_TADABBUR_OPEN_JOURNEY_SESSION_2026-09-17.md",
+      "transfer": "byte-identical",
+      "source_characters": 15728
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/THOTH_TADABBUR_OPEN_JOURNEY_SESSION_CLOSEOUT_2026-09-17.md",
+      "source_blob_sha": "6d17d73b3933f2af6f8f47e2149e8410952a6af5",
+      "destination_path": "تدبرات/sessions/2026-09-17__open-journey/THOTH_TADABBUR_OPEN_JOURNEY_SESSION_CLOSEOUT_2026-09-17.md",
+      "transfer": "byte-identical",
+      "source_characters": 16431
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/THOTH_TADABBUR_OPEN_JOURNEY_SUPPLEMENT_2026-09-17.md",
+      "source_blob_sha": "ecce5790d770fc60e7a40743b369d3881eac2f63",
+      "destination_path": "تدبرات/sessions/2026-09-17__open-journey/THOTH_TADABBUR_OPEN_JOURNEY_SUPPLEMENT_2026-09-17.md",
+      "transfer": "byte-identical",
+      "source_characters": 6414
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/TadabburTools/tadabbur_branch_check.py",
+      "source_blob_sha": "a4d3fdd79034fa8454e41133eae57f70e8733467",
+      "destination_path": "تدبرات/archive/legacy-2026-09-to-10/TadabburTools/tadabbur_branch_check.py",
+      "transfer": "byte-identical",
+      "source_characters": 7878
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20260909",
+      "source_commit": "b9e746b077cafe453731d241b0313efd36d1009c",
+      "source_path": "Repository/ARGO_HADITH_EVIDENCE_ANALYSIS_PROJECT_CANDIDATE_2026-09-09.md",
+      "source_blob_sha": "3c8c42bacaafe3d48680fc4b313943d367d79d50",
+      "destination_path": "تدبرات/candidates/2026-09-09__hadith-evidence-analysis/ARGO_HADITH_EVIDENCE_ANALYSIS_PROJECT_CANDIDATE_2026-09-09.md",
+      "transfer": "byte-identical",
+      "source_characters": 4707
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/tadabbur-capture-20261001-masḵ",
+      "source_commit": "d73ec358a1b4d455f53054796a46154e88821676",
+      "source_path": "Tadabbur/sessions/2026-10-01_masḵ_qirada_khanazir_tayr_isa.md",
+      "source_blob_sha": "38df3f2402f8617c1fdf975584c29665b3b73faf",
+      "destination_path": "تدبرات/sessions/2026-10-01__masḵ-qirada-khanazir-tayr-isa/2026-10-01_masḵ_qirada_khanazir_tayr_isa.md",
+      "transfer": "byte-identical",
+      "source_characters": 9608
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/tadabbur-session-capture-20261110",
+      "source_commit": "7b94f6bf8fea3f90acffcd6f229e1d9045a9d103",
+      "source_path": "Memory/Family_House/THOTH/Session/2026-11-10__THOTH__QURAN_TADABBUR_OWNER_HYPOTHESES_AND_SELF_CORRECTIONS.md",
+      "source_blob_sha": "35e771be8c999e654112dad9c609708a615e5397",
+      "destination_path": "تدبرات/sessions/2026-11-10__owner-hypotheses-and-corrections/2026-11-10__THOTH__QURAN_TADABBUR_OWNER_HYPOTHESES_AND_SELF_CORRECTIONS.md",
+      "transfer": "byte-identical",
+      "source_characters": 8363
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "argo/session-hadith-quran-historical-critique-20261024",
+      "source_commit": "6fa52871863abef66368a0a74257c8a25e9d4755",
+      "source_path": "Memory/Family_House/ARGO/20261024__SESSION__QURAN_HADITH_INHERITANCE_FINAL_ILLNESS.md",
+      "source_blob_sha": "0feb2801375437ac4cc81c29c4be982cfbb333c9",
+      "destination_path": "تدبرات/sessions/2026-10-24__quran-hadith-inheritance-final-illness/20261024__SESSION__QURAN_HADITH_INHERITANCE_FINAL_ILLNESS.md",
+      "transfer": "byte-identical",
+      "source_characters": 10323
+    }
+  ]
+}

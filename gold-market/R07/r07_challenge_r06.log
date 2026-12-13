@@ -1,0 +1,124 @@
+==========================================================================
+PART 1 -- the interval, recomputed independently from the stated times
+==========================================================================
+  label offset from 2026-02-28T00:00Z = 44993/12 min = 3749.4167
+
+  two conventions, both defensible, and the choice must be STATED:
+   continuous   [2309.4167, 3749.4167] min = [1.603762, 2.603762] d
+   whole-second [2309.4333, 3749.4167] min = [1.603773, 2.603762] d
+
+  R06 states 2309.4167 and 3749.4167 minutes.
+  my independent exact values: 27713/12 and 44993/12
+  R06's arithmetic is reproduced exactly: True
+  and the continuous convention is the WIDER of the two: True
+  so for a BOUND it is the correct choice, which is what R06 chose.
+  R06's own first figure 2309.433 was the whole-second value; R06 then
+  corrected itself to the continuous one. That self-correction was right.
+
+  R05 printed [1.604, 2.603] days.
+   lower end higher than the truth (inward): True
+   upper end lower  than the truth (inward): True
+  BOTH ends inward, so R05's interval is NARROWER than the truth and can
+  exclude the true value. For a bound that is the wrong direction. R06 is
+  right, and the defect in R05 was TWO errors, not one:
+   (a) the 25 seconds were dropped: 14:29 used instead of 14:29:25
+   (b) 1440-1 was used as 'the last minute of the day' instead of the
+       open limit 1440 -- an arbitrary discretisation, not a bound
+
+  does the conclusion move? the +-30-minute window has half-width 30:
+   continuous       min age 2309.4167 min  > 30: True
+   whole-second     min age 2309.4333 min  > 30: True
+   R05 as printed   min age 2310.0000 min  > 30: True
+  unchanged under every convention. The arithmetic was wrong; the
+  conclusion it supported was not.
+
+==========================================================================
+PART 2 -- CHALLENGE to R06 section 2, by computation
+==========================================================================
+R06: 'Observations from non-event periods or other independent variation
+may restore identification.' Tested, not adopted.
+
+Design: intercept + two event indicators. Sample = the two windows of
+length W each at separation s, PLUS k non-event observations.
+
+  s = 0  (IDENTICAL windows -- the owner's Burj Khalifa case)
+   k non-event obs    VIF
+        0             degenerate column  <- worse: both indicators EQUAL the intercept
+        1             SINGULAR
+       10             SINGULAR
+      100             SINGULAR
+     1000             SINGULAR
+    10000             SINGULAR
+  identical windows are NEVER identified, for every k tested: True
+  NOTE ON THIS CHECK. Its first version asked only whether the verdict was
+  the string 'SINGULAR', so the k = 0 row -- where the sample is the single
+  window and BOTH indicators are the all-ones intercept -- was counted as
+  'not singular' and the check failed. The k = 0 case is not a repair; it is
+  a STRICTLY WORSE degeneracy. The predicate was wrong, not the finding, and
+  the finding is stronger than the prediction: non-identification at s = 0
+  holds at every k, and at k = 0 it is total.
+  REASON, and it is structural not numerical: when s = 0 the two indicator
+  columns are THE SAME VECTOR. Appending rows appends the same value to
+  both. No number of non-event observations can separate columns that are
+  identical, because nothing distinguishes them to begin with.
+
+  s = W  (DISJOINT adjacent windows -- the second singularity in R05)
+   k non-event obs    VIF
+        0             SINGULAR
+        1             60.7510
+       10             6.7600
+      100             1.4235
+     1000             1.0116
+  one single non-event observation already removes it: True
+
+  s = W/2 (PARTIAL overlap) -- already identified at k = 0, improves with k
+   k non-event obs    VIF
+        0             1.3333
+        1             1.3053
+       10             1.1462
+      100             1.0159
+
+==========================================================================
+VERDICT (derived from the measurements above)
+==========================================================================
+  R06 IS CORRECT ON ALL THREE POINTS, AND ITS SECTION 2 IS CORRECT BUT
+  DOES NOT REACH THE CASE THAT MOTIVATED P-3.
+
+  Section 1: reproduced exactly, independently. R05 was inward-rounded
+  on both ends, from two separate errors. The conclusion is unchanged
+  under every convention, so the arithmetic was wrong and the finding
+  it supported was not.
+
+  Section 2: correct in general. Non-event observations repair the
+  DISJOINT singularity, and a SINGLE one is enough. But they do NOT
+  repair the OVERLAPPING extreme: at s = 0 the indicator columns are
+  identical and are never identified at any k up to 10000 -- and at
+  k = 0 both indicators equal the intercept, which is worse still. The
+  owner's
+  Burj Khalifa lead is in exactly that regime -- the fake image and the
+  verified attacks share the window -- so R05's conclusion about THAT
+  case survives R06's narrowing, while R05's general phrasing does not
+  and should not.
+
+  So P-3 should be reworded, not dropped: exclude an event whose window
+  OVERLAPS another verified event's window, since that overlap is not
+  repairable by sampling. Mere co-occurrence in a wider interval is
+  repairable, and excluding it is the conservative choice R06 describes.
+
+  Section 3: accepted without challenge, and it catches a real
+  contradiction inside R05, not a nuance. R05 says both 'no market
+  effect is claimed' and 'null by construction'. Those cannot both
+  hold. A verified false DEPICTION makes the case a false-event control
+  candidate; whether the RUMOUR moved prices is UNMEASURED. R05 spent
+  no price data, so it cannot have measured it.
+
+SCOPE: two equal-length windows, one intercept, two indicators, and
+  non-event rows that carry the intercept only. Not unequal windows, not
+  more than two events, no weighting, no clustering, no price series, and
+  nothing about any market.
+EVIDENCE CLASS: MEASURED for the interval recomputation, the convention
+  comparison, and both VIF tables. DERIVED for the reading that identical
+  columns are structurally unrepairable -- the tables confirm it at every
+  k tested but a table is not a proof for all k.
+
+PROBE=PASS

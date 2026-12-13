@@ -1,0 +1,51 @@
+{
+  "schema": "argo-historical-research-transfer/v1",
+  "transferred_on": "2026-11-29",
+  "source_repository": "Sangaa/ARGO-KOP",
+  "originals_retained_in_source": true,
+  "transfer_class": "source-preserving / non-canonical",
+  "content_validation": "NOT performed by transfer",
+  "scope": "Four RR-Z source records recovered from the October 2026 mixed research transaction",
+  "records": [
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/SEMER_BACKLOG_CARD_RR_Z_MULTI_SPECIMEN_RECORD_REUSE_2026-10-10.md",
+      "source_blob_sha": "b11f2e97252c1687069fd8a657f193da39290210",
+      "destination_path": "rr-z-destructive-sensing/records/SEMER_BACKLOG_CARD_RR_Z_MULTI_SPECIMEN_RECORD_REUSE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 2836
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_MS_CONSTANT_BOUNDED_DERIVATION_ATTEMPT_2026-10-10.md",
+      "source_blob_sha": "eec95d3c03ac6fde09524f31cd0d5f22a74f5d2d",
+      "destination_path": "rr-z-destructive-sensing/records/THOTH_MS_CONSTANT_BOUNDED_DERIVATION_ATTEMPT_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4323
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_MS_CONSTANT_DERIVATION_TIMEBOX_FREEZE_2026-10-10.md",
+      "source_blob_sha": "f6ffba61dddb396deec8b1bcf5a949dfc9606313",
+      "destination_path": "rr-z-destructive-sensing/records/THOTH_MS_CONSTANT_DERIVATION_TIMEBOX_FREEZE_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 4853
+    },
+    {
+      "source_repository": "Sangaa/ARGO-KOP",
+      "source_branch": "thoth/rr-external-record-multistep-20261007",
+      "source_commit": "f4c6e7e1a5d6d361a0788c68c49a43cc6f973947",
+      "source_path": "Execution/Transactions/RTX-2026-10-01-THOTH-OPEN-RESEARCH-ACTIVE-PERCEPTION-001/THOTH_TO_SEMER_RR_Z_BACKLOG_GUARD_RECOMMENDATION_2026-10-10.md",
+      "source_blob_sha": "757304444bd0c02478acf0ded39989cbf66583a1",
+      "destination_path": "rr-z-destructive-sensing/records/THOTH_TO_SEMER_RR_Z_BACKLOG_GUARD_RECOMMENDATION_2026-10-10.md",
+      "transfer": "byte-identical",
+      "source_characters": 1598
+    }
+  ]
+}

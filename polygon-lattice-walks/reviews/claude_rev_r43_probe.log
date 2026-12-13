@@ -1,0 +1,80 @@
+A. R43's supermodularity, checked rather than taken on trust
+   supermodular: F(A u {j}) - F(A) <= F(B u {j}) - F(B) whenever A subset B
+   55134 (A subset B, j) triples over 300 random instances: 0 violations
+   -> R43's supermodularity holds. What follows is its consequence.
+
+B. C1 — greedy retention is not within ANY constant factor of optimal
+   The instance is the simplest supermodular trap. Budget m. One bundle
+   task needs all m of the items {0..m-1} and is worth W. Then m singleton
+   tasks, one per item {m..2m-1}, each worth 1. Nothing is recoverable (r = 0).
+   Greedy's first pick sees marginal W*0 = 0 from any bundle item, because an
+   incomplete bundle is worth nothing, and marginal 1 from any singleton. So it
+   fills the whole budget with singletons and scores m. The optimum takes the
+   bundle and scores W.
+
+     m      W  greedy F  optimal F    ratio
+     2    100         2        100       50
+     3   1000         3       1000   1000/3
+     4  10000         4      10000     2500
+     5 100000         5     100000    20000
+
+   The ratio is W/m and W is free, so it is UNBOUNDED. Greedy has no
+   approximation guarantee here at all.
+
+   WHY THIS IS WORTH SAYING OUT LOUD. For SUBmodular maximisation under a
+   cardinality constraint, greedy is famously within 1 - 1/e of the optimum,
+   and that is the result most readers have in their hands. R43's objective is
+   supermodular -- the exact opposite property -- so the familiar guarantee does
+   not transfer, and the natural retention heuristic 'keep whatever helps most
+   right now' is not merely imperfect but unboundedly bad. R43 says 'no general
+   constrained optimizer claimed', which is true and careful; it does not say
+   that the obvious one is worthless, and a practitioner will reach for the
+   obvious one.
+
+C. C2 — the trap has a THRESHOLD in r, and my first grid was too coarse
+   Same instance, m = 4, W = 10000, common recovery rate r. My first pass
+   used r in {0, 1/4, 1/2, ...} and showed 2500 then 1.0000, which I was about
+   to describe as a gap 'closing monotonically'. It does not close
+   monotonically -- that grid simply stepped over the interesting region. The
+   marginal of a bundle item is W(1-r)r^(m-1) against a singleton's 1, so
+   greedy stays trapped while W(1-r)r^(m-1) < 1, which for these numbers is a
+   threshold near r = 0.046, not at r = 0.
+
+          r    bundle marginal     greedy F   optimal F      ratio
+          0             0.0000        4.000   10000.000  2500.0000
+      1/100             0.0099        4.000   10000.040  2499.9475
+       1/50             0.0784        4.002   10000.080  2499.0204
+       1/25             0.6144        4.026   10000.160  2484.1415
+       1/20             1.1875    10000.200   10000.200     1.0000
+       1/16             2.2888    10000.250   10000.250     1.0000
+       1/10             9.0000    10000.400   10000.400     1.0000
+        1/4           117.1875    10001.000   10001.000     1.0000
+        1/2           625.0000    10002.000   10002.000     1.0000
+          1             0.0000    10004.000   10004.000     1.0000
+
+   trapped for r <= 1/25, free from r >= 1/20.
+   So it is a THRESHOLD, not a gradient, and it sits where the bundle's
+   marginal crosses the singleton's. Below it greedy is unboundedly bad;
+   above it greedy is exactly optimal here. The quantity that decides
+   retention policy is therefore W(1-r)r^(m-1) versus the best single
+   item -- a comparison R43 has all the parts for and never forms.
+
+   AND THE CORRECTION MATTERS MORE THAN THE RESULT. My first grid was
+   {0, 1/4, 1/2, 3/4, 9/10, 1}: it showed 2500 then 1.0000 and nothing
+   between, and a monotone-decline story fits those six points perfectly.
+   A coarse grid does not look coarse from inside -- it looks like a
+   clean result. The refinement was run because the jump was too large
+   to be a decline, not because anything flagged it.
+
+D. What is NOT claimed
+   No optimizer is offered. The exhaustive optimum above is enumeration,
+   not an algorithm. Supermodular maximisation under a cardinality
+   constraint is hard in general and nothing here softens that. All of
+   R43's exclusions stand and are inherited: no alternative bundles, no
+   substitution, no corruption, no retrieval capacity limit, no
+   acquisition costs, and weights that are not empirically estimated.
+
+========================================================================
+PASS -- R43's supermodularity holds on 55134 exact triples; greedy's
+loss is unbounded, not constant-factor; and the gap closes as recovery
+improves. Exact Fractions, no floating point in any comparison.

@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-07",
+  "status": "RR_Z_DECAY_VACCINE_1_COMPLETE",
+  "branch": "thoth/rr-external-record-multistep-20261007",
+  "protocol_file": "RESEARCH_RR_Z_DECAY_VACCINE_PROTOCOL_FREEZE.md",
+  "script_file": "rr_z_decay_vaccine_witness.py",
+  "run_file": "RESEARCH_RR_Z_DECAY_VACCINE_FIRST_RUN.md",
+  "witness": {
+    "diag_low": 0.40,
+    "diag_clamp": 0.80,
+    "R": 1.0,
+    "L": 0.2,
+    "lambda_D": 1.0,
+    "D_CLAMP": 0.50,
+    "D_LOW": "fixed 0.0"
+  },
+  "decay_semantics": "belief/confidence decay toward prior: b' = prior + gamma_Z * (b - prior)",
+  "requested_gamma_interval": [0.5, 1.0],
+  "survives_requested_interval": true,
+  "gamma_crit_approx": 0.178571428571,
+  "phase_boundary_witness_local": {
+    "above_gamma_crit": "H1 LOW, H2 CLAMP",
+    "below_gamma_crit": "H1 LOW, H2 LOW"
+  },
+  "non_claims": [
+    "No global gamma_Z robustness volume claimed",
+    "No record-noise g_Z vaccine tested yet",
+    "No same-specimen RR-B-Z vaccine tested yet",
+    "No empirical NDT realism claimed",
+    "gamma_crit is not universal across parameters"
+  ],
+  "human_action_required": "NONE"
+}
