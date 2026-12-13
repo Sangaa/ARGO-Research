@@ -1,0 +1,97 @@
+{
+  "evidence_class": "SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION",
+  "scope": "Recovered generic synthetic research sources R13–R24 only; R01–R12 not included or claimed complete.",
+  "base": "f30b34b35a521b85c4001faa702595c25aa78252",
+  "records": [
+    {
+      "name": "thoth_r13.py",
+      "sha256": "abd738247204a765a84bf3cc3a5262f3dbb90b2dcf10183f94b5ae7e9079d0d5",
+      "bytes": 1254,
+      "status": "exit 0",
+      "expected_git_blob": "af7c02f304593e68fd8cb6443a7f14521744f1c4"
+    },
+    {
+      "name": "thoth_r14.py",
+      "sha256": "059583b91f2e8540754eef7fec29d3a9d61d03833965ff5ea2c6af7ff1f9ed7b",
+      "bytes": 1409,
+      "status": "exit 0",
+      "expected_git_blob": "d3fe933e0b602c9546fdf0901d38eae13b0c11ea"
+    },
+    {
+      "name": "thoth_r15.py",
+      "sha256": "d02371139503ef4ab8208fe6ebbd4855d1735d89dc9c10d954252946e4b7a6a3",
+      "bytes": 1669,
+      "status": "exit 0",
+      "expected_git_blob": "0d77cb749df42b5bda8647d66a4f51ca98b0611b"
+    },
+    {
+      "name": "thoth_r16.py",
+      "sha256": "1d613c28b2e4edfe5713f2d8de78e1117cd17d70d76516ce5d76fc01cb33e4de",
+      "bytes": 2308,
+      "status": "exit 0",
+      "expected_git_blob": "f4c71e3bb218ed841ad6846964825e1a8e9b7aca"
+    },
+    {
+      "name": "thoth_r17.py",
+      "sha256": "4220c855c613dddebdba5f531455a166d3e69125419b24c3388222b002f01f31",
+      "bytes": 1342,
+      "status": "exit 0",
+      "expected_git_blob": "214837f1b5a1411ade89b4ffbeb0e78c56925eae"
+    },
+    {
+      "name": "thoth_r18.py",
+      "sha256": "6513130b951dd78962c15fd83a9f735aec6e441dc75902607537182562b8cdf6",
+      "bytes": 1589,
+      "status": "exit 0",
+      "expected_git_blob": "40199affb4065d9cddda61f062fb6c42cd9ba42a"
+    },
+    {
+      "name": "thoth_r19.py",
+      "sha256": "1a41b033274c45dacd025057e531bdd38c5ca200cdf96f59df4d8a5f8fe90891",
+      "bytes": 1500,
+      "status": "exit 0",
+      "expected_git_blob": "e5aff2dcc9be9951d24143411570b1f37d90b331"
+    },
+    {
+      "name": "thoth_r20.py",
+      "sha256": "ee83627e9ff09c2ff4907d481d25be105f8853966c84fd2ea0e51a0197cc201e",
+      "bytes": 1312,
+      "status": "exit 0",
+      "expected_git_blob": "2854a9ca869bd8d533fd1123a624bbe7cd79d1cc"
+    },
+    {
+      "name": "thoth_r21.py",
+      "sha256": "dc5433a8726f959b2240a9d20a72674a2440327996bd2c5a022f28651db5fc71",
+      "bytes": 1814,
+      "status": "exit 0",
+      "expected_git_blob": "5f958d7b2995970c9a23ff0124f20bb2eb077790"
+    },
+    {
+      "name": "thoth_r22.py",
+      "sha256": "22199746a18a7058d5a6f2238c3a70a22eff50576e817c4b728d8ce195be6b03",
+      "bytes": 1252,
+      "status": "exit 0",
+      "expected_git_blob": "99787024978030dc23972750847cc05ae55584ff"
+    },
+    {
+      "name": "thoth_r23.py",
+      "sha256": "ee0d1bb627761cbcbc9fb0ba50867cc001e4379a039db2c03e43391cc5c972ac",
+      "bytes": 1621,
+      "status": "exit 0",
+      "expected_git_blob": "bda931163ce26dff4d4a407641180482a562f838"
+    },
+    {
+      "name": "thoth_r24.py",
+      "sha256": "3e29794f395c7348be5275cd1d9c7611986a81515c9138fd07ef9dbbcd93e465",
+      "bytes": 2250,
+      "status": "TIMEOUT",
+      "expected_git_blob": "3e864282c7fb6aad49d0ad7a6b3670ec71feab43"
+    }
+  ],
+  "limits": [
+    "R13–R23 local rerun exit 0; R24 bounded rerun TIMEOUT (5 seconds), historical incomplete result retained, no success claim.",
+    "No independent reviewer, production integration, general novelty, actual external-effect exactly-once guarantee, or canonical knowledge.",
+    "Public archive proposal only; full transfer verifier and exact-head independent review pending before integration."
+  ],
+  "next": "Isolate R24 single worker with bounded subprocess deadlines; test same-key distinct payloads, compare actual outcomes, then request independent review."
+}
