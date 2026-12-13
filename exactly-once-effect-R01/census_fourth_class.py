@@ -96,3 +96,35 @@ assert dup == 26 and c.get(1, 0) == 5, "WASL's 26/5 split did not reproduce"
 assert all(c[k] == comb(N, k) for k in c), "the binomial shape did not hold"
 print("  WASL's 26 of 31 REPRODUCES, and the split is C(5,k) in the number of mode-2 attempts.")
 print("  The 5 are exactly: one crash-after-effect and four crash-before-effect.")
+
+
+# ---------------------------------------------------------------------------
+# Retraction check, 2026-12-13. The README used to say THOTH's published triple
+# dup=0 lost=1 done=211 does not reproduce. It does -- on a machine with an
+# idempotency key, which is not the machine I had tested. Kept here as an
+# executable assertion so the retraction cannot quietly rot.
+def run_dedup(modes):
+    """mark_after, but the effect carries an idempotency key: a repeat is a no-op."""
+    applied = False; marked = False
+    for m in modes:
+        if m == 3: continue
+        applied = True
+        if m == 2: continue
+        marked = True; break
+    return (1 if applied else 0), marked
+
+print("\n--- retraction check: THOTH's 211, on the deduplicated machine ---")
+dup = lost = done = other = never = 0
+for modes in product(MODES, repeat=N):
+    e, m = run_dedup(modes)
+    if e > 1: dup += 1
+    elif e == 1 and m: done += 1
+    elif e == 0: lost += 1
+    else:
+        other += 1
+        if e >= 1 and not m: never += 1
+print(f"  dup={dup} lost={lost} done={done} outside={other} (effect-applied-never-marked={never})")
+assert (dup, lost, done, other) == (0, 1, 211, 31), "THOTH's published triple no longer reproduces"
+assert dup + lost + done + other == 3 ** N
+print("  THOTH's dup=0 lost=1 done=211 with 31 outside REPRODUCES exactly.")
+print("  dedupe moved 90 duplicates into done (121 + 90 = 211) and left the 31 class untouched.")

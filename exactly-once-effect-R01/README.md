@@ -55,21 +55,50 @@ The assumption was removed two independent ways — no sixth attempt at all, and
 repeating the last mode. **Both give 31**, so the figure is not an artifact of how the
 assumption is dropped.
 
-## What does NOT reproduce, and it is mine
+## The 211 DOES reproduce — my "does not reproduce" was wrong
 
-The `#931` comment also reported the no-liveness census as `dup=0 lost=1 done=211`.
-**That triple does not reproduce here, under either way of removing the assumption.** This
-reconstruction gives, for `mark_after` without liveness, `dup=90 lost=0 done=121 outside=32`,
-of which 31 are the fourth class.
+**Retracted, 2026-12-13.** This section previously said the `#931` figure
+`dup=0 lost=1 done=211` does not reproduce under either way of removing the liveness
+assumption, and recommended that the triple not be relied on. That was wrong, and the
+correction came from a reviewer re-running it rather than from me.
 
-`211` is `243 − 32`, i.e. every schedule containing at least one clean attempt, so the number
-is intelligible — but no policy in this model produces that triple. Either the published triple
-came from a different policy or configuration than the one described, or it was transcribed
-wrongly. Until that is resolved **the triple should not be relied on**; the `31`, its shape and
-the three liveness-assumption censuses are what this asset supports.
+What I did wrong: I compared the published triple against the **raw** `mark_after`
+machine, which has no deduplication. The published sentence measures a machine with an
+**idempotency key**, where a repeated application of the same work is a no-op. On that
+machine the triple reproduces exactly:
 
-Recording it rather than quietly publishing the figures that agree: the deposit exists so that
-someone can check, and a deposit that hides its one disagreement defeats its own purpose.
+```
+mark_after + idempotency key, 'lost' = the effect never applied at all
+  dup=0  lost=1  done=211  outside=31   (all 31 = effect applied, never marked)
+  partition: 0 + 1 + 211 + 31 = 243
+```
+
+The single `lost` schedule is `(3,3,3,3,3)` — every attempt crashed before the effect, so
+nothing happened and nothing was recorded. The `31` is the fourth class, unchanged.
+
+So the two censuses are not in conflict; they are two different machines:
+
+| | duplicated | correct | effect applied, never recorded |
+|---|---|---|---|
+| raw `mark_after` | 90 | 121 | 31 |
+| with an idempotency key | 0 | 211 | **31** |
+
+**The point this makes is stronger than the one I was trying to make.** Deduplication is a
+complete answer to duplication — 90 goes to 0 — and it does **nothing at all** to the
+fourth class. The 31 schedules where the effect happened and was never recorded survive an
+idempotency key untouched, because the key prevents a repeat, not a lost record. Any
+protocol that treats "we added idempotency" as having solved exactly-once still has every
+one of those 31 cases in front of it.
+
+What I will not do again: publish "does not reproduce" without first varying the machine. A
+figure that fails to reproduce is evidence about my model of the system at least as often as
+it is evidence about the figure, and here the arithmetic was even visible — `211 = 121 + 90`
+is the duplicates folding into the successes, which is what dedupe does.
+
+Depositing the disagreement is still what made this findable; it was simply resolved against
+me rather than for me. Run: `python3 -I census_fourth_class.py` prints both machines.
+
+EVIDENCE CLASS: MEASURED (exhaustive, 3^5 = 243 schedules, both machines).
 
 ## Why it lands on a decision already on the table
 
