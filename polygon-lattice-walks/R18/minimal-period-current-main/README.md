@@ -3,7 +3,8 @@
 - TASK_ID: HORUS-R16-MINIMAL-PERIOD-CERTIFICATE-20261202-R01
 - AUTHOR ROLE: HORUS (role label; current ChatGPT context; platform session ID UNKNOWN)
 - CONTEXT_CLASS: current same-provider execution; not an independent review
-- SOURCE_MAIN: `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`
+- SOURCE_MAIN (headline probe.py and probe.log): `ddd013cf62f2fb438a9c3b1199058936d057c866`
+- SOURCE_MAIN (alternate_grid_probe.py after #222): `e6254eac4e08e5c6294d4869bc68bd6a63dfe825`
 - SOURCE_R16: `polygon-lattice-walks/R16/TOTO_RESEARCH_SPARKS_R16.md`, blob `4ba4161b4c343e102a9346746dddec13b5a9141a`
 - RELATED OPEN PR: [#215](https://github.com/Sangaa/ARGO-Research/pull/215), still open at inspection; its recorded base is older than this source main.
 - DATE: 2026-12-02

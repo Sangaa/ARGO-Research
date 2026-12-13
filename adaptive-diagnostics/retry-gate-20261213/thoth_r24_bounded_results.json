@@ -1,0 +1,592 @@
+{
+  "totals": {
+    "False": {
+      "cases": 12,
+      "false_replay": 6,
+      "conflicts": 0
+    },
+    "True": {
+      "cases": 12,
+      "false_replay": 0,
+      "conflicts": 6
+    }
+  },
+  "records": [
+    {
+      "strict": false,
+      "a": "A",
+      "b": "A",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "A",
+      "b": "A",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "A",
+      "b": "A",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "A",
+      "b": "B",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "A",
+      "b": "B",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "A",
+      "b": "B",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "A",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "A",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "A",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "B",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "B",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": false,
+      "a": "B",
+      "b": "B",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "A",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "A",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "A",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "B",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "B",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "A",
+      "b": "B",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "A"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "A",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "A",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "A",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "CONFLICT"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "B",
+      "crash": "before",
+      "first": [
+        71,
+        ""
+      ],
+      "retry": [
+        0,
+        "CREATED"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "B",
+      "crash": "after",
+      "first": [
+        72,
+        ""
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    },
+    {
+      "strict": true,
+      "a": "B",
+      "b": "B",
+      "crash": "none",
+      "first": [
+        0,
+        "CREATED"
+      ],
+      "retry": [
+        0,
+        "REPLAY"
+      ],
+      "other": [
+        0,
+        "REPLAY"
+      ],
+      "rows": [
+        [
+          1,
+          "B"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+threshold 9 train 36 test 36
+train direct_ns 22694417 pareto_ns 34851186 selector_ns 7001931 oracle_choice_ns 6838630 wins 31
+holdout direct_ns 24452092 pareto_ns 72490993 selector_ns 8539072 oracle_choice_ns 8450119 wins 33
+holdout_feature_ns 595746
+exhaustive_checks 4

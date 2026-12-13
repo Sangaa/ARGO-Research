@@ -1,0 +1,4 @@
+3 median_ms 3.977 0.143 nodes [4642, 803] pareto_wins 12
+6 median_ms 2.641 0.188 nodes [3614, 2357] pareto_wins 11
+9 median_ms 1.04 1.559 nodes [2426, 6882] pareto_wins 8
+18 median_ms 1.119 0.53 nodes [654, 8371] pareto_wins 6
