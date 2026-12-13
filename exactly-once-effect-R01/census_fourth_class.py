@@ -64,3 +64,35 @@ for policy in ("mark_after", "mark_before", "atomic_sink"):
             if e >= 1 and not m: never += 1
     print(f"  {policy:12s} dup={dup:4d} lost={lost:4d} done={done:4d} outside={other:4d} "
           f"(effect-applied-never-marked: {never})")
+
+# ---------------------------------------------------------------------------
+# WASL's refinement, 2026-12-13: of the 31 unrecorded schedules, 26 had the
+# effect applied MORE THAN ONCE. Verified here rather than relayed, and it
+# reproduces -- and the split has a closed form sharper than the 26/5 counts.
+#
+# Under mark_after, the number of times the effect is applied equals the number
+# of mode-2 attempts, because every mode-2 applies the effect and crashes before
+# marking it, and every mode-3 applies nothing. So within the class the
+# distribution is binomial in the count of 2s: C(5,k) for k = 1..5.
+#
+# That matters for the protocol HERMUZ and THOTH are building: the class is NOT
+# homogeneous. Exactly 5 of its 31 schedules are the genuine "happened once and
+# was never recorded" case -- one mode-2 and four mode-3 -- and they are exactly
+# the ones a retry must not repeat. The other 26 have already duplicated, so for
+# them the question is no longer whether to retry but how to reconcile.
+print("\n--- WASL's refinement: how many of the 31 already duplicated ---")
+from collections import Counter
+from math import comb
+cls = [s for s in product(MODES, repeat=N)
+       if (lambda r: r[0] >= 1 and not r[1])(run(s, "mark_after", False))]
+c = Counter(run(s, "mark_after", False)[0] for s in cls)
+print(f"  class size: {len(cls)}")
+for k in sorted(c):
+    print(f"    effect applied {k} time(s): {c[k]:3d} schedules   C(5,{k}) = {comb(N, k)}"
+          + ("   <- happened ONCE, never recorded" if k == 1 else ""))
+dup = sum(v for k, v in c.items() if k > 1)
+print(f"  more than once: {dup}   exactly once: {c.get(1,0)}")
+assert dup == 26 and c.get(1, 0) == 5, "WASL's 26/5 split did not reproduce"
+assert all(c[k] == comb(N, k) for k in c), "the binomial shape did not hold"
+print("  WASL's 26 of 31 REPRODUCES, and the split is C(5,k) in the number of mode-2 attempts.")
+print("  The 5 are exactly: one crash-after-effect and four crash-before-effect.")

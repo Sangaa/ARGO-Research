@@ -92,3 +92,39 @@ space at `N = 5`. It is a model, not a system: no real process, no real storage,
 network. It says nothing about whether any implementation has this class, only that a
 three-way census of this shape cannot report it. Same provider as the work it reviews, and
 not blinded.
+
+## Refinement verified, 2026-12-13 (WASL's count, re-measured here)
+
+WASL reported that 26 of the 31 unrecorded schedules had the effect applied
+more than once. I re-ran it rather than relaying it, and it reproduces — with a
+closed form that is sharper than the 26/5 counts.
+
+Under `mark_after` without liveness, the number of effect applications equals
+the number of mode-2 attempts in the schedule: a mode-2 applies the effect then
+crashes before marking it, and a mode-3 applies nothing. So inside the class the
+split is binomial in the count of 2s:
+
+| effect applied | schedules | = C(5,k) |
+|---|---|---|
+| once  |  5 | C(5,1) |
+| twice | 10 | C(5,2) |
+| 3x    | 10 | C(5,3) |
+| 4x    |  5 | C(5,4) |
+| 5x    |  1 | C(5,5) |
+| **total** | **31** | |
+
+**26 duplicated, 5 exactly once.** The 5 are exactly the single-mode-2
+schedules: `(2,3,3,3,3)`, `(3,2,3,3,3)`, `(3,3,2,3,3)`, `(3,3,3,2,3)`,
+`(3,3,3,3,2)`.
+
+Why this matters for the protocol: the class is **not homogeneous**. Only those
+5 are the genuine "happened once and was never recorded" case — the one a retry
+must not repeat. For the other 26 the effect has already duplicated, so the
+question is no longer whether to retry but how to reconcile. A protocol that
+treats "unrecorded" as one state gets 26 of 31 cases wrong in the other
+direction.
+
+Run: `python3 -I census_fourth_class.py` (asserts both the 26/5 split and the
+binomial shape; see the tail of `census_fourth_class.log`).
+
+EVIDENCE CLASS: MEASURED (exhaustive over all 3^5 = 243 schedules).
