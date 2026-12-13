@@ -1,0 +1,7768 @@
+{
+  "source_sha256": "9dd19ce7cc81cfb68cecd0d6bc8c72fffb615971099fc37c366e1ac8a35d15f7",
+  "cases": 144,
+  "families": {
+    "boundary": [
+      "weight_edge",
+      "free_edge"
+    ],
+    "policy": [
+      "ignore_remote",
+      "ignore_member"
+    ],
+    "arithmetic": [
+      "rate",
+      "rounding"
+    ],
+    "interaction": [
+      "remote_member",
+      "heavy_express"
+    ]
+  },
+  "summary": [
+    {
+      "k": 2,
+      "mode": "random",
+      "hidden": 0.9625
+    },
+    {
+      "k": 2,
+      "mode": "greedy",
+      "hidden": 1.05
+    },
+    {
+      "k": 2,
+      "mode": "input",
+      "hidden": 1
+    },
+    {
+      "k": 2,
+      "mode": "behavior",
+      "hidden": 1.275
+    },
+    {
+      "k": 4,
+      "mode": "random",
+      "hidden": 1.35
+    },
+    {
+      "k": 4,
+      "mode": "greedy",
+      "hidden": 1.5
+    },
+    {
+      "k": 4,
+      "mode": "input",
+      "hidden": 1.525
+    },
+    {
+      "k": 4,
+      "mode": "behavior",
+      "hidden": 1.6
+    },
+    {
+      "k": 8,
+      "mode": "random",
+      "hidden": 1.6875
+    },
+    {
+      "k": 8,
+      "mode": "greedy",
+      "hidden": 1.725
+    },
+    {
+      "k": 8,
+      "mode": "input",
+      "hidden": 1.825
+    },
+    {
+      "k": 8,
+      "mode": "behavior",
+      "hidden": 1.8875
+    }
+  ],
+  "rows": [
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 2
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 1,
+      "known": 2
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 1,
+      "known": 1
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 1
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 1,
+      "known": 2
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 2,
+      "known": 1
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 1,
+      "known": 1
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 1
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 2,
+      "known": 0
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 2,
+      "known": 1
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 2,
+      "known": 1
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 2,
+      "known": 3
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 2
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 0,
+      "known": 2
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 3
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 0,
+      "known": 3
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 0,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "random",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "greedy",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "random",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "random",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "input",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "random",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "random",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "greedy",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "behavior",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "random",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "greedy",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "input",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "behavior",
+      "hidden": 1,
+      "known": 6
+    }
+  ],
+  "scope": "same-author synthetic program and faults; descriptive, equal test counts, no independent validation; trace includes zero-price output feature",
+  "resume": "compare trace features with output feature removed; test unseen program from independent author"
+}

@@ -1,0 +1,7763 @@
+{
+  "source_sha256": "8488bfb13e04eb75ae6829b4e89136f3155798f92ff79f3da138cfa4a90519fc",
+  "summary": [
+    {
+      "k": 2,
+      "mode": "branch",
+      "hidden": 1.2625,
+      "known": 5.3125
+    },
+    {
+      "k": 2,
+      "mode": "output_zero",
+      "hidden": 0.875,
+      "known": 5.1
+    },
+    {
+      "k": 2,
+      "mode": "combined",
+      "hidden": 1.275,
+      "known": 5.3125
+    },
+    {
+      "k": 2,
+      "mode": "constant",
+      "hidden": 1.05,
+      "known": 5.5
+    },
+    {
+      "k": 4,
+      "mode": "branch",
+      "hidden": 1.6125,
+      "known": 6
+    },
+    {
+      "k": 4,
+      "mode": "output_zero",
+      "hidden": 1.4625,
+      "known": 6
+    },
+    {
+      "k": 4,
+      "mode": "combined",
+      "hidden": 1.6,
+      "known": 5.8875
+    },
+    {
+      "k": 4,
+      "mode": "constant",
+      "hidden": 1.5,
+      "known": 6
+    },
+    {
+      "k": 8,
+      "mode": "branch",
+      "hidden": 1.8875,
+      "known": 6
+    },
+    {
+      "k": 8,
+      "mode": "output_zero",
+      "hidden": 1.725,
+      "known": 6
+    },
+    {
+      "k": 8,
+      "mode": "combined",
+      "hidden": 1.8875,
+      "known": 6
+    },
+    {
+      "k": 8,
+      "mode": "constant",
+      "hidden": 1.725,
+      "known": 6
+    }
+  ],
+  "rows": [
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 2,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 4,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "boundary",
+      "k": 8,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 2,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 4,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "policy",
+      "k": 8,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 2,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 4,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "arithmetic",
+      "k": 8,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 5
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 2,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 4,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 0,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 1,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 2,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 3,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 4,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "output_zero",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 5,
+      "mode": "constant",
+      "hidden": 0,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 6,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 7,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 8,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 9,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 10,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 11,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 12,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 13,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 14,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 15,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 16,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 17,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "branch",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "output_zero",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "combined",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 18,
+      "mode": "constant",
+      "hidden": 2,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "branch",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "output_zero",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "combined",
+      "hidden": 1,
+      "known": 6
+    },
+    {
+      "family": "interaction",
+      "k": 8,
+      "seed": 19,
+      "mode": "constant",
+      "hidden": 1,
+      "known": 6
+    }
+  ],
+  "changed_pair_distances": 1584,
+  "total_pairs": 10296,
+  "scope": "same synthetic program, retrospective ablation, not independent; equal selected test counts, no runtime comparison",
+  "resume": "external program and independently specified oracle; freeze feature selection before evaluating held-out faults"
+}

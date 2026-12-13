@@ -1,6 +1,6 @@
 {
   "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
-  "scope": "Generic synthetic V1–V9 original source and result files recovered from the author archive; private provenance retained separately.",
+  "scope": "Generic synthetic V1–V18 source/result files: all 35 members of the recovered author archive. V13 source only; no result file in that archive. Private provenance retained separately.",
   "records": [
     {
       "file": "audit_v2.py",
@@ -91,6 +91,91 @@
       "file": "audit_v9_results.json",
       "git_blob_sha1": "e1178295bd2fabcdd6dcd24c50e0d7426ca6c88f",
       "bytes": 1437
+    },
+    {
+      "file": "audit_v10.py",
+      "git_blob_sha1": "aae600315ad9cb9e52a9cf50d141eda044e4236e",
+      "bytes": 2759
+    },
+    {
+      "file": "audit_v10_results.json",
+      "git_blob_sha1": "25e68e0216171c159fe940e6b09ca972df76e473",
+      "bytes": 444621
+    },
+    {
+      "file": "audit_v11.py",
+      "git_blob_sha1": "94d550c51b6e27180ab0d21798f9923cfebbc513",
+      "bytes": 3351
+    },
+    {
+      "file": "audit_v11_results.json",
+      "git_blob_sha1": "9fbd5ac7248c914d5a7630ea083ff4c355760760",
+      "bytes": 129722
+    },
+    {
+      "file": "audit_v12.py",
+      "git_blob_sha1": "feb5eb08eece4c3bf96ab1a57be48ac8aab2467f",
+      "bytes": 2887
+    },
+    {
+      "file": "audit_v12_results.json",
+      "git_blob_sha1": "b57b1bdf57210dc38c4a76607672f6ebaf36e203",
+      "bytes": 131656
+    },
+    {
+      "file": "audit_v13.py",
+      "git_blob_sha1": "2e18c9657132ebd1ef1d080b1eb68fb1f2ee97c2",
+      "bytes": 3948
+    },
+    {
+      "file": "audit_v14.py",
+      "git_blob_sha1": "73f7fab4e688b6d1ff7db06f664c82aabe5f8ca6",
+      "bytes": 2694
+    },
+    {
+      "file": "audit_v14_results.json",
+      "git_blob_sha1": "62578f31973a71ca335711652bc3e980c29f7311",
+      "bytes": 22249
+    },
+    {
+      "file": "audit_v15.py",
+      "git_blob_sha1": "e35aaa34d38582dee81712f9a41d36d689bb6a6d",
+      "bytes": 3908
+    },
+    {
+      "file": "audit_v15_results.json",
+      "git_blob_sha1": "4a8566fa7f50a8b92aa62d97735aa1fc79579d32",
+      "bytes": 70895
+    },
+    {
+      "file": "audit_v16.py",
+      "git_blob_sha1": "2a32799d22558b3cbc51bad5fdaa13560500edc5",
+      "bytes": 2200
+    },
+    {
+      "file": "audit_v16_results.json",
+      "git_blob_sha1": "5be09f0bbec0cb0b62f75c981db24f6900a55ac1",
+      "bytes": 20416
+    },
+    {
+      "file": "audit_v17.py",
+      "git_blob_sha1": "c42cb42b721d05eb79529f4d435243841e602c84",
+      "bytes": 3439
+    },
+    {
+      "file": "audit_v17_results.json",
+      "git_blob_sha1": "0591e63e7d6da16439fd6f485a77090b963ee94d",
+      "bytes": 95532
+    },
+    {
+      "file": "audit_v18.py",
+      "git_blob_sha1": "faa8dd7c3e31aa71987c4815591f4df3165bda57",
+      "bytes": 2418
+    },
+    {
+      "file": "audit_v18_results.json",
+      "git_blob_sha1": "125896780657de03fe941f46e831c7e230721de2",
+      "bytes": 599
     }
   ]
 }
