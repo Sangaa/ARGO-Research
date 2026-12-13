@@ -34,4 +34,4 @@ Source branch: [`thoth/runtime-backed-autonomous-research-20260919`](https://git
 
 ## Later bounded candidate archive
 
-- [Retry Gate R13–R24](retry-gate-20261213/README.md): source-preserving synthetic continuation candidate, locally rerun R13–R23; R24 incomplete. Independent review and transfer checks pending. Not a deployed tool or accepted scientific result.
+- [Retry Gate R13–R24](retry-gate-20261213/README.md): source-preserving synthetic continuation candidate, locally rerun R13–R23; R24 original timeout preserved, bounded diagnostic rerun passed all 24 cases. Independent review and transfer checks pending. Not a deployed tool or accepted scientific result.
