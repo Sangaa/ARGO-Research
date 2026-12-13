@@ -14,15 +14,15 @@ Status: **SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION**. This is a gov
 ```sh
 cd decision-reliability/argo-decision-lab-r01
 python3 -I argo_decision_lab_v3.py
-python3 -I argo_decision_lab_replay.py
+python3 argo_decision_lab_replay.py
 ```
 
-The two programs were executed locally with the ordinary `python` command before deposit, exited successfully, and reported:
+Both programs were executed locally with ordinary `python` and passed. A subsequent isolation control found that `python3 -I argo_decision_lab_replay.py` **fails** with `ModuleNotFoundError: No module named 'argo_decision_lab_v3'` because isolated mode removes the local script directory from imports; do not claim an isolated replay pass. The recommended non-isolated command above passed. This failed control is preserved here, not concealed. Recorded outputs:
 - 9,261 grid cases; 231 interval cases; 264 sequential cases; 726 dependence cases.
 - 375 replay parameter sets / 13,500 candidate trees.
 - 2,970 robust-copy-mixture intervals; 2,700 unequal-accuracy intervals.
 - No external/empirical samples. The replay is a *same-author* alternate oracle, **not** independent peer review.
-- `-I` commands are the desired peer reproduction route, **not claimed as executed** in the current session; if imports fail under isolated mode because of sys.path behavior, run the two scripts using `python3` from this directory and record that environment difference.
+- To replay in `-I` mode, an independent reviewer must explicitly supply the checked-out directory to `sys.path` or package the module. That route is not verified in this PR. This documentation correction records a real failed attempt.
 
 ## Scope and limitations
 
