@@ -33,6 +33,10 @@ Start here to navigate questions, evidence, scripts, failed attempts, independen
 
 ## Lanes
 
+### [decision-reliability/](decision-reliability/README.md) — bounded decision reliability
+
+Recovered session-derived self-dual minimax proof and runnable certificate for three binary error indicators. Separate-context mathematical review and replay are recorded; no randomized/adaptive result, empirical calibration, human peer review, or operational approval. This route archives prior work rather than activating new research.
+
 ### [`pascal-singmaster/`](pascal-singmaster/) — repeated values in Pascal's triangle
 
 The **Singmaster conjecture**: is the number of times a value `> 1` can appear in
