@@ -31,3 +31,7 @@ No scripts were rerun during this transfer. Read the per-study status and proven
 Source branch: [`thoth/runtime-backed-autonomous-research-20260919`](https://github.com/Sangaa/ARGO-KOP/tree/thoth/runtime-backed-autonomous-research-20260919), compared with KOP main as a historically diverged branch. This folder copies the selected non-phone study records without merging or modifying KOP.
 
 [Source manifest and original blob fingerprints](SOURCE_MANIFEST.md)
+
+## Later bounded candidate archive
+
+- [Retry Gate R13–R24](retry-gate-20261213/README.md): source-preserving synthetic continuation candidate, locally rerun R13–R23; R24 original timeout preserved, bounded diagnostic rerun passed all 24 cases. Independent review and transfer checks pending. Not a deployed tool or accepted scientific result.
