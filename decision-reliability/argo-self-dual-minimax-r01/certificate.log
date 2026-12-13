@@ -1,0 +1,7 @@
+Node v22.16.0
+Command: node certificate.js
+Git blob: 08ae4f42c356c00211bbabf4ce2f59d5ecdd0cc9
+SHA256: 2748eb490cdb319dfe420e4cf9c2046a3f1a77fb6e97efb5229b790fcb3d353c
+stdout: PASS 216
+exit: 0
+Author-side reconstruction/replay, not independent validation.

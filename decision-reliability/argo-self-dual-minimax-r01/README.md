@@ -7,7 +7,7 @@ For binary error indicators with pairwise independence and rates a,b,c in [0,1/2
 
 Proof: the 16 rules are eight signed majorities, six signed projections, and parity of THREE bits and its complement (earlier two-bit XOR classification was wrong). Under the admissible fully independent law, one flipped majority input gives risk at least (p_j+p_k)/2 by monotonicity; two flipped inputs give at least 1/4+p_remaining/2; three give at least 1/2. Each bound is at least min(a,b,c). Parity risk is (1-product(1-2p_i))/2 >= max(p_i), inverse parity >=1/2. Projections cannot improve on the smallest rate. Ordinary majority risk is S-2t, S=ab+ac+bc and t=Pr(all errors). t=0 is feasible: pair-only masses are pair products, singleton masses p_i(1-p_j-p_k), empty mass (1-a)(1-b)(1-c)+abc. Hence worst majority risk S, proving the stated minimum.
 
-The following JavaScript certificate enumerates all 16 truth tables and both endpoints of the feasible triple intersection interval. Integer arithmetic on a denominator-100 probability grid avoids rounding. Run with Node.js after extracting the code block, or use the accompanying script if deposited. This is bounded same-author checking, not independent review.
+The following JavaScript certificate enumerates all 16 truth tables and both endpoints of the feasible triple intersection interval. Integer arithmetic on a denominator-100 probability grid avoids rounding. Run `node certificate.js` (the separate file is extracted verbatim from the code block). Author-side replay in Node v22.16.0 exited 0 with `PASS 216`; file Git blob `08ae4f42c356c00211bbabf4ce2f59d5ecdd0cc9`. This is bounded same-author checking, not independent review.
 
 ```js
 let n=0;
