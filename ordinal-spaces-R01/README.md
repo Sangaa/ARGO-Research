@@ -42,13 +42,20 @@ allows, though that is an argument about this counting, not a proof of maximalit
 `controls_exhaustive.py` runs the same ball-counting model **exhaustively** over every
 order of the pairs for `n = 2, 3, 4, 5`:
 
-| n | conjectured | computed exhaustively | trivial upper bound |
-|---|---|---|---|
-| 2 | 3 | **3** | 3 |
-| 3 | 6 | **6** | 7 |
-| 4 | 12 | **12** | 13 |
-| 5 | 19 | **19** | 21 |
-| 6 | 29 | **30** | 31 |
+| n | conjectured | computed | how | trivial upper bound |
+|---|---|---|---|---|
+| 2 | 3 | **3** | exhaustive over all orders | 3 |
+| 3 | 6 | **6** | exhaustive over all orders | 7 |
+| 4 | 12 | **12** | exhaustive over all orders | 13 |
+| 5 | 19 | **19** | exhaustive over all orders | 21 |
+| 6 | 29 | **30** | **witness only — NOT exhaustive** (annealing; 15! orders were never enumerated) | 31 |
+
+The `n = 6` row is a different kind of claim from the four above it, and the earlier version
+of this table hid that under one "computed exhaustively" header. The first four rows are
+enumerations. The `n = 6` row is a **single witness** found by annealing: it proves
+`M(6) >= 30`, which is all that is needed to refute the conjectured `29`, and it proves
+nothing about `M(6)` being exactly `30`. Whether `30` is the maximum at `n = 6` rests on the
+upper-bound argument below, not on this row.
 
 The model reproduces `A263511` exactly on every value it can check exhaustively, and
 departs from it first at `n = 6`. A model that disagreed everywhere would be a model bug;
@@ -129,7 +136,11 @@ M(2) = 3,  M(3) = 6,  and for n >= 4:
 | 7 | **40** | **41** | differ |
 | 8 | **54** | **56** | differ |
 
-So Conjecture 6.1 is correct for `n <= 5` and fails from `n = 6` onward. The agreement up
+So Conjecture 6.1 is correct for `n <= 5` and is **false already at `n = 6`**, with the
+individual comparisons verified here at `n = 6, 7, 8`. An earlier version of this line said
+it fails "from `n = 6` onward", which this asset does not derive: a comparison against the
+conjectured sequence for every `n` is not carried out anywhere below. Read it as refuted at
+a specific value, plus three checked values, not as an all-`n` statement. The agreement up
 to 5 is a coincidence: the conjectured sequence is a cellular-automaton count and the true
 one is an elementary quadratic.
 
@@ -151,8 +162,15 @@ and `M(n) = n^2 - (forced duplicates)`. Three forcings:
    and two centres give the same size-`(n-1)` ball. For `n >= 5` this is a *second*
    duplicate, since `n - 1 != 2`.
 
-Hence `M(n) <= n^2 - n`, and `<= n^2 - n - 1` for odd `n >= 5`. Constructions meeting both
-bounds exist, so they are equalities.
+Hence `M(n) <= n^2 - n`, and `<= n^2 - n - 1` for odd `n >= 5`.
+
+**These are upper bounds only, in this asset.** An earlier version of this paragraph added
+"Constructions meeting both bounds exist, so they are equalities", which is not established
+here: the attaining construction and the tie-refinement lemma it needs live on the separate
+branch of PR #265 and are not integrated into this one. Until that lands and is reviewed on
+its own, the honest statement is `M(n) <= n^2 - n` (and one less for odd `n >= 5`), with
+equality **claimed but not proven on this branch**. The earlier historical limits elsewhere
+in this file stand as they were written.
 
 ## What was checked here, independently of the agent that produced it
 
