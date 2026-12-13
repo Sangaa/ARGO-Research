@@ -1,0 +1,1 @@
+PASS 600 oracle and witness comparisons; 2 targeted controls; 4 invalid edges rejected; nodes 3688
