@@ -1,0 +1,11 @@
+# HORUS Cycle Exchange — recovered R07/R08
+Status: SESSION-DERIVED / NON-CANONICAL / independent review pending. Archival recovery, not a new accepted theorem.
+Source: recovered conversation attachments, exact Git blobs verified by readback. No private transcript or product data. Synthetic combinatorial examples only.
+Base: 9b02ce2cda50f73c467770031eb299df025f63f3.
+| File | SHA256 | Git blob |
+|---|---|---|
+| horus_r07.py | da93b66d46ef41600940361195deb9624c2d43d0900b89a043e5169f78e8f00d | 50c0a7673fa2b9a1ade6c0f40986a6f8e621ed11 |
+| horus_r08.py | b3ce05baecdb4389c914bef1a3cf150fc3bf929ac83e9dbcaad39214480a1f1b | a7520771eda90814285f7287ac847a89c53285a6 |
+
+Run from this directory with Python 3 standard library: `python3 horus_r07.py`, then `python3 horus_r08.py`. R08 imports R07. Original standalone stdout files for R07/R08 not recovered (MISSING); previous session reports 10875 positive-witness comparisons for R07 and 11875 comparisons for R08, not independently validated here. Prior session reported an 8-second timeout on R08; not a demonstrated algorithm failure. R07 connected witness cannot certify global optimality: two independent improvements of 2 yield global 4. R08 attempts exact budgeted optimization by combining components of degree-at-most-two sharing graph. Preserve limitations, no generalization to arbitrary conflicts, no real-world validation.
+Review request: HERMUZ or CLAUDE separate context, exact-head reproduction, input-domain and cycle charging checks, verify transfer/retraction before merge. R09–R25 remain pending in this batch. No manual CI or owner device used.
