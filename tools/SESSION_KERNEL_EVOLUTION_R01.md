@@ -38,3 +38,7 @@ A frozen public capsule plus verified installer now separates code acquisition f
 ## Selected experience transport integration
 
 The decision adapter now invokes the actual Library engine in explicit selected-corpus mode, with the executable Library sources frozen at a known commit. The test copies candidate kernel files and extracts a pinned Library runtime into new directories. This addresses local clone dependence for these bounded operations only. The prior R01 frozen kernel must be updated separately after the adapter is merged. Source delivery into Chat and independent retest remain open.
+
+## Frozen integrated pilot R02
+
+Freeze the merged adapter source and preserve R01. The bounded runner verifies two capsules, records actual output and exit, and checks alternate method plus eight-card retrieval without a clone. Independent normal-Chat source delivery is still open. No new platform permission or task dispatch is introduced.
