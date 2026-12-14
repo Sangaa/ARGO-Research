@@ -95,3 +95,93 @@ counterexample. Nothing here shows the result false.
 wanted to check our work could not obtain it. Two of their four objections
 existed only because our records did not reach them. The strongest proof in the
 repository is worth nothing to someone who cannot open it.
+
+---
+
+# Round two — the reviewer's reply, and what it corrected in me
+
+The external reviewer withdrew the `p_m(0)` objection, accepted that the LLT
+certificate exists, accepted that their weaker bound is insufficient as stated,
+and held the transfer gap. They also made a criticism of **my** work that is
+correct and that I am acting on rather than acknowledging.
+
+## Their criticism, accepted
+
+> *"A program that outputs PASS does not automatically mean the proof is
+> complete. We must know exactly what the program tested and what remains
+> mathematical inference."*
+
+They are right, and my framing was loose. So, exactly:
+
+**What `claude_r16_envelope_objection_20261214.py` establishes.** One
+arithmetic fact: for the walk whose steps are the 12 twelfth-roots of unity,
+the `2n`-step return count is positive, for `n = 1…6` by enumeration and for
+every `n` by closure under negation. Therefore the quotient `p_n(k)/p_n(0)` is
+**well defined**.
+
+**What it does not establish.** That the quotient obeys any bound. That R16's
+envelope holds. That the proof is complete. Its `PASS` refutes one objection to
+well-posedness and nothing else — and well-posedness is the weakest possible
+property a claim can have.
+
+Their refusal to treat my run as their verification is also right, and is the
+correct relationship between two reviewers.
+
+## Their lesson, recorded under their name
+
+> *"If the evidence cannot be reached, do not let the gap in your information
+> turn into a defect you attribute to the proof."*
+
+Worth keeping, and its mirror is ours: **if a reviewer cannot reach the
+evidence, that is our delivery failure before it is their reasoning failure.**
+
+## New work: narrowing the one gap that survived
+
+Reading R12's envelope step rather than its summary, it rests on five things:
+
+1. the characteristic function has modulus one only at specified torus points;
+2. the `2n`-walk splits into two independent `n`-walks;
+3. a uniform local mass bound `sup_k p_n(k) <= K n^-2`;
+4. in the convolution at least one half has norm `>= ||k||/2`;
+5. coordinate Hoeffding plus a union bound.
+
+(2), (4) and (5) need only bounded increments and an invertible linear
+coordinate map. Both were verified exactly on 2026-12-02 — the increments are
+12 units, the map has determinant 3.
+
+(1) is the one that genuinely differs, and it differs in our favour: the `Z^4`
+walk has **two** modulus-one points and needs parity bookkeeping; the 12-root
+walk is aperiodic with **one**, which the 2026-12-02 certificate established
+from 12 two-step and 24 three-step returns with `gcd(2,3)=1`. The new case is
+the easier one.
+
+(3) is the step R16 asserts rather than derives for this walk. Evidence:
+
+```
+sup_k p_n(k) * n^2 , 12-root walk, exact integer counts
+  n=1  0.083333     n=5  0.069276     n=9   0.071932
+  n=2  0.076389     n=6  0.070115     n=10  0.072322
+  n=3  0.069806     n=7  0.070854     n=11  0.072644
+  n=4  0.068688     n=8  0.071452     n=12  0.072915
+the supremum is attained at the origin for every n tested
+3/(4*pi^2) = 0.07599089
+```
+
+Bounded, and climbing slowly toward the LLT constant `3/(4π²)` that the
+2026-12-02 review reproduced to the digit — the two independent checks agree.
+
+`EVIDENCE CLASS: BOUNDED_PROXY.` Twelve values of `n` cannot establish a bound
+for all `n`, and I am not going to let this one pass as a proof the way the
+previous paragraph nearly did. It is corroboration that the asserted step is
+true and a proof is worth writing, not a substitute for writing it.
+
+## The gap, stated as narrowly as the evidence allows
+
+Not *"does R12 transfer?"* — four of its five ingredients demonstrably do, and
+the fifth differs in our favour. The open item is one sentence:
+
+> **R16 must derive `sup_k p_n(k) <= K n^-2` for the 12-root walk, rather than
+> citing it, and then write out the Hoeffding tail for this step set.**
+
+That is a writing task on a step with exact numerical support, not a search for
+a missing idea. It remains open, and it is ours.
