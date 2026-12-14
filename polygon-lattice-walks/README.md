@@ -295,6 +295,11 @@ The owner authorized Workspace Trust for the existing ARGO-Research Codespace on
 
 The R18 literature screens and Claude R18 negation-shift replay are linked in the [initial screen](R18/LITERATURE_SCREEN_2026-12-02.md), [literature follow-up](R18/LITERATURE_FOLLOWUP_2026-12-02.md), and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
 
+
+## R19 Gaussian-noise cost by moment order (2026-12-03)
+
+The bounded exact-Fraction grid in [the R19 order-cost record](R19/order-cost-grid-20261202-r01/README.md) measures the estimator-specific 95% normal-proxy cost for the first differing radial moment at n=1, r=1, orders m=3..10, using the two-sided normal critical value 1.96 and the half-gap criterion 1.96*sqrt((V_polygon+V_circle)/N) <= |gap|/2 with N per group, and known iid isotropic Gaussian noise variances sigma^2 in {0, 0.1, 1, 5}. Its 32 cells preserve the exact alternating population gap and show rapidly increasing proxy counts with order and noise. This is a finite model-specific planning result, not a finite-sample guarantee, universal lower bound, or evidence for unknown or non-Gaussian noise; R19's population identifiability result remains distinct from this estimator's sampling cost.
+
 ## R19 bounded follow-up candidates (PR #216; reconciled 2026-12-08)
 
 - [Normalized-moment gap](R19/NORMALIZED_MOMENT_GAP_2026-12-01.md): derivation for the stated polygon/circle model and known scale/step count. Sufficient concentration bounds are not lower bounds on sample complexity or practical power guarantees.
