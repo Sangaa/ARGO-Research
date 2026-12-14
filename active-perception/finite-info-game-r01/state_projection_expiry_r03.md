@@ -7,7 +7,7 @@ DATE: 2026-12-03
 
 ## Frozen question and falsifier
 
-Does the resolved-state extension (belief, resolved bit, remaining-query mask) remain sufficient when evidence can expire before a query returns?
+Does the resolved-state extension (belief, resolved bit, remaining-query mask, represented by `remaining` in the fixture) remain sufficient when evidence can expire before a query returns?
 
 Falsifier: two reachable rows with the same proposed retained state have different exact continuation values or optimal-action sets under the stated timing/payoff contract. A negative control should show that adding time is not automatically necessary when it cannot change either quantity.
 
@@ -21,7 +21,7 @@ Negative control: raise `FULL` cost to `3/5`. It costs at least `3/5 > 1/2` at e
 
 `tools/state_projection_audit.py` groups finite supplied rows by a caller-selected projection, compares exact rational values and complete optimal-action sets, and emits any collisions as JSON. JSON floats are rejected. It returns exit 1 for a detected conflict, 0 when no conflict appears in the supplied rows, and 2 for malformed input. Every result states `finite supplied rows only` and `decision_effect=NO_AUTHORIZATION`.
 
-- Targeted suite: `python3 -I tests/test_state_projection_audit.py -v` — 5/5 passed.
+- Targeted suite: `python3 -I tests/test_state_projection_audit.py -v` — original five tests passed; the expanded suite has eight tests, all passing in Claude's independent replay.
 - Omit `time_left` on the expiry fixture — exit 1; conflict reports rows `ready` and `expired`.
 - Retain `time_left` on that fixture — exit 0; no collision in these rows.
 - Negative-control fixture without `time_left` — exit 0.

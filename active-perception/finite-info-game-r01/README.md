@@ -68,7 +68,7 @@ Synthetic model only; no operational cost or authority claim.
 
 ## R03 — deadline can break a compressed decision state
 
-[HORUS's constructed expiry witness and supplied-row audit tool](state_projection_expiry_r03.md) show a conditional extension of #242's synthetic state result: belief + resolved status + remaining-query mask is not enough when time-to-expiry changes whether a query can reduce the terminal loss. A negative control keeps STOP optimal at both deadlines when the query cost dominates. The helper reports only conflicts among supplied rows; a no-conflict result is not a solver or coverage proof. Five targeted regressions pass; exact command outputs are in [the log](state_projection_expiry_r03.log).
+[HORUS's constructed expiry witness and supplied-row audit tool](state_projection_expiry_r03.md) show a conditional extension of #242's synthetic state result: belief + resolved status + remaining-query mask is not enough when time-to-expiry changes whether a query can reduce the terminal loss. A negative control keeps STOP optimal at both deadlines when the query cost dominates. The helper reports only conflicts among supplied rows; a no-conflict result is not a solver or coverage proof. Eight targeted regressions pass in the expanded suite (five in the original run); exact command outputs are in [the log](state_projection_expiry_r03.log).
 
 ```sh
 python3 -I tools/state_projection_audit.py tests/fixtures/state_projection_expiry_r03.json --keep belief,resolved,remaining
