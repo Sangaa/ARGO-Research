@@ -6,9 +6,21 @@ import sys
 
 FIELDS = "number,title,headRefName,headRefOid,baseRefName,baseRefOid,isDraft,mergeStateStatus,statusCheckRollup,reviewDecision,url"
 
+def check_binding(check):
+    """Keep public check metadata with its outcome, without exporting URLs."""
+    app = check.get("app")
+    return dict(kind=check.get("__typename"), name=check.get("name"),
+                context=check.get("context"), workflow=check.get("workflowName"),
+                app=app.get("id") or app.get("slug") if isinstance(app, dict) else None,
+                run=check.get("databaseId") or check.get("id"),
+                state=check.get("conclusion") or check.get("state") or check.get("status"))
+
+
 def classify(p):
     checks = p.get("statusCheckRollup") or []
-    states = [c.get("conclusion") or c.get("state") or c.get("status") for c in checks]
+    # Compare multisets, preserving duplicate names and state assignments.
+    bindings = sorted(map(check_binding, checks), key=lambda c: json.dumps(c, sort_keys=True))
+    states = sorted((c["state"] for c in bindings), key=str)
     failures = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
     reasons = []
     if any(s in failures for s in states):
@@ -38,7 +50,7 @@ def classify(p):
         reasons.append("RETRIEVE_HEAD_AND_BASE")
     return dict(number=p.get("number"), url=p.get("url"),
                 head=p.get("headRefOid"), base=p.get("baseRefOid"),
-                target=p.get("baseRefName"), checks=states,
+                target=p.get("baseRefName"), checks=states, check_bindings=bindings,
                 next_actions=reasons or ["INSPECT_EXACT_EVIDENCE_AND_HOLD"],
                 authority="NONE")
 
@@ -57,7 +69,10 @@ def main():
     rows=json.loads(raw)
     if not isinstance(rows,list) or any(not isinstance(p,dict) for p in rows):
         raise ValueError("expected list of PR observations")
+    # Only this invocation knows how the data was collected. An input file
+    # cannot certify its own provenance, even when a row claims API origin.
+    origin = "api" if args.repo else "file"
     print(json.dumps(dict(count=len(rows), possibly_truncated=len(rows)>=200,
-        observations=[classify(p) for p in rows], authority="NONE"),indent=2))
+        observations=[dict(classify(p), origin=origin) for p in rows], authority="NONE"),indent=2))
 if __name__=="__main__":
     main()

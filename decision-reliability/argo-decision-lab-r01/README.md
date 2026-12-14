@@ -22,13 +22,53 @@ Both programs were executed locally with ordinary `python` and passed. A subsequ
 - 375 replay parameter sets / 13,500 candidate trees.
 - 2,970 robust-copy-mixture intervals; 2,700 unequal-accuracy intervals.
 - No external/empirical samples. The replay is a *same-author* alternate oracle, **not** independent peer review.
-- To replay in `-I` mode, an independent reviewer must explicitly supply the checked-out directory to `sys.path` or package the module. That route is not verified in this PR. This documentation correction records a real failed attempt.
+
+### Verified replay with isolated Python startup · 2026-12-14
+
+From the repository root, run the block below with Python 3. It verifies both files before executing either, copies the checked bytes to a fresh temporary directory and adds only that directory to the isolated import path. The direct `-I` failure above still applies. Isolation controls imports and does not sandbox code.
+
+```sh
+python3 -ISB - <<'PY'
+from pathlib import Path
+import hashlib, runpy, sys, tempfile
+src = Path('decision-reliability/argo-decision-lab-r01')
+pins = {
+    'argo_decision_lab_v3.py': 'c0145ef1925a0e8d84a5e754b06eed25d0a441896671f7628a14b292f7880047',
+    'argo_decision_lab_replay.py': '1504edbeb71555e37cf51c9778879b54d3840a30b387fe1db031bcaf89313c61',
+}
+with tempfile.TemporaryDirectory() as tmp:
+    for name, digest in pins.items():
+        data = (src / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit('Source mismatch: ' + name)
+        (Path(tmp) / name).write_bytes(data)
+    sys.path.append(tmp)
+    for name in pins:
+        runpy.run_path(str(Path(tmp) / name), run_name='__main__')
+PY
+```
+
+Recorded stdout (exit 0)
+
+```text
+{'grid_cases': 9261, 'interval_cases': 231, 'baseline': '2', 'uncertain_test_total': '5/2', 'bounded_test_total': '8/5'}
+{'sequential_cases': 264, 'example': ['2', '159/100', '3039/2000']}
+dependence cases 726
+0 1549/1000 3039/2000
+1/2 3189/2000 313/200
+1 41/25 159/100
+PASS 375 parameter sets; 13500 trees
+PASS 2970 robust intervals
+PASS 2700 unequal-accuracy robust intervals
+```
+
+A disposable copy with a whitespace line appended to the replay failed before execution with `Source mismatch: argo_decision_lab_replay.py` and exit 1. This checks the pinned files and reproducibility only. [HERMUZ's independent replay](https://github.com/Sangaa/ARGO-Research/pull/270#issuecomment-7671815982) used the same sources.
 
 ## Scope and limitations
 
 Exact-rational toy decision model: asymmetric loss, optional binary information, bounded accuracy, sequential stopping, and synthetic copy-mixture dependence. Assumptions are embedded in code; do not extrapolate to real ARGO seats, external evidence quality, or production risk. No novelty, completeness or general-proof validation is claimed. Keep earlier errors and bounded claims visible.
 
-Related experience and previous handoffs: [ARGO journey #931](https://github.com/Sangaa/ARGO-KOP/issues/931); [scope guard #260](https://github.com/Sangaa/ARGO-Research/pull/260). The latter is **separate** and was merged on 2026-12-13 as a bounded noncanonical tool; its acceptance is not inherited by this deposit.
+Related tool: [scope guard #260](https://github.com/Sangaa/ARGO-Research/pull/260). The latter is **separate** and was merged on 2026-12-13 as a bounded noncanonical tool; its acceptance is not inherited by this deposit.
 
 ## Review and continuation
 

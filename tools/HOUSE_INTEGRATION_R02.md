@@ -2,4 +2,18 @@
 Extends R01 house closure triage with a read-only comparison of snapshots.
 Run: python tools/house_triage_delta.py before.json after.json
 Tests: python tools/test_house_triage_delta.py
-Grounding: Retry Gate R01-R24, adaptive diagnostics F06/F07, context-shift evidence reuse. The earlier R24 recovery #290 illustrates why a green check on one head is insufficient after main moves. The snapshot is not a complete authority or history record. Unchanged means no observed change in the selected fields: do not repeat the same check solely on that basis; it does not prohibit a different useful query or independent work. Changed means revalidate, never retry automatically. Disappearance is not closure: verify the PR disposition. Explicit targets remain bound. Check summaries lack individual check identity and external authorization; these are remaining R03 gaps. No claim of autonomous recovery or operational learning.
+Grounding: Retry Gate R01-R24, adaptive diagnostics F06/F07, context-shift evidence reuse. The earlier R24 recovery #290 illustrates why a green check on one head is insufficient after main moves. The snapshot is not a complete authority or history record. Unchanged means no observed change in the selected fields: do not repeat the same check solely on that basis; it does not prohibit a different useful query or independent work. Changed means revalidate, never retry automatically. Disappearance is not closure: verify the PR disposition. Explicit targets remain bound. The original R02 compared only check outcomes. See the update below. No claim of autonomous recovery or operational learning.
+
+## Check identity regression from #152
+
+Run `python3 tools/test_triage_check_identity.py`. Replacing a successful
+check called tests with a different successful check now changes
+`check_bindings` and yields `CHANGED_REVALIDATE`. Reordering the same rows
+does not. The collector sorts the legacy states and preserves duplicate
+bindings, including each outcome, check name or status context, workflow,
+type, app and run identifiers when supplied. It does not export check URLs.
+
+A comparison with a pre-update snapshot flags the missing field. Two old
+snapshots still compare at the old resolution. Missing metadata can hide
+same-name substitutions. Inspect required checks at the source before
+integration. Neither identity nor provenance fields grant merge authority.

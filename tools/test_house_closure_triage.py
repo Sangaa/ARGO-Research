@@ -1,4 +1,11 @@
+import io
+import json
+import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+from house_closure_triage import main
 from house_closure_triage import classify
 
 class T(unittest.TestCase):
@@ -27,5 +34,26 @@ class T(unittest.TestCase):
         self.assertIn("RETRIEVE_HEAD_AND_BASE",self.base(baseRefOid=None)["next_actions"])
     def test_skipped_only(self):
         self.assertIn("NO_SUCCESS_CHECK_OBSERVED",self.base(statusCheckRollup=[{"conclusion":"SKIPPED"}])["next_actions"])
+    def test_source_bound_to_collection_path(self):
+        row = dict(url="https://example.org/pull/1", headRefOid="a"*40,
+                   baseRefOid="b"*40, origin="api")
+        raw = json.dumps([row])
+        def collect(*args):
+            out = io.StringIO()
+            with patch.object(sys, "argv", ["triage", *args]), redirect_stdout(out):
+                main()
+            return json.loads(out.getvalue())["observations"][0]
+
+        with patch("house_closure_triage.subprocess.check_output", return_value=raw):
+            live = collect("--repo", "example/repo")
+        self.assertEqual(live["origin"], "api")
+        self.assertEqual(live["authority"], "NONE")
+        with tempfile.TemporaryDirectory() as d:
+            from pathlib import Path
+            path = Path(d) / "rows.json"
+            path.write_text(raw, encoding="utf-8")
+            self.assertEqual(collect("--input", str(path))["origin"], "file")
+        self.assertNotIn("origin", classify(row))
+
 if __name__=="__main__":
     unittest.main()

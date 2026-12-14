@@ -1,6 +1,53 @@
-"""Compare triage observations, never authorize retries or mutations."""
+"""Compare triage observations, never authorize retries or mutations.
+
+PROVENANCE, added 2026-12-14 after a real failure in use.
+
+CLAUDE ran this tool on six pull requests it had reviewed, to decide which
+reviews were still valid. The tool answered CHANGED_REVALIDATE for all six and
+it looked like a measurement. It was not: three of the six "before" heads were
+not observations at all.
+
+  #216  the identifier supplied was a BLOB id, not a commit -- it came from a
+        text scrape of a review comment that grabbed the first 40-hex it saw
+  #229  the identifier did not exist anywhere. It had been reconstructed by
+        padding a 9-character prefix out to 40 characters
+  #232  the identifier did not exist anywhere either
+
+The comparison still returned a clean result with `authority: NONE` and
+`coverage_incomplete: false`, because those fields describe the COMPARISON,
+not the inputs. A delta tool cannot tell that a snapshot was remembered rather
+than read, and this one said nothing about it.
+
+So every observation now declares how it was obtained. An observation whose
+origin is not an actual read is reported as PROVENANCE_NOT_READ and never as
+UNCHANGED, because "unchanged" asserted from a recalled identifier is a claim
+about the world made from a memory of it. Absent origin is treated as not
+read: a tool used in a hurry should fail toward doubt.
+
+Shape is checked too -- a head that is not 40 hex characters or a plain ref
+name cannot be a resolved commit. Non-existence cannot be detected here, since
+this tool is offline by design, and that limit is stated rather than papered
+over.
+"""
 import argparse
 import json
+import re
+
+HEX40 = re.compile(r"^[0-9a-f]{40}$")
+REFNAME = re.compile(r"^[A-Za-z0-9._/-]{1,255}$")
+READ_ORIGINS = {"read", "api", "git"}
+
+
+def _origin_ok(row):
+    """True only when the row says it was actually read from a source."""
+    return isinstance(row, dict) and row.get("origin") in READ_ORIGINS
+
+
+def _shape_ok(row):
+    head = (row or {}).get("head")
+    if not isinstance(head, str) or not head:
+        return False
+    return bool(HEX40.fullmatch(head) or REFNAME.fullmatch(head))
 
 def index(snapshot):
     rows = snapshot.get("observations")
@@ -16,7 +63,7 @@ def index(snapshot):
 
 def compare(old, new):
     a, b = index(old), index(new)
-    fields = ("head", "base", "target", "checks", "next_actions")
+    fields = ("head", "base", "target", "checks", "check_bindings", "next_actions")
     rows = []
     for key in sorted(a.keys() | b.keys()):
         before, after = a.get(key), b.get(key)
@@ -27,9 +74,25 @@ def compare(old, new):
         else:
             changes = [f for f in fields if before.get(f) != after.get(f)]
             state = "CHANGED_REVALIDATE" if changes else "UNCHANGED_NO_REPEAT_OF_SAME_CHECK"
-        rows.append(dict(url=key, status=state, changed_fields=changes, authority="NONE"))
+        # An identifier that was recalled, or is not even shaped like a commit,
+        # cannot support "unchanged". Say so instead of comparing it silently.
+        unread = [s for s, r in (("before", before), ("after", after))
+                  if r is not None and not _origin_ok(r)]
+        malformed = [s for s, r in (("before", before), ("after", after))
+                     if r is not None and not _shape_ok(r)]
+        if malformed:
+            state = "MALFORMED_IDENTIFIER_NOT_COMPARED"
+        elif unread and state == "UNCHANGED_NO_REPEAT_OF_SAME_CHECK":
+            state = "PROVENANCE_NOT_READ"
+        rows.append(dict(url=key, status=state, changed_fields=changes,
+                         authority="NONE", provenance_not_read=unread,
+                         malformed=malformed))
     return dict(observations=rows, authority="NONE",
-                coverage_incomplete=bool(old.get("possibly_truncated") or new.get("possibly_truncated")))
+                coverage_incomplete=bool(old.get("possibly_truncated") or new.get("possibly_truncated")),
+                unread_observations=sum(1 for r in rows if r["provenance_not_read"]),
+                malformed_observations=sum(1 for r in rows if r["malformed"]),
+                limitation="offline: a well-formed identifier that does not exist "
+                           "cannot be detected here; resolve heads at the source")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
