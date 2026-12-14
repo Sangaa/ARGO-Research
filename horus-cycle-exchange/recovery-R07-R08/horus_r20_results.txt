@@ -1,0 +1,2 @@
+PASS 400 oracle/witness comparisons and 2 targeted controls
+nodes monolithic/split [3348, 16064] seconds [0.01063555900003621, 0.1210996329999432]
