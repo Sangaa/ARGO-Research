@@ -1,0 +1,4 @@
+cost=1/2 gross=1 net=1/2 retrieve=True
+cost=1 gross=1 net=0 retrieve=False
+cost=3/2 gross=1 net=-1/2 retrieve=False
+bounded combinations=3272; RESULT=PASS

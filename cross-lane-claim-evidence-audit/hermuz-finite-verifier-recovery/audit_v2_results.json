@@ -1,0 +1,139 @@
+{
+  "normal": {
+    "cases": 32,
+    "oracle_valid": 1,
+    "baseline_errors": [],
+    "mutants": {
+      "head": {
+        "status": "DETECTED",
+        "witness": {
+          "head": "h0"
+        }
+      },
+      "path": {
+        "status": "DETECTED",
+        "witness": {
+          "path": "b.txt"
+        }
+      },
+      "complete": {
+        "status": "DETECTED",
+        "witness": {
+          "complete": false
+        }
+      },
+      "reference": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed",
+          "digest": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        }
+      },
+      "integrity": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed"
+        }
+      }
+    }
+  },
+  "duplicate_guard": {
+    "cases": 32,
+    "oracle_valid": 1,
+    "baseline_errors": [],
+    "mutants": {
+      "head": {
+        "status": "NO_WITNESS_IN_DOMAIN",
+        "witness": null
+      },
+      "path": {
+        "status": "DETECTED",
+        "witness": {
+          "path": "b.txt"
+        }
+      },
+      "complete": {
+        "status": "DETECTED",
+        "witness": {
+          "complete": false
+        }
+      },
+      "reference": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed",
+          "digest": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        }
+      },
+      "integrity": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed"
+        }
+      },
+      "head_copy": {
+        "status": "NO_WITNESS_IN_DOMAIN",
+        "witness": null
+      }
+    }
+  },
+  "missing_guard": {
+    "cases": 32,
+    "oracle_valid": 1,
+    "baseline_errors": [
+      {
+        "changes": {
+          "path": "b.txt"
+        },
+        "expected": false,
+        "actual": true
+      }
+    ],
+    "mutants": {
+      "head": {
+        "status": "DETECTED",
+        "witness": {
+          "head": "h0"
+        }
+      },
+      "complete": {
+        "status": "DETECTED",
+        "witness": {
+          "complete": false
+        }
+      },
+      "reference": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed",
+          "digest": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        }
+      },
+      "integrity": {
+        "status": "DETECTED",
+        "witness": {
+          "body": "changed"
+        }
+      }
+    }
+  },
+  "second_domain": {
+    "cases": 6,
+    "oracle_valid": 1,
+    "baseline_errors": [],
+    "mutants": {
+      "permission": {
+        "status": "DETECTED",
+        "witness": {
+          "permission": false
+        }
+      },
+      "quota": {
+        "status": "DETECTED",
+        "witness": {
+          "quota": 0
+        }
+      }
+    }
+  }
+}

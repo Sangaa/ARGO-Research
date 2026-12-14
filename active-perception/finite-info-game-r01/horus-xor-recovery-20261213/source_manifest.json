@@ -1,0 +1,16 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "source_kind": "Author journey archive: recovered original public-safe generic code and output only",
+  "records": [
+    {
+      "file": "HORUS_XOR_20261211.py",
+      "git_blob_sha1": "0bcec8ce700e27224d7c1640fd868105343556bd",
+      "bytes": 849
+    },
+    {
+      "file": "HORUS_XOR_20261211.txt",
+      "git_blob_sha1": "0cd04cfa71cd9c8d12ae7de2cdaa8810e6e00a52",
+      "bytes": 923
+    }
+  ]
+}

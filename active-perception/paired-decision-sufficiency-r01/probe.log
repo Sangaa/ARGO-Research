@@ -1,0 +1,76 @@
+TASK_ID=HORUS-PAIRED-DECISION-SUFFICIENCY-20261203-R01
+UTC_DATE=2026-12-03
+COMMAND=python3 -I active-perception/paired-decision-sufficiency-r01/probe.py
+PYTHON=3.12.16
+EXIT=0
+STDOUT:
+{
+  "A_only_regression_bounds": [
+    0,
+    2
+  ],
+  "aggregate_score_common_optima": [
+    "CHOOSE_A",
+    "CHOOSE_B"
+  ],
+  "conclusion": {
+    "aggregate_net_score_is_margin_identified": true,
+    "paired_ids_change_the_decision_for_this_declared_rule": true,
+    "zero_regression_gate_is_not_margin_identified_in_witness": true
+  },
+  "feasible_couplings": [
+    {
+      "A_only_regression_for_B": 2,
+      "B_only_gain_over_A": 2,
+      "action_under_no_regression_rule": "KEEP_A",
+      "any_A_only_regression_for_B": true,
+      "both": 0,
+      "neither": 0,
+      "net_success_difference_B_minus_A": 0
+    },
+    {
+      "A_only_regression_for_B": 1,
+      "B_only_gain_over_A": 1,
+      "action_under_no_regression_rule": "KEEP_A",
+      "any_A_only_regression_for_B": true,
+      "both": 1,
+      "neither": 1,
+      "net_success_difference_B_minus_A": 0
+    },
+    {
+      "A_only_regression_for_B": 0,
+      "B_only_gain_over_A": 0,
+      "action_under_no_regression_rule": "ACCEPT_B",
+      "any_A_only_regression_for_B": false,
+      "both": 2,
+      "neither": 2,
+      "net_success_difference_B_minus_A": 0
+    }
+  ],
+  "model": {
+    "population_size": 4,
+    "successes_A": 2,
+    "successes_B": 2
+  },
+  "retrieve_at_cost_1": false,
+  "retrieve_at_cost_1_2": true,
+  "retrieve_at_cost_3_2": false,
+  "robust_value_of_pairing": "1",
+  "small_domain_exact_bound_checks": 818,
+  "status": "PASS",
+  "worst_loss_after_pairing_before_cost": "0",
+  "worst_loss_after_pairing_cost_1_2": "1/2",
+  "worst_loss_without_pairing": "1",
+  "zero_regression_gate_status": "PAIRING_REQUIRED_TO_DECIDE_ZERO_REGRESSION_GATE",
+  "zero_regression_optima_by_coupling": [
+    [
+      "KEEP_A"
+    ],
+    [
+      "KEEP_A"
+    ],
+    [
+      "ACCEPT_B"
+    ]
+  ]
+}
