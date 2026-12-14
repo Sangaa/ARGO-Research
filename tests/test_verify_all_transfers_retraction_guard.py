@@ -109,6 +109,26 @@ class RetractionGuardSubprocessTests(unittest.TestCase):
                 self.assertNotIn("TRANSFERS=PASS", result.stdout)
                 self.assertNotEqual(result.returncode, 0)
 
+    def test_uppercase_research_manifest_is_not_a_transfer_manifest(self):
+        research = {"schema": "ARGO-RESEARCH-SOURCE-MANIFEST/V1",
+                    "records": [{"path": "other/README.md", "blob_sha": "0" * 40}]}
+        result = self.run_guard({
+            "research/SOURCE_MANIFEST.json": json.dumps(research).encode("utf-8")
+        })
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("transfer manifests found: 0", result.stdout)
+        self.assertIn("TRANSFERS=PASS", result.stdout)
+
+    def test_lowercase_transfer_manifest_still_fails_closed(self):
+        result = self.run_guard({
+            "research/SOURCE_MANIFEST.json": b'{"records": []}',
+            "transfer/source_manifest.json": b'{"records": [{}]}'
+        })
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("transfer manifests found: 1", result.stdout)
+        self.assertIn("INVALID_RECORD", result.stdout)
+        self.assertIn("TRANSFERS=FAIL", result.stdout)
+
     def test_missing_file_field_fails_closed(self):
         manifest = {
             "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
