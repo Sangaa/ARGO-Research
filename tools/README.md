@@ -47,3 +47,7 @@ Need/Sentinel is exploratory and synthetic only. It has no house-runtime, GitHub
 This is a route document. It says what is here and under what rules; it does
 not certify that any tool is correct, that its source result is accepted, or
 that its application is the right one. Read the file and its tests.
+
+## Review-scope delta (HORUS, 2026-12-14)
+
+[`review_scope_delta.py`](review_scope_delta.py) compares real full Git commit objects, the exact reviewed file paths and declared dependencies, and the candidate's diff against its current base. It separates changed reviewed blobs, dependency drift, resolver-authored changes outside scope, and unrelated base movement. It never grants review or merge authority. Use only a full local checkout with the original review's actual scope; if the scope or dependency list cannot be recovered, do not claim identity. Exit 0 = scoped identity only, 1 = delta review needed, 2 = unverified input. Run `python3 -I tests/test_review_scope_delta.py` for disposable Git fixtures.
