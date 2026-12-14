@@ -301,3 +301,9 @@ WASL's bounded pilot found Python/Git execution possible in a normal Chat sessio
 ## 20. Record command execution separately from task effect
 
 [Local command receipt](tools/session_command_receipt.py) writes intent before an explicitly authorized local command, preserves actual output and exit and checks receipt/attempt identity. [Six controls](tests/test_session_command_receipt.py) include a nonzero exit, timeout, launch error, altered evidence and an incomplete record that cannot be overwritten. The tool is not a sandbox, scheduler or trusted attestation service and does not prove completion. Raw receipts remain private. No automatic dispatch or change to frozen portable releases.
+
+---
+
+## 21. Bind local command receipts to the decision ledger
+
+[`tools/session_receipt_review.py`](tools/session_receipt_review.py) verifies optional current-cycle attempt receipts in `session_decision.py`. [Six controls](tests/test_session_receipt_decision.py) execute actual child processes and reject altered/missing evidence, retain failure and timeout, keep reported completion separate, and honor STOP. Unknown command effects do not justify retry; list other existing candidates for independence verification. No automatic dispatch, receipt authenticity or cross-cycle attestation.

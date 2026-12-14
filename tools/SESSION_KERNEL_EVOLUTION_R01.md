@@ -46,3 +46,7 @@ Freeze the merged adapter source and preserve R01. The bounded runner verifies t
 ## Command evidence increment R01
 
 The earlier reported-run provenance card motivates an explicit operator-side command recorder: write intent first, capture actual output/exit, verify the bound receipt, keep unknown effects unresolved. This is separate from the existing effect witness and must not promote a zero exit to DONE. A future adapter can associate verified receipt references with the ledger after an independent test. No platform control or secret-bearing public logs.
+
+## Command receipt integration increment
+
+The decision interface can now read optional attempt-bound local receipts, without exposing argv or raw output in its response. Zero exit cannot upgrade reported DONE. Unresolved/timed-out claims require reconciliation; independent candidates remain visible as unverified possibilities. Cross-cycle receipt claims and live external effect verification remain separate. This is a candidate-code extension; the frozen R02 pilot remains unchanged.

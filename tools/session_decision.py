@@ -18,6 +18,7 @@ import review_scope_delta as scope
 import session_recovery_route as recovery
 import session_capability_probe as capability
 import session_experience_applicability as applicability
+import session_receipt_review as receipts
 
 
 def unavailable(reason):
@@ -63,7 +64,7 @@ def library_review(library, spec, capsule=None, capsule_blob=None):
         return unavailable(str(e))
 
 
-def decision(data, repo, library=None, capsule=None, capsule_blob=None):
+def decision(data, repo, library=None, capsule=None, capsule_blob=None, receipt_root=None):
     guard.require(isinstance(data, dict), "request must be object")
     # STOP takes precedence over inventory, retrieval, and all Git checks.
     stop = data.get("stop")
@@ -75,12 +76,13 @@ def decision(data, repo, library=None, capsule=None, capsule_blob=None):
                 "limit": "Caller-supplied stop record; no further tool checks performed."}
     if "resume_request" in data:
         guard.require("ledger" not in data, "choose ledger or resume_request, not both")
+        guard.require("command_receipts" not in data, "review receipts on current ledger before resume")
         request = data["resume_request"]
         guard.require(isinstance(request, dict), "resume_request must be object")
         routed = recovery.route(request)
         if routed["status"] == "RESUME_LEDGER_PREPARED":
             prepared = routed["reconciliation"]["ledger"]
-            result = decision({"ledger": prepared}, repo, library, capsule, capsule_blob)
+            result = decision({"ledger": prepared}, repo, library, capsule, capsule_blob, receipt_root)
             result["recovery"] = routed
             return result
         # Do not silently treat declared independence as permission or as a
@@ -102,6 +104,11 @@ def decision(data, repo, library=None, capsule=None, capsule_blob=None):
         return out
     tasks = {t["id"]: t for t in ledger["tasks"]}
     attempts = {e["id"]: e for e in ledger["events"] if e["kind"] == "attempt"}
+    if "command_receipts" in data:
+        out["command_receipts"] = receipts.review(
+            ledger, checked, data["command_receipts"], receipt_root)
+        out["receipt_reconciliation"] = [
+            x["attempt"] for x in out["command_receipts"] if x["needs_reconciliation"]]
     merge_claims = data.get("merge_claims", {})
     guard.require(isinstance(merge_claims, dict), "merge_claims must be object")
     done = {aid for aid, result in checked["recorded_outcomes"].items() if result == "DONE"}
@@ -136,6 +143,20 @@ def decision(data, repo, library=None, capsule=None, capsule_blob=None):
     if not options:
         if out["unverified_completion_attempts"]:
             out["status"] = "RECONCILE_REPORTED_COMPLETION"
+        if out.get("receipt_reconciliation"):
+            out["next_decision"] = "RECONCILE_COMMAND_RECEIPTS_AND_TASK_EFFECT"
+            if out["status"] != "RESOLVE_OUTCOME":
+                out["status"] = "RECONCILE_COMMAND_RECEIPTS"
+        return out
+    # An uncertain command receipt is not evidence that a write failed safely.
+    # Preserve the existing ledger and expose other candidates for a live
+    # independence check, rather than dispatching a speculative retry.
+    if out.get("receipt_reconciliation"):
+        affected = {attempts[x]["task"] for x in out["receipt_reconciliation"]}
+        out["status"] = "RECONCILE_COMMAND_RECEIPTS"
+        out["next_decision"] = "VERIFY_INDEPENDENT_CONTEXT_OR_RECONCILE_COMMAND_RECEIPTS"
+        out["other_candidates_unverified"] = [
+            x for x in options if x["task"] not in affected]
         return out
     selected, probes = capability.select(options, tasks, repo)
     out["capability_probes"] = probes
@@ -173,17 +194,19 @@ def main():
     p.add_argument("--library", help="trusted Library executable root, never from ledger")
     p.add_argument("--library-capsule", help="explicit selected-card data file")
     p.add_argument("--expected-library-capsule-blob", help="trusted exact Git blob of data file")
+    p.add_argument("--receipt-root", help="trusted private root containing attempt directories")
     a = p.parse_args()
     try:
         with open(a.input, encoding="utf-8") as f:
             out = decision(json.load(f), a.repo, a.library,
-                           a.library_capsule, a.expected_library_capsule_blob)
+                           a.library_capsule, a.expected_library_capsule_blob, a.receipt_root)
     except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as e:
         print(json.dumps({"status": "UNVERIFIED", "authority": "NONE", "error": str(e)}))
         return 2
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 1 if out["status"] in (
         "VIOLATION", "RECONCILE_REPORTED_COMPLETION", "CAPABILITY_REOBSERVATION_REQUIRED",
+        "RECONCILE_COMMAND_RECEIPTS",
         "INDEPENDENT_CANDIDATES_IDENTIFIED", "INDEPENDENCE_UNESTABLISHED",
         "NO_DECLARED_INDEPENDENT_CANDIDATE",
         "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION",

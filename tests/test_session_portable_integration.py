@@ -3,6 +3,7 @@
 Research source is copied from the candidate under test; the Library package
 is a frozen external source, not the current Library working tree.
 """
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -30,6 +31,34 @@ def blob(raw):
     return hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
 
 
+def current_kernel_files(tools):
+    """Collect current flat local Python imports plus the example input.
+
+    The frozen capsules have their own independent byte/pin tests.
+    A missing or dynamic dependency still fails the real isolated CLI.
+    """
+    pending = ["session_decision.py"]
+    seen = set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        source = ast.parse((tools / name).read_bytes(), filename=name)
+        for node in ast.walk(source):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                modules = [node.module] if node.module else []
+            else:
+                continue
+            for module in modules:
+                candidate = module.split(".")[0] + ".py"
+                if (tools / candidate).is_file() and candidate not in seen:
+                    pending.append(candidate)
+    return sorted(seen | {"session-decision-example.json"})
+
+
 class PortableIntegration(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -38,9 +67,9 @@ class PortableIntegration(unittest.TestCase):
         self.lib = self.root / "lib"
         self.kernel = self.root / "kernel"
         self.kernel.mkdir()
-        names = json.loads((ROOT / "tools/portable/session-kernel-r01.json").read_bytes())["files"]
-        for row in names:
-            shutil.copyfile(ROOT / "tools" / row["path"], self.kernel / row["path"])
+        # Test current source, not the names from a frozen historical capsule.
+        for name in current_kernel_files(ROOT / "tools"):
+            shutil.copyfile(ROOT / "tools" / name, self.kernel / name)
         self.data = self.root / "input.json"
         request = json.loads((self.kernel / "session-decision-example.json").read_bytes())
         for task in request["ledger"]["tasks"]:
@@ -73,6 +102,7 @@ class PortableIntegration(unittest.TestCase):
                          str(self.lib / "portable/session-experience-selected-r01.json"),
                          "--expected-library-capsule-blob", expected])
         p = subprocess.run(args, cwd=self.root, capture_output=True, text=True)
+        self.assertTrue(p.stdout.strip(), msg=f"decision exit={p.returncode}; stderr={p.stderr}")
         return p.returncode, json.loads(p.stdout)
 
     def test_real_offline_integration(self):
