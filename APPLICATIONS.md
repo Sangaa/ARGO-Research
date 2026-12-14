@@ -247,3 +247,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 11. Persist and read back a bounded checkpoint without rewriting history
 
 [`tools/session_checkpoint_store.py`](tools/session_checkpoint_store.py) stores immutable local checkpoint records, checks their SHA-256, and uses the existing resume function to check new-cycle transitions. [Seven CLI controls](tests/test_session_checkpoint_store.py) cover readback, idempotency, append-only history, preserved attempts, ambiguous writes, corruption and missing parent. This is local storage in a trusted directory, not a distributed lock, authoritative head, full ancestry audit or durable ChatGPT memory. The runtime adapter must provide an authorized persistent location, trusted checkpoint references and actual observations; no private content belongs in the public repository.
+
+---
+
+## 12. Continuity integration and cross-cycle evidence replay
+
+[Integration regression](tests/test_session_continuity_integration.py) executes the actual checkpoint store, resume and decision CLIs on synthetic observations. It checks the alternate method after a saved failed attempt, the next independent task, ambiguous-write recovery and replay of a prior receipt as a new completion. Code inspection identified the missing prior-outcome reference set in `session_cycle_guard.py`; the correction preserves it from `prior_attempts`. Prior evidence references must be unique attempt-result references, not shared general documentation URLs. This is literal identity protection, not proof that receipts are authentic or semantically distinct. The pilot remains local, not an autonomous session runtime.

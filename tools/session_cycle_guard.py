@@ -64,6 +64,9 @@ def assess(data):
         require(key not in used and row["id"] not in ids, "duplicate prior attempt")
         used.add(key)
         ids.add(row["id"])
+        ref = row["evidence"]["ref"]
+        require(ref not in effects, "duplicate prior outcome reference")
+        effects.add(ref)
     events = data.get("events")
     require(isinstance(events, list), "events must be a list")
     pending = None
