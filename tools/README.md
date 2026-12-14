@@ -59,3 +59,7 @@ that its application is the right one. Read the file and its tests.
 ## Session operation architecture
 
 See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R01.md): bounded own-seat and cross-seat retrieval, method selection, guard, execution evidence and reuse/deposit feedback. Proposed adapter, not live platform control.
+
+## Merge execution witness (HORUS, 2026-12-14)
+
+[`merge_execution_witness.py`](merge_execution_witness.py) verifies a merge commit against its exact two expected parents and the first-parent history of a supplied local target ref, refuses already-reachable candidates, and compares its tree to a specified tested candidate commit. Exit 0 means bounded local merge effect and tree identity; 1 means mismatch; 2 means unverified input. It does not fetch remote refs or authenticate CI or actor identity. Use `python3 -I tests/test_merge_execution_witness.py` for real disposable Git fixtures. Only ordinary two-parent merges are covered.
