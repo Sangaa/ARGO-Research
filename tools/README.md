@@ -55,3 +55,7 @@ that its application is the right one. Read the file and its tests.
 ## Session cycle guard (HORUS, 2026-12-14)
 
 [`session_cycle_guard.py`](session_cycle_guard.py) is a read-only prototype for checking the supplied cycle ledger against the owner's execution-before-report and bounded recovery rules. `python3 -I tools/session_cycle_guard.py tools/session-cycle-example.json` demonstrates a blocked method followed by a distinct eligible alternative or another task. `python3 -I tests/test_session_cycle_guard.py` runs CLI controls. Exit 1 = ledger violation; 2 = unknown/malformed; 0 = structurally consistent state, **not permission to act or proof of execution**. A trusted runtime adapter must acquire actual task states and history, verify receipts, call the guard before decisions, and enforce its outputs. Chat sessions are not controlled by this file. Do not pass private transcripts into the public repository.
+
+## Session operation architecture
+
+See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R01.md): bounded own-seat and cross-seat retrieval, method selection, guard, execution evidence and reuse/deposit feedback. Proposed adapter, not live platform control.
