@@ -137,5 +137,43 @@ jobs:
           git archive --format=tar "$candidate" > "$export_dir/candidate.tar"
           mkdir "$export_dir/tree"
           tar -xf "$export_dir/candidate.tar" -C "$export_dir/tree"
+          # git archive can omit or rewrite files via attributes. Fail closed
+          # unless the export has every tracked regular file, byte for byte.
+          python3 -I - "$candidate" "$export_dir/tree" <<'PY'
+          import hashlib
+          import pathlib
+          import subprocess
+          import sys
+
+          candidate, root = sys.argv[1], pathlib.Path(sys.argv[2])
+          entries = subprocess.check_output(
+              ["git", "ls-tree", "-rz", candidate]
+          ).split(b"\0")
+          expected = {}
+          for entry in filter(None, entries):
+              meta, path = entry.split(b"\t", 1)
+              mode, kind, oid = meta.split()
+              if kind != b"blob" or mode not in (b"100644", b"100755"):
+                  raise SystemExit(f"Unsupported tracked entry: {path!r}")
+              expected[path.decode("utf-8")] = oid.decode("ascii")
+          actual = {}
+          for path in root.rglob("*"):
+              if path.is_symlink():
+                  raise SystemExit(f"Unexpected symlink: {path}")
+              if path.is_file():
+                  data = path.read_bytes()
+                  actual[path.relative_to(root).as_posix()] = hashlib.sha1(
+                      b"blob %d\0" % len(data) + data
+                  ).hexdigest()
+          if actual != expected:
+              missing = sorted(expected.keys() - actual.keys())
+              extra = sorted(actual.keys() - expected.keys())
+              changed = sorted(k for k in expected.keys() & actual.keys()
+                               if expected[k] != actual[k])
+              raise SystemExit(
+                  f"Export mismatch: missing={missing}, extra={extra}, changed={changed}"
+              )
+          print(f"Exact tracked export: {len(actual)} files")
+          PY
           test -f "$export_dir/tree/RETRACTED_RECORDS.json"
           python3 -IB "$export_dir/tree/verify_all_transfers.py"
