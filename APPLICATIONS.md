@@ -253,3 +253,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 12. Continuity integration and cross-cycle evidence replay
 
 [Integration regression](tests/test_session_continuity_integration.py) executes the actual checkpoint store, resume and decision CLIs on synthetic observations. It checks the alternate method after a saved failed attempt, the next independent task, ambiguous-write recovery and replay of a prior receipt as a new completion. Code inspection identified the missing prior-outcome reference set in `session_cycle_guard.py`; the correction preserves it from `prior_attempts`. Prior evidence references must be unique attempt-result references, not shared general documentation URLs. This is literal identity protection, not proof that receipts are authentic or semantically distinct. The pilot remains local, not an autonomous session runtime.
+
+---
+
+## 13. Keep a local reconciliation blocker local
+
+[`tools/session_recovery_route.py`](tools/session_recovery_route.py) preserves the strict resume result while identifying potentially independent work by declared resource/dependency footprints. Source: AGENTS.md §3H and checkpoint resume R01. Uses both snapshots, propagates quarantine transitively, refuses missing/changed footprints, never settles an unknown outcome or clears STOP. [Five controls](tests/test_session_recovery_route.py) use synthetic inventories. Actual independence and authorization remain external checks; no dispatch or replacement ledger.
