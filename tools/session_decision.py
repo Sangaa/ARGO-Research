@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import session_cycle_guard as guard
 import merge_execution_witness as witness
 import review_scope_delta as scope
+import session_recovery_route as recovery
 
 
 def unavailable(reason):
@@ -62,6 +63,25 @@ def decision(data, repo, library=None):
                       and guard.receipt(stop.get("evidence")), "invalid stop record")
         return {"status": "STOP_RECORDED", "authority": "NONE", "next": None,
                 "limit": "Caller-supplied stop record; no further tool checks performed."}
+    if "resume_request" in data:
+        guard.require("ledger" not in data, "choose ledger or resume_request, not both")
+        request = data["resume_request"]
+        guard.require(isinstance(request, dict), "resume_request must be object")
+        routed = recovery.route(request)
+        if routed["status"] == "RESUME_LEDGER_PREPARED":
+            prepared = routed["reconciliation"]["ledger"]
+            result = decision({"ledger": prepared}, repo, library)
+            result["recovery"] = routed
+            return result
+        # Do not silently treat declared independence as permission or as a
+        # replacement ledger. Preserve reconciliation and expose candidates.
+        return {"status": routed["status"], "authority": "NONE", "next": None,
+                "recovery": routed,
+                "next_decision": ("VERIFY_INDEPENDENT_CONTEXT" if
+                    routed["independent_candidates"] else
+                    "HONOR_STOP" if routed["status"] == "STOP_RECORDED" else
+                    "RECONCILE_AFFECTED_CHECKPOINT"),
+                "limit": "No dispatch, no replacement ledger or authorization."}
     ledger = data.get("ledger")
     checked = guard.assess(ledger)
     out = {"status": checked["status"], "authority": "NONE", "guard": checked,
@@ -143,7 +163,13 @@ def main():
         print(json.dumps({"status": "UNVERIFIED", "authority": "NONE", "error": str(e)}))
         return 2
     print(json.dumps(out, ensure_ascii=False, indent=2))
-    return 1 if out["status"] in ("VIOLATION", "RECONCILE_REPORTED_COMPLETION") else 0
+    return 1 if out["status"] in (
+        "VIOLATION", "RECONCILE_REPORTED_COMPLETION",
+        "INDEPENDENT_CANDIDATES_IDENTIFIED", "INDEPENDENCE_UNESTABLISHED",
+        "NO_DECLARED_INDEPENDENT_CANDIDATE",
+        "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION",
+        "RECONCILE_UNRESOLVED_ATTEMPTS", "RECONCILE_CHECKPOINT_DISPOSITIONS"
+    ) else 0
 
 
 if __name__ == "__main__":

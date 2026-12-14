@@ -83,3 +83,7 @@ See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R
 ## Independent recovery routing R01
 
 [`session_recovery_route.py`](session_recovery_route.py) supplements strict checkpoint resume without changing or clearing its reconciliation state. Given explicit task `resources` and `depends_on` lists in old and fresh snapshots, it conservatively quarantines connected tasks and lists declared-disjoint eligible candidates. Missing or changed footprints fail closed. The output is not an executable ledger or authorization; the operator must confirm live independence and establish a separate valid execution context. `python3 -I tests/test_session_recovery_route.py` exercises five synthetic routing cases.
+
+## Experience-driven evolution and integrated resume
+
+See [card-derived regression map](SESSION_KERNEL_EVOLUTION_R01.md). The existing `session_decision.py` accepts either `ledger` or `resume_request` (the latter uses the checkpoint resume input contract). A prepared resume proceeds to the usual decision; unresolved recovery returns candidates with `next: null` and a nonzero exit, preserving reconciliation and requiring independent live checks. `python3 -I tests/test_session_decision_recovery.py` tests both paths. No runtime dispatch or new authorization.
