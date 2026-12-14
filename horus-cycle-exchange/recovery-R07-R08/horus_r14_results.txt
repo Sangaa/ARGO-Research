@@ -1,0 +1,1 @@
+PASS 300 exhaustive comparisons + 2 controls; visited=3320; bound-pruned=1091; full binary tree nodes=67840
