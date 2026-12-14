@@ -1,0 +1,195 @@
+{
+  "status": "SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION",
+  "scope": "Public-safe synthetic research code blocks; not original standalone file bytes; execution in JS isolate. No raw transcripts.",
+  "records": [
+    {
+      "round": 3,
+      "part": 1,
+      "source_comment_id": 7648312954,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "function gate(obs,bound) {\n const e=obs.map((x,i)=>bound&(1<<i)?x:-1);\n if(e[2]===0)return \"BLOCK_AUTH\";\n if(e[0]===0)return \"REPAIR_PLAN\";\n if(e[1]===0)return \"WAIT_DEP\";\n if(e[3]===0)return \"NO_RETRY\";\n if(e.includes(-1))return \"REFRESH_EVIDENCE\";\n return \"RETRY\";\n}\nfunction oracle(obs,bound) {\n let worlds=[];\n for(let w=0;w<16;w++){\n  let ok=true;\n  for(let i=0;i<4;i++)\n   if((bound&(1<<i))&&obs[i]!==-1&&((w>>i)&1)!==obs[i]){ok=false;break;}\n  if(ok)worlds.push(w);\n }\n return worlds.length>0&&worlds.every(w=>w===15);\n}\nlet n=0,accept=0,ref=0,diff=0,versionFP=0,versionFN=0,staleFP=0,actions={};\nfor(let t=0;t<81;t++){\n let k=t,obs=[];\n for(let i=0;i<4;i++){obs.push(k%3-1);k=Math.floor(k/3);}\n for(let b=0;b<16;b++)for(let v=0;v<2;v++){\n  let a=gate(obs,b),g=a===\"RETRY\",o=oracle(obs,b);\n  n++;accept+=+g;ref+=+o;diff+=+(g!==o);\n  versionFP+=+(v&&!o);versionFN+=+(!v&&o);\n  staleFP+=+(obs.every(x=>x===1)&&!o);\n  actions[a]=(actions[a]||0)+1;\n }\n}\nconsole.log({n,accept,ref,diff,versionFP,versionFN,staleFP,actions});",
+      "observed": {
+        "n": 2592,
+        "accept": 2,
+        "ref": 2,
+        "diff": 0,
+        "versionFP": 1295,
+        "versionFN": 1,
+        "staleFP": 30,
+        "actions": {
+          "REFRESH_EVIDENCE": 1248,
+          "REPAIR_PLAN": 360,
+          "WAIT_DEP": 300,
+          "BLOCK_AUTH": 432,
+          "NO_RETRY": 250,
+          "RETRY": 2
+        }
+      }
+    },
+    {
+      "round": 6,
+      "part": 1,
+      "source_comment_id": 7652130944,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let total=0,fp=0,fn=0,unknownFP=0,globalFN=0,valid=0;\nfor(let d0=1;d0<=3;d0++)for(let d1=1;d1<=3;d1++)for(let known=0;known<4;known++)for(let seq=0;seq<6**5;seq++){\n let k=seq,ds=[d0,d1],pending=3,ep=[0,0],gen=[0,0],cert=[null,null],global=0;\n for(let j=0;j<5;j++){\n let e=k%6;k=Math.floor(k/6);\n if(e<2){ep[e]++;global++;for(let b=0;b<2;b++)if(ds[b]&(1<<e))pending|=1<<b;}\n else if(e<4){let b=e-2;pending&=~(1<<b);cert[b]={ep:[...ep],gen:gen[b],global};}\n else{let b=e-4;gen[b]++;pending|=1<<b;}\n }\n let truth=pending===0;\n let check=mask=>cert.every((c,b)=>c&&c.gen===gen[b]&&ep.every((v,r)=>!(mask[b]&(1<<r))||v===c.ep[r]));\n let full=check(ds),partial=check(ds.map((d,b)=>known&(1<<b)?d:0));\n total++;valid+=+truth;fp+=+(full&&!truth);fn+=+(!full&&truth);unknownFP+=+(partial&&!truth);\n globalFN+=+(truth&&!cert.every((c,b)=>c&&c.gen===gen[b]&&c.global===global));\n}\nconsole.log({total,valid,fp,fn,unknownFP,globalFN});",
+      "observed": {
+        "total": 279936,
+        "valid": 28288,
+        "fp": 0,
+        "fn": 0,
+        "unknownFP": 9804,
+        "globalFN": 5248
+      }
+    },
+    {
+      "round": 7,
+      "part": 1,
+      "source_comment_id": 7653079999,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let total=0,uses=0,unsafeEnd=0,unsafeStart=0,miss=0;\nfor(let s=0;s<6**7;s++){let k=s,ep=0,gen=0,active=null,dirty=false,truth=false,end=null,start=null;\nfor(let j=0;j<7;j++){let e=k%6;k=Math.floor(k/6);\nif(e===0){active=[ep,gen];dirty=false;}\nif(e===2||e===4){if(e===2)ep++;else gen++;dirty=true;truth=false;}\nif(e===1&&active){truth=!dirty;end=[ep,gen];start=active;active=null;}\nif(e===5){uses++;let a=!!end&&end[0]===ep&&end[1]===gen,b=!!start&&start[0]===ep&&start[1]===gen;unsafeEnd+=+(a&&!truth);unsafeStart+=+(b&&!truth);miss+=+(!b&&truth);}}\ntotal++;}\nconsole.log({total,uses,unsafeEnd,unsafeStart,miss});",
+      "observed": {
+        "total": 279936,
+        "uses": 326592,
+        "unsafeEnd": 6248,
+        "unsafeStart": 0,
+        "miss": 0
+      }
+    },
+    {
+      "round": 8,
+      "part": 1,
+      "source_comment_id": 7654070093,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let n=0,attempts=0,unsafe=[0,0,0],miss=[0,0,0],allowed=[0,0,0];\nfor(let s=0;s<7**7;s++){let k=s,ep=0,gen=0,cert=null,ticket=null,valid=false,checked=false;\nfor(let j=0;j<7;j++){let e=k%7;k=Math.floor(k/7);\nif(e===0){cert=[ep,gen];valid=true;}\nif(e===1){ep++;valid=false;}\nif(e===2){gen++;valid=false;}\nif(e===3){ticket=cert&&cert[0]===ep&&cert[1]===gen?[ep,gen]:null;checked=valid;}\nif(e===4&&ticket){attempts++;let a=[true,ticket[0]===ep,ticket[0]===ep&&ticket[1]===gen];let truth=checked&&valid&&ticket[0]===ep&&ticket[1]===gen;for(let i=0;i<3;i++){allowed[i]+=+a[i];unsafe[i]+=+(a[i]&&!truth);miss[i]+=+(!a[i]&&truth);}ticket=null;checked=false;}\nif(e===5){cert=null;valid=false;gen++;}\n}n++;}\nconsole.log({n,attempts,allowed,unsafe,miss});",
+      "observed": {
+        "n": 823543,
+        "attempts": 35433,
+        "allowed": [
+          35433,
+          30279,
+          22779
+        ],
+        "unsafe": [
+          12654,
+          7500,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "round": 8,
+      "part": 2,
+      "source_comment_id": 7654070093,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let n=0,diff=0;for(let s=0;s<7**7;s++){let k=s,h=[],ticket=null,ep=0,gen=0,cert=null;for(let j=0;j<7;j++){let e=k%7;k=Math.floor(k/7);if(e===0)cert=[ep,gen];if(e===1)ep++;if(e===2||e===5)gen++;if(e===5)cert=null;if(e===3){let last=h.lastIndexOf(0);let ok=last>=0&&!h.slice(last+1).some(x=>[1,2,5].includes(x));let g=!!cert&&cert[0]===ep&&cert[1]===gen;diff+=+(g!==ok);ticket=ok?[j,ep,gen]:null;}if(e===4&&ticket){n++;let truth=!h.slice(ticket[0]+1).some(x=>[1,2,5].includes(x));let g=ticket[1]===ep&&ticket[2]===gen;diff+=+(g!==truth);ticket=null;}h.push(e);}}console.log({n,diff});",
+      "observed": {
+        "n": 35433,
+        "diff": 0
+      }
+    },
+    {
+      "round": 9,
+      "part": 1,
+      "source_comment_id": 7655379276,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let n=0,attempts=0,stale=[0,0,0],dup=[0,0,0],miss=[0,0,0],example=null;\nfor(let s=0;s<6**7;s++){let k=s,epoch=0,token=[0,0],high=0,seen=[false,false,false],hist=[],owner=-1;\nfor(let j=0;j<7;j++){let e=k%6;k=Math.floor(k/6);if(e<2){owner=e;token[e]=++epoch;}else if(e===2){owner=-1;epoch++;}else if(e===3){high=epoch;}else {let w=e-4,t=token[w];if(t){attempts++;let truth=hist.findLast(x=>x<3)===w;let a=[true,t>=high,t===epoch&&owner===w&&!seen[2]];for(let i=0;i<3;i++){stale[i]+=+(a[i]&&!truth);dup[i]+=+(a[i]&&seen[i]);miss[i]+=+(!a[i]&&truth&&!seen[i]);if(a[i])seen[i]=true;}if(a[1])high=Math.max(high,t);if(a[1]&&!truth&&!example)example=[...hist,e];}}hist.push(e);}n++;}\nconsole.log({n,attempts,stale,dup,miss,example});",
+      "observed": {
+        "n": 279936,
+        "attempts": 249562,
+        "stale": [
+          93556,
+          70632,
+          0
+        ],
+        "dup": [
+          86362,
+          71796,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0
+        ],
+        "example": [
+          0,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "round": 10,
+      "part": 1,
+      "source_comment_id": 7656316172,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "let stats={};for(const mode of ['mark_after','mark_before','atomic_sink']){let dup=0,lost=0,done=0;for(let s=0;s<3**5;s++){let k=s,mark=false,effects=0,sink=false;for(let j=0;j<6;j++){let crash=j===5?0:k%3;k=Math.floor(k/3);if(mark)continue;if(mode==='mark_after'){if(crash===1)continue;effects++;if(crash!==2)mark=true;}else if(mode==='mark_before'){if(crash===1)continue;mark=true;if(crash!==2)effects++;}else{if(crash===1)continue;if(!sink){effects++;sink=true;}if(crash!==2)mark=true;}}dup+=+(effects>1);lost+=+(effects===0);done+=+(effects===1&&mark);}stats[mode]={dup,lost,done};}console.log(stats);",
+      "observed": {
+        "mark_after": {
+          "dup": 121,
+          "lost": 0,
+          "done": 122
+        },
+        "mark_before": {
+          "dup": 0,
+          "lost": 121,
+          "done": 122
+        },
+        "atomic_sink": {
+          "dup": 0,
+          "lost": 0,
+          "done": 243
+        }
+      }
+    },
+    {
+      "round": 11,
+      "part": 1,
+      "source_comment_id": 7657178365,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "const jobs=[{id:0,p:0},{id:0,p:1},{id:1,p:0},{id:1,p:1}];let stats={};for(const mode of [\"key\",\"key_payload\",\"generation_payload\"]){let dup=0,lost=0,conflict=0,wrong=0;for(let s=0;s<4**5;s++){let k=s,seen=new Map(),effects=new Map(),expected=new Map();for(let i=0;i<5;i++){let j=jobs[k%4];k=Math.floor(k/4);if(!expected.has(j.id))expected.set(j.id,j.p);let valid=expected.get(j.id)===j.p;let key=mode===\"generation_payload\"?j.id:0;let old=seen.get(key);if(old!==undefined){if(mode!==\"key\"&&old!==j.p){conflict++;continue;}if(!valid||!effects.has(j.id))wrong++;continue;}seen.set(key,j.p);effects.set(j.id,(effects.get(j.id)||0)+1);}for(let id of expected.keys()){lost+=+(!effects.has(id));dup+=+((effects.get(id)||0)>1);}}stats[mode]={dup,lost,conflict,wrong};}console.log(stats);",
+      "observed": {
+        "key": {
+          "dup": 0,
+          "lost": 960,
+          "conflict": 0,
+          "wrong": 3072
+        },
+        "key_payload": {
+          "dup": 0,
+          "lost": 960,
+          "conflict": 2048,
+          "wrong": 1024
+        },
+        "generation_payload": {
+          "dup": 0,
+          "lost": 0,
+          "conflict": 1568,
+          "wrong": 0
+        }
+      }
+    },
+    {
+      "round": 12,
+      "part": 1,
+      "source_comment_id": 7658077439,
+      "source_status": "EXACT_FENCED_TEXT",
+      "code": "function run(){\nconst counts={first:{wrong:0,missing:0},bound:{wrong:0,missing:0}};\nfor(let n=0;n<64;n++){\n let seq=Array.from({length:6},(_,i)=>(n>>i)&1);\n for(const policy of Object.keys(counts)){\n let stored=null;\n for(const p of seq){if(stored===null&&(policy===\"first\"||p===1))stored=p;}\n counts[policy].wrong+=Number(stored===0);\n counts[policy].missing+=Number(seq.includes(1)&&stored!==1);\n }\n}\nreturn counts;\n}\nconsole.log(run())",
+      "observed": {
+        "first": {
+          "wrong": 32,
+          "missing": 31
+        },
+        "bound": {
+          "wrong": 0,
+          "missing": 0
+        }
+      }
+    }
+  ]
+}

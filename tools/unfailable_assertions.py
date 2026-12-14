@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Find assertions that cannot fail.
+
+A test suite's value is its ability to print FAIL when the premise is false.
+This finds checks that structurally cannot do that, by AST, not by text match.
+
+    python3 -I unfailable.py <root> [<root> ...]
+
+Classes, each reported with the exact line:
+
+  U1  a truth-valued argument that is a literal constant
+      check(True, ...), assert 1, self.assertTrue(True)
+  U2  a condition short-circuited by a constant-true operand
+      assert x == y or True       -- the comparison is dead
+  U3  a condition defeated by a constant-false operand under `and`
+      assert x == y and False     -- always fails, equally uninformative
+  U4  an assertion whose condition is a bare comparison of two literals
+      assert 1 == 1
+
+Exit 1 if anything is flagged. Standard library only.
+"""
+import ast
+import os
+import sys
+
+ASSERT_NAMES = {"assert_", "assertTrue", "assertIs", "assertEqual", "check",
+                "assert_true", "expect", "require", "verify"}
+CONST_TRUE = (True, 1)
+
+
+def _is_bool_const(node, truthy=None):
+    """A literal True/False/1/0 only. A string literal is NOT a condition --
+    label-first APIs such as check("label", cond) put a string in args[0], and
+    counting it as constant-true was the first round's false-positive source."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, (bool, int)) \
+            and not isinstance(node.value, str):
+        if truthy is None:
+            return True
+        return bool(node.value) is truthy
+    return False
+
+
+def _all_literal(nodes):
+    return bool(nodes) and all(isinstance(n, ast.Constant) for n in nodes)
+
+
+def scan_file(path):
+    try:
+        src = open(path, encoding="utf-8", errors="replace").read()
+        tree = ast.parse(src)
+    except (SyntaxError, OSError):
+        return []
+    out = []
+
+    def test_of(node):
+        """The truth-valued expression a node asserts on, or None."""
+        if isinstance(node, ast.Assert):
+            return node.test
+        if isinstance(node, ast.Call):
+            name = None
+            if isinstance(node.func, ast.Name):
+                name = node.func.id
+            elif isinstance(node.func, ast.Attribute):
+                name = node.func.attr
+            if name in ASSERT_NAMES and node.args:
+                return node.args[0]
+        return None
+
+    for node in ast.walk(tree):
+        t = test_of(node)
+        if t is None:
+            continue
+        is_call = isinstance(node, ast.Call)
+        ln = getattr(t, "lineno", getattr(node, "lineno", 0))
+
+        if _is_bool_const(t, True):
+            # For a call, args[0] may be a label, not the condition. Only flag
+            # when NO argument carries program state, so nothing is being tested.
+            if not is_call or _all_literal(node.args):
+                out.append((ln, "U1", "constant-true condition: cannot fail"))
+            continue
+        if _is_bool_const(t, False):
+            # `assert False` / `assert False, "msg"` on an unreachable path is the
+            # standard fail-marker idiom, not a defect. Excluded for bare asserts.
+            if is_call and _all_literal(node.args):
+                out.append((ln, "U3", "constant-false condition: always fails"))
+            continue
+        if isinstance(t, ast.BoolOp):
+            vals = t.values
+            if isinstance(t.op, ast.Or) and any(_is_bool_const(v, True) for v in vals):
+                out.append((ln, "U2", "`or <constant true>` defeats the condition"))
+                continue
+            if isinstance(t.op, ast.And) and any(_is_bool_const(v, False) for v in vals):
+                out.append((ln, "U3", "`and <constant false>` defeats the condition"))
+                continue
+        if isinstance(t, ast.Compare) and isinstance(t.left, ast.Constant) and \
+                all(isinstance(c, ast.Constant) for c in t.comparators):
+            out.append((ln, "U4", "compares literals only: no program state tested"))
+    # one report per (line, class): an assert whose test is itself a call is
+    # reached twice by ast.walk, which double-counted the first round.
+    seen = set()
+    uniq = []
+    for item in out:
+        key = (item[0], item[1])
+        if key not in seen:
+            seen.add(key)
+            uniq.append(item)
+    return uniq
+
+
+def main(argv):
+    roots = [a for a in argv[1:] if not a.startswith("-")]
+    if not roots:
+        print("UNVERIFIED: no root given. Pass the directories or files to scan.")
+        return 2
+    files = 0
+    flagged = []
+    for root in roots:
+        if os.path.isfile(root):
+            targets = [root]
+        else:
+            targets = [os.path.join(d, f)
+                       for d, _, fs in os.walk(root)
+                       for f in fs if f.endswith(".py")]
+        for p in sorted(targets):
+            files += 1
+            for ln, cls, why in scan_file(p):
+                flagged.append((p, ln, cls, why))
+    for p, ln, cls, why in flagged:
+        print(f"{cls}  {p}:{ln}  {why}")
+    print(f"\nSCANNED {files} file(s) in {len(roots)} root(s); flagged {len(flagged)}")
+    if not files:
+        print("UNVERIFIED: no Python file was read. This is not an absence result.")
+        return 2
+    print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
+          + " over the files scanned. This bounds unfailable assertions of the four"
+            " classes above, and nothing else.")
+    return 1 if flagged else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

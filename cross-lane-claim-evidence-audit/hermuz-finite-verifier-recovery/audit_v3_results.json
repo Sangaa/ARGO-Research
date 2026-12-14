@@ -1,0 +1,151 @@
+{
+  "normal": {
+    "cases": 8,
+    "baseline_errors": [],
+    "minimal_joint_failures": [
+      {
+        "remove": [
+          "head"
+        ],
+        "witness": {
+          "head": 0,
+          "path": 1,
+          "quota": 1
+        }
+      },
+      {
+        "remove": [
+          "path"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 0,
+          "quota": 1
+        }
+      },
+      {
+        "remove": [
+          "quota"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 1,
+          "quota": 0
+        }
+      }
+    ],
+    "brute_force_subsets": 7
+  },
+  "duplicate": {
+    "cases": 8,
+    "baseline_errors": [],
+    "minimal_joint_failures": [
+      {
+        "remove": [
+          "path"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 0,
+          "quota": 1
+        }
+      },
+      {
+        "remove": [
+          "quota"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 1,
+          "quota": 0
+        }
+      },
+      {
+        "remove": [
+          "head",
+          "head_copy"
+        ],
+        "witness": {
+          "head": 0,
+          "path": 1,
+          "quota": 1
+        }
+      }
+    ],
+    "brute_force_subsets": 15
+  },
+  "overlap": {
+    "cases": 8,
+    "baseline_errors": [],
+    "minimal_joint_failures": [
+      {
+        "remove": [
+          "quota"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 1,
+          "quota": 0
+        }
+      },
+      {
+        "remove": [
+          "combined",
+          "head"
+        ],
+        "witness": {
+          "head": 0,
+          "path": 1,
+          "quota": 1
+        }
+      },
+      {
+        "remove": [
+          "combined",
+          "path"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 0,
+          "quota": 1
+        }
+      }
+    ],
+    "brute_force_subsets": 15
+  },
+  "missing": {
+    "cases": 8,
+    "baseline_errors": [
+      {
+        "head": 1,
+        "path": 1,
+        "quota": 0
+      }
+    ],
+    "minimal_joint_failures": [
+      {
+        "remove": [
+          "head"
+        ],
+        "witness": {
+          "head": 0,
+          "path": 1,
+          "quota": 1
+        }
+      },
+      {
+        "remove": [
+          "path"
+        ],
+        "witness": {
+          "head": 1,
+          "path": 0,
+          "quota": 1
+        }
+      }
+    ],
+    "brute_force_subsets": 3
+  },
+  "exhaustive_crosschecks": 16384,
+  "scope": "finite AND only; newly admitted invalid cases, not pre-existing errors; oracle supplied by author"
+}

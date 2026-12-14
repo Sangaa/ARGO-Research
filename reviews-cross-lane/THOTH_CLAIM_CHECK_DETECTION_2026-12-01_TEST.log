@@ -1,0 +1,18 @@
+test_bad_plan (__main__.Detection.test_bad_plan) ... ok
+test_complete_pair (__main__.Detection.test_complete_pair) ... ok
+test_duplicate_and_unknown_keys (__main__.Detection.test_duplicate_and_unknown_keys) ... ok
+test_invalid_observations (__main__.Detection.test_invalid_observations) ... ok
+test_missed_positive_and_false_alarm (__main__.Detection.test_missed_positive_and_false_alarm) ... ok
+test_missing_region (__main__.Detection.test_missing_region) ... ok
+test_missing_result (__main__.Detection.test_missing_result) ... ok
+test_mutable_records_refused (__main__.Detection.test_mutable_records_refused) ... ok
+test_negative_arm (__main__.Detection.test_negative_arm) ... ok
+test_negative_only_cannot_support_both (__main__.Detection.test_negative_only_cannot_support_both) ... ok
+test_plan_copies_lists (__main__.Detection.test_plan_copies_lists) ... ok
+test_positive_arm (__main__.Detection.test_positive_arm) ... ok
+test_positive_only_cannot_support_both (__main__.Detection.test_positive_only_cannot_support_both) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK
