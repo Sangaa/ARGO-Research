@@ -235,3 +235,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 9. Compose the session decision tools without giving them authority
 
 [`tools/session_decision.py`](tools/session_decision.py) reads one bounded ledger and proposes the next action. Owner STOP precedes retrieval. Uses actual guard, review-scope and merge witness modules, and Library #139's existing retrieval interface when a trusted local checkout is supplied. Distinguishes unresolved reported completions from local merge effect/tree match; a caller must still verify CI, actor, remote freshness and applicable policy. Retrieval failure does not manufacture a HOLD. No tool dispatch, writes or autonomous learning claim. [Tests](tests/test_session_decision.py) include actual disposable Git objects and a synthetic Library subprocess to test the integration contract; the actual Library retrieval has its own tests, and full live end-to-end use remains unmeasured. [Example](tools/session-decision-example.json) is a synthetic ledger with a pinned Library revision.
+
+---
+
+## 10. Resume without repeating a failed action or losing its unresolved effect
+
+[`tools/session_checkpoint_resume.py`](tools/session_checkpoint_resume.py) checks a prior ledger digest, carries exact prior attempt identities into a new bounded ledger, and checks fresh task dispositions. [Tests](tests/test_session_checkpoint_resume.py) cover unchanged failures, changed conditions, pending writes, disappearance, prior DONE/WAITING, PROGRESS, STOP and invalid checkpoint binding. Source: session architecture and existing guard. Missing task does not mean closed; an unresolved write is not a failed write. The caller must authenticate checkpoint and fresh state; no direct platform control, no autonomous learning claim. This is one bounded checkpoint transition, not a durable event store.
