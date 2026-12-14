@@ -24,9 +24,11 @@ def unavailable(reason):
     return {"status": "UNAVAILABLE", "reason": reason, "authority": "NONE"}
 
 
-def library_review(library, spec):
+def library_review(library, spec, capsule=None, capsule_blob=None):
     if library is None:
-        return unavailable("no trusted Library checkout supplied")
+        return unavailable("no trusted Library executable root supplied")
+    if (capsule is None) != (capsule_blob is None):
+        return unavailable("explicit capsule and expected blob must be supplied together")
     if not isinstance(spec, dict):
         return unavailable("task has no retrieval specification")
     try:
@@ -38,6 +40,9 @@ def library_review(library, spec):
         path = Path(library).resolve() / "tools" / "session_experience_review.py"
         cmd = [sys.executable, "-I", str(path), "--repo", str(Path(library).resolve()),
                "--revision", revision, "--query", query, "--limit", "3"]
+        if capsule is not None:
+            cmd.extend(["--capsule", str(Path(capsule).resolve()),
+                        "--expected-capsule-blob", capsule_blob])
         for label in authors:
             cmd.extend(["--own-author", label])
         for card in own:
@@ -50,12 +55,15 @@ def library_review(library, spec):
                 or out.get("query") != query or out.get("authority") != "NONE" \
                 or out.get("status") not in ("LEXICAL_CANDIDATES", "NO_LEXICAL_HIT_IN_PINNED_CARDS"):
             return unavailable("retrieval result binding mismatch")
+        if capsule is not None and (out.get("corpus_scope") != "SELECTED_CARDS_ONLY"
+                                    or out.get("capsule_blob") != capsule_blob):
+            return unavailable("selected capsule result binding mismatch")
         return out
     except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError) as e:
         return unavailable(str(e))
 
 
-def decision(data, repo, library=None):
+def decision(data, repo, library=None, capsule=None, capsule_blob=None):
     guard.require(isinstance(data, dict), "request must be object")
     # STOP takes precedence over inventory, retrieval, and all Git checks.
     stop = data.get("stop")
@@ -72,7 +80,7 @@ def decision(data, repo, library=None):
         routed = recovery.route(request)
         if routed["status"] == "RESUME_LEDGER_PREPARED":
             prepared = routed["reconciliation"]["ledger"]
-            result = decision({"ledger": prepared}, repo, library)
+            result = decision({"ledger": prepared}, repo, library, capsule, capsule_blob)
             result["recovery"] = routed
             return result
         # Do not silently treat declared independence as permission or as a
@@ -137,7 +145,7 @@ def decision(data, repo, library=None):
         return out
     out["next"] = selected
     task = tasks[selected["task"]]
-    out["experience"] = library_review(library, task.get("experience"))
+    out["experience"] = library_review(library, task.get("experience"), capsule, capsule_blob)
     out["experience_applicability"] = applicability.assess(out["experience"], selected, task)
     spec = task.get("review_scope")
     if spec is not None:
@@ -162,11 +170,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("input")
     p.add_argument("--repo", default=".")
-    p.add_argument("--library", help="trusted local Library checkout, never from ledger")
+    p.add_argument("--library", help="trusted Library executable root, never from ledger")
+    p.add_argument("--library-capsule", help="explicit selected-card data file")
+    p.add_argument("--expected-library-capsule-blob", help="trusted exact Git blob of data file")
     a = p.parse_args()
     try:
         with open(a.input, encoding="utf-8") as f:
-            out = decision(json.load(f), a.repo, a.library)
+            out = decision(json.load(f), a.repo, a.library,
+                           a.library_capsule, a.expected_library_capsule_blob)
     except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as e:
         print(json.dumps({"status": "UNVERIFIED", "authority": "NONE", "error": str(e)}))
         return 2

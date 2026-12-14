@@ -283,3 +283,9 @@ WASL's independent bounded pilot reported a lexical false positive: a query on p
 ## 17. Bounded source transport without repository clone
 
 WASL's bounded pilot found Python/Git execution possible in a normal Chat session while remote DNS/checkout acquisition failed. [Portable source capsule](tools/portable/session-kernel-r01.json) and [installer](tools/install_session_kernel.py) provide a fixed public source snapshot, verified byte identity, new-directory extraction and no automatic execution. [Five controls](tests/test_session_kernel_capsule.py) compare exact pinned source and execute the actual decision CLI without a checkout; negative controls reject corruption and path escape. No Library corpus or live Git evidence is reconstructed. Source delivery into the execution environment remains a separate external capability to test. No new service, runtime authority or private material.
+
+---
+
+## 18. Clone-free decision and selected experience retrieval
+
+[Library runtime capsule](tools/portable/library-runtime-r01.json) is bound to a pinned public Library commit, with three tools and eight exact cards. Extend the existing installer using a separate fixed allowlist. Extend the decision CLI with explicit capsule arguments and verify returned corpus scope and blob. [Four controls](tests/test_session_portable_integration.py) execute real code from two fresh directories, test invalid data and missing checkout, reject path escape and honor STOP. The test uses the candidate kernel rather than pretending the prior frozen kernel already includes the adapter. No runtime authority or actual transport across Chat environments.
