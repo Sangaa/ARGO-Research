@@ -1,0 +1,4 @@
+8 cases 24 sum_median_ns [731283, 640655, 1052131] adaptive_fastest 0 exhaustive 24
+16 cases 24 sum_median_ns [3048526, 1538700, 2685608] adaptive_fastest 0 exhaustive 0
+24 cases 24 sum_median_ns [16785025, 2473497, 5074794] adaptive_fastest 0 exhaustive 0
+invalid rejected 4
