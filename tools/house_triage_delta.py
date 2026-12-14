@@ -24,7 +24,7 @@ UNCHANGED, because "unchanged" asserted from a recalled identifier is a claim
 about the world made from a memory of it. Absent origin is treated as not
 read: a tool used in a hurry should fail toward doubt.
 
-Require the full lowercase GitHub head OID. A ref name can stay unchanged
+Require full lowercase GitHub head and base OIDs. A ref name can stay unchanged
 while its commit moves. Offline shape checks cannot establish object type
 or existence.
 """
@@ -43,10 +43,12 @@ def _origin_ok(row):
 
 
 def _shape_ok(row):
-    head = (row or {}).get("head")
-    if not isinstance(head, str) or not head:
-        return False
-    return bool(HEX40.fullmatch(head))
+    # A stable target name does not establish an unchanged base commit.
+    for key in ("head", "base"):
+        oid = row.get(key)
+        if not isinstance(oid, str) or not HEX40.fullmatch(oid):
+            return False
+    return True
 
 
 def index(snapshot):
@@ -93,7 +95,7 @@ def compare(old, new):
                 unread_observations=sum(1 for r in rows if r["provenance_not_read"]),
                 malformed_observations=sum(1 for r in rows if r["malformed"]),
                 limitation="offline: a well-formed identifier that does not exist "
-                           "cannot be detected here; resolve heads at the source")
+                           "cannot be detected here; resolve heads and bases at the source")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
