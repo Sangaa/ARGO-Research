@@ -16,6 +16,7 @@ import session_cycle_guard as guard
 import merge_execution_witness as witness
 import review_scope_delta as scope
 import session_recovery_route as recovery
+import session_capability_probe as capability
 
 
 def unavailable(reason):
@@ -127,7 +128,12 @@ def decision(data, repo, library=None):
         if out["unverified_completion_attempts"]:
             out["status"] = "RECONCILE_REPORTED_COMPLETION"
         return out
-    selected = options[0]  # stable caller order, not a learned priority policy
+    selected, probes = capability.select(options, tasks, repo)
+    out["capability_probes"] = probes
+    if selected is None:
+        out["status"] = "CAPABILITY_REOBSERVATION_REQUIRED"
+        out["next_decision"] = "VERIFY_CAPABILITIES_OR_USE_INDEPENDENT_CONTEXT"
+        return out
     out["next"] = selected
     task = tasks[selected["task"]]
     out["experience"] = library_review(library, task.get("experience"))
@@ -164,7 +170,7 @@ def main():
         return 2
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 1 if out["status"] in (
-        "VIOLATION", "RECONCILE_REPORTED_COMPLETION",
+        "VIOLATION", "RECONCILE_REPORTED_COMPLETION", "CAPABILITY_REOBSERVATION_REQUIRED",
         "INDEPENDENT_CANDIDATES_IDENTIFIED", "INDEPENDENCE_UNESTABLISHED",
         "NO_DECLARED_INDEPENDENT_CANDIDATE",
         "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION",

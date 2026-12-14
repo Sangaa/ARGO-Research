@@ -265,3 +265,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 14. Experience-driven regression and integrated recovery
 
 [Eight-card source map and evolution loop](tools/SESSION_KERNEL_EVOLUTION_R01.md) retains original epistemic status and identifies missing capability/receipt/behavior checks. [Decision recovery integration tests](tests/test_session_decision_recovery.py) exercise actual routing and decision functions through the CLI. `resume_request` is an alternative input to `ledger`; unresolved recovery is not converted to an executable ledger or permission. No live adoption claim.
+
+---
+
+## 15. Observe a capability rather than infer it from a session label
+
+[`tools/session_capability_probe.py`](tools/session_capability_probe.py) integrated into the decision interface uses actual read-only local Git operations. [Six controls](tests/test_session_capability_probe.py) cover a real read, wrong sibling origin/ref/head, unsupported write, missing observation, stop and legacy mode. Source: two user-reported scheduling cards and SEMER's bounded target-policy correction (see [evolution map](tools/SESSION_KERNEL_EVOLUTION_R01.md)). This is one local read capability, not a remote policy/permission check. Other capabilities are unverified; do not claim that a named session can or cannot execute. No network or paid resources added.

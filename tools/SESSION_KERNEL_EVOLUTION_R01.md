@@ -24,3 +24,5 @@ Owner-directed extension, 2026-12-14. The kernel is a prototype to be refined fr
 Current implementation increment: the decision interface accepts a resume_request and invokes recovery routing itself. A prepared resume goes through the existing decision path. An unresolved checkpoint retains the reconciliation result and exposes only declared-disjoint candidates, never an executable next action. This is an integration fix, not live session control. The independent pilot requested at the house coordination channel remains pending; no results inferred.
 
 Priority after integration: (1) capability and exact target observation, (2) trustworthy command/outcome receipts, (3) actual pilot regression and behavior metrics. No separate memory store, new approval ceremony or paid infrastructure required by this design.
+
+Implementation follow-up: the first priority now has a bounded local Git read probe integrated into the decision interface. Six real-fixture controls distinguish target mismatch, missing capability evidence and actual read observation. Remote ruleset and write capability remain separate unresolved observations. No session label is treated as a capability.

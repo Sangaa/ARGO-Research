@@ -54,3 +54,7 @@ The [Library experience review tool](https://github.com/Sangaa/ARGO-Library/blob
 ## Experience-driven evolution increment
 
 [Regression map R01](SESSION_KERNEL_EVOLUTION_R01.md) maps eight existing cards to controls and gaps. The decision interface now composes recovery routing on a resume_request. Unresolved work remains unresolved; independent candidates require external verification.
+
+## Capability observation increment R01
+
+Optional method requirements now bind local Git read observation to the expected configured origin, ref and task commit. Other capabilities and remote policy remain unverified. This is a bounded local probe, not a platform admission gate or write authorization.
