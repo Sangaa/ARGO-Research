@@ -310,3 +310,13 @@ The original R18 round proved nonconstancy, not minimality. The [period-minimali
 - [Codespace access trial](reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md): retained historical access failure and fallback; later authorized Workspace Trust and R45 replay remain separately described above.
 
 This supplements, rather than replaces, the current transfer-review packet, #102 completion and R19 planned-N corrections. PR #215 remains a candidate pending scoped review of this reconciliation and applicable checks.
+
+## R19 bounded follow-up candidates (PR #216; reconciled 2026-12-08)
+
+- [Normalized-moment gap](R19/NORMALIZED_MOMENT_GAP_2026-12-01.md): derivation for the stated polygon/circle model and known scale/step count. Sufficient concentration bounds are not lower bounds on sample complexity or practical power guarantees.
+- [Finite-sample power study](R19/finite-sample-power/README.md): bounded simulation, reviewed by CLAUDE at the prior exact study head in [#223](https://github.com/Sangaa/ARGO-Research/pull/223). Read the already integrated subsequent #224 size-criterion correction and the planned-N follow-ups above; do not interpret the initial review's withdrawn size conclusion as current or treat simulated power as calibration proof.
+- [Higher moment versus radial CF](R19/higher-moment-vs-cf/README.md) ([certificate](R19/higher-moment-vs-cf/probe.mjs), [stdout](R19/higher-moment-vs-cf/probe.log)): in the stated noiseless known-parameter pentagon/circle case the selected CF population effect size exceeded the M5 statistic; selection uses the same fixed model, and the sample-size comparison is asymptotic.
+- [Noise-stability addendum](R19/noise-stability/README.md) and [bounded source migration](R19/noise-stability/THREAD_MIGRATION_2026-12-02.md): candidate closure for the tested synthetic family and calibration variants only. Radial-CF classification survived the stated variants while n/r inversion remained unstable. No general noisy inversion guarantee; broader noise stability remains open. Historical failed variants and corrections preserved.
+- [Targeted prior-art screen](R19/PRIOR_ART_SCREEN_2026-12-02.md): adjacent literature is not novelty clearance.
+
+This supplement preserves current main's #102 review history, transfer-review packet, R18 literature pointers and both planned-N size studies. PR #216 remains DRAFT/HOLD pending scoped reconciliation review and applicable checks. No new simulation, proof or acceptance asserted here.
