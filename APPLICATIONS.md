@@ -271,3 +271,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 15. Observe a capability rather than infer it from a session label
 
 [`tools/session_capability_probe.py`](tools/session_capability_probe.py) integrated into the decision interface uses actual read-only local Git operations. [Six controls](tests/test_session_capability_probe.py) cover a real read, wrong sibling origin/ref/head, unsupported write, missing observation, stop and legacy mode. Source: two user-reported scheduling cards and SEMER's bounded target-policy correction (see [evolution map](tools/SESSION_KERNEL_EVOLUTION_R01.md)). This is one local read capability, not a remote policy/permission check. Other capabilities are unverified; do not claim that a named session can or cannot execute. No network or paid resources added.
+
+---
+
+## 16. Separate retrieval from applicability before reuse
+
+WASL's independent bounded pilot reported a lexical false positive: a query on plant pollination that included a Git-related word retrieved operational cards. `tools/session_experience_applicability.py` now binds a reported relevance/rejection decision to exact card and task identity. [Six CLI controls](tests/test_session_experience_applicability.py) use a synthetic retrieval result representing the mechanism. Missing/rejected experience does not block eligible work; an asserted shared mechanism is still not semantic proof or actual reuse. The pilot also reported a separate network/checkout transfer obstacle in a normal Chat environment, not an engine failure or general platform defect. Transport into that environment remains unresolved.

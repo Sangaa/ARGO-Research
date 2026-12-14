@@ -26,3 +26,7 @@ Current implementation increment: the decision interface accepts a resume_reques
 Priority after integration: (1) capability and exact target observation, (2) trustworthy command/outcome receipts, (3) actual pilot regression and behavior metrics. No separate memory store, new approval ceremony or paid infrastructure required by this design.
 
 Implementation follow-up: the first priority now has a bounded local Git read probe integrated into the decision interface. Six real-fixture controls distinguish target mismatch, missing capability evidence and actual read observation. Remote ruleset and write capability remain separate unresolved observations. No session label is treated as a capability.
+
+## Independent pilot feedback R02 (2026-12-14)
+
+WASL reported actual local CLI execution and a manually executed Git alternative with readback, on earlier pinned Research/Library revisions. A lexical false-positive case (a plant-pollination query containing a merge-related term) confirmed the relevance gap; normal Chat Python/Git commands ran, but remote DNS/checkout acquisition failed. Neither finding is an automated platform-wide claim. The first corrective increment adds a task/card-bound applicability judgment and negative regression controls, preserving independent work when no card applies. It does not automate semantic relevance. The transport obstacle is a separate open issue; test a bounded source-delivery route rather than infer incapacity from failed DNS. Independent replay on the updated version remains needed.
