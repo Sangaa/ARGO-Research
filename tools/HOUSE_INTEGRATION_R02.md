@@ -28,9 +28,11 @@ also requires revalidation. Missing and null values both mean unknown.
 Older snapshots cannot reconstruct these fields. A change is a reason to
 inspect the live PR and any recorded hold. It never authorizes a merge.
 
-## Resolve heads before comparing
+## Resolve heads and bases before comparing
 
-Use the full lowercase 40-hex headRefOid from each observation. A branch
+Use full lowercase 40-hex `headRefOid` and `baseRefOid` values in each
+observation. Older rows missing either identifier must be reacquired.
+A branch
 name such as main can hide a move, and a short prefix can be ambiguous.
 Both now yield MALFORMED_IDENTIFIER_NOT_COMPARED. Recover the original
 observation if available. Resolving a branch today cannot recover its
