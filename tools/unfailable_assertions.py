@@ -16,6 +16,14 @@ Classes, each reported with the exact line:
       assert x == y and False     -- always fails, equally uninformative
   U4  an assertion whose condition is a bare comparison of two literals
       assert 1 == 1
+  U5  an assert-style HELPER that never looks at the condition it is given, so
+      every call to it is silent whatever the condition evaluates to
+      def check(cond, label=""): pass
+
+Known gaps, bound by tests rather than by prose: a helper that DOES read its
+condition but discards the verdict, a failure swallowed by a bare except, and a
+test that runs and asserts the wrong thing -- the larger problem, and the one an
+external reviewer exposed by hand. See tests/test_unfailable_assertions.py.
 
 Exit 1 if anything is flagged. Standard library only.
 """
@@ -65,6 +73,20 @@ def scan_file(path):
             if name in ASSERT_NAMES and node.args:
                 return node.args[0]
         return None
+
+    # U5: an assert-style helper whose body never references its first parameter
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and \
+                node.name in ASSERT_NAMES and node.args.args:
+            first = node.args.args[0].arg
+            if first in ("self", "cls") and len(node.args.args) > 1:
+                first = node.args.args[1].arg
+            used = any(isinstance(n, ast.Name) and n.id == first
+                       for n in ast.walk(node))
+            if not used:
+                out.append((node.lineno, "U5",
+                            f"helper '{node.name}' never reads '{first}': "
+                            "every call is silent"))
 
     for node in ast.walk(tree):
         t = test_of(node)
@@ -133,7 +155,7 @@ def main(argv):
         print("UNVERIFIED: no Python file was read. This is not an absence result.")
         return 2
     print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
-          + " over the files scanned. This bounds unfailable assertions of the four"
+          + " over the files scanned. This bounds unfailable assertions of the five"
             " classes above, and nothing else.")
     return 1 if flagged else 0
 
