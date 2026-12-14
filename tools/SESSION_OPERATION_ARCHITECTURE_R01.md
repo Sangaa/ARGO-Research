@@ -46,3 +46,7 @@ The [Library experience review tool](https://github.com/Sangaa/ARGO-Library/blob
 ## Resume increment R01
 
 [`session_checkpoint_resume.py`](session_checkpoint_resume.py) prepares a fresh bounded ledger while retaining attempted methods and checking prior dispositions. The caller must independently reconcile unresolved outcomes and verify live state. It does not discover checkpoints or persist them; the runtime adapter still needs that responsibility. Library #140 adds a reference-binding checker and a real cross-repository integration smoke test with a synthetic ledger.
+
+## Local persistence increment R01
+
+[`session_checkpoint_store.py`](session_checkpoint_store.py) saves and reads content-addressed local ledgers and checks immediate transitions. The actual platform must supply authorized persistent storage and an authoritative checkpoint reference. The tool deliberately does not select a latest checkpoint or claim cross-session runtime control.
