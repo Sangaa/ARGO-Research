@@ -51,6 +51,8 @@ def classify(p):
     return dict(number=p.get("number"), url=p.get("url"),
                 head=p.get("headRefOid"), base=p.get("baseRefOid"),
                 target=p.get("baseRefName"), checks=states, check_bindings=bindings,
+                review_decision=p.get("reviewDecision"),
+                merge_state=p.get("mergeStateStatus"),
                 next_actions=reasons or ["INSPECT_EXACT_EVIDENCE_AND_HOLD"],
                 authority="NONE")
 

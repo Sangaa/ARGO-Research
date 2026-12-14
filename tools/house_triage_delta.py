@@ -63,7 +63,8 @@ def index(snapshot):
 
 def compare(old, new):
     a, b = index(old), index(new)
-    fields = ("head", "base", "target", "checks", "check_bindings", "next_actions")
+    fields = ("head", "base", "target", "checks", "check_bindings",
+              "review_decision", "merge_state", "next_actions")
     rows = []
     for key in sorted(a.keys() | b.keys()):
         before, after = a.get(key), b.get(key)
