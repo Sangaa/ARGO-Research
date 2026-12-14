@@ -30,8 +30,8 @@
 #
 # WHAT IT DOES NOT COVER, stated so nobody reads a green tick as more than it
 # is: it runs `tests/` and the probe guard over `tests/`. It does not run the
-# root verifiers (`verify_all_transfers.py`, `check_series_continuity.py`,
-# `check_index_coverage.py`) or the lane probes under
+# remaining root verifiers (`check_series_continuity.py`,
+# `check_index_coverage.py`) or the remaining lane probes under
 # `pascal-singmaster/tools/`, because several scripts in this repository decide
 # their verdict from an absolute path outside it -- measured in #203, eleven of
 # 224 tracked `.py`. Adding them before that is repaired would make this gate
@@ -39,8 +39,9 @@
 # that is always red is one everybody learns to skip. They are added in a
 # second pass, after the path repair.
 #
-# A green tick here means: every module under `tests/` exited zero, and each of
-# them can exit non-zero. It is not a claim about any research result.
+# A green tick here also includes the official transfer/retraction verifier
+# on the tracked candidate tree. Unsupported manifest shapes remain outside
+# its coverage. It is not a claim about any research result.
 
 name: tests
 
@@ -123,3 +124,18 @@ jobs:
       # test.
       - name: the R18 cutoff chain still verifies against the archived source
         run: python3 pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+
+      - name: verify transfers and retractions on exact tracked candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          echo "candidate=$candidate"
+          echo "tree=$(git rev-parse HEAD^{tree})"
+          export_dir=$(mktemp -d)
+          trap 'rm -rf "$export_dir"' EXIT
+          git archive --format=tar "$candidate" > "$export_dir/candidate.tar"
+          mkdir "$export_dir/tree"
+          tar -xf "$export_dir/candidate.tar" -C "$export_dir/tree"
+          test -f "$export_dir/tree/RETRACTED_RECORDS.json"
+          python3 -IB "$export_dir/tree/verify_all_transfers.py"
