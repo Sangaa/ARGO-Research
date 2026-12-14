@@ -1,0 +1,7 @@
+XOR 1/10 [Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(-1, 10), Fraction(-1, 10), Fraction(3, 10)] 3/10
+XOR 1/4 [Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(-1, 4), Fraction(-1, 4), Fraction(0, 1)] 0
+XOR 3/10 [Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(-3, 10), Fraction(-3, 10), Fraction(-1, 10)] 0
+FIRST 1/10 [Fraction(1, 2), Fraction(1, 1), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(2, 5), Fraction(-1, 10), Fraction(3, 10)] 2/5
+FIRST 1/4 [Fraction(1, 2), Fraction(1, 1), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(1, 4), Fraction(-1, 4), Fraction(0, 1)] 1/4
+FIRST 3/10 [Fraction(1, 2), Fraction(1, 1), Fraction(1, 2), Fraction(1, 1)] [Fraction(0, 1), Fraction(1, 5), Fraction(-3, 10), Fraction(-1, 10)] 1/5
+PASS: 8 value checks, 3 net optimum checks

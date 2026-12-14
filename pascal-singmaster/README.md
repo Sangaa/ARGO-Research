@@ -98,8 +98,11 @@ What actually came out of it:
   the tested box. The exact algebra `W = 0 ⟺ x² − 5v² = (25t² − 1)/6` rewrites `W = 0` as a Pell
   form; it does **not** establish equivalence with binomial coincidence. What survives is the
   algebraic identity, the `t = 1` case, and the general-purpose Pell tool. The unconditional mod-6
-  exclusion for binomial coincidences is **withdrawn**. The orbit search result for `t ≡ ±1
-  (mod 6)` remains a bounded negative for its stated search, not an absence.
+  exclusion for binomial coincidences is **withdrawn**. For the listed `t ≥ 2` values in the
+  `t ≡ ±1 (mod 6)` classes, the bounded orbit routes (`|y| < 200000`, at most 90 automorphism
+  steps) reported no binomial coincidence; this is not an absence proof. `t = 1` is the positive
+  control above. The direct `_diff` comparison was separate and limited to `t ∈ [1,6]`, `2t+2 ≤ n < 260`,
+  `0 ≤ k ≤ ⌊(n−3t)/2⌋` (94,163 triples); the larger Pell-orbit reach does not extend that verification.
   Certificate: [`tools/claude_r24_pell_reformulation.py`](tools/claude_r24_pell_reformulation.py).
 - **Pascal *is* the discrete heat kernel**, exactly: `u_{n+1}(x) = (u_n(x-1) + u_n(x+1))/2`.
 - **Krawtchouk polynomials are the Fourier transform of `(Z/2Z)^n`** on radial
@@ -293,3 +296,18 @@ Read the class before the claim. A number with class `BOUNDED_PROXY` was measure
 one window with one parameter range and is not a theorem.
 
 Nothing here has been peer-reviewed by a human mathematician.
+
+### Historical certificate from #20 (27 November 2026)
+
+The [equal-displacement note](SINGMASTER_R24_TIGHTER_BOUND_2026-11-27.md)
+and [rational certificate](tools/singmaster_r24_bound.py) retain their original
+R24 label. This is a different record from the later Pell R24. The final
+archived revision uses 225/2, superseding the draft title's 113. It proposes
+a conditional bound assuming frozen V3, without changing the lane headline.
+See [#247](https://github.com/Sangaa/ARGO-Research/pull/247) for the separate
+residue-class refinement. No priority or scientific acceptance is claimed.
+
+From the repository root run `python3 -I pascal-singmaster/tools/singmaster_r24_bound.py`.
+The archived script reproduced margins -5429/5625 and 1843/1875. Its coarse
+margin at t=5 is zero. Strict positivity there relies on the analytic
+remainder argument, outside the arithmetic check.
