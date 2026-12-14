@@ -79,3 +79,7 @@ See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R
 ## Continuity integration regression
 
 `python3 -I tests/test_session_continuity_integration.py` exercises the actual store, resume and decision CLIs across process boundaries with synthetic task observations and a temporary local store. A code inspection found that the cycle guard previously retained attempt identities but not consumed outcome reference identities across cycles. The guard now seeds the used-reference set from prior attempts and rejects duplicates. This bounds literal reference replay, not evidence authenticity. No live session or cross-platform persistence claim.
+
+## Independent recovery routing R01
+
+[`session_recovery_route.py`](session_recovery_route.py) supplements strict checkpoint resume without changing or clearing its reconciliation state. Given explicit task `resources` and `depends_on` lists in old and fresh snapshots, it conservatively quarantines connected tasks and lists declared-disjoint eligible candidates. Missing or changed footprints fail closed. The output is not an executable ledger or authorization; the operator must confirm live independence and establish a separate valid execution context. `python3 -I tests/test_session_recovery_route.py` exercises five synthetic routing cases.
