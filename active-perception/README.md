@@ -10,6 +10,7 @@ When can an agent improve a decision by choosing what to measure, in what order,
 
 - [Finite information-game pilot](finite-info-game-r01/README.md): bounded exact model and synthetic certificates; not a unified theorem.
 - [Need/Sentinel](../tools/need_sentinel/README.md): synthetic event-history and query-choice pilot; no operational authority.
+- [Paired-decision sufficiency](paired-decision-sufficiency-r01/README.md): an exact finite witness for when binary margins identify aggregate score but do not identify a zero-regression decision; synthetic and non-operational.
 
 - [Blackwell order and information networks](blackwell-order/): bounded finite-channel comparisons, garbling/coupling structure, incomparability and least-upper-bound questions.
 - [Safe active sensing](safe-active-sensing/): finite probes, yield-onset observations, and toy value/damage trade-offs. Computed records remain tied to their declared finite models.
