@@ -241,3 +241,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 10. Resume without repeating a failed action or losing its unresolved effect
 
 [`tools/session_checkpoint_resume.py`](tools/session_checkpoint_resume.py) checks a prior ledger digest, carries exact prior attempt identities into a new bounded ledger, and checks fresh task dispositions. [Tests](tests/test_session_checkpoint_resume.py) cover unchanged failures, changed conditions, pending writes, disappearance, prior DONE/WAITING, PROGRESS, STOP and invalid checkpoint binding. Source: session architecture and existing guard. Missing task does not mean closed; an unresolved write is not a failed write. The caller must authenticate checkpoint and fresh state; no direct platform control, no autonomous learning claim. This is one bounded checkpoint transition, not a durable event store.
+
+---
+
+## 11. Persist and read back a bounded checkpoint without rewriting history
+
+[`tools/session_checkpoint_store.py`](tools/session_checkpoint_store.py) stores immutable local checkpoint records, checks their SHA-256, and uses the existing resume function to check new-cycle transitions. [Seven CLI controls](tests/test_session_checkpoint_store.py) cover readback, idempotency, append-only history, preserved attempts, ambiguous writes, corruption and missing parent. This is local storage in a trusted directory, not a distributed lock, authoritative head, full ancestry audit or durable ChatGPT memory. The runtime adapter must provide an authorized persistent location, trusted checkpoint references and actual observations; no private content belongs in the public repository.
