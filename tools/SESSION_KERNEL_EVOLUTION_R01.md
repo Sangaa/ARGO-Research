@@ -1,0 +1,26 @@
+# Experience-driven session kernel evolution R01
+
+Owner-directed extension, 2026-12-14. The kernel is a prototype to be refined from operational errors and experience cards, not a finished controller. Eight cards were actually read at Library commit 2333cacc09164b8bc37a9be9e8fc2950c3d0a40d; this is a selected sample, not a corpus-wide assessment.
+
+| Source card | Recorded status | Operational failure / proposed control | Existing coverage and remaining gap |
+|---|---|---|---|
+| [Author-owned closure](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/author-owned-closure-through-cross-seat-reuse-20261214.json) | VERIFIED_BOUNDED | Delegation instead of closure; tested tree differs from merge tree. Preserve scope, act through eligible tools, read back effect. | Guard, review delta, merge witness, recovery route. Need actual CI attestation and bounded pilot. |
+| [Protection evidence](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/bind-protection-evidence-to-target-repository-20261203.json) | VERIFIED_BOUNDED | Sibling repo policy mistaken for target policy. | Local witness is not policy. Need current target-specific policy/capability observation. |
+| [Scheduled execution binding](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/bind-scheduled-execution-to-work-capable-session-20261201.json) and [scheduled chat case](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/scheduled-chat-session-without-work-evidence-20261201.json) | USER_REPORTED (overlapping account, not two independently verified incidents) | Prompt delivered without demonstrated execution. | Need capability probe and actual artifact evidence; do not assume normal Chat cannot execute, or Work always can. |
+| [Handoff readback](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/handoff-readback-is-not-behavioral-transfer-20261128.json) | SOURCE_ONLY | ACK mistaken for behavior change. | Library transfer reference checker binds records; actual changed behavior and baseline remain unmeasured. |
+| [Reported run](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/reported-run-is-not-execution-evidence-until-observed-20261129.json) | UNRESOLVED | Earlier result claim predates observed run. | Receipt replay protection and merge witness are partial; need timestamped actual command evidence. Preserve original failure and correction. |
+| [Unactivated learning program](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/unactivated-learning-program-is-not-outcome-evidence-20261128.json) | SOURCE_ONLY | Planned evaluation counted as learning. | Require exposure, observed task outcomes and baseline; pilot not yet evidence of adoption. |
+| [Checkpoint precision](https://github.com/Sangaa/ARGO-Library/blob/2333cacc09164b8bc37a9be9e8fc2950c3d0a40d/cards/research-route-checkpoint-precision-20261127-r04.json) | SOURCE_ONLY | Missing index entries and invented time precision. | Store readback and hashes cover local identity; discovery, full references and honest timestamp precision remain gaps. |
+
+## Evolution loop (proposal; no new governance gate)
+1. Capture a reproducible observed failure with source, environment, input, actual output and limitations. Keep user reports distinct from replay evidence.
+2. Retrieve relevant own-seat and cross-seat cards; look for a repeated mechanism rather than merely similar wording.
+3. Map the mechanism to the smallest affected component. Prefer a negative regression fixture and a targeted fix over adding a new tool.
+4. Test the original failing case, nearby positive cases and interactions. Retain false positives and false negatives. Never relabel an unrun test as passed.
+5. Integrate under existing repository conditions. Check exact artifact and readback. Have WASL's independent pilot report actual behavior.
+6. Record transfer and outcome with the existing Library convention. Compare repeated attempts, completed work with evidence, false stops, unnecessary checks and cost before/after on comparable tasks. No numerical improvement claim until observations exist.
+7. Repeat on new failures; do not make card review a new blocker or automatically promote canonical knowledge.
+
+Current implementation increment: the decision interface accepts a resume_request and invokes recovery routing itself. A prepared resume goes through the existing decision path. An unresolved checkpoint retains the reconciliation result and exposes only declared-disjoint candidates, never an executable next action. This is an integration fix, not live session control. The independent pilot requested at the house coordination channel remains pending; no results inferred.
+
+Priority after integration: (1) capability and exact target observation, (2) trustworthy command/outcome receipts, (3) actual pilot regression and behavior metrics. No separate memory store, new approval ceremony or paid infrastructure required by this design.

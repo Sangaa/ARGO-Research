@@ -50,3 +50,7 @@ The [Library experience review tool](https://github.com/Sangaa/ARGO-Library/blob
 ## Local persistence increment R01
 
 [`session_checkpoint_store.py`](session_checkpoint_store.py) saves and reads content-addressed local ledgers and checks immediate transitions. The actual platform must supply authorized persistent storage and an authoritative checkpoint reference. The tool deliberately does not select a latest checkpoint or claim cross-session runtime control.
+
+## Experience-driven evolution increment
+
+[Regression map R01](SESSION_KERNEL_EVOLUTION_R01.md) maps eight existing cards to controls and gaps. The decision interface now composes recovery routing on a resume_request. Unresolved work remains unresolved; independent candidates require external verification.

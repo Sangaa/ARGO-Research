@@ -259,3 +259,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 13. Keep a local reconciliation blocker local
 
 [`tools/session_recovery_route.py`](tools/session_recovery_route.py) preserves the strict resume result while identifying potentially independent work by declared resource/dependency footprints. Source: AGENTS.md §3H and checkpoint resume R01. Uses both snapshots, propagates quarantine transitively, refuses missing/changed footprints, never settles an unknown outcome or clears STOP. [Five controls](tests/test_session_recovery_route.py) use synthetic inventories. Actual independence and authorization remain external checks; no dispatch or replacement ledger.
+
+---
+
+## 14. Experience-driven regression and integrated recovery
+
+[Eight-card source map and evolution loop](tools/SESSION_KERNEL_EVOLUTION_R01.md) retains original epistemic status and identifies missing capability/receipt/behavior checks. [Decision recovery integration tests](tests/test_session_decision_recovery.py) exercise actual routing and decision functions through the CLI. `resume_request` is an alternative input to `ledger`; unresolved recovery is not converted to an executable ledger or permission. No live adoption claim.
