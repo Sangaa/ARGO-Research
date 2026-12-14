@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Read-only session decision interface R01; integrates existing tools.
+
+Source: SESSION_OPERATION_ARCHITECTURE_R01.md and Library #139.
+No action dispatch, permission grants, remote freshness or actor verification.
+Trusted operator supplies local checkouts and bounded, observed task state.
+"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import session_cycle_guard as guard
+import merge_execution_witness as witness
+import review_scope_delta as scope
+
+
+def unavailable(reason):
+    return {"status": "UNAVAILABLE", "reason": reason, "authority": "NONE"}
+
+
+def library_review(library, spec):
+    if library is None:
+        return unavailable("no trusted Library checkout supplied")
+    if not isinstance(spec, dict):
+        return unavailable("task has no retrieval specification")
+    try:
+        query, revision, authors = spec["query"], spec["revision"], spec["own_authors"]
+        own = spec.get("own_cards", [])
+        if not guard.word(query) or not guard.word(revision) or not guard.unique_words(authors) \
+                or not authors or not guard.unique_words(own):
+            raise ValueError("invalid retrieval specification")
+        path = Path(library).resolve() / "tools" / "session_experience_review.py"
+        cmd = [sys.executable, "-I", str(path), "--repo", str(Path(library).resolve()),
+               "--revision", revision, "--query", query, "--limit", "3"]
+        for label in authors:
+            cmd.extend(["--own-author", label])
+        for card in own:
+            cmd.extend(["--own-card", card])
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        if proc.returncode:
+            return unavailable("Library retrieval exited " + str(proc.returncode))
+        out = json.loads(proc.stdout)
+        if not isinstance(out, dict) or out.get("library_revision") != revision \
+                or out.get("query") != query or out.get("authority") != "NONE" \
+                or out.get("status") not in ("LEXICAL_CANDIDATES", "NO_LEXICAL_HIT_IN_PINNED_CARDS"):
+            return unavailable("retrieval result binding mismatch")
+        return out
+    except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError) as e:
+        return unavailable(str(e))
+
+
+def decision(data, repo, library=None):
+    guard.require(isinstance(data, dict), "request must be object")
+    # STOP takes precedence over inventory, retrieval, and all Git checks.
+    stop = data.get("stop")
+    if stop is not None:
+        guard.require(isinstance(stop, dict) and stop.get("reason") in
+                      ("OWNER_STOP", "SAFETY", "PLATFORM_LIMIT", "COST_LIMIT")
+                      and guard.receipt(stop.get("evidence")), "invalid stop record")
+        return {"status": "STOP_RECORDED", "authority": "NONE", "next": None,
+                "limit": "Caller-supplied stop record; no further tool checks performed."}
+    ledger = data.get("ledger")
+    checked = guard.assess(ledger)
+    out = {"status": checked["status"], "authority": "NONE", "guard": checked,
+           "next": None, "experience": None, "review_scope": None, "completion_evidence": [],
+           "limit": "Advisory local checks only; caller verifies live eligibility, "
+                    "permissions, HOLD, CI, receipt authenticity and actor. No action is executed."}
+    if checked["status"] in ("VIOLATION", "STOP_RECORDED"):
+        return out
+    tasks = {t["id"]: t for t in ledger["tasks"]}
+    attempts = {e["id"]: e for e in ledger["events"] if e["kind"] == "attempt"}
+    merge_claims = data.get("merge_claims", {})
+    guard.require(isinstance(merge_claims, dict), "merge_claims must be object")
+    done = {aid for aid, result in checked["recorded_outcomes"].items() if result == "DONE"}
+    guard.require(set(merge_claims) <= done, "merge claim without DONE outcome")
+    for aid in sorted(done):
+        a = attempts[aid]
+        task = tasks[a["task"]]
+        evidence = {"attempt": aid, "task": a["task"], "status": "REPORTED_ONLY"}
+        if aid in merge_claims:
+            claim = merge_claims[aid]
+            binding = task.get("merge_binding")
+            keys = ("target_ref", "before", "head", "merged", "tested")
+            if not isinstance(claim, dict) or not isinstance(binding, dict) \
+                    or not all(guard.word(claim.get(k)) for k in keys) \
+                    or any(binding.get(k) != claim[k] for k in ("target_ref", "before", "head")):
+                evidence["status"] = "BINDING_MISMATCH"
+            else:
+                try:
+                    result = witness.assess(repo, *(claim[k] for k in keys))
+                    evidence["witness"] = result
+                    evidence["status"] = ("LOCAL_EFFECT_TREE_MATCH_ONLY" if result["status"] ==
+                                          "MERGE_EFFECT_AND_TREE_MATCH" else "MISMATCH")
+                except (ValueError, TypeError, OSError, subprocess.SubprocessError) as e:
+                    evidence.update(status="UNAVAILABLE", reason=str(e))
+        out["completion_evidence"].append(evidence)
+    # Never turn caller-supplied DONE into a certified completion. Other
+    # eligible tasks can still proceed while a receipt is reconciled.
+    out["unverified_completion_attempts"] = [
+        x["attempt"] for x in out["completion_evidence"]
+        if x["status"] != "LOCAL_EFFECT_TREE_MATCH_ONLY"]
+    options = checked["next_actions"]
+    if not options:
+        if out["unverified_completion_attempts"]:
+            out["status"] = "RECONCILE_REPORTED_COMPLETION"
+        return out
+    selected = options[0]  # stable caller order, not a learned priority policy
+    out["next"] = selected
+    task = tasks[selected["task"]]
+    out["experience"] = library_review(library, task.get("experience"))
+    spec = task.get("review_scope")
+    if spec is not None:
+        keys = ("reviewed_head", "reviewed_base", "candidate_head", "candidate_base",
+                "reviewed_paths", "dependencies")
+        try:
+            guard.require(isinstance(spec, dict) and all(k in spec for k in keys),
+                          "incomplete review scope")
+            guard.require(spec["candidate_head"] == selected["condition"],
+                          "review scope is not bound to selected condition")
+            out["review_scope"] = scope.compare(repo, *(spec[k] for k in keys))
+        except (ValueError, TypeError, OSError, subprocess.SubprocessError) as e:
+            out["review_scope"] = unavailable(str(e))
+    # A suggestion to inspect scope or reconcile evidence is not permission.
+    out["next_decision"] = ("ASSESS_REVIEW_DELTA_BEFORE_RELYING_ON_REVIEW"
+        if out["review_scope"] is not None and out["review_scope"]["status"] != "SCOPED_IDENTITY_ONLY"
+        else "ASSESS_EXPERIENCE_AND_ELIGIBILITY_THEN_ACT_IF_AUTHORIZED")
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("input")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--library", help="trusted local Library checkout, never from ledger")
+    a = p.parse_args()
+    try:
+        with open(a.input, encoding="utf-8") as f:
+            out = decision(json.load(f), a.repo, a.library)
+    except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as e:
+        print(json.dumps({"status": "UNVERIFIED", "authority": "NONE", "error": str(e)}))
+        return 2
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 1 if out["status"] in ("VIOLATION", "RECONCILE_REPORTED_COMPLETION") else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
