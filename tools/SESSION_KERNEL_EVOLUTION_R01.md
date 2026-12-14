@@ -34,3 +34,7 @@ WASL reported actual local CLI execution and a manually executed Git alternative
 ## Source transport follow-up
 
 A frozen public capsule plus verified installer now separates code acquisition from Git checkout acquisition. The exact source revision is `e22008ec0c43df4c8b952947be8c84291c90dbf4`; CI compares the bytes and runs the decision CLI in an empty directory. This does not reconstruct the Library corpus or live target checkout, and is not proof that normal Chat can transfer the two files. The independent pilot should test that bridge specifically, not rerun all previous controls.
+
+## Selected experience transport integration
+
+The decision adapter now invokes the actual Library engine in explicit selected-corpus mode, with the executable Library sources frozen at a known commit. The test copies candidate kernel files and extracts a pinned Library runtime into new directories. This addresses local clone dependence for these bounded operations only. The prior R01 frozen kernel must be updated separately after the adapter is merged. Source delivery into Chat and independent retest remain open.
