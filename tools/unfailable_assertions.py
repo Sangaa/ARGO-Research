@@ -19,6 +19,12 @@ Classes, each reported with the exact line:
   U5  an assert-style HELPER that never looks at the condition it is given, so
       every call to it is silent whatever the condition evaluates to
       def check(cond, label=""): pass
+  U6  a condition that FOLDS to a constant although it is not written as one
+      assert not False;  assert "a message";  assert [1];  assert bool(True)
+      assert x == 2 if False else True;  check(not False, "label")
+      Found by attacking this detector rather than by scanning code with it:
+      seven such shapes passed version 2 untouched, while it reported zero
+      flags over 1,034 files. The count measured output, not detection.
 
 Known gaps, bound by tests rather than by prose: a helper that DOES read its
 condition but discards the verdict, a failure swallowed by a bare except, and a
@@ -50,6 +56,100 @@ def _is_bool_const(node, truthy=None):
 
 def _all_literal(nodes):
     return bool(nodes) and all(isinstance(n, ast.Constant) for n in nodes)
+
+
+_FOLDABLE_CALLS = {"bool", "len", "int", "float", "str", "abs", "all", "any"}
+_MISSING = object()
+
+
+def fold(node):
+    """Constant-fold a condition. Returns the value, or _MISSING if it depends
+    on program state. Deliberately narrow: only shapes a reader would still
+    call 'a constant written the long way round'."""
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        vals = [fold(e) for e in node.elts]
+        return _MISSING if any(v is _MISSING for v in vals) else vals
+    if isinstance(node, ast.Dict):
+        if any(fold(k) is _MISSING or fold(v) is _MISSING
+               for k, v in zip(node.keys, node.values) if k is not None):
+            return _MISSING
+        return {"n": len(node.keys)} if node.keys else {}
+    if isinstance(node, ast.UnaryOp):
+        v = fold(node.operand)
+        if v is _MISSING:
+            return _MISSING
+        try:
+            if isinstance(node.op, ast.Not):
+                return not v
+            if isinstance(node.op, ast.USub):
+                return -v
+            if isinstance(node.op, ast.UAdd):
+                return +v
+        except TypeError:
+            return _MISSING
+        return _MISSING
+    if isinstance(node, ast.BoolOp):
+        vals = [fold(v) for v in node.values]
+        if any(v is _MISSING for v in vals):
+            return _MISSING
+        out = vals[0]
+        for v in vals[1:]:
+            out = (out or v) if isinstance(node.op, ast.Or) else (out and v)
+        return out
+    if isinstance(node, ast.Compare):
+        left = fold(node.left)
+        rights = [fold(c) for c in node.comparators]
+        if left is _MISSING or any(r is _MISSING for r in rights):
+            return _MISSING
+        cur = left
+        for op, r in zip(node.ops, rights):
+            try:
+                if isinstance(op, ast.Eq):
+                    ok = cur == r
+                elif isinstance(op, ast.NotEq):
+                    ok = cur != r
+                elif isinstance(op, ast.Lt):
+                    ok = cur < r
+                elif isinstance(op, ast.LtE):
+                    ok = cur <= r
+                elif isinstance(op, ast.Gt):
+                    ok = cur > r
+                elif isinstance(op, ast.GtE):
+                    ok = cur >= r
+                else:
+                    return _MISSING
+            except TypeError:
+                return _MISSING
+            if not ok:
+                return False
+            cur = r
+        return True
+    if isinstance(node, ast.IfExp):
+        t = fold(node.test)
+        if t is _MISSING:
+            return _MISSING
+        return fold(node.body) if t else fold(node.orelse)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+            and node.func.id in _FOLDABLE_CALLS and not node.keywords:
+        args = [fold(a) for a in node.args]
+        if any(a is _MISSING for a in args):
+            return _MISSING
+        try:
+            return getattr(__builtins__, node.func.id)(*args) \
+                if not isinstance(__builtins__, dict) \
+                else __builtins__[node.func.id](*args)
+        except Exception:
+            return _MISSING
+    return _MISSING
+
+
+def _is_plain_label(node):
+    """A bare string or number literal in args[0] is a label in a label-first
+    API, not a condition. True/False are never labels."""
+    return isinstance(node, ast.Constant) and not isinstance(node.value, bool) \
+        and isinstance(node.value, (str, int, float))
 
 
 def scan_file(path):
@@ -118,6 +218,16 @@ def scan_file(path):
         if isinstance(t, ast.Compare) and isinstance(t.left, ast.Constant) and \
                 all(isinstance(c, ast.Constant) for c in t.comparators):
             out.append((ln, "U4", "compares literals only: no program state tested"))
+            continue
+
+        # U6: written as an expression, but folds to a constant anyway.
+        if is_call and _is_plain_label(t):
+            continue                      # a label, not a condition
+        v = fold(t)
+        if v is not _MISSING:
+            verdict = "cannot fail" if v else "always fails"
+            out.append((ln, "U6",
+                        f"condition folds to the constant {v!r}: {verdict}"))
     # one report per (line, class): an assert whose test is itself a call is
     # reached twice by ast.walk, which double-counted the first round.
     seen = set()

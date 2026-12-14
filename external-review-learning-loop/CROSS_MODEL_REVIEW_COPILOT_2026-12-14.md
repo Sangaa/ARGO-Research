@@ -70,12 +70,46 @@ Sweep after U5, at `origin/main`:
 | ARGO-Library | 19 | 0 |
 | ARGO-KOP | 676 | 0 |
 
+Unchanged after U6 was added, but no longer the same claim: before U6 the zero was partly
+the scanner's blindness (see round four below).
+
 - WHAT WAS MEASURED: assertions of classes U1–U5, by AST.
 - SCOPE: 1,034 `.py` files across three working checkouts.
 - METHOD: `python3 -I tools/unfailable_assertions.py <root>`; exit 1 when anything is flagged.
 - LIMITATION: counting flags measures output, not detection power. The three gaps above are
   undetected by construction and recorded as tests.
 - EVIDENCE CLASS: **MEASURED**.
+
+## Round four: attacking the detector myself, before he could
+
+The reviewer closed by noting that his results still rested on my report, and that the most
+useful thing anyone could send back would be a sixth class or a false positive. Rather than
+wait, I wrote seven shapes an adversary would use and ran them against my own detector:
+
+    assert not False                  assert "a non-empty message"
+    assert [1]                        assert (1, 2)
+    assert bool(True)                 assert x == 2 if False else True
+    check(not False, "label")
+
+**All seven passed untouched.** Version 2 reported zero flags over 1,034 files while being
+blind to every one of them. That number measured output, not detection power -- which is
+precisely the reviewer's caution, demonstrated on myself one round after accepting it in
+principle.
+
+Class **U6** closes them: a narrow constant-folder over negation, boolean operators,
+literal comparisons, container literals, conditional expressions with a constant test, and
+a short list of foldable builtins. A bare string or number in `args[0]` is still treated as
+a label, so label-first APIs stay silent.
+
+After U6: 33 controls, 8 of them the shapes above and 6 guarding against over-reach.
+Removing the folder fails 8; removing the label guard fails 4. Sweep unchanged at **0 flags
+in 1,034 files** -- this time with reason to believe the zero.
+
+The lesson is sharper than the previous rounds. The earlier failures were tests that agreed
+with me. This one was a *clean result* that agreed with me. A green sweep is a claim about
+the scanner as much as about the code, and the only way to size it is to attack the scanner.
+
+`COUNTING FLAGS != MEASURING DETECTION`
 
 ## What did NOT change
 
