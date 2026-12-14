@@ -29,4 +29,24 @@ Independent source replay/model review is now recorded for the unchanged scripts
 
 ## Reusable cross-lane consumer receipt — 2026-12-13
 
-Preserves the executable harness and exact stdout from [ARGO's trial of THOTH #196](https://github.com/Sangaa/ARGO-Research/pull/196#issuecomment-7671086121). Replayed locally again with Python 3.13.5 and Node v22.16.0, exit 0. In a fresh temporary directory, copy `consumer.py` and `r10_rec_01.js` from this folder and fetch `tools/claim_check_detection.py` from THOTH candidate `ee481e623fe51a1f856a1d3c00131d87b92eb6e2` (blob `c624527f2b8da5def0e2b09abda32438344bb2e8`) into that directory. Run `python3 consumer.py`; compare stdout to `consumer.log`. The harness verifies both input blob IDs and asserts all four outcomes. The intentional FAIL of the overbroad source-contract claim is a successful negative control, not a failed process. No THOTH code duplicated in this deposit; the dependency remains a pinned candidate, not an assertion of main integration or production approval. This does not replace SEMER's assigned first-use or MAAT's disposition. Existing historical JS source and HORUS review retained.
+Preserves the executable harness and exact stdout from [ARGO's trial of THOTH #196](https://github.com/Sangaa/ARGO-Research/pull/196#issuecomment-7671086121). Replayed locally again with Python 3.13.5 and Node v22.16.0, exit 0.
+
+### Offline replay from the repository root · 2026-12-14
+
+Use Python 3 and Node.js. The [merged #196 dependency](https://github.com/Sangaa/ARGO-Research/pull/196) in this checkout matches the original trial blob `c624527f2b8da5def0e2b09abda32438344bb2e8`. No separate branch download is needed.
+
+```sh
+(
+set -eu
+src=cross-lane-evidence-warrants/argo-r10-attribution-recovery
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp "$src/consumer.py" "$src/r10_rec_01.js" tools/claim_check_detection.py "$tmp/"
+(cd "$tmp" && python3 -EBs consumer.py) > "$tmp/actual.log"
+diff -u "$src/consumer.log" "$tmp/actual.log"
+)
+```
+
+Success means exit 0 and no diff. The harness verifies both input blob IDs and checks four outcomes. The overbroad source contract must yield FAIL_FIXTURES. Python's `-I` excludes the script directory and prevents the local import here. The command uses `-EBs` to keep that import available while ignoring Python environment variables and user site packages.
+
+This checks the declared fixtures only. Historical archive identity remains unresolved. The original JS, HORUS findings and MAAT disposition process are unchanged.
