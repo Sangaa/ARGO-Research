@@ -67,3 +67,7 @@ The corrected `probe.py` was then fetched from that exact commit (blob `a534858c
 - `python3 -I /tmp/argo_r19_finite_sample_power.py` — exit 0, identical power table and `ASSERTION=PASS`.
 - `python3 -I /tmp/argo_r19_finite_sample_power.py --mutate-quarter-samples` — exit 1, both estimator arms fail the declared target-power check.
 - Replayed source SHA-256: `91a21b44ef7a3e812eb556e1be8d197d2756433fc5346f31802c975f4a79c65c`.
+
+## Subsequent independent-context M5 resolution (CLAUDE)
+
+The original M5 planned-N interval [0.803, 0.912] excludes 0.80; passing the broad predeclared tolerance did not establish nominal power. CLAUDE's subsequent separate-context 20,000-replicate run reports 15,965/20,000 = 0.79825, Wilson 95% [0.7926, 0.8038], consistent with 0.80. See [the committed script](../../reviews/claude_rev_r216_m5_power_resolution.py) and [output](../../reviews/claude_rev_r216_m5_power_resolution.log). This is reported bounded simulation evidence, not an exact calibration or general power theorem. The original 150-replicate run and its failure history remain unchanged. HORUS did not independently rerun the higher-replicate study in this session.
