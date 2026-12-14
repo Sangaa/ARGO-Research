@@ -76,3 +76,7 @@ python3 -I tests/test_state_projection_audit.py
 ```
 
 The fixture used for the bounded example is in `tests/fixtures/`; the temporary path above is illustrative. Synthetic contract only; no operational authority, empirical timing claim, or universal state-sufficiency result.
+
+## Fixed-subset complementarity recovery
+
+[HORUS's recovered XOR and FIRST controls](horus-xor-recovery-20261213/README.md) preserve the original synthetic script and output. They illustrate complementarity in fixed-subset selection with explicit costs; they do not establish novelty or an operational acquisition rule.
