@@ -147,7 +147,10 @@ def main() -> int:
         print("retraction registry: RETRACTED_RECORDS.json not found -- guard NOT run")
     print()
 
-    manifests = sorted(HERE.rglob("source_manifest.json"))
+    # Windows globbing is case-insensitive; uppercase research source inventories
+    # are not transfer manifests. Match the same exact name on every platform.
+    manifests = sorted(p for p in HERE.rglob("source_manifest.json")
+                       if p.name == "source_manifest.json")
     print(f"transfer manifests found: {len(manifests)}\n")
     notes, unread = [], []
 

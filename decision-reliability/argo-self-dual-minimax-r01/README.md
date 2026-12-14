@@ -1,7 +1,7 @@
 # Self-dual deterministic minimax for three reviewers
 SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION
 
-Source: [original proof](https://github.com/Sangaa/ARGO-KOP/issues/931#issuecomment-7667709173), [classification correction](https://github.com/Sangaa/ARGO-KOP/issues/931#issuecomment-7666965442). Reconstructed certificate, not recovered original code.
+The proof and the correction from two-bit XOR to three-bit parity come from the original session record. The certificate was reconstructed. The original code was not recovered. The [independent HORUS review](https://github.com/Sangaa/ARGO-Research/pull/275#issuecomment-7671025614) covers the proof and exact certificate replay.
 
 For binary error indicators with pairwise independence and rates a,b,c in [0,1/2], the deterministic self-dual minimax risk is min(a,b,c,ab+ac+bc). Self-duality means f(1-x)=1-f(x). This is a model of error bits relative to truth, not empirical reviewer calibration.
 
@@ -30,4 +30,28 @@ for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)for(let c=0;c<=5;c++){
 console.log('PASS',n);
 ```
 
-Limits: deterministic self-dual rules only; no claim about randomized or adaptive rules. NEXT: independent proof and certificate review; reconcile governance and merge only when authorized. No empirical or canonical promotion.
+Limits: deterministic self-dual rules only; no claim about randomized or adaptive rules. No empirical or canonical promotion.
+
+## Verify the archived run offline
+
+From the repository root with Node.js installed, run the following block. It checks the script against the SHA-256 in [certificate.log](certificate.log), runs it and compares stdout exactly. Expected output is `PASS 216` with exit status 0. This checks the recorded grid and file consistency only. It cannot authenticate the original session.
+
+```sh
+(
+  set -eu
+  cd decision-reliability/argo-self-dual-minimax-r01
+  node - <<'NODE'
+const fs = require('node:fs')
+const crypto = require('node:crypto')
+const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
+const log = fs.readFileSync('certificate.log', 'utf8')
+const bytes = fs.readFileSync('certificate.js')
+const digest = crypto.createHash('sha256').update(bytes).digest('hex')
+assert.equal(digest, log.match(/^SHA256: ([a-f0-9]{64})$/m)[1])
+const output = execFileSync(process.execPath, ['certificate.js'], { encoding: 'utf8' })
+assert.equal(output, log.match(/^stdout: (.+)$/m)[1] + '\n')
+process.stdout.write(output)
+NODE
+)
+```
