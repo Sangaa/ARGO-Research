@@ -295,3 +295,9 @@ WASL's bounded pilot found Python/Git execution possible in a normal Chat sessio
 ## 19. Frozen portable pilot R02
 
 [Updated kernel snapshot](tools/portable/session-kernel-r02.json) and [bounded pilot runner](tools/run_portable_session_pilot.py) exercise both frozen packages without a target checkout. Four controls compare the actual pinned Research bytes, run the actual decision and selected-card retrieval, reject altered or old packages and prevent overwrite. The report binds observed local output and exit to the capsule identities. This is a reproducible local pilot, not a live task or proof of delivery through Chat. WASL should test the delivery bridge specifically.
+
+---
+
+## 20. Record command execution separately from task effect
+
+[Local command receipt](tools/session_command_receipt.py) writes intent before an explicitly authorized local command, preserves actual output and exit and checks receipt/attempt identity. [Six controls](tests/test_session_command_receipt.py) include a nonzero exit, timeout, launch error, altered evidence and an incomplete record that cannot be overwritten. The tool is not a sandbox, scheduler or trusted attestation service and does not prove completion. Raw receipts remain private. No automatic dispatch or change to frozen portable releases.
