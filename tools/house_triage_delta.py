@@ -24,30 +24,30 @@ UNCHANGED, because "unchanged" asserted from a recalled identifier is a claim
 about the world made from a memory of it. Absent origin is treated as not
 read: a tool used in a hurry should fail toward doubt.
 
-Shape is checked too -- a head that is not 40 hex characters or a plain ref
-name cannot be a resolved commit. Non-existence cannot be detected here, since
-this tool is offline by design, and that limit is stated rather than papered
-over.
+Require the full lowercase GitHub head OID. A ref name can stay unchanged
+while its commit moves. Offline shape checks cannot establish object type
+or existence.
 """
 import argparse
 import json
 import re
 
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
-REFNAME = re.compile(r"^[A-Za-z0-9._/-]{1,255}$")
 READ_ORIGINS = {"read", "api", "git"}
 
 
 def _origin_ok(row):
     """True only when the row says it was actually read from a source."""
-    return isinstance(row, dict) and row.get("origin") in READ_ORIGINS
+    origin = row.get("origin") if isinstance(row, dict) else None
+    return isinstance(origin, str) and origin in READ_ORIGINS
 
 
 def _shape_ok(row):
     head = (row or {}).get("head")
     if not isinstance(head, str) or not head:
         return False
-    return bool(HEX40.fullmatch(head) or REFNAME.fullmatch(head))
+    return bool(HEX40.fullmatch(head))
+
 
 def index(snapshot):
     rows = snapshot.get("observations")

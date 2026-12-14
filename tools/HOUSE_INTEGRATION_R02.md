@@ -27,3 +27,12 @@ but the comparison now flags the changed decision. Losing a recorded approval
 also requires revalidation. Missing and null values both mean unknown.
 Older snapshots cannot reconstruct these fields. A change is a reason to
 inspect the live PR and any recorded hold. It never authorizes a merge.
+
+## Resolve heads before comparing
+
+Use the full lowercase 40-hex headRefOid from each observation. A branch
+name such as main can hide a move, and a short prefix can be ambiguous.
+Both now yield MALFORMED_IDENTIFIER_NOT_COMPARED. Recover the original
+observation if available. Resolving a branch today cannot recover its
+historical value. The offline check cannot verify object type or existence.
+Run `python3 tools/test_house_triage_delta.py` to reproduce the controls.
