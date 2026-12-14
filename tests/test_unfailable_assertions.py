@@ -102,6 +102,63 @@ class MustNotFlag(unittest.TestCase):
         self.assertEqual(scan("def check(c):\n    assert c\nflag = bool(2)\ncheck(flag)\n"), [])
 
 
+class FoldsToAConstant(unittest.TestCase):
+    """U6. Every case here passed version 2 of the detector untouched, while it
+    reported zero flags over 1,034 files. They were found by attacking the
+    detector, not by scanning code with it -- which is the reviewer's point about
+    counting flags instead of measuring detection power, demonstrated on myself.
+    """
+
+    def test_negation_of_a_literal(self):
+        self.assertEqual([c for c, _ in scan("assert not False\n")], ["U6"])
+
+    def test_truthy_string_asserted(self):
+        self.assertEqual([c for c, _ in scan("assert 'a message'\n")], ["U6"])
+
+    def test_truthy_list_literal(self):
+        self.assertEqual([c for c, _ in scan("assert [1]\n")], ["U6"])
+
+    def test_truthy_tuple_literal(self):
+        self.assertEqual([c for c, _ in scan("assert (1, 2)\n")], ["U6"])
+
+    def test_wrapped_in_a_foldable_call(self):
+        self.assertEqual([c for c, _ in scan("assert bool(True)\n")], ["U6"])
+
+    def test_conditional_expression_with_a_constant_test(self):
+        self.assertEqual(
+            [c for c, _ in scan("x=1\nassert x == 2 if False else True\n")], ["U6"])
+
+    def test_negation_through_a_helper(self):
+        self.assertEqual(
+            [c for c, _ in scan(REAL + "check(not False, 'label')\n")], ["U6"])
+
+    def test_a_folded_falsehood_is_reported_as_always_failing(self):
+        cs = scan("assert not True\n")
+        self.assertEqual([c for c, _ in cs], ["U6"])
+        self.assertIn("always fails", cs[0][1])
+
+
+class FoldingMustNotOverreach(unittest.TestCase):
+    def test_length_of_a_variable(self):
+        self.assertEqual(scan("items = []\nassert len(items) > 0\n"), [])
+
+    def test_negation_of_a_variable(self):
+        self.assertEqual(scan("flag = False\nassert not flag\n"), [])
+
+    def test_conditional_expression_on_program_state(self):
+        self.assertEqual(scan("x=1\ny=2\nassert x if y else x == y\n"), [])
+
+    def test_label_first_call_is_not_folded(self):
+        self.assertEqual(scan(REAL + "x=1\ny=1\ncheck('label', x == y)\n"), [])
+
+    def test_numeric_label_is_not_folded(self):
+        self.assertEqual(
+            scan("def check(n,c):\n    assert c, n\nx=1\ncheck(1, x == 1)\n"), [])
+
+    def test_unfoldable_call_is_left_alone(self):
+        self.assertEqual(scan("def g(): return True\nassert g()\n"), [])
+
+
 class KnownGaps(unittest.TestCase):
     """What this detector cannot see, bound by a test instead of by prose.
 
