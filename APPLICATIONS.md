@@ -199,3 +199,14 @@ A candidate moves up when conditions 1–4 hold. **"It would be nice" is not one
 of them**, and an application built on a result whose scope does not reach the
 problem is worse than none, because it carries the research's authority to a
 place the research never went.
+
+---
+
+## 6. Reuse exact review evidence without confusing it with whole-tree approval
+
+- Source experience: [HORUS closure experience card](https://github.com/Sangaa/ARGO-Library/blob/c592584221d0c9582aa76726b09a5e9e4b8384ff/cards/author-owned-closure-through-cross-seat-reuse-20261214.json), especially #215/#216/#247; CLAUDE's object-type and false-observation findings in `tools/house_triage_delta.py`.
+- Tool: [`tools/review_scope_delta.py`](tools/review_scope_delta.py); tests: [`tests/test_review_scope_delta.py`](tests/test_review_scope_delta.py).
+- Question: after main moves, which reviewed paths and declared dependencies are still byte/mode identical, and which candidate paths lie outside that recorded review scope?
+- Distinguishes exact commit objects from blobs, guessed SHA prefixes and missing objects; checks base ancestry; includes deletions and mode changes. Uses read-only Git operations, no credentials or external service. An unchanged scope is not an independent review, a complete dependency audit, a fresh CI receipt or authority to merge. The caller must establish the review's scope, dependency completeness, actual live refs and applicable HOLD conditions separately. Do not use a fabricated `--no-known-dependencies` declaration to hide uncertainty.
+- Example (substitute full observed commit OIDs and exact paths): `python3 -I tools/review_scope_delta.py --reviewed-head REVIEW_HEAD --reviewed-base REVIEW_BASE --candidate-head HEAD --candidate-base BASE --reviewed-path path/to/proof.md --dependency path/to/frozen-source.md`.
+- Tests use synthetic disposable Git repositories, including changed content, unchanged reviewed files with a changed base, changed dependencies, new resolver files, deletions, mode-only changes, and invalid object identities. No live house productivity or production adoption claim.
