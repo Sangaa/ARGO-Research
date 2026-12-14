@@ -1,0 +1,122 @@
+{
+  "status": "SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION",
+  "scope": "Reconstructed generic algorithms, not original source bytes",
+  "records": [
+    {
+      "round": 1,
+      "source_comment_id": 7646483319,
+      "source_status": "RECONSTRUCTED_FROM_REPORTED_ALGORITHM",
+      "code": "let total=0,UNSAT=0,INCOMPLETE=0,PASS=0,violations=0;for(let p=0;p<=5;p++)for(let n=0;n<=5;n++)for(let rp=0;rp<=5;rp++)for(let rn=0;rn<=5;rn++){if(!rp&&!rn)continue;for(let op=0;op<=p;op++)for(let on=0;on<=n;on++){total++;let feasible=p>=rp&&n>=rn;let status=p<rp||n<rn?\"UNSAT\":op<p||on<n?\"INCOMPLETE\":\"PASS\";if(status===\"UNSAT\")UNSAT++;else if(status===\"INCOMPLETE\")INCOMPLETE++;else PASS++;violations+=+(feasible&&status===\"UNSAT\"||!feasible&&op===p&&on===n&&status!==\"UNSAT\");}}console.log({total,UNSAT,INCOMPLETE,PASS,violations});",
+      "expected": {
+        "total": 15435,
+        "UNSAT": 7595,
+        "INCOMPLETE": 7435,
+        "PASS": 405,
+        "violations": 0
+      },
+      "observed": {
+        "total": 15435,
+        "UNSAT": 7595,
+        "INCOMPLETE": 7435,
+        "PASS": 405,
+        "violations": 0
+      },
+      "matches_report": true
+    },
+    {
+      "round": 2,
+      "source_comment_id": 7646543223,
+      "source_status": "RECONSTRUCTED_FROM_REPORTED_ALGORITHM",
+      "code": "let plans=0,feasible=0,infeasible=0,diff=0;for(let len=0;len<=4;len++)for(let mask=0;mask<2**len;mask++)for(let rp=0;rp<=3;rp++)for(let rn=0;rn<=3;rn++){if(!rp&&!rn)continue;let labels=Array.from({length:len},(_,i)=>(mask>>i)&1),p=labels.reduce((a,b)=>a+b,0),f=p>=rp&&len-p>=rn;let reachable=new Set([0]),queue=[0],o=false;for(let q of queue){let a=0,b=0;for(let i=0;i<len;i++)if(q&(1<<i)){a+=labels[i];b+=1-labels[i];}if(a>=rp&&b>=rn){o=true;break;}for(let i=0;i<len;i++){let next=q|(1<<i);if(!reachable.has(next)){reachable.add(next);queue.push(next);}}}plans++;feasible+=+f;infeasible+=+!f;diff+=+(o!==f);}console.log({plans,feasible,infeasible,diff,transitions:infeasible*plans,versionFalsePermit:infeasible**2,countPermits:infeasible*feasible});",
+      "expected": {
+        "plans": 465,
+        "feasible": 158,
+        "infeasible": 307,
+        "diff": 0,
+        "transitions": 142755,
+        "versionFalsePermit": 94249,
+        "countPermits": 48506
+      },
+      "observed": {
+        "plans": 465,
+        "feasible": 158,
+        "infeasible": 307,
+        "diff": 0,
+        "transitions": 142755,
+        "versionFalsePermit": 94249,
+        "countPermits": 48506
+      },
+      "matches_report": true
+    },
+    {
+      "round": 4,
+      "source_comment_id": 7649770058,
+      "source_status": "RECONSTRUCTED_FROM_REPORTED_ALGORITHM",
+      "code": "let total=0,valid=0,fp=[0,0,0],fn=[0,0,0];for(let x=0;x<512;x++){let a=Array.from({length:9},(_,i)=>(x>>i)&1);let [t,b,g,e,ct,cb,cg,ce,p]=a;let pending=new Set([[t,b,g,e].join(\"/\")]);if(p)pending.delete([ct,cb,cg,ce].join(\"/\"));let truth=!pending.size,pol=[!!p,!!p&&t===ct&&b===cb,!!p&&t===ct&&b===cb&&g===cg&&e===ce];total++;valid+=+truth;pol.forEach((v,i)=>{fp[i]+=+(v&&!truth);fn[i]+=+(!v&&truth);});}console.log({total,valid,fp,fn});",
+      "expected": {
+        "total": 512,
+        "valid": 16,
+        "fp": [
+          240,
+          48,
+          0
+        ],
+        "fn": [
+          0,
+          0,
+          0
+        ]
+      },
+      "observed": {
+        "total": 512,
+        "valid": 16,
+        "fp": [
+          240,
+          48,
+          0
+        ],
+        "fn": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matches_report": true
+    },
+    {
+      "round": 5,
+      "source_comment_id": 7651381787,
+      "source_status": "RECONSTRUCTED_FROM_REPORTED_ALGORITHM",
+      "code": "let total=0,valid=0,fp=[0,0,0],fn=[0,0,0];for(let d0=1;d0<=3;d0++)for(let d1=1;d1<=3;d1++)for(let c1=0;c1<4;c1++)for(let c2=0;c2<4;c2++)for(let recover=0;recover<4;recover++)for(let recur=0;recur<4;recur++){let pending=3&~recover;for(let c of [c1,c2]){if(c&d0)pending|=1;if(c&d1)pending|=2;}pending|=recur;let truth=pending===0,pol=[recover===3&&!recur&&!(c1|c2),recover===3&&!recur&&!((c1^c2)&(d0|d1)),recover===3&&!recur&&!((c1|c2)&(d0|d1))];total++;valid+=+truth;pol.forEach((v,i)=>{fp[i]+=+(v&&!truth);fn[i]+=+(!v&&truth);});}console.log({total,valid,fp,fn});",
+      "expected": {
+        "total": 2304,
+        "valid": 15,
+        "fp": [
+          0,
+          29,
+          0
+        ],
+        "fn": [
+          6,
+          0,
+          0
+        ]
+      },
+      "observed": {
+        "total": 2304,
+        "valid": 15,
+        "fp": [
+          0,
+          29,
+          0
+        ],
+        "fn": [
+          6,
+          0,
+          0
+        ]
+      },
+      "matches_report": true
+    }
+  ]
+}
