@@ -30,3 +30,7 @@ Implementation follow-up: the first priority now has a bounded local Git read pr
 ## Independent pilot feedback R02 (2026-12-14)
 
 WASL reported actual local CLI execution and a manually executed Git alternative with readback, on earlier pinned Research/Library revisions. A lexical false-positive case (a plant-pollination query containing a merge-related term) confirmed the relevance gap; normal Chat Python/Git commands ran, but remote DNS/checkout acquisition failed. Neither finding is an automated platform-wide claim. The first corrective increment adds a task/card-bound applicability judgment and negative regression controls, preserving independent work when no card applies. It does not automate semantic relevance. The transport obstacle is a separate open issue; test a bounded source-delivery route rather than infer incapacity from failed DNS. Independent replay on the updated version remains needed.
+
+## Source transport follow-up
+
+A frozen public capsule plus verified installer now separates code acquisition from Git checkout acquisition. The exact source revision is `e22008ec0c43df4c8b952947be8c84291c90dbf4`; CI compares the bytes and runs the decision CLI in an empty directory. This does not reconstruct the Library corpus or live target checkout, and is not proof that normal Chat can transfer the two files. The independent pilot should test that bridge specifically, not rerun all previous controls.

@@ -277,3 +277,9 @@ Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPE
 ## 16. Separate retrieval from applicability before reuse
 
 WASL's independent bounded pilot reported a lexical false positive: a query on plant pollination that included a Git-related word retrieved operational cards. `tools/session_experience_applicability.py` now binds a reported relevance/rejection decision to exact card and task identity. [Six CLI controls](tests/test_session_experience_applicability.py) use a synthetic retrieval result representing the mechanism. Missing/rejected experience does not block eligible work; an asserted shared mechanism is still not semantic proof or actual reuse. The pilot also reported a separate network/checkout transfer obstacle in a normal Chat environment, not an engine failure or general platform defect. Transport into that environment remains unresolved.
+
+---
+
+## 17. Bounded source transport without repository clone
+
+WASL's bounded pilot found Python/Git execution possible in a normal Chat session while remote DNS/checkout acquisition failed. [Portable source capsule](tools/portable/session-kernel-r01.json) and [installer](tools/install_session_kernel.py) provide a fixed public source snapshot, verified byte identity, new-directory extraction and no automatic execution. [Five controls](tests/test_session_kernel_capsule.py) compare exact pinned source and execute the actual decision CLI without a checkout; negative controls reject corruption and path escape. No Library corpus or live Git evidence is reconstructed. Source delivery into the execution environment remains a separate external capability to test. No new service, runtime authority or private material.
