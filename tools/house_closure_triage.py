@@ -57,7 +57,10 @@ def main():
     rows=json.loads(raw)
     if not isinstance(rows,list) or any(not isinstance(p,dict) for p in rows):
         raise ValueError("expected list of PR observations")
+    # Only this invocation knows how the data was collected. An input file
+    # cannot certify its own provenance, even when a row claims API origin.
+    origin = "api" if args.repo else "file"
     print(json.dumps(dict(count=len(rows), possibly_truncated=len(rows)>=200,
-        observations=[classify(p) for p in rows], authority="NONE"),indent=2))
+        observations=[dict(classify(p), origin=origin) for p in rows], authority="NONE"),indent=2))
 if __name__=="__main__":
     main()
