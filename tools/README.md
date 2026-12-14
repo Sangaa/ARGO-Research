@@ -75,3 +75,7 @@ See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R
 ## Local checkpoint persistence R01
 
 [`session_checkpoint_store.py`](session_checkpoint_store.py) saves a bounded ledger in a trusted local directory under its content SHA-256. It uses fsync and non-replacing publication, reads back the saved object, and checks immediate parent transitions. Same-cycle events must be append-only; a new cycle must preserve the history prepared by the resume tool. `python3 -I tools/session_checkpoint_store.py --store /private/local/checkpoints save LEDGER.json [--parent CHECKPOINT_SHA256]`; `... load CHECKPOINT_SHA256` returns the ledger and its resume digest. Use `python3 -I tests/test_session_checkpoint_store.py`. Do not publish private session ledgers. No implicit latest selection or full-chain audit; caller supplies the actual checkpoint identity. Local durability is not persistence across ChatGPT environments, and no remote writes or authority are provided.
+
+## Continuity integration regression
+
+`python3 -I tests/test_session_continuity_integration.py` exercises the actual store, resume and decision CLIs across process boundaries with synthetic task observations and a temporary local store. A code inspection found that the cycle guard previously retained attempt identities but not consumed outcome reference identities across cycles. The guard now seeds the used-reference set from prior attempts and rejects duplicates. This bounds literal reference replay, not evidence authenticity. No live session or cross-platform persistence claim.
