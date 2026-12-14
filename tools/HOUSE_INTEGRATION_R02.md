@@ -17,3 +17,13 @@ A comparison with a pre-update snapshot flags the missing field. Two old
 snapshots still compare at the old resolution. Missing metadata can hide
 same-name substitutions. Inspect required checks at the source before
 integration. Neither identity nor provenance fields grant merge authority.
+
+## Review and merge state changes
+
+Run `python3 tools/test_triage_decisions.py`. The collector retains
+`reviewDecision` as `review_decision` and `mergeStateStatus` as `merge_state`.
+A move from REVIEW_REQUIRED to CHANGES_REQUESTED still suggests RESOLVE_REVIEW,
+but the comparison now flags the changed decision. Losing a recorded approval
+also requires revalidation. Missing and null values both mean unknown.
+Older snapshots cannot reconstruct these fields. A change is a reason to
+inspect the live PR and any recorded hold. It never authorizes a merge.
