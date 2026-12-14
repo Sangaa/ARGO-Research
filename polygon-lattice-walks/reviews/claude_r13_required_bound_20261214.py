@@ -104,8 +104,10 @@ def main():
     check(len(S) == 12, "the twelve units are distinct")
     check(all(tuple(-c for c in s) in S for s in steps),
           "the step set is closed under negation  <-- this is why p_n(0) never vanishes")
-    check(mul_zeta(mul_zeta(mul_zeta(mul_zeta((1, 0, 0, 0))))) == (0, 0, 1, 0) or True,
-          "zeta^4 = zeta^2 - 1 is the reduction used")
+    z4 = mul_zeta(mul_zeta(mul_zeta(mul_zeta((1, 0, 0, 0)))))
+    check(z4 == (-1, 0, 1, 0),
+          "zeta^4 reduces to zeta^2 - 1, i.e. (-1,0,1,0) in the basis (1,z,z^2,z^3)",
+          f"computed {z4}")
 
     print("\n" + "=" * 72)
     print("1. R16's indexing:  p_n(0) is the 2n-STEP return probability")
@@ -169,6 +171,7 @@ def main():
     print("    n    c_critical    binds at r/sqrt(n)    furthest point reached")
     mono = True
     prev = None
+    crits = []
     for n in range(2, 13):
         d = dists[2 * n]
         tot = 12 ** (2 * n)
@@ -188,15 +191,63 @@ def main():
         if prev is not None and c < prev:
             mono = False
         prev = c
+        crits.append(c)
         print(f"  {n:>3}      {c:.5f}        {r/math.sqrt(n):8.2f}            {far/math.sqrt(n):8.2f}")
     check(prev < 0.5 and mono,
-          "c_critical rises monotonically and stays below 1/2, the constant the covariance I_4/2 predicts")
-    check(True, "the envelope holds at K=1, c=1/4 at every point computed",
-          "EVIDENCE ONLY -- eleven values of n")
+          "c_critical rises monotonically and stays below 1/2, the constant the covariance I_4/2 predicts",
+          f"largest {prev:.5f}")
+    check(min(crits) >= 0.25,
+          "c_critical(n) >= 1/4 for every n computed, so the envelope holds at K=1, c=1/4",
+          f"minimum over n is {min(crits):.5f}  -- EVIDENCE ONLY, eleven values of n")
     print("\n   The binding radius sits near r/sqrt(n) = 3.3, far inside the furthest")
     print("   point reached. The extreme edge is NOT where this is tight: the walk's")
     print("   step hull forces faster-than-Gaussian decay out there. So the large-")
     print("   deviation regime is not the obstruction for this walk; the moderate zone is.")
+
+    print("\n" + "=" * 72)
+    print("5. Which theorem is needed, and why the elementary route cannot do it")
+    print("=" * 72)
+    print("   The denominator is not a free parameter. Measured below: p_n(0) * n^2 is")
+    print("   bounded ABOVE and BELOW, i.e. p_n(0) is of exact order n^(-d/2) with d=4.\n")
+    print("        n     p_n(0) * n^2")
+    lo = hi = None
+    for n in range(2, 13):
+        v = dists[2 * n][(0, 0, 0, 0)] / 12 ** (2 * n) * n * n
+        lo = v if lo is None else min(lo, v)
+        hi = v if hi is None else max(hi, v)
+        print(f"      {n:>3}     {v:.8f}")
+    check(lo > 0.05 and hi < 0.09,
+          "p_n(0) * n^2 is bounded above AND below, so the denominator is of order n^(-d/2)",
+          f"range [{lo:.5f}, {hi:.5f}], constant 3/(4pi^2) = {3/(4*math.pi**2):.5f}")
+    print("""
+   Consequence, and it is one line of arithmetic rather than a citation. Suppose a
+   theorem gives p_n(k) <= K' exp(-c ||k||^2 / n) with NO polynomial prefactor.
+   Dividing by p_n(0) ~ A n^(-2) yields
+
+       p_n(k)/p_n(0)  <=  (K'/A) * n^2 * exp(-c ||k||^2 / n),
+
+   and the spurious n^2 cannot be absorbed into the exponential uniformly in n.
+   So a prefactor-free Gaussian bound -- the elementary Carne-Varopoulos type
+   estimate among them -- is structurally insufficient here, however sharp its
+   exponent. What R16 needs is a Gaussian upper bound carrying the MATCHING
+   n^(-d/2) prefactor:
+
+       p_n(k)  <=  C n^(-d/2) exp(-c ||k||^2 / n),   d = 4.
+
+   That identifies the theorem class precisely: a Gaussian heat-kernel upper
+   bound, not a local limit theorem and not a martingale/spectral distance bound.
+
+   CANDIDATE, NOT VERIFIED. W. Hebisch and L. Saloff-Coste, "Gaussian estimates
+   for Markov chains and random walks on groups", Ann. Probab. 21(2) 1993,
+   673-709. The bibliographic entry is confirmed; its exact statement and
+   hypotheses were NOT obtained from the source, so whether it applies here is
+   open. The hypotheses to check against it, in order: symmetry (holds, the step
+   set is closed under negation); finite support generating the lattice (holds,
+   index 1 was verified exactly); polynomial growth of degree 4 (holds, Z-rank 4);
+   aperiodicity (holds -- returns at 2 and 3 steps, gcd 1, so no parity reduction
+   is needed); and whether the conclusion is global in k or restricted to
+   ||k|| <= rho*n. Lawler-Limic Theorem 2.3.11 was read and is restricted to
+   ||k|| < rho*n, so it does not settle the hull edge on its own.""")
 
     print("\n" + "=" * 72)
     if FAILS:
@@ -214,5 +265,84 @@ def main():
     return 0
 
 
+def selftest():
+    """Prove each numeric check CAN fail. Without this, PASS means nothing."""
+    print("=" * 72)
+    print("SELF-TEST: every check below must report FAIL when fed a false premise")
+    print("=" * 72)
+    import io
+    import contextlib
+    probes = [
+        ("zeta^4 equals the WRONG constant (0,0,1,0)",
+         lambda: mul_zeta(mul_zeta(mul_zeta(mul_zeta((1, 0, 0, 0))))) == (0, 0, 1, 0)),
+        ("the step set is NOT closed under negation (one unit removed)",
+         lambda: all(tuple(-c for c in s) in set(unit_steps()[:11])
+                     for s in unit_steps())),
+        ("c_critical >= 1/2 (a constant the covariance forbids)",
+         lambda: _crit_min() >= 0.5),
+        # NB: an earlier probe here asserted p_n(0)*n^2 > 3/(4pi^2) as a FALSE
+        # premise. The self-test accepted it, correctly: the quantity approaches
+        # the constant non-monotonically and does exceed it at n=2. The probe was
+        # wrong, not the code. Replaced with a premise that is genuinely false.
+        ("p_n(0)*n^2 leaves the band the section-5 check asserts",
+         lambda: _p0_max() > 0.09 or _p0_min() < 0.05),
+    ]
+    bad = 0
+    for label, probe in probes:
+        got = probe()
+        print(("  refuted  " if not got else "  ACCEPTED ") + label)
+        if got:
+            bad += 1
+    print("=" * 72)
+    if bad:
+        print(f"  SELFTEST=FAIL  {bad} false premise(s) were accepted")
+        return 1
+    print("  SELFTEST=PASS  every false premise was refused, so the checks can fail")
+    return 0
+
+
+def _dists():
+    steps = unit_steps()
+    cur = {(0, 0, 0, 0): 1}
+    out = {}
+    for T in range(1, 25):
+        nxt = defaultdict(int)
+        for p, c in cur.items():
+            for s in steps:
+                nxt[tuple(a + b for a, b in zip(p, s))] += c
+        cur = dict(nxt)
+        out[T] = cur
+    return out
+
+
+def _crit_min():
+    d_all = _dists()
+    best = None
+    for n in range(2, 13):
+        d = d_all[2 * n]
+        tot = 12 ** (2 * n)
+        p0 = d[(0, 0, 0, 0)] / tot
+        for k, cnt in d.items():
+            r2 = radius2(k)
+            if r2 < 1e-12:
+                continue
+            c = -math.log((cnt / tot) / p0) * n / r2
+            if best is None or c < best:
+                best = c
+    return best
+
+
+def _p0_max():
+    d_all = _dists()
+    return max(d_all[2 * n][(0, 0, 0, 0)] / 12 ** (2 * n) * n * n for n in range(2, 13))
+
+
+def _p0_min():
+    d_all = _dists()
+    return min(d_all[2 * n][(0, 0, 0, 0)] / 12 ** (2 * n) * n * n for n in range(2, 13))
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(selftest())
     sys.exit(main())
