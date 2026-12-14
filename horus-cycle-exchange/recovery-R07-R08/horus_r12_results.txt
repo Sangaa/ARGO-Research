@@ -1,0 +1,1 @@
+PASS 1000 arbitrary graph comparisons; degree-3 sharing control; suboptimal witness rejected
