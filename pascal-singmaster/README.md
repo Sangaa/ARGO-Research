@@ -291,3 +291,18 @@ Read the class before the claim. A number with class `BOUNDED_PROXY` was measure
 one window with one parameter range and is not a theorem.
 
 Nothing here has been peer-reviewed by a human mathematician.
+
+### Historical certificate from #20 (27 November 2026)
+
+The [equal-displacement note](SINGMASTER_R24_TIGHTER_BOUND_2026-11-27.md)
+and [rational certificate](tools/singmaster_r24_bound.py) retain their original
+R24 label. This is a different record from the later Pell R24. The final
+archived revision uses 225/2, superseding the draft title's 113. It proposes
+a conditional bound assuming frozen V3, without changing the lane headline.
+See [#247](https://github.com/Sangaa/ARGO-Research/pull/247) for the separate
+residue-class refinement. No priority or scientific acceptance is claimed.
+
+From the repository root run `python3 -I pascal-singmaster/tools/singmaster_r24_bound.py`.
+The archived script reproduced margins -5429/5625 and 1843/1875. Its coarse
+margin at t=5 is zero. Strict positivity there relies on the analytic
+remainder argument, outside the arithmetic check.
