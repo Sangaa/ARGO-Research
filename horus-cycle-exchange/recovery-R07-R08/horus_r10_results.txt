@@ -1,0 +1,4 @@
+PASS 1000 oracle comparisons; 4 invalid inputs; 4 corrupted witnesses; feasible suboptimal accepted as intended
+32 budget 16 gain 29 seconds 0.0514 peak bytes 30040
+128 budget 16 gain 29 seconds 0.2435 peak bytes 106604
+512 budget 16 gain 29 seconds 1.005 peak bytes 416872
