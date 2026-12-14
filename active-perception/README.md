@@ -35,3 +35,7 @@ Potential physical, numeric-pattern, dream-content and general sensing ideas rem
 
 No phone-diagnostics or BASIRA project artifacts were copied. The source branch's mixed origin note, session synthesis/pattern note and exam-setter work order explicitly mention phone/BASIRA work and remain at source; the phone-diagnostics learning unit and all general learning-unit curriculum files also remain in KOP. Creative music material was left out. See the manifest for exact paths and reasons.
 
+
+## Recovered HORUS synthetic candidate (2026-12-08)
+
+- [Guard-selection portfolio R01](guard-portfolio-r01/README.md): bounded interleaved oracle-query comparison, original reproducible code and shared-assumption counterexample. Candidate, not novel theorem, wall-clock guarantee or deployment.

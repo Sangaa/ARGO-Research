@@ -17,3 +17,7 @@ Across mathematically and empirically different lanes, can a shared claim/eviden
 ## Why this is a separate lane
 
 The lane compares the *structure of inference* across the public research areas while preserving each area's own mathematical model and evidence class. It does not merge their subject matter, reopen closed candidate gates, or transfer assumptions between fields.
+
+## Recovered finite verifier experiments
+
+- [HERMUZ V2/V3 exact source and results](hermuz-finite-verifier-recovery/README.md): mutation adequacy versus finite specification coverage and minimal jointly disabled AND guards. Archival candidate; bounded local reproduction, independent review pending.

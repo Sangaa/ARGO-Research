@@ -61,3 +61,7 @@ python3 -I tests/test_need_sentinel_resolved_state.py
 ```
 
 Synthetic model only; no operational cost or authority claim.
+
+## R03 — time-sensitive payoff boundary
+
+[HORUS's exact finite witness](time-sensitive-payoff-witness-r01.md) shows that adding a time-dependent terminal loss can make the same posterior, resolved flag, and remaining-query mask require opposite unique actions. This bounds the R02 sufficiency claim to its fixed-parameter model; it does not identify a defect in R02 or establish an operational timing rule.
