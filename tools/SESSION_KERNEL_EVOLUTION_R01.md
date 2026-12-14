@@ -42,3 +42,7 @@ The decision adapter now invokes the actual Library engine in explicit selected-
 ## Frozen integrated pilot R02
 
 Freeze the merged adapter source and preserve R01. The bounded runner verifies two capsules, records actual output and exit, and checks alternate method plus eight-card retrieval without a clone. Independent normal-Chat source delivery is still open. No new platform permission or task dispatch is introduced.
+
+## Command evidence increment R01
+
+The earlier reported-run provenance card motivates an explicit operator-side command recorder: write intent first, capture actual output/exit, verify the bound receipt, keep unknown effects unresolved. This is separate from the existing effect witness and must not promote a zero exit to DONE. A future adapter can associate verified receipt references with the ledger after an independent test. No platform control or secret-bearing public logs.
