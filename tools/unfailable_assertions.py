@@ -265,7 +265,7 @@ def main(argv):
         print("UNVERIFIED: no Python file was read. This is not an absence result.")
         return 2
     print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
-          + " over the files scanned. This bounds unfailable assertions of the five"
+          + " over the files scanned. This bounds unfailable assertions of the six"
             " classes above, and nothing else.")
     return 1 if flagged else 0
 
