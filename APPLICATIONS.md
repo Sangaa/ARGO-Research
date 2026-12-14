@@ -221,3 +221,11 @@ place the research never went.
 - Input is a bounded, caller-declared task snapshot and sequential event ledger. The caller must verify inventory/history completeness within its declared scope, task eligibility, receipt references, condition changes, and stop authority. A string reference is NOT an execution witness. No platform adapter or live deployment yet. This guard cannot intercept ChatGPT actions, enforce policy, detect omitted tasks, validate arbitrary evidence, or establish learning. A future authorized wrapper must provide actual event capture and enforcement; do not equate a merged tool with live operation.
 
 Owner-directed architecture extension: [Session operation R01](tools/SESSION_OPERATION_ARCHITECTURE_R01.md) adds bounded own-seat and cross-seat experience retrieval before method selection, with reuse evidence after action. Retrieval is not a new permission gate; the existing Library is the source. Runtime integration and comparative validation remain pending.
+
+---
+
+## 8. Execution witness: distinguish local merge effect from a tested-tree match
+
+- Source: [closure experience](https://github.com/Sangaa/ARGO-Library/blob/c592584221d0c9582aa76726b09a5e9e4b8384ff/cards/author-owned-closure-through-cross-seat-reuse-20261214.json), especially #229 where the earlier tested tree differed from the merged tree.
+- Tool [`tools/merge_execution_witness.py`](tools/merge_execution_witness.py), [tests](tests/test_merge_execution_witness.py). Verifies exact Git commit identities, expected two parents and first-parent reachability from an explicit local target ref. A nontrivial merge effect is separate from equality to the supplied tested tree. Later unrelated commits do not invalidate the historical effect. The candidate must not already have been reachable before the merge.
+- Example: `python3 -I tools/merge_execution_witness.py --target-ref refs/remotes/origin/main --before BEFORE_OID --head HEAD_OID --merged MERGE_OID --tested TESTED_COMMIT_OID` (replace placeholders with actual complete commit OIDs). The runtime adapter must independently acquire fresh remote refs, trusted CI run identity/result and the actual checked commit/tree. A local witness cannot establish those facts, cannot attribute execution to a seat, and never grants authority. No session enforcement yet; squash/rebase merges unsupported.

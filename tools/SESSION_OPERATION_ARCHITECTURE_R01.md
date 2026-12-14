@@ -34,3 +34,7 @@ Test a recovered own-seat failure that prevents a repeated attempt; a relevant c
 ## Status boundary
 
 Session Cycle Guard and Review Scope Delta are merged tested tools. Library retrieval and reuse templates already exist. The experience retrieval/selection step and runtime adapter described here are architectural proposals, not implemented platform control or validated autonomous learning. No change to house governance, platform permissions, or canonical knowledge.
+
+## Execution witness increment
+
+[`merge_execution_witness.py`](merge_execution_witness.py) supplies a bounded local Git merge-effect/tree-identity check. The adapter still needs trusted remote freshness, actual CI receipt, actor attribution and policy enforcement. No direct ChatGPT session control or new permission.
