@@ -289,3 +289,9 @@ WASL's bounded pilot found Python/Git execution possible in a normal Chat sessio
 ## 18. Clone-free decision and selected experience retrieval
 
 [Library runtime capsule](tools/portable/library-runtime-r01.json) is bound to a pinned public Library commit, with three tools and eight exact cards. Extend the existing installer using a separate fixed allowlist. Extend the decision CLI with explicit capsule arguments and verify returned corpus scope and blob. [Four controls](tests/test_session_portable_integration.py) execute real code from two fresh directories, test invalid data and missing checkout, reject path escape and honor STOP. The test uses the candidate kernel rather than pretending the prior frozen kernel already includes the adapter. No runtime authority or actual transport across Chat environments.
+
+---
+
+## 19. Frozen portable pilot R02
+
+[Updated kernel snapshot](tools/portable/session-kernel-r02.json) and [bounded pilot runner](tools/run_portable_session_pilot.py) exercise both frozen packages without a target checkout. Four controls compare the actual pinned Research bytes, run the actual decision and selected-card retrieval, reject altered or old packages and prevent overwrite. The report binds observed local output and exit to the capsule identities. This is a reproducible local pilot, not a live task or proof of delivery through Chat. WASL should test the delivery bridge specifically.
