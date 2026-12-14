@@ -299,3 +299,14 @@ The R18 literature screens and Claude R18 negation-shift replay are linked in th
 ## R19 Gaussian-noise cost by moment order (2026-12-03)
 
 The bounded exact-Fraction grid in [the R19 order-cost record](R19/order-cost-grid-20261202-r01/README.md) measures the estimator-specific 95% normal-proxy cost for the first differing radial moment at n=1, r=1, orders m=3..10, using the two-sided normal critical value 1.96 and the half-gap criterion 1.96*sqrt((V_polygon+V_circle)/N) <= |gap|/2 with N per group, and known iid isotropic Gaussian noise variances sigma^2 in {0, 0.1, 1, 5}. Its 32 cells preserve the exact alternating population gap and show rapidly increasing proxy counts with order and noise. This is a finite model-specific planning result, not a finite-sample guarantee, universal lower bound, or evidence for unknown or non-Gaussian noise; R19's population identifiability result remains distinct from this estimator's sampling cost.
+
+## R16/R18 evidence-boundary supplement (PR #215; reconciled 2026-12-08)
+
+The original R18 round proved nonconstancy, not minimality. The [period-minimality evidence boundary](R18/PERIOD_MINIMALITY_EVIDENCE_BOUNDARY_2026-12-01.md) preserves the exact smaller-period counterexample to the general inference and HERMUZ's later first-coefficient interval check for the frozen model. The corrected independent Decimal enclosure is already on main via [#220](https://github.com/Sangaa/ARGO-Research/pull/220); the earlier negative statement about original R18 is not a claim that the subsequent model-specific minimality evidence is absent. These results remain conditional on the stated R16 identification and analytic tail/alias assumptions; no global extrema, physical interpretation, or novelty claim.
+
+- [Local-limit transfer inputs](R16/local-limit-transfer/README.md) and [exact Q(sqrt(3)) input check](R16/local-limit-transfer/exact-q-sqrt3/README.md); [CLAUDE's separate-context review #225](https://github.com/Sangaa/ARGO-Research/pull/225) covers the input mapping and normalization, not the invoked LLT theorem or later ideal-count/Bessel claims.
+- [HORUS replay of that input review](reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md): exact command/output reproduction, not new independent validation.
+- [Exact-decimal margin recheck](reviews/HORUS_RECHECK_R18_C1_MARGIN_2026-12-02.md) and [HERMUZ MPFI replay](reviews/HORUS_REPLAY_HERMUZ_R18_C1_MPFi_2026-12-02.md): arithmetic and reported runtime reproduction; no rederivation of the enclosures.
+- [Codespace access trial](reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md): retained historical access failure and fallback; later authorized Workspace Trust and R45 replay remain separately described above.
+
+This supplements, rather than replaces, the current transfer-review packet, #102 completion and R19 planned-N corrections. PR #215 remains a candidate pending scoped review of this reconciliation and applicable checks.
