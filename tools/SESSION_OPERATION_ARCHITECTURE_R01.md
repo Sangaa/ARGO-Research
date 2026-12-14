@@ -38,3 +38,7 @@ Session Cycle Guard and Review Scope Delta are merged tested tools. Library retr
 ## Execution witness increment
 
 [`merge_execution_witness.py`](merge_execution_witness.py) supplies a bounded local Git merge-effect/tree-identity check. The adapter still needs trusted remote freshness, actual CI receipt, actor attribution and policy enforcement. No direct ChatGPT session control or new permission.
+
+## Decision-interface increment R01
+
+The [Library experience review tool](https://github.com/Sangaa/ARGO-Library/blob/935054ea5830ffaa7755fa1f12597ab4d8f81797/tools/session_experience_review.py) is merged. [`session_decision.py`](session_decision.py) now composes the read-only decision tools and optionally invokes Library retrieval. This is a local advisory interface, not a ChatGPT runtime adapter; real event capture, policy enforcement, outcome attribution, prior checkpoint retrieval and evidence-backed reuse recording remain to be integrated. No new permission or scientific gate.
