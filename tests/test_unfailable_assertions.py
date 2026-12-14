@@ -16,6 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.unfailable_assertions import scan_file  # noqa: E402
 
 
+REAL = "def check(c, l='', d=''):\n    assert c, l\n"
+
+
 def scan(src):
     fd, path = tempfile.mkstemp(suffix=".py")
     try:
@@ -29,7 +32,7 @@ def scan(src):
 
 class MustFlag(unittest.TestCase):
     def test_constant_true_argument(self):
-        self.assertEqual([c for c, _ in scan("check(True)\n")], ["U1"])
+        self.assertEqual([c for c, _ in scan("%scheck(True)\n" % REAL)], ["U1"])
 
     def test_or_constant_true(self):
         self.assertEqual([c for c, _ in scan("x=1\nassert x == 2 or True\n")], ["U2"])
@@ -41,21 +44,39 @@ class MustFlag(unittest.TestCase):
         self.assertEqual([c for c, _ in scan("assert 1 == 1\n")], ["U4"])
 
     def test_the_two_defects_an_external_reviewer_found(self):
-        src = ("def check(c, l='', d=''): pass\n"
+        src = (REAL +
                "def f(v): return v\n"
                "check(f((1,0)) == (0,0) or True, 'reduction')\n"
                "check(True, 'the envelope holds', 'EVIDENCE ONLY')\n")
         self.assertEqual(sorted(c for c, _ in scan(src)), ["U1", "U2"])
 
 
+    def test_helper_that_swallows_its_condition(self):
+        # requested by the external reviewer: a test that hides its failure
+        # inside a helper function
+        src = ("def check(cond, label=''):\n    pass\n"
+               "x = 1\ncheck(x == 2, 'swallowed')\n")
+        self.assertEqual([c for c, _ in scan(src)], ["U5"])
+
+    def test_helper_that_ignores_its_condition_under_self(self):
+        src = ("class C:\n    def check(self, cond, label=''):\n        return\n")
+        self.assertEqual([c for c, _ in scan(src)], ["U5"])
+
+
 class MustNotFlag(unittest.TestCase):
+    def test_helper_that_actually_reports(self):
+        src = ("def check(cond, label=''):\n"
+               "    print(('PASS ' if cond else 'FAIL ') + label)\n"
+               "    if not cond:\n        raise AssertionError(label)\n")
+        self.assertEqual(scan(src), [])
+
     def test_label_first_api_with_a_real_condition(self):
         # the first round's main false positive
-        self.assertEqual(scan("def check(l,c): pass\nx=1\ny=1\ncheck('label', x == y)\n"), [])
+        self.assertEqual(scan("def check(l,c):\n    assert c, l\nx=1\ny=1\ncheck('label', x == y)\n"), [])
 
     def test_label_first_api_with_a_compound_condition(self):
         self.assertEqual(
-            scan("def check(l,c): pass\nx=1\ny=1\ncheck('l', x == y and y > 0)\n"), [])
+            scan("def check(l,c):\n    assert c, l\nx=1\ny=1\ncheck('l', x == y and y > 0)\n"), [])
 
     def test_unreachable_fail_marker_idiom(self):
         src = ("def g(): pass\n"
@@ -65,7 +86,7 @@ class MustNotFlag(unittest.TestCase):
 
     def test_test_data_fed_to_a_checker(self):
         # c.check("a", True) is a fixture, not an assertion
-        self.assertEqual(scan("class C:\n    def check(self,a,b): pass\n"
+        self.assertEqual(scan("class C:\n    def check(self,a,b):\n        assert b, a\n"
                               "C().check('a', True)\n"), [])
 
     def test_real_conditions_are_silent(self):
@@ -75,16 +96,44 @@ class MustNotFlag(unittest.TestCase):
         # check(1, cond) -- args[0] is a numeric label, not the condition. Found
         # by mutation testing: without the "no argument carries state" guard this
         # shape is flagged, and no earlier control exercised it.
-        self.assertEqual(scan("def check(n,c): pass\nx=1\ny=1\ncheck(1, x == y)\n"), [])
+        self.assertEqual(scan("def check(n,c):\n    assert c, n\nx=1\ny=1\ncheck(1, x == y)\n"), [])
 
     def test_a_variable_is_not_a_literal(self):
-        self.assertEqual(scan("def check(c): pass\nflag = bool(2)\ncheck(flag)\n"), [])
+        self.assertEqual(scan("def check(c):\n    assert c\nflag = bool(2)\ncheck(flag)\n"), [])
+
+
+class KnownGaps(unittest.TestCase):
+    """What this detector cannot see, bound by a test instead of by prose.
+
+    The external reviewer's point: counting flags measures output, not detection
+    power. These assert ZERO flags on genuinely defective code, so the gap is a
+    recorded fact rather than a claim, and the day it closes a test turns red.
+    """
+
+    def test_gap_helper_reads_the_condition_but_discards_the_verdict(self):
+        src = ("def check(cond, label=''):\n"
+               "    verdict = 'PASS' if cond else 'FAIL'\n"   # computed, never used
+               "x = 1\ncheck(x == 2, 'lost')\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- known gap")
+
+    def test_gap_a_test_that_runs_and_asserts_the_wrong_thing(self):
+        # the larger problem, and the one the reviewer actually exposed by hand
+        src = ("def check(c, l=''):\n    assert c, l\n"
+               "def f():\n    return (-1, 0, 1, 0)\n"
+               "check(len(f()) == 4, 'wrong property asserted')\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- known gap")
+
+    def test_gap_failure_swallowed_by_a_bare_except(self):
+        src = ("def check(c, l=''):\n"
+               "    try:\n        assert c, l\n    except Exception:\n        pass\n"
+               "a = 1\nb = 2\ncheck(a == b, 'swallowed by except')\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- known gap")
 
 
 class Reporting(unittest.TestCase):
     def test_one_report_per_line_and_class(self):
         # ast.walk reaches an assert-of-a-call twice; the first round double-counted
-        self.assertEqual(len(scan("def check(c): pass\nassert check(True)\n")), 1)
+        self.assertEqual(len(scan("def check(c):\n    return bool(c)\nassert check(True)\n")), 1)
 
 
 if __name__ == "__main__":
