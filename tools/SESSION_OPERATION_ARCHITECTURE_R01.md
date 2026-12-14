@@ -42,3 +42,7 @@ Session Cycle Guard and Review Scope Delta are merged tested tools. Library retr
 ## Decision-interface increment R01
 
 The [Library experience review tool](https://github.com/Sangaa/ARGO-Library/blob/935054ea5830ffaa7755fa1f12597ab4d8f81797/tools/session_experience_review.py) is merged. [`session_decision.py`](session_decision.py) now composes the read-only decision tools and optionally invokes Library retrieval. This is a local advisory interface, not a ChatGPT runtime adapter; real event capture, policy enforcement, outcome attribution, prior checkpoint retrieval and evidence-backed reuse recording remain to be integrated. No new permission or scientific gate.
+
+## Resume increment R01
+
+[`session_checkpoint_resume.py`](session_checkpoint_resume.py) prepares a fresh bounded ledger while retaining attempted methods and checking prior dispositions. The caller must independently reconcile unresolved outcomes and verify live state. It does not discover checkpoints or persist them; the runtime adapter still needs that responsibility. Library #140 adds a reference-binding checker and a real cross-repository integration smoke test with a synthetic ledger.
