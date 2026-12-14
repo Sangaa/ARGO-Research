@@ -1,0 +1,18 @@
+[PASS] step set: 12 distinct units, closed under negation
+[PASS] single-step indexing: p_m(0)=0 exactly for m in [1] -- the objection is arithmetically correct, and bites only at m=1
+           m=1  p_m(0) = 0  = 0.00000000
+           m=2  p_m(0) = 1/12  = 0.08333333
+           m=3  p_m(0) = 1/72  = 0.01388889
+           m=4  p_m(0) = 11/576  = 0.01909722
+           m=5  p_m(0) = 5/576  = 0.00868056
+           m=6  p_m(0) = 965/124416  = 0.00775624
+[PASS] R16's indexing: p_n(0) > 0 for every n tested, so the ratio is always defined and the objection does not apply
+           n=1  (2n=2 steps)  p_n(0) = 0.0833333333
+           n=2  (2n=4 steps)  p_n(0) = 0.0190972222
+           n=3  (2n=6 steps)  p_n(0) = 0.0077562371
+           n=4  (2n=8 steps)  p_n(0) = 0.0042929734
+           n=5  (2n=10 steps)  p_n(0) = 0.0027710435
+           n=6  (2n=12 steps)  p_n(0) = 0.0019476476
+[PASS] structural reason: 12 two-step returns, one per unit (s then -s). Closure under negation makes p_n(0)>0 for ALL n, not just those tested.
+
+RESULT=PASS -- the objection is correct in a single-step indexing that R16 does not use, and vacuous against R16 as written.
