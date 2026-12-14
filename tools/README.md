@@ -87,3 +87,7 @@ See [experience-before-action architecture R01](SESSION_OPERATION_ARCHITECTURE_R
 ## Experience-driven evolution and integrated resume
 
 See [card-derived regression map](SESSION_KERNEL_EVOLUTION_R01.md). The existing `session_decision.py` accepts either `ledger` or `resume_request` (the latter uses the checkpoint resume input contract). A prepared resume proceeds to the usual decision; unresolved recovery returns candidates with `next: null` and a nonzero exit, preserving reconciliation and requiring independent live checks. `python3 -I tests/test_session_decision_recovery.py` tests both paths. No runtime dispatch or new authorization.
+
+## Capability observation increment R01
+
+`session_decision.py` now optionally checks `method_requirements` on each task. A method may declare `{kind: LOCAL_GIT_READ, ref: refs/heads/main, head: FULL_COMMIT_OID, origin: EXACT_CONFIGURED_ORIGIN}` (JSON string values); the head must equal its observed task condition. The probe executes actual local Git reads, verifies checkout root, configured origin, ref, commit and tree, and avoids echoing origin credentials. Unsupported/missing requirements in an opted-in task are UNVERIFIED, not evidence of incapability. The decision tries other listed eligible methods in caller order and reports `CAPABILITY_REOBSERVATION_REQUIRED` if none pass the bounded observation. Legacy tasks remain explicitly `NOT_REQUESTED`. No remote identity, live protection, write authorization or platform capability is certified. Run `python3 -I tests/test_session_capability_probe.py`.
