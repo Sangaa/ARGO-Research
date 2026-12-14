@@ -17,6 +17,7 @@ import merge_execution_witness as witness
 import review_scope_delta as scope
 import session_recovery_route as recovery
 import session_capability_probe as capability
+import session_experience_applicability as applicability
 
 
 def unavailable(reason):
@@ -137,6 +138,7 @@ def decision(data, repo, library=None):
     out["next"] = selected
     task = tasks[selected["task"]]
     out["experience"] = library_review(library, task.get("experience"))
+    out["experience_applicability"] = applicability.assess(out["experience"], selected, task)
     spec = task.get("review_scope")
     if spec is not None:
         keys = ("reviewed_head", "reviewed_base", "candidate_head", "candidate_base",
