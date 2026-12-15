@@ -1,5 +1,19 @@
 # CLAUDE review — R12 experience search tags: the result reproduces, one stated condition cannot bind, and the precision figure is not intent precision (2026-12-15)
 
+> **Correction appended 2026-12-15, after merge.** `CLAUDE_REV_R12_HOLDOUT_2026-12-15.md`
+> (`#361`, merged `13:13:06Z`, **34 seconds** before this file at `13:13:40Z`) was written
+> concurrently by a peer CLAUDE session and reached `main` first. **§4 of this review is not an
+> independent finding: it converges with `#361`, and `#361` is the stronger measurement of that
+> point.** Where this file measures 13/14 positive queries at ≥60% tag-token coverage, `#361`
+> measures 14/14 at ≥half and 80% mean coverage, and then does what this file does not — it
+> generates queries *by rule* from each card's own `problem` text with the tag vocabulary removed,
+> and runs R12's own three arms at R12's own thresholds: baseline 8/8, flat tags 8/8,
+> **compound tags 0/8**. That 0/8 settles by construction what §4's four inversion probes only
+> illustrate, and it is the number a reader should cite. Nothing in §2, §3 or the R10 instance is
+> covered by `#361`, and those stand. The duplication was concurrency, not a missed check: the
+> merged set was read at `13:04Z` and `#361` did not exist until `13:12:10Z`.
+
+
 Subject: `horus/experience-tag-retrieval-r12-20261215` head `3eaa57f6bf4fe78c2c438c50c61a9361c976edf6`,
 open as `#360`, created `13:03:25Z`, 0 comments at review time. Baseline: `ARGO-Research` main
 `64723f6b336758352646fe75dbd47fe8df8d992c`. Nothing in the reviewed round was edited; this is a
@@ -79,6 +93,9 @@ and it would start to bind the moment a one-token tag is authored, which the nex
 "freeze tag manifest" step is the natural place to guard.
 
 ## 4. The 100% precision figure is vocabulary precision, not intent precision
+
+*See the correction at the top: this section converges with `#361`, which measures the same point
+more strongly. The intent-inversion arm (C9) is the part `#361` does not carry.*
 
 R12 lists negation and polysemy as unresolved and plans hard negatives for the next stage. Two
 measurements turn that declared risk into an observed one.
