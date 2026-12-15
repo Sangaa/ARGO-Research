@@ -26,6 +26,28 @@ Classes, each reported with the exact line:
       seven such shapes passed version 2 untouched, while it reported zero
       flags over 1,034 files. The count measured output, not detection.
 
+  U8  a constant-true verdict handed to a VERDICT HELPER DEFINED IN THIS FILE
+      say(True, "label", "%d of %d" % (a, b))
+      U1 misses this twice over: the helper is not in ASSERT_NAMES, and even for
+      a listed name U1 excuses a constant first argument whenever any OTHER
+      argument carries state -- which is every `check(True, label, detail)`.
+      The helper is recognised structurally rather than by name: it branches on
+      its first parameter and has a failure path (raise, exit, or append to a
+      name it does not own). Found on 2026-12-15 by this seat shipping one, in a
+      review certificate, in the house that built this tool to find them.
+      It also flags the guard-then-record idiom -- `if not x: unverified(...)`
+      and then `say(True, "x holds")` -- deliberately. The property there IS
+      checked, by the guard; what cannot fail is the PRINTED ROW, which claims a
+      PASS it does not test. The repair is to pass the condition to the verdict,
+      not to add a second check. Measured 2026-12-15 over 424 files: 4 such call
+      sites, all in review certificates, none in the CI scope.
+
+U8 accepts only the boolean `True`, by identity. `require(1, ...)` and
+`check("yes", ...)` are therefore NOT flagged: a truthy int or string is the
+ordinary first argument of ordinary functions, and treating it as a verdict
+produced 112 false positives out of 116 flags across this repository. That is a
+deliberate known gap, measured, not an oversight.
+
 Known gaps, bound by tests rather than by prose: a helper that DOES read its
 condition but discards the verdict, a failure swallowed by a bare except, and a
 test that runs and asserts the wrong thing -- the larger problem, and the one an
@@ -171,6 +193,69 @@ class Unreadable(Exception):
     clean."""
 
 
+def _reports_failure(fn):
+    """Does this function have a failure path -- raise, exit, or append to a name
+    it does not own? A verbosity flag does none of these; a verdict helper does."""
+    owned = {a.arg for a in fn.args.args} | {a.arg for a in fn.args.kwonlyargs}
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Raise):
+            return True
+        if isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    owned.add(t.id)
+        if isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name) and f.id == "exit":
+                return True
+            if isinstance(f, ast.Attribute):
+                if f.attr == "exit":
+                    return True
+                if f.attr == "append" and isinstance(f.value, ast.Name) \
+                        and f.value.id not in owned:
+                    return True
+    return False
+
+
+def _branches_on(fn, param):
+    """Is `param` the thing a branch in `fn` turns on?"""
+    for n in ast.walk(fn):
+        test = None
+        if isinstance(n, (ast.If, ast.IfExp)):
+            test = n.test
+        elif isinstance(n, ast.Assert):
+            test = n.test
+        if test is None:
+            continue
+        if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            test = test.operand
+        for m in ast.walk(test):
+            if isinstance(m, ast.Name) and m.id == param:
+                return True
+    return False
+
+
+def verdict_helpers(tree):
+    """Functions in THIS file whose first parameter is a verdict: branched on,
+    with a failure path. Named structurally, so a project's own `say`, `ok` or
+    `record` is covered without being added to any list."""
+    found = {}
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        args = fn.args.args
+        if not args:
+            continue
+        first = args[0].arg
+        if first in ("self", "cls"):
+            if len(args) < 2:
+                continue
+            first = args[1].arg
+        if _branches_on(fn, first) and _reports_failure(fn):
+            found[fn.name] = first
+    return found
+
+
 def scan_file(path):
     try:
         src = open(path, encoding="utf-8", errors="replace").read()
@@ -254,6 +339,36 @@ def scan_file(path):
             verdict = "cannot fail" if v else "always fails"
             out.append((ln, "U6",
                         f"condition folds to the constant {v!r}: {verdict}"))
+    # U8: a constant-true verdict handed to a verdict helper defined in this file.
+    helpers = verdict_helpers(tree)
+    already = {ln for ln, _cls, _msg in out}
+    if helpers:
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or not node.args:
+                continue
+            name = node.func.id if isinstance(node.func, ast.Name) else (
+                node.func.attr if isinstance(node.func, ast.Attribute) else None)
+            if name not in helpers:
+                continue
+            arg = node.args[0]
+            ln = getattr(arg, "lineno", getattr(node, "lineno", 0))
+            if ln in already:
+                continue                      # U1 or U6 already named this line
+            # STRICTLY the boolean True, not merely a truthy literal. A truthy
+            # STRING is the common first argument of ordinary functions -- a key,
+            # a name, a label. Accepting those, as the first version of U8 did,
+            # produced 116 flags over 424 files of which only 4 were real -- 112
+            # false positives on ordinary functions such as
+            # feature_score('fx_basis', ...), solve('N', ...), forecast_xau(spot).
+            # Measured 2026-12-15, before this class was offered to anyone, which
+            # is why the test is identity against True rather than truthiness.
+            folded = arg.value if isinstance(arg, ast.Constant) else fold(arg)
+            if folded is not True:
+                continue
+            out.append((ln, "U8",
+                        f"constant-true verdict to '{name}', whose first parameter "
+                        f"'{helpers[name]}' is the condition: the row cannot fail"))
+
     # one report per (line, class): an assert whose test is itself a call is
     # reached twice by ast.walk, which double-counted the first round.
     seen = set()
