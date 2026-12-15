@@ -1,0 +1,49 @@
+Does adding retrieval tags to an experience card help, and what does it cost?
+
+pinned engine and corpus verified; 8 other cards + 1 target
+
+==========================================================================
+RECALL — where the target ranks on queries that SHOULD find it
+==========================================================================
+  query                   BASE      TAGGED     GENERIC      INLINE  GEN_INLINE
+  natural_ar                 -           -           -           1           1
+  natural_ar_2               -           -           -           1           -
+  natural_ar_3               -           -           -           1           -
+  natural_en                 1           1           1           1           1
+  mechanism_en               1           1           1           1           1
+  PASS  tags in NEW fields change nothing -- the engine reads six named fields only   [so the proposal needs an engine change, not only a schema change]
+  PASS  the same tags, written into an INDEXED field, retrieve the target on 3 query/queries that found nothing before   [the idea is sound; only the plumbing was missing]
+
+==========================================================================
+PRECISION — does the card now intrude where it does not belong?
+==========================================================================
+  query                   BASE      TAGGED     GENERIC      INLINE  GEN_INLINE   (target rank; '-' is correct)
+  other_task                 4           4           4           4           4
+  unrelated_en               -           -           -           -           -
+  unrelated_ar               -           -           -           -           -
+  adjacent_ar                -           -           -           -           1
+
+  intrusions: BASE 1  TAGGED 1  GENERIC 1  INLINE 1  GEN_INLINE 2   of 4 queries
+  PASS  specific tags in an indexed field do not cost precision   [BASE 1 -> INLINE 1]
+  PASS  generic tags in an indexed field DO cost precision -- the Owner's warning, measured   [GEN_INLINE 2 vs INLINE 1]
+
+==========================================================================
+  the other card must still win its own query in every condition
+==========================================================================
+  BASE     top hit for other_task: scheduled-chat-session-without-work-evidence-20261201
+  TAGGED   top hit for other_task: scheduled-chat-session-without-work-evidence-20261201
+  GENERIC  top hit for other_task: scheduled-chat-session-without-work-evidence-20261201
+  INLINE   top hit for other_task: scheduled-chat-session-without-work-evidence-20261201
+  GEN_INLINE top hit for other_task: scheduled-chat-session-without-work-evidence-20261201
+  PASS  adding tags to one card does not displace another card's own query
+
+==========================================================================
+  RESULT=PASS
+
+  SCOPE. Nine cards, nine queries, one card tagged, one engine. The tags and the
+  Arabic phrases were written by the same seat that read the card, so recall here
+  is a favourable control and not a blind evaluation -- the same caveat R11 states
+  about itself. What is NOT favourable is the precision half: the intrusion
+  queries were chosen to be plausible neighbours, and GENERIC was written to fail.
+  No percentage of corpus-wide recall or precision is inferred, and no change to
+  the engine or to any card is proposed by this file.
