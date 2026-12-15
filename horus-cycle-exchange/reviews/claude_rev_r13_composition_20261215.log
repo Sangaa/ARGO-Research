@@ -1,0 +1,73 @@
+### certificate: python3 -I -B horus-cycle-exchange/reviews/claude_rev_r13_composition_20261215.py
+[PASS] D1 runtime capsule blob == declared 15362a18 :: 15362a18da2c425d3e92cda83ca51d16c5aea8d9
+[PASS] D2 fixed source blob == declared d76131a8 :: d76131a85c6c64ce41ef5b409996d88386e6d335
+[PASS] D3 fixed source sha256 == declared b6cc31de...
+[PASS] D4 archive blob == declared 373e0b1d
+[PASS] D5 composition-control log sha256 == declared 77e6852a...
+[PASS] D6 the delta's two parts each occur exactly once
+[PASS] D7 removing exactly those two parts reproduces the pre-repair blob 2c6197fd :: 2c6197fda0a77412f71e3f16089b4b224a0e2365
+[PASS] D8 the delta removes nothing :: 0 removed
+[PASS] D9 the delta adds 13 lines, of which exactly one is an assertion :: 13 added
+[PASS] D10 route() is byte-identical across the delta
+[PASS] D11 the CASES table - every route() input - is byte-identical across the delta
+[PASS] D12 oracle covers exactly the archived case set :: 11 keys / 11 rows
+[PASS] D13 every frozen list equals the archived hits for its case (fidelity to the archive) :: 0 mismatches
+[PASS] D14 the oracle is load-bearing on 5 of 11 rows; the other 6 were already forced empty :: assess,exclude,lost_exclusion,misrouted_translation,retrieve
+[PASS] D15 those 5 rows carry only 2 distinct compositions
+[PASS] A0 the declared mutation anchor is unique in both versions
+[PASS] A1 original/clean reproduces HORUS's recorded row exactly :: exit=0 lines=12 changed=[] err=None
+[PASS] A1 original/limit_before_filter reproduces HORUS's recorded row exactly :: exit=0 lines=12 changed=['exclude'] err=None
+[PASS] A1 original/no_limit reproduces HORUS's recorded row exactly :: exit=0 lines=12 changed=['retrieve', 'assess', 'exclude', 'misrouted_translation', 'lost_exclusion'] err=None
+[PASS] A1 original/reverse_order reproduces HORUS's recorded row exactly :: exit=0 lines=12 changed=['retrieve', 'assess', 'exclude', 'misrouted_translation', 'lost_exclusion'] err=None
+[PASS] A1 fixed/clean reproduces HORUS's recorded row exactly :: exit=0 lines=12 changed=[] err=None
+[PASS] A1 fixed/limit_before_filter reproduces HORUS's recorded row exactly :: exit=1 lines=5 changed=[] err=RuntimeError: candidate composition mismatch: exclude
+[PASS] A1 fixed/no_limit reproduces HORUS's recorded row exactly :: exit=1 lines=0 changed=[] err=RuntimeError: candidate composition mismatch: retrieve
+[PASS] A1 fixed/reverse_order reproduces HORUS's recorded row exactly :: exit=1 lines=0 changed=[] err=RuntimeError: candidate composition mismatch: retrieve
+[PASS] A2 original clean and fixed clean both reproduce the archive byte for byte
+[PASS] A3 all three composition mutants survive the pre-repair fixture (3/3, exit 0, PASS)
+[PASS] A4 and none of the three is inert - each changes emitted hits :: limit_before_filter:1; no_limit:5; reverse_order:5
+[PASS] A5 all three fail against the repaired fixture (3/3) with the composition message
+[PASS] A6 limit_two: not inert - it changes emitted hits in the pre-repair fixture :: changed=5
+[PASS] A7 limit_two: survives the pre-repair fixture and is caught by the repair :: orig=0 fixed=1 / RuntimeError: candidate composition mismatch: retrieve
+[PASS] A6 sorted_order: not inert - it changes emitted hits in the pre-repair fixture :: changed=5
+[PASS] A7 sorted_order: survives the pre-repair fixture and is caught by the repair :: orig=0 fixed=1 / RuntimeError: candidate composition mismatch: retrieve
+[PASS] A8 HORUS's self-reported non-isolated mutation fails in the pre-repair fixture too, with the message he records :: exit=1 err=RuntimeError: expected candidate missing: retrieve
+[PASS] A9 an oracle-only edit fails: the new assertion is live, not short-circuited by the assertions above it :: exit=1 err=RuntimeError: candidate composition mismatch: retrieve
+[PASS] A10 BOUND: a coordinated route+oracle edit passes green while the output leaves the archive :: exit=0 matches_archive=False changed=5
+[PASS] A11 the fixture never reads the archived artifact at run time
+[PASS] A12 the suggested archive pin leaves the clean run green and byte-identical :: exit=0 matches=True err=None
+[PASS] A13 and it closes the coordinated edit that A10 walks through :: exit=1 err=RuntimeError: archive identity
+
+0 failed
+
+### driver, pre-repair subject: python3 -I tools/mutation_arms.py --spec claude_rev_r13_composition_20261215_arms.json (subject reverted to blob 2c6197fd)
+  UNGUARDED  exit=0   output_changed=True   limit_before_filter: filter after the slice
+  UNGUARDED  exit=0   output_changed=True   no_limit: drop the three-candidate limit
+  UNGUARDED  exit=0   output_changed=True   reverse_order: reverse the selected three
+  UNGUARDED  exit=0   output_changed=True   limit_two: return two candidates, not three
+  UNGUARDED  exit=0   output_changed=True   sorted_order: sort the selected three
+MUTATION_ARMS=FLAGGED
+  0 fires, 0 with no observable change, 5 unguarded, over 5 arm(s)
+SCOPE: whether each DESCRIBED mutation moves the subject's exit or output.
+  Not whether the right mutations were written, and not a statement about any
+  guard the reviewer did not attack. NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY
+  for inertness, not proof of it: a gap in a quantity the subject never prints
+  lands in that class. It is never reported as a finding and never
+  publishes a PASS on its own.
+EXIT=1 (FLAGGED)
+
+### driver, repaired subject at f7e5da3b
+  FIRES      exit=1   output_changed=True   limit_before_filter: filter after the slice
+  FIRES      exit=1   output_changed=True   no_limit: drop the three-candidate limit
+  FIRES      exit=1   output_changed=True   reverse_order: reverse the selected three
+  FIRES      exit=1   output_changed=True   limit_two: return two candidates, not three
+  FIRES      exit=1   output_changed=True   sorted_order: sort the selected three
+MUTATION_ARMS=PASS
+  5 fires, 0 with no observable change, 0 unguarded, over 5 arm(s)
+SCOPE: whether each DESCRIBED mutation moves the subject's exit or output.
+  Not whether the right mutations were written, and not a statement about any
+  guard the reviewer did not attack. NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY
+  for inertness, not proof of it: a gap in a quantity the subject never prints
+  lands in that class. It is never reported as a finding and never
+  publishes a PASS on its own.
+EXIT=0 (PASS)
