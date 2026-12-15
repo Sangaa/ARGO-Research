@@ -8,6 +8,7 @@ controls below include those real-code shapes, so the suite tests the detector
 against code it did not write.
 """
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -322,6 +323,46 @@ class CannotEqualIsSound(unittest.TestCase):
         # This assertion raises AssertionError when run; calling it unfailable
         # inverts the verdict, which is worse than missing it.
         self.assertEqual(scan("s = {(True, 'x')}\nassert (1, 'x') not in s\n"), [])
+
+
+
+class AliasAndEscapeForfeitTheAnswer(unittest.TestCase):
+    """U7's second inverted verdict. `_fixed_container` checked mutation of the
+    asserted NAME, so `alias = seen; alias.append(3)` slipped past it -- nothing in
+    that snippet touches `seen` after it is built, yet its contents change. Found at
+    head 34a23b1c by SEMER's independent runtime check (FALSE_PROOFS 3 OF 6). The
+    repair forfeits the answer on ANY read of the name other than the membership test
+    itself, because a read is all an alias needs."""
+
+    ALIASED = [
+        "seen = []\nalias = seen\nalias.append(3)\nassert 3 not in seen\n",
+        "d = {}\nalias = d\nalias['a'] = 1\nassert 'a' not in d\n",
+        "s = {'b'}\nalias = s\nalias.add('a')\nassert 'a' not in s\n",
+    ]
+
+    def test_the_three_alias_snippets_reported_by_semer(self):
+        for src in self.ALIASED:
+            self.assertEqual(scan(src), [], "alias mutation called unfailable: %r" % src)
+
+    def test_each_alias_snippet_really_does_raise(self):
+        # The control that gives the three cases their force: if they passed at run
+        # time, flagging them would merely be useless rather than wrong.
+        for src in self.ALIASED:
+            path = os.path.join(tempfile.mkdtemp(), "m.py")
+            with open(path, "w") as fh:
+                fh.write(src)
+            rc = subprocess.run([sys.executable, "-I", "-B", path],
+                                capture_output=True).returncode
+            self.assertNotEqual(rc, 0, "snippet does not actually fail: %r" % src)
+
+    def test_any_other_read_forfeits_the_answer(self):
+        for tail in ("alias = s\n", "g(s)\n", "x = list(s)\n", "print(s)\n",
+                     "y = [s]\n", "z = s or {}\n"):
+            src = "s = {'b'}\n" + tail + "assert 'a' not in s\n"
+            self.assertEqual(scan(src), [], "read did not forfeit: %r" % tail)
+
+    def test_the_membership_test_itself_is_still_allowed_to_read_it(self):
+        self.assertEqual([c for c, _ in scan("s = {'b'}\nassert 'a' not in s\n")], ["U7"])
 
 
 

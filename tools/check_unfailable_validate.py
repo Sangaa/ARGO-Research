@@ -69,6 +69,17 @@ MUST_NOT_FLAG = {
     "u7_bool_equals_int.py": "s = {(True, 'x')}\nassert (1, 'x') not in s\n",
     "u7_int_equals_float.py": "s = {1.0}\nassert 1 not in s\n",
     "u7_zero_equals_false.py": "s = {False}\nassert 0 not in s\n",
+    # Aliasing: nothing touches the asserted name at all, so checking mutation of
+    # that NAME misses it. Three false proofs at head 34a23b1c, found by SEMER's
+    # independent runtime check. All three raise AssertionError when run.
+    "u7_alias_list_append.py": ("seen = []\nalias = seen\nalias.append(3)\n"
+                                "assert 3 not in seen\n"),
+    "u7_alias_dict_subscript.py": ("d = {}\nalias = d\nalias['a'] = 1\n"
+                                   "assert 'a' not in d\n"),
+    "u7_alias_set_add.py": ("s = {'b'}\nalias = s\nalias.add('a')\n"
+                            "assert 'a' not in s\n"),
+    "u7_escapes_by_return.py": ("def f():\n    s = {'b'}\n    g(s)\n"
+                                "    assert 'a' not in s\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"

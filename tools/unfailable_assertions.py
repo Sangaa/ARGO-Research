@@ -229,10 +229,24 @@ def _cannot_equal(a, b):
     return False
 
 
-def _fixed_container(name, nodes, upto):
+def _fixed_container(name, nodes, upto, allowed_loads=()):
     """The literal container `name` holds at line `upto`, or None when the name
     is bound more than once, mutated, aliased, deleted, or handed to any call --
-    every one of which is treated as 'the contents are not knowable here'."""
+    every one of which is treated as 'the contents are not knowable here'.
+
+    `allowed_loads` is the set of Name nodes (by id()) that may read the name
+    without forfeiting the answer: in practice only the membership test's own
+    container slot. ANY other read forfeits it, because a read is all an alias
+    needs. The first version checked mutation of the NAME and so missed
+    `alias = seen; alias.append(3)`, where nothing touches `seen` at all; the
+    docstring claimed aliases were handled while the code did not check for
+    them. Found at head 34a23b1c by SEMER's independent runtime check
+    (FALSE_PROOFS 3 OF 6) and reproduced here before repair. Over-forfeiting
+    only loses flags; under-forfeiting inverts a verdict."""
+    for n in nodes:
+        if isinstance(n, ast.Name) and n.id == name and \
+                isinstance(n.ctx, ast.Load) and id(n) not in allowed_loads:
+            return None                               # alias, return, capture, read
     bindings, container = 0, None
     for n in nodes:
         if isinstance(n, ast.Assign):
@@ -278,7 +292,8 @@ def _membership_fixed_false(t, nodes):
             and isinstance(t.comparators[0], ast.Name)):
         return None
     cont = _fixed_container(t.comparators[0].id, nodes,
-                            getattr(t, "lineno", 10 ** 9))
+                            getattr(t, "lineno", 10 ** 9),
+                            allowed_loads={id(t.comparators[0])})
     if cont is None:
         return None
     elements = cont.keys if isinstance(cont, ast.Dict) else cont.elts
