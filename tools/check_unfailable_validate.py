@@ -104,6 +104,12 @@ MUST_NOT_FLAG = {
                                    "assert 4 not in seen\n"),
     "u7_for_tuple_target_rebind.py": ("seen = []\nfor seen, extra in [([4], None)]:\n"
                                       "    pass\nassert 4 not in seen\n"),
+    # Dynamic namespace rewrite: the AST never mentions the container again, so a
+    # lexical inventory cannot see it. Two inverted verdicts at head 5db59cce
+    # (SEMER). Both raise when run.
+    "u7_globals_rebind.py": ("seen = []\nglobals()['seen'] = [4]\n"
+                             "assert 4 not in seen\n"),
+    "u7_exec_rebind.py": ("seen = []\nexec('seen = [4]')\nassert 4 not in seen\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"

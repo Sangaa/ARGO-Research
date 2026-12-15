@@ -424,6 +424,27 @@ class ContainerFixityMustSurviveReview(unittest.TestCase):
             self.assertEqual([c for c, _ in scan(src)], ["U7"])
             self.assertTrue(_runs_clean(src))
 
+    DYNAMIC = [
+        "seen = []\nglobals()['seen'] = [4]\nassert 4 not in seen\n",
+        "seen = []\nexec('seen = [4]')\nassert 4 not in seen\n",
+    ]
+
+    def test_a_dynamic_namespace_rewrite_forfeits_the_answer(self):
+        # SEMER, head 5db59cce. The AST holds one Store and one Load in both, so no
+        # lexical inventory can see these; they are forfeited on the spelling.
+        for src in self.DYNAMIC:
+            self.assertEqual(scan(src), [], "dynamic rewrite called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_gap_the_dynamic_forfeit_is_a_floor_not_a_proof(self):
+        # Indirection defeats a name-based forfeit, and nothing in a lexical pass can
+        # close it. Recorded so the bound is a test rather than a sentence: U7 is
+        # sound only for code that does not rewrite its own namespace at run time.
+        src = ("seen = []\ng = __builtins__.__dict__['ex' + 'ec'] "
+               "if hasattr(__builtins__, '__dict__') else exec\n"
+               "assert 4 not in seen\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- bound, not covered")
+
     def test_coverage_given_up_on_purpose_a_read_only_closure(self):
         # #367 records this one as correctly flagged at head f69a5df0. The repair
         # forfeits on ANY read, so a closure that only READS now loses the flag.

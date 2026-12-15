@@ -243,6 +243,16 @@ if hasattr(ast, "MatchMapping"):
     _STRING_BINDERS += ((ast.MatchMapping, "rest"),)
 
 
+# Names through which the running namespace can be rewritten without the AST ever
+# mentioning the container again. `globals()['seen'] = [4]` and `exec('seen = [4]')`
+# both leave an inventory holding one Store and one Load, so a lexical inventory
+# alone cannot see them (SEMER, head 5db59cce, confirmed by executing the detector
+# rather than tracing it). Forfeiting on these spellings is a floor, not a proof:
+# the residual bound is stated in _fixed_container's contract.
+_DYNAMIC_NAMESPACE = {"globals", "locals", "vars", "exec", "eval", "setattr",
+                      "__dict__", "compile"}
+
+
 def _binds_by_string(n, name):
     for cls, field in _STRING_BINDERS:
         if isinstance(n, cls) and getattr(n, field, None) == name:
@@ -271,9 +281,23 @@ def _fixed_container(name, scope, upto, allowed_loads=()):
         f69a5df0) -- so bindings are counted by Store/Del context plus the
         binders that store a name as a string.
 
+    A fifth boundary is forfeited rather than solved: a lexical inventory cannot
+    establish runtime namespace fixity at all, so any mention of `globals`,
+    `locals`, `vars`, `exec`, `eval`, `setattr`, `compile` or `__dict__` in the
+    scope forfeits the answer (SEMER, head 5db59cce). That is a FLOOR, not a
+    proof -- `getattr(__builtins__, 'ex' + 'ec')` defeats it, and so does any
+    other indirection. **U7's soundness is bound to code that does not rewrite
+    its own namespace dynamically**, and that bound is a property of the class,
+    not a bug left open.
+
     The unrelated-target control (`other, extra = [4], None`) stays flagged, so
     the inventory did not buy soundness by refusing everything."""
     full = list(ast.walk(scope))
+    for n in full:
+        if isinstance(n, ast.Name) and n.id in _DYNAMIC_NAMESPACE:
+            return None                   # the namespace may be rewritten at run time
+        if isinstance(n, ast.Attribute) and n.attr in _DYNAMIC_NAMESPACE:
+            return None
     bindings, container = 0, None
     for n in full:
         if isinstance(n, ast.Name) and n.id == name:
