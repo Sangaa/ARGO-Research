@@ -1,0 +1,17 @@
+{
+  "subject": "../R14/probe.py",
+  "command": ["python3", "-I", "-B", "{subject}"],
+  "timeout": 600,
+  "arms": [
+    {"label": "B1 alias constant 1250 -> 1/100, so the assertion must bind the measured spread",
+     "old": "bound=Q(1250,14**m-1)", "new": "bound=Q(1,100*(14**m-1))"},
+    {"label": "B2 orbit representative edge admitted: sign(...)>0 becomes >=0",
+     "old": "if a and b>=0 and sign(16*a-24*b,12*a-18*b)>0:",
+     "new": "if a and b>=0 and sign(16*a-24*b,12*a-18*b)>=0:"},
+    {"label": "B3 pre-truncation phase folding removed",
+     "old": "x=x%1;x=min(x,1-x)", "new": "x=x%1"},
+    {"label": "B4 orbit Bessel argument displaced by one: K0(sqrt a) -> K0(sqrt a + 1)",
+     "old": "fsum(c*k0(sqrt(a)) for a,c in hh.items())",
+     "new": "fsum(c*k0(sqrt(a)+1) for a,c in hh.items())"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "subject": "../R15/probe.py",
+  "command": ["python3", "-I", "-B", "{subject}"],
+  "timeout": 300,
+  "arms": [
+    {"label": "A1 the lambda^4 edge admitted: 3B>=2A becomes 3B>2A",
+     "old": "if not A or B<0 or 3*B>=2*A:continue",
+     "new": "if not A or B<0 or 3*B>2*A:continue"},
+    {"label": "A2 split count at p = 1 mod 8: comb(e+3,3) becomes comb(e+2,3)",
+     "old": "a*=comb(e+3,3)", "new": "a*=comb(e+2,3)"},
+    {"label": "A3 inert-degree rule dropped: odd e at p = 3,5,7 mod 8 no longer kills the class",
+     "old": "elif e%2:return 0", "new": "elif False:return 0"},
+    {"label": "A4 unit-group order wrong: 8*a becomes 4*a",
+     "old": "return 8*a", "new": "return 4*a"},
+    {"label": "A5 tail assertion tightened past the value actually proved (1e-12 -> 1e-15)",
+     "old": "assert bound<Fraction(1,10**12)", "new": "assert bound<Fraction(1,10**15)"}
+  ]
+}

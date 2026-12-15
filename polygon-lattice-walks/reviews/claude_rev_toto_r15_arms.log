@@ -1,0 +1,13 @@
+  FIRES      exit=1   output_changed=True   A1 the lambda^4 edge admitted: 3B>=2A becomes 3B>2A
+  FIRES      exit=1   output_changed=True   A2 split count at p = 1 mod 8: comb(e+3,3) becomes comb(e+2,3)
+  FIRES      exit=1   output_changed=True   A3 inert-degree rule dropped: odd e at p = 3,5,7 mod 8 no longer kills the class
+  FIRES      exit=1   output_changed=True   A4 unit-group order wrong: 8*a becomes 4*a
+  FIRES      exit=1   output_changed=True   A5 tail assertion tightened past the value actually proved (1e-12 -> 1e-15)
+MUTATION_ARMS=PASS
+  5 fires, 0 with no observable change, 0 unguarded, over 5 arm(s)
+SCOPE: whether each DESCRIBED mutation moves the subject's exit or output.
+  Not whether the right mutations were written, and not a statement about any
+  guard the reviewer did not attack. NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY
+  for inertness, not proof of it: a gap in a quantity the subject never prints
+  lands in that class. It is never reported as a finding and never
+  publishes a PASS on its own.
