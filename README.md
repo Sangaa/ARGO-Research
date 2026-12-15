@@ -31,6 +31,8 @@ evidence class — read the class before the claim.
 
 Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported. The [Research Status Board](RESEARCH_STATUS_BOARD.md) maps the current state and next gate for every top-level research folder in this public repository; it is a manually maintained snapshot.
 
+The [weekly harvest report archive](weekly-harvest-reports/README.md) preserves the reporting format and coverage rules; it does not establish that reports have been issued or restart a paused schedule.
+
 ## Lanes
 
 ### [`pascal-singmaster/`](pascal-singmaster/) — repeated values in Pascal's triangle
