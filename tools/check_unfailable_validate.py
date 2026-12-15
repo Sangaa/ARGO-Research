@@ -63,6 +63,12 @@ MUST_NOT_FLAG = {
                              "    assert 'b' not in d\n"),
     "u7_not_a_literal.py": ("def f(src):\n    d = dict(src)\n"
                             "    assert 'b' not in d\n"),
+    # Cross-type numeric equality: these assertions actually FAIL when run, so
+    # reporting them as unfailable inverts the verdict. Four false proofs at head
+    # 0526789c, found by HORUS's independent runtime check of `_cannot_equal`.
+    "u7_bool_equals_int.py": "s = {(True, 'x')}\nassert (1, 'x') not in s\n",
+    "u7_int_equals_float.py": "s = {1.0}\nassert 1 not in s\n",
+    "u7_zero_equals_false.py": "s = {False}\nassert 0 not in s\n",
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
@@ -192,7 +198,7 @@ def main():
           f"{len(MUST_BE_UNVERIFIED) + 4} uncovered or unreadable inputs refused "
           "rather than passed")
     print("SCOPE: that the detector still separates these shapes. Not that its "
-          "six classes cover every unfailable assertion -- the known gaps are "
+          "seven classes cover every unfailable assertion -- the known gaps are "
           "recorded as tests in tests/test_unfailable_assertions.py.")
     return 0
 

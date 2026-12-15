@@ -13,7 +13,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tools.unfailable_assertions import scan_file  # noqa: E402
+from tools.unfailable_assertions import scan_file, _cannot_equal  # noqa: E402
+import ast  # noqa: E402
+import itertools  # noqa: E402
 
 
 REAL = "def check(c, l='', d=''):\n    assert c, l\n"
@@ -279,6 +281,47 @@ class MembershipThatMustStaySilent(unittest.TestCase):
                "    return [k for k in ('a', 'b', 'c') if k != excluded]\n"
                "hits = phrase('q', 'a')\nassert 'a' not in hits\n")
         self.assertEqual(scan(src), [], "NOT DETECTED -- known gap, interprocedural")
+
+
+
+class CannotEqualIsSound(unittest.TestCase):
+    """U7 rests entirely on `_cannot_equal` never claiming a false proof. Its first
+    version also answered True for differing constant TYPES, so `True`/`1`, `1`/`1.0`,
+    `0`/`False` and `(1,'x')`/`(True,'x')` were called provably unequal although Python
+    equality holds for all four -- which made the detector report `cannot fail` on an
+    assertion that actually raises. Found at head 0526789c by HORUS's independent
+    runtime check. The property below is the control that generalises past those four."""
+
+    POOL = ["True", "False", "0", "1", "1.0", "0.0", "2", "-0.0", "'x'", "'1'",
+            "b'x'", "None", "()", "(1,)", "(1, 'x')", "(True, 'x')", "(1.0, 'x')"]
+
+    def test_a_claimed_proof_is_never_contradicted_by_python_equality(self):
+        bad = []
+        for left, right in itertools.product(self.POOL, repeat=2):
+            claimed = _cannot_equal(ast.parse(left, mode="eval").body,
+                                    ast.parse(right, mode="eval").body)
+            if claimed and ast.literal_eval(left) == ast.literal_eval(right):
+                bad.append((left, right))
+        self.assertEqual(bad, [], "false proofs of inequality: %r" % (bad,))
+
+    def test_the_four_cross_type_pairs_reported_by_horus(self):
+        for left, right in (("True", "1"), ("1", "1.0"), ("0", "False"),
+                            ("(1, 'x')", "(True, 'x')")):
+            self.assertFalse(_cannot_equal(ast.parse(left, mode="eval").body,
+                                           ast.parse(right, mode="eval").body),
+                             "%s vs %s claimed as provably unequal" % (left, right))
+
+    def test_genuinely_unequal_pairs_are_still_proved(self):
+        for left, right in (("1", "2"), ("'a'", "'b'"), ("(1, 'x')", "(1, 'y')"),
+                            ("None", "0"), ("b'x'", "'x'"), ("()", "(1,)")):
+            self.assertTrue(_cannot_equal(ast.parse(left, mode="eval").body,
+                                          ast.parse(right, mode="eval").body),
+                            "%s vs %s not proved unequal" % (left, right))
+
+    def test_the_end_to_end_false_positive_is_gone(self):
+        # This assertion raises AssertionError when run; calling it unfailable
+        # inverts the verdict, which is worse than missing it.
+        self.assertEqual(scan("s = {(True, 'x')}\nassert (1, 'x') not in s\n"), [])
 
 
 

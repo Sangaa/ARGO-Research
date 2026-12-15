@@ -206,10 +206,20 @@ def _scope_nodes(scope):
 
 def _cannot_equal(a, b):
     """True only when two expressions provably cannot be equal at run time.
-    Unknown is always answered False, so an undecidable pair never flags."""
+    Unknown is always answered False, so an undecidable pair never flags.
+
+    Equality is Python's, never type identity. The first version of this helper
+    also answered True when the two constants had different TYPES, which is a
+    false proof: `True == 1`, `1 == 1.0` and `0 == False` all hold, so
+    `s = {(True, 'x')}; assert (1, 'x') not in s` was reported as 'cannot fail'
+    when it actually raises AssertionError -- the detector's own defect, with
+    the verdict inverted. Found at head 0526789c by HORUS's independent runtime
+    check (FALSE_PROOFS 4 OF 7) and reproduced here before repair; the
+    cross-type cases are now regression controls in
+    tests/test_unfailable_assertions.py and check_unfailable_validate.py."""
     if isinstance(a, ast.Constant) and isinstance(b, ast.Constant):
         try:
-            return a.value != b.value or type(a.value) is not type(b.value)
+            return a.value != b.value
         except Exception:
             return False
     if isinstance(a, ast.Tuple) and isinstance(b, ast.Tuple):
