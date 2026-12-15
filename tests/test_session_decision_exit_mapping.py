@@ -15,6 +15,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -82,21 +83,71 @@ class ExitClassification(unittest.TestCase):
         self.assertIn("SOME_STATUS_ADDED_LATER", parsed["error"])
         self.assertEqual(parsed["decision"]["status"], "SOME_STATUS_ADDED_LATER")
 
-    def test_every_status_the_kernel_can_return_is_classified(self):
-        """A refusal the resume, recovery or guard modules can produce at top
-        level must be in one of the two sets. Listed explicitly rather than
-        scraped, because several status literals in these modules are nested
-        field values and are never the CLI's own verdict."""
-        reachable = {
-            "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION", "RECONCILE_UNRESOLVED_ATTEMPTS",
-            "RECONCILE_CHECKPOINT_DISPOSITIONS", "RESUME_LEDGER_PREPARED",
-            "INDEPENDENCE_UNESTABLISHED", "NO_DECLARED_INDEPENDENT_CANDIDATE",
-            "INDEPENDENT_CANDIDATES_IDENTIFIED",
-            "VIOLATION", "STOP_RECORDED", "CYCLE_END_CONSISTENT", "RESOLVE_OUTCOME",
-            "CONTINUE_ELIGIBLE_WORK", "REFRESH_TASK_OBSERVATION", "END_OR_WAIT_CONSISTENT",
-        }
+    # The 14 statuses these modules are known to return at top level. This is
+    # a DECLARED list, written by reading the modules, not derived from them:
+    # see the two tests below for exactly what each can and cannot catch.
+    DECLARED_TOP_LEVEL = {
+        "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION", "RECONCILE_UNRESOLVED_ATTEMPTS",
+        "RECONCILE_CHECKPOINT_DISPOSITIONS", "RESUME_LEDGER_PREPARED",
+        "INDEPENDENCE_UNESTABLISHED", "NO_DECLARED_INDEPENDENT_CANDIDATE",
+        "INDEPENDENT_CANDIDATES_IDENTIFIED",
+        "VIOLATION", "STOP_RECORDED", "CYCLE_END_CONSISTENT", "RESOLVE_OUTCOME",
+        "CONTINUE_ELIGIBLE_WORK", "REFRESH_TASK_OBSERVATION", "END_OR_WAIT_CONSISTENT",
+    }
+
+    # Status literals these modules produce that are NOT this interface's own
+    # verdict: nested field values, and the two error statuses the CLIs print
+    # from their own exception handlers with their own exit codes.
+    NOT_A_TOP_LEVEL_VERDICT = {
+        "REPORTED_ONLY", "BINDING_MISMATCH", "LOCAL_EFFECT_TREE_MATCH_ONLY",
+        "UNAVAILABLE", "DECLARED_DISJOINT_REQUIRES_LIVE_CHECK", "UNVERIFIED",
+    }
+
+    MODULES = ("session_decision.py", "session_checkpoint_resume.py",
+               "session_recovery_route.py", "session_cycle_guard.py")
+
+    def test_declared_top_level_statuses_are_all_classified(self):
+        """Declared-status coverage, NOT exhaustive reachability.
+
+        SEMER's integration review of this change (#336, head 605044db5dba)
+        asked for this to be named for what it is: the set below was written by
+        reading the modules, so this test cannot detect a NEWLY reachable status
+        that nobody added to it. The scan test below covers part of that gap and
+        states its own.
+        """
         classified = set(self.tool.NEEDS_ATTENTION) | set(self.tool.MAY_PROCEED)
-        self.assertEqual(sorted(reachable - classified), [])
+        self.assertEqual(sorted(self.DECLARED_TOP_LEVEL - classified), [])
+        self.assertEqual(len(self.DECLARED_TOP_LEVEL), 14)
+
+    def test_every_status_literal_found_by_scan_is_accounted_for(self):
+        """Every status literal in the kernel modules is classified or declared
+        non-verdict, so a NEW literal in these shapes turns this red.
+
+        What it catches: a status added as `"status": "X"`, `status = "X"` or
+        `out["status"] = "X"` in any of the four modules.
+        What it cannot catch, demonstrated rather than claimed: a status written
+        as a branch of a conditional expression. `NO_DECLARED_INDEPENDENT_CANDIDATE`
+        is real, reachable and classified, and this scan does not see it, because
+        in session_recovery_route.py it is the `else` arm of a ternary. The
+        assertion below pins that blind spot: if the shape changes, this test
+        goes red and whoever touches it reads this note.
+        """
+        pattern = re.compile(r'"status"\s*:\s*"([A-Z_]+)"'
+                             r'|status"?\]?\s*=\s*\(?\s*"([A-Z_]+)"')
+        tools_dir = TOOL.parent
+        found = set()
+        for name in self.MODULES:
+            source = (tools_dir / name).read_text(encoding="utf-8")
+            self.assertTrue(source, name)
+            for match in pattern.finditer(source):
+                found.add(match.group(1) or match.group(2))
+        self.assertTrue(len(found) >= 20, "scan found only %d literals" % len(found))
+        classified = set(self.tool.NEEDS_ATTENTION) | set(self.tool.MAY_PROCEED)
+        unaccounted = sorted(found - classified - self.NOT_A_TOP_LEVEL_VERDICT)
+        self.assertEqual(unaccounted, [], "unclassified status literal(s): %s"
+                         % unaccounted)
+        self.assertNotIn("NO_DECLARED_INDEPENDENT_CANDIDATE", found)
+        self.assertIn("NO_DECLARED_INDEPENDENT_CANDIDATE", self.DECLARED_TOP_LEVEL)
 
 
 if __name__ == "__main__":
