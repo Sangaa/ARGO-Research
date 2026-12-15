@@ -25,11 +25,26 @@ Classes, each reported with the exact line:
       Found by attacking this detector rather than by scanning code with it:
       seven such shapes passed version 2 untouched, while it reported zero
       flags over 1,034 files. The count measured output, not detection.
+  U7  a membership assertion whose answer is already fixed where the container
+      was built: a literal container bound in the same scope, never mutated and
+      never handed to anything, against a subject that provably equals none of
+      its elements
+      scoped = {(key, 'stock-v1'): v};  check((key, 'release-v1') not in scoped)
+      Found in use, not by construction: horus-cycle-exchange/
+      horus_transfer_scope_r10.py:78 is exactly that, and its label claims the
+      scoped cache prevents aliasing while nothing in the run is consulted. Only
+      the `not in` direction is reported, for U1/U3's reason -- a decidably
+      false `in` fails loudly, and only silence hides anything.
 
 Known gaps, bound by tests rather than by prose: a helper that DOES read its
 condition but discards the verdict, a failure swallowed by a bare except, and a
 test that runs and asserts the wrong thing -- the larger problem, and the one an
-external reviewer exposed by hand. See tests/test_unfailable_assertions.py.
+external reviewer exposed by hand. U7 is deliberately intraprocedural, so the
+sibling shape -- a membership assertion over the RESULT OF A CALL whose own body
+drops the subject before scoring (horus-cycle-exchange/
+horus_tag_retrieval_r12.py's removed-target control, reported in that lane's
+review) -- is NOT detected and is not claimed to be. See
+tests/test_unfailable_assertions.py.
 
 Exit 1 if anything is flagged. Standard library only.
 """
@@ -171,6 +186,99 @@ class Unreadable(Exception):
     clean."""
 
 
+_MUTATORS = {"update", "add", "append", "extend", "setdefault", "pop", "insert",
+             "clear", "popitem", "remove", "discard", "__setitem__"}
+
+
+def _scope_nodes(scope):
+    """Every node lexically inside `scope` but not inside a nested function or
+    class, so a name is resolved where it is actually bound."""
+    out = []
+    stack = list(ast.iter_child_nodes(scope))
+    while stack:
+        n = stack.pop()
+        out.append(n)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        stack.extend(ast.iter_child_nodes(n))
+    return out
+
+
+def _cannot_equal(a, b):
+    """True only when two expressions provably cannot be equal at run time.
+    Unknown is always answered False, so an undecidable pair never flags."""
+    if isinstance(a, ast.Constant) and isinstance(b, ast.Constant):
+        try:
+            return a.value != b.value or type(a.value) is not type(b.value)
+        except Exception:
+            return False
+    if isinstance(a, ast.Tuple) and isinstance(b, ast.Tuple):
+        if len(a.elts) != len(b.elts):
+            return True
+        return any(_cannot_equal(x, y) for x, y in zip(a.elts, b.elts))
+    return False
+
+
+def _fixed_container(name, nodes, upto):
+    """The literal container `name` holds at line `upto`, or None when the name
+    is bound more than once, mutated, aliased, deleted, or handed to any call --
+    every one of which is treated as 'the contents are not knowable here'."""
+    bindings, container = 0, None
+    for n in nodes:
+        if isinstance(n, ast.Assign):
+            for tgt in n.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == name:
+                    bindings += 1
+                    if n.lineno < upto and isinstance(
+                            n.value, (ast.Dict, ast.Set, ast.List, ast.Tuple)):
+                        container = n.value
+                elif isinstance(tgt, (ast.Subscript, ast.Attribute)) and                         isinstance(getattr(tgt, "value", None), ast.Name) and                         tgt.value.id == name:
+                    return None                       # name[...] = ... or name.x = ...
+        elif isinstance(n, (ast.AugAssign, ast.AnnAssign)):
+            tgt = n.target
+            if isinstance(tgt, ast.Name) and tgt.id == name:
+                return None
+            if isinstance(tgt, ast.Subscript) and isinstance(tgt.value, ast.Name)                     and tgt.value.id == name:
+                return None
+        elif isinstance(n, (ast.For, ast.comprehension)):
+            tgt = getattr(n, "target", None)
+            if isinstance(tgt, ast.Name) and tgt.id == name:
+                return None
+        elif isinstance(n, ast.Delete):
+            if any(isinstance(t, ast.Name) and t.id == name for t in n.targets):
+                return None
+        elif isinstance(n, ast.Call):
+            if isinstance(n.func, ast.Attribute) and                     isinstance(n.func.value, ast.Name) and n.func.value.id == name                     and n.func.attr in _MUTATORS:
+                return None                           # name.append(...), name.update(...)
+            for arg in list(n.args) + [k.value for k in n.keywords]:
+                if isinstance(arg, ast.Name) and arg.id == name:
+                    return None                       # handed to something that may fill it
+                if isinstance(arg, ast.Starred) and isinstance(arg.value, ast.Name)                         and arg.value.id == name:
+                    return None
+        elif isinstance(n, (ast.Global, ast.Nonlocal)):
+            if name in n.names:
+                return None
+    return container if bindings == 1 else None
+
+
+def _membership_fixed_false(t, nodes):
+    """`<subject> not in <name>` that is already decided where <name> was built."""
+    if not (isinstance(t, ast.Compare) and len(t.ops) == 1
+            and isinstance(t.ops[0], ast.NotIn)
+            and isinstance(t.comparators[0], ast.Name)):
+        return None
+    cont = _fixed_container(t.comparators[0].id, nodes,
+                            getattr(t, "lineno", 10 ** 9))
+    if cont is None:
+        return None
+    elements = cont.keys if isinstance(cont, ast.Dict) else cont.elts
+    if any(e is None for e in elements):              # {**other} -- contents unknown
+        return None
+    if not all(_cannot_equal(t.left, e) for e in elements):
+        return None
+    return len(elements)
+
+
 def scan_file(path):
     try:
         src = open(path, encoding="utf-8", errors="replace").read()
@@ -206,6 +314,13 @@ def scan_file(path):
                 out.append((node.lineno, "U5",
                             f"helper '{node.name}' never reads '{first}': "
                             "every call is silent"))
+
+    scope_of = {}
+    for scope in [tree] + [n for n in ast.walk(tree)
+                           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        nodes = _scope_nodes(scope)
+        for n in nodes:
+            scope_of.setdefault(id(n), nodes)
 
     for node in ast.walk(tree):
         t = test_of(node)
@@ -244,6 +359,14 @@ def scan_file(path):
         if isinstance(t, ast.Compare) and isinstance(t.left, ast.Constant) and \
                 all(isinstance(c, ast.Constant) for c in t.comparators):
             out.append((ln, "U4", "compares literals only: no program state tested"))
+            continue
+
+        n_elems = _membership_fixed_false(t, scope_of.get(id(node), []))
+        if n_elems is not None:
+            out.append((ln, "U7",
+                        "membership is already decided where the container was "
+                        "built (%d element(s), none can equal the subject): "
+                        "cannot fail" % n_elems))
             continue
 
         # U6: written as an expression, but folds to a constant anyway.
@@ -320,8 +443,8 @@ def main(argv):
             print(f"   {u}")
         return 2
     print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
-          + " over the files scanned. This bounds unfailable assertions of the six"
-            " classes above, and nothing else.")
+          + " over the files scanned. This bounds unfailable assertions of the"
+            " seven classes above, and nothing else.")
     return 1 if flagged else 0
 
 

@@ -211,6 +211,77 @@ class KnownGaps(unittest.TestCase):
         self.assertEqual(scan(src), [], "NOT DETECTED -- known gap")
 
 
+class MembershipFixedWhereBuilt(unittest.TestCase):
+    """U7. The shape was found in use, not invented: horus_transfer_scope_r10.py:78
+    asserts a key is absent from a one-key dict literal built two lines above, and
+    labels it 'scoped cache aliases contracts' -- a claim the run never tests."""
+
+    def test_tuple_key_differing_in_a_constant_position(self):
+        src = ("def f(key):\n    scoped = {(key, 'stock-v1'): True}\n"
+               "    assert (key, 'release-v1') not in scoped\n")
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+
+    def test_constant_absent_from_a_set_literal(self):
+        self.assertEqual([c for c, _ in scan("allowed = {'a', 'b'}\n"
+                                            "assert 'c' not in allowed\n")], ["U7"])
+
+    def test_empty_literal_container(self):
+        self.assertEqual([c for c, _ in scan("seen = []\nassert 3 not in seen\n")], ["U7"])
+
+    def test_through_an_assert_helper(self):
+        src = REAL + "allowed = ('a', 'b')\ncheck('c' not in allowed, 'x')\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+
+
+class MembershipThatMustStaySilent(unittest.TestCase):
+    def test_subject_is_program_state(self):
+        self.assertEqual(scan("def f(x):\n    allowed = {'a', 'b'}\n"
+                              "    assert x not in allowed\n"), [])
+
+    def test_subject_may_equal_an_element(self):
+        self.assertEqual(scan("def f(k):\n    d = {(k, 'a'): 1}\n"
+                              "    assert (k, 'a') not in d\n"), [])
+
+    def test_container_filled_by_a_method(self):
+        self.assertEqual(scan("seen = []\nfor i in range(3):\n    seen.append(i)\n"
+                              "assert 5 not in seen\n"), [])
+
+    def test_container_filled_by_subscript(self):
+        self.assertEqual(scan("d = {}\nd['a'] = 1\nassert 'b' not in d\n"), [])
+
+    def test_container_handed_to_a_call(self):
+        self.assertEqual(scan("def fill(c):\n    c['x'] = 1\nerrs = {}\nfill(errs)\n"
+                              "assert 'x' not in errs\n"), [])
+
+    def test_container_rebound(self):
+        self.assertEqual(scan("allowed = {'a'}\nallowed = {'a', 'c'}\n"
+                              "assert 'c' not in allowed\n"), [])
+
+    def test_contents_unknown_through_a_spread(self):
+        self.assertEqual(scan("def f(other):\n    d = {**other, 'a': 1}\n"
+                              "    assert 'b' not in d\n"), [])
+
+    def test_not_a_literal_container(self):
+        self.assertEqual(scan("def f(src):\n    d = dict(src)\n"
+                              "    assert 'b' not in d\n"), [])
+
+    def test_the_in_direction_fails_loudly_and_is_not_reported(self):
+        # U1/U3's asymmetry: a decidably false `in` assertion fails on every run,
+        # and only an assertion that passes in silence can hide anything.
+        self.assertEqual(scan("allowed = {'a', 'b'}\nassert 'c' in allowed\n"), [])
+
+    def test_gap_membership_over_the_result_of_a_filtering_call(self):
+        # horus_tag_retrieval_r12.py's removed-target control: phrase() drops the
+        # subject before scoring, so `check(subject not in phrase(q, subject))`
+        # cannot fail -- but deciding that needs the callee's body. U7 is
+        # intraprocedural by design and does not claim this shape.
+        src = ("def phrase(q, excluded=None):\n"
+               "    return [k for k in ('a', 'b', 'c') if k != excluded]\n"
+               "hits = phrase('q', 'a')\nassert 'a' not in hits\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- known gap, interprocedural")
+
+
+
 class Reporting(unittest.TestCase):
     def test_one_report_per_line_and_class(self):
         # ast.walk reaches an assert-of-a-call twice; the first round double-counted

@@ -32,10 +32,37 @@ MUST_FLAG = {
     "u6_foldable_call.py": "assert bool(True)\n",
     "u6_conditional.py": "x = 1\nassert x == 2 if False else True\n",
     "u6_via_helper.py": "def check(c, l=''):\n    assert c, l\ncheck(not False, 'x')\n",
+    # U7 -- the shape found in use at horus_transfer_scope_r10.py:78: a one-key
+    # dict literal, then an assertion that a key differing only in a constant
+    # position is absent from it. True for every runtime value of `key`.
+    "u7_tuple_key_differs.py": ("def f(key):\n    scoped = {(key, 'stock-v1'): True}\n"
+                                "    assert (key, 'release-v1') not in scoped\n"),
+    "u7_constant_set.py": "allowed = {'a', 'b'}\nassert 'c' not in allowed\n",
+    "u7_empty_literal.py": "seen = []\nassert 3 not in seen\n",
+    "u7_via_helper.py": ("def check(c, l=''):\n    assert c, l\n"
+                         "allowed = ('a', 'b')\ncheck('c' not in allowed, 'x')\n"),
 }
 
 MUST_NOT_FLAG = {
     "real_assert.py": "x = 2\ny = 2\nassert x == y\n",
+    # U7 must stay silent wherever the container's contents are not knowable at
+    # the assertion, and wherever the subject might equal an element.
+    "u7_runtime_subject.py": ("def f(x):\n    allowed = {'a', 'b'}\n"
+                              "    assert x not in allowed\n"),
+    "u7_mutated_by_method.py": ("seen = []\nfor i in range(3):\n    seen.append(i)\n"
+                                "assert 5 not in seen\n"),
+    "u7_mutated_by_subscript.py": ("d = {}\nd['a'] = 1\nassert 'b' not in d\n"),
+    "u7_handed_to_a_call.py": ("def fill(c):\n    c['x'] = 1\nerrs = {}\nfill(errs)\n"
+                               "assert 'x' not in errs\n"),
+    "u7_rebound.py": ("allowed = {'a'}\nallowed = {'a', 'c'}\n"
+                      "assert 'c' not in allowed\n"),
+    "u7_subject_may_equal.py": ("def f(k):\n    d = {(k, 'a'): 1}\n"
+                                "    assert (k, 'a') not in d\n"),
+    "u7_in_direction_fails_loudly.py": "allowed = {'a', 'b'}\nassert 'c' in allowed\n",
+    "u7_spread_unknown.py": ("def f(other):\n    d = {**other, 'a': 1}\n"
+                             "    assert 'b' not in d\n"),
+    "u7_not_a_literal.py": ("def f(src):\n    d = dict(src)\n"
+                            "    assert 'b' not in d\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
