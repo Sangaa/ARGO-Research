@@ -115,6 +115,29 @@ def main():
         if not ok:
             bad.append(f"mixed root: expected UNVERIFIED rc=2, got rc={rc}\n{out}")
 
+        # HORUS's three, same round: a root that contributes nothing must be
+        # reported rather than absorbed. The detector printed "1 file(s) in
+        # 2 root(s)" and declared CLEAN anyway.
+        hroot = os.path.join(d, "horus")
+        os.makedirs(os.path.join(hroot, "empty"), exist_ok=True)
+        with open(os.path.join(hroot, "clean.py"), "w") as fh:
+            fh.write("x = 2\ny = 2\nassert x == y\n")
+        with open(os.path.join(hroot, "badenc.py"), "wb") as fh:
+            fh.write(b"x = 1\n\xff\xfe\x00bad bytes\n")
+        for label, args in {
+            "a clean file + a missing root": [os.path.join(hroot, "clean.py"),
+                                              os.path.join(hroot, "nope.py")],
+            "a clean file + an empty dir":   [os.path.join(hroot, "clean.py"),
+                                              os.path.join(hroot, "empty")],
+            "an undecodable file":           [os.path.join(hroot, "badenc.py")],
+        }.items():
+            p2 = subprocess.run([sys.executable, "-I", DETECTOR, *args],
+                                capture_output=True, text=True)
+            ok = p2.returncode == 2 and "UNVERIFIED" in p2.stdout
+            print(("  unverified " if ok else "  WRONG VERDICT on ") + label)
+            if not ok:
+                bad.append(f"{label}: expected UNVERIFIED rc=2, got rc={p2.returncode}")
+
         for name, src in MUST_BE_UNVERIFIED.items():
             if src is None:
                 path = os.path.join(d, "no_such_file_at_all.py")
@@ -131,7 +154,7 @@ def main():
             if src is not None and os.path.exists(path):
                 os.unlink(path)
 
-    total = len(MUST_FLAG) + len(MUST_NOT_FLAG) + len(MUST_BE_UNVERIFIED) + 1
+    total = len(MUST_FLAG) + len(MUST_NOT_FLAG) + len(MUST_BE_UNVERIFIED) + 4
     if bad:
         for b in bad:
             print("  " + b)
@@ -139,8 +162,8 @@ def main():
         return 1
     print(f"UNFAILABLE_DETECTOR_DISCRIMINATES=PASS  {len(MUST_FLAG)} defective "
           f"separated from {len(MUST_NOT_FLAG)} clean, and "
-          f"{len(MUST_BE_UNVERIFIED) + 1} unreadable refused rather than passed, "
-          "the mixed root among them")
+          f"{len(MUST_BE_UNVERIFIED) + 4} uncovered or unreadable inputs refused "
+          "rather than passed")
     print("SCOPE: that the detector still separates these shapes. Not that its "
           "six classes cover every unfailable assertion -- the known gaps are "
           "recorded as tests in tests/test_unfailable_assertions.py.")

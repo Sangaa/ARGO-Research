@@ -65,7 +65,27 @@ def main() -> int:
     if not ok:
         bad.append("mixed root")
 
-    total = len(CASES) + len(UNVERIFIED_CASES) + 1
+    # HORUS, 2026-12-15, #325: six runs against the merged tool. Three of them
+    # exposed roots whose zero contribution was absorbed in silence.
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "fine.py").write_text("assert 1 == 1\n", encoding="utf-8")
+    (d / "empty").mkdir()
+    (d / "badenc.py").write_bytes(b"x = 1\n\xff\xfe\x00bad bytes\n")
+    horus = {
+        "a valid file + a missing one": [str(d / "fine.py"), str(d / "nope.py")],
+        "a valid file + an empty dir":  [str(d / "fine.py"), str(d / "empty")],
+        "an undecodable file":          [str(d / "badenc.py")],
+    }
+    for label, args in horus.items():
+        r = subprocess.run([sys.executable, "-I", str(CHECK), *args],
+                           capture_output=True, text=True)
+        ok = r.returncode == 2 and "UNVERIFIED" in r.stdout
+        print(f"  {'ok  ' if ok else 'FAIL'} {label:<28} "
+              f"exit {r.returncode}, expected 2 + UNVERIFIED")
+        if not ok:
+            bad.append(label)
+
+    total = len(CASES) + len(UNVERIFIED_CASES) + 1 + len(horus)
     print()
     print(f"discriminating: {not bad}  ({total-len(bad)}/{total})")
     return 0 if not bad else 1

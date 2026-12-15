@@ -273,14 +273,25 @@ def main(argv):
         return 2
     files = 0
     unreadable = []
+    missing = []
+    empty = []
     flagged = []
     for root in roots:
+        # Same policy as the sibling gate, and for the same measured reason:
+        # HORUS found (2026-12-15) that a clean file beside a MISSING root, or
+        # beside an EMPTY directory, answered CLEAN -- while the output line
+        # said "1 file(s) in 2 root(s)" and nothing used the discrepancy.
+        if not os.path.exists(root):
+            missing.append(root)
+            continue
         if os.path.isfile(root):
             targets = [root]
         else:
             targets = [os.path.join(d, f)
                        for d, _, fs in os.walk(root)
                        for f in fs if f.endswith(".py")]
+        if not targets:
+            empty.append(root)
         for p in sorted(targets):
             try:
                 found = scan_file(p)
@@ -295,6 +306,12 @@ def main(argv):
     print(f"\nSCANNED {files} file(s) in {len(roots)} root(s); flagged {len(flagged)}")
     if not files:
         print("UNVERIFIED: no Python file was read. This is not an absence result.")
+        return 2
+    if missing or empty:
+        for r in missing:
+            print(f"UNVERIFIED: named root does not exist: {r}")
+        for r in empty:
+            print(f"UNVERIFIED: named root contributed no Python file: {r}")
         return 2
     if unreadable:
         print(f"UNVERIFIED: {len(unreadable)} file(s) could not be parsed, so a"
