@@ -1,0 +1,28 @@
+repository root : /home/claude/argo-research
+runtime         : 3.13.18
+
+[PASS] R1 check_probes_can_fail.py present and read -- 0d7f7312cf051c29fb1d990180c8b8d1f861eb3a
+[PASS] R1 check_probes_can_fail_validate.py present and read -- 76fc7e4dea70cc2450096a9bbc61eed274e38754
+[PASS] R1 unfailable_assertions.py present and read -- e398aecea1f83ab4080e0af6556e87567c6bbddd
+[PASS] R1 check_unfailable_validate.py present and read -- c2b6ad6cfe394d606c009bcd4101a31d5408c01c
+[PASS] R2 guard :: a valid file + a path that does not exist -> UNVERIFIED/2 -- exit=2 verdict=PROBES_CAN_FAIL=UNVERIFIED
+[PASS] R2 guard :: a valid file + an empty directory -> UNVERIFIED/2 -- exit=2 verdict=PROBES_CAN_FAIL=UNVERIFIED
+[PASS] R2 guard :: a mixed root: valid + syntactically invalid -> UNVERIFIED/2 -- exit=2 verdict=PROBES_CAN_FAIL=UNVERIFIED
+[PASS] R2 guard :: a valid file + an undecodable file -> UNVERIFIED/2 -- exit=2 verdict=PROBES_CAN_FAIL=UNVERIFIED
+[PASS] R2 detector :: a mixed root -> UNVERIFIED/2 -- exit=2
+[PASS] R2 detector :: a valid file + a path that does not exist -> UNVERIFIED/2 -- exit=2
+[PASS] R3 a valid file alone still answers PASS/0 -- exit=0
+[PASS] R3 detector on a clean file still answers CLEAN/0 -- exit=0
+       . without this, "UNVERIFIED on four cases" would also be true of a tool that answers UNVERIFIED to everything
+[PASS] R4 a blind probe is still flagged, exit 1 -- exit=1 verdict=PROBES_CAN_FAIL=FAIL (1)
+[PASS] R5 baseline: the live pair is green -- discriminating: True  (15/15)
+[PASS] R5 mutation anchor unique before mutation -- count=1
+[PASS] R5 the mutation is not inert: the mutant guard answers 2 on a blind probe -- exit=2
+[PASS] R5 the validator goes RED on the mutant -- the repair is load-bearing -- discriminating: False  (12/15) exit=1
+[PASS] R5 it fails on exactly the three expected-FAIL rows -- 3 rows: FAIL bare_prints.py       exit 2, expected 1 + FAIL | FAIL sys_exit_zero.py     exit 2, expected 1 + FAIL | FAIL sys_exit_bare.py     exit 2, expected 1 + FAIL
+[PASS] R6 baseline: the live detector pair is green -- exit=0
+[PASS] R6 mutation anchor unique before mutation -- count=1
+[PASS] R6 the mutation is not inert: live flags it, the mutant calls it clean -- live exit=1 mutant exit=0
+[PASS] R6 the validator goes RED when the detector records nothing it finds -- exit=1
+
+all checks passed
