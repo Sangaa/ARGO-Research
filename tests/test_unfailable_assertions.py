@@ -452,6 +452,38 @@ class ContainerFixityMustSurviveReview(unittest.TestCase):
             self.assertEqual(scan(src), [], "rebinding called unfailable: %r" % src)
             self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
 
+
+    SHADOWED = [
+        "seen = [4]\ndef f():\n    def g():\n        seen = []\n"
+        "    assert 4 not in seen\nf()\n",
+        "def outer():\n    seen = [4]\n    def f():\n        def g():\n"
+        "            seen = []\n        assert 4 not in seen\n    f()\nouter()\n",
+    ]
+
+    def test_a_child_scopes_local_is_not_evidence_for_the_parents_free_variable(self):
+        # HERMUZ, head 9fbbca27. Invalidation may read the whole subtree; origin
+        # selection may not. The scope of observation is not the scope of authority
+        # over state, and conflating them inverted the verdict twice.
+        for src in self.SHADOWED:
+            self.assertEqual(scan(src), [], "shadowed origin called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_coverage_given_up_on_purpose_a_free_variable_that_really_is_empty(self):
+        # The same shape with the OUTER binding genuinely empty was correctly
+        # flagged at 9fbbca27 and is no longer flagged: a free variable read from
+        # an enclosing scope can no longer be resolved at all. Traded coverage.
+        src = ("seen = []\ndef f():\n    def g():\n        seen = []\n"
+               "    assert 4 not in seen\nf()\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
+    def test_an_origin_in_the_assertions_own_scope_is_still_found(self):
+        # The repair must not empty the class: a literal bound beside the assertion
+        # is still resolved, inside a function as well as at module level.
+        src = "def f():\n    scoped = {'a': 1}\n    assert 'b' not in scoped\nf()\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+        self.assertTrue(_runs_clean(src))
+
     def test_an_unrelated_destructured_target_is_still_flagged(self):
         # Soundness bought by refusing everything is not soundness. This snippet
         # passes when run, and the class must still find it.

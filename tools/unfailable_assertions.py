@@ -321,7 +321,13 @@ def _fixed_container(name, scope, upto, allowed_loads=()):
             return None
     if bindings != 1:
         return None
-    for n in full:
+    # Invalidation is deliberately broad, but ORIGIN SELECTION must be lexical.
+    # Using the whole subtree for both let a CHILD function's unrelated local
+    # `seen = []` become evidence for a free variable the parent only reads, so
+    # `seen = [4]; def f(): (def g(): seen = []); assert 4 not in seen` was
+    # reported unfailable while it raises (HERMUZ, head 9fbbca27, 2 false proofs
+    # of 3). The scope of observation is not the scope of authority over state.
+    for n in _scope_nodes(scope):
         if isinstance(n, ast.Assign) and len(n.targets) == 1 \
                 and isinstance(n.targets[0], ast.Name) \
                 and n.targets[0].id == name and n.lineno < upto \

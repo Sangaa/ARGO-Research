@@ -116,6 +116,15 @@ MUST_NOT_FLAG = {
     "u7_starred_subject.py": "seen = {(1, 2)}\nassert (*(1, 2),) not in seen\n",
     "u7_starred_key.py": "seen = {(*(1, 2),)}\nassert (1, 2) not in seen\n",
     "u7_starred_nested.py": "seen = {((1, 2),)}\nassert ((*(1, 2),),) not in seen\n",
+    # Scope origin: a CHILD function's unrelated local must not become evidence
+    # for a free variable the parent only reads. Two false proofs at head
+    # 9fbbca27 (HERMUZ). Both raise when run.
+    "u7_child_local_shadows_global.py": ("seen = [4]\ndef f():\n    def g():\n"
+                                         "        seen = []\n    assert 4 not in seen\n"
+                                         "f()\n"),
+    "u7_child_local_shadows_outer.py": ("def outer():\n    seen = [4]\n    def f():\n"
+                                        "        def g():\n            seen = []\n"
+                                        "        assert 4 not in seen\n    f()\nouter()\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
