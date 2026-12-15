@@ -19,6 +19,8 @@ def ev(ref): return {'origin':'fixture_readback','ref':ref}
 KERNEL_PINS = {'session_decision.py': '5e1c04333d639277c5b60590747acbe346beb4c4', 'session_cycle_guard.py': '7686fd36758a25d71e15087767b90e1ad92ff419', 'session_checkpoint_resume.py': '054de5e0c0bc1c1fee91487fc42b0703e85480cd', 'session_checkpoint_store.py': 'c972a69488ab87b61260ea2c8536abe5d88b0f83', 'session_recovery_route.py': 'ac0460d3e094458e5abcb0961d9b2f55d5826910', 'session_capability_probe.py': '5897244356be2aa96a993307f1d4d2fae4ddcb9c', 'session_experience_applicability.py': '10e9fb589e5119c68a33858776270ddf86e152e0', 'merge_execution_witness.py': 'ed9416b29fefb0decdecd388a6e204de144c4099', 'review_scope_delta.py': '8e73a7cb1a95be1e4f46df732dc129c2685927fa', 'session-decision-example.json': '25a64edf7d9d8d8fd197c2d11b75c6895df81782', 'session_command_receipt.py': 'f716c2d844f713e7673b8d129906193cc9ab74ed', 'session_receipt_review.py': '8e03f5d3c09bc9efcc427e56d53d99a08cbda994'}
 
 def verify_kernel(kernel):
+    actual_names = {p.name for p in kernel.iterdir()}
+    require(actual_names == set(KERNEL_PINS), "kernel directory membership mismatch: " + ",".join(sorted(actual_names ^ set(KERNEL_PINS))))
     for name, expected in KERNEL_PINS.items():
         path = kernel / name
         require(path.is_file() and not path.is_symlink(), "missing or unsafe kernel file: " + name)
@@ -33,7 +35,7 @@ def main(kernel):
         observed=a.read_bytes(); pin=digest(observed)
         def run(script, req):
             f=r/'request.json'; f.write_text(json.dumps(req))
-            p=subprocess.run([sys.executable,'-I',str(kernel/script),str(f),'--repo',str(r)],capture_output=True,text=True,timeout=10)
+            p=subprocess.run([sys.executable,'-I','-B',str(kernel/script),str(f),'--repo',str(r)],capture_output=True,text=True,timeout=10)
             require(bool(p.stdout.strip()),p.stderr); return p.returncode,json.loads(p.stdout)
         rows=[{'id':'A','state':'DONE','condition':pin,'methods':[],'resources':['input-A'],'depends_on':[],'evidence':ev(pin)}, {'id':'B','state':'READY','condition':pin,'methods':['derive'],'resources':['input-A','output-B'],'depends_on':['A'],'evidence':ev('input-observed')}, {'id':'C','state':'READY','condition':'independent','methods':['local'],'resources':['output-C'],'depends_on':[],'evidence':ev('independent-observed')}]
         old={'cycle_id':'prior','inventory_complete':True,'inventory_evidence':ev('old'),'history_complete':True,'history_evidence':ev('history'),'prior_attempts':[],'tasks':rows,'events':[]}
