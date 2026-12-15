@@ -23,12 +23,20 @@ the misleading sentence while keeping every exit code would have passed.
 Nothing in the repository is edited. Each arm writes a throwaway copy beside the
 repository (the validator resolves its root from __file__), runs it, removes it.
 
+Four safety arms at the bottom exist because HORUS's runtime review of
+2026-12-15 drove the throwaway-file helper in isolation and found it writing to
+a FIXED name and unlinking unconditionally: a pre-existing file at that path was
+overwritten and deleted, a symlink there had its TARGET overwritten, and the
+child still reported exit 0 either way. Those arms run the pre-repair helper
+beside the repaired one on isolated directories, and a fourth checks the
+exclusive-creation primitive the repair rests on.
+
 Exit 0 if every arm behaves as required, 1 otherwise, 2 if the comparison could
 not be set up at all.
 
     python3 -I -B check_index_coverage_validate_arms.py
 """
-import pathlib, subprocess, sys, tempfile
+import hashlib, os, pathlib, subprocess, sys, tempfile, uuid
 
 HERE   = pathlib.Path(__file__).resolve().parent
 TARGET = "check_index_coverage_validate.py"
@@ -53,7 +61,12 @@ CLAIM_ALWAYS = (
 def git(*a):
     return subprocess.run(["git", "-C", str(HERE), *a], capture_output=True, text=True)
 
-def run_copy(source, in_repo):
+# The pre-repair body of run_copy, pinned so the safety arms below compare
+# against the real thing rather than against a description of it. HORUS drove
+# this slice in isolation on 2026-12-15 and found that it overwrote and deleted
+# whatever already sat at its fixed path, following a symlink to the target.
+LEGACY_NAME = "__arm_tmp_validate.py"
+LEGACY_RUN_COPY = '''def legacy_run_copy(source, in_repo):
     d = HERE if in_repo else pathlib.Path(tempfile.mkdtemp())
     p = d / "__arm_tmp_validate.py"
     try:
@@ -63,6 +76,49 @@ def run_copy(source, in_repo):
         return r.returncode, r.stdout, r.stderr
     finally:
         p.unlink(missing_ok=True)
+'''
+
+def legacy_run_copy(where):
+    """Build the pre-repair function with HERE bound to `where`."""
+    g = {"pathlib": pathlib, "subprocess": subprocess, "sys": sys,
+         "tempfile": tempfile, "HERE": where}
+    exec(LEGACY_RUN_COPY, g)
+    return g["legacy_run_copy"]
+
+def run_copy(source, in_repo, where=None):
+    """Run `source` as a throwaway script; return (exit, stdout, stderr).
+
+    in_repo=True writes inside HERE, because the validator resolves its
+    repository root from __file__.parent and has to see the real repository.
+
+    The file is created under a UNIQUE name with O_CREAT|O_EXCL and removed only
+    if this call created it. The pre-repair version used a fixed name and an
+    unconditional unlink, so it overwrote and then deleted whatever already sat
+    there -- following a symlink to its target -- while still reporting a
+    successful child. Found by HORUS's runtime review of 2026-12-15 and
+    reproduced here before repair; the arms at the bottom keep it fixed.
+    """
+    box = None
+    if in_repo:
+        d = where if where is not None else HERE
+    else:
+        box = tempfile.TemporaryDirectory()      # mkdtemp used to leak this
+        d = pathlib.Path(box.name)
+    p = d / f"__arm_tmp_validate_{os.getpid()}_{uuid.uuid4().hex}.py"
+    created = False
+    try:
+        fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        created = True
+        with os.fdopen(fd, "w") as fh:
+            fh.write(source)
+        r = subprocess.run([sys.executable, "-I", "-B", str(p)],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout, r.stderr
+    finally:
+        if created:
+            p.unlink(missing_ok=True)            # only ever our own artifact
+        if box is not None:
+            box.cleanup()
 
 ident   = lambda s: s
 swap    = lambda s: s.replace(BEFORE, "\0X\0").replace(AFTER, BEFORE).replace("\0X\0", AFTER)
@@ -138,17 +194,90 @@ def main():
           f"{f'{claim_m} / -':>15}"
           + ("" if control_ok else "   <-- control did not fire"))
 
+    # Safety arms, asked for by HORUS's runtime review of 2026-12-15. Each one
+    # runs the PRE-REPAIR function beside the repaired one on an isolated
+    # directory, because an arm that does not also show the old behaviour proves
+    # nothing about the new. Nothing here touches the repository: `where`
+    # redirects the in-repo branch to a throwaway directory.
+    SRC = 'print("probe")\n'
+    safety = []
+
+    # (a) a pre-existing regular file at the old fixed name
+    for label, fn in (("repaired", None), ("pre-fix", "legacy")):
+        box = tempfile.TemporaryDirectory()
+        d = pathlib.Path(box.name)
+        victim = d / LEGACY_NAME
+        victim.write_text("IMPORTANT UNRELATED CONTENT\n")
+        if fn is None:
+            rc, out, _ = run_copy(SRC, True, where=d)
+        else:
+            rc, out, _ = legacy_run_copy(d)(SRC, True)
+        safety.append(("pre-existing file at the old name", label, rc,
+                       victim.exists() and victim.read_text() ==
+                       "IMPORTANT UNRELATED CONTENT\n"))
+        box.cleanup()
+
+    # (b) a symlink at the old fixed name pointing at a sentinel
+    for label, fn in (("repaired", None), ("pre-fix", "legacy")):
+        box = tempfile.TemporaryDirectory()
+        d = pathlib.Path(box.name)
+        sentinel = d / "sentinel.txt"
+        sentinel.write_text("DO NOT TOUCH\n")
+        (d / LEGACY_NAME).symlink_to(sentinel)
+        if fn is None:
+            rc, out, _ = run_copy(SRC, True, where=d)
+        else:
+            rc, out, _ = legacy_run_copy(d)(SRC, True)
+        safety.append(("symlink at the old name", label, rc,
+                       (d / LEGACY_NAME).is_symlink()
+                       and sentinel.read_text() == "DO NOT TOUCH\n"))
+        box.cleanup()
+
     print()
-    print(f"arms behaving as required: {len(arms)+1-bad}/{len(arms)+1}")
+    print(f"{'safety arm':<34} {'version':>9} {'exit':>5} {'victim intact':>14}")
+    for label, version, rc, intact in safety:
+        want = (version == "repaired")
+        ok = intact is want
+        bad += not ok
+        print(f"{label:<34} {version:>9} {rc:>5} {str(intact):>14}"
+              + ("" if ok else f"   <-- expected {want}"))
+
+    # (c) the mechanism itself: exclusive creation refuses an existing path
+    #     rather than clobbering it, which is what makes (a) and (b) hold even
+    #     on a name collision rather than only by picking unused names.
+    box = tempfile.TemporaryDirectory()
+    occupied = pathlib.Path(box.name) / "occupied.py"
+    occupied.write_text("ORIGINAL\n")
+    try:
+        os.close(os.open(occupied, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        refused = False
+    except FileExistsError:
+        refused = True
+    preserved = occupied.read_text() == "ORIGINAL\n"
+    box.cleanup()
+    excl_ok = refused and preserved
+    bad += not excl_ok
+    print(f"{'O_CREAT|O_EXCL on an existing path':<34} {'-':>9} {'-':>5} "
+          f"{str(preserved):>14}"
+          + ("" if excl_ok else "   <-- exclusive create did not refuse"))
+
+    print()
+    total = len(arms) + 1 + len(safety) + 1
+    print(f"arms behaving as required: {total-bad}/{total}")
     print("The decisive row is the second: before the repair the validator")
     print("measured `discriminating: False`, printed the claim beneath it, and")
     print("exited 0. The last row is the regression control: with every exit")
     print("left alone and only the success sentence restored, the claim flips to")
     print("True while the exit stays 1, so the claim half of the predicate is")
     print("load-bearing and that row is evidence rather than decoration.")
-    print("SCOPE: these arms bound the validator's REPORTING channel and its")
-    print("  behaviour on inputs that contribute nothing. They do not re-verify")
-    print("  the depth-2 indexing rule itself, whose figures are unchanged.")
+    print("SCOPE: these arms bound the validator's REPORTING channel, its")
+    print("  behaviour on inputs that contribute nothing, and this harness's own")
+    print("  local side effects. They do not re-verify the depth-2 indexing rule")
+    print("  itself, whose figures are unchanged, and the safety arms are about")
+    print("  the helper's behaviour on prepared directories -- not a claim that")
+    print("  any repository data was ever lost. Concurrency is NOT tested: two")
+    print("  simultaneous runs now take different names by construction, which")
+    print("  is reasoning, not a measurement.")
     return 1 if bad else 0
 
 if __name__ == "__main__":

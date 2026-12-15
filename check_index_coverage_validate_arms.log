@@ -5,13 +5,25 @@ a pinned commit absent                   2 / 1   False / False
 run outside the repository               2 / 1   False / False
 claim restored unconditionally           1 / -        True / -
 
-arms behaving as required: 5/5
+safety arm                           version  exit  victim intact
+pre-existing file at the old name   repaired     0           True
+pre-existing file at the old name    pre-fix     0          False
+symlink at the old name             repaired     0           True
+symlink at the old name              pre-fix     0          False
+O_CREAT|O_EXCL on an existing path         -     -           True
+
+arms behaving as required: 10/10
 The decisive row is the second: before the repair the validator
 measured `discriminating: False`, printed the claim beneath it, and
 exited 0. The last row is the regression control: with every exit
 left alone and only the success sentence restored, the claim flips to
 True while the exit stays 1, so the claim half of the predicate is
 load-bearing and that row is evidence rather than decoration.
-SCOPE: these arms bound the validator's REPORTING channel and its
-  behaviour on inputs that contribute nothing. They do not re-verify
-  the depth-2 indexing rule itself, whose figures are unchanged.
+SCOPE: these arms bound the validator's REPORTING channel, its
+  behaviour on inputs that contribute nothing, and this harness's own
+  local side effects. They do not re-verify the depth-2 indexing rule
+  itself, whose figures are unchanged, and the safety arms are about
+  the helper's behaviour on prepared directories -- not a claim that
+  any repository data was ever lost. Concurrency is NOT tested: two
+  simultaneous runs now take different names by construction, which
+  is reasoning, not a measurement.
