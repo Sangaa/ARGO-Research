@@ -1,0 +1,12 @@
+[PASS] control_predicate_separates_the_two_shapes   a probe that prints a verdict and exits 0 is flagged; one assert is not
+[PASS] control_one_byte_corruption_is_detected      R20 reproduces, and a single substituted byte in its recorded log compares unequal
+[PASS] unreviewed_rounds_reproduce_byte_for_byte    17 of 17 rounds re-executed here; stdout equals the recorded log in all of them
+[PASS] no_unreviewed_round_probe_is_blind           0 of 17 round certificates lack a failing path
+[PASS] blind_files_are_this_seats_own_review_scripts 3 file(s) in the lane have no path to a failing exit, and all of them are CLAUDE review scripts, not TOTO rounds
+[PASS] ci_gate_does_not_reach_this_lane             the gate step is 'run: python3 tools/check_probes_can_fail.py tests/test_*.py' -- it names no research lane, so these files are outside its reach and the flagged three were never going to turn CI red
+
+checks: 6 run, 0 failed
+SCOPE: that these 17 certificates re-execute to their recorded stdout on this runtime,
+  and which files in the lane have NO path to a failing exit. NOT that any failing path
+  is reached, NOT that any verdict follows from its numbers, and NOT a mathematical
+  review of any round -- a parser cannot see those and this file does not claim to.
