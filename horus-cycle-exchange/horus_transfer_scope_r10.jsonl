@@ -1,0 +1,27 @@
+{"case": "same", "exit": 0, "expected_release": true, "output": true, "policy": "bytes", "prior_stock": true}
+{"case": "format", "exit": 23, "expected_release": true, "output": false, "policy": "bytes", "prior_stock": true}
+{"case": "note_changed", "exit": 23, "expected_release": false, "output": false, "policy": "bytes", "prior_stock": true}
+{"case": "qty_changed", "exit": 23, "expected_release": true, "output": false, "policy": "bytes", "prior_stock": false}
+{"case": "both_changed", "exit": 23, "expected_release": false, "output": false, "policy": "bytes", "prior_stock": false}
+{"case": "wrong_id", "exit": 23, "expected_release": false, "output": false, "policy": "bytes", "prior_stock": false}
+{"case": "same", "exit": 0, "expected_release": true, "output": true, "policy": "reuse_verdict", "prior_stock": true}
+{"case": "format", "exit": 0, "expected_release": true, "output": true, "policy": "reuse_verdict", "prior_stock": true}
+{"case": "note_changed", "exit": 0, "expected_release": false, "output": true, "policy": "reuse_verdict", "prior_stock": true}
+{"case": "qty_changed", "exit": 23, "expected_release": true, "output": false, "policy": "reuse_verdict", "prior_stock": false}
+{"case": "both_changed", "exit": 23, "expected_release": false, "output": false, "policy": "reuse_verdict", "prior_stock": false}
+{"case": "wrong_id", "exit": 23, "expected_release": false, "output": false, "policy": "reuse_verdict", "prior_stock": false}
+{"case": "same", "exit": 0, "expected_release": true, "output": true, "policy": "fresh", "prior_stock": true}
+{"case": "format", "exit": 0, "expected_release": true, "output": true, "policy": "fresh", "prior_stock": true}
+{"case": "note_changed", "exit": 23, "expected_release": false, "output": false, "policy": "fresh", "prior_stock": true}
+{"case": "qty_changed", "exit": 0, "expected_release": true, "output": true, "policy": "fresh", "prior_stock": false}
+{"case": "both_changed", "exit": 23, "expected_release": false, "output": false, "policy": "fresh", "prior_stock": false}
+{"case": "wrong_id", "exit": 23, "expected_release": false, "output": false, "policy": "fresh", "prior_stock": false}
+{"case": "same", "exit": 0, "expected_release": true, "output": true, "policy": "reuse_observation", "prior_stock": true}
+{"case": "format", "exit": 0, "expected_release": true, "output": true, "policy": "reuse_observation", "prior_stock": true}
+{"case": "note_changed", "exit": 23, "expected_release": false, "output": false, "policy": "reuse_observation", "prior_stock": true}
+{"case": "qty_changed", "exit": 0, "expected_release": true, "output": true, "policy": "reuse_observation", "prior_stock": false}
+{"case": "both_changed", "exit": 23, "expected_release": false, "output": false, "policy": "reuse_observation", "prior_stock": false}
+{"case": "wrong_id", "exit": 23, "expected_release": false, "output": false, "policy": "reuse_observation", "prior_stock": false}
+{"control": "verdict_cache", "same_digest": true, "scoped_miss": true, "unscoped_wrong": true}
+{"control": "stale_observation", "exit": 24, "output": false}
+{"independent_chat": false, "kernel_invoked": false, "result": "PASS", "totals": {"bytes": {"false_accepts": 0, "false_rejects": 2}, "fresh": {"false_accepts": 0, "false_rejects": 0}, "reuse_observation": {"false_accepts": 0, "false_rejects": 0}, "reuse_verdict": {"false_accepts": 1, "false_rejects": 1}}}
