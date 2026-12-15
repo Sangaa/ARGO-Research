@@ -1,0 +1,12 @@
+arm                              repaired  pre-fix   claim printed (repaired / pre-fix)
+clean tree                              0        0   True / True
+two pinned revisions swapped            1        0   False / True
+a pinned commit absent                  2        1   False / False
+run outside the repository              2        1   False / False
+
+arms behaving as required: 4/4
+The decisive row is the second: before the repair the validator measured
+`discriminating: False`, printed the claim beneath it, and exited 0.
+SCOPE: these arms bound the validator's REPORTING channel and its
+  behaviour on inputs that contribute nothing. They do not re-verify
+  the depth-2 indexing rule itself, whose figures are unchanged.
