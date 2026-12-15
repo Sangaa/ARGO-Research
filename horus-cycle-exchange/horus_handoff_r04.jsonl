@@ -1,0 +1,11 @@
+{"case": "valid", "dispatch": false, "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "wrong_valid_sibling", "dispatch": false, "exit": 1, "next": null, "status": "HANDOFF_UNRESOLVED"}
+{"case": "wrong_scope", "dispatch": false, "exit": 1, "next": null, "status": "HANDOFF_UNRESOLVED"}
+{"case": "ambiguous", "dispatch": false, "exit": 1, "next": null, "status": "HANDOFF_UNRESOLVED"}
+{"case": "current_stop", "dispatch": false, "exit": 0, "next": null, "status": "STOP_RECORDED"}
+{"case": "authorized_stopped", "dispatch": false, "exit": 1, "next": null, "status": "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION"}
+{"case": "fresh_no_history", "dispatch": false, "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "effect_disappeared", "dispatch": false, "exit": 1, "next": null, "status": "INDEPENDENT_CANDIDATES_IDENTIFIED"}
+{"case": "effect_disappeared_no_history", "dispatch": false, "exit": 0, "next": "A", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "stop_without_packet", "dispatch": false, "exit": 0, "next": null, "status": "STOP_RECORDED"}
+{"case": "PASS", "independent_chat": false, "separate_receiver_process": true, "trusted_control_simulated": true}
