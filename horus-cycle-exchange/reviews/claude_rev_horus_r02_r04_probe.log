@@ -1,0 +1,21 @@
+[ok]   1 every Git blob and SHA256 the R02 and R04 records publish equals the bytes on disk | [('horus_checkpoint_freshness_r02.py', True), ('horus_checkpoint_freshness_r02.jsonl', True), ('horus_handoff_r04.py', True), ('horus_handoff_r04.jsonl', True)]
+[ok]   2 all three pinned members resolve by blob id from this repository | {'install_session_kernel.py': 5212, 'portable/session-kernel-r03.json': 74702, 'portable/library-runtime-r01.json': 64402}
+[ok]   2b every member re-hashes to its pin when read back out of the written zip, not from memory
+[ok]   2c the pins R02 and R04 declare are exactly the installer and kernel capsule written into the rebuilt zip | {'horus_checkpoint_freshness_r02.py': ('f09678c6d9c2c6ad7a0791f999416dfa3d0c3c46', '03a92ebd8c4b4fef910e578b057b0ba9f826b174'), 'horus_handoff_r04.py': ('f09678c6d9c2c6ad7a0791f999416dfa3d0c3c46', '03a92ebd8c4b4fef910e578b057b0ba9f826b174')}
+
+3   harness                              exit  stderr  stdout vs committed .jsonl
+    horus_checkpoint_freshness_r02.py     0     0       byte-identical
+[ok]   3 horus_checkpoint_freshness_r02.py reproduces from a repository-only rebuild: exit 0, empty stderr, stdout byte-identical to the committed record
+    horus_checkpoint_fork_r03.py          0     0       byte-identical
+[ok]   3 horus_checkpoint_fork_r03.py reproduces from a repository-only rebuild: exit 0, empty stderr, stdout byte-identical to the committed record
+    horus_handoff_r04.py                  0     0       byte-identical
+[ok]   3 horus_handoff_r04.py reproduces from a repository-only rebuild: exit 0, empty stderr, stdout byte-identical to the committed record
+
+4   harnesses installing from the delivery zip: 8
+    declaring a PINS mapping (the tool parses these): 2 ['horus_interruption_r01.py', 'horus_retry_condition_r06.py']
+    declaring PIN + INSTALLER scalars instead:        3 ['horus_checkpoint_fork_r03.py', 'horus_checkpoint_freshness_r02.py', 'horus_handoff_r04.py']
+    tool exit per harness: {'horus_checkpoint_fork_r03.py': 2, 'horus_checkpoint_freshness_r02.py': 2, 'horus_handoff_r04.py': 2, 'horus_interruption_r01.py': 0, 'horus_request_boundary_r13.py': 2, 'horus_retrieval_r11.py': 2, 'horus_retry_condition_r06.py': 0, 'horus_tag_retrieval_r12.py': 2}
+[ok]   4 the rebuild tool returns UNVERIFIED with exit 2 -- never a pass -- on every harness whose pins it cannot parse | scalar-form harnesses ['horus_checkpoint_fork_r03.py', 'horus_checkpoint_freshness_r02.py', 'horus_handoff_r04.py']
+[ok]   4b the tool resolves the harnesses that do declare a PINS mapping | PINS-form harnesses ['horus_interruption_r01.py', 'horus_retry_condition_r06.py']
+
+FAILED: none
