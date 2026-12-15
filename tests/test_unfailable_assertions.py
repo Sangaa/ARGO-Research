@@ -319,6 +319,47 @@ class CannotEqualIsSound(unittest.TestCase):
                                           ast.parse(right, mode="eval").body),
                             "%s vs %s not proved unequal" % (left, right))
 
+
+    STARRED = [
+        ("(*(1, 2),)", "(1, 2)"),          # starred subject, runtime arity 2
+        ("(1, 2)", "(*(1, 2),)"),          # the same, sides reversed
+        ("((*(1, 2),),)", "((1, 2),)"),    # nested: the unpacking is one level down
+        ("(*(1,), 2)", "(1, 2)"),          # equal AST arity, shifted positions
+    ]
+
+    def test_unpacking_forfeits_tuple_arity_and_position_reasoning(self):
+        # AST arity is not runtime arity. SEMER, head 07f75f8c: reproduced as 3
+        # false proofs of 7 here before repair, the nested one included -- which is
+        # why the forfeit sits inside the recursive branch and not only at the top.
+        for left, right in self.STARRED:
+            self.assertFalse(
+                _cannot_equal(ast.parse(left, mode="eval").body,
+                              ast.parse(right, mode="eval").body),
+                "%s vs %s claimed as provably unequal" % (left, right))
+            # the fixture only has force if the two really are equal at run time
+            self.assertEqual(eval(left), eval(right),  # noqa: S307 - fixed literals
+                             "fixture does not actually compare equal")
+
+    def test_the_end_to_end_starred_snippets_are_not_flagged(self):
+        for left, right in self.STARRED:
+            src = "seen = {%s}\nassert %s not in seen\n" % (right, left)
+            self.assertEqual(scan(src), [], "starred shape called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_coverage_given_up_on_purpose_a_truly_unequal_starred_pair(self):
+        # `(*(1, 2),)` really is unequal to `(9, 9)`, and the forfeit loses that
+        # proof. Recorded as traded coverage, the same trade as every repair in
+        # this class: a lost flag costs a finding, an inverted verdict costs trust.
+        src = "seen = {(9, 9)}\nassert (*(1, 2),) not in seen\n"
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
+    def test_plain_tuple_reasoning_still_works(self):
+        for left, right in (("(1, 'x')", "(1, 'y')"), ("(1,)", "(1, 2)")):
+            self.assertTrue(_cannot_equal(ast.parse(left, mode="eval").body,
+                                          ast.parse(right, mode="eval").body),
+                            "%s vs %s no longer proved unequal" % (left, right))
+
     def test_the_end_to_end_false_positive_is_gone(self):
         # This assertion raises AssertionError when run; calling it unfailable
         # inverts the verdict, which is worse than missing it.

@@ -223,6 +223,15 @@ def _cannot_equal(a, b):
         except Exception:
             return False
     if isinstance(a, ast.Tuple) and isinstance(b, ast.Tuple):
+        # AST arity is not runtime arity once anything is unpacked: `(*(1, 2),)`
+        # has one element in the tree and two at run time, so comparing lengths
+        # or positions proves nothing. `(*(1, 2),) == (1, 2)` holds while the
+        # length test called them provably unequal -- a third inverted verdict
+        # from this helper (SEMER, head 07f75f8c), reproduced here as 3 false
+        # proofs of 7 before repair. Forfeited rather than modelled; one
+        # genuinely unequal starred pair loses its proof as a result.
+        if any(isinstance(x, ast.Starred) for x in (*a.elts, *b.elts)):
+            return False
         if len(a.elts) != len(b.elts):
             return True
         return any(_cannot_equal(x, y) for x, y in zip(a.elts, b.elts))

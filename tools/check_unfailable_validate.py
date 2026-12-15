@@ -110,6 +110,12 @@ MUST_NOT_FLAG = {
     "u7_globals_rebind.py": ("seen = []\nglobals()['seen'] = [4]\n"
                              "assert 4 not in seen\n"),
     "u7_exec_rebind.py": ("seen = []\nexec('seen = [4]')\nassert 4 not in seen\n"),
+    # AST arity is not runtime arity: `(*(1, 2),)` is one element in the tree and
+    # two at run time. Three false proofs at head 07f75f8c (SEMER), both sides and
+    # nested. All of these raise when run.
+    "u7_starred_subject.py": "seen = {(1, 2)}\nassert (*(1, 2),) not in seen\n",
+    "u7_starred_key.py": "seen = {(*(1, 2),)}\nassert (1, 2) not in seen\n",
+    "u7_starred_nested.py": "seen = {((1, 2),)}\nassert ((*(1, 2),),) not in seen\n",
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
