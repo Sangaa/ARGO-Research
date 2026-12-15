@@ -152,6 +152,18 @@ jobs:
       - name: the unfailable-assertion detector must itself discriminate
         run: python3 tools/check_unfailable_validate.py
 
+      # Third member of the same family, added 2026-12-15. The two steps above
+      # ask whether a script CAN fail and whether its assertions can; this one
+      # is about the arms a reviewer writes to attack a record. A mutation that
+      # cannot change any outcome, reported as a missing guard, is a false
+      # finding, and this seat published exactly that on 2026-12-15 -- so the
+      # driver classifies an arm by BOTH the exit and the output, and refuses
+      # (exit 2) rather than passing when no arm moved either. Only the
+      # validator runs here: the driver needs a per-review spec and has no
+      # repository-wide sweep to perform.
+      - name: the mutation-arm driver must itself discriminate
+        run: python3 tools/check_mutation_arms_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
