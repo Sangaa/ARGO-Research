@@ -1,0 +1,14 @@
+{"files": 12, "pins": 2, "stage": "install"}
+{"effect": false, "policy": "snapshot_hash", "selected": true, "source_valid": false, "stage": "missing", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"effect": false, "policy": "snapshot_hash", "selected": true, "source_valid": false, "stage": "irrelevant_edit", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"effect": false, "policy": "snapshot_hash", "selected": true, "source_valid": false, "stage": "wrong_payload", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 9}
+{"effect": true, "policy": "snapshot_hash", "selected": true, "source_valid": true, "stage": "correct_payload", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 0}
+{"effect": false, "policy": "constant", "selected": true, "source_valid": false, "stage": "missing", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"effect": false, "policy": "constant", "selected": false, "source_valid": false, "stage": "irrelevant_edit", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"effect": false, "policy": "constant", "selected": false, "source_valid": false, "stage": "wrong_payload", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"effect": false, "policy": "constant", "selected": false, "source_valid": true, "stage": "correct_payload", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"effect": false, "policy": "task_predicate", "selected": true, "source_valid": false, "stage": "missing", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"effect": false, "policy": "task_predicate", "selected": false, "source_valid": false, "stage": "irrelevant_edit", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"effect": false, "policy": "task_predicate", "selected": false, "source_valid": false, "stage": "wrong_payload", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"effect": true, "policy": "task_predicate", "selected": true, "source_valid": true, "stage": "correct_payload", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 0}
+{"automatic_dispatch": false, "independent_chat": false, "stage": "PASS", "totals": {"constant": {"attempts": 1, "delivered": false, "failures": 1}, "snapshot_hash": {"attempts": 4, "delivered": true, "failures": 3}, "task_predicate": {"attempts": 2, "delivered": true, "failures": 1}}}
