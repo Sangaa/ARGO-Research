@@ -70,6 +70,7 @@ def main():
                 require(p.returncode==0,'worker failed')
             valid=project(dst.read_bytes(),True)==('A',1)
             require(valid==(policy=='bound'),'TOCTOU mismatch')
+            if policy=='bound': require(dst.read_bytes()==BASE,'bound worker did not preserve checked bytes')
             emit(policy=policy,case='change_after_check',exit=p.returncode,competitor_exit=other.returncode,consumed_valid=valid,current_input_valid=False)
         emit(result='PASS',totals=totals,independent_chat=False,kernel_modified=False)
 

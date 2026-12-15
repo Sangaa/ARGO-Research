@@ -1,0 +1,36 @@
+subject lane: /tmp/claude-0/-home-claude/5d5dee9b-6599-5430-824b-d9f1017611aa/scratchpad/lane10
+[PASS] C1 source blob -- ce527db0888569b4166c2aeb37d451a6b750b506
+[PASS] C1 source sha256
+[PASS] C1 stdout blob -- f747617e64f1abcdfac2a394a2e58bb21af99287
+[PASS] C1 stdout sha256
+[PASS] C1 the record publishes the retracted first run as a distinct blob
+[PASS] C2 untreated exit 0 -- rc=0 
+[PASS] C2 stdout byte-identical to committed JSONL -- len 3392 vs 3392
+[PASS] C2 identical on a second consecutive run
+[PASS] C3 prior stock oracle for same
+[PASS] C3 prior stock oracle for format
+[PASS] C3 prior stock oracle for note_changed
+[PASS] C3 prior stock oracle for qty_changed
+[PASS] C3 prior stock oracle for both_changed
+[PASS] C3 prior stock oracle for wrong_id
+[PASS] C3 published comparison table reproduces independently -- {'bytes': (0, 2), 'reuse_verdict': (1, 1), 'fresh': (0, 0), 'reuse_observation': (0, 0)}
+[PASS] C3b fresh and reuse_observation agree on all six cases -- [('same', 0, 0), ('format', 0, 0), ('note_changed', 23, 23), ('qty_changed', 0, 0), ('both_changed', 23, 23), ('wrong_id', 23, 23)]
+[PASS] C3b so the main loop distinguishes them in 0 of 6 cases; only the stale-packet control separates them
+[PASS] C4a release verdict stops reading the note :: anchor unique before mutation -- count=1
+[PASS] C4a release verdict stops reading the note -> harness fails: True -- rc=1 msg=RuntimeError: comparison mismatch
+[PASS] C4b stale digest checked only after the output exists :: anchor unique before mutation -- count=1
+[PASS] C4b stale digest checked only after the output exists -> harness fails: True -- rc=1 msg=RuntimeError: stale packet accepted
+[PASS] C4c worker leaves an output behind on reject :: anchor unique before mutation -- count=1
+[PASS] C4c worker leaves an output behind on reject -> harness fails: True -- rc=1 msg=RuntimeError: exit/effect mismatch
+[PASS] C4d verdict cache drops contract identity from its key :: anchor unique before mutation -- count=1
+[PASS] C4d verdict cache drops contract identity from its key -> harness fails: True -- rc=1 msg=RuntimeError: scoped cache aliases contracts
+[PASS] C4e schema check stops rejecting wrong types :: anchor unique before mutation -- count=1
+[PASS] C4e schema check stops rejecting wrong types -> harness fails: False -- rc=0 msg=
+       NOTE C4e: the fixture carries no wrong-typed input, so removing the schema check is INERT by construction. Reported as an untested dimension, not as a missing guard.
+[PASS] C5 control: fresh parse rejects the draft note (exit 23, no output) -- (23, False)
+[PASS] C5 control: honest packet reuse also rejects it (exit 23, no output) -- (23, False)
+[PASS] C5 FALSIFIER: an altered observation with a MATCHING digest is accepted and produces output -- (0, True)
+       NOTE: the digest binds the BYTES, not the parsed fields. R10 states this as a boundary; it is now MEASURED, and it is the exact arm R10 names as its next falsifier.
+[PASS] C5 bound: the same altered packet against DIFFERENT bytes is still refused at the digest (exit 24, no output) -- rc=24
+
+0 check(s) FAILED: none
