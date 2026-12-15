@@ -54,14 +54,37 @@ def can_fail(tree: ast.AST) -> bool:
 
 def main(argv) -> int:
     roots = [pathlib.Path(p) for p in argv[1:]] or [pathlib.Path(".")]
-    files = sorted({f for r in roots
-                    for f in ([r] if r.is_file() else r.rglob("*.py"))
-                    if not SKIP_DIRS.intersection(f.parts)})
+
+    # A named root that contributes nothing is reported, never absorbed.
+    # HORUS measured (2026-12-15, #325) that a valid file beside a MISSING one
+    # answered PASS: the missing path is not a file, so it was globbed as a
+    # directory, matched nothing, and vanished. A file beside an EMPTY directory
+    # did the same. He asked for a coverage policy; this is it -- a root the
+    # caller named and got no coverage for is UNVERIFIED, because silence about
+    # unscanned input is what produced every defect found in these tools today.
+    # A shell glob that expands to nothing is the caller's business; a literal
+    # root is not.
+    missing = [r for r in roots if not r.exists()]
+    empty = []
+    files = set()
+    for r in roots:
+        if not r.exists():
+            continue
+        got = {f for f in ([r] if r.is_file() else r.rglob("*.py"))
+               if not SKIP_DIRS.intersection(f.parts)}
+        if not got:
+            empty.append(r)
+        files |= got
+    files = sorted(files)
+
     blind, unreadable = [], []
     for f in files:
         try:
+            # UnicodeDecodeError is a ValueError, not an OSError, so an
+            # undecodable file used to escape this handler and crash with a
+            # traceback instead of a verdict -- also HORUS, same round.
             tree = ast.parse(f.read_text(encoding="utf-8"))
-        except (SyntaxError, OSError):
+        except (SyntaxError, OSError, UnicodeDecodeError, ValueError):
             unreadable.append(f)
             continue
         if not can_fail(tree):
@@ -82,12 +105,16 @@ def main(argv) -> int:
     # or over a file that would not parse, is this tool's own defect wearing the
     # shape it was written to find -- and it shipped that way for two weeks.
     # TOTO found it (2026-12-15, #325) by handing it a path that does not exist.
-    if not files or unreadable:
+    if not files or unreadable or missing or empty:
         print()
+        for r in missing:
+            print(f"UNVERIFIED: named root does not exist: {r}")
+        for r in empty:
+            print(f"UNVERIFIED: named root contributed no Python file: {r}")
         if not files:
             print("UNVERIFIED: no Python file was read, so there is nothing to")
             print("  report on. This is not an absence result.")
-        else:
+        elif unreadable:
             print(f"UNVERIFIED: {len(unreadable)} file(s) could not be parsed, so")
             print("  'no blind probes' would be a claim about files nobody read:")
             for f in unreadable:
