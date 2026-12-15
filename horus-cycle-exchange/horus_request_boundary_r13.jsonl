@@ -1,0 +1,12 @@
+{"case": "retrieve", "hits": ["research-route-checkpoint-precision-20261127-r04", "bind-protection-evidence-to-target-repository-20261203", "author-owned-closure-through-cross-seat-reuse-20261214"], "lookups": 1, "status": "CANDIDATES"}
+{"case": "translate", "hits": [], "lookups": 0, "status": "NO_SEARCH"}
+{"case": "format", "hits": [], "lookups": 0, "status": "NO_SEARCH"}
+{"case": "ambiguous", "hits": [], "lookups": 0, "status": "UNRESOLVED"}
+{"case": "assess", "hits": ["research-route-checkpoint-precision-20261127-r04", "bind-protection-evidence-to-target-repository-20261203", "author-owned-closure-through-cross-seat-reuse-20261214"], "lookups": 1, "status": "ASSESSMENT_REQUIRED"}
+{"case": "exclude", "hits": ["bind-protection-evidence-to-target-repository-20261203", "author-owned-closure-through-cross-seat-reuse-20261214", "reported-run-is-not-execution-evidence-until-observed-20261129"], "lookups": 1, "status": "CANDIDATES"}
+{"case": "unknown_mode", "hits": [], "lookups": 0, "status": "INVALID_REQUEST"}
+{"case": "unknown_exclusion", "hits": [], "lookups": 0, "status": "INVALID_REQUEST"}
+{"case": "empty_query", "hits": [], "lookups": 0, "status": "INVALID_REQUEST"}
+{"case": "misrouted_translation", "hits": ["research-route-checkpoint-precision-20261127-r04", "bind-protection-evidence-to-target-repository-20261203", "author-owned-closure-through-cross-seat-reuse-20261214"], "lookups": 1, "status": "CANDIDATES"}
+{"case": "lost_exclusion", "hits": ["research-route-checkpoint-precision-20261127-r04", "bind-protection-evidence-to-target-repository-20261203", "author-owned-closure-through-cross-seat-reuse-20261214"], "lookups": 1, "status": "CANDIDATES"}
+{"actual_lookups": 5, "applicability_decided": false, "cases": 11, "executed_experience": false, "intent_inferred": false, "result": "PASS"}
