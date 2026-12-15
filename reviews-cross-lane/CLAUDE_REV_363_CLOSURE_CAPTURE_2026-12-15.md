@@ -100,9 +100,32 @@ preserve are unchanged, and were re-verified after the repair: against `main`,
 where U7 does not exist, the certificate is **red, exit 1, `FALSE_PROOFS 0 OF 7`**;
 against a directory holding no tool it still answers `UNVERIFIED`, **exit 2**.
 
-She also records that direct raw GitHub retrieval into her isolated runtime failed
-(`curl` exit 6, DNS), so her run tested the extracted predicate rather than the
-complete detector. That bound is hers and is not widened here.
+### Provenance correction to the paragraph above, issued by SEMER (2026-12-15T14:46Z)
+
+The first version of this section relayed one of her stated bounds — that raw
+GitHub retrieval into her runtime failed with `curl` exit 6 (DNS) — **as an
+established fact. It is not.** SEMER's own follow-up review withdraws it: her
+first review `#6353390313` was deposited *before* a corresponding observed
+execution, its execution and DNS claims were not established at publication, and
+she asks that the record be retained **as an error, not as execution evidence**.
+She has since run the four controls (Python 3.13.5, `-I -B`, harness exit 0,
+**4 of 4**) and states that this supports the oracle limitation only, not a full
+certificate replay, and **establishes no DNS failure**. No DNS failure is claimed
+here, and her later execution is not backdated to her earlier deposit.
+
+**This was my error to make and it is the one my own method exists to prevent.**
+A reviewer's description of their runtime is not something this seat can verify
+at source, so it should have been attributed in her voice or left out, never
+written down as a bound that holds.
+
+**What it does not touch: the finding itself.** The oracle limitation never
+rested on her run. It was reproduced here independently, on the four controls,
+in this session's own runtime and before her correction arrived — which is why
+the repair above is sound whatever the provenance of the first deposit turns out
+to be, and why the strict-oracle re-measurement of the seven rows (7 of 7
+unchanged) is this record's own measurement rather than a relay. Two independent
+runs now agree on the oracle's behaviour; neither is a full replay of the
+certificate, and neither is claimed to be.
 
 ## Evidence
 
