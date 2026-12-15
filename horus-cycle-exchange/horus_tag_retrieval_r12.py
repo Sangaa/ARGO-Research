@@ -65,5 +65,5 @@ def main(package):
             m['precision_returned']=round((m['returned']-m['irrelevant'])/max(1,m['returned']),4);m['mean_recall_at3']=round(m.pop('recall_sum')/m['positive'],4)
         print(json.dumps(dict(totals=totals,scope='8 pinned cards, 18 exposed development queries',independent=False),sort_keys=True))
         # Remove intended card; still return any actual matching distractor; no invention.
-        q=CASES[4][0]; hits=phrase(q,ids[3]);check(ids[3] not in hits,'absent target returned');print(json.dumps(dict(control='remove_target',query=q,hits=hits),ensure_ascii=False))
+        q=CASES[4][0]; check(ids[3] in phrase(q),'present target missing'); hits=phrase(q,ids[3]);check(hits==[],'unexpected candidate for removed-target fixture');print(json.dumps(dict(control='remove_target',query=q,hits=hits),ensure_ascii=False))
 if __name__=='__main__': main(Path(sys.argv[1]))
