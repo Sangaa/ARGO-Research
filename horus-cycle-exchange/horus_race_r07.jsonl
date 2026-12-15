@@ -1,0 +1,4 @@
+{"case": "solo", "competitor_exit": null, "destination_preserved": true, "effect_owner": "worker", "exit_only_done": true, "guard_status": "END_OR_WAIT_CONSISTENT", "observed_state": "DONE", "retry_offered": false, "worker_exit": 0}
+{"case": "equivalent", "competitor_exit": 0, "destination_preserved": true, "effect_owner": "competitor", "exit_only_done": false, "guard_status": "END_OR_WAIT_CONSISTENT", "observed_state": "DONE", "retry_offered": false, "worker_exit": 17}
+{"case": "conflict", "competitor_exit": 0, "destination_preserved": true, "effect_owner": "competitor", "exit_only_done": false, "guard_status": "END_OR_WAIT_CONSISTENT", "observed_state": "WAITING", "retry_offered": false, "worker_exit": 17}
+{"actual_race": true, "automatic_dispatch": false, "independent_chat": false, "result": "PASS"}
