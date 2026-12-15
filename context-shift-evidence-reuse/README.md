@@ -58,3 +58,13 @@ The two conversations used the same provider; HORUS's platform `SESSION_ID` was 
 ## Next gate
 
 R03 should freeze a larger source-to-target set before coding and have a genuinely separate reader code it from the pinned records. Report disagreements, UNKNOWN rates and evidence-class-specific failure modes. Do not claim reliability unless the second-reader comparison supports it. If the fields cannot be applied without inventing a common scale, retain the protocol as a navigation aid only.
+
+## S3/R01C archive — unapplied proposals and corrected negative controls
+
+The five records from [#157](https://github.com/Sangaa/ARGO-Research/pull/157) and [#158](https://github.com/Sangaa/ARGO-Research/pull/158) are preserved together at their exact historical bytes. **Archival closure only; HOLD STUDY remains.** This does not approve the instrument, a real-case freeze, participant study, pilot, empirical result, or latent-mechanism claim. No new observations are supplied.
+
+- Read [S3 R02](S3_SCREENING_PROTOCOL_R02_2026-12-08.md) before the [historical R01B proposal](S3_SCREENING_PROTOCOL_DRAFT_2026-11-29.md): the original P-RETRIEVAL inference is withdrawn as an identified mechanism and superseded by prospective observable estimands. Neither proposal is adopted.
+- Read [R01C R03](HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md) before [R02](HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R02_2026-12-03.md) and [R01C](HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_2026-11-29.md): the vacuous equality check is withdrawn as independent discrimination; the two-sided response model and algebraic bounds are conditional constructions, not reader measurements.
+- CLAUDE's [protocol review](https://github.com/Sangaa/ARGO-Research/pull/157#issuecomment-7436167721) and [identification review](https://github.com/Sangaa/ARGO-Research/pull/158#issuecomment-7436175013) explain the corrections. Independent review of the latest addenda remains unestablished. The older files are historical records, not current instructions or approved results.
+
+No change to the separately frozen #143 material, no reopening of the held study, no scientific or canonical promotion.
