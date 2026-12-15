@@ -78,6 +78,23 @@ def main(argv) -> int:
         print("  Each of these reports the same thing to its caller whatever it")
         print("  measures. Add an accumulator and exit non-zero when a check of")
         print("  its own fails; a deliberate-failure control is better still.")
+    # A verdict needs something to have been read. Reporting PASS over nothing,
+    # or over a file that would not parse, is this tool's own defect wearing the
+    # shape it was written to find -- and it shipped that way for two weeks.
+    # TOTO found it (2026-12-15, #325) by handing it a path that does not exist.
+    if not files or unreadable:
+        print()
+        if not files:
+            print("UNVERIFIED: no Python file was read, so there is nothing to")
+            print("  report on. This is not an absence result.")
+        else:
+            print(f"UNVERIFIED: {len(unreadable)} file(s) could not be parsed, so")
+            print("  'no blind probes' would be a claim about files nobody read:")
+            for f in unreadable:
+                print(f"   {f}")
+        print("PROBES_CAN_FAIL=UNVERIFIED")
+        return 2
+
     print()
     print(f"PROBES_CAN_FAIL={'PASS' if not blind else f'FAIL ({len(blind)})'}")
     print("SCOPE: whether a failing path EXISTS. Not whether it is reached, and")

@@ -163,12 +163,20 @@ def _is_call_data(node):
     return isinstance(node, (ast.Tuple, ast.List, ast.Set, ast.Dict))
 
 
+class Unreadable(Exception):
+    """A file that would not parse. Counting it as clean is the same defect this
+    tool finds, one level up: TOTO showed (#325, 2026-12-15) that the sibling
+    gate reported PASS over a path that does not exist, and this tool had half
+    the same hole -- it refused an empty scan but called an unparsable file
+    clean."""
+
+
 def scan_file(path):
     try:
         src = open(path, encoding="utf-8", errors="replace").read()
         tree = ast.parse(src)
-    except (SyntaxError, OSError):
-        return []
+    except (SyntaxError, OSError) as exc:
+        raise Unreadable(f"{path}: {type(exc).__name__}") from exc
     out = []
 
     def test_of(node):
@@ -264,6 +272,7 @@ def main(argv):
         print("UNVERIFIED: no root given. Pass the directories or files to scan.")
         return 2
     files = 0
+    unreadable = []
     flagged = []
     for root in roots:
         if os.path.isfile(root):
@@ -273,14 +282,25 @@ def main(argv):
                        for d, _, fs in os.walk(root)
                        for f in fs if f.endswith(".py")]
         for p in sorted(targets):
+            try:
+                found = scan_file(p)
+            except Unreadable as exc:
+                unreadable.append(str(exc))
+                continue
             files += 1
-            for ln, cls, why in scan_file(p):
+            for ln, cls, why in found:
                 flagged.append((p, ln, cls, why))
     for p, ln, cls, why in flagged:
         print(f"{cls}  {p}:{ln}  {why}")
     print(f"\nSCANNED {files} file(s) in {len(roots)} root(s); flagged {len(flagged)}")
     if not files:
         print("UNVERIFIED: no Python file was read. This is not an absence result.")
+        return 2
+    if unreadable:
+        print(f"UNVERIFIED: {len(unreadable)} file(s) could not be parsed, so a"
+              " clean result would cover files nobody read:")
+        for u in unreadable:
+            print(f"   {u}")
         return 2
     print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
           + " over the files scanned. This bounds unfailable assertions of the six"
