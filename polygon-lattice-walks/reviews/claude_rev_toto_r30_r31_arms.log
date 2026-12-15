@@ -1,0 +1,22 @@
+R30 probe sha256 a6a347da5b9a21b1 (2264 B)
+R31 probe sha256 5d832d14bffc0c73 (2559 B)
+
+R30 M01 minimax layer m        FIRED      exit 1; assert 0<w<1 [1 site(s)]
+R30 M02 threshold denominator  CRASH      exit 1 without AssertionError: ZeroDivisionError: Fraction(1, 0)
+R30 M03 vertical scale         NON-FALSIFYING output changed; every asserted relation still holds in the mutated family -> not a guard gap
+R30 M04 illegal 2-layer edge   FIRED      exit 1; assert reachable(q,w) and not reachable(q,w,True) [1 site(s)]
+R30 M05 scaffold constant e    NON-FALSIFYING output changed; every asserted relation still holds in the mutated family -> not a guard gap
+R30 M10 balanced bound         FIRED      exit 1; assert a*a+b*b<=r**2 [1 site(s)]
+R30 M11 exhibited path length  FIRED      exit 1; assert max(needed(q,*u) for u in path)==w [1 site(s)]
+R30 M12 w halved               FIRED      exit 1; assert delta<=2*r*w+w*w [1 site(s)]
+R30 M13 w doubled              FIRED      exit 1; assert delta>=r*w+w*w/4 [1 site(s)]
+R31 M06 layer min -> max       FIRED      exit 1; assert z==min(map(w,candidates))==w(path[n]);layers.append(z) [1 site(s)]
+R31 M07 path turn point +1     FIRED      exit 1; assert z==min(map(w,candidates))==w(path[n]);layers.append(z) [1 site(s)]
+R31 M08 need sign              FIRED      exit 1; assert z==min(map(w,candidates))==w(path[n]);layers.append(z) [1 site(s)]
+R31 M09 abstract graph weight  FIRED      exit 1; assert shortest('s','t',graph.__getitem__,w.__getitem__,max)==2 [1 site(s)]
+R31 M14 active weight >0 -> >=0 FIRED      exit 1; assert shortest(s,t,a,lambda u:int(w(u)>=0),lambda x,y:x+y)==q [1 site(s)]
+R31 M15 path turn point -1     FIRED      exit 1; assert shortest(s,t,a,w,max)==P==need(q,0,m) [1 site(s)]
+R31 M16 endpoint (1,q)->(1,q-1) INERT      output byte-identical -> mutation changed nothing
+
+fired 12 / inert 1 / non-falsifying 2 / unguarded-or-missing 0 / total 16
+[RESULT] 12 falsifying mutations all caught at their intended assertion; 3 could not fire by construction and are classified, not counted as gaps
