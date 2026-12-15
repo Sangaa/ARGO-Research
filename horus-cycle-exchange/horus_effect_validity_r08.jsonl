@@ -1,0 +1,6 @@
+{"actual_input_matches": false, "case": "stale_observation", "decision": "B", "exit": 0}
+{"case": "blind_consumer", "contract_matches": false, "exit": 0, "output_exists": true}
+{"case": "checked_consumer", "exit": 23, "output_exists": false}
+{"case": "fresh_conflict", "exit": 1, "independent_candidates": ["C"], "next": null, "status": "INDEPENDENT_CANDIDATES_IDENTIFIED"}
+{"case": "restored_input", "contract_matches": true, "decision": "B", "worker_exit": 0}
+{"automatic_dispatch": false, "independent_chat": false, "result": "PASS"}
