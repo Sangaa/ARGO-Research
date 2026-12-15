@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""The unfailable-assertion detector must itself be able to report FLAGGED.
+
+WHY THIS EXISTS, and why it is not optional. `tools/unfailable_assertions.py`
+is a gate step. A gate step that cannot fail is the exact defect it was written
+to find, so running it proves nothing unless something proves it still bites.
+This mirrors `check_probes_can_fail_validate.py`, which exists for the same
+reason one layer down.
+
+It writes known-defective and known-clean sources to a temporary directory and
+requires the detector to separate them, including the shapes that defeated
+version 2 of the detector while it reported zero flags over 1,034 files.
+
+    python3 -I tools/check_unfailable_validate.py
+"""
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DETECTOR = os.path.join(HERE, "unfailable_assertions.py")
+
+MUST_FLAG = {
+    "u1_constant_true.py": "def check(c, l=''):\n    assert c, l\ncheck(True, 'x')\n",
+    "u2_or_true.py": "x = 1\nassert x == 2 or True\n",
+    "u3_and_false.py": "x = 1\nassert x == 1 and False\n",
+    "u4_literals.py": "assert 1 == 1\n",
+    "u5_swallowing_helper.py": "def check(cond, label=''):\n    pass\nx = 1\ncheck(x == 2, 'y')\n",
+    "u6_not_false.py": "assert not False\n",
+    "u6_truthy_string.py": "assert 'a message'\n",
+    "u6_foldable_call.py": "assert bool(True)\n",
+    "u6_conditional.py": "x = 1\nassert x == 2 if False else True\n",
+    "u6_via_helper.py": "def check(c, l=''):\n    assert c, l\ncheck(not False, 'x')\n",
+}
+
+MUST_NOT_FLAG = {
+    "real_assert.py": "x = 2\ny = 2\nassert x == y\n",
+    "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
+    "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
+    "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
+                             "    pass\nelse:\n    assert False, 'must be rejected'\n"),
+    "variable_negation.py": "flag = False\nassert not flag\n",
+    "len_of_a_variable.py": "items = []\nassert len(items) > 0\n",
+    "reporting_helper.py": ("def check(cond, label=''):\n"
+                            "    print(('PASS ' if cond else 'FAIL ') + label)\n"
+                            "    if not cond:\n        raise AssertionError(label)\n"),
+    "unfoldable_call.py": "def g():\n    return True\nassert g()\n",
+    "fail_marker_via_helper.py": ("def check(c, l=''):\n    assert c, l\n"
+                                  "def g():\n    pass\ntry:\n    g()\n"
+                                  "except ValueError:\n    pass\nelse:\n"
+                                  "    check(False, 'should have refused')\n"),
+    "fixture_given_test_input.py": ("class C:\n    def check(self, data):\n"
+                                    "        return len(data)\n"
+                                    "C().check([{'seq': 0}])\n"),
+}
+
+
+def run(path):
+    p = subprocess.run([sys.executable, "-I", DETECTOR, path],
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout
+
+
+def main():
+    bad = []
+    with tempfile.TemporaryDirectory() as d:
+        for name, src in MUST_FLAG.items():
+            path = os.path.join(d, name)
+            with open(path, "w") as fh:
+                fh.write(src)
+            rc, out = run(path)
+            ok = rc == 1 and "FLAGGED" in out
+            print(("  flagged    " if ok else "  MISSED    ") + name)
+            if not ok:
+                bad.append(f"{name}: expected FLAGGED, got rc={rc}")
+            os.unlink(path)
+
+        for name, src in MUST_NOT_FLAG.items():
+            path = os.path.join(d, name)
+            with open(path, "w") as fh:
+                fh.write(src)
+            rc, out = run(path)
+            ok = rc == 0 and "CLEAN" in out
+            print(("  clean      " if ok else "  FALSE POSITIVE on ") + name)
+            if not ok:
+                bad.append(f"{name}: expected CLEAN, got rc={rc}\n{out}")
+            os.unlink(path)
+
+    total = len(MUST_FLAG) + len(MUST_NOT_FLAG)
+    if bad:
+        for b in bad:
+            print("  " + b)
+        print(f"UNFAILABLE_DETECTOR_DISCRIMINATES=FAIL  {len(bad)} of {total}")
+        return 1
+    print(f"UNFAILABLE_DETECTOR_DISCRIMINATES=PASS  {len(MUST_FLAG)} defective "
+          f"separated from {len(MUST_NOT_FLAG)} clean")
+    print("SCOPE: that the detector still separates these shapes. Not that its "
+          "six classes cover every unfailable assertion -- the known gaps are "
+          "recorded as tests in tests/test_unfailable_assertions.py.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
