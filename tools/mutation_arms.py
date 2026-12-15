@@ -158,6 +158,12 @@ UNATTRIBUTED = 'FAILED_UNATTRIBUTED'
 # looks like for this subject. THOTH's counterexample, turned into a control.
 SABOTAGE = 'import nonexistent_argo_dependency_123  # mutation_arms sabotage control\n'
 
+# Failures the screen exists to exclude, whatever else about them differs from the
+# control. THOTH, ARGO-Research#379: a dependency break AFTER the subject has
+# printed has a different signature from the prepended control and is still a
+# dependency break, so matching the control is too narrow a test.
+DEPENDENCY_FAILURES = ('ModuleNotFoundError', 'ImportError')
+
 
 class Unverified(Exception):
     """Raised for every condition under which no verdict may be published."""
@@ -347,9 +353,14 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
         elif sabotage_sig is None:
             verdict, attribution = (UNATTRIBUTED,
                                     'sabotage control could not be calibrated, screen unavailable')
+        elif _final_exception(err) in DEPENDENCY_FAILURES:
+            verdict, attribution = (UNATTRIBUTED,
+                                    'failure is a dependency failure (%s), which this '
+                                    'screen cannot tell from the control'
+                                    % _final_exception(err))
         elif _signature(rc, out, err) == sabotage_sig:
             verdict, attribution = (UNATTRIBUTED,
-                                    'failure matches the guard-irrelevant sabotage control')
+                                    'failure matches the prepended-import control exactly')
         elif witness is not None:
             where = 'stdout' if witness in out else ('stderr' if witness in err else None)
             if where is None:
@@ -358,7 +369,8 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
                 verdict, attribution = (FIRES,
                                         'witness text observed on %s, not a cause' % where)
         else:
-            verdict, attribution = FIRES, 'distinguishable from a load break'
+            verdict, attribution = (FIRES, 'not a dependency failure, and unlike '
+                                           'the prepended-import control')
     elif out == baseline_out:
         verdict = NO_CHANGE
     else:
@@ -457,7 +469,8 @@ def main(argv=None):
               'PASS on its own.\n  FIRES means the failure is distinguishable from a '
               'load break -- NOT that a\n  guard fired. An arm carrying a witness '
               'the guard emits says more; an arm\n  whose failure matches the '
-              'sabotage control says nothing and is never a PASS.\n  A witness is '
+              'dependency failure, or the prepended-import control, says nothing '
+              'and is never a PASS.\n  A witness is '
               'matched only after the load-break screens, and the tool reports\n  '
               'whether it was found on stdout or stderr -- a runtime traceback echoes '
               'the\n  line that raised, so a witness seen only on stderr may be that '

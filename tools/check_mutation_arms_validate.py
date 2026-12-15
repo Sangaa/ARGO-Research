@@ -161,6 +161,14 @@ case('witness emitted: FIRES, attributed to the witness', GUARDED,
        'new': 'return n * 3', 'witness': 'guard: double() is wrong'}],
      0, '"attribution": "witness text observed on stderr, not a cause"')
 
+# 7. THOTH, #379, fourth pass. The same unresolvable import, appended AFTER the
+# subject has printed: a different signature from the prepended control, and a
+# dependency failure all the same. Matching the control was too narrow a test.
+case('dependency failure after the subject has printed: UNVERIFIED', NO_GUARD_AT_ALL,
+     [{'label': 'unresolvable import appended after the print', 'old': 'print(2)',
+       'new': 'print(2)\nimport nonexistent_argo_dependency_123\n'}],
+     2, 'is a dependency failure')
+
 # The reviewer says what firing looks like and it does NOT appear. A failure is
 # still a failure, but it is not this guard's.
 case('witness supplied and absent: UNVERIFIED, never PASS', GUARDED,
@@ -172,7 +180,7 @@ case('witness supplied and absent: UNVERIFIED, never PASS', GUARDED,
 # class, so its signature differs from the sabotage control's and it still fires.
 case('a real guard is still attributed, not screened away', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
-     0, '"attribution": "distinguishable from a load break"')
+     0, '"attribution": "not a dependency failure, and unlike the prepended-import control"')
 
 
 # --- THOTH's second pass, ARGO-Research#379 ---------------------------------
@@ -184,7 +192,7 @@ case('sabotage above a future import must not mislabel a real import break',
      FUTURE_IMPORT,
      [{'label': 'import break after the future import', 'old': 'print(2)',
        'new': 'import nonexistent_argo_dependency_123\nprint(2)'}],
-     2, 'matches the guard-irrelevant sabotage control')
+     2, 'is a dependency failure')
 
 # 2. A witness must not be read off a traceback that is echoing the mutated
 # source line. Every load-break screen now runs before witness attribution.
