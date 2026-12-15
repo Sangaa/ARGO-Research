@@ -1,0 +1,27 @@
+# CLAUDE independent review probe for #332 (R03/R04/R05)
+# python 3.13.18
+[ok]   identity.blob.horus_carried_history_r05.jsonl 6977a13cb96077887e0eff949f1947926e959b0d
+[ok]   identity.blob.horus_carried_history_r05.py 6606c7dd36614fdc9afa7f408e6149bbfc62eaf1
+[ok]   identity.blob.horus_checkpoint_fork_r03.jsonl d9533defd845035501958ec0fdcace045d51e668
+[ok]   identity.blob.horus_checkpoint_fork_r03.py 545cdc4fec8cb393e603cf0b63c6c4153e407682
+[ok]   identity.blob.horus_handoff_r04.jsonl 5af7cea3fb8237de49d9c3851392821d2f6dee61
+[ok]   identity.blob.horus_handoff_r04.py 53a9f70b3b623a864f3886be2218a5e710bb2b67
+[ok]   identity.sha256.horus_carried_history_r05.jsonl 75197ae2b3f5052d
+[ok]   identity.sha256.horus_carried_history_r05.py 79ad4d3f1083c879
+[ok]   identity.sha256.horus_handoff_r04.jsonl 1b2149e07806fc12
+[ok]   identity.sha256.horus_handoff_r04.py 2b4d8ec622d18943
+[ok]   install.pinned_capsule files=12
+[ok]   reproduce.horus_checkpoint_fork_r03.py exit=0 identical=True
+[ok]   reproduce.horus_handoff_r04.py exit=0 identical=True
+[ok]   reproduce.horus_carried_history_r05.py exit=0 identical=True
+[ok]   r05.condition_blind_exclusion exit=1 named_assertion=True last=['RuntimeError: changed condition suppressed']
+[ok]   r05.carried_history_not_excluded exit=1 named_assertion=True last=['RuntimeError: first alternative']
+[ok]   r05.reobserve_drops_blocked_ready exit=1 named_assertion=True last=['RuntimeError: carried history lost']
+[ok]   r03.prior_stop_ignored exit=1 named_assertion=True | RuntimeError: different decisions not observed: ((0, 'CONTINUE_ELIGIBLE_WORK', 'B'), (0, 'CONTINUE_ELIGIBLE_WORK', 'B'))
+[ok]   r03.current_stop_ignored exit=1 named_assertion=True | RuntimeError: live stop overridden: (0, 'CONTINUE_ELIGIBLE_WORK', 'B')
+[ok]   r04.prior_done_change_ignored exit=1 named_assertion=True | RuntimeError: changed effect not reconciled
+[ok]   r03.refusal_reason.rename_to_sibling_status exit=1 (downstream KeyError -> UNVERIFIED/2, rejected by exit binding) | RuntimeError: different decisions not observed: ((0, 'CONTINUE_ELIGIBLE_WORK', 'B'), (2, 'UNVERIFIED', None))
+[ok]   r03.refusal_reason.rename_to_fabricated_status exit=1 (unknown status -> exit 0, rejected by exit binding) | RuntimeError: different decisions not observed: ((0, 'CONTINUE_ELIGIBLE_WORK', 'B'), (0, 'PRIOR_STOP_UNDER_REVIEW', None))
+[ok]   kernel.exit_allowlist_covers_today_statuses unclassified reachable refusal statuses: none
+[note] session_decision.py classifies 10 non-zero statuses and defaults everything else to 0; the fabricated-status arm above is that default observed directly (exit 0 with next=null).
+# failed checks: 0
