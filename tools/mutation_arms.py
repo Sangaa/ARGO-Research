@@ -18,7 +18,12 @@ patch one site, run the subject, read the exit code. Each re-derives the
 anchor-uniqueness check, and none of them separates the two ways an arm can come
 back green. So this makes the distinction mechanical:
 
-  FIRES                the subject fails under the mutation. The guard is real.
+  FIRES                the subject fails under the mutation, AND that failure is
+                       distinguishable from the subject simply failing to load.
+                       This is NOT the same as "the guard is real" -- see below.
+  FAILED_UNATTRIBUTED  the subject fails, but its failure cannot be told apart
+                       from a mutation that broke loading rather than tripping
+                       anything. Never a finding, and never publishes a PASS.
   UNGUARDED            the subject still passes and its output CHANGED.
                        Behaviour moved and nothing caught it. This is a finding.
   NO_OBSERVABLE_CHANGE the subject still passes and its output is byte-identical
@@ -28,7 +33,37 @@ UNGUARDED is the class a hand-rolled arm cannot report, because reading only the
 exit code cannot tell it from an arm that did nothing. That is the defect this
 tool exists for.
 
-AND THE LIMIT OF THE THIRD CLASS, measured rather than assumed. The first version
+AND THE LIMIT OF FIRES, found by THOTH rather than by me. On 2026-12-15 THOTH
+posted a bounded executable counterexample against this file at blob
+edc133fd (ARGO-Research#348): subject `print(2)`, arm prepending
+`import nonexistent_argo_dependency_123`. The subject contains no guard of any
+kind. The mutant exits 1 before `print` runs, and this tool reported
+FIRES / MUTATION_ARMS=PASS. The class definition above used to read "the guard
+is real", and in that run it was simply false -- a non-zero exit was being read
+as a guard rejecting the mutation. That is the same confusion this family of
+tools exists to catch, in the instrument itself. THOTH's recommendation, adopted
+verbatim: "retain nonzero exit as observed failure, not verified guard firing;
+use UNVERIFIED when causal evidence is missing."
+
+HOW IT IS SCREENED NOW, and what that is worth. THOTH's counterexample is turned
+into the tool's own negative control. Before any arm runs, the UNTREATED subject
+is sabotaged in a guard-irrelevant way -- an unresolvable import prepended -- and
+the resulting failure SIGNATURE is recorded: exit code, whether stdout was empty,
+and the final exception class in stderr. A failing arm whose signature equals the
+sabotage signature, or whose mutated text will not compile at all, is
+FAILED_UNATTRIBUTED rather than FIRES. This only ever DOWNGRADES a claim. What
+survives the screen is "this failure is distinguishable from a load break",
+which is weaker than "a guard fired" and is all a black-box runner can honestly
+say. THOTH's own trace-based prototype could say more and said plainly why it
+still cannot be trusted: a cooperative subject can forge the evidence.
+
+An arm may carry a `witness`: text the subject emits when its guard rejects the
+mutation. Supplied and present, attribution is `witness`, the strongest class
+available here. Supplied and absent on a failing arm, the arm is
+FAILED_UNATTRIBUTED -- the reviewer said what firing looks like and it did not
+appear.
+
+AND THE LIMIT OF NO_OBSERVABLE_CHANGE, measured rather than assumed. The first version
 of this file called that class INERT and printed "an INERT arm is not a gap".
 Run against a real subject -- HORUS's R09 harness, whose review is on `main` --
 the arm that exposes R09's one real gap came back in that class, because the gap
@@ -63,7 +98,8 @@ USAGE
       "subject": "lane/harness.py",
       "command":  ["python3", "-I", "{subject}", "optional-extra-arg"],
       "timeout":  300,
-      "arms": [{"label": "guard X removed", "old": "exact text", "new": "..."}]
+      "arms": [{"label": "guard X removed", "old": "exact text", "new": "...",
+                 "witness": "optional text the guard prints when it rejects"}]
     }
 
 The subject's directory is copied into a temporary tree and the mutation applied
@@ -71,7 +107,9 @@ to the copy, so `__file__`-relative siblings still resolve and NOTHING in the
 repository is modified. `{subject}` in the command is replaced by the path of
 the copy.
 
-EXIT: 0 PASS (>=1 FIRES, 0 UNGUARDED) | 1 FLAGGED (>=1 UNGUARDED) | 2 UNVERIFIED.
+EXIT: 0 PASS (>=1 attributed FIRES, 0 UNGUARDED) | 1 FLAGGED (>=1 UNGUARDED)
+      | 2 UNVERIFIED. An arm set whose only failures are FAILED_UNATTRIBUTED
+      publishes nothing: exit 2.
 
 SCOPE. It reports whether each described mutation changes the subject's exit or
 its output. It does not know whether a mutation is the RIGHT one to write, it
@@ -92,6 +130,11 @@ MAX_BYTES = 8_000_000
 FIRES = 'FIRES'
 NO_CHANGE = 'NO_OBSERVABLE_CHANGE'
 UNGUARDED = 'UNGUARDED'
+UNATTRIBUTED = 'FAILED_UNATTRIBUTED'
+
+# The guard-irrelevant break used to calibrate what an unattributable failure
+# looks like for this subject. THOTH's counterexample, turned into a control.
+SABOTAGE = 'import nonexistent_argo_dependency_123  # mutation_arms sabotage control\n'
 
 
 class Unverified(Exception):
@@ -125,7 +168,7 @@ def _run(command, subject_copy, timeout):
         raise Unverified('the subject did not finish inside %ss' % timeout)
     except OSError as exc:
         raise Unverified('the subject could not be executed: %s' % exc)
-    return proc.returncode, proc.stdout
+    return proc.returncode, proc.stdout, proc.stderr
 
 
 def _baseline(subject, command, timeout):
@@ -135,7 +178,7 @@ def _baseline(subject, command, timeout):
     for _ in range(2):
         tmp, copy = _copy_subject_dir(subject)
         try:
-            rc, out = _run(command, copy, timeout)
+            rc, out, _err = _run(command, copy, timeout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         if rc != 0:
@@ -148,7 +191,53 @@ def _baseline(subject, command, timeout):
     return outs[0]
 
 
-def _drive_arm(subject, command, timeout, arm, baseline_out):
+def _final_exception(stderr):
+    """The exception class a Python traceback ends on, or None. `raise SystemExit(msg)`
+    prints no class name, so a real guard of that shape returns None -- which is
+    exactly what distinguishes it from an import or syntax break."""
+    lines = [ln for ln in (stderr or '').splitlines() if ln.strip()]
+    if not lines:
+        return None
+    last = lines[-1].strip()
+    head = last.split(':', 1)[0].strip()
+    if head and all(part.isidentifier() for part in head.split('.') if part):
+        if head.endswith(('Error', 'Exception', 'Exit', 'Interrupt', 'Warning')):
+            return head
+    return None
+
+
+def _signature(rc, out, err):
+    return (rc, out == '', _final_exception(err))
+
+
+def _sabotage_signature(subject, command, timeout):
+    """Break the UNTREATED subject in a way no guard of its own could be credited
+    with catching, and record how that failure looks. Returns None when the
+    control does not fail, in which case the screen is unavailable and the tool
+    says so rather than assuming."""
+    text = subject.read_text(encoding='utf-8')
+    tmp, copy = _copy_subject_dir(subject)
+    try:
+        copy.write_text(SABOTAGE + text, encoding='utf-8')
+        rc, out, err = _run(command, copy, timeout)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if rc == 0:
+        return None
+    return _signature(rc, out, err)
+
+
+def _compiles(path, text):
+    if path.suffix != '.py':
+        return True
+    try:
+        compile(text, str(path), 'exec')
+    except Exception:
+        return False
+    return True
+
+
+def _drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig):
     label = arm.get('label') or '<unlabelled>'
     for key in ('old', 'new'):
         if not isinstance(arm.get(key), str) or (key == 'old' and not arm['old']):
@@ -158,20 +247,38 @@ def _drive_arm(subject, command, timeout, arm, baseline_out):
     if hits != 1:
         raise Unverified('arm %r anchors on text occurring %d times, not once; '
                          'the mutation is not the one described' % (label, hits))
+    mutated = text.replace(arm['old'], arm['new'])
+    witness = arm.get('witness')
+    if witness is not None and not isinstance(witness, str):
+        raise Unverified('arm %r has a non-string witness' % label)
     tmp, copy = _copy_subject_dir(subject)
     try:
-        copy.write_text(text.replace(arm['old'], arm['new']), encoding='utf-8')
-        rc, out = _run(command, copy, timeout)
+        copy.write_text(mutated, encoding='utf-8')
+        rc, out, err = _run(command, copy, timeout)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    attribution = None
     if rc != 0:
-        verdict = FIRES
+        if witness:
+            if witness in out or witness in err:
+                verdict, attribution = FIRES, 'witness'
+            else:
+                verdict, attribution = UNATTRIBUTED, 'witness not emitted'
+        elif not _compiles(copy, mutated):
+            verdict, attribution = UNATTRIBUTED, 'mutated subject does not compile'
+        elif sabotage_sig is None:
+            verdict, attribution = UNATTRIBUTED, 'sabotage control did not fail, screen unavailable'
+        elif _signature(rc, out, err) == sabotage_sig:
+            verdict, attribution = (UNATTRIBUTED,
+                                    'failure matches the guard-irrelevant sabotage control')
+        else:
+            verdict, attribution = FIRES, 'distinguishable from a load break'
     elif out == baseline_out:
         verdict = NO_CHANGE
     else:
         verdict = UNGUARDED
     return {'label': label, 'verdict': verdict, 'exit': rc,
-            'output_changed': out != baseline_out}
+            'output_changed': out != baseline_out, 'attribution': attribution}
 
 
 def evaluate(spec_path):
@@ -199,17 +306,33 @@ def evaluate(spec_path):
         raise Unverified('timeout must be a positive integer')
 
     baseline_out = _baseline(subject, command, timeout)
-    results = [_drive_arm(subject, command, timeout, arm, baseline_out) for arm in arms]
-    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0}
+    sabotage_sig = _sabotage_signature(subject, command, timeout)
+    results = [_drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig)
+               for arm in arms]
+    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, UNATTRIBUTED: 0}
     for row in results:
         counts[row['verdict']] += 1
-    if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
+    if counts[FIRES] == 0 and counts[UNGUARDED] == 0 and counts[UNATTRIBUTED] == 0:
         raise Unverified('all %d arm(s) left the subject\'s exit and output '
                          'unchanged, so this arm set has no demonstrated power '
                          'and proves nothing about any guard' % len(results))
+    if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
+        # Name why EACH arm was unattributed. A refusal that does not say which
+        # arm failed how sends the reviewer back to guess, which is the reporting
+        # half of the same defect.
+        why = '; '.join('%s: %s' % (r['label'], r.get('attribution') or 'unattributed')
+                        for r in results if r['verdict'] == UNATTRIBUTED)
+        raise Unverified('%d arm(s) made the subject fail and not one of those '
+                         'failures could be told apart from a mutation that merely '
+                         'broke loading, so no guard firing is established; give the '
+                         'arm a "witness" the guard emits, or write a mutation the '
+                         'subject survives far enough to reject -- [%s]'
+                         % (counts[UNATTRIBUTED], why))
     status = 'FLAGGED' if counts[UNGUARDED] else 'PASS'
     return {'status': status, 'subject': str(subject), 'arms': results,
-            'counts': counts, 'baseline_bytes': len(baseline_out.encode())}
+            'counts': counts, 'baseline_bytes': len(baseline_out.encode()),
+            'sabotage_signature': (None if sabotage_sig is None
+                                   else list(sabotage_sig))}
 
 
 def main(argv=None):
@@ -228,19 +351,27 @@ def main(argv=None):
         print(json.dumps(report, sort_keys=True))
     else:
         for row in report['arms']:
-            print('  %-10s exit=%-3s output_changed=%-5s  %s'
-                  % (row['verdict'], row['exit'], row['output_changed'], row['label']))
+            print('  %-20s exit=%-3s output_changed=%-5s  %s%s'
+                  % (row['verdict'], row['exit'], row['output_changed'], row['label'],
+                     '' if not row.get('attribution') else
+                     '  [%s]' % row['attribution']))
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
-        print('  %d fires, %d with no observable change, %d unguarded, over %d arm(s)'
-              % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], len(report['arms'])))
+        print('  %d attributed fires, %d with no observable change, %d unguarded, '
+              '%d failing but unattributed, over %d arm(s)'
+              % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[UNATTRIBUTED],
+                 len(report['arms'])))
         print('SCOPE: whether each DESCRIBED mutation moves the subject\'s exit or '
               'output.\n  Not whether the right mutations were written, and not a '
               'statement about any\n  guard the reviewer did not attack. '
               'NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY\n  for inertness, not proof '
               'of it: a gap in a quantity the subject never prints\n  lands in that '
               'class. It is never reported as a finding and never\n  publishes a '
-              'PASS on its own.')
+              'PASS on its own.\n  FIRES means the failure is distinguishable from a '
+              'load break -- NOT that a\n  guard fired. An arm carrying a witness '
+              'the guard emits says more; an arm\n  whose failure matches the '
+              'sabotage control says nothing and is never a PASS.\n  (THOTH, '
+              'ARGO-Research#348.)')
     return 1 if report['status'] == 'FLAGGED' else 0
 
 

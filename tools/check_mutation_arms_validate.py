@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Prove that `mutation_arms.py` separates FIRES from INERT from UNGUARDED, and
-refuses rather than passing when an arm set proves nothing.
+Prove that `mutation_arms.py` separates FIRES from INERT from UNGUARDED, refuses
+rather than passing when an arm set proves nothing, and -- since 2026-12-15 --
+refuses to read a failure it cannot attribute as a guard firing.
 
 WHY THIS EXISTS. A gate step that cannot fail is the defect this family of tools
 was written to find, so each tool in it carries a validator that would go red if
@@ -58,6 +59,10 @@ import random
 print("nonce=%d" % random.randrange(10 ** 9))
 raise SystemExit(0)
 '''
+
+# THOTH's counterexample subject: it passes, it is deterministic, and it contains
+# no guard of any kind. Anything this tool says about a guard here is false.
+NO_GUARD_AT_ALL = 'print(2)\n'
 
 CASES = []
 
@@ -122,6 +127,41 @@ case('command never names the subject: UNVERIFIED', GUARDED,
      2, 'never names {subject}', command=['python3', '-I', '-c', 'pass'])
 
 
+# --- attribution: THOTH, ARGO-Research#348 ----------------------------------
+# The counterexample itself. A subject with no guard, broken in a way no guard
+# could be credited with catching. Before the repair this was FIRES / PASS / 0.
+case("THOTH's counterexample: no guard, unresolvable import, must not be a fire",
+     NO_GUARD_AT_ALL,
+     [{'label': 'prepend an unresolvable import', 'old': 'print(2)',
+       'new': 'import nonexistent_argo_dependency_123\nprint(2)'}],
+     2, 'could be told apart')
+
+# A mutation that does not even parse never reached a guard either.
+case('mutated subject does not compile: UNVERIFIED, not FIRES', GUARDED,
+     [{'label': 'break the parse', 'old': 'return n * 2', 'new': 'return n * ('}],
+     2, 'does not compile')
+
+# The strongest attribution the tool offers: the reviewer says what firing looks
+# like and it appears.
+case('witness emitted: FIRES, attributed to the witness', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2',
+       'new': 'return n * 3', 'witness': 'guard: double() is wrong'}],
+     0, '"attribution": "witness"')
+
+# The reviewer says what firing looks like and it does NOT appear. A failure is
+# still a failure, but it is not this guard's.
+case('witness supplied and absent: UNVERIFIED, never PASS', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2',
+       'new': 'return n * 3', 'witness': 'guard: a sentence this subject never prints'}],
+     2, 'witness not emitted')
+
+# And the screen must not eat a real guard: SystemExit(msg) prints no exception
+# class, so its signature differs from the sabotage control's and it still fires.
+case('a real guard is still attributed, not screened away', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     0, '"attribution": "distinguishable from a load break"')
+
+
 def run_case(entry):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -157,10 +197,12 @@ def main():
             print('      output: %s' % out.strip().replace('\n', ' | ')[:300])
     total = len(CASES)
     print('\ndiscriminating: %s  (%d/%d)' % (ok == total, ok, total))
-    print('SCOPE: that the tool separates FIRES / UNGUARDED / NO_OBSERVABLE_CHANGE '
-          'on\n  these fixtures and refuses on these seven conditions. NOT that '
-          'NO_OBSERVABLE_CHANGE\n  means the mutation was inert -- the tool says why '
-          'it cannot -- and not a claim\n  about any review that uses it.')
+    print('SCOPE: that the tool separates FIRES / UNGUARDED / NO_OBSERVABLE_CHANGE / '
+          'FAILED_UNATTRIBUTED\n  on these fixtures and refuses on these conditions. '
+          'NOT that NO_OBSERVABLE_CHANGE\n  means the mutation was inert -- the tool '
+          'says why it cannot -- not that an\n  attributed FIRES proves a guard fired, '
+          'which a black-box runner cannot show,\n  and not a claim about any review '
+          'that uses it.')
     return 0 if ok == total else 1
 
 
