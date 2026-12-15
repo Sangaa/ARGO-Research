@@ -5,6 +5,18 @@ from pathlib import Path
 INDEX = 'research-route-checkpoint-precision-20261127-r04'
 PROTECTION = 'bind-protection-evidence-to-target-repository-20261203'
 Q = 'research index broken link checkpoint timestamp precision repository-specific branch protection'
+# Frozen expected composition for the pinned engine/corpus, not semantic relevance.
+CLOSURE = 'author-owned-closure-through-cross-seat-reuse-20261214'
+REPORTED = 'reported-run-is-not-execution-evidence-until-observed-20261129'
+EXPECTED_HITS = {
+    'retrieve': [INDEX, PROTECTION, CLOSURE],
+    'assess': [INDEX, PROTECTION, CLOSURE],
+    'exclude': [PROTECTION, CLOSURE, REPORTED],
+    'misrouted_translation': [INDEX, PROTECTION, CLOSURE],
+    'lost_exclusion': [INDEX, PROTECTION, CLOSURE],
+    'translate': [], 'format': [], 'ambiguous': [],
+    'unknown_mode': [], 'unknown_exclusion': [], 'empty_query': [],
+}
 # Caller-provided mode and exclusions are experimental inputs, NOT predictions.
 # The oracle is separate from the route implementation.
 CASES = [
@@ -60,6 +72,7 @@ def main(package):
             require(must_have is None or must_have in hits, 'expected candidate missing: '+name)
             require(must_not is None or must_not not in hits, 'excluded candidate returned: '+name)
             require(called or not hits, 'unexpected hits: '+name)
+            require(hits == EXPECTED_HITS[name], 'candidate composition mismatch: '+name)
             print(json.dumps(dict(case=name,status=status,lookups=used,hits=hits),sort_keys=True))
         print(json.dumps(dict(result='PASS',cases=len(CASES),actual_lookups=len(calls),intent_inferred=False,applicability_decided=False,executed_experience=False),sort_keys=True))
 if __name__=='__main__': main(Path(sys.argv[1]))
