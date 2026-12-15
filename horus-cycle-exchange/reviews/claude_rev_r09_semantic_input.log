@@ -1,0 +1,25 @@
+subject lane: /tmp/claude-0/-home-claude/5d5dee9b-6599-5430-824b-d9f1017611aa/scratchpad/lane09
+[PASS] C1 source blob -- bc65da529a4d6f1bbe320d11ae85cfb80ca22751
+[PASS] C1 source sha256
+[PASS] C1 stdout blob -- 5260b7a2aab01dbb6e91c01d67d2ebd1dfcf9cfb
+[PASS] C1 stdout sha256
+[PASS] C2 untreated exit 0 -- rc=0 
+[PASS] C2 stdout byte-identical to committed JSONL -- len 2210 vs 2210
+[PASS] C2 identical on a second consecutive run
+[PASS] C3 published false-accept/false-reject table reproduces independently -- {'byte': (0, 2), 'naive': (2, 0), 'strict': (0, 0)}
+[PASS] C3 cause 1: bool/int equality admits qty=true under naive
+[PASS] C3 cause 2: last-value-wins admits the duplicate key under naive
+[PASS] C4a strict loses duplicate-key rejection :: anchor unique before mutation -- count=1
+[PASS] C4a strict loses duplicate-key rejection -> harness fails -- rc=1 msg=RuntimeError: classification mismatch
+[PASS] C4b worker leaves an output behind on reject :: anchor unique before mutation -- count=1
+[PASS] C4b worker leaves an output behind on reject -> harness fails -- rc=1 msg=RuntimeError: worker/effect mismatch
+[PASS] C4c split worker stops re-reading (becomes bound) :: anchor unique before mutation -- count=1
+[PASS] C4c split worker stops re-reading (becomes bound) -> harness fails -- rc=1 msg=RuntimeError: TOCTOU mismatch
+[PASS] C4d strict projection stops checking types :: anchor unique before mutation -- count=1
+[PASS] C4d strict projection stops checking types -> harness fails -- rc=1 msg=RuntimeError: classification mismatch
+[PASS] C5 bound worker emits a fabricated equivalent payload :: anchor unique before mutation -- count=1
+[PASS] C5 mutation is not inert :: the bound arm was reached -- 21 output lines
+[PASS] C5 harness accepts a bound output that is NOT the validated bytes -- rc=0 -- gap confirmed
+       NOTE: R09 binds the bound arm at the projection, not at the bytes; the claim "writes the previously validated bytes" is MEASURED only up to task-specific equivalence.
+
+0 check(s) FAILED: none
