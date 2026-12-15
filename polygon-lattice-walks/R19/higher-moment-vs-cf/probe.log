@@ -1,0 +1,74 @@
+TASK_ID=HORUS-R19-HIGH-MOMENT-VS-CF-20261202-R01
+SOURCE_MAIN_READ=566336b43d05e50f0f8fc21e980a13f875986973
+COMMAND=node /tmp/argo_r19_highmoment_vs_cf.mjs
+ENVIRONMENT=local scratch executor; Node v24.22.3; JavaScript Math double precision
+DIRECT_EXIT_CODE=0
+SOURCE_SHA256=bdf89308cf4d4c35ae693f0a087e249d4fa0b49019631eece7b0de0918b64c1a
+
+{
+  "case": "n=1,m=5,r=1,no noise; equal independent sample sizes",
+  "moment": {
+    "M5_polygon": 250.00000000000006,
+    "M5_circle": 252,
+    "gap": -1.9999999999999432,
+    "varPolygon": 91250,
+    "varCircle": 121252,
+    "d": 0.004338588739532853
+  },
+  "cf": {
+    "grid": "0.1..20 step 0.1",
+    "quadrature_points": 262144,
+    "best": {
+      "t": 16.900000000000002,
+      "d": 0.7508617005271204,
+      "meanPolygon": 0.32596082918778413,
+      "meanCircleExact": 0.03196349978676239,
+      "varPolygon": 0.11381288979242055,
+      "varCircle": 0.03949583295981566,
+      "meanCircleQuadrature": 0.03196349979408966,
+      "meanQuadratureError": 7.32727073460282e-12
+    }
+  },
+  "asymptotic_equal_se_sample_ratio_CF_over_moment": 0.00003338697439979695,
+  "scope": "population effect-size comparison only; not simulated type-I error, finite-sample power, or unknown-parameter estimation",
+  "j0_control": {
+    "method": "independent midpoint quadrature of (2pi)^-1 integral cos(x cos(theta)) dtheta",
+    "points": [
+      {
+        "x": 0,
+        "approx": 1,
+        "independent_integral": 1,
+        "abs_error": 0
+      },
+      {
+        "x": 1,
+        "approx": 0.7651976865579666,
+        "independent_integral": 0.7651976865579648,
+        "abs_error": 1.7763568394002505e-15
+      },
+      {
+        "x": 5,
+        "approx": -0.17759677131433846,
+        "independent_integral": -0.17759677131434012,
+        "abs_error": 1.6653345369377348e-15
+      },
+      {
+        "x": 10,
+        "approx": -0.24593576438443882,
+        "independent_integral": -0.24593576445134724,
+        "abs_error": 6.690842324630353e-11
+      },
+      {
+        "x": 20,
+        "approx": 0.16702466434983618,
+        "independent_integral": 0.16702466434058233,
+        "abs_error": 9.253847688128758e-12
+      }
+    ],
+    "max_abs_error": 6.690842324630353e-11,
+    "tolerance": 1e-8
+  }
+}
+FALSIFIER: max CF standardized gap <= moment standardized gap
+ASSERTION=PASS
+

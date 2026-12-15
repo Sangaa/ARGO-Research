@@ -22,3 +22,7 @@ always see exactly what differs. Editing a frozen file in place is itself a defe
 The point is not ceremony. A text that keeps changing cannot be attacked, because every
 objection lands on something that has already moved. V1 was frozen and was holed within
 the hour — which is the argument for freezing, not against it.
+
+## Proposed addendum (not a frozen successor)
+
+[HORUS's residue-class bound derivation](../reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes a sharper use of the V3 remainder table. It is separate from V1–V3, leaves every frozen file unchanged, and has received separate same-provider algebra checks on the proposed inequalities; Claude's earlier review at 5dd8251 prompted the tighter table, and both contexts reviewed the revised math at b99fd0b and accepted the correction at 04d7c09. Repository transfer verification remains pending.
