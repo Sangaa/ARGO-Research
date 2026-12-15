@@ -1,0 +1,45 @@
+lane: /home/claude/argo-research/polygon-lattice-walks
+
+1. provenance -- recomputed from bytes, matched against what R17 itself quotes
+[ ok ] R17 cites the R16 record  -- 4ba4161b4c343e10 is quoted
+[ ok ] R17 cites its own probe.py  -- aa169ae1fc042c1b is quoted
+[ ok ] R17 cites its own probe.log  -- cff1d41e2569094c is quoted
+
+2. reproduction
+[ ok ] R17 probe re-executes to its committed log  -- exit 0, stdout byte-identical, stderr 0 bytes
+
+3. the norm spectrum -- widened from CAP 2500 to 10000
+[ ok ] the enumeration is not vacuous  -- decagon 572 classes / 33840 orbits, pentagon 138 / 6820, box radius 24, 5764801 points
+[ ok ] r_10(N) = 10*a_K(N) over every N <= 10000  -- mismatches 0
+[ ok ] r_5(5N) = r_10(N), and r_5(N) = 0 when 5 does not divide N  -- mismatches 0
+
+4. the collision asymptotics -- R17's own probe stops at n = 10 and asserts nothing
+[ ok ] an independent walk reproduces all ten of R17's committed rows  -- n = 1..10, including the ratio 4.871027695 at n = 10
+   n    C_5(n)         C_10(n)        C_5/C_10     n^2 C_5/c5   n^2 C_10/c10
+   10   3.381308e-03   6.941672e-04   4.871028     0.955167     0.980458
+   14   1.746082e-03   3.505665e-04   4.980745     0.966753     0.970490
+   18   1.063833e-03   2.127875e-04   4.999512     0.973674     0.973769
+   22   7.154851e-04   1.430401e-04   5.001991     0.978229     0.977840
+   26   5.139556e-04   1.027527e-04   5.001867     0.981447     0.981081
+[ ok ] the ratio R17 could only show reaching 4.871 does converge on 5  -- C_5/C_10 = 5.001867 at n = 26
+[ ok ] both leading constants are confirmed after one Richardson step on the 1/n term  -- pentagon 0.999146, decagon 0.998906, against 1
+[ ok ] the rate form |n^2 C/c - 1| <= 0.6/n holds for both constants at n = 10..26  -- max n*(deviation) = 0.492 (decagon), 0.482 (pentagon)
+[ ok ] and rejects a constant wrong by 5 percent in either direction, and by the factor five the round is claiming -- so it is a test and not a formality
+
+5. F_I(t;beta) = F_O(t/r2; 5 beta) -- stated as derived, never evaluated
+[ ok ] r1^2 * r2^2 = 5, the norm of rho  -- 5.000000000000000
+     t   beta      F_I(t;beta)        F_O(t/r2;5beta)     rel diff   box
+   1.00   1.00   2.880211729675e+00   2.880211729675e+00   0.00e+00   9
+   1.00   1.00   2.880211729675e+00   2.880211729675e+00   0.00e+00   12
+   1.30   0.70   4.053790465378e+00   4.053790465378e+00   2.19e-16   9
+   1.30   0.70   4.053790465378e+00   4.053790465378e+00   2.19e-16   12
+   0.80   2.00   1.609472601745e+00   1.609472601745e+00   0.00e+00   9
+   0.80   2.00   1.609472601745e+00   1.609472601745e+00   0.00e+00   12
+   1.00   0.35   8.072060199022e+00   8.072060199049e+00   3.39e-12   9
+   1.00   0.35   8.072060199049e+00   8.072060199049e+00   0.00e+00   12
+   2.00   0.25   1.129963060855e+01   1.129963064224e+01   2.98e-09   9
+   2.00   0.25   1.129963064224e+01   1.129963064224e+01   3.14e-15   12
+[ ok ] the identity holds at every point tried, once the box is wide enough  -- worst relative difference 3.14e-15 at box radius 12; at radius 9 the residual is lattice truncation and shrinks with the box, not a failure of the identity
+
+checks failed: 0
+RESULT=CLEAN
