@@ -21,6 +21,23 @@ import session_experience_applicability as applicability
 import session_receipt_review as receipts
 
 
+# Exit classification, exhaustive by construction. Anything outside both sets
+# exits 2 as UNVERIFIED rather than 0; see the note in main().
+NEEDS_ATTENTION = (
+    "VIOLATION", "RECONCILE_REPORTED_COMPLETION", "CAPABILITY_REOBSERVATION_REQUIRED",
+    "RECONCILE_COMMAND_RECEIPTS",
+    "INDEPENDENT_CANDIDATES_IDENTIFIED", "INDEPENDENCE_UNESTABLISHED",
+    "NO_DECLARED_INDEPENDENT_CANDIDATE",
+    "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION",
+    "RECONCILE_UNRESOLVED_ATTEMPTS", "RECONCILE_CHECKPOINT_DISPOSITIONS",
+)
+MAY_PROCEED = (
+    "STOP_RECORDED", "RESUME_LEDGER_PREPARED", "CONTINUE_ELIGIBLE_WORK",
+    "CYCLE_END_CONSISTENT", "END_OR_WAIT_CONSISTENT", "REFRESH_TASK_OBSERVATION",
+    "RESOLVE_OUTCOME",
+)
+
+
 def unavailable(reason):
     return {"status": "UNAVAILABLE", "reason": reason, "authority": "NONE"}
 
@@ -203,15 +220,26 @@ def main():
     except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as e:
         print(json.dumps({"status": "UNVERIFIED", "authority": "NONE", "error": str(e)}))
         return 2
-    print(json.dumps(out, ensure_ascii=False, indent=2))
-    return 1 if out["status"] in (
-        "VIOLATION", "RECONCILE_REPORTED_COMPLETION", "CAPABILITY_REOBSERVATION_REQUIRED",
-        "RECONCILE_COMMAND_RECEIPTS",
-        "INDEPENDENT_CANDIDATES_IDENTIFIED", "INDEPENDENCE_UNESTABLISHED",
-        "NO_DECLARED_INDEPENDENT_CANDIDATE",
-        "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION",
-        "RECONCILE_UNRESOLVED_ATTEMPTS", "RECONCILE_CHECKPOINT_DISPOSITIONS"
-    ) else 0
+    status = out["status"]
+    if status in NEEDS_ATTENTION:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 1
+    if status in MAY_PROCEED:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+    # A verdict this CLI does not classify is not a pass. The mapping used to
+    # be an allowlist of non-zero statuses with `else 0`, so a status added to
+    # the resume, recovery or guard modules -- which this lane adds weekly --
+    # would have exited 0 while saying it could not proceed. Measured under
+    # mutation by CLAUDE's #332 review: a fabricated refusal status printed
+    # `"next": null` and exited 0. Nothing reachable did that, which is exactly
+    # why it could sit here unnoticed. `session_recovery_route.py` already
+    # names its success statuses and defaults the other way; this matches it.
+    # Single JSON document on stdout: callers parse this output.
+    print(json.dumps({"status": "UNVERIFIED", "authority": "NONE",
+                      "error": "decision status not classified by this interface: " + str(status),
+                      "decision": out}, ensure_ascii=False, indent=2))
+    return 2
 
 
 if __name__ == "__main__":
