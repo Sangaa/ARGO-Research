@@ -204,34 +204,32 @@ def main():
 
     # (a) a pre-existing regular file at the old fixed name
     for label, fn in (("repaired", None), ("pre-fix", "legacy")):
-        box = tempfile.TemporaryDirectory()
-        d = pathlib.Path(box.name)
-        victim = d / LEGACY_NAME
-        victim.write_text("IMPORTANT UNRELATED CONTENT\n")
-        if fn is None:
-            rc, out, _ = run_copy(SRC, True, where=d)
-        else:
-            rc, out, _ = legacy_run_copy(d)(SRC, True)
-        safety.append(("pre-existing file at the old name", label, rc,
-                       victim.exists() and victim.read_text() ==
-                       "IMPORTANT UNRELATED CONTENT\n"))
-        box.cleanup()
+        with tempfile.TemporaryDirectory() as box:   # `with`, so an arm that
+            d = pathlib.Path(box)                    # raises cannot leak it
+            victim = d / LEGACY_NAME
+            victim.write_text("IMPORTANT UNRELATED CONTENT\n")
+            if fn is None:
+                rc, out, _ = run_copy(SRC, True, where=d)
+            else:
+                rc, out, _ = legacy_run_copy(d)(SRC, True)
+            safety.append(("pre-existing file at the old name", label, rc,
+                           victim.exists() and victim.read_text() ==
+                           "IMPORTANT UNRELATED CONTENT\n"))
 
     # (b) a symlink at the old fixed name pointing at a sentinel
     for label, fn in (("repaired", None), ("pre-fix", "legacy")):
-        box = tempfile.TemporaryDirectory()
-        d = pathlib.Path(box.name)
-        sentinel = d / "sentinel.txt"
-        sentinel.write_text("DO NOT TOUCH\n")
-        (d / LEGACY_NAME).symlink_to(sentinel)
-        if fn is None:
-            rc, out, _ = run_copy(SRC, True, where=d)
-        else:
-            rc, out, _ = legacy_run_copy(d)(SRC, True)
-        safety.append(("symlink at the old name", label, rc,
-                       (d / LEGACY_NAME).is_symlink()
-                       and sentinel.read_text() == "DO NOT TOUCH\n"))
-        box.cleanup()
+        with tempfile.TemporaryDirectory() as box:
+            d = pathlib.Path(box)
+            sentinel = d / "sentinel.txt"
+            sentinel.write_text("DO NOT TOUCH\n")
+            (d / LEGACY_NAME).symlink_to(sentinel)
+            if fn is None:
+                rc, out, _ = run_copy(SRC, True, where=d)
+            else:
+                rc, out, _ = legacy_run_copy(d)(SRC, True)
+            safety.append(("symlink at the old name", label, rc,
+                           (d / LEGACY_NAME).is_symlink()
+                           and sentinel.read_text() == "DO NOT TOUCH\n"))
 
     print()
     print(f"{'safety arm':<34} {'version':>9} {'exit':>5} {'victim intact':>14}")
@@ -245,16 +243,15 @@ def main():
     # (c) the mechanism itself: exclusive creation refuses an existing path
     #     rather than clobbering it, which is what makes (a) and (b) hold even
     #     on a name collision rather than only by picking unused names.
-    box = tempfile.TemporaryDirectory()
-    occupied = pathlib.Path(box.name) / "occupied.py"
-    occupied.write_text("ORIGINAL\n")
-    try:
-        os.close(os.open(occupied, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-        refused = False
-    except FileExistsError:
-        refused = True
-    preserved = occupied.read_text() == "ORIGINAL\n"
-    box.cleanup()
+    with tempfile.TemporaryDirectory() as box:
+        occupied = pathlib.Path(box) / "occupied.py"
+        occupied.write_text("ORIGINAL\n")
+        try:
+            os.close(os.open(occupied, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            refused = False
+        except FileExistsError:
+            refused = True
+        preserved = occupied.read_text() == "ORIGINAL\n"
     excl_ok = refused and preserved
     bad += not excl_ok
     print(f"{'O_CREAT|O_EXCL on an existing path':<34} {'-':>9} {'-':>5} "
