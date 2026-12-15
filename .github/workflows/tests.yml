@@ -200,3 +200,17 @@ jobs:
           PY
           test -f "$export_dir/tree/RETRACTED_RECORDS.json"
           python3 -IB "$export_dir/tree/verify_all_transfers.py"
+
+      # Temporary source-delivery experiment. Public, pinned source only.
+      # Never merge this branch solely to deliver the test package.
+      - name: publish bounded R03 delivery fixture
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'horus/r03-chat-delivery-pilot-20261215' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: argo-r03-public-source-delivery
+          path: |
+            tools/install_session_kernel.py
+            tools/portable/session-kernel-r03.json
+            tools/portable/library-runtime-r01.json
+          if-no-files-found: error
+          retention-days: 1
