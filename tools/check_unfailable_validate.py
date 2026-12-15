@@ -41,6 +41,11 @@ MUST_FLAG = {
     "u7_empty_literal.py": "seen = []\nassert 3 not in seen\n",
     "u7_via_helper.py": ("def check(c, l=''):\n    assert c, l\n"
                          "allowed = ('a', 'b')\ncheck('c' not in allowed, 'x')\n"),
+    # The control that keeps the inventory honest: it must not buy soundness by
+    # refusing everything. An unrelated destructured target leaves the container
+    # fixed, this assertion passes when run, and it must STILL be flagged.
+    "u7_unrelated_target_still_flagged.py": ("seen = []\nother, extra = [4], None\n"
+                                             "assert 4 not in seen\n"),
 }
 
 MUST_NOT_FLAG = {
@@ -80,6 +85,25 @@ MUST_NOT_FLAG = {
                             "assert 'a' not in s\n"),
     "u7_escapes_by_return.py": ("def f():\n    s = {'b'}\n    g(s)\n"
                                 "    assert 'a' not in s\n"),
+    # Closure capture: _scope_nodes stops at nested functions, so a closure that
+    # FILLS the container was invisible. Three inverted verdicts at head f69a5df0
+    # (CLAUDE #367). All three raise when run.
+    "u7_closure_fills.py": ("seen = []\ndef add(x):\n    seen.append(x)\nadd(4)\n"
+                            "assert 4 not in seen\n"),
+    "u7_closure_subscript.py": ("scoped = {'a': 1}\ndef fill():\n    scoped['b'] = 2\n"
+                                "fill()\nassert 'b' not in scoped\n"),
+    "u7_lambda_fills.py": ("seen = []\npush = lambda x: seen.append(x)\npush(4)\n"
+                           "assert 4 not in seen\n"),
+    # Same-scope rebinding that Loads nothing: destructuring, walrus and match
+    # capture. Four inverted verdicts at head f69a5df0 (HERMUZ). All raise.
+    "u7_destructured_rebind.py": ("seen = []\nseen, extra = [4], None\n"
+                                  "assert 4 not in seen\n"),
+    "u7_walrus_rebind.py": ("seen = []\nif (seen := [4]):\n    pass\n"
+                            "assert 4 not in seen\n"),
+    "u7_match_capture_rebind.py": ("seen = []\nmatch [4]:\n    case seen:\n        pass\n"
+                                   "assert 4 not in seen\n"),
+    "u7_for_tuple_target_rebind.py": ("seen = []\nfor seen, extra in [([4], None)]:\n"
+                                      "    pass\nassert 4 not in seen\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"

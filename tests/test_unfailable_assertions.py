@@ -366,6 +366,76 @@ class AliasAndEscapeForfeitTheAnswer(unittest.TestCase):
 
 
 
+def _runs_clean(src):
+    """Execute a snippet and say whether it completes. A flag on a snippet that
+    PASSES is merely useless; a flag on one that RAISES is an inverted verdict,
+    and only execution tells the two apart."""
+    path = os.path.join(tempfile.mkdtemp(), "m.py")
+    with open(path, "w") as fh:
+        fh.write(src)
+    return subprocess.run([sys.executable, "-I", "-B", path],
+                          capture_output=True).returncode == 0
+
+
+class ContainerFixityMustSurviveReview(unittest.TestCase):
+    """Three inverted verdicts were found in U7 by independent review before merge,
+    each through a door the previous repair left open. Every fixture here is both
+    scanned and executed, and the two controls at the end exist so that the
+    inventory cannot pass by refusing everything.
+
+      closure capture ....... CLAUDE #367, head f69a5df0
+      same-scope rebinding .. HERMUZ, head f69a5df0
+      aliasing .............. SEMER, head 34a23b1c (class above)
+    """
+
+    CLOSURE = [
+        "seen = []\ndef add(x):\n    seen.append(x)\nadd(4)\nassert 4 not in seen\n",
+        "scoped = {'a': 1}\ndef fill():\n    scoped['b'] = 2\nfill()\n"
+        "assert 'b' not in scoped\n",
+        "seen = []\npush = lambda x: seen.append(x)\npush(4)\nassert 4 not in seen\n",
+    ]
+    REBOUND = [
+        "seen = []\nseen, extra = [4], None\nassert 4 not in seen\n",
+        "seen = []\nif (seen := [4]):\n    pass\nassert 4 not in seen\n",
+        "seen = []\nmatch [4]:\n    case seen:\n        pass\nassert 4 not in seen\n",
+        "seen = []\nfor seen, extra in [([4], None)]:\n    pass\nassert 4 not in seen\n",
+    ]
+
+    def test_a_closure_that_fills_the_container_forfeits_the_answer(self):
+        for src in self.CLOSURE:
+            self.assertEqual(scan(src), [], "closure fill called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_rebinding_that_loads_nothing_forfeits_the_answer(self):
+        for src in self.REBOUND:
+            self.assertEqual(scan(src), [], "rebinding called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_an_unrelated_destructured_target_is_still_flagged(self):
+        # Soundness bought by refusing everything is not soundness. This snippet
+        # passes when run, and the class must still find it.
+        src = "seen = []\nother, extra = [4], None\nassert 4 not in seen\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+        self.assertTrue(_runs_clean(src))
+
+    def test_the_plain_shapes_are_still_flagged(self):
+        for src in ("seen = []\nassert 4 not in seen\n",
+                    "scoped = {'a': 1}\nassert 'b' not in scoped\n"):
+            self.assertEqual([c for c, _ in scan(src)], ["U7"])
+            self.assertTrue(_runs_clean(src))
+
+    def test_coverage_given_up_on_purpose_a_read_only_closure(self):
+        # #367 records this one as correctly flagged at head f69a5df0. The repair
+        # forfeits on ANY read, so a closure that only READS now loses the flag.
+        # Recorded as a deliberate loss, not a passing case: over-forfeiting costs
+        # flags, under-forfeiting inverts verdicts, and only one of those is safe.
+        src = ("seen = []\ndef peek():\n    return len(seen)\npeek()\n"
+               "assert 4 not in seen\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
+
+
 class Reporting(unittest.TestCase):
     def test_one_report_per_line_and_class(self):
         # ast.walk reaches an assert-of-a-call twice; the first round double-counted

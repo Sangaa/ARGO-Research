@@ -229,69 +229,81 @@ def _cannot_equal(a, b):
     return False
 
 
-def _fixed_container(name, nodes, upto, allowed_loads=()):
-    """The literal container `name` holds at line `upto`, or None when the name
-    is bound more than once, mutated, aliased, deleted, or handed to any call --
-    every one of which is treated as 'the contents are not knowable here'.
+# Names a binder stores as a STRING rather than as a Name node. Missing these is
+# how `match [4]:\n  case seen:` rebinds a container without any Name in Store ctx.
+_STRING_BINDERS = (
+    (ast.ExceptHandler, "name"), (ast.FunctionDef, "name"),
+    (ast.AsyncFunctionDef, "name"), (ast.ClassDef, "name"), (ast.arg, "arg"),
+    (ast.alias, "asname"), (ast.alias, "name"),
+)
+for _m in ("MatchAs", "MatchStar"):
+    if hasattr(ast, _m):
+        _STRING_BINDERS += ((getattr(ast, _m), "name"),)
+if hasattr(ast, "MatchMapping"):
+    _STRING_BINDERS += ((ast.MatchMapping, "rest"),)
 
-    `allowed_loads` is the set of Name nodes (by id()) that may read the name
-    without forfeiting the answer: in practice only the membership test's own
-    container slot. ANY other read forfeits it, because a read is all an alias
-    needs. The first version checked mutation of the NAME and so missed
-    `alias = seen; alias.append(3)`, where nothing touches `seen` at all; the
-    docstring claimed aliases were handled while the code did not check for
-    them. Found at head 34a23b1c by SEMER's independent runtime check
-    (FALSE_PROOFS 3 OF 6) and reproduced here before repair. Over-forfeiting
-    only loses flags; under-forfeiting inverts a verdict."""
-    for n in nodes:
-        if isinstance(n, ast.Name) and n.id == name and \
-                isinstance(n.ctx, ast.Load) and id(n) not in allowed_loads:
-            return None                               # alias, return, capture, read
+
+def _binds_by_string(n, name):
+    for cls, field in _STRING_BINDERS:
+        if isinstance(n, cls) and getattr(n, field, None) == name:
+            return True
+    return False
+
+
+def _fixed_container(name, scope, upto, allowed_loads=()):
+    """The literal container `name` holds at line `upto`, or None.
+
+    None -- 'the contents are not knowable here' -- is returned for every event
+    that could change what the name holds, and the inventory is deliberately
+    over-broad: over-forfeiting only loses flags, while under-forfeiting inverts
+    a verdict, which is the worst output this tool can produce.
+
+    Three inverted verdicts were found here by independent review before merge,
+    each through a door the previous repair did not close:
+
+      * reading only the asserted NAME's mutations missed `alias = seen;
+        alias.append(3)` (SEMER, head 34a23b1c) -- so ANY Load now forfeits;
+      * `_scope_nodes` stops at nested functions, so a closure that FILLS the
+        container was invisible to that repair (CLAUDE #367, head f69a5df0) --
+        so the inventory now walks the scope's whole subtree, closures included;
+      * counting bindings by AST node type missed destructured targets, `:=`
+        and `match`/`case` capture, none of which Load the name (HERMUZ, head
+        f69a5df0) -- so bindings are counted by Store/Del context plus the
+        binders that store a name as a string.
+
+    The unrelated-target control (`other, extra = [4], None`) stays flagged, so
+    the inventory did not buy soundness by refusing everything."""
+    full = list(ast.walk(scope))
     bindings, container = 0, None
-    for n in nodes:
-        if isinstance(n, ast.Assign):
-            for tgt in n.targets:
-                if isinstance(tgt, ast.Name) and tgt.id == name:
-                    bindings += 1
-                    if n.lineno < upto and isinstance(
-                            n.value, (ast.Dict, ast.Set, ast.List, ast.Tuple)):
-                        container = n.value
-                elif isinstance(tgt, (ast.Subscript, ast.Attribute)) and                         isinstance(getattr(tgt, "value", None), ast.Name) and                         tgt.value.id == name:
-                    return None                       # name[...] = ... or name.x = ...
-        elif isinstance(n, (ast.AugAssign, ast.AnnAssign)):
-            tgt = n.target
-            if isinstance(tgt, ast.Name) and tgt.id == name:
-                return None
-            if isinstance(tgt, ast.Subscript) and isinstance(tgt.value, ast.Name)                     and tgt.value.id == name:
-                return None
-        elif isinstance(n, (ast.For, ast.comprehension)):
-            tgt = getattr(n, "target", None)
-            if isinstance(tgt, ast.Name) and tgt.id == name:
-                return None
-        elif isinstance(n, ast.Delete):
-            if any(isinstance(t, ast.Name) and t.id == name for t in n.targets):
-                return None
-        elif isinstance(n, ast.Call):
-            if isinstance(n.func, ast.Attribute) and                     isinstance(n.func.value, ast.Name) and n.func.value.id == name                     and n.func.attr in _MUTATORS:
-                return None                           # name.append(...), name.update(...)
-            for arg in list(n.args) + [k.value for k in n.keywords]:
-                if isinstance(arg, ast.Name) and arg.id == name:
-                    return None                       # handed to something that may fill it
-                if isinstance(arg, ast.Starred) and isinstance(arg.value, ast.Name)                         and arg.value.id == name:
-                    return None
-        elif isinstance(n, (ast.Global, ast.Nonlocal)):
-            if name in n.names:
-                return None
-    return container if bindings == 1 else None
-
-
-def _membership_fixed_false(t, nodes):
-    """`<subject> not in <name>` that is already decided where <name> was built."""
-    if not (isinstance(t, ast.Compare) and len(t.ops) == 1
-            and isinstance(t.ops[0], ast.NotIn)
-            and isinstance(t.comparators[0], ast.Name)):
+    for n in full:
+        if isinstance(n, ast.Name) and n.id == name:
+            if isinstance(n.ctx, ast.Load):
+                if id(n) not in allowed_loads:
+                    return None           # alias, closure read, mutation, capture
+            else:
+                bindings += 1             # Store or Del, however it is spelled
+        elif _binds_by_string(n, name):
+            return None                   # except/match/def/param/import as <name>
+        elif isinstance(n, (ast.Global, ast.Nonlocal)) and name in n.names:
+            return None
+    if bindings != 1:
         return None
-    cont = _fixed_container(t.comparators[0].id, nodes,
+    for n in full:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 \
+                and isinstance(n.targets[0], ast.Name) \
+                and n.targets[0].id == name and n.lineno < upto \
+                and isinstance(n.value, (ast.Dict, ast.Set, ast.List, ast.Tuple)):
+            container = n.value
+    return container
+
+
+def _membership_fixed_false(t, scope):
+    """`<subject> not in <name>` that is already decided where <name> was built."""
+    if scope is None or not (isinstance(t, ast.Compare) and len(t.ops) == 1
+                             and isinstance(t.ops[0], ast.NotIn)
+                             and isinstance(t.comparators[0], ast.Name)):
+        return None
+    cont = _fixed_container(t.comparators[0].id, scope,
                             getattr(t, "lineno", 10 ** 9),
                             allowed_loads={id(t.comparators[0])})
     if cont is None:
@@ -343,9 +355,8 @@ def scan_file(path):
     scope_of = {}
     for scope in [tree] + [n for n in ast.walk(tree)
                            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
-        nodes = _scope_nodes(scope)
-        for n in nodes:
-            scope_of.setdefault(id(n), nodes)
+        for n in _scope_nodes(scope):
+            scope_of.setdefault(id(n), scope)
 
     for node in ast.walk(tree):
         t = test_of(node)
@@ -386,7 +397,7 @@ def scan_file(path):
             out.append((ln, "U4", "compares literals only: no program state tested"))
             continue
 
-        n_elems = _membership_fixed_false(t, scope_of.get(id(node), []))
+        n_elems = _membership_fixed_false(t, scope_of.get(id(node)))
         if n_elems is not None:
             out.append((ln, "U7",
                         "membership is already decided where the container was "
