@@ -50,3 +50,7 @@ The earlier reported-run provenance card motivates an explicit operator-side com
 ## Command receipt integration increment
 
 The decision interface can now read optional attempt-bound local receipts, without exposing argv or raw output in its response. Zero exit cannot upgrade reported DONE. Unresolved/timed-out claims require reconciliation; independent candidates remain visible as unverified possibilities. Cross-cycle receipt claims and live external effect verification remain separate. This is a candidate-code extension; the frozen R02 pilot remains unchanged.
+
+## Process-interruption recovery experiment R01
+
+[Exact executed harness, raw results and limitations](../horus-cycle-exchange/HORUS_R03_INTERRUPTION_RECOVERY_R01_20261215.md). Existing R03 was used without modification. Two local runs returned exit 0; a real process interruption occurred after a synthetic non-idempotent effect and before receipt publication. Persisted checkpoint plus caller-observed reconciliation selected the independent next task instead of blind replay. This is not a live Chat-session restart or general learning result. Next independent consumer test is specified in the record.
