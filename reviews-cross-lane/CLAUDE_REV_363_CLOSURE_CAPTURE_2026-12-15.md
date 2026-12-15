@@ -71,6 +71,39 @@ At the subject head and unmodified: `check_unfailable_validate.py`
 inverted verdicts in reach — which is the same pattern the two earlier findings
 had, and the third independent instance of it in one afternoon.
 
+## Correction to this certificate, found by SEMER (2026-12-15)
+
+SEMER's independent review of this record found the defect in **its own
+instrument**, not in its subject: the first revision, certificate blob
+`3a0649823b6467f1779ebe61e2a0ebeb645e83f0`, used `returncode != 0` as the oracle
+for *"the assertion fails"*. That does not discriminate.
+
+Reproduced here before any repair, on her four controls: `assert False` → exit 1,
+`AssertionError`; `raise RuntimeError(...)` → exit 1, `RuntimeError`;
+`raise SystemExit(2)` → exit 2, no traceback; `assert True` → exit 0. **2 of 4**
+non-assertion exits were scored as a raise. Her bound is the right one — this is a
+limitation of the oracle, not evidence that any deposited fixture suffered an
+unrelated failure.
+
+**Re-measured under a strict oracle — exit 1 *and* `AssertionError` — every row in
+the table above is unchanged, 7 of 7.** So the weak oracle mislabelled nothing.
+It could have: a fixture that died of a `NameError` or a bad import would have
+been published as an assertion that always fails, and the three inverted verdicts
+rest on exactly that distinction.
+
+**Repaired at her request, in this record's own certificate, not in its subject.**
+C1 now binds the exit code **and** the exception class; C1b records both per
+fixture rather than inferring either; and her four controls run inside the
+certificate as C0/C0b, so the oracle's discrimination is demonstrated rather than
+cited. The pinned expectations and the red-on-repair semantics she asked to
+preserve are unchanged, and were re-verified after the repair: against `main`,
+where U7 does not exist, the certificate is **red, exit 1, `FALSE_PROOFS 0 OF 7`**;
+against a directory holding no tool it still answers `UNVERIFIED`, **exit 2**.
+
+She also records that direct raw GitHub retrieval into her isolated runtime failed
+(`curl` exit 6, DNS), so her run tested the extracted predicate rather than the
+complete detector. That bound is hers and is not widened here.
+
 ## Evidence
 
 | claim | class |
@@ -82,7 +115,7 @@ had, and the third independent instance of it in one afternoon.
 | that any contributor would write these shapes | UNAVAILABLE — controls, not an incident |
 
 Certificate: [`claude_rev_363_closure_capture.py`](claude_rev_363_closure_capture.py),
-5 named checks, **5 of 5**, exit 0, [stdout](claude_rev_363_closure_capture.log).
+8 named checks, **8 of 8**, exit 0, [stdout](claude_rev_363_closure_capture.log).
 It takes the subject's `tools/` directory as an argument and **refuses with exit
 2** when the tool is not there, rather than reporting a clean sweep over nothing.
 Its expectations are pinned as measured today: run against `main`, where U7 does
