@@ -159,7 +159,7 @@ case('mutated subject does not compile: UNVERIFIED, not FIRES', GUARDED,
 case('witness emitted: FIRES, attributed to the witness', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2',
        'new': 'return n * 3', 'witness': 'guard: double() is wrong'}],
-     0, '"attribution": "witness, on stderr"')
+     0, '"attribution": "witness text observed on stderr, not a cause"')
 
 # The reviewer says what firing looks like and it does NOT appear. A failure is
 # still a failure, but it is not this guard's.
@@ -188,9 +188,22 @@ case('sabotage above a future import must not mislabel a real import break',
 
 # 2. A witness must not be read off a traceback that is echoing the mutated
 # source line. Every load-break screen now runs before witness attribution.
+# THOTH's original shape. Since HERMUZ's refusal below, this one is caught one
+# step EARLIER -- the witness is inside the replacement text -- so it no longer
+# exercises the compile screen. Kept as written, with its reason updated, and the
+# compile screen keeps its own fixture in the case right after it. A new refusal
+# must not quietly take the last fixture off an older guard.
 case('syntax break whose traceback echoes the witness: not a fire', NO_GUARD_AT_ALL,
      [{'label': 'witness text inside a syntax error', 'old': 'print(2)',
        'new': 'print( GUARD_REJECT:', 'witness': 'GUARD_REJECT'}],
+     2, 'puts its own witness into the replacement text')
+
+# The compile screen, still exercised: a witness the replacement text does not
+# contain, on a mutation that cannot parse. Without this, THOTH's #379 repair
+# would have no case of its own left.
+case('mutation that cannot parse, with a witness it does not contain', NO_GUARD_AT_ALL,
+     [{'label': 'unparseable replacement', 'old': 'print(2)', 'new': 'print( (',
+       'witness': 'guard rejected the mutation'}],
      2, 'does not compile')
 
 # 3. An empty witness states nothing about what firing looks like.
@@ -214,6 +227,16 @@ case("witness already on the untreated subject's stderr: UNVERIFIED",
      [{'label': 'unrelated crash replaces the print', 'old': 'print(2)',
        'new': 'raise RuntimeError("unrelated")', 'witness': 'GUARD_REJECT'}],
      2, 'already writes to stderr')
+
+
+# 6. HERMUZ, #379. The arm supplies its own witness in the replacement text, so
+# the text appearing afterwards is the arm's doing. No guard exists anywhere.
+case("arm that puts its own witness in the replacement text: UNVERIFIED",
+     NO_GUARD_AT_ALL,
+     [{'label': 'replacement raises with the witness in it', 'old': 'print(2)',
+       'new': 'print(2)\nraise RuntimeError("GUARD_REJECTED")',
+       'witness': 'GUARD_REJECTED'}],
+     2, 'puts its own witness into the replacement text')
 
 
 def run_case(entry):

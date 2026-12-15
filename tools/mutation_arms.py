@@ -68,7 +68,14 @@ echoes the offending source line counted as the guard emitting the witness; ever
 load-break rejection now precedes witness attribution.
 
 An arm may carry a `witness`: text the subject emits when its guard rejects the
-mutation. It is refused when empty, and refused when the UNTREATED subject
+mutation. A matched witness is reported as text OBSERVED on a named stream, never
+as the cause of the failure -- HERMUZ (#379) supplied the control that forces the
+distinction: an arm whose own replacement text raises with the witness in it
+produces that text with no guard anywhere, and no black-box runner can tell that
+from a guard emitting it. An arm that puts its witness into its own replacement
+text is now refused outright, which closes that control; what it cannot close is
+the general point, and the point is right. `witness` narrows what a failure could
+be. It does not establish why the failure happened. It is refused when empty, and refused when the UNTREATED subject
 already writes it to EITHER stream on EITHER baseline run -- the first version of
 that refusal read stdout only, because the baseline discarded stderr, so a
 subject writing the witness to stderr untreated still had an unrelated crash
@@ -313,6 +320,10 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
         if not witness.strip():
             raise Unverified('arm %r supplies an empty witness, which states nothing '
                              'about what firing looks like' % label)
+        if witness in arm['new']:
+            raise Unverified('arm %r puts its own witness into the replacement text, '
+                             'so the text appearing afterwards is the arm\'s doing and '
+                             'not the subject\'s -- HERMUZ, ARGO-Research#379' % label)
         seen = [i for i, stream in enumerate(baseline_streams) if witness in stream]
         if seen:
             where = 'stdout' if min(seen) < 2 else 'stderr'
@@ -344,7 +355,8 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
             if where is None:
                 verdict, attribution = UNATTRIBUTED, 'witness not emitted'
             else:
-                verdict, attribution = FIRES, 'witness, on %s' % where
+                verdict, attribution = (FIRES,
+                                        'witness text observed on %s, not a cause' % where)
         else:
             verdict, attribution = FIRES, 'distinguishable from a load break'
     elif out == baseline_out:
@@ -432,7 +444,7 @@ def main(argv=None):
                      '  [%s]' % row['attribution']))
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
-        print('  %d attributed fires, %d with no observable change, %d unguarded, '
+        print('  %d screened fires, %d with no observable change, %d unguarded, '
               '%d failing but unattributed, over %d arm(s)'
               % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[UNATTRIBUTED],
                  len(report['arms'])))
@@ -449,8 +461,10 @@ def main(argv=None):
               'matched only after the load-break screens, and the tool reports\n  '
               'whether it was found on stdout or stderr -- a runtime traceback echoes '
               'the\n  line that raised, so a witness seen only on stderr may be that '
-              'echo rather\n  than emitted output. (THOTH, ARGO-Research#348 '
-              'and #379.)')
+              'echo rather\n  than emitted output. A matched witness is OBSERVED TEXT, '
+              'never a cause: it\n  narrows what a failure could be and does not '
+              'establish why it happened.\n  (THOTH, ARGO-Research#348 and #379; '
+              'HERMUZ, #379.)')
     return 1 if report['status'] == 'FLAGGED' else 0
 
 
