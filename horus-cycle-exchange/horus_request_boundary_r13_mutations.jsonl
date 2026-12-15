@@ -1,0 +1,3 @@
+{"control": "bypass_other", "error": "RuntimeError: route mismatch: translate", "exit": 1, "stdout_lines": 1}
+{"control": "drop_exclusion", "error": "RuntimeError: excluded candidate returned: exclude", "exit": 1, "stdout_lines": 5}
+{"control": "promote_assessment", "error": "RuntimeError: route mismatch: assess", "exit": 1, "stdout_lines": 4}
