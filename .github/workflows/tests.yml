@@ -16,10 +16,24 @@
 # THREE RULES IT ENFORCES ON ITSELF, each from a defect this repository
 # actually produced:
 #
-#   1. Every module's exit status is read on its own line, directly, never
-#      through a pipe. Output is printed, then the status is checked
-#      separately. `set -o pipefail` is NOT the fix and is not relied on here;
-#      not piping is.
+#   1. Every module's exit status is captured directly, never through a pipe
+#      and never in a way an abort can skip. `set -o pipefail` is NOT the fix
+#      and is not relied on here.
+#
+#      This rule was wrong for two weeks and the correction is kept rather than
+#      tidied away. It originally read "the status is read on its own line,
+#      directly", which was true of the text and false of the execution: the
+#      step declares no shell, so Actions runs it as `bash -e`, a failing module
+#      aborted the loop before `status=$?` was ever reached, and the failure
+#      aggregation below -- the whole reason the loop collects instead of
+#      exiting -- was unreachable code. HORUS found it (#320). Measured, not
+#      argued: two modules exiting 3 and 5 under the same flags gave rc=3 with
+#      the second never run and "FAILED: ..." never printed; with
+#      `python3 "$m" || status=$?` they gave "FAILED: test_a.py:3 test_b.py:5".
+#
+#      The lesson is not "do not pipe". It is that a status must survive every
+#      way control can leave the command -- a pipe takes it, and an abort skips
+#      it. A rule written against one of those is not a rule against the other.
 #   2. If no test module is found, the gate FAILS. A gate that passes because
 #      it had nothing to run is the "probe that cannot exit non-zero" defect
 #      wearing a different hat, and a rename would otherwise make it vacuous
