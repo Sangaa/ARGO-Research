@@ -1,12 +1,17 @@
-arm                              repaired  pre-fix   claim printed (repaired / pre-fix)
-clean tree                              0        0   True / True
-two pinned revisions swapped            1        0   False / True
-a pinned commit absent                  2        1   False / False
-run outside the repository              2        1   False / False
+arm                               exit new/old   claim new/old
+clean tree                               0 / 0     True / True
+two pinned revisions swapped             1 / 0    False / True
+a pinned commit absent                   2 / 1   False / False
+run outside the repository               2 / 1   False / False
+claim restored unconditionally           1 / -        True / -
 
-arms behaving as required: 4/4
-The decisive row is the second: before the repair the validator measured
-`discriminating: False`, printed the claim beneath it, and exited 0.
+arms behaving as required: 5/5
+The decisive row is the second: before the repair the validator
+measured `discriminating: False`, printed the claim beneath it, and
+exited 0. The last row is the regression control: with every exit
+left alone and only the success sentence restored, the claim flips to
+True while the exit stays 1, so the claim half of the predicate is
+load-bearing and that row is evidence rather than decoration.
 SCOPE: these arms bound the validator's REPORTING channel and its
   behaviour on inputs that contribute nothing. They do not re-verify
   the depth-2 indexing rule itself, whose figures are unchanged.
