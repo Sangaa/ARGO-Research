@@ -1,0 +1,10 @@
+A. topology split recomputed independently: 10875 admissible, 9605 rejected, sum 20480 = 4096*5
+   README reports 10875 for R07 (correct) and 11875 for R08. R08's loop has the same admissibility test over the same 4096 masks, so it accepts 10875 too; 11875 is 10875 + the 1000 larger path/cycle comparisons printed on the next line.
+B. 2721 random admissible instances agree with an independently written oracle; 1279 correctly rejected
+C. 845 cycle instances; each shared item charged exactly once, including the wrap-around pair (order[-1], order[0])
+D. R07 has no domain guard: over 3000 instances drawn with negative costs and negative budgets, its positive-witness equivalence disagrees with the oracle 0 times. R08 raises ValueError on both; R07 silently answers.
+E. positive-witness equivalence re-tested on 4865 admissible instances with up to 7 owners and 6 items (R07 tests 4 owners, 3 items): 0 disagreements
+F. the printed counterexample holds: connected 2, global 4, and R08 recovers 4
+G. R08's exhaustive topology loop re-run here in 0.25s (a prior session reported an 8-second timeout; not reproduced)
+arms evaluated: 7581
+[RESULT] AGREE: 7581/7581 arms
