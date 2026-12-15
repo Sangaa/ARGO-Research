@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+Prove that `mutation_arms.py` separates FIRES from INERT from UNGUARDED, and
+refuses rather than passing when an arm set proves nothing.
+
+WHY THIS EXISTS. A gate step that cannot fail is the defect this family of tools
+was written to find, so each tool in it carries a validator that would go red if
+the tool stopped discriminating. Twice on 2026-12-15 a guard in this repository
+was found to be no guard at all, and both times the repair was a case the suite
+did not exercise. The bar this validator holds `mutation_arms.py` to is the one
+the house arrived at the same day, after HORUS asked for it three times: an
+expected failure must be the EXACT exit code AND the matching verdict string,
+never merely "nonzero" -- because UNVERIFIED (2) and a crash are also nonzero,
+and a validator that accepts any of them cannot see a regression confined to one
+verdict.
+
+Each case below is a fixture written here, in a throwaway directory. Nothing in
+the repository is read as a subject and nothing is modified.
+
+    python3 -I tools/check_mutation_arms_validate.py
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parent / 'mutation_arms.py'
+
+# A subject that passes, prints a line, and has one real guard: it asserts that
+# double() doubles. Its output is deterministic.
+GUARDED = '''\
+def double(n):
+    return n * 2
+
+def dead_branch():
+    if False:
+        return "unreachable"
+    return "live"
+
+def main():
+    values = [double(n) for n in (1, 2, 3)]
+    if values != [2, 4, 6]:
+        raise SystemExit("guard: double() is wrong -- %r" % (values,))
+    print("values=%s" % values)
+    return 0
+
+raise SystemExit(main())
+'''
+
+# The same subject with the guard deleted: behaviour can move unnoticed.
+UNGUARDED_SUBJECT = GUARDED.replace(
+    '    if values != [2, 4, 6]:\n        raise SystemExit("guard: double() is wrong -- %r" % (values,))\n', '')
+
+ALWAYS_RED = 'raise SystemExit("this subject never passes")\n'
+NONDETERMINISTIC = '''\
+import random
+print("nonce=%d" % random.randrange(10 ** 9))
+raise SystemExit(0)
+'''
+
+CASES = []
+
+
+def case(label, subject_text, arms, expect_exit, expect_token, command=None,
+         timeout=300):
+    CASES.append({'label': label, 'subject': subject_text, 'arms': arms,
+                  'exit': expect_exit, 'token': expect_token,
+                  'command': command, 'timeout': timeout})
+
+
+# --- the three verdicts -----------------------------------------------------
+case('a real guard, broken: FIRES', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     0, '"verdict": "FIRES"')
+
+# One arm that fires beside one that cannot: the inert arm must be named INERT
+# and must NOT be counted as a gap, while the run as a whole still passes on the
+# strength of the arm that fires.
+#
+# The first revision of this case wrote the firing arm as `n * 2` -> `n + n`,
+# which is the same number. The tool reported both arms INERT and refused, which
+# is correct, and the fixture was wrong -- the author of a tool against inert
+# mutations wrote one on his first try. The case is kept in this shape, with the
+# correction recorded, rather than quietly repaired.
+case('one firing arm beside dead code: the quiet arm is named, not counted', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'},
+      {'label': 'dead branch rewritten', 'old': 'return "unreachable"',
+       'new': 'return "still unreachable"'}],
+     0, '"verdict": "NO_OBSERVABLE_CHANGE"')
+
+case('behaviour moves with no guard: UNGUARDED', UNGUARDED_SUBJECT,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     1, '"verdict": "UNGUARDED"')
+
+# --- the refusals -----------------------------------------------------------
+case('anchor absent: UNVERIFIED', GUARDED,
+     [{'label': 'no such text', 'old': 'return n * 7', 'new': 'return n * 8'}],
+     2, 'occurring 0 times')
+
+case('anchor ambiguous: UNVERIFIED', GUARDED,
+     [{'label': 'two sites', 'old': 'return', 'new': 'return  '}],
+     2, 'not once')
+
+case('no arms: UNVERIFIED', GUARDED, [], 2, 'no arms')
+
+case('every arm quiet: UNVERIFIED, never PASS', GUARDED,
+     [{'label': 'dead branch rewritten', 'old': 'return "unreachable"',
+       'new': 'return "still unreachable"'}],
+     2, 'no demonstrated power')
+
+case('subject already red: UNVERIFIED', ALWAYS_RED,
+     [{'label': 'message changed', 'old': 'never passes', 'new': 'still never passes'}],
+     2, 'does not pass cannot show a guard biting')
+
+case('subject output not reproducible: UNVERIFIED', NONDETERMINISTIC,
+     [{'label': 'range changed', 'old': '10 ** 9', 'new': '10 ** 8'}],
+     2, 'different bytes on two runs')
+
+case('command never names the subject: UNVERIFIED', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     2, 'never names {subject}', command=['python3', '-I', '-c', 'pass'])
+
+
+def run_case(entry):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        lane = root / 'lane'
+        lane.mkdir()
+        subject = lane / 'subject.py'
+        subject.write_text(entry['subject'], encoding='utf-8')
+        spec = {'subject': str(subject), 'arms': entry['arms'],
+                'timeout': entry['timeout']}
+        if entry['command'] is not None:
+            spec['command'] = entry['command']
+        spec_path = root / 'arms.json'
+        spec_path.write_text(json.dumps(spec), encoding='utf-8')
+        proc = subprocess.run([sys.executable, '-I', str(TOOL), '--spec',
+                               str(spec_path), '--json'],
+                              capture_output=True, text=True, timeout=900)
+        return proc.returncode, proc.stdout + proc.stderr
+
+
+def main():
+    ok = 0
+    for entry in CASES:
+        rc, out = run_case(entry)
+        # BOTH predicates, separately: the exact exit code and the verdict text.
+        exit_ok = rc == entry['exit']
+        token_ok = entry['token'] in out
+        passed = exit_ok and token_ok
+        ok += int(passed)
+        print('[%s] %-52s exit %s (expected %s)%s'
+              % ('ok' if passed else 'BAD', entry['label'], rc, entry['exit'],
+                 '' if token_ok else '  <-- expected text %r absent' % entry['token']))
+        if not passed:
+            print('      output: %s' % out.strip().replace('\n', ' | ')[:300])
+    total = len(CASES)
+    print('\ndiscriminating: %s  (%d/%d)' % (ok == total, ok, total))
+    print('SCOPE: that the tool separates FIRES / UNGUARDED / NO_OBSERVABLE_CHANGE '
+          'on\n  these fixtures and refuses on these seven conditions. NOT that '
+          'NO_OBSERVABLE_CHANGE\n  means the mutation was inert -- the tool says why '
+          'it cannot -- and not a claim\n  about any review that uses it.')
+    return 0 if ok == total else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
