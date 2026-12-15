@@ -155,6 +155,30 @@ class FoldingMustNotOverreach(unittest.TestCase):
         self.assertEqual(
             scan("def check(n,c):\n    assert c, n\nx=1\ncheck(1, x == 1)\n"), [])
 
+    def test_fail_marker_idiom_through_a_helper(self):
+        # Measured false positive, 2026-12-15, caught by the gate step before
+        # it merged: this seat's own test_sufficiency.py:250 calls
+        # check(False, "the API should have refused") after a call expected to
+        # raise. A constant-false condition fails loudly; only silence hides.
+        self.assertEqual(
+            scan(REAL + "def f(): pass\ntry:\n    f()\nexcept ValueError:\n"
+                        "    pass\nelse:\n    check(False, 'should have refused')\n"), [])
+
+    def test_container_literal_passed_to_a_fixture_is_test_input(self):
+        # Measured false positive, 2026-12-15: the gate step caught this shape
+        # in tests/test_session_cycle_guard.py before it merged, where
+        # self.check([{...}]) runs the tool under test and the list is its
+        # input, not a condition. A container literal in a call is data.
+        src = ("class C:\n"
+               "    def check(self, data):\n"
+               "        return len(data)\n"
+               "C().check([{'seq': 0, 'kind': 'report'}])\n")
+        self.assertEqual(scan(src), [])
+
+    def test_container_literal_in_a_bare_assert_is_still_flagged(self):
+        # the exclusion above is for calls only; `assert [1]` has no label slot
+        self.assertEqual([c for c, _ in scan("assert [1]\n")], ["U6"])
+
     def test_unfoldable_call_is_left_alone(self):
         self.assertEqual(scan("def g(): return True\nassert g()\n"), [])
 

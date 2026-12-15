@@ -115,6 +115,29 @@ jobs:
       - name: the probe guard must itself discriminate
         run: python3 tools/check_probes_can_fail_validate.py
 
+      # Second guard, added 2026-12-15 after an external reviewer found two
+      # assertions in a CLAUDE verification script that printed PASS whatever
+      # the computation said. `check_probes_can_fail.py` above asks whether a
+      # script has ANY path to a failing exit; it passed that script, correctly,
+      # because the script had asserts -- they just could not fail. The two
+      # questions are different and neither covers the other: the attack file
+      # written to size this one passes the step above and is flagged here.
+      #
+      # Scoped to tests/ and tools/ -- the code that decides whether a claim may
+      # be made. It is NOT yet repository-wide, and the reason is a correction
+      # worth keeping: an earlier version of this comment quoted "0 flags in
+      # 1,034 .py" from a sweep taken hours before #303-#319 merged. Re-run
+      # against current main, the same detector found two false positives of its
+      # own in files that sweep never saw. Both are now repaired and bound by
+      # controls, but a count is only true of the tree it was taken from, so
+      # none is quoted here. Widening follows the same one-at-a-time rule as the
+      # lane probes rather than arriving as a batch.
+      - name: no assertion in tests/ or tools/ may be unable to fail
+        run: python3 tools/unfailable_assertions.py tests tools
+
+      - name: the unfailable-assertion detector must itself discriminate
+        run: python3 tools/check_unfailable_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
