@@ -1,0 +1,8 @@
+[PASS] C1 every fixture raises or does not raise exactly as designed: got={'control_no_closure_empty': False, 'control_no_closure_nonempty': False, 'control_direct_mutation': True, 'closure_def_append': True, 'closure_def_subscript': True, 'closure_lambda_append': True, 'closure_read_only': False} want={'control_no_closure_empty': False, 'control_no_closure_nonempty': False, 'control_direct_mutation': True, 'closure_def_append': True, 'closure_def_subscript': True, 'closure_lambda_append': True, 'closure_read_only': False}
+[PASS] C2 U7's flag on each fixture, as measured 2026-12-15: got={'control_no_closure_empty': True, 'control_no_closure_nonempty': True, 'control_direct_mutation': False, 'closure_def_append': True, 'closure_def_subscript': True, 'closure_lambda_append': True, 'closure_read_only': True} want={'control_no_closure_empty': True, 'control_no_closure_nonempty': True, 'control_direct_mutation': False, 'closure_def_append': True, 'closure_def_subscript': True, 'closure_lambda_append': True, 'closure_read_only': True}
+[PASS] C3 three closure shapes carry an inverted verdict: got=['closure_def_append', 'closure_def_subscript', 'closure_lambda_append'] want=['closure_def_append', 'closure_def_subscript', 'closure_lambda_append']
+[PASS] C4 the identical shape without a closure is correctly not flagged: got=(False, True) want=(False, True)
+[PASS] C5 a closure that only READS leaves the flag correct: got=(True, False) want=(True, False)
+
+FALSE_PROOFS 3 OF 7
+CLAUDE_REV_363_CLOSURE_CAPTURE: 5 of 5 checks passed
