@@ -1,0 +1,39 @@
+1. Does any joint law violate the bounds, or fail to attain them?
+======================================================================================
+   625 marginal pairs on a 1/24 grid, exact rationals
+   violations: 0    non-tight points: 0
+   -> the bounds hold AND are attained everywhere: HORUS is right,
+      and they are the exact Frechet-Hoeffding bounds for this problem.
+
+2. What the bounds actually say -- a closed form HORUS did not state
+======================================================================================
+   width of the identified set == 2 * min(p0, p1, 1-p0, 1-p1)   [mismatches: 0]
+
+   Consequences, all exact:
+     - the width depends ONLY on how far the marginals sit from 0 and 1,
+       never on how far apart they are;
+     - it is maximal, 1, exactly at p0 = p1 = 1/2;
+     - s is POINT-IDENTIFIED iff min(p0, p1, 1-p0, 1-p1) = 0, i.e. iff
+       one marginal is degenerate -- and then only by that degeneracy.
+
+3. The strongest version of HORUS's 'anywhere from 0 to 100%'
+======================================================================================
+   p0 = p1 =    1/2:  s in [0, 1]   width 1
+   p0 = p1 =    1/4:  s in [0, 1/2]   width 1/2
+   p0 = p1 =   1/10:  s in [0, 1/5]   width 1/5
+   p0 = p1 =  1/100:  s in [0, 1/50]   width 1/50
+   Equal margins give s_min = 0 always, so a NULL average effect never
+   excludes switching -- but the reachable maximum collapses with p.
+   At p0 = p1 = 1/100 at most 2% can switch, not 100%. The '0 to 100%'
+   statement is true only at p = 1/2 and is NOT a general property of a
+   zero mean effect.
+
+4. Where this leaves the S3 reading
+======================================================================================
+   Identification of s is driven by MARGINAL EXTREMITY, not by the
+   contrast. A design that moves p0 and p1 toward 0 or 1 shrinks the
+   identified set; a design that equalises them does nothing for it.
+   So 'make the arms differ more' buys no identification of switching,
+   while 'make the behaviour rarer or near-universal' buys it directly.
+   That is a testable design claim and it is the opposite of the usual
+   instinct.

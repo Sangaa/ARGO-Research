@@ -1,0 +1,80 @@
+==============================================================================
+0. Re-derive the bound and its sharpness, exactly, on a wider grid
+==============================================================================
+  extremal-law checks: 972 of 972, all admissible and attaining
+
+==============================================================================
+A. No finite upper confidence limit exists at ANY x, not only at x = 0
+==============================================================================
+  Their law at a general x: P(X=x)=b, P(X=N)=1-b, b = N(1-q_L)/(N-x).
+  Since N/(N-x) > 1 for x >= 1, b is STRICTLY GREATER than 1-q_L.
+  So an observer who sees x cannot bound N: raise N and b stays above
+  1-q_L, while U(x) is fixed and finite.
+
+   q_L   alpha   x   U(x)  N chosen   b = P(X=x)  noncoverage   fails
+   1/2    1/20   0     10        12          1/2       0.5000    True
+   1/2    1/20   0   1000      1002          1/2       0.5000    True
+   1/2    1/20   1     10        12         6/11       0.5455    True
+   1/2    1/20   1   1000      1002     501/1001       0.5005    True
+   1/2    1/20   5     10        13        13/16       0.8125    True
+   1/2    1/20   5   1000      1002      501/997       0.5025    True
+   1/2    1/20  50   1000      1002      501/952       0.5263    True
+   4/5    1/20   0     10        12          1/5       0.2000    True
+   4/5    1/20   0   1000      1002          1/5       0.2000    True
+   4/5    1/20   1     10        12        12/55       0.2182    True
+   4/5    1/20   1   1000      1002    1002/5005       0.2002    True
+   4/5    1/20   5     10        12        12/35       0.3429    True
+   4/5    1/20   5   1000      1002    1002/4985       0.2010    True
+   4/5    1/20  50   1000      1002     501/2380       0.2105    True
+  9/10    1/20   0     10        12         1/10       0.1000    True
+  9/10    1/20   0   1000      1002         1/10       0.1000    True
+  9/10    1/20   1     10        12         6/55       0.1091    True
+  9/10    1/20   1   1000      1002     501/5005       0.1001    True
+  9/10    1/20   5     10        12         6/35       0.1714    True
+  9/10    1/20   5   1000      1002     501/4985       0.1005    True
+  9/10    1/20  50   1000      1002     501/4760       0.1053    True
+
+  all 21 cases: noncoverage exceeds alpha, so every finite U(x) fails.
+  Strictly stronger than the record's x = 0 statement, and it follows from
+  the record's own extremal construction rather than a new model.
+  The q_L = 1-alpha boundary stays excluded, exactly as the record says.
+
+==============================================================================
+B. The bound is pointwise sharp; no single law attains it at two x
+==============================================================================
+  Markov equality in P(X<=x) <= E[N-X]/(N-x) requires N-X to take only
+  the values 0 and N-x, i.e. the support of X lies in {x, N}. Demanding
+  that at x1 < x2 < N forces the support into {x1,N} n {x2,N} = {N},
+  where P(X<=x) = 0 and the bound is positive. So the two demands are
+  incompatible unless the bound is already 0.
+
+  Illustration, N=8, q_L=1/2:
+  x      bound         two-point law attaining it
+  0        1/2           mass 1/2 at 0, rest at 8
+  1        4/7           mass 4/7 at 1, rest at 8
+  2        2/3           mass 2/3 at 2, rest at 8
+  3        4/5           mass 4/5 at 3, rest at 8
+  4          1             mass 1 at 4, rest at 8
+  5          1             mass 1 at 5, rest at 8
+  6          1             mass 1 at 6, rest at 8
+  7          1             mass 1 at 7, rest at 8
+  Each row needs a DIFFERENT law. The column of bounds is an envelope over
+  laws, not a tail function any admissible law has.
+
+==============================================================================
+C. Where the bound says anything at all
+==============================================================================
+  bound < 1  <=>  N(1-q_L) < N-x  <=>  x < N*q_L.
+  So it is vacuous at and above the mean lower bound, and it degrades
+  toward 1 as x approaches it, while staying at exactly 1-q_L at x=0.
+
+    N    q_L   informative x  bound at 0   bound at ceil(Nq)-1
+   10    1/2           x < 5         1/2              0.833333
+   10   9/10           x < 9        1/10              0.500000
+  100    1/2          x < 50         1/2              0.980392
+  100   9/10          x < 90        1/10              0.909091
+ 1000    1/2         x < 500         1/2              0.998004
+ 1000   9/10         x < 900        1/10              0.990099
+
+  At x=0 the bound is 1-q_L for every N, which is where it is useful and
+  is also exactly the quantity driving the impossibility in A.

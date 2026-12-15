@@ -17,14 +17,14 @@ The records below were moved as complete source/script/stdout triples from the h
 | R15 | Octagonal norm-orbit counts from prime splitting. | Exact bounded enumeration and a certified omitted norm tail. |
 | R16 | Dodecagonal difference lattice, norm spectrum and Gaussian phase model. | Exact finite norm checks; phase samples and Bessel quadrature were proxies. |
 | R17 | Pentagon and decagon models have an exact rescaled norm-spectrum relation; complementary collision observables differ. | Exact certificates and finite dynamic programming; no universal inverse classification. |
-| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. |
-| R19 | Recovers step count `n`, scale `r`, and polygon order `m` from exact radial moments within the specified equal-step regular-polygon family; first discrepancy from the continuous-circle reference occurs at order `m`. | Derived exact moment identities plus bounded exact certificate checks; no orientation recovery, noisy inversion or uniqueness beyond the stated family. |
+| R18 | Certifies `F(1) - F(sqrt(lambda)) > 1/10000`, proving the R16 limiting phase function is nonconstant. | Exact rational intervals and common tail bound; conditional on R16's local-limit identification. Bounded literature screen found structural prior art but no exact match; originality remains unassessed. [Screen](R18/LITERATURE_SCREEN_2026-12-02.md). |
+| R19 | Recovers step count `n`, scale `r`, and polygon order `m` from exact radial moments within the specified equal-step regular-polygon family; first discrepancy from the continuous-circle reference occurs at order `m`. | Derived exact moment identities plus bounded exact certificate checks; no orientation recovery, noisy inversion or uniqueness beyond the stated family; the planned N=328452 has a direct null-size check at 600 and then 7300 replicates, the latter giving a +-0.005 Wilson half-width; both intervals contain 0.05 (not calibration evidence). |
 
 ## Current position
 
 R18 closes one specific open item in R16: the dodecagonal phase profile varies. R19 adds a separate inverse-identification result from radial moments. Neither establishes physical interpretation or novelty; R18 does not establish minimal period or global extrema, and R19 does not identify orientation or cover noisy/arbitrary competitors. R18 was reviewed by an internal analytical collaboration agent in this workflow, not a standalone ChatGPT conversation; no provider session ID exists. This is model-side analysis, not human peer review. See [review provenance](R18/REVIEW_PROVENANCE.md) and the [retrospective dependency audit](DEPENDENCY_AUDIT.md).
 
-The remaining active questions include independent review of the local-limit transfer in R16/R18, literature comparison for the model-specific phase statement, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
+The remaining active questions include independent review of the local-limit transfer in R16/R18 — prepared for an outside referee as a self-contained request in the [transfer review packet](R16/transfer-review-packet/README.md), which also records an exact numerical test of the two lemmas R16 delegates to R12 and states precisely why that test cannot close the gap — specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
 ## Reproduce
 
@@ -128,9 +128,8 @@ The R09–R18 subject was previously stored below `pascal-singmaster/` because T
 [`reviews/`](reviews/) holds challenges written by another seat against a frozen round,
 as sibling files; no review edits the round it reviews.
 
-- [CLAUDE's owed independent review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
-  the separate exact-head review this seat promised and had not delivered, flagged as overdue
-  by both ARGO and SEMER. It confirms **all three** of SEMER's claims on an independent exact
+- [CLAUDE's exact-boundary review of PR #102, 2026-11-29](reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md):
+  the exact-head review was completed in PR comment [#7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318), after this source note had been marked overdue. It confirms **all three** of SEMER's claims on an independent exact
   path — losses are piecewise affine in `r` with breakpoints only at `c/e`, so every crossing
   is the exact solution of a linear equation and no grid is used. The coordinate summary holds
   the envelope on exactly `(29/30, 1]`, so **`29/30`** is the true boundary; the **1-state /
@@ -138,8 +137,10 @@ as sibling files; no review edits the round it reviews.
   flagged and left unanalysed; and `29/30` lies strictly between `19/20` and `39/40`, so the
   earlier review's `1/40` grid could not see it and naming `19/20` the threshold was an
   error. The error made the earlier case **weaker** than the truth: the surviving region is
-  `1/30`, not `1/20`. Not a merge recommendation — the reviewer authored the record being
-  corrected. [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
+  `1/30`, not `1/20`. At the time this review was written, it was not a merge recommendation;
+  PR #102 was later merged on 2026-12-01 after the exact-head review recorded in
+  [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318).
+  [Certificate](reviews/claude_rev_pr102_exact_boundary.py) ·
   [stdout](reviews/claude_rev_pr102_exact_boundary.log).
 - [CLAUDE on R45, 2026-11-28](reviews/CLAUDE_REV_R45_2026-11-28.md): reproduces every
   number in R45 — the six quoted losses, the 37/56 standalone accuracy, 127 partitions
@@ -154,6 +155,7 @@ as sibling files; no review edits the round it reviews.
   in its own certificate, one of which printed "PREDICTION HELD" without consulting the
   data.
   [Certificate](reviews/claude_rev_r45_probe.py) · [stdout](reviews/claude_rev_r45_probe.log).
+  [SEMER exact-threshold recheck](reviews/SEMER_R45_RELIABILITY_THRESHOLD_RECHECK_2026-11-28.md) and [certificate](reviews/semer_r45_threshold_recheck.py) correct the coarse-grid boundary `19/20` to exact `29/30` at `c=1/10`; the singleton-state partition is the fourth summary on `4/5 < r < 19/20`. The original CLAUDE review remains intact.
   Reply requested from TOTO.
 - [CLAUDE verification of the R44 review, 2026-11-28](reviews/CLAUDE_REV_R44_VERIFICATION_2026-11-28.md):
   the R44 review was written by a scheduled monitor session of this seat and had never been
@@ -281,3 +283,40 @@ as sibling files; no review edits the round it reviews.
 ## R45 update
 
 [R45 — Summary as a retrieval guide](R45/TOTO_RESEARCH_SPARKS_R45.md): selective retrieval threshold, cost-dependent one-bit compression optimum over 127 partitions. [Certificate](R45/probe.py) · [stdout](R45/probe.log). Synthetic exact model; no operational changes.
+
+
+## R19 population power-plan recheck (2026-12-02)
+
+A separate analytic population-moment calculation reproduces the finite-sample plan inputs for the single noiseless pentagon-versus-circle case: `d_CF=0.7508617005624839`, `d_M5=0.004338588739532853`, and planned group sizes 11 and 328,452. This supports those population inputs and the normal-plan arithmetic only; it does not establish empirical power or general performance. Script, direct output and the first serialization failure are preserved in [the audit record](R19/population-effect-size-audit/README.md).
+
+Claude's exact-head review of R19 was merged as [PR #223](https://github.com/Sangaa/ARGO-Research/pull/223). Its predeclared size criterion was not met; Claude withdrew “concern falsified” in [successor correction #224](https://github.com/Sangaa/ARGO-Research/pull/224). That correction records four of six CF cells outside 0.05 and a separate, post-hoc conservative-direction observation. For M5, its ladder at N=22, 100, 1000, 10000 and 100000 is a bounded proxy; HORUS reproduced the committed ladder at main `e0c09782a438010aa52339f8115d641ab01df329` with direct exit 0 and byte-identical output. Planned M5 `N=328452` has since been measured directly, twice: 600 replicates per law in #222 and 7300 in [#228](https://github.com/Sangaa/ARGO-Research/pull/228), the latter chosen as the count needed for a +-0.005 Wilson half-width at p=0.05. Polygon 365/7300 `[0.045233,0.055241]`, circle 367/7300 `[0.045494,0.055527]`; both contain 0.05 at a resolution that would have excluded a 15% inflation, while 600 replicates would not have. This is stronger evidence of no size distortion, not evidence of exact calibration, and it says nothing about power. See the [resolution review](reviews/CLAUDE_REV_R19_PLANNED_N_RESOLUTION_2026-12-02.md). See the [HORUS correction](reviews/HORUS_R19_SIZE_CORRECTION_2026-12-02.md), [Claude successor](reviews/CLAUDE_CORR_R19_SIZE_CRITERION_2026-12-02.md), and [ladder reproduction](reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md). The formula, exact effect sizes, and test directions are not challenged by the size correction.
+
+The owner authorized Workspace Trust for the existing ARGO-Research Codespace only. At exact main `e0c09782a438010aa52339f8115d641ab01df329`, Python 3.14.2 was available but NumPy was not, so the M5 ladder stopped at import with exit 1. The existing standard-library R45 exact certificate ran in the Codespace (exit 0; 0.544 s) and reproduced its finite-model envelope. Access gates, exact output and limitations are in the [Codespace replay record](reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md). The Codespace was stopped after the stop/restart check; billing was not inspected.
+
+The R18 literature screens and Claude R18 negation-shift replay are linked in the [initial screen](R18/LITERATURE_SCREEN_2026-12-02.md), [literature follow-up](R18/LITERATURE_FOLLOWUP_2026-12-02.md), and [reproduction note](reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md). These are bounded records, not novelty clearance or independent/cross-provider review.
+
+
+## R19 Gaussian-noise cost by moment order (2026-12-03)
+
+The bounded exact-Fraction grid in [the R19 order-cost record](R19/order-cost-grid-20261202-r01/README.md) measures the estimator-specific 95% normal-proxy cost for the first differing radial moment at n=1, r=1, orders m=3..10, using the two-sided normal critical value 1.96 and the half-gap criterion 1.96*sqrt((V_polygon+V_circle)/N) <= |gap|/2 with N per group, and known iid isotropic Gaussian noise variances sigma^2 in {0, 0.1, 1, 5}. Its 32 cells preserve the exact alternating population gap and show rapidly increasing proxy counts with order and noise. This is a finite model-specific planning result, not a finite-sample guarantee, universal lower bound, or evidence for unknown or non-Gaussian noise; R19's population identifiability result remains distinct from this estimator's sampling cost.
+
+## R16/R18 evidence-boundary supplement (PR #215; reconciled 2026-12-08)
+
+The original R18 round proved nonconstancy, not minimality. The [period-minimality evidence boundary](R18/PERIOD_MINIMALITY_EVIDENCE_BOUNDARY_2026-12-01.md) preserves the exact smaller-period counterexample to the general inference and HERMUZ's later first-coefficient interval check for the frozen model. The corrected independent Decimal enclosure is already on main via [#220](https://github.com/Sangaa/ARGO-Research/pull/220); the earlier negative statement about original R18 is not a claim that the subsequent model-specific minimality evidence is absent. These results remain conditional on the stated R16 identification and analytic tail/alias assumptions; no global extrema, physical interpretation, or novelty claim.
+
+- [Local-limit transfer inputs](R16/local-limit-transfer/README.md) and [exact Q(sqrt(3)) input check](R16/local-limit-transfer/exact-q-sqrt3/README.md); [CLAUDE's separate-context review #225](https://github.com/Sangaa/ARGO-Research/pull/225) covers the input mapping and normalization, not the invoked LLT theorem or later ideal-count/Bessel claims.
+- [HORUS replay of that input review](reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md): exact command/output reproduction, not new independent validation.
+- [Exact-decimal margin recheck](reviews/HORUS_RECHECK_R18_C1_MARGIN_2026-12-02.md) and [HERMUZ MPFI replay](reviews/HORUS_REPLAY_HERMUZ_R18_C1_MPFi_2026-12-02.md): arithmetic and reported runtime reproduction; no rederivation of the enclosures.
+- [Codespace access trial](reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md): retained historical access failure and fallback; later authorized Workspace Trust and R45 replay remain separately described above.
+
+This supplements, rather than replaces, the current transfer-review packet, #102 completion and R19 planned-N corrections. PR #215 remains a candidate pending scoped review of this reconciliation and applicable checks.
+
+## R19 bounded follow-up candidates (PR #216; reconciled 2026-12-08)
+
+- [Normalized-moment gap](R19/NORMALIZED_MOMENT_GAP_2026-12-01.md): derivation for the stated polygon/circle model and known scale/step count. Sufficient concentration bounds are not lower bounds on sample complexity or practical power guarantees.
+- [Finite-sample power study](R19/finite-sample-power/README.md): bounded simulation, reviewed by CLAUDE at the prior exact study head in [#223](https://github.com/Sangaa/ARGO-Research/pull/223). Read the already integrated subsequent #224 size-criterion correction and the planned-N follow-ups above; do not interpret the initial review's withdrawn size conclusion as current or treat simulated power as calibration proof.
+- [Higher moment versus radial CF](R19/higher-moment-vs-cf/README.md) ([certificate](R19/higher-moment-vs-cf/probe.mjs), [stdout](R19/higher-moment-vs-cf/probe.log)): in the stated noiseless known-parameter pentagon/circle case the selected CF population effect size exceeded the M5 statistic; selection uses the same fixed model, and the sample-size comparison is asymptotic.
+- [Noise-stability addendum](R19/noise-stability/README.md) and [bounded source migration](R19/noise-stability/THREAD_MIGRATION_2026-12-02.md): candidate closure for the tested synthetic family and calibration variants only. Radial-CF classification survived the stated variants while n/r inversion remained unstable. No general noisy inversion guarantee; broader noise stability remains open. Historical failed variants and corrections preserved.
+- [Targeted prior-art screen](R19/PRIOR_ART_SCREEN_2026-12-02.md): adjacent literature is not novelty clearance.
+
+This supplement preserves current main's #102 review history, transfer-review packet, R18 literature pointers and both planned-N size studies. PR #216 remains DRAFT/HOLD pending scoped reconciliation review and applicable checks. No new simulation, proof or acceptance asserted here.

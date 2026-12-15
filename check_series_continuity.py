@@ -45,14 +45,22 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-DECL = HERE / "GAPS_DECLARED.json"
+
+# The tree to scan. Defaults to this file's own directory, which is the only way
+# it was ever called. An optional argument lets it run against a synthetic
+# fixture tree instead, so the guard can be TESTED -- until 2026-11-30 it could
+# not be, because the path was hardcoded. A guard nobody can point at a fixture
+# is a guard nobody can prove fails when it should, and this one shipped with
+# three defects that only surfaced from running it on real data.
+ROOT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
+DECL = ROOT / "GAPS_DECLARED.json"
 
 def collect():
     """series name -> set of round numbers present."""
     out = {}
     sparks, named = set(), set()
-    for p in HERE.rglob("*"):
-        s = str(p.relative_to(HERE))
+    for p in ROOT.rglob("*"):
+        s = str(p.relative_to(ROOT))
         if s.startswith(".git/"):
             continue
         m = re.search(r"TOTO_RESEARCH_SPARKS_R(\d+)\.md$", s)
@@ -62,27 +70,34 @@ def collect():
         m = re.search(r"TOTO_R(\d{2})_[A-Z]", s)
         if m:
             named.add(int(m.group(1)))
-    out["TOTO global rounds"] = sparks | named
+    # Only register the global series if anything was actually found. An empty
+    # set reached min()/max() below and crashed with a ValueError traceback
+    # instead of reporting -- invisible on the real repository, where the series
+    # always exists, and found the moment this checker could be pointed at a
+    # fixture tree. A crash is worse than a failure here: the exit code still
+    # looks like FAIL while no diagnosis is printed at all.
+    if sparks | named:
+        out["TOTO global rounds"] = sparks | named
 
     def in_global(rel: str) -> bool:
         """A file belonging to the TOTO global series, already counted above."""
         return bool(re.search(r"TOTO_RESEARCH_SPARKS_R\d+\.md$", rel)
                     or re.search(r"TOTO_R\d{2}_[A-Z]", rel))
 
-    for lane in sorted(d.name for d in HERE.iterdir() if d.is_dir() and d.name != ".git"):
-        root = HERE / lane
+    for lane in sorted(d.name for d in ROOT.iterdir() if d.is_dir() and d.name != ".git"):
+        root = ROOT / lane
         # Directories that HOST a global-series record belong to the global
         # series, and so does everything in them -- a probe.py beside
         # TOTO_R49_*.md is R49's evidence, not a lane round.
         global_dirs = {f.parent for f in root.rglob("*")
-                       if f.is_file() and in_global(str(f.relative_to(HERE)))}
+                       if f.is_file() and in_global(str(f.relative_to(ROOT)))}
         ns = set()
         for p in root.rglob("*"):
             if not p.is_file():
                 continue          # a DIRECTORY named R49 is not itself a round
             if any(d == p.parent or d in p.parents for d in global_dirs):
                 continue          # inside a global-series round directory
-            full = str(p.relative_to(HERE))
+            full = str(p.relative_to(ROOT))
             if in_global(full):
                 continue          # a global-series file sitting directly in the lane
             m = re.search(r"(^|/)R(\d{2})(_|/|$)", str(p.relative_to(root)))
@@ -99,6 +114,8 @@ def main() -> int:
     undeclared = []
     print(f"numbered series found: {len(series)}\n")
     for name, ns in series.items():
+        if not ns:          # belt and braces; collect() no longer emits these
+            continue
         lo, hi = min(ns), max(ns)
         gap = sorted(n for n in range(lo, hi + 1) if n not in ns)
         tag = ""

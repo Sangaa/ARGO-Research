@@ -8,6 +8,10 @@ When can an agent improve a decision by choosing what to measure, in what order,
 
 ## Separate research lines
 
+- [Finite information-game pilot](finite-info-game-r01/README.md): bounded exact model and synthetic certificates; not a unified theorem.
+- [Need/Sentinel](../tools/need_sentinel/README.md): synthetic event-history and query-choice pilot; no operational authority.
+- [Paired-decision sufficiency](paired-decision-sufficiency-r01/README.md): an exact finite witness for when binary margins identify aggregate score but do not identify a zero-regression decision; synthetic and non-operational.
+
 - [Blackwell order and information networks](blackwell-order/): bounded finite-channel comparisons, garbling/coupling structure, incomparability and least-upper-bound questions.
 - [Safe active sensing](safe-active-sensing/): finite probes, yield-onset observations, and toy value/damage trade-offs. Computed records remain tied to their declared finite models.
 - [Reachable information and epistemic limits](reachable-information/): matched-posterior states, future distinguishability, quotient/refinement and information that can be physically reached.
@@ -32,3 +36,7 @@ Potential physical, numeric-pattern, dream-content and general sensing ideas rem
 
 No phone-diagnostics or BASIRA project artifacts were copied. The source branch's mixed origin note, session synthesis/pattern note and exam-setter work order explicitly mention phone/BASIRA work and remain at source; the phone-diagnostics learning unit and all general learning-unit curriculum files also remain in KOP. Creative music material was left out. See the manifest for exact paths and reasons.
 
+
+## Recovered HORUS synthetic candidate (2026-12-08)
+
+- [Guard-selection portfolio R01](guard-portfolio-r01/README.md): bounded interleaved oracle-query comparison, original reproducible code and shared-assumption counterexample. Candidate, not novel theorem, wall-clock guarantee or deployment.

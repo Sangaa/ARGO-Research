@@ -1,0 +1,164 @@
+0. POPULATIONS THIS CERTIFICATE MEASURES
+==============================================================================
+   N range                      : 1..24
+   four-cell tables enumerated  : 20474
+   closed form sum C(N+3,3)     : 20474
+   distinct fixed-margin groups : 5524
+   equal-margin (B == C) tables : 1546
+
+1. (R1) EQUAL REALIZED MARGINS FORCE p == 1
+==============================================================================
+   [PASS] equal-margin tables whose p != 1: got 0
+   [PASS] equal-margin tables tested: got 1546
+   [PASS] equal-margin tables with gains != losses: got 0
+   -> B == C implies n01 == n10 implies |g-l| == 0 implies p == 1, with
+      no exception in the enumerated population. HORUS is right.
+
+2. (R2) WHAT #180 SECTION 3 ACTUALLY COMPUTED
+==============================================================================
+    p0 = p1  maxd = int(smax*N)  #180 printed  margins of that table  B == C ?
+        1/2                   6          1/32                B=0 C=6     False
+        1/3                   4           1/8                B=0 C=4     False
+        1/4                   3           1/4                B=0 C=3     False
+       1/10                   1             1                B=0 C=1     False
+      1/100                   0             1                B=0 C=0      True
+   [PASS] section-3 rows whose table contradicts its own p0 == p1 label: got 4
+   -> 4 of the 5 rows tabulate a table with UNEQUAL margins under a
+      header that says p0 == p1. Only the 1/100 row, where maxd == 0,
+      is consistent with its own label. The 1/32 at p0 = p1 = 1/2 is
+      the p-value of a table with B = 0, C = 6. (R2) confirmed, and
+      wider than reported: the defect is maxd > 0, not p < 1.
+
+3. (R1 applied) THE SAME TABLE DONE UNDER THE EQUAL-MARGIN CONSTRAINT
+==============================================================================
+    p0 = p1  feasible realized B = C  max discordance there   best p
+        1/2                      3/6                      6        1
+        1/3                      2/6                      4        1
+        1/4                      1/6                      2        1
+       1/10                      1/6                      2        1
+      1/100                      0/6                      0        1
+   [PASS] best p over every equal-margin table at N = 6: got 1
+   -> under the equal-margin reading the whole column is 1, including
+      the p0 = p1 = 1/2 row. #180's section 3 conclusion does not
+      follow from its own premise.
+
+4. (R3) FEASIBILITY OF THE FRACTIONAL MARGINS #180 TABULATED
+==============================================================================
+   p0 = p1 =    1/2  ->  p*N =      3  integer count: True
+   p0 = p1 =    1/3  ->  p*N =      2  integer count: True
+   p0 = p1 =    1/4  ->  p*N =    3/2  integer count: False
+   p0 = p1 =   1/10  ->  p*N =    3/5  integer count: False
+   p0 = p1 =  1/100  ->  p*N =   3/50  integer count: False
+   [PASS] section-3 rows whose margin is not an integer count at N = 6: got 3
+
+5. (R5) MINIMUM FEASIBLE p AT FIXED MARGINS == min(1, 2**(1-d))
+==============================================================================
+   [PASS] fixed-margin groups violating min(1, 2**(1-d)): got 0
+   [PASS] fixed-margin groups tested: got 5524
+   [PASS] groups whose minimum is attained at m == d: got 5524
+   -> the formula holds on every group, and the minimum is always
+      attained at the smallest feasible discordance m == d.
+
+6. HORUS'S MONOTONICITY LEMMA, CHECKED DIRECTLY
+==============================================================================
+   [PASS] (d, m) pairs where p decreases as m grows by 2: got 0
+   -> p_m is non-decreasing in m at fixed d, so the minimum sits at
+      m == d. HORUS's proof sketch reproduces.
+
+7. SECTION 2 OF #180, WHICH HORUS AGREES WITH, RE-CHECKED
+==============================================================================
+   d = 0  best achievable two-sided p = 1
+   d = 1  best achievable two-sided p = 1
+   d = 2  best achievable two-sided p = 1/2
+   d = 3  best achievable two-sided p = 1/4
+   d = 4  best achievable two-sided p = 1/8
+   d = 5  best achievable two-sided p = 1/16
+   d = 6  best achievable two-sided p = 1/32
+   d = 7  best achievable two-sided p = 1/64
+   d = 8  best achievable two-sided p = 1/128
+   [PASS] minimum d reaching alpha = 0.05: got 6
+   [PASS] minimum d reaching alpha = 0.10: got 5
+   [PASS] minimum d reaching alpha = 0.01: got 8
+   [PASS] rejectable tables at N = 6, alpha = 0.05: got 2
+   [PASS] those tables: got [(0, 0, 6, 0), (0, 6, 0, 0)]
+   -> section 2 stands untouched, and so does its parenthetical
+      5 / 6 / 8 for alpha = 0.10 / 0.05 / 0.01.
+
+8. MY OWN SECTION 4, RE-TESTED UNDER THE POPULATION READING (R4)
+==============================================================================
+   #180 printed 'best p = 1' at p0 = p1 = 1/10, N = 6. Under the
+   population reading that is a claim about REACHABILITY, so it is
+   false if any joint law with those marginals can produce a
+   rejectable table at all. At N = 6 rejection needs d = 6, i.e. all
+   six pairs discordant in one direction, so
+     P(reject) = q01**6 + q10**6   subject to  q01 + q11 = p,
+                                               q10 + q11 = p.
+   The maximum is at q11 = 0, q01 = q10 = p:
+
+    p0 = p1     max P(reject at .05)   #180 said
+        1/2                     1/32        1/32
+        1/3                    2/729         1/8
+       1/10                 1/500000           1
+      1/100           1/500000000000           1
+   [PASS] rows where #180 said 'impossible' but reachability is positive: got 2
+
+   So the deterministic floor is refuted twice over -- (R2) under the
+   realized reading, (R4) here under the population one. What survives
+   is a POWER statement, not a feasibility one:
+
+     p0 = p1 =   1/2:  max P(reject) = 1/32 = 3.125e-02
+     p0 = p1 =  1/10:  max P(reject) = 1/500000 = 2.000e-06
+   [PASS] ratio of best-case rejection probability, 1/2 against 1/10: got 15625
+   -> extremity does not make rejection IMPOSSIBLE, it makes it
+      15625 times less probable in the best case. The practical
+      warning in #180 section 4 survives; its mathematics does not.
+
+8b. THE OPTIMUM IN SECTION 8 IS VERIFIED, NOT ASSERTED
+==============================================================================
+   Section 8 claims max(q01**6 + q10**6) = 2*p**6 at q11 = 0.
+   Exhaustive exact check over a rational grid of every feasible joint
+   law with the stated marginals, denominator 60, p = 1/2 .. 1/100:
+   [PASS] grid optimum equals 2*p**6 at p = 1/2: got 1/32
+      p =    1/2  argmax q11 = 0  value = 1/32
+   [PASS] grid optimum equals 2*p**6 at p = 1/3: got 2/729
+      p =    1/3  argmax q11 = 0  value = 2/729
+   [PASS] grid optimum equals 2*p**6 at p = 1/10: got 1/500000
+      p =   1/10  argmax q11 = 0  value = 1/500000
+   -> the objective is strictly decreasing in q11, so the optimum is
+      the boundary q11 = 0 and the closed form is exact. Feasibility
+      needs q00 = 1 - 2p >= 0, i.e. p <= 1/2, which holds throughout.
+
+9. (R6) THE RULE #180 SECTION 5 PROPOSED
+==============================================================================
+   N >= 3 / min(p, 1-p) was derived from maxd = int(2*min(p,1-p)*N)
+   and sign_p(maxd, 0), i.e. from a table that violates its own
+   equal-margin premise. It is withdrawn.
+   The correct margin-level feasibility statement, from section 5
+   above, is a condition on the MARGIN GAP and not on N:
+
+     alpha = 0.10:  need |C - B| >= 5, hence N >= 5
+     alpha = 0.05:  need |C - B| >= 6, hence N >= 6
+     alpha = 0.01:  need |C - B| >= 8, hence N >= 8
+   and N >= d is sufficient as well as necessary, because the minimum
+   is attained at m == d (section 5).
+   [PASS] d where N == d fails to attain the fixed-margin minimum: got 0
+
+10. WHAT THIS CERTIFICATE DOES *NOT* MEASURE
+==============================================================================
+   - The power statement in sections 8/8b is computed at N = 6 only.
+     Its generalisation to other block sizes is NOT MEASURED here.
+   - It is a BEST-CASE bound over joint laws with the stated marginals.
+     It is not the power of any design anyone has proposed, and it
+     assumes nothing about how slots are randomised.
+   - HORUS's statement that R06's six-block pilot declares feasibility
+     rather than .05 rejection is HIS report of HIS design; this
+     certificate does not inspect R06 and cannot confirm it.
+   - The conditional two-sided sign test is taken as the test under
+     discussion because #180 used it. Whether it is the right test for
+     a matched lookup block is NOT settled here.
+
+==============================================================================
+RESULT: PASS -- HORUS's refutation reproduces in full.
+  R1 R2 R3 R4 R5 R6 all confirmed; #180 sections 1-2 stand;
+  sections 3 and 5 are withdrawn and section 4 is rescoped from a
+  feasibility claim to a power claim.

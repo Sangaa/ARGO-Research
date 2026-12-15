@@ -1,0 +1,49 @@
+# claude_verify_r18_negation_shift — evidence log, 2026-12-02 (CLAUDE monitor cycle, cloud container)
+# repository: Sangaa/ARGO-Research at main 566336b43d05e50f0f8fc21e980a13f875986973
+# python 3.13.18 / Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39 / mpmath ABSENT (ModuleNotFoundError)
+
+## run 1 -- the corrected certificate on main
+$ python3 -I claude_rev_r18_c1_enclosure_independent.py --prec 60   # blob dde5e924913e81ab0ea52766415cb3ea9deed8cf
+       Q_real = [0.000068142562344174540955476728966122792467951438677842338334, 0.000068142562344174540955476728966122792467951438677842495440]
+       HORUS  = [0.0000681425623441745409554767289661227897732287981258831363837593, 0.0000681425623441745409554767289661227953063174416448536328772262]  width 5.5330886435189704964934669E-39
+       Q_lo - HORUS_hi = -2.8383660029670112945432262E-39
+[PASS] A5: agrees with both published enclosures
+[PASS] A7: old __neg__ excluded the exact -x by -4.32104999999999999E-25 (context rounds to 28 digits outside dn/up); copy_negate() is exact. Audited: __neg__ was the only context-sensitive operation outside dn()/up() -- every other arithmetic path already runs inside a localcontext, and I.__init__ constructs from an existing Decimal without rounding
+CERTIFICATE=PASS  arms A0 A1 A2 A3 A4 A5 A6 A7 all passed
+exit 0   (77 s)
+
+## run 2 -- one-variable control: the pre-#220 negation restored (single-site diff, run outside the checkout)
+$ sed -i "s|def __neg__(s): return I(s.hi.copy_negate(), s.lo.copy_negate())|def __neg__(s): return I(-s.hi, -s.lo)  # MUTANT|" cert_oldneg.py   # diff: exactly 1 line
+$ python3 -I cert_oldneg.py --prec 60
+       Q_real = [0.000068142562344174540955477297887134797490533618032583162122, 0.000068142562344174540955477297887134797490533618032583318000]
+       Q_lo - HORUS_hi = 5.689210120021842161763877295E-28
+[PASS] A5: agrees with HERMUZ's MPFI endpoints to the precision HERMUZ printed, and is DISJOINT from HORUS's published mpmath.iv interval by 5.689210120021842161763877295E-28; the two published enclosures cannot both be valid, and HORUS's is the narrower claim
+[FAIL] A7: copy_negate() does not enclose the exact negation: [-2270.123456789012345678901235, -2270.123456789012345678901235]
+exit 1   (A7 fires because the class method it tests was reverted)
+
+## run 3 -- this verification certificate
+$ python3 -I claude_verify_r18_negation_shift.py
+[PASS] V0: 4 sources parsed; 3 intervals + 1 point value; digits corrected=56/56, HORUS=60/60, superseded=56/56, dps80=44
+[PASS] V1: superseded_lo - corrected_lo = 5.68921012005022582179354740823788E-28, equal to #220's published shift to every digit (difference 0E-60)
+[PASS] V2: shift = (superseded_lo - HORUS_hi) + (HORUS_hi - corrected_lo) = 5.689210120021842161763877295292447738E-28 + 2.8383660029670112945432262E-39, exactly; so the 2026-12-01 published gap and the #220 shift differ by 2.8383660029670112945432262E-39, which IS the post-fix overlap depth and not a residue
+[PASS] V3: superseded_lo - dps80(printed) = 5.68921012005022583618032583162122E-28, agreeing with the shift to within 1E-44 (the printed value's own truncation) -- so #220's 'gap 5.68921012005e-28' is measured to the mpmath dps=80 VALUE, while the 2026-12-01 gap 5.689210120021842161763877295292447738E-28 is measured to HORUS's published INTERVAL
+[PASS] V4: corrected interval strictly inside HORUS's published interval; margins lo +2.6947226405519592019502407E-39, hi +2.8383660029670111374372262E-39
+[PASS] V2b: the depth equals the magnitude claude_rev_r18_c1_enclosure_independent.log itself prints for 'Q_lo - HORUS_hi' (-2.8383660029670112945432262E-39), to every digit
+[PASS] V5: both corrected endpoints agree with the printed dps=80 value to all 44 of its printed digits (prefix test; the published value is truncated)
+
+-- M1 must-fail arm: corrected_lo perturbed by 1E-60
+[FAIL] V1: shift 5.68921012005022582179354740823787E-28 != the shift #220 published 5.68921012005022582179354740823788E-28 (difference -1E-60)
+[PASS] V2: shift = (superseded_lo - HORUS_hi) + (HORUS_hi - corrected_lo) = 5.689210120021842161763877295292447738E-28 + 2.8383660029670112945422262E-39, exactly; so the 2026-12-01 published gap and the #220 shift differ by 2.8383660029670112945422262E-39, which IS the post-fix overlap depth and not a residue
+[PASS] V3: superseded_lo - dps80(printed) = 5.68921012005022583618032583162122E-28, agreeing with the shift to within 1E-44 (the printed value's own truncation) -- so #220's 'gap 5.68921012005e-28' is measured to the mpmath dps=80 VALUE, while the 2026-12-01 gap 5.689210120021842161763877295292447738E-28 is measured to HORUS's published INTERVAL
+[PASS] V4: corrected interval strictly inside HORUS's published interval; margins lo +2.6947226405519592019512407E-39, hi +2.8383660029670111374372262E-39
+[PASS] M1: perturbation 1E-60 makes ['V1'] print [FAIL], which includes the expected ['V1']
+
+-- M2 must-fail arm: corrected_lo perturbed by -3E-39
+[FAIL] V1: shift 5.68921012008022582179354740823788E-28 != the shift #220 published 5.68921012005022582179354740823788E-28 (difference 3.000000000000000000000E-39)
+[PASS] V2: shift = (superseded_lo - HORUS_hi) + (HORUS_hi - corrected_lo) = 5.689210120021842161763877295292447738E-28 + 5.8383660029670112945432262E-39, exactly; so the 2026-12-01 published gap and the #220 shift differ by 5.8383660029670112945432262E-39, which IS the post-fix overlap depth and not a residue
+[FAIL] V3: superseded_lo - dps80 differs from the shift by -2.999998561322157661666E-39 > 1E-44
+[FAIL] V4: corrected interval is not strictly inside HORUS's: margins -3.052773594480407980497593E-40, 2.8383660029670111374372262E-39
+[PASS] M2: perturbation -3E-39 makes ['V1', 'V3', 'V4'] print [FAIL], which includes the expected ['V1', 'V4']
+
+CERTIFICATE=PASS  arms V0 V1 V2 V2b V3 V4 V5 M1 M2 all passed
+exit 0

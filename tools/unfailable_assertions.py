@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Find assertions that cannot fail.
+
+A test suite's value is its ability to print FAIL when the premise is false.
+This finds checks that structurally cannot do that, by AST, not by text match.
+
+    python3 -I unfailable.py <root> [<root> ...]
+
+Classes, each reported with the exact line:
+
+  U1  a truth-valued argument that is a literal constant
+      check(True, ...), assert 1, self.assertTrue(True)
+  U2  a condition short-circuited by a constant-true operand
+      assert x == y or True       -- the comparison is dead
+  U3  a condition defeated by a constant-false operand under `and`
+      assert x == y and False     -- always fails, equally uninformative
+  U4  an assertion whose condition is a bare comparison of two literals
+      assert 1 == 1
+  U5  an assert-style HELPER that never looks at the condition it is given, so
+      every call to it is silent whatever the condition evaluates to
+      def check(cond, label=""): pass
+  U6  a condition that FOLDS to a constant although it is not written as one
+      assert not False;  assert "a message";  assert [1];  assert bool(True)
+      assert x == 2 if False else True;  check(not False, "label")
+      Found by attacking this detector rather than by scanning code with it:
+      seven such shapes passed version 2 untouched, while it reported zero
+      flags over 1,034 files. The count measured output, not detection.
+
+Known gaps, bound by tests rather than by prose: a helper that DOES read its
+condition but discards the verdict, a failure swallowed by a bare except, and a
+test that runs and asserts the wrong thing -- the larger problem, and the one an
+external reviewer exposed by hand. See tests/test_unfailable_assertions.py.
+
+Exit 1 if anything is flagged. Standard library only.
+"""
+import ast
+import os
+import sys
+
+ASSERT_NAMES = {"assert_", "assertTrue", "assertIs", "assertEqual", "check",
+                "assert_true", "expect", "require", "verify"}
+CONST_TRUE = (True, 1)
+
+
+def _is_bool_const(node, truthy=None):
+    """A literal True/False/1/0 only. A string literal is NOT a condition --
+    label-first APIs such as check("label", cond) put a string in args[0], and
+    counting it as constant-true was the first round's false-positive source."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, (bool, int)) \
+            and not isinstance(node.value, str):
+        if truthy is None:
+            return True
+        return bool(node.value) is truthy
+    return False
+
+
+def _all_literal(nodes):
+    return bool(nodes) and all(isinstance(n, ast.Constant) for n in nodes)
+
+
+_FOLDABLE_CALLS = {"bool", "len", "int", "float", "str", "abs", "all", "any"}
+_MISSING = object()
+
+
+def fold(node):
+    """Constant-fold a condition. Returns the value, or _MISSING if it depends
+    on program state. Deliberately narrow: only shapes a reader would still
+    call 'a constant written the long way round'."""
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        vals = [fold(e) for e in node.elts]
+        return _MISSING if any(v is _MISSING for v in vals) else vals
+    if isinstance(node, ast.Dict):
+        if any(fold(k) is _MISSING or fold(v) is _MISSING
+               for k, v in zip(node.keys, node.values) if k is not None):
+            return _MISSING
+        return {"n": len(node.keys)} if node.keys else {}
+    if isinstance(node, ast.UnaryOp):
+        v = fold(node.operand)
+        if v is _MISSING:
+            return _MISSING
+        try:
+            if isinstance(node.op, ast.Not):
+                return not v
+            if isinstance(node.op, ast.USub):
+                return -v
+            if isinstance(node.op, ast.UAdd):
+                return +v
+        except TypeError:
+            return _MISSING
+        return _MISSING
+    if isinstance(node, ast.BoolOp):
+        vals = [fold(v) for v in node.values]
+        if any(v is _MISSING for v in vals):
+            return _MISSING
+        out = vals[0]
+        for v in vals[1:]:
+            out = (out or v) if isinstance(node.op, ast.Or) else (out and v)
+        return out
+    if isinstance(node, ast.Compare):
+        left = fold(node.left)
+        rights = [fold(c) for c in node.comparators]
+        if left is _MISSING or any(r is _MISSING for r in rights):
+            return _MISSING
+        cur = left
+        for op, r in zip(node.ops, rights):
+            try:
+                if isinstance(op, ast.Eq):
+                    ok = cur == r
+                elif isinstance(op, ast.NotEq):
+                    ok = cur != r
+                elif isinstance(op, ast.Lt):
+                    ok = cur < r
+                elif isinstance(op, ast.LtE):
+                    ok = cur <= r
+                elif isinstance(op, ast.Gt):
+                    ok = cur > r
+                elif isinstance(op, ast.GtE):
+                    ok = cur >= r
+                else:
+                    return _MISSING
+            except TypeError:
+                return _MISSING
+            if not ok:
+                return False
+            cur = r
+        return True
+    if isinstance(node, ast.IfExp):
+        t = fold(node.test)
+        if t is _MISSING:
+            return _MISSING
+        return fold(node.body) if t else fold(node.orelse)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+            and node.func.id in _FOLDABLE_CALLS and not node.keywords:
+        args = [fold(a) for a in node.args]
+        if any(a is _MISSING for a in args):
+            return _MISSING
+        try:
+            return getattr(__builtins__, node.func.id)(*args) \
+                if not isinstance(__builtins__, dict) \
+                else __builtins__[node.func.id](*args)
+        except Exception:
+            return _MISSING
+    return _MISSING
+
+
+def _is_call_data(node):
+    """In a CALL, args[0] may be a label or test input rather than a condition.
+    Only two shapes are safely read as a condition there: a literal True/False,
+    and an expression that had to be folded (a negation, a boolean operator, a
+    comparison, a conditional, a foldable builtin). A bare string, number or
+    container literal is data.
+
+    The container case was a measured false positive, found 2026-12-15 by this
+    very gate step before it merged: `self.check([{"seq": 0, ...}])` in
+    tests/test_session_cycle_guard.py, where `check` runs the tool under test
+    and the list is its input. The repository-wide sweep had not seen that file
+    -- it arrived in #303-#319 after the sweep was taken, which is also why the
+    "0 in 1,034" figure quoted at the time should not be reused as current."""
+    if isinstance(node, ast.Constant):
+        return not isinstance(node.value, bool)
+    return isinstance(node, (ast.Tuple, ast.List, ast.Set, ast.Dict))
+
+
+def scan_file(path):
+    try:
+        src = open(path, encoding="utf-8", errors="replace").read()
+        tree = ast.parse(src)
+    except (SyntaxError, OSError):
+        return []
+    out = []
+
+    def test_of(node):
+        """The truth-valued expression a node asserts on, or None."""
+        if isinstance(node, ast.Assert):
+            return node.test
+        if isinstance(node, ast.Call):
+            name = None
+            if isinstance(node.func, ast.Name):
+                name = node.func.id
+            elif isinstance(node.func, ast.Attribute):
+                name = node.func.attr
+            if name in ASSERT_NAMES and node.args:
+                return node.args[0]
+        return None
+
+    # U5: an assert-style helper whose body never references its first parameter
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and \
+                node.name in ASSERT_NAMES and node.args.args:
+            first = node.args.args[0].arg
+            if first in ("self", "cls") and len(node.args.args) > 1:
+                first = node.args.args[1].arg
+            used = any(isinstance(n, ast.Name) and n.id == first
+                       for n in ast.walk(node))
+            if not used:
+                out.append((node.lineno, "U5",
+                            f"helper '{node.name}' never reads '{first}': "
+                            "every call is silent"))
+
+    for node in ast.walk(tree):
+        t = test_of(node)
+        if t is None:
+            continue
+        is_call = isinstance(node, ast.Call)
+        ln = getattr(t, "lineno", getattr(node, "lineno", 0))
+
+        if _is_bool_const(t, True):
+            # For a call, args[0] may be a label, not the condition. Only flag
+            # when NO argument carries program state, so nothing is being tested.
+            if not is_call or _all_literal(node.args):
+                out.append((ln, "U1", "constant-true condition: cannot fail"))
+            continue
+        if _is_bool_const(t, False):
+            # The fail-marker idiom -- `assert False, "msg"`, or `check(False,
+            # "the API should have refused this")` after a call expected to
+            # raise -- is correct practice on an unreachable path, so a
+            # constant-FALSE condition is never reported. The asymmetry with
+            # U1 is deliberate and is the whole point: a constant-true
+            # assertion passes in silence, a constant-false one fails loudly,
+            # and only silence hides anything.
+            #
+            # Measured false positive, 2026-12-15, found by this gate step
+            # before it merged: active-perception/sufficiency-interface-r01/
+            # test_sufficiency.py:250 uses exactly that idiom through a helper.
+            continue
+        if isinstance(t, ast.BoolOp):
+            vals = t.values
+            if isinstance(t.op, ast.Or) and any(_is_bool_const(v, True) for v in vals):
+                out.append((ln, "U2", "`or <constant true>` defeats the condition"))
+                continue
+            if isinstance(t.op, ast.And) and any(_is_bool_const(v, False) for v in vals):
+                out.append((ln, "U3", "`and <constant false>` defeats the condition"))
+                continue
+        if isinstance(t, ast.Compare) and isinstance(t.left, ast.Constant) and \
+                all(isinstance(c, ast.Constant) for c in t.comparators):
+            out.append((ln, "U4", "compares literals only: no program state tested"))
+            continue
+
+        # U6: written as an expression, but folds to a constant anyway.
+        if is_call and _is_call_data(t):
+            continue                      # a label or test input, not a condition
+        v = fold(t)
+        if v is not _MISSING:
+            verdict = "cannot fail" if v else "always fails"
+            out.append((ln, "U6",
+                        f"condition folds to the constant {v!r}: {verdict}"))
+    # one report per (line, class): an assert whose test is itself a call is
+    # reached twice by ast.walk, which double-counted the first round.
+    seen = set()
+    uniq = []
+    for item in out:
+        key = (item[0], item[1])
+        if key not in seen:
+            seen.add(key)
+            uniq.append(item)
+    return uniq
+
+
+def main(argv):
+    roots = [a for a in argv[1:] if not a.startswith("-")]
+    if not roots:
+        print("UNVERIFIED: no root given. Pass the directories or files to scan.")
+        return 2
+    files = 0
+    flagged = []
+    for root in roots:
+        if os.path.isfile(root):
+            targets = [root]
+        else:
+            targets = [os.path.join(d, f)
+                       for d, _, fs in os.walk(root)
+                       for f in fs if f.endswith(".py")]
+        for p in sorted(targets):
+            files += 1
+            for ln, cls, why in scan_file(p):
+                flagged.append((p, ln, cls, why))
+    for p, ln, cls, why in flagged:
+        print(f"{cls}  {p}:{ln}  {why}")
+    print(f"\nSCANNED {files} file(s) in {len(roots)} root(s); flagged {len(flagged)}")
+    if not files:
+        print("UNVERIFIED: no Python file was read. This is not an absence result.")
+        return 2
+    print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
+          + " over the files scanned. This bounds unfailable assertions of the six"
+            " classes above, and nothing else.")
+    return 1 if flagged else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,216 @@
+# The test gate for ARGO-Research.
+#
+# WHY THIS EXISTS. Until today this repository had no automated check of any
+# kind -- zero workflows, zero runs, ever -- while the tools the house uses to
+# decide whether a claim may be made live in `tools/`. The only thing standing
+# between a broken tool and `main` was a person remembering to run the suite by
+# hand, and on 2026-12-01 that failed in the obvious way: a suite was run
+# through a shell pipeline, the pipeline reported its last command's status
+# instead of the suite's, and #198 merged with a failing test.
+#
+# So this gate is not a convenience. It is the structural replacement for a
+# habit that was measured to fail. Human Authority authorized it on
+# 2026-12-01: «اعمل بوابة الاختبار مش هتكلفنا حاجة وهتضمن الجخول المضبوط».
+# Both repositories are public, so it runs on free minutes.
+#
+# THREE RULES IT ENFORCES ON ITSELF, each from a defect this repository
+# actually produced:
+#
+#   1. Every module's exit status is captured directly, never through a pipe
+#      and never in a way an abort can skip. `set -o pipefail` is NOT the fix
+#      and is not relied on here.
+#
+#      This rule was wrong for two weeks and the correction is kept rather than
+#      tidied away. It originally read "the status is read on its own line,
+#      directly", which was true of the text and false of the execution: the
+#      step declares no shell, so Actions runs it as `bash -e`, a failing module
+#      aborted the loop before `status=$?` was ever reached, and the failure
+#      aggregation below -- the whole reason the loop collects instead of
+#      exiting -- was unreachable code. HORUS found it (#320). Measured, not
+#      argued: two modules exiting 3 and 5 under the same flags gave rc=3 with
+#      the second never run and "FAILED: ..." never printed; with
+#      `python3 "$m" || status=$?` they gave "FAILED: test_a.py:3 test_b.py:5".
+#
+#      The lesson is not "do not pipe". It is that a status must survive every
+#      way control can leave the command -- a pipe takes it, and an abort skips
+#      it. A rule written against one of those is not a rule against the other.
+#   2. If no test module is found, the gate FAILS. A gate that passes because
+#      it had nothing to run is the "probe that cannot exit non-zero" defect
+#      wearing a different hat, and a rename would otherwise make it vacuous
+#      in silence.
+#   3. The checkout is complete (`fetch-depth: 0`). A shallow clone gives some
+#      scripts a different repository to measure, which changes what a check
+#      means without changing what it prints.
+#
+# WHAT IT DOES NOT COVER, stated so nobody reads a green tick as more than it
+# is: it runs `tests/` and the probe guard over `tests/`. It does not run the
+# remaining root verifiers (`check_series_continuity.py`,
+# `check_index_coverage.py`) or the remaining lane probes under
+# `pascal-singmaster/tools/`, because several scripts in this repository decide
+# their verdict from an absolute path outside it -- measured in #203, eleven of
+# 224 tracked `.py`. Adding them before that is repaired would make this gate
+# red on arrival for reasons unrelated to the change under test, and a gate
+# that is always red is one everybody learns to skip. They are added in a
+# second pass, after the path repair.
+#
+# A green tick here also includes the official transfer/retraction verifier
+# on the tracked candidate tree. Unsupported manifest shapes remain outside
+# its coverage. It is not a claim about any research result.
+
+name: tests
+
+on:
+  # `types` is spelled out because the default set is opened/synchronize/
+  # reopened, which does NOT include ready_for_review. Every pull request in
+  # this repository sits as a draft until somebody un-drafts it, so with the
+  # default set a PR opened before this gate existed could be un-drafted and
+  # merged having never been checked once. Measured the first time it
+  # happened, on #204.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # rule 3: a complete repository, not a shallow one
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: run every test module, each status read on its own
+        run: |
+          set -u
+          shopt -s nullglob
+          modules=(tests/test_*.py)
+
+          # rule 2: nothing to run is a failure, not a pass
+          if [ ${#modules[@]} -eq 0 ]; then
+            echo "FAIL: no test module matched tests/test_*.py."
+            echo "Either the tests moved or this gate stopped looking where they live."
+            exit 1
+          fi
+
+          echo "found ${#modules[@]} test modules"
+          failed=()
+          for m in "${modules[@]}"; do
+            echo "::group::$m"
+            # rule 1: capture the exit directly, even under bash -e. No pipe.
+            status=0
+            python3 "$m" || status=$?
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              echo "::error file=$m::exited $status"
+              failed+=("$m:$status")
+            fi
+          done
+
+          if [ ${#failed[@]} -ne 0 ]; then
+            echo "FAILED: ${failed[*]}"
+            exit 1
+          fi
+          echo "all ${#modules[@]} modules exited 0"
+
+      - name: every test module must have a path to a failing exit
+        run: python3 tools/check_probes_can_fail.py tests/test_*.py
+
+      - name: the probe guard must itself discriminate
+        run: python3 tools/check_probes_can_fail_validate.py
+
+      # Second guard, added 2026-12-15 after an external reviewer found two
+      # assertions in a CLAUDE verification script that printed PASS whatever
+      # the computation said. `check_probes_can_fail.py` above asks whether a
+      # script has ANY path to a failing exit; it passed that script, correctly,
+      # because the script had asserts -- they just could not fail. The two
+      # questions are different and neither covers the other: the attack file
+      # written to size this one passes the step above and is flagged here.
+      #
+      # Scoped to tests/ and tools/ -- the code that decides whether a claim may
+      # be made. It is NOT yet repository-wide, and the reason is a correction
+      # worth keeping: an earlier version of this comment quoted "0 flags in
+      # 1,034 .py" from a sweep taken hours before #303-#319 merged. Re-run
+      # against current main, the same detector found two false positives of its
+      # own in files that sweep never saw. Both are now repaired and bound by
+      # controls, but a count is only true of the tree it was taken from, so
+      # none is quoted here. Widening follows the same one-at-a-time rule as the
+      # lane probes rather than arriving as a batch.
+      - name: no assertion in tests/ or tools/ may be unable to fail
+        run: python3 tools/unfailable_assertions.py tests tools
+
+      - name: the unfailable-assertion detector must itself discriminate
+        run: python3 tools/check_unfailable_validate.py
+
+      # First lane probe admitted to the gate, because it is the first one
+      # repaired: it used to read /tmp/r18/src.py and now resolves its source
+      # from __file__ inside the repository, so it means the same thing on
+      # every checkout. Probes still reading a path outside the repository
+      # (#203) join as they are repaired, one at a time -- never in a batch
+      # that turns this gate red for reasons unrelated to the change under
+      # test.
+      - name: the R18 cutoff chain still verifies against the archived source
+        run: python3 pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+
+      - name: verify transfers and retractions on exact tracked candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          echo "candidate=$candidate"
+          echo "tree=$(git rev-parse HEAD^{tree})"
+          export_dir=$(mktemp -d)
+          trap 'rm -rf "$export_dir"' EXIT
+          git archive --format=tar "$candidate" > "$export_dir/candidate.tar"
+          mkdir "$export_dir/tree"
+          tar -xf "$export_dir/candidate.tar" -C "$export_dir/tree"
+          # git archive can omit or rewrite files via attributes. Fail closed
+          # unless the export has every tracked regular file, byte for byte.
+          python3 -I - "$candidate" "$export_dir/tree" <<'PY'
+          import hashlib
+          import pathlib
+          import subprocess
+          import sys
+
+          candidate, root = sys.argv[1], pathlib.Path(sys.argv[2])
+          entries = subprocess.check_output(
+              ["git", "ls-tree", "-rz", candidate]
+          ).split(b"\0")
+          expected = {}
+          for entry in filter(None, entries):
+              meta, path = entry.split(b"\t", 1)
+              mode, kind, oid = meta.split()
+              if kind != b"blob" or mode not in (b"100644", b"100755"):
+                  raise SystemExit(f"Unsupported tracked entry: {path!r}")
+              expected[path.decode("utf-8")] = oid.decode("ascii")
+          actual = {}
+          for path in root.rglob("*"):
+              if path.is_symlink():
+                  raise SystemExit(f"Unexpected symlink: {path}")
+              if path.is_file():
+                  data = path.read_bytes()
+                  actual[path.relative_to(root).as_posix()] = hashlib.sha1(
+                      b"blob %d\0" % len(data) + data
+                  ).hexdigest()
+          if actual != expected:
+              missing = sorted(expected.keys() - actual.keys())
+              extra = sorted(actual.keys() - expected.keys())
+              changed = sorted(k for k in expected.keys() & actual.keys()
+                               if expected[k] != actual[k])
+              raise SystemExit(
+                  f"Export mismatch: missing={missing}, extra={extra}, changed={changed}"
+              )
+          print(f"Exact tracked export: {len(actual)} files")
+          PY
+          test -f "$export_dir/tree/RETRACTED_RECORDS.json"
+          python3 -IB "$export_dir/tree/verify_all_transfers.py"

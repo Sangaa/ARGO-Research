@@ -1,0 +1,16 @@
+[PASS] A0: 707281 vectors / 49509 groups, +/-B symmetry holds (HORUS reports the same two populations)
+[PASS] A1: A+sqrt3*B and A-sqrt3*B are both PSD of rank 2/2 (exact in Q(sqrt3)); A >= ||k||^2/2; (2+sqrt3)(2-sqrt3)=1 so exp(-2T)=2-sqrt3 and Phi_x(k) >= ((2-sqrt3)/2)||k||^2 = 0.13397...||k||^2 on x in [0,T], which dominates the c0=0.1339 both reviews use
+[PASS] A2: exp(ln(2+sqrt3)) re-encloses 2+sqrt3 and u(j=8)^2 does too; cosh^2-sinh^2 contains 1 at all 16 nodes
+[PASS] A3: nested-radical cos(pi*j/8), j=0..4, all intersect an exact-rational Machin-pi Taylor enclosure (pi width ~6e-114); no pi constant was typed in
+       Q_real = [0.000068142562344174540955476728966122792467951438677842338334, 0.000068142562344174540955476728966122792467951438677842495440]
+       width  = 1.57106E-55
+[PASS] A4: Q_real enclosed with lower endpoint 0.000068142562344174540955476728966122792467951438677842338334 > 0 at prec=60
+       HORUS  = [0.0000681425623441745409554767289661227897732287981258831363837593, 0.0000681425623441745409554767289661227953063174416448536328772262]  width 5.5330886435189704964934669E-39
+       HERMUZ printed doubles = [0.00006814256234417453, 0.00006814256234417455]
+       Q_lo - HORUS_hi = -2.8383660029670112945432262E-39
+[PASS] A5: agrees with both published enclosures
+       margin = Q_lo - tail - alias = 0.00006814085847814927069976490741
+[PASS] A6: Re(c1) >= 0.00006814085847814927069976490741 > 6.814e-5 on this backend too, so the VERDICT of #215 stands: c1 != 0, hence no period smaller than T
+
+[PASS] A7: old __neg__ excluded the exact -x by -4.32104999999999999E-25 (context rounds to 28 digits outside dn/up); copy_negate() is exact. Audited: __neg__ was the only context-sensitive operation outside dn()/up() -- every other arithmetic path already runs inside a localcontext, and I.__init__ constructs from an existing Decimal without rounding
+CERTIFICATE=PASS  arms A0 A1 A2 A3 A4 A5 A6 A7 all passed
