@@ -58,3 +58,7 @@ The decision interface can now read optional attempt-bound local receipts, witho
 ## Divergent checkpoint authority experiment
 
 [R03 fork controls, raw evidence and scope](../horus-cycle-exchange/HORUS_R03_CHECKPOINT_AUTHORITY_R03_20261215.md). Two individually valid siblings yielded different STOP/continue decisions with the same observed task state; reversing mtime changed a caller's heuristic without changing content. Explicit current STOP overrode the active pointer. No new kernel behavior or authority mechanism claimed.
+
+## Task-relevant retry condition experiment R06
+
+[Executed controls and scope](../horus-cycle-exchange/HORUS_R03_RETRY_CONDITION_R06_20261215.md). The same unchanged R03 cycle guard receives three different caller condition encodings. Whole-snapshot hash required four actual worker attempts (three failures); constant required one but missed feasible delivery; predeclared task predicate required two (one failure) and delivered exact bytes. This tests task-specific abstraction, not learned semantic diagnosis or independent-session improvement.
