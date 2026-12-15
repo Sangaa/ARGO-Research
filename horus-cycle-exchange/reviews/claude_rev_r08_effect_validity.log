@@ -1,0 +1,26 @@
+subject lane: /tmp/claude-0/-home-claude/5d5dee9b-6599-5430-824b-d9f1017611aa/scratchpad/lane08
+installed kernel: /tmp/claude-0/-home-claude/5d5dee9b-6599-5430-824b-d9f1017611aa/scratchpad/kernel
+[PASS] C1 blob HORUS_R03_EFFECT_VALIDITY_R08_20261215.md -- 309c0f7e3270ebacf19bbb3c0f0b2b455e8357ea
+[PASS] C1 blob horus_effect_validity_r08.py -- 42020abf0c6e543d2d1b38c8475aecaf0913cdee
+[PASS] C1 blob horus_effect_validity_r08.jsonl -- 21c165471d3457e17cf473093bf9f35284224cf6
+[PASS] C1 source sha256
+[PASS] C1 stdout sha256
+[PASS] C1 installed kernel has the 12 files the record claims -- n=12 ['merge_execution_witness.py', 'review_scope_delta.py', 'session-decision-example.json']
+[PASS] C1 nothing but __pycache__ is a non-file entry
+[PASS] C2 untreated exit 0 -- rc=0 
+[PASS] C2 stdout byte-identical to committed JSONL -- len 537 vs 537
+[PASS] C2 identical on a second consecutive run
+[PASS] C3a checked consumer stops checking the digest :: anchor unique before mutation -- count=1
+[PASS] C3a checked consumer stops checking the digest -> harness fails -- rc=1 msg=RuntimeError: precondition not enforced
+[PASS] C3b checked consumer writes its output BEFORE refusing :: anchor unique before mutation -- count=1
+[PASS] C3b checked consumer writes its output BEFORE refusing -> harness fails -- rc=1 msg=RuntimeError: precondition not enforced
+[PASS] C3c the declared-disjoint task C is given a dependency on A :: anchor unique before mutation -- count=1
+[PASS] C3c the declared-disjoint task C is given a dependency on A -> harness fails -- rc=1 msg=RuntimeError: incorrect recovery scope
+[PASS] C3d the real competing write is never performed :: anchor unique before mutation -- count=1
+[PASS] C3d the real competing write is never performed -> harness fails -- rc=1 msg=RuntimeError: mutation not observed
+[PASS] C4 A stays DONE, only its condition tells the truth :: anchor unique before mutation -- count=1
+[PASS] C4 mutation is not inert :: the run reached the recovery arm -- rc=1 msg=RuntimeError: incorrect recovery scope
+[PASS] C4 with the disposition unchanged the kernel does NOT reach INDEPENDENT_CANDIDATES_IDENTIFIED on a changed condition alone -- msg=RuntimeError: incorrect recovery scope
+       NOTE: the stale-input finding is produced by the caller's WAITING classification, not by any comparison the kernel performs. R08 states this; it is now MEASURED.
+
+0 check(s) FAILED: none

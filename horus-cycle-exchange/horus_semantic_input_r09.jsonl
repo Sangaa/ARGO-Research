@@ -1,0 +1,21 @@
+{"case": "exact", "effect": true, "exit": 0, "expected_valid": true, "policy": "byte"}
+{"case": "format", "effect": false, "exit": 23, "expected_valid": true, "policy": "byte"}
+{"case": "irrelevant", "effect": false, "exit": 23, "expected_valid": true, "policy": "byte"}
+{"case": "changed", "effect": false, "exit": 23, "expected_valid": false, "policy": "byte"}
+{"case": "boolean", "effect": false, "exit": 23, "expected_valid": false, "policy": "byte"}
+{"case": "duplicate", "effect": false, "exit": 23, "expected_valid": false, "policy": "byte"}
+{"case": "exact", "effect": true, "exit": 0, "expected_valid": true, "policy": "naive"}
+{"case": "format", "effect": true, "exit": 0, "expected_valid": true, "policy": "naive"}
+{"case": "irrelevant", "effect": true, "exit": 0, "expected_valid": true, "policy": "naive"}
+{"case": "changed", "effect": false, "exit": 23, "expected_valid": false, "policy": "naive"}
+{"case": "boolean", "effect": true, "exit": 0, "expected_valid": false, "policy": "naive"}
+{"case": "duplicate", "effect": true, "exit": 0, "expected_valid": false, "policy": "naive"}
+{"case": "exact", "effect": true, "exit": 0, "expected_valid": true, "policy": "strict"}
+{"case": "format", "effect": true, "exit": 0, "expected_valid": true, "policy": "strict"}
+{"case": "irrelevant", "effect": true, "exit": 0, "expected_valid": true, "policy": "strict"}
+{"case": "changed", "effect": false, "exit": 23, "expected_valid": false, "policy": "strict"}
+{"case": "boolean", "effect": false, "exit": 23, "expected_valid": false, "policy": "strict"}
+{"case": "duplicate", "effect": false, "exit": 23, "expected_valid": false, "policy": "strict"}
+{"case": "change_after_check", "competitor_exit": 0, "consumed_valid": false, "current_input_valid": false, "exit": 0, "policy": "split"}
+{"case": "change_after_check", "competitor_exit": 0, "consumed_valid": true, "current_input_valid": false, "exit": 0, "policy": "bound"}
+{"independent_chat": false, "kernel_modified": false, "result": "PASS", "totals": {"byte": {"accepted": 1, "false_accepts": 0, "false_rejects": 2}, "naive": {"accepted": 5, "false_accepts": 2, "false_rejects": 0}, "strict": {"accepted": 3, "false_accepts": 0, "false_rejects": 0}}}
