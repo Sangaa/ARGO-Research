@@ -1,0 +1,22 @@
+{"case": "exact", "effect": true, "exit": 0, "policy": "verdict_reuse", "source_verdict": true, "target_expected": true}
+{"case": "format", "effect": true, "exit": 0, "policy": "verdict_reuse", "source_verdict": true, "target_expected": true}
+{"case": "changed_note", "effect": true, "exit": 0, "policy": "verdict_reuse", "source_verdict": true, "target_expected": false}
+{"case": "changed_qty", "effect": false, "exit": 23, "policy": "verdict_reuse", "source_verdict": false, "target_expected": true}
+{"case": "bool_qty", "effect": false, "exit": 23, "policy": "verdict_reuse", "source_verdict": false, "target_expected": false}
+{"case": "duplicate", "effect": false, "exit": 23, "policy": "verdict_reuse", "source_verdict": false, "target_expected": false}
+{"case": "missing_note", "effect": true, "exit": 0, "policy": "verdict_reuse", "source_verdict": true, "target_expected": false}
+{"case": "exact", "effect": true, "exit": 0, "policy": "direct_check", "source_verdict": true, "target_expected": true}
+{"case": "format", "effect": true, "exit": 0, "policy": "direct_check", "source_verdict": true, "target_expected": true}
+{"case": "changed_note", "effect": false, "exit": 23, "policy": "direct_check", "source_verdict": true, "target_expected": false}
+{"case": "changed_qty", "effect": true, "exit": 0, "policy": "direct_check", "source_verdict": false, "target_expected": true}
+{"case": "bool_qty", "effect": false, "exit": 23, "policy": "direct_check", "source_verdict": false, "target_expected": false}
+{"case": "duplicate", "effect": false, "exit": 23, "policy": "direct_check", "source_verdict": false, "target_expected": false}
+{"case": "missing_note", "effect": false, "exit": 23, "policy": "direct_check", "source_verdict": true, "target_expected": false}
+{"case": "exact", "effect": true, "exit": 0, "policy": "method_transfer", "source_verdict": true, "target_expected": true}
+{"case": "format", "effect": true, "exit": 0, "policy": "method_transfer", "source_verdict": true, "target_expected": true}
+{"case": "changed_note", "effect": false, "exit": 23, "policy": "method_transfer", "source_verdict": true, "target_expected": false}
+{"case": "changed_qty", "effect": true, "exit": 0, "policy": "method_transfer", "source_verdict": false, "target_expected": true}
+{"case": "bool_qty", "effect": false, "exit": 23, "policy": "method_transfer", "source_verdict": false, "target_expected": false}
+{"case": "duplicate", "effect": false, "exit": 23, "policy": "method_transfer", "source_verdict": false, "target_expected": false}
+{"case": "missing_note", "effect": false, "exit": 23, "policy": "method_transfer", "source_verdict": true, "target_expected": false}
+{"independent_chat": false, "kernel_invoked": false, "result": "PASS", "totals": {"direct_check": {"correct": 7, "false_accepts": 0, "false_rejects": 0}, "method_transfer": {"correct": 7, "false_accepts": 0, "false_rejects": 0}, "verdict_reuse": {"correct": 4, "false_accepts": 2, "false_rejects": 1}}, "transfer_benefit_over_direct_check": false}
