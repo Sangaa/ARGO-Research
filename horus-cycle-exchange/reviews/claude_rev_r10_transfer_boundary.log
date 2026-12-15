@@ -1,0 +1,41 @@
+subject lane: /tmp/claude-0/-home-claude/5d5dee9b-6599-5430-824b-d9f1017611aa/scratchpad/lane347
+[PASS] C1 source blob -- 705aabdb4e5c7cb30001dfd50f3f45ad555717c0
+[PASS] C1 source sha256
+[PASS] C1 stdout blob -- 815c02ce97305cd8663567a7abfec55ee1fee048
+[PASS] C1 stdout sha256
+[PASS] C2 untreated exit 0 -- rc=0 
+[PASS] C2 stdout byte-identical to committed JSONL -- len 3023 vs 3023
+[PASS] C2 identical on a second consecutive run
+[PASS] C3 source (inventory) oracle for exact
+[PASS] C3 target (release) oracle for exact
+[PASS] C3 source (inventory) oracle for format
+[PASS] C3 target (release) oracle for format
+[PASS] C3 source (inventory) oracle for changed_note
+[PASS] C3 target (release) oracle for changed_note
+[PASS] C3 source (inventory) oracle for changed_qty
+[PASS] C3 target (release) oracle for changed_qty
+[PASS] C3 source (inventory) oracle for bool_qty
+[PASS] C3 target (release) oracle for bool_qty
+[PASS] C3 source (inventory) oracle for duplicate
+[PASS] C3 target (release) oracle for duplicate
+[PASS] C3 source (inventory) oracle for missing_note
+[PASS] C3 target (release) oracle for missing_note
+[PASS] C3 published comparison table reproduces independently -- {"direct_check": {"correct": 7, "false_accepts": 0, "false_rejects": 0}, "method_transfer": {"correct": 7, "false_accepts": 0, "false_rejects": 0}, "verdict_reuse": {"correct": 4, "false_accepts": 2, "false_rejects": 1}}
+[PASS] C4a release contract stops requiring the approved note :: anchor unique before mutation -- count=1
+[PASS] C4a release contract stops requiring the approved note -> harness fails -- rc=1 msg=RuntimeError: unexpected totals
+[PASS] C4b method_transfer collapses into verdict_reuse :: anchor unique before mutation -- count=1
+[PASS] C4b method_transfer collapses into verdict_reuse -> harness fails -- rc=1 msg=RuntimeError: unexpected totals
+[PASS] C4c direct_check collapses into verdict_reuse :: anchor unique before mutation -- count=1
+[PASS] C4c direct_check collapses into verdict_reuse -> harness fails -- rc=1 msg=RuntimeError: unexpected totals
+[PASS] C4d worker leaves an output behind on reject :: anchor unique before mutation -- count=1
+[PASS] C4d worker leaves an output behind on reject -> harness fails -- rc=1 msg=RuntimeError: effect mismatch
+[PASS] C4e duplicate-key rejection removed :: anchor unique before mutation -- count=1
+[PASS] C4e duplicate-key rejection removed -> harness fails -- rc=1 msg=RuntimeError: source label mismatch
+[PASS] C4f qty type check removed :: anchor unique before mutation -- count=1
+[PASS] C4f qty type check removed -> harness fails -- rc=1 msg=RuntimeError: source label mismatch
+[PASS] C5 both policies are present exactly once
+[PASS] C5 and both evaluate the identical expression -- count=2
+[PASS] C5 so the two rows agree on all seven cases, as they must
+       NOTE: the three-row table carries TWO distinct measurements, not three. The record says so in its own words; it is recorded here because a reader could otherwise take 7/7 twice as corroboration.
+
+0 check(s) FAILED: none
