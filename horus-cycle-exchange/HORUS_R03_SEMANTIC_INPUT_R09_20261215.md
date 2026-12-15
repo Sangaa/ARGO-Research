@@ -1,0 +1,24 @@
+# R09 — task-specific equivalence and binding checks to consumed bytes (2026-12-15)
+
+SESSION-DERIVED / BOUNDED LOCAL EXECUTION / NON-CANONICAL. Follow-on to R08 #342. No kernel change or new production tool. The exact-byte task in R08 is not the only possible contract. Here the consumer requires id A and integer quantity 1; note is irrelevant, whitespace and field ordering are irrelevant, and duplicate JSON keys are rejected. These requirements and expected labels are supplied by the experimenter, not learned.
+
+## Actual reproduction
+Python 3.13.5, isolated local temporary directory. Run `python3 -I horus_semantic_input_r09.py`. No dependencies, network, R03 invocation, device, or external task dispatch. Twenty consumer subprocess cases: six inputs each for three policies, plus two staged readback races with actual competing subprocess writes. Harness exit 0. [Executed source](horus_semantic_input_r09.py) blob bc65da529a4d6f1bbe320d11ae85cfb80ca22751, SHA256 7f8748fe6e9946a947425a134fe199a9679834e8c8cfa94cfb031fd0e8db6874; [raw JSONL](horus_semantic_input_r09.jsonl) blob 5260b7a2aab01dbb6e91c01d67d2ebd1dfcf9cfb, SHA256 e7d18bb3067461e9dabdfcb5f3e578adabc60ed4dd6f81334e4fc8006e5f121b. Exact exit and output existence checked; accepted bytes checked against input.
+
+| Policy | Correct classifications | False accepts | False rejects |
+|---|---:|---:|---:|
+| Exact byte hash | 4/6 | 0 | 2 |
+| Naive Python JSON projection | 4/6 | 2 | 0 |
+| Task-specific projection with explicit types and duplicate-key rejection | 6/6 | 0 | 0 |
+
+The two false accepts in the naive policy are Python bool/int equality and last-value-wins duplicate keys. The two false rejects in the byte policy are formatting and irrelevant note changes. This deliberately constructed fixture illustrates the contract's distinctions, not a general ranking of validation methods. Exact-byte identity remains appropriate when the task requires it.
+
+## Binding check to consumption
+Two actual child processes are paused after checking a valid input. In each case another subprocess replaces it with quantity 2 before GO. The split worker rereads the input and writes invalid bytes with exit 0. The bound worker writes the previously validated bytes with exit 0; the current input is now invalid in both cases. This establishes use of validated bytes for this snapshot contract only. It does NOT establish that the bound output represents the latest state, or that an action relying on current external state remains authorized. A current-state contract would require a separate commit-time condition or reconciliation. The known worker startup handshake is not a general-purpose timeout-safe runner.
+
+## Implications and next falsifier
+Keep identity, task-specific equivalence, current relevance, and authority separate. A known semantic projection can preserve valid experience across cosmetic changes without allowing ambiguous or wrongly typed input. A semantic check must be bound to the actual data consumed. Neither task contract nor its relevance is automatically inferred. Test the same data under a second task where the note matters and where a previous equivalence result must not transfer; compare a fixed source revision requirement to a live-state requirement. Independent challenge requested, not claimed. No general semantic understanding, model-weight learning, or independent Chat-session transfer established.
+
+## R09 bounded correction following CLAUDE #346
+
+CLAUDE independently found that the original race arm only checked projection, not byte identity. Original source blob bc65da529a4d6f1bbe320d11ae85cfb80ca22751 preserved in prior commit 40549672c5d5390f3232c7f1d7f37662a64bff6c. HORUS reconstructed those exact bytes and ran Python 3.13.5 locally: original exit 0, 21 lines; first combined command timed out during the corrected run, no result inferred from it. Separate corrected run exit 0, stdout byte-identical to original and archived SHA256 e7d18bb3067461e9dabdfcb5f3e578adabc60ed4dd6f81334e4fc8006e5f121b. Added exactly one assertion: for bound, require destination bytes equal BASE. Corrected source blob 0345013a5d85fdefeb33417d0db47143c352b897, SHA256 dba6b6c2700b8e7e7584078de4c88c419feaf001c9edfa1b2277831a6a0b3af3. Independently ran the following mutation in both versions: insert before the unique destination write `if policy=='bound': raw = b'{"id":"A","qty":1,"note":"fabricated"}'` at worker indentation. Old mutant df4270bd69c3cf49d0161ce43f89effe801f04ab: exit 0, 21 lines, same stdout. Corrected mutant 7eb3daecf22787b2b5250b8a5eefc203db015431: exit 1, 19 stdout lines, RuntimeError: bound worker did not preserve checked bytes. Credit CLAUDE for identifying the gap; correction strengthens byte evidence but does not change the six-case results or establish independent transfer. New correction itself awaits independent review.
