@@ -96,6 +96,7 @@ def run_policy(policy, root, kernel):
     lock.write_bytes(b'held')
     history, exits, attempts = [], [], 0
     missed, counter = 0, {'reads': 0, 'charged': 0}
+    signals = []
     diagnosis = None
     for idx, stage in enumerate(STAGES):
         if stage == 'source_ready_dest_absent':
@@ -127,6 +128,8 @@ def run_policy(policy, root, kernel):
             raise RuntimeError('guard refused a well-formed ledger: ' + p.stderr[:300])
         out = json.loads(p.stdout)
         selected = bool(out['next_actions'])
+        signals.append({'selected': selected, 'feasible': feasible(obs),
+                        'status': out['status'], 'reobserve': list(out['reobserve'])})
         rc = None
         if selected:
             attempts += 1
@@ -149,7 +152,7 @@ def run_policy(policy, root, kernel):
     exact = dest.read_bytes() == PAYLOAD if delivered else False
     return {'attempts': attempts, 'failures': sum(x != 0 for x in exits), 'exits': exits,
             'delivered': delivered, 'exact_bytes': exact, 'missed_successes': missed,
-            'observables_charged': counter['charged']}
+            'observables_charged': counter['charged'], 'signals': signals}
 
 def main(package):
     with tempfile.TemporaryDirectory() as tmp:
@@ -180,32 +183,32 @@ def main(package):
 
         t = totals
         # C1 — the comparator HORUS named: a direct fresh-state precondition check.
+        bare = {k: v for k, v in t['fresh_precondition'].items() if k != 'signals'}
         check('C1 fresh-state check delivers with no failed attempt',
-              t['fresh_precondition'] == dict(attempts=1, failures=0, exits=[0], delivered=True,
-                                              exact_bytes=True, missed_successes=0,
-                                              observables_charged=12),
-              json.dumps(t['fresh_precondition'], sort_keys=True))
+              bare == dict(attempts=1, failures=0, exits=[0], delivered=True,
+                           exact_bytes=True, missed_successes=0, observables_charged=12),
+              json.dumps(bare, sort_keys=True))
         # C2 — R06's winning predicate, frozen at the first failure, under multiple causes.
         check('C2 a diagnosis frozen at the first failure both wastes an attempt and misses the success',
               t['frozen_first_diagnosis']['delivered'] is False
               and t['frozen_first_diagnosis']['missed_successes'] >= 1
               and t['frozen_first_diagnosis']['exits'] == [7, 11],
-              json.dumps(t['frozen_first_diagnosis'], sort_keys=True))
+              json.dumps({k2: v2 for k2, v2 in t['frozen_first_diagnosis'].items() if k2 != 'signals'}, sort_keys=True))
         # C3 — re-deriving after every failure never misses, at more executions.
         check('C3 re-derivation after every failure delivers, paying one execution per cause',
               t['relearned']['delivered'] is True and t['relearned']['missed_successes'] == 0
               and t['relearned']['exits'] == [7, 11, 13, 0],
-              json.dumps(t['relearned'], sort_keys=True))
+              json.dumps({k2: v2 for k2, v2 in t['relearned'].items() if k2 != 'signals'}, sort_keys=True))
         # C4 — the broad snapshot still delivers here, so the finding is not "any identifier fails".
         check('C4 whole-snapshot hash still delivers, at the same failed-attempt cost as relearning',
               t['snapshot_hash']['delivered'] is True
               and t['snapshot_hash']['failures'] == t['relearned']['failures'],
-              json.dumps(t['snapshot_hash'], sort_keys=True))
+              json.dumps({k2: v2 for k2, v2 in t['snapshot_hash'].items() if k2 != 'signals'}, sort_keys=True))
         # C5 — R06's own constant control reproduces in the multi-cause fixture.
         check('C5 constant condition suppresses and misses the success, as in R06',
               t['constant']['delivered'] is False and t['constant']['attempts'] == 1
               and t['constant']['missed_successes'] >= 1,
-              json.dumps(t['constant'], sort_keys=True))
+              json.dumps({k2: v2 for k2, v2 in t['constant'].items() if k2 != 'signals'}, sort_keys=True))
         # C6 — attempts alone would rank frozen above relearned; effects must decide.
         check('C6 fewer attempts does not mean better: the arm with fewer attempts delivered nothing',
               t['frozen_first_diagnosis']['attempts'] < t['relearned']['attempts']
@@ -221,6 +224,28 @@ def main(package):
         check('C8 every claimed delivery carries the exact expected bytes',
               all(v['exact_bytes'] for v in t.values() if v['delivered'])
               and not any(v['exact_bytes'] for v in t.values() if not v['delivered']))
+
+        # C9 — the guard is not silent: it asked for a fresh observation on every
+        # cycle it suppressed, the missed success included. The miss is the caller's.
+        flagged, silent = 0, 0
+        for arm in ('frozen_first_diagnosis', 'constant'):
+            for row in t[arm]['signals']:
+                if row['selected']:
+                    silent += 1 if row['reobserve'] else 0
+                else:
+                    flagged += 1 if (row['reobserve'] == ['A']
+                                     and row['status'] == 'REFRESH_TASK_OBSERVATION') else 0
+        suppressed = sum(1 for arm in ('frozen_first_diagnosis', 'constant')
+                         for row in t[arm]['signals'] if not row['selected'])
+        missed_rows = [row for arm in ('frozen_first_diagnosis', 'constant')
+                       for row in t[arm]['signals'] if not row['selected'] and row['feasible']]
+        check('C9 the guard asked for a fresh observation on every suppressed cycle, '
+              'including the missed success',
+              flagged == suppressed == 5 and silent == 0 and len(missed_rows) == 2
+              and all(r['reobserve'] == ['A'] for r in missed_rows),
+              'suppressed=%d flagged=%d silent-on-eligible=%d missed=%d'
+              % (suppressed, flagged, silent, len(missed_rows)))
+
 
 if __name__ == '__main__':
     main(Path(sys.argv[1]))

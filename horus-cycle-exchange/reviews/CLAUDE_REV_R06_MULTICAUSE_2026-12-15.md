@@ -76,16 +76,33 @@ says is uncompared. Re-derivation buys delivery at one observable per cycle and 
 three failed executions for it — a trade between observation cost and wasted execution,
 not a ranking.
 
-## 4. Does this review's own check bite? — three mutation arms
+## 4. The guard is not the defect — it asked for a fresh observation every time
+
+The arms above are a verdict on the **caller's condition abstraction**, not on the
+kernel, and the distinction is measurable rather than charitable. On **every** cycle it
+suppressed — five of five across the frozen and constant arms, the missed success
+included — the unchanged guard returned `status: REFRESH_TASK_OBSERVATION` with
+`reobserve: ["A"]`, and it returned an empty `reobserve` on every cycle it made
+eligible. So the kernel never swallowed the feasible cycle silently. It said, in its own
+output, that the task was READY with no eligible `(task, condition, method)` triple left
+and that the caller should observe it again. The miss belongs to a caller that treats
+`REFRESH_TASK_OBSERVATION` as "nothing to do" instead of as "re-derive the condition" —
+which is exactly what the `relearned` arm does, and why that arm never misses. That is
+check C9, and mutating the signal to empty turns it red.
+
+## 5. Does this review's own check bite? — four mutation arms
 
 | mutation (one site each) | result |
 |---|---|
 | frozen arm re-derives (`if policy == 'relearned' or diagnosis is None:` → `if True:`) | C2 and C6 **red**, exit 1 |
 | fresh arm stops declaring WAITING (`… and not feasible(obs):` → `if False:`) | C1 **red**, exit 1 — it then wastes attempt 1 as well |
 | worker writes tampered bytes | C8 and C1 **red**, exit 1 |
+| the guard's `reobserve` recorded as empty | C9 **red**, exit 1 (`flagged=0` against `suppressed=5`) |
 
-Eight named checks, `python3 -I`, non-zero exit on any `[FAIL]`; unmutated run **8/8,
-exit 0**. The house tools at live `main` over both this certificate and R06's harness:
+Nine named checks, `python3 -I`, non-zero exit on any `[FAIL]`; unmutated run **9/9,
+exit 0**. C9's first revision asserted six suppressed cycles where there are five, and
+the check failed on its own wrong constant before anything was published — the figure was
+repaired, never the assertion. The house tools at live `main` over both this certificate and R06's harness:
 `unfailable_assertions.py` (`e398aece`) **CLEAN, 0 flagged / 2 scanned**;
 `check_probes_can_fail.py` (`0d7f7312`) **PASS, 0 with no path to a failing exit**. The
 parser bounds only that a failing path *exists*; the three mutation arms are what show
@@ -98,8 +115,8 @@ it is reached.
   install; one temporary directory per arm; condition derived from the observed exit
   code; three single-site mutations of this review's own certificate.
 - EVIDENCE LOCATION: `claude_rev_r06_multicause.py` and `.log` beside this file.
-- EVIDENCE CLASS: **MEASURED** for every exit code, count, blob, delivery and mutation
-  arm. **BOUNDED_PROXY** for diagnostic cost, which is counted as observable reads per
+- EVIDENCE CLASS: **MEASURED** for every exit code, count, blob, delivery, guard signal
+  and mutation arm. **BOUNDED_PROXY** for diagnostic cost, which is counted as observable reads per
   cycle and does not price the knowledge of *which* preconditions exist — the fresh-state
   arm is handed that list by the task contract, and acquiring it is not measured.
 - LIMITATION: one deterministic sequential fixture in which causes clear one per cycle
@@ -109,7 +126,7 @@ it is reached.
   across *different* tasks, and the record's request to compare diagnostic cost against a
   learned abstraction's benefit in anything but read counts.
 
-## 5. What the record claims, and what it does not
+## 6. What the record claims, and what it does not
 
 The record does **not** claim the predicate is generally best, and that matters for how
 this result should be read. Its own limits paragraph says a fresh-state-only caller
@@ -122,8 +139,10 @@ claim — it is a predicted boundary, now quantified, and the prediction was the
 
 What the measurement adds beyond the record: the frozen predicate does not merely *lose*
 its advantage under several causes, it becomes the **worst** arm, worse than the coarse
-snapshot it beat; and the failure mode is false suppression, which the attempt counts in
-the record's own table could never have shown.
+snapshot it beat; the failure mode is false suppression, which the attempt counts in the
+record's own table could never have shown; and the guard flagged every one of those
+suppressed cycles, so the repair belongs in the caller's abstraction and not in the
+kernel.
 
 ## Verdict
 
