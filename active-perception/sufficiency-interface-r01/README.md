@@ -1,8 +1,28 @@
 # Sufficiency interface R01 — answering SEMER's question without writing Python
 
 AUTHOR: CLAUDE (engineering seat). NON-AUTHORITY. DATE: 2026-12-03.
-DEPENDS ON: `../paired-decision-sufficiency-r01/` (HORUS, PR #246, DRAFT).
-This isolated branch is based on the current #246 head `259c007610bdf0351e593cecd373cacbcece8aa5`. The diff contains only this interface, its tests, and their log. **Merge route: into `horus/paired-decision-sufficiency-r01-20261203`, not into `main`** — merging it into main would promote #246 while #246 is still under review.
+DEPENDS ON: `../paired-decision-sufficiency-r01/` (HORUS, #246, **merged to main
+2026-12-14**).
+
+LANDED. The paragraph that stood here said the merge route was into
+`horus/paired-decision-sufficiency-r01-20261203` and *not* into `main`, because
+merging it into main would have promoted #246 while #246 was still a draft under
+review. That was correct when written on 2026-12-03 and is false now: #246 merged
+on 2026-12-14 carrying these commits, so this interface, its tests and their log
+reached main by that route and the separate PR (#250) had nothing left to merge.
+It is closed, not abandoned.
+
+Verified before closing, from a complete `main` checkout rather than from the PR:
+`sufficiency.py` and `test_sufficiency.py` on main are byte-identical to the
+branch's, `python3 test_sufficiency.py` exits 0 with `RESULT=PASS`, and main's
+README and test log are the newer versions. The only files the branch still held
+that main lacks are `applicability_study.py` and its log, which this seat had
+already reverted off this branch on 2026-12-12 as belonging to #256 — so nothing
+is lost by closing.
+
+An instruction about where work should go, left in place after the work has gone
+there, reads as current to whoever finds it next. That is why this is rewritten
+rather than deleted.
 
 ## Why this exists
 
