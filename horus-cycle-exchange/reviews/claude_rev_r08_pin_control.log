@@ -1,0 +1,59 @@
+subject lane : /tmp/claude-0/-home-claude/9c082c14-0123-5543-9748-31162a298a51/scratchpad/lane342
+capsule      : /home/claude/argo-research/tools/portable/session-kernel-r03.json
+runtime      : 3.13.18
+
+[PASS] C1 blob HORUS_R03_EFFECT_VALIDITY_R08_20261215.md -- b428b404aae99e68835545d0107875c51b2dab48
+[PASS] C1 blob horus_effect_validity_r08.jsonl -- 21c165471d3457e17cf473093bf9f35284224cf6
+[PASS] C1 blob horus_effect_validity_r08.py -- 98d989978abad2de35280dc3f752a35ac3eb459f
+[PASS] C1 corrected source sha256 -- d131cbc5973794dc7db863791bddb9590120305ef86d21be8954a9457749a87f
+[PASS] C1 capsule blob -- 03a92ebd8c4b4fef910e578b057b0ba9f826b174
+[PASS] C1 capsule revision -- dba3aad42455802e0c7d8c84804557db69d964a4
+[PASS] C2 pin table parsed -- <class 'dict'>
+[PASS] C2 pin table equals capsule member-for-member -- pins=12 declared=12 symmetric_difference=none
+[PASS] C2 every pinned blob is the installed byte blob -- 12 members
+[PASS] C3 strip guard call :: anchor unique before mutation -- count=1
+[PASS] C3 removing the guard reproduces the pre-correction blob -- 42020abf0c6e543d2d1b38c8475aecaf0913cdee
+[PASS] C4 installed member count -- 12 files
+[PASS] C4 corrected harness run 1 exit 0 -- rc=0 err=
+[PASS] C4 corrected harness run 2 exit 0 -- rc=0 err=
+[PASS] C4 corrected stdout byte-identical to archived jsonl -- sent=537 archived=537
+[PASS] C4 corrected harness is deterministic across two runs
+[PASS] C5 pre-correction harness exit 0 -- rc=0
+[PASS] C5 the guard changed no result -- same stdout both versions
+[PASS] C6 ARM A changed member -> exit 1 -- rc=1
+[PASS] C6 ARM A no fixture output before refusal -- 0 stdout lines
+[PASS] C6 ARM A message names the changed member -- RuntimeError: kernel blob mismatch: session_checkpoint_resume.py
+[PASS] C6 ARM A control :: anchor unique before mutation -- count=1
+[PASS] C6 ARM A is invisible without the guard -> exit 0, full output -- rc=0
+[PASS] C6 ARM B missing member -> exit 1 with the missing-or-unsafe message -- rc=1
+[PASS] C6 ARM C symlink target is byte-identical (so only the link type can refuse it)
+[PASS] C6 ARM C symlinked member -> exit 1 with the missing-or-unsafe message -- rc=1
+[PASS] C6 ARM D :: anchor unique before mutation -- count=1
+[PASS] C6 ARM D the member really did change on disk
+[PASS] C6 ARM D a change after verification is NOT caught -> exit 0, full output -- rc=0
+       . declared bound, now measured: verification is point-in-time, not a sandbox
+[PASS] C7a an unpinned extra file in the kernel directory is accepted -> exit 0 -- rc=0
+[PASS] C7b the entry point prepends its own directory to sys.path -- probe=True inserts=1
+[PASS] C7c unpinned standard-library shadows measured, not assumed -- reachable=[('hashlib', 1)]
+       . an unpinned file in the kernel directory is import-reachable and changes the run while the pin table still reports every declared member clean: [('hashlib', 1)]
+[PASS] C7d the delegating hashlib shadow actually executed -- witness=True
+[PASS] C7d pin table still reports the declared members clean under the shadow -- exit=0 identical_output=True
+       . an unpinned module ran its own code inside the kernel directory and the harness exited 0 with byte-identical output: the pin table reported 12/12 clean and the fixture noticed nothing
+[PASS] C8 repin merge_execution_witness.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin review_scope_delta.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session-decision-example.json :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_capability_probe.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_checkpoint_resume.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_checkpoint_store.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_command_receipt.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_cycle_guard.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_decision.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_experience_applicability.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_receipt_review.py :: anchor unique before mutation -- count=1
+[PASS] C8 repin session_recovery_route.py :: anchor unique before mutation -- count=1
+[PASS] C8 every repinned break was driven -- 12 of 12
+[PASS] C8 at least one pinned member is load-bearing for this fixture -- 10 load-bearing
+       . load-bearing (10): ['merge_execution_witness.py', 'review_scope_delta.py', 'session_capability_probe.py', 'session_checkpoint_resume.py', 'session_command_receipt.py', 'session_cycle_guard.py', 'session_decision.py', 'session_experience_applicability.py', 'session_receipt_review.py', 'session_recovery_route.py']
+       . pinned but unread by this fixture (2): ['session-decision-example.json', 'session_checkpoint_store.py']
+
+all checks passed
