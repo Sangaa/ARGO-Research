@@ -1,0 +1,11 @@
+{"case": "install", "files": 12, "pins": 2}
+{"case": "effect", "distinct_checkpoints": 3, "effect_sha256": "d7d0c7b6f98bf68289112254a80a0bd995bdb79cc445786a4b8ef8d63c2cf138", "exit": 0, "rows": 1}
+{"case": "no_checkpoint_current", "checkpoint": false, "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "old_checkpoint_current", "checkpoint": true, "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "latest_checkpoint_current", "checkpoint": true, "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "old_checkpoint_stale", "checkpoint": true, "exit": 0, "next": "A", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "latest_checkpoint_stale", "checkpoint": true, "exit": 1, "next": null, "status": "INDEPENDENT_CANDIDATES_IDENTIFIED"}
+{"case": "pending_checkpoint_current", "checkpoint": true, "exit": 1, "next": null, "status": "INDEPENDENT_CANDIDATES_IDENTIFIED"}
+{"case": "latest_missing_parent", "exit": 2, "status": "UNVERIFIED"}
+{"case": "old_still_valid", "exit": 0, "latest_selected": false, "status": "LOCAL_CHECKPOINT_READ"}
+{"actual_effect_rows": 1, "automatic_dispatch": false, "case": "PASS", "independent_session": false}
