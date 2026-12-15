@@ -1,0 +1,5 @@
+{"cycle": 2, "methods": ["api"], "prior": ["a1"]}
+{"cycle": 3, "methods": [], "prior": ["a1", "a2"], "status": "REFRESH_TASK_OBSERVATION"}
+{"cycle": 4, "methods": ["git", "api"], "prior": ["a1", "a2"]}
+{"control": "drop_carried_history", "methods": ["git"], "mutant_detected": true, "prior": ["a2"]}
+{"actual_child_exits": [7, 9], "automatic_dispatch": false, "independent_chat": false, "result": "PASS"}
