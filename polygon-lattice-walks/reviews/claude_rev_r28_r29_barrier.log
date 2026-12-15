@@ -1,0 +1,62 @@
+1. identity and reproduction -- the rounds' own declared blobs
+  PASS  blob matches the round's declared hash: R28/probe.log   [4696db61595a]
+  PASS  blob matches the round's declared hash: R28/probe.py   [38641d8e88d5]
+  PASS  blob matches the round's declared hash: R29/probe.log   [3318257fc1aa]
+  PASS  blob matches the round's declared hash: R29/probe.py   [2d0e0618398f]
+  PASS  R28 probe re-executes here, stdout byte-identical, empty stderr   [exit 0, 652 chars]
+  PASS  R29 probe re-executes here, stdout byte-identical, empty stderr   [exit 0, 535 chars]
+
+2. the closed forms, recomputed by an independent solver (exact rationals)
+  PASS  R28 F* = f(0, ceil(q/2)) holds for every q in 1..64   [all 64 agree]
+  PASS  R29 F_p parity closed form holds for every q in 1..40 and every p   [860 cases agree]
+  PASS  R29 at p=1 is identical to R28's F*, for both parities of q   [q 1..40]
+  PASS  at p=k the peak is the start value f(0,0): no barrier, as both rounds say   [q 1..40]
+
+2b. the count graph as a quotient of the identity graph, at larger q
+  PASS  identity-level minimax equals the count-level minimax for q=[5, 6], p=[1, 2]   [4 cases agree]
+
+3. R29's threshold theorem for q >= 3, decided without a square root
+  PASS  for q in 3..40, B_p <= G exactly for p >= q, and for no smaller p   [all 38 values of q]
+  PASS  F_p is nonincreasing in p, measured rather than assumed   [q 1..24]
+
+4. what R29's "two smaller q are not included" is protecting
+     q=1 (k=2): B_p <= G for p in [1, 2]; the theorem's form would require p >= 1
+     q=2 (k=3): B_p <= G for p in [1, 2, 3]; the theorem's form would require p >= 2
+  PASS  q=1: the equivalence holds, but only because p >= q is every p   [least p with B_p <= G is 1, q is 1]
+  PASS  q=2: a genuine counterexample to the unrestricted form -- B_1 <= G while 1 < q   [least p with B_p <= G is 1, q is 2]
+  PASS  q=2 margin is thin and certified, not a float: B_1/G in (0.99, 1)   [0.99541799 < B/G < 0.99541799]
+  PASS  R28 printed that margin itself: its own q=2 row agrees to its last printed digit   [log says loss/gain 0.99541799, certified [0.99541799, 0.99541799], and 0.99541799 < 1]
+  PASS  R28's published squared barrier at q=1 is exact: 33/256   [33/256]
+  PASS  R28's published squared barrier at q=2 is exact: 1729/36864   [1729/36864]
+
+5. the two scaling claims, with the radical bounded instead of printed
+     n=1  limit  1   B/G in [0.999878, 0.999878] at q=8192
+     n=2  limit  2   B/G in [1.999634, 1.999634] at q=8192
+     n=3  limit  7   B/G in [6.999268, 6.999268] at q=8192
+     n=4  limit  8   B/G in [7.998779, 7.998779] at q=8192
+     n=5  limit 17   B/G in [16.998169, 16.998169] at q=8192
+     n=6  limit 18   B/G in [17.997437, 17.997437] at q=8192
+  PASS  fixed-deficit limits 2*ceil(n/2)^2 - [n odd] are approached, n=1..6   [every interval within 0.01 of its stated limit at q=8192]
+  PASS  the parity dependence is a separation, not a rounding effect   [n=3 lower bound exceeds n=2 upper bound by 4.9996]
+  PASS  for fixed n the ratio rises with q (observed, NOT a claim of either round)   [q=64 -> 8192: 1.9538 -> 1.9996]
+  PASS  at q=64, p=k//2 the alpha-form understates the certified ratio by over 5%   [certified 568.3669 vs alpha-form 527.8750, gap 7.12%]
+     the discrete ceil(n/2) is what the alpha-form smooths away; R29 states it
+     as a limit, and this measures what using it at finite q would cost.
+
+6. driven arms -- each must fire, or the sections above are decoration
+  PASS  arm A: the section-2 comparison accepts the form and rejects it off by 1/D^2   [q=7, p=3, D^2 = 481890304]
+  PASS  arm B: the even branch applied to odd n is rejected in every odd case   [110 of 110 odd-n cases disagree]
+  PASS  arm C: with no edges the solver returns no path, at both levels
+  PASS  arm D: the same value with the enumeration reversed   [q=9, p=4]
+  PASS  arm E: the peak really moves with p   [q=9: p=1 above p=9]
+  PASS  arm F: the copied tree passes section 1 clean, so G-I are the cause   [exit 0]
+  PASS  arm G: one altered byte in a declared log is UNVERIFIED, not a pass   [exit 2]
+  PASS  arm H: a probe that will not parse is UNVERIFIED, never a pass   [exit 2]
+  PASS  arm I: an absent input directory is UNVERIFIED   [exit 2]
+
+failed: 0
+R28_R29_REVIEW=PASS
+SCOPE: the two closed forms, the threshold theorem, the two scaling limits and the
+  q<=2 exclusion, over the count graph each round defines. Says nothing about R26's
+  matrix construction, R27's uniqueness of the optimum, the identity-graph quotient
+  beyond the rounds' own small controls, novelty, or any real transition process.
