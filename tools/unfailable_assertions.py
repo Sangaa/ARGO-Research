@@ -145,11 +145,22 @@ def fold(node):
     return _MISSING
 
 
-def _is_plain_label(node):
-    """A bare string or number literal in args[0] is a label in a label-first
-    API, not a condition. True/False are never labels."""
-    return isinstance(node, ast.Constant) and not isinstance(node.value, bool) \
-        and isinstance(node.value, (str, int, float))
+def _is_call_data(node):
+    """In a CALL, args[0] may be a label or test input rather than a condition.
+    Only two shapes are safely read as a condition there: a literal True/False,
+    and an expression that had to be folded (a negation, a boolean operator, a
+    comparison, a conditional, a foldable builtin). A bare string, number or
+    container literal is data.
+
+    The container case was a measured false positive, found 2026-12-15 by this
+    very gate step before it merged: `self.check([{"seq": 0, ...}])` in
+    tests/test_session_cycle_guard.py, where `check` runs the tool under test
+    and the list is its input. The repository-wide sweep had not seen that file
+    -- it arrived in #303-#319 after the sweep was taken, which is also why the
+    "0 in 1,034" figure quoted at the time should not be reused as current."""
+    if isinstance(node, ast.Constant):
+        return not isinstance(node.value, bool)
+    return isinstance(node, (ast.Tuple, ast.List, ast.Set, ast.Dict))
 
 
 def scan_file(path):
@@ -202,10 +213,17 @@ def scan_file(path):
                 out.append((ln, "U1", "constant-true condition: cannot fail"))
             continue
         if _is_bool_const(t, False):
-            # `assert False` / `assert False, "msg"` on an unreachable path is the
-            # standard fail-marker idiom, not a defect. Excluded for bare asserts.
-            if is_call and _all_literal(node.args):
-                out.append((ln, "U3", "constant-false condition: always fails"))
+            # The fail-marker idiom -- `assert False, "msg"`, or `check(False,
+            # "the API should have refused this")` after a call expected to
+            # raise -- is correct practice on an unreachable path, so a
+            # constant-FALSE condition is never reported. The asymmetry with
+            # U1 is deliberate and is the whole point: a constant-true
+            # assertion passes in silence, a constant-false one fails loudly,
+            # and only silence hides anything.
+            #
+            # Measured false positive, 2026-12-15, found by this gate step
+            # before it merged: active-perception/sufficiency-interface-r01/
+            # test_sufficiency.py:250 uses exactly that idiom through a helper.
             continue
         if isinstance(t, ast.BoolOp):
             vals = t.values
@@ -221,8 +239,8 @@ def scan_file(path):
             continue
 
         # U6: written as an expression, but folds to a constant anyway.
-        if is_call and _is_plain_label(t):
-            continue                      # a label, not a condition
+        if is_call and _is_call_data(t):
+            continue                      # a label or test input, not a condition
         v = fold(t)
         if v is not _MISSING:
             verdict = "cannot fail" if v else "always fails"
