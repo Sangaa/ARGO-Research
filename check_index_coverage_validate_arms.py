@@ -36,7 +36,7 @@ not be set up at all.
 
     python3 -I -B check_index_coverage_validate_arms.py
 """
-import hashlib, os, pathlib, subprocess, sys, tempfile, uuid
+import hashlib, os, pathlib, subprocess, sys, tempfile, threading, uuid
 
 HERE   = pathlib.Path(__file__).resolve().parent
 TARGET = "check_index_coverage_validate.py"
@@ -78,14 +78,25 @@ LEGACY_RUN_COPY = '''def legacy_run_copy(source, in_repo):
         p.unlink(missing_ok=True)
 '''
 
-def legacy_run_copy(where):
+class _DelayOnly:
+    """A subprocess stand-in that delays and then delegates. It never fakes a
+    child result or a filesystem answer, so an arm built on it measures real
+    execution. Used only to interleave the pinned legacy helper, whose source
+    must stay byte-exact."""
+    def __init__(self, pause): self.pause = pause
+    def run(self, argv, **kw):
+        if self.pause is not None:
+            self.pause(pathlib.Path(argv[-1]))
+        return subprocess.run(argv, **kw)
+
+def legacy_run_copy(where, pause=None):
     """Build the pre-repair function with HERE bound to `where`."""
-    g = {"pathlib": pathlib, "subprocess": subprocess, "sys": sys,
+    g = {"pathlib": pathlib, "subprocess": _DelayOnly(pause), "sys": sys,
          "tempfile": tempfile, "HERE": where}
     exec(LEGACY_RUN_COPY, g)
     return g["legacy_run_copy"]
 
-def run_copy(source, in_repo, where=None):
+def run_copy(source, in_repo, where=None, pause=None):
     """Run `source` as a throwaway script; return (exit, stdout, stderr).
 
     in_repo=True writes inside HERE, because the validator resolves its
@@ -97,6 +108,10 @@ def run_copy(source, in_repo, where=None):
     there -- following a symlink to its target -- while still reporting a
     successful child. Found by HORUS's runtime review of 2026-12-15 and
     reproduced here before repair; the arms at the bottom keep it fixed.
+
+    `pause`, when given, is called with the chosen path after the file is
+    written and before the child is launched. It only delays; it never fakes a
+    child result or a filesystem answer. It exists for the concurrency arm.
     """
     box = None
     if in_repo:
@@ -111,6 +126,8 @@ def run_copy(source, in_repo, where=None):
         created = True
         with os.fdopen(fd, "w") as fh:
             fh.write(source)
+        if pause is not None:
+            pause(p)
         r = subprocess.run([sys.executable, "-I", "-B", str(p)],
                            capture_output=True, text=True)
         return r.returncode, r.stdout, r.stderr
@@ -240,6 +257,52 @@ def main():
         print(f"{label:<34} {version:>9} {rc:>5} {str(intact):>14}"
               + ("" if ok else f"   <-- expected {want}"))
 
+    # (c) the controlled race, supplied by HORUS's third review. Two threads
+    #     with a deterministic interleaving and no sleeps: A writes and waits,
+    #     B writes, launches its real child and finishes its cleanup, then A
+    #     launches. Under the fixed name A's file is gone by then. The pause
+    #     hooks only delay -- neither the child nor any filesystem answer is
+    #     faked -- so this is execution, not simulation.
+    def race(make):
+        a_written, b_done = threading.Event(), threading.Event()
+        paths, res = {}, {}
+        with tempfile.TemporaryDirectory() as box:
+            d = pathlib.Path(box)
+            def pause_a(q):
+                paths["A"] = q; a_written.set(); b_done.wait(20)
+            def pause_b(q):
+                paths["B"] = q
+            def thread_a():
+                res["A"] = make(d, pause_a)('print("A")\n')
+            def thread_b():
+                a_written.wait(20)
+                res["B"] = make(d, pause_b)('print("B")\n')
+                b_done.set()
+            ta = threading.Thread(target=thread_a)
+            tb = threading.Thread(target=thread_b)
+            ta.start(); tb.start(); ta.join(30); tb.join(30)
+            leftovers = sorted(x.name for x in d.iterdir())
+        return paths, res, leftovers
+
+    legacy_maker   = lambda d, pz: (lambda src: legacy_run_copy(d, pz)(src, True))
+    repaired_maker = lambda d, pz: (lambda src: run_copy(src, True, where=d, pause=pz))
+
+    print()
+    print(f"{'concurrency arm (two threads)':<34} {'same path':>10} "
+          f"{'A exit':>7} {'B exit':>7} {'leftovers':>10}")
+    for label, maker, want_same, want_a in (("pre-fix", legacy_maker,   True,  2),
+                                            ("repaired", repaired_maker, False, 0)):
+        paths, res, leftovers = race(maker)
+        same = paths.get("A") == paths.get("B")
+        rc_a = res.get("A", (None,))[0]
+        rc_b = res.get("B", (None,))[0]
+        ok = (same is want_same and rc_a == want_a and rc_b == 0
+              and leftovers == [])
+        bad += not ok
+        print(f"{label:<34} {str(same):>10} {str(rc_a):>7} {str(rc_b):>7} "
+              f"{str(len(leftovers)):>10}"
+              + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0"))
+
     # (c) the mechanism itself: exclusive creation refuses an existing path
     #     rather than clobbering it, which is what makes (a) and (b) hold even
     #     on a name collision rather than only by picking unused names.
@@ -254,16 +317,18 @@ def main():
         preserved = occupied.read_text() == "ORIGINAL\n"
     excl_ok = refused and preserved
     bad += not excl_ok
-    print(f"{'O_CREAT|O_EXCL on an existing path':<34} {'-':>9} {'-':>5} "
-          f"{str(preserved):>14}"
+    print()
+    print(f"mechanism: O_CREAT|O_EXCL on an existing path -> refused="
+          f"{refused}, original preserved={preserved}"
           + ("" if excl_ok else "   <-- exclusive create did not refuse"))
 
     print()
-    total = len(arms) + 1 + len(safety) + 1
+    total = len(arms) + 1 + len(safety) + 2 + 1
     print(f"arms behaving as required: {total-bad}/{total}")
     print("The decisive row is the second: before the repair the validator")
     print("measured `discriminating: False`, printed the claim beneath it, and")
-    print("exited 0. The last row is the regression control: with every exit")
+    print("exited 0. The `claim restored unconditionally` row is the")
+    print("regression control for that repair: with every exit")
     print("left alone and only the success sentence restored, the claim flips to")
     print("True while the exit stays 1, so the claim half of the predicate is")
     print("load-bearing and that row is evidence rather than decoration.")
@@ -272,9 +337,10 @@ def main():
     print("  local side effects. They do not re-verify the depth-2 indexing rule")
     print("  itself, whose figures are unchanged, and the safety arms are about")
     print("  the helper's behaviour on prepared directories -- not a claim that")
-    print("  any repository data was ever lost. Concurrency is NOT tested: two")
-    print("  simultaneous runs now take different names by construction, which")
-    print("  is reasoning, not a measurement.")
+    print("  any repository data was ever lost. The concurrency arm is ONE")
+    print("  controlled interleaving, supplied by HORUS; it is not a proof of")
+    print("  race freedom in general, and symlink security is bounded by the two")
+    print("  prepared-state arms above and nothing wider.")
     return 1 if bad else 0
 
 if __name__ == "__main__":
