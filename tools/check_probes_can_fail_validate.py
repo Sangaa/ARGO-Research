@@ -32,9 +32,18 @@ def main() -> int:
         (d / name).write_text(src, encoding="utf-8")
         r = subprocess.run([sys.executable, "-I", str(CHECK), str(d / name)],
                            capture_output=True, text=True, timeout=120)
-        ok = (r.returncode == 0) == should_pass
+        # HORUS asked twice (#325/7723876017, /7723954820) and WASL once
+        # (/7723940982): comparing only `(rc == 0) == should_pass` accepts ANY
+        # nonzero for an expected failure, so a guard that crashed, or that
+        # answered the new UNVERIFIED(2), scored `ok` on these rows -- while the
+        # row printed "expected 1". Measured: returning 2 instead of 1 for a
+        # blind probe passed this validator 15/15, exit 0. Bind the exact code
+        # AND the verdict, as check_unfailable_validate.py already does.
+        want_rc = 0 if should_pass else 1
+        want = "PROBES_CAN_FAIL=PASS" if should_pass else "PROBES_CAN_FAIL=FAIL"
+        ok = r.returncode == want_rc and want in r.stdout
         print(f"  {'ok  ' if ok else 'FAIL'} {name:<20} "
-              f"exit {r.returncode}, expected {'0' if should_pass else '1'}")
+              f"exit {r.returncode}, expected {want_rc} + {want.split('=')[1]}")
         if not ok:
             bad.append(name)
     for name, src in UNVERIFIED_CASES.items():
