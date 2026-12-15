@@ -57,8 +57,19 @@ which is weaker than "a guard fired" and is all a black-box runner can honestly
 say. THOTH's own trace-based prototype could say more and said plainly why it
 still cannot be trusted: a cooperative subject can forge the evidence.
 
+THOTH then broke the repair twice (#379), and both holes were real. A plain
+import prepended ABOVE a `from __future__` import is a syntax error, so the
+control calibrated on the wrong failure and a genuine import break after the
+future import looked "distinguishable" from it; the sabotage now goes after any
+docstring and future imports, and the control is only trusted when it fails, still
+compiles, AND fails with the import error it was built to provoke. And the witness
+was consulted BEFORE the load-break screens, so a syntax error whose traceback
+echoes the offending source line counted as the guard emitting the witness; every
+load-break rejection now precedes witness attribution.
+
 An arm may carry a `witness`: text the subject emits when its guard rejects the
-mutation. Supplied and present, attribution is `witness`, the strongest class
+mutation. It is refused when empty, and refused when the UNTREATED subject
+already prints it. Supplied and present, attribution is `witness`, the strongest class
 available here. Supplied and absent on a failing arm, the arm is
 FAILED_UNATTRIBUTED -- the reviewer said what firing looks like and it did not
 appear.
@@ -117,6 +128,7 @@ cannot tell a guard from an accident of ordering, and a PASS here bounds only
 the arms the reviewer thought of.
 """
 import argparse
+import ast
 import json
 import shutil
 import subprocess
@@ -210,19 +222,53 @@ def _signature(rc, out, err):
     return (rc, out == '', _final_exception(err))
 
 
+def _sabotage_insert_at(text, suffix):
+    """Line index to prepend the sabotage import at. A plain import placed above a
+    module docstring or a `from __future__` import is a SYNTAX error, not the
+    runtime import break this control is calibrating -- THOTH, ARGO-Research#379.
+    So it goes after both."""
+    if suffix != '.py':
+        return 0
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return 0
+    line = 0
+    for node in tree.body:
+        is_doc = (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                  and isinstance(node.value.value, str))
+        is_future = isinstance(node, ast.ImportFrom) and node.module == '__future__'
+        if is_doc or is_future:
+            line = max(line, getattr(node, 'end_lineno', node.lineno))
+        else:
+            break
+    return line
+
+
 def _sabotage_signature(subject, command, timeout):
     """Break the UNTREATED subject in a way no guard of its own could be credited
-    with catching, and record how that failure looks. Returns None when the
-    control does not fail, in which case the screen is unavailable and the tool
-    says so rather than assuming."""
+    with catching, and record how that failure looks.
+
+    Returns None -- screen unavailable, and the tool says so rather than assuming
+    -- unless the control did all three of the things it is supposed to do: fail,
+    still COMPILE, and fail with the import error it was built to provoke. A
+    control that fails for some other reason is calibrating the wrong thing, and
+    a signature taken from it would mislabel every arm compared against it."""
     text = subject.read_text(encoding='utf-8')
+    lines = text.splitlines(keepends=True)
+    at = _sabotage_insert_at(text, subject.suffix)
+    sabotaged = ''.join(lines[:at]) + SABOTAGE + ''.join(lines[at:])
     tmp, copy = _copy_subject_dir(subject)
     try:
-        copy.write_text(SABOTAGE + text, encoding='utf-8')
+        copy.write_text(sabotaged, encoding='utf-8')
         rc, out, err = _run(command, copy, timeout)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if rc == 0:
+        return None
+    if not _compiles(subject, sabotaged):
+        return None
+    if _final_exception(err) not in ('ModuleNotFoundError', 'ImportError'):
         return None
     return _signature(rc, out, err)
 
@@ -249,8 +295,16 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig):
                          'the mutation is not the one described' % (label, hits))
     mutated = text.replace(arm['old'], arm['new'])
     witness = arm.get('witness')
-    if witness is not None and not isinstance(witness, str):
-        raise Unverified('arm %r has a non-string witness' % label)
+    if witness is not None:
+        if not isinstance(witness, str):
+            raise Unverified('arm %r has a non-string witness' % label)
+        if not witness.strip():
+            raise Unverified('arm %r supplies an empty witness, which states nothing '
+                             'about what firing looks like' % label)
+        if witness in baseline_out:
+            raise Unverified('arm %r names a witness the UNTREATED subject already '
+                             'prints, so its presence under the mutation is not '
+                             'evidence that anything rejected it' % label)
     tmp, copy = _copy_subject_dir(subject)
     try:
         copy.write_text(mutated, encoding='utf-8')
@@ -259,18 +313,24 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig):
         shutil.rmtree(tmp, ignore_errors=True)
     attribution = None
     if rc != 0:
-        if witness:
-            if witness in out or witness in err:
-                verdict, attribution = FIRES, 'witness'
-            else:
-                verdict, attribution = UNATTRIBUTED, 'witness not emitted'
-        elif not _compiles(copy, mutated):
+        # ORDER MATTERS, and it used to be wrong. A witness was consulted first,
+        # so a syntax break whose traceback ECHOES the offending source line
+        # counted as the guard emitting it -- THOTH, ARGO-Research#379. Every
+        # load-break rejection now precedes witness attribution.
+        if not _compiles(copy, mutated):
             verdict, attribution = UNATTRIBUTED, 'mutated subject does not compile'
         elif sabotage_sig is None:
-            verdict, attribution = UNATTRIBUTED, 'sabotage control did not fail, screen unavailable'
+            verdict, attribution = (UNATTRIBUTED,
+                                    'sabotage control could not be calibrated, screen unavailable')
         elif _signature(rc, out, err) == sabotage_sig:
             verdict, attribution = (UNATTRIBUTED,
                                     'failure matches the guard-irrelevant sabotage control')
+        elif witness is not None:
+            where = 'stdout' if witness in out else ('stderr' if witness in err else None)
+            if where is None:
+                verdict, attribution = UNATTRIBUTED, 'witness not emitted'
+            else:
+                verdict, attribution = FIRES, 'witness, on %s' % where
         else:
             verdict, attribution = FIRES, 'distinguishable from a load break'
     elif out == baseline_out:
@@ -370,8 +430,12 @@ def main(argv=None):
               'PASS on its own.\n  FIRES means the failure is distinguishable from a '
               'load break -- NOT that a\n  guard fired. An arm carrying a witness '
               'the guard emits says more; an arm\n  whose failure matches the '
-              'sabotage control says nothing and is never a PASS.\n  (THOTH, '
-              'ARGO-Research#348.)')
+              'sabotage control says nothing and is never a PASS.\n  A witness is '
+              'matched only after the load-break screens, and the tool reports\n  '
+              'whether it was found on stdout or stderr -- a runtime traceback echoes '
+              'the\n  line that raised, so a witness seen only on stderr may be that '
+              'echo rather\n  than emitted output. (THOTH, ARGO-Research#348 '
+              'and #379.)')
     return 1 if report['status'] == 'FLAGGED' else 0
 
 

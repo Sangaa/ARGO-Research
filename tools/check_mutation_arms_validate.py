@@ -64,6 +64,15 @@ raise SystemExit(0)
 # no guard of any kind. Anything this tool says about a guard here is false.
 NO_GUARD_AT_ALL = 'print(2)\n'
 
+# A green, deterministic subject whose first statement must stay first. A plain
+# import prepended above it is a SyntaxError, not the runtime import break the
+# sabotage control is meant to calibrate on. THOTH, #379.
+FUTURE_IMPORT = 'from __future__ import annotations\nprint(2)\n'
+
+# A subject that already prints the text a careless arm might later name as its
+# witness.
+PRINTS_THE_WITNESS = 'print("GUARD_REJECT is just text here")\n'
+
 CASES = []
 
 
@@ -146,7 +155,7 @@ case('mutated subject does not compile: UNVERIFIED, not FIRES', GUARDED,
 case('witness emitted: FIRES, attributed to the witness', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2',
        'new': 'return n * 3', 'witness': 'guard: double() is wrong'}],
-     0, '"attribution": "witness"')
+     0, '"attribution": "witness, on stderr"')
 
 # The reviewer says what firing looks like and it does NOT appear. A failure is
 # still a failure, but it is not this guard's.
@@ -160,6 +169,37 @@ case('witness supplied and absent: UNVERIFIED, never PASS', GUARDED,
 case('a real guard is still attributed, not screened away', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
      0, '"attribution": "distinguishable from a load break"')
+
+
+# --- THOTH's second pass, ARGO-Research#379 ---------------------------------
+# 1. The control must calibrate on the failure it was built to provoke. Above a
+# future import the sabotage is a SyntaxError, so a genuine import break placed
+# AFTER the future import used to look "distinguishable from a load break" and
+# passed. Both are load breaks and there is no guard anywhere.
+case('sabotage above a future import must not mislabel a real import break',
+     FUTURE_IMPORT,
+     [{'label': 'import break after the future import', 'old': 'print(2)',
+       'new': 'import nonexistent_argo_dependency_123\nprint(2)'}],
+     2, 'matches the guard-irrelevant sabotage control')
+
+# 2. A witness must not be read off a traceback that is echoing the mutated
+# source line. Every load-break screen now runs before witness attribution.
+case('syntax break whose traceback echoes the witness: not a fire', NO_GUARD_AT_ALL,
+     [{'label': 'witness text inside a syntax error', 'old': 'print(2)',
+       'new': 'print( GUARD_REJECT:', 'witness': 'GUARD_REJECT'}],
+     2, 'does not compile')
+
+# 3. An empty witness states nothing about what firing looks like.
+case('empty witness: UNVERIFIED', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2',
+       'new': 'return n * 3', 'witness': '   '}],
+     2, 'empty witness')
+
+# 4. A witness the untreated subject already prints is not evidence of rejection.
+case('witness the untreated subject already prints: UNVERIFIED', PRINTS_THE_WITNESS,
+     [{'label': 'message changed', 'old': 'is just text here',
+       'new': 'is still just text here', 'witness': 'GUARD_REJECT'}],
+     2, 'already prints')
 
 
 def run_case(entry):
