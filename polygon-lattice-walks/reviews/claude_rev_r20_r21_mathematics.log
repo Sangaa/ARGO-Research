@@ -1,0 +1,39 @@
+== R20: the construction, the example and its separators ==
+[PASS] R20.1 sum and difference supports each have nine distinct points: got=(9, 9) want=(9, 9)
+[PASS] R20.2 both laws centre at the origin after centring and scaling by three: got=(0, 0, 0, 0) want=(0, 0, 0, 0)
+[PASS] R20.3 convex-hull vertex counts are four and six, so no isometry or similarity relates them: got=(4, 6) want=(4, 6)
+[PASS] R20.4 pair-difference laws are equal as probability laws for n=1..5: got=True want=True
+[PASS] R20.5 nonzero pair-difference bins summed over n=1..5: got=5563 want=5563
+[PASS] R20.6 endpoint support cardinalities at n=5: got=(382, 386) want=(382, 386)
+[PASS] R20.7 the named triple event has probability 0 under A and 1/729 under B: got=(Fraction(0, 1), Fraction(1, 729)) want=(Fraction(0, 1), Fraction(1, 729))
+[PASS] R20.8 joint triple-difference union bins and unequal bins: got=(775, 300) want=(775, 300)
+[PASS] R20.9 the mixed third moment equals 130 and -126: got=(Fraction(130, 1), Fraction(-126, 1)) want=(Fraction(130, 1), Fraction(-126, 1))
+[PASS] R20.10 it equals the centred third moment of the x-coordinate, as the round derives: got=(True, True) want=(True, True)
+[PASS] R20.11 the scalar separator scales as 256*n for n=1..4: got=[Fraction(256, 1), Fraction(512, 1), Fraction(768, 1), Fraction(1024, 1)] want=[Fraction(256, 1), Fraction(512, 1), Fraction(768, 1), Fraction(1024, 1)]
+[PASS] R20.12 mu*~mu == nu*~nu beyond the one example, over 25 random (p,q) pairs: got=0 want=0
+
+== R21: the counterexample, its search and its separator ==
+[PASS] R21.1 each law has nine distinct residues mod 18: got=(9, 9) want=(9, 9)
+[PASS] R21.2 the two supports are noncongruent: canonical dihedral forms differ: got=True want=True
+[PASS] R21.3 ordered three-draw labelled distance laws are identical over 729 tuples, in 164 bins: got=(True, 729, 164) want=(True, 729, 164)
+[PASS] R21.4 the oriented cyclic three-deck differs in 96 bins: got=96 want=96
+[PASS] R21.5 the 96 figure is invariant under the other three-deck convention: got=96 want=96
+[PASS] R21.6 four draws: 6561 per law, 2716 union bins, 864 differing: got=(6561, 2716, 864) want=(6561, 2716, 864)
+[PASS] R21.7 the first lexicographic differing bin and its counts: got=((1, 1, 2, 2, 1, 3), 4, 2) want=((1, 1, 2, 2, 1, 3), 4, 2)
+[PASS] R21.8 the all-distinct witness has probability 0 under A and 1/6561 under B: got=(0, 1) want=(0, 1)
+[PASS] R21.9 equality at order three marginalises to equality at order two, so four is required: got=(True, True) want=(True, True)
+[PASS] R21.10 chord length is strictly increasing in the integer index on [0,m/2]: got=True want=True
+[PASS] R21.11 the stated search is reproducible from the prose: first duplicate, pair and count: got=(18, 9, (0, 1, 2, 3, 4, 6, 8, 14, 15), (0, 1, 2, 3, 5, 6, 7, 9, 13), 8230) want=(18, 9, (0, 1, 2, 3, 4, 6, 8, 14, 15), (0, 1, 2, 3, 5, 6, 7, 9, 13), 8230)
+
+== ARMS: controls that must fire ==
+[PASS] ARM1 moving one index of A breaks the order-three equality: got=False want=False
+[PASS] ARM2 replacing the chord metric with a directed difference breaks it: got=False want=False
+[PASS] ARM3 perturbing one point of A20 changes its hull count, so R20.3 is not vacuous: got=True want=True
+[PASS] ARM4 the sorted six-distance list ALSO separates the pair at order four: got=(True, 40, 179) want=(True, 40, 179)
+[PASS] ARM4b and order three stays identical under sorting, so 'exactly four' survives either observable: got=True want=True
+[PASS] ARM5a the mutation has exactly one site and is not inert: got=(1, True) want=(1, True)
+[PASS] ARM5b the mutated probe still exits 0 and still prints 'all assertions passed': got=(0, 0, True) want=(0, 0, True)
+[PASS] ARM5c yet four of its printed lines move, carrying 164, 2716 and 864 away: got=(8, 8, 4, (True, True, True)) want=(8, 8, 4, (True, True, True))
+[PASS] ARM5d the figures the search and the three-deck report are untouched, so the mutation is confined: got=(True, True) want=(True, True)
+
+CLAUDE_REV_R20_R21_MATHEMATICS: 32 of 32 checks passed
