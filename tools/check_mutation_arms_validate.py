@@ -73,6 +73,10 @@ FUTURE_IMPORT = 'from __future__ import annotations\nprint(2)\n'
 # witness.
 PRINTS_THE_WITNESS = 'print("GUARD_REJECT is just text here")\n'
 
+# The same, on STDERR, which the baseline used to throw away. THOTH, #379.
+PRINTS_THE_WITNESS_ON_STDERR = (
+    'import sys\nprint("GUARD_REJECT", file=sys.stderr)\nprint(2)\n')
+
 CASES = []
 
 
@@ -199,7 +203,17 @@ case('empty witness: UNVERIFIED', GUARDED,
 case('witness the untreated subject already prints: UNVERIFIED', PRINTS_THE_WITNESS,
      [{'label': 'message changed', 'old': 'is just text here',
        'new': 'is still just text here', 'witness': 'GUARD_REJECT'}],
-     2, 'already prints')
+     2, 'already writes to stdout')
+
+
+# 5. The witness pre-existence refusal must read EVERY untreated stream. Here the
+# untreated subject writes the witness to stderr and the mutation is an unrelated
+# crash; the stderr check is the only thing between that and FIRES / witness.
+case("witness already on the untreated subject's stderr: UNVERIFIED",
+     PRINTS_THE_WITNESS_ON_STDERR,
+     [{'label': 'unrelated crash replaces the print', 'old': 'print(2)',
+       'new': 'raise RuntimeError("unrelated")', 'witness': 'GUARD_REJECT'}],
+     2, 'already writes to stderr')
 
 
 def run_case(entry):

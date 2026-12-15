@@ -69,7 +69,10 @@ load-break rejection now precedes witness attribution.
 
 An arm may carry a `witness`: text the subject emits when its guard rejects the
 mutation. It is refused when empty, and refused when the UNTREATED subject
-already prints it. Supplied and present, attribution is `witness`, the strongest class
+already writes it to EITHER stream on EITHER baseline run -- the first version of
+that refusal read stdout only, because the baseline discarded stderr, so a
+subject writing the witness to stderr untreated still had an unrelated crash
+credited to its guard (THOTH again, #379, third pass). Supplied and present, attribution is `witness`, the strongest class
 available here. Supplied and absent on a failing arm, the arm is
 FAILED_UNATTRIBUTED -- the reviewer said what firing looks like and it did not
 appear.
@@ -185,22 +188,30 @@ def _run(command, subject_copy, timeout):
 
 def _baseline(subject, command, timeout):
     """Run the untreated subject twice. Both the pass and the reproducibility of
-    its output are preconditions, not findings."""
-    outs = []
+    its stdout are preconditions, not findings.
+
+    STDERR of both runs is carried out too, and only for the witness
+    pre-existence check: a subject that already writes the witness to stderr
+    untreated makes that text worthless as evidence of rejection -- THOTH,
+    ARGO-Research#379. Its stderr is deliberately NOT required to be
+    reproducible, since warnings and timings legitimately vary there and a
+    determinism precondition on it would refuse sound subjects."""
+    outs, errs = [], []
     for _ in range(2):
         tmp, copy = _copy_subject_dir(subject)
         try:
-            rc, out, _err = _run(command, copy, timeout)
+            rc, out, err = _run(command, copy, timeout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         if rc != 0:
             raise Unverified('the untreated subject exits %d; a subject that does '
                              'not pass cannot show a guard biting' % rc)
         outs.append(out)
+        errs.append(err)
     if outs[0] != outs[1]:
         raise Unverified('the untreated subject prints different bytes on two runs, '
                          'so INERT and UNGUARDED cannot be separated by output here')
-    return outs[0]
+    return outs[0], outs + errs
 
 
 def _final_exception(stderr):
@@ -283,7 +294,8 @@ def _compiles(path, text):
     return True
 
 
-def _drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig):
+def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
+               sabotage_sig):
     label = arm.get('label') or '<unlabelled>'
     for key in ('old', 'new'):
         if not isinstance(arm.get(key), str) or (key == 'old' and not arm['old']):
@@ -301,10 +313,12 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig):
         if not witness.strip():
             raise Unverified('arm %r supplies an empty witness, which states nothing '
                              'about what firing looks like' % label)
-        if witness in baseline_out:
+        seen = [i for i, stream in enumerate(baseline_streams) if witness in stream]
+        if seen:
+            where = 'stdout' if min(seen) < 2 else 'stderr'
             raise Unverified('arm %r names a witness the UNTREATED subject already '
-                             'prints, so its presence under the mutation is not '
-                             'evidence that anything rejected it' % label)
+                             'writes to %s, so its presence under the mutation is not '
+                             'evidence that anything rejected it' % (label, where))
     tmp, copy = _copy_subject_dir(subject)
     try:
         copy.write_text(mutated, encoding='utf-8')
@@ -365,9 +379,10 @@ def evaluate(spec_path):
     if not isinstance(timeout, int) or timeout <= 0:
         raise Unverified('timeout must be a positive integer')
 
-    baseline_out = _baseline(subject, command, timeout)
+    baseline_out, baseline_streams = _baseline(subject, command, timeout)
     sabotage_sig = _sabotage_signature(subject, command, timeout)
-    results = [_drive_arm(subject, command, timeout, arm, baseline_out, sabotage_sig)
+    results = [_drive_arm(subject, command, timeout, arm, baseline_out,
+                          baseline_streams, sabotage_sig)
                for arm in arms]
     counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, UNATTRIBUTED: 0}
     for row in results:
