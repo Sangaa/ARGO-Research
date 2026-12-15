@@ -17,6 +17,7 @@ NAMES = frozenset(("session_decision.py", "session_cycle_guard.py",
     "session_recovery_route.py", "session_capability_probe.py",
     "session_experience_applicability.py", "merge_execution_witness.py",
     "review_scope_delta.py", "session-decision-example.json"))
+R03_NAMES = NAMES | {"session_command_receipt.py", "session_receipt_review.py"}
 LIBRARY_NAMES = frozenset(("tools/search.py", "tools/session_experience_review.py",
     "tools/portable_card_corpus.py", "portable/session-experience-selected-r01.json"))
 OID = re.compile(r"[0-9a-f]{40}")
@@ -40,10 +41,13 @@ def validate(raw, expected_blob, revision, kind="kernel"):
     require(len(raw) <= MAX_BYTES, "capsule exceeds size bound")
     require(blob(raw) == expected_blob, "bundle blob mismatch")
     doc = json.loads(raw)
-    require(kind in ("kernel", "library"), "unsupported capsule kind")
-    fmt, repository, names = (
-        ("ARGO_SESSION_KERNEL_SOURCE_R01", "Sangaa/ARGO-Research", NAMES) if kind == "kernel"
-        else ("ARGO_LIBRARY_RUNTIME_SOURCE_R01", "Sangaa/ARGO-Library", LIBRARY_NAMES))
+    kinds = {
+        "kernel": ("ARGO_SESSION_KERNEL_SOURCE_R01", "Sangaa/ARGO-Research", NAMES),
+        "kernel-r03": ("ARGO_SESSION_KERNEL_SOURCE_R03", "Sangaa/ARGO-Research", R03_NAMES),
+        "library": ("ARGO_LIBRARY_RUNTIME_SOURCE_R01", "Sangaa/ARGO-Library", LIBRARY_NAMES),
+    }
+    require(kind in kinds, "unsupported capsule kind")
+    fmt, repository, names = kinds[kind]
     require(isinstance(doc, dict) and doc.get("format") == fmt, "unknown source capsule format")
     require(doc.get("repository") == repository and
             doc.get("revision") == revision, "source identity mismatch")
@@ -102,7 +106,7 @@ def main():
     p.add_argument("--expected-blob", required=True)
     p.add_argument("--source-revision", required=True)
     p.add_argument("--dest", required=True)
-    p.add_argument("--kind", choices=("kernel", "library"), default="kernel")
+    p.add_argument("--kind", choices=("kernel", "kernel-r03", "library"), default="kernel")
     a = p.parse_args()
     try:
         with open(a.bundle, "rb") as f:
