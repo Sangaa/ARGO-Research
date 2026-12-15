@@ -62,6 +62,15 @@ def run(path):
     return p.returncode, p.stdout
 
 
+MUST_BE_UNVERIFIED = {
+    # TOTO, 2026-12-15 (#325): a verdict over nothing read is this tool's own
+    # defect wearing the shape it finds. Guarded here so the repair cannot
+    # silently regress.
+    "__missing__": None,                       # a path that does not exist
+    "broken_syntax.py": "def f(:\n",           # a file that will not parse
+}
+
+
 def main():
     bad = []
     with tempfile.TemporaryDirectory() as d:
@@ -87,14 +96,51 @@ def main():
                 bad.append(f"{name}: expected CLEAN, got rc={rc}\n{out}")
             os.unlink(path)
 
-    total = len(MUST_FLAG) + len(MUST_NOT_FLAG)
+        # A MIXED root -- one file that parses next to one that does not -- is
+        # the only case that reaches the unreadable branch, because a lone bad
+        # file leaves nothing scanned and is caught by the empty-scan branch
+        # instead. Without this case the unreadable guard is not load-bearing:
+        # reverting it left this validator green. TOTO named mixed input as the
+        # outstanding gap in #325 before it was tested; he was right.
+        mixed = os.path.join(d, "mixed")
+        os.makedirs(mixed, exist_ok=True)
+        with open(os.path.join(mixed, "fine.py"), "w") as fh:
+            fh.write("x = 2\ny = 2\nassert x == y\n")
+        with open(os.path.join(mixed, "broken.py"), "w") as fh:
+            fh.write("def f(:\n")
+        rc, out = run(mixed)
+        ok = rc == 2 and "UNVERIFIED" in out
+        print(("  unverified " if ok else "  WRONG VERDICT on ")
+              + "a mixed root: one parsable file beside one that is not")
+        if not ok:
+            bad.append(f"mixed root: expected UNVERIFIED rc=2, got rc={rc}\n{out}")
+
+        for name, src in MUST_BE_UNVERIFIED.items():
+            if src is None:
+                path = os.path.join(d, "no_such_file_at_all.py")
+            else:
+                path = os.path.join(d, name)
+                with open(path, "w") as fh:
+                    fh.write(src)
+            rc, out = run(path)
+            ok = rc == 2 and "UNVERIFIED" in out
+            label = "a path that does not exist" if src is None else name
+            print(("  unverified " if ok else "  WRONG VERDICT on ") + label)
+            if not ok:
+                bad.append(f"{label}: expected UNVERIFIED rc=2, got rc={rc}")
+            if src is not None and os.path.exists(path):
+                os.unlink(path)
+
+    total = len(MUST_FLAG) + len(MUST_NOT_FLAG) + len(MUST_BE_UNVERIFIED) + 1
     if bad:
         for b in bad:
             print("  " + b)
         print(f"UNFAILABLE_DETECTOR_DISCRIMINATES=FAIL  {len(bad)} of {total}")
         return 1
     print(f"UNFAILABLE_DETECTOR_DISCRIMINATES=PASS  {len(MUST_FLAG)} defective "
-          f"separated from {len(MUST_NOT_FLAG)} clean")
+          f"separated from {len(MUST_NOT_FLAG)} clean, and "
+          f"{len(MUST_BE_UNVERIFIED) + 1} unreadable refused rather than passed, "
+          "the mixed root among them")
     print("SCOPE: that the detector still separates these shapes. Not that its "
           "six classes cover every unfailable assertion -- the known gaps are "
           "recorded as tests in tests/test_unfailable_assertions.py.")

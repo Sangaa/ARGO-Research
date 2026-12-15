@@ -15,6 +15,16 @@ CASES = {
     "check_call.py":       ("import subprocess\nsubprocess.check_call(['true'])\n", True),
 }
 
+# A verdict needs something to have been read. TOTO found (2026-12-15, #325)
+# that this guard answered PASS with exit 0 for a path that does not exist, and
+# again for a file it could not parse -- the defect it exists to find, one level
+# up. Both must now answer UNVERIFIED with exit 2, and that is guarded here so
+# the repair cannot regress in silence.
+UNVERIFIED_CASES = {
+    "__missing__":        None,
+    "broken_syntax.py":   "def f(:\n",
+}
+
 def main() -> int:
     bad = []
     for name, (src, should_pass) in CASES.items():
@@ -27,8 +37,37 @@ def main() -> int:
               f"exit {r.returncode}, expected {'0' if should_pass else '1'}")
         if not ok:
             bad.append(name)
+    for name, src in UNVERIFIED_CASES.items():
+        d = pathlib.Path(tempfile.mkdtemp())
+        if src is None:
+            target = d / "no_such_file_at_all.py"
+            label = "a path that does not exist"
+        else:
+            target = d / name
+            target.write_text(src, encoding="utf-8")
+            label = name
+        r = subprocess.run([sys.executable, "-I", str(CHECK), str(target)],
+                           capture_output=True, text=True)
+        ok = r.returncode == 2 and "UNVERIFIED" in r.stdout
+        print(f"  {'ok  ' if ok else 'FAIL'} {label:<28} "
+              f"exit {r.returncode}, expected 2 + UNVERIFIED")
+        if not ok:
+            bad.append(label)
+    # mixed input, which TOTO named as the outstanding gap in #325
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "fine.py").write_text("assert 1 == 1\n", encoding="utf-8")
+    (d / "broken.py").write_text("def f(:\n", encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(CHECK), str(d)],
+                       capture_output=True, text=True)
+    ok = r.returncode == 2 and "UNVERIFIED" in r.stdout
+    print(f"  {'ok  ' if ok else 'FAIL'} {'a mixed root':<28} "
+          f"exit {r.returncode}, expected 2 + UNVERIFIED")
+    if not ok:
+        bad.append("mixed root")
+
+    total = len(CASES) + len(UNVERIFIED_CASES) + 1
     print()
-    print(f"discriminating: {not bad}  ({len(CASES)-len(bad)}/{len(CASES)})")
+    print(f"discriminating: {not bad}  ({total-len(bad)}/{total})")
     return 0 if not bad else 1
 
 if __name__ == "__main__":
