@@ -1,0 +1,8 @@
+{"actual_A_rows": 1, "case": "valid_sibling_heads", "same_parent": true, "valid": 2}
+{"case": "active_pointer", "exit": 0, "next": "B", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "stop_pointer", "exit": 1, "next": null, "status": "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION"}
+{"case": "timestamp_heuristic", "next": "B", "selected": "active", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"case": "timestamp_heuristic", "next": null, "selected": "stop", "status": "PRIOR_STOP_REQUIRES_AUTHORIZED_RESOLUTION"}
+{"case": "current_stop_overrides_active_pointer", "exit": 0, "next": null, "status": "STOP_RECORDED"}
+{"caller_decision": "RECONCILE_POINTER", "case": "ambiguous_authority", "kernel_dispatch": false}
+{"B_dispatched": false, "actual_A_rows": 1, "case": "PASS", "independent_chat": false, "real_owner_stop": false}

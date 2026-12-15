@@ -54,3 +54,7 @@ The decision interface can now read optional attempt-bound local receipts, witho
 ## Process-interruption recovery experiment R01
 
 [Exact executed harness, raw results and limitations](../horus-cycle-exchange/HORUS_R03_INTERRUPTION_RECOVERY_R01_20261215.md). Existing R03 was used without modification. Two local runs returned exit 0; a real process interruption occurred after a synthetic non-idempotent effect and before receipt publication. Persisted checkpoint plus caller-observed reconciliation selected the independent next task instead of blind replay. This is not a live Chat-session restart or general learning result. Next independent consumer test is specified in the record.
+
+## Divergent checkpoint authority experiment
+
+[R03 fork controls, raw evidence and scope](../horus-cycle-exchange/HORUS_R03_CHECKPOINT_AUTHORITY_R03_20261215.md). Two individually valid siblings yielded different STOP/continue decisions with the same observed task state; reversing mtime changed a caller's heuristic without changing content. Explicit current STOP overrode the active pointer. No new kernel behavior or authority mechanism claimed.
