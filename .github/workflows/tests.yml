@@ -152,6 +152,36 @@ jobs:
       - name: the unfailable-assertion detector must itself discriminate
         run: python3 tools/check_unfailable_validate.py
 
+      # Fourth member of the family, added 2026-12-16. The step above bounds six
+      # classes in which the CONDITION folds to a constant on its own. This one
+      # covers a seventh that none of the six can see, because its condition
+      # contains only variables and folds to nothing:
+      #
+      #     for r in range(1, 10):
+      #         assert a - y + r > a - y        # r >= 1 by the loop bound
+      #
+      # The comparison is real. It is still decided before it runs, by the
+      # `range()` the loop iterates. Found in the wild while reviewing TOTO R35,
+      # whose probe carries one such line -- 486 evaluations, no iteration able
+      # to falsify it -- which `unfailable_assertions.py` passes, correctly, and
+      # which is flagged here.
+      #
+      # Scoped to tests/ and tools/, the same scope as the step above and for the
+      # same reason. Measured CLEAN over that scope at the tree this was added
+      # on: 75 files, 764 assertion sites, 0 flagged, 5 NOT-DECIDED -- so it is
+      # green on arrival rather than red for reasons unrelated to the change
+      # under test. No count is quoted as current, because a count is only true
+      # of the tree it was taken from.
+      #
+      # It reports NOT-DECIDED for a site it cannot settle and says in its own
+      # clean line that those are not a pass. An undecided site is the reason
+      # this family exists; swallowing it would reproduce the defect.
+      - name: no assertion in tests/ or tools/ may be decided by its own loop bounds
+        run: python3 tools/loop_bound_tautology.py tests tools
+
+      - name: the loop-bound detector must itself discriminate
+        run: python3 tools/loop_bound_tautology_validate.py
+
       # Third member of the same family, added 2026-12-15. The two steps above
       # ask whether a script CAN fail and whether its assertions can; this one
       # is about the arms a reviewer writes to attack a record. A mutation that
