@@ -1,0 +1,37 @@
+== 1. the census, at the tree it was taken from ==
+   repository head dae8effb242c1dca77dac56e882a1e52ec584ec3
+  PASS  every tracked .py file parsed and was scanned   [423 of 423]
+   tracked .py files            : 423
+   with NO path to a failing exit: 83
+     executable, __main__ or argv: 12
+     executable, top-level code  : 69
+     importable module only      : 2
+  PASS  the scan found blind files at all (else nothing below means anything)
+  PASS  the blind set is not entirely modules, so the defect class is real here   [81 executable of 83]
+== 2. concentration by lane ==
+   pascal-singmaster                     37
+   reviews-cross-lane                    14
+   adaptive-diagnostics                  11
+   rr-z-destructive-sensing              10
+   polygon-lattice-walks                  3
+   robust-berth-buffer-allocation         3
+   tools                                  2
+   check_index_coverage_validate.py       1
+   information-need-price-feedback        1
+   temporary-resource-augmentation        1
+  PASS  of the blind files, this seat's own review scripts   [21]
+== 3. driven arms ==
+  PASS  arm A: an injected blind executable raises the count by exactly one   [83 -> 84]
+  PASS  arm B: an injected script that CAN fail does not raise the count   [83 -> 83]
+  PASS  arm C: inert control, a comment changes nothing about the verdict   [83 -> 84]
+
+  /tmp/tmpj7dc1sup/arm_unparseable.py would not parse (SyntaxError); a partition over an input that contributed nothing is not a partition
+BLIND_PROBE_CENSUS=UNVERIFIED
+SCOPE: no count was published. A census over an input that was not read is not a census.
+  PASS  arm D: an unparseable input exits 2 UNVERIFIED, never a count   [exit 2]
+
+failed: 0
+BLIND_PROBE_CENSUS=PASS
+SCOPE: whether a failing path EXISTS in each file, and whether the file is an
+  entrypoint or an importable module. NOT whether any existing failing path is
+  reached, and NOT whether any blind file's published figures are wrong.
