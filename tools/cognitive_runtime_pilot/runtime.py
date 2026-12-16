@@ -126,6 +126,10 @@ class Runtime:
             if not row:
                 raise ValueError('unknown effect_id')
             task_id,request_sha256,phase,old_observation,task_state=row
+            if phase == 'NOT_APPLIED_FINAL' and task_state == 'READY' and observation is None and old_observation:
+                prior=json.loads(old_observation)
+                if prior.get('proof_type') == 'PERSISTED_PRE_DISPATCH_MARKER':
+                    return 'READY'
             if phase == 'PREPARED' and task_state == 'RECONCILE' and observation is None:
                 # The durable protocol forbids external dispatch until DISPATCHING is committed.
                 # PREPARED therefore proves the dispatch call was never entered.
