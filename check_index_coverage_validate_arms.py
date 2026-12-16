@@ -263,6 +263,20 @@ def main():
     #     launches. Under the fixed name A's file is gone by then. The pause
     #     hooks only delay -- neither the child nor any filesystem answer is
     #     faked -- so this is execution, not simulation.
+    def accepts(obs, want, *, with_stdout=True):
+        """THE acceptance predicate for the concurrency arm. The loop and the
+        control below both call this one function. A second, hand-written copy
+        inside the control would stay green when the clause was deleted from the
+        loop -- which is what the control is for. THOTH measured exactly that on
+        2026-12-16 and it is why the duplicate is gone."""
+        same, rc_a, rc_b, leftovers, out_a, out_b = obs
+        want_same, want_a, want_out_a = want
+        ok = (same is want_same and rc_a == want_a and rc_b == 0
+              and leftovers == [])
+        if with_stdout:
+            ok = ok and out_a == want_out_a and out_b == "B\n"
+        return ok
+
     def race(make):
         a_written, b_done = threading.Event(), threading.Event()
         paths, res = {}, {}
@@ -302,24 +316,27 @@ def main():
         same = paths.get("A") == paths.get("B")
         rc_a, out_a = res.get("A", (None, None))[:2]
         rc_b, out_b = res.get("B", (None, None))[:2]
-        ok = (same is want_same and rc_a == want_a and rc_b == 0
-              and leftovers == []
-              and out_a == want_out_a and out_b == "B\n")
+        ok = accepts((same, rc_a, rc_b, leftovers, out_a, out_b),
+                     (want_same, want_a, want_out_a))
         bad += not ok
         print(f"{label:<34} {str(same):>10} {str(rc_a):>7} {str(rc_b):>7} "
               f"{str(len(leftovers)):>10} {out_a!r:>6} {out_b!r:>6}"
               + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0,"
                                f" {want_out_a!r}, 'B\\n'"))
 
-    # The stdout half must be able to FIRE, and comparing a true value with
-    # itself would not show that. The state it exists to catch is crossed
-    # streams: a writer running someone else's file. That is built here
-    # DIRECTLY rather than raced into existence -- the two helpers each unlink
-    # in their own `finally`, so no interleaving of them leaves one file alive
-    # for both children, and forcing one would be a harness contortion that
-    # tests nothing. This is a SYNTHETIC state, labelled as such; its only job
-    # is to show that the stdout clause rejects a run the exit/path/leftover
-    # clause accepts. It is not a reproduced race and claims nothing about one.
+    # The stdout clause must be able to FIRE, demonstrated through the SAME
+    # function the loop uses. Two separate things are shown, because conflating
+    # them is what THOTH's review of 2026-12-16 caught:
+    #
+    #  (c1) the value is physically producible -- two children on one shared
+    #       file, A reading B's source. A labelled SYNTHETIC state; it makes no
+    #       claim about any configured row and none about a real race.
+    #  (c2) the predicate rejects it -- a fixture in the REPAIRED ROW's own
+    #       shape, scored with that row's own `want` tuple, so the result binds
+    #       to a row the loop actually configures. My previous control set
+    #       same=True with A=0, which matches NEITHER configured row, and
+    #       claimed to be the old predicate "exactly as it stood". That claim
+    #       was too strong and is withdrawn.
     with tempfile.TemporaryDirectory() as box:
         shared = pathlib.Path(box) / "shared.py"
         shared.write_text('print("B")\n')            # A will run B's source
@@ -328,22 +345,27 @@ def main():
         rb = subprocess.run([sys.executable, "-I", "-B", str(shared)],
                             capture_output=True, text=True)
         shared.unlink()
-        leftovers = sorted(x.name for x in pathlib.Path(box).iterdir())
-    same, (rc_a, out_a), (rc_b, out_b) = True, (ra.returncode, ra.stdout), \
-                                               (rb.returncode, rb.stdout)
-    # The predicate WITHOUT stdout, exactly as it stood before this change:
-    exits_only = (same is True and rc_a == 0 and rc_b == 0 and leftovers == [])
-    # The same predicate WITH the stdout clause, which must reject this run:
-    with_stdout = exits_only and out_a == "A\n" and out_b == "B\n"
-    stdout_arm_ok = out_a == "B\n" and exits_only and not with_stdout
+        producible = (ra.returncode == 0 and rb.returncode == 0
+                      and ra.stdout == "B\n" and rb.stdout == "B\n"
+                      and sorted(x.name for x in pathlib.Path(box).iterdir()) == [])
+    print(f"{'crossed stdout is producible (synth)':<34} {'-':>10} "
+          f"{str(ra.returncode):>7} {str(rb.returncode):>7} {'0':>10} "
+          f"{ra.stdout!r:>6} {rb.stdout!r:>6}"
+          + ("" if producible else "   <-- synthetic state did not materialise"))
+
+    # (c2) the repaired row's shape, crossed: same=False, A=0, B=0, no
+    # leftovers, both children printing B. Scored with the repaired row's own
+    # expectation, through `accepts`.
+    fixture = (False, 0, 0, [], "B\n", "B\n")
+    want_repaired = (False, 0, "A\n")
+    rejected_with    = not accepts(fixture, want_repaired)
+    admitted_without = accepts(fixture, want_repaired, with_stdout=False)
+    stdout_arm_ok = producible and rejected_with and admitted_without
     bad += not stdout_arm_ok
-    print(f"{'crossed streams (synthetic control)':<34} {str(same):>10} "
-          f"{str(rc_a):>7} {str(rc_b):>7} {str(len(leftovers)):>10} "
-          f"{out_a!r:>6} {out_b!r:>6}"
+    print(f"{'  -> accepts() on that fixture':<34} "
+          f"with stdout: {not rejected_with}   without it: {admitted_without}"
           + ("" if stdout_arm_ok else
-             "   <-- inert: exits-only must ACCEPT and stdout must REJECT"))
-    print(f"{'  -> exits/path/leftovers: ' + str(exits_only):<34} "
-          f"{'with the stdout clause: ' + str(with_stdout)}")
+             "   <-- the stdout clause is not what rejects this fixture"))
 
     # (c) the mechanism itself: exclusive creation refuses an existing path
     #     rather than clobbering it, which is what makes (a) and (b) hold even

@@ -14,8 +14,8 @@ symlink at the old name              pre-fix     0          False
 concurrency arm (two threads)       same path  A exit  B exit  leftovers  A out  B out
 pre-fix                                  True       2       0          0     ''  'B\n'
 repaired                                False       0       0          0  'A\n'  'B\n'
-crossed streams (synthetic control)       True       0       0          0  'B\n'  'B\n'
-  -> exits/path/leftovers: True    with the stdout clause: False
+crossed stdout is producible (synth)          -       0       0          0  'B\n'  'B\n'
+  -> accepts() on that fixture     with stdout: False   without it: True
 
 mechanism: O_CREAT|O_EXCL on an existing path -> refused=True, original preserved=True
 
