@@ -1,0 +1,36 @@
+arm                               exit new/old   claim new/old
+clean tree                               0 / 0     True / True
+two pinned revisions swapped             1 / 0    False / True
+a pinned commit absent                   2 / 1   False / False
+run outside the repository               2 / 1   False / False
+claim restored unconditionally           1 / -        True / -
+
+safety arm                           version  exit  victim intact
+pre-existing file at the old name   repaired     0           True
+pre-existing file at the old name    pre-fix     0          False
+symlink at the old name             repaired     0           True
+symlink at the old name              pre-fix     0          False
+
+concurrency arm (two threads)       same path  A exit  B exit  leftovers
+pre-fix                                  True       2       0          0
+repaired                                False       0       0          0
+
+mechanism: O_CREAT|O_EXCL on an existing path -> refused=True, original preserved=True
+
+arms behaving as required: 12/12
+The decisive row is the second: before the repair the validator
+measured `discriminating: False`, printed the claim beneath it, and
+exited 0. The `claim restored unconditionally` row is the
+regression control for that repair: with every exit
+left alone and only the success sentence restored, the claim flips to
+True while the exit stays 1, so the claim half of the predicate is
+load-bearing and that row is evidence rather than decoration.
+SCOPE: these arms bound the validator's REPORTING channel, its
+  behaviour on inputs that contribute nothing, and this harness's own
+  local side effects. They do not re-verify the depth-2 indexing rule
+  itself, whose figures are unchanged, and the safety arms are about
+  the helper's behaviour on prepared directories -- not a claim that
+  any repository data was ever lost. The concurrency arm is ONE
+  controlled interleaving, supplied by HORUS; it is not a proof of
+  race freedom in general, and symlink security is bounded by the two
+  prepared-state arms above and nothing wider.
