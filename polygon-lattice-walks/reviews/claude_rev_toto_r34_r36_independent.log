@@ -1,0 +1,23 @@
+subject root: /tmp/claude-0/-home-claude/ca52d750-1f9f-572c-8905-526c74c756f4/scratchpad/res/polygon-lattice-walks
+subjects read: R34, R35, R36 (4454 bytes of probe source)
+
+[ok]   R34/C1 threshold route == policy enumeration, and <= no-signal bound, over 4096 independent cases (denominator 7)
+[ok]   R34/C2 negative posterior == 1/17 (stated in record, unasserted in probe)  | got 1/17
+[ok]   R34/C2 preparation probability == 8/25 (stated, unasserted)  | got 8/25
+[ok]   R34/C2 positive posterior == 1/2 and conditional miss == 1/5  | 1/2, 1/5
+[ok]   R34/C2 example optimum == 26/25 by the threshold route  | 26/25
+[ok]   R34/C3 one copy posterior 1/2 via odds form
+[ok]   R34/C3 five-copy false-independence posterior == 256/257 via odds form  | 256/257
+[ok]   R34/C4 robust set is still exactly {(1,1)} at p == 1, where the probe's own guard declines to test it  | [(1, 1)]
+
+[ok]   R35/C5 C(N-d,m)/C(N,m) == C(N-m,d)/C(N,d) over 21320 triples -- the two forms the record equates, of which the probe implements only the second  | 0 mismatches, first None
+[ok]   R35/C6 all six N=1000 budgets re-derived from C(N-d,m)/C(N,m) with minimality, independent of the probe's form  | []
+[ok]   R35/C7 fixed-audit average == closed form on N=9,10 (1446 subsets), outside the probe's N<=8 sweep  | 0 mismatches
+
+[ok]   R36/C8 closed form == exact cyclic renewal system solved by Gaussian elimination, 390 (T,m,s) cases -- the round's probe never checks its delay formula against the process it models  | 0 mismatches, first None
+[ok]   R36/C8b closed form lies inside an exact truncated-sum bracket for the T=30,m=5 balanced and clustered schedules  | []
+[ok]   R36/C9 all eight published T=30 figures reproduce on the renewal route  | []
+[ok]   R36/C10 D >= (T/m)(2-s)/(2s) - 1/2 with equality exactly when m | T, 174 cases on T=13..16 beyond the round's T<=12 sweep  | []
+[ok]   R36/C11 mechanical schedule still minimal over all 24576 compositions at T=13,14  | []
+
+16 ok / 0 FAIL
