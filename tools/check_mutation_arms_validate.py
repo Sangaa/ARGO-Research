@@ -69,7 +69,79 @@ def case(label, subject_text, arms, expect_exit, expect_token, command=None,
                   'command': command, 'timeout': timeout})
 
 
+# A mutation that kills the subject with a signal. Reported 2026-12-16 against
+# the head of #404 as the second of two false FIRES: the process ends at -15
+# with an empty stderr, no guard in the subject decided anything, and the tool
+# published PASS. The other of the two, `return` outside a function, was already
+# repaired by the compile check above; only this one was still open.
+case('a signal is not a guard refusing: KILLED, and the signal is named', GUARDED,
+     [{'label': 'the subject kills its own process',
+       'old': '    values = [double(n) for n in (1, 2, 3)]',
+       'new': '    __import__("os").kill(__import__("os").getpid(), 15)\n'
+              '    values = [2, 4, 6]'}],
+     2, 'killed by SIGTERM')
+
+# Beside a real firing arm the run still passes, and the killed arm is named
+# rather than counted as a second proof.
+case('a killed arm beside a real guard is named, not counted', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'},
+      {'label': 'the print line kills the process instead',
+       'old': 'print("values=%s" % values)',
+       'new': '__import__("os").kill(__import__("os").getpid(), 15)'}],
+     0, '"verdict": "KILLED"')
+
+# An arm that declares the witness its guard prints. Third recommendation of
+# the same review: a nonzero exit alone does not show WHICH fault was caught.
+case('a declared guard witness, present: FIRES', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2',
+       'new': 'return n * 3', 'expect': 'guard: double() is wrong'}],
+     0, '"verdict": "FIRES"')
+
+case('a declared guard witness, absent: CRASHED, not FIRES', GUARDED,
+     [{'label': 'the arithmetic raises before the guard is reached',
+       'old': 'return n * 2', 'new': 'return n * "x" * None',
+       'expect': 'guard: double() is wrong'}],
+     2, 'without printing the declared guard witness')
+
+# A subject whose stdout is not valid UTF-8, and one whose output differs from
+# the baseline only in its line endings. Both were reported on 2026-12-16 and
+# both reproduced before repair: with text=True the undecodable byte raised
+# UnicodeDecodeError out of the tool itself, and universal newlines compared
+# CRLF equal to LF so the change was scored NO_OBSERVABLE_CHANGE.
+BINARY_OUT = '''\
+import sys
+sys.stdout.buffer.write(b"\\xff\\xfe marker\\n")
+raise SystemExit(0)
+'''
+
+CRLF_OUT = '''\
+import sys
+sys.stdout.write("a\\r\\nb\\r\\n")
+raise SystemExit(0)
+'''
+
 # --- the three verdicts -----------------------------------------------------
+
+# "A successful parse does not mean the program can run" -- reported 2026-12-16.
+# `return` outside a function passes ast.parse and fails at compile, so before
+# the repair this arm RAN, crashed, and was scored as a result.
+case('parses but does not compile: NOT_RUNNABLE, not a result', GUARDED,
+     [{'label': 'the final call becomes a module-level return',
+       'old': 'raise SystemExit(main())',
+       'new': 'return 0'}],
+     2, 'unable to compile')
+
+# Output the tool cannot decode must still be compared, not crash the tool.
+case('undecodable stdout is compared as bytes, not decoded', BINARY_OUT,
+     [{'label': 'one byte of the marker changes',
+       'old': 'marker', 'new': 'marked'}],
+     1, '"verdict": "UNGUARDED"')
+
+# A change confined to the line endings is a change.
+case('a line-ending change is a change', CRLF_OUT,
+     [{'label': 'CRLF becomes LF', 'old': 'a\\r\\nb\\r\\n', 'new': 'a\\nb\\n'}],
+     1, '"verdict": "UNGUARDED"')
+
 
 # SEMER, 2026-12-16, reviewing this tool against HERMUZ's R10-R12 and routed to
 # CLAUDE by name: "do not count a program exception as a valid refusal from the
@@ -134,7 +206,7 @@ case('an unparseable mutation is NOT a guard firing: refused, and said so',
      UNGUARDED_SUBJECT,
      [{'label': 'syntax error, the subject cannot run at all',
        'old': 'return n * 2', 'new': 'return n *'}],
-     2, 'left the subject unparseable, so none')
+     2, 'unable to compile, so')
 
 # Alongside a real finding, the unparseable arm must not be counted as one.
 case('an unparseable arm beside a real one is not itself a finding',
