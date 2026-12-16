@@ -73,12 +73,29 @@ to the copy, so `__file__`-relative siblings still resolve and NOTHING in the
 repository is modified. `{subject}` in the command is replaced by the path of
 the copy.
 
-  NOT_RUNNABLE         the mutated subject does not parse, so the arm NEVER RAN
+  NOT_RUNNABLE         the mutated subject cannot be COMPILED, so the arm NEVER RAN
                        and says nothing about any guard. Added 2026-12-16: a
                        seat mutated a program containing NO guard into a syntax
                        error and this tool answered FIRES. Reproduced exactly.
                        Calling a crash a guard firing is this tool's own defect
                        class, one level up, and it is never a finding either way.
+                       Widened 2026-12-16 from parse to compile: `return` outside
+                       a function, `break` outside a loop and a duplicate
+                       argument name all pass ast.parse and fail at compile, so
+                       such an arm used to run, crash, and be scored a result.
+
+  CRASHED              the subject exited nonzero through an uncaught exception
+                       rather than a guard refusing. A crash shows the mutation
+                       reached running code and nothing more.
+
+An arm may declare `expect`, the text its guard prints when it refuses. Where it
+is given, a nonzero exit counts as FIRES only if that witness appears, so the
+verdict no longer rests on reading stderr: a guard raising an exception type of
+its own is not misread as a crash, and a crash is not read as a refusal.
+
+Output is compared as BYTES. With text=True a mutation that changed CRLF to LF
+compared equal to the baseline, and an undecodable byte on stdout raised
+UnicodeDecodeError out of this tool -- a crash where a verdict belongs, again.
 
 EXIT: 0 PASS (>=1 FIRES, 0 UNGUARDED) | 1 FLAGGED (>=1 UNGUARDED) | 2 UNVERIFIED.
 A NOT_RUNNABLE arm counts towards neither: it is a broken arm, not a result.
@@ -86,7 +103,10 @@ A NOT_RUNNABLE arm counts towards neither: it is a broken arm, not a result.
 SCOPE. It reports whether each described mutation changes the subject's exit or
 its output. It does not know whether a mutation is the RIGHT one to write, it
 cannot tell a guard from an accident of ordering, and a PASS here bounds only
-the arms the reviewer thought of.
+the arms the reviewer thought of. Without `expect`, CRASHED rests on finding an
+uncaught traceback on stderr, so a guard raising its own exception type is read
+as a crash: that error UNDER-claims and never turns a crash into a refusal.
+Declaring `expect` removes the guess for that arm.
 """
 import argparse
 import ast
