@@ -23,9 +23,43 @@ CASES = {
     "os_exit_zero.py":     ("import os\nos._exit(0)\n", False),
     "raise_sysexit_zero.py": ("raise SystemExit(0)\n", False),
     "raise_sysexit_one.py":  ("raise SystemExit(1)\n", True),
-    "sys_exit_zero.py":    ("import sys\nsys.exit(0)\n", False),
+    "sys_exit_zero_bare.py": ("import sys\nsys.exit(0)\n", False),
     "sys_exit_three.py":   ("import sys\nsys.exit(3)\n", True),
     "bare_assert.py":      ("assert False\n", True),
+    # HORUS, 2026-12-16: seven exit values run against the tool with the real
+    # exit code printed beside each verdict. Three disagreed, and all three came
+    # from `_zero_literal` comparing with `in (0, None)`: `0.0 == 0` and
+    # `0j == 0` are true, but CPython prints a non-integer argument and exits 1.
+    # His words for it: numeric equality between two values does not mean their
+    # execution behaviour matches. The four that already agreed are kept beside
+    # them, because the repair had to accept `False` (an int subclass that
+    # really does exit 0) while rejecting the two that do not.
+    "sysexit_float_zero.py":   ("raise SystemExit(0.0)\n", True),
+    "sysexit_complex_zero.py": ("raise SystemExit(0j)\n", True),
+    "os_exit_float_zero.py":   ("import os\nos._exit(0.0)\n", True),
+    "sysexit_false.py":        ("raise SystemExit(False)\n", False),
+    "sysexit_none.py":         ("raise SystemExit(None)\n", False),
+    # Reported in the same hour, 2026-12-16: three alias shapes the name-matching
+    # walk could not see, each with the real exit code beside the verdict. A
+    # fourth (`from os import _exit as ...`) was found reproducing them. All four
+    # erred in the SAFE direction -- the tool called a probe blind that is not --
+    # so the census they feed over-counts rather than under-counts.
+    "alias_sys_exit.py":       ("from sys import exit as bye\nbye(7)\n", True),
+    "alias_os_exit.py":        ("from os import _exit as hardstop\nhardstop(4)\n", True),
+    "alias_assigned.py":       ("import os\nquit_now = os._exit\nquit_now(4)\n", True),
+    "alias_module.py":         ("import sys as system\nsystem.exit(7)\n", True),
+    # `os._exit(None)` raises TypeError and exits 1, while `SystemExit(None)`
+    # exits 0. The same literal, two APIs, two behaviours.
+    "os_exit_none.py":         ("import os\nos._exit(None)\n", True),
+    "os_exit_false.py":        ("import os\nos._exit(False)\n", False),
+    # The alias map must not fire on a local name that merely shares a spelling.
+    # The first draft of this control used `Shell().exit(7)`, which does pass --
+    # but through the attribute branch, not the alias map, so it would have gone
+    # on agreeing with a broken alias map. A bare local `bye()` is what actually
+    # exercises it. (The attribute branch's own false alarm on a method named
+    # `exit` is a separate, pre-existing, safe-direction limit, recorded in the
+    # tool's scope note rather than asserted as correct here.)
+    "local_name_only.py":      ("def bye(code):\n    return code\nbye(7)\n", False),
 }
 
 # A verdict needs something to have been read. TOTO found (2026-12-15, #325)
