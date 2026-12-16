@@ -1,0 +1,5 @@
+{"arm": "front", "rank": {"first_relevant_rank": {"p1": 1, "p2": null}, "mrr_positive": "1/2"}, "set_metrics": {"cases": 3, "hit_rate": "1/2", "irrelevant": 2, "mean_recall": "1/2", "missed_positive": 1, "negative_abstention": "1", "negatives": 1, "positives": 2, "precision_fixed_k": "2/9", "precision_returned": "1/2", "returned": 4}}
+{"arm": "back", "rank": {"first_relevant_rank": {"p1": 2, "p2": null}, "mrr_positive": "1/4"}, "set_metrics": {"cases": 3, "hit_rate": "1/2", "irrelevant": 2, "mean_recall": "1/2", "missed_positive": 1, "negative_abstention": "1", "negatives": 1, "positives": 2, "precision_fixed_k": "2/9", "precision_returned": "1/2", "returned": 4}}
+{"control": "invented_prediction", "error": "unknown corpus ID"}
+{"control": "shared_invented_id", "error": "unknown corpus ID"}
+{"result": "PASS", "scope": "rank and corpus membership fixtures"}
