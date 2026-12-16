@@ -93,6 +93,35 @@ case('behaviour moves with no guard: UNGUARDED', UNGUARDED_SUBJECT,
      [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
      1, '"verdict": "UNGUARDED"')
 
+# --- reported by another seat, 2026-12-16, and reproduced before fixing ------
+
+# A program containing NO guard, mutated into a syntax error, answered FIRES.
+# The file never ran, so the arm says nothing about any guard.
+# One unparseable arm alone demonstrates nothing, so the refusal is correct and
+# the control asserts the REASON, which must not say the arm left anything
+# unchanged -- it never ran.
+case('an unparseable mutation is NOT a guard firing: refused, and said so',
+     UNGUARDED_SUBJECT,
+     [{'label': 'syntax error, the subject cannot run at all',
+       'old': 'return n * 2', 'new': 'return n *'}],
+     2, 'left the subject unparseable, so none')
+
+# Alongside a real finding, the unparseable arm must not be counted as one.
+case('an unparseable arm beside a real one is not itself a finding',
+     UNGUARDED_SUBJECT,
+     [{'label': 'syntax error', 'old': 'return n * 2', 'new': 'return n *'},
+      {'label': 'behaviour moves', 'old': 'return n * 2',
+       'new': 'return n * 3'}],
+     1, '"NOT_RUNNABLE": 1')
+
+# A change visible only on stderr was called inert, because only stdout was read.
+case('a change on stderr alone is still a change: UNGUARDED',
+     UNGUARDED_SUBJECT,
+     [{'label': 'writes to stderr only',
+       'old': 'return n * 2',
+       'new': 'import sys; print("warn", file=sys.stderr); return n * 2'}],
+     1, '"verdict": "UNGUARDED"')
+
 # --- the refusals -----------------------------------------------------------
 case('anchor absent: UNVERIFIED', GUARDED,
      [{'label': 'no such text', 'old': 'return n * 7', 'new': 'return n * 8'}],

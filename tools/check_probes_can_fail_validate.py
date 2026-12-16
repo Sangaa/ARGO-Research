@@ -13,6 +13,19 @@ CASES = {
     "systemexit.py":       ("raise SystemExit(1)\n", True),
     "unittest_main.py":    ("import unittest\nunittest.main()\n", True),
     "check_call.py":       ("import subprocess\nsubprocess.check_call(['true'])\n", True),
+    # Six cases run against this tool by another seat on 2026-12-16, each with
+    # the real exit code beside the tool's verdict. Two were genuine misses and
+    # one was the opposite error; all three are now controls, and the three that
+    # already agreed are kept so a repair cannot trade one for another.
+    "run_check_true.py":   ("import subprocess\n"
+                            "subprocess.run(['false'], check=True)\n", True),
+    "os_exit_nonzero.py":  ("import os\nos._exit(4)\n", True),
+    "os_exit_zero.py":     ("import os\nos._exit(0)\n", False),
+    "raise_sysexit_zero.py": ("raise SystemExit(0)\n", False),
+    "raise_sysexit_one.py":  ("raise SystemExit(1)\n", True),
+    "sys_exit_zero.py":    ("import sys\nsys.exit(0)\n", False),
+    "sys_exit_three.py":   ("import sys\nsys.exit(3)\n", True),
+    "bare_assert.py":      ("assert False\n", True),
 }
 
 # A verdict needs something to have been read. TOTO found (2026-12-15, #325)
