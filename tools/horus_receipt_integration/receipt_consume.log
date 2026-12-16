@@ -1,0 +1,8 @@
+first True
+reopen replay True
+partial conflict atomic True
+rollback True
+retry after rollback True
+concurrent single winner True
+durable readback True
+PASS 7/7
