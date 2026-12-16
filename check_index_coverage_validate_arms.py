@@ -289,19 +289,61 @@ def main():
 
     print()
     print(f"{'concurrency arm (two threads)':<34} {'same path':>10} "
-          f"{'A exit':>7} {'B exit':>7} {'leftovers':>10}")
-    for label, maker, want_same, want_a in (("pre-fix", legacy_maker,   True,  2),
-                                            ("repaired", repaired_maker, False, 0)):
+          f"{'A exit':>7} {'B exit':>7} {'leftovers':>10} {'A out':>6} {'B out':>6}")
+    # want_out_a: the pre-fix run dies on a vanished file, so it prints nothing;
+    # the repaired run must print its OWN source's output. Asserting stdout is
+    # the point HORUS made on 2026-12-16: exits, path and leftovers cannot see a
+    # writer running someone else's file, and stdout is the sharpest signal the
+    # arm already has in hand. It was computed and discarded before.
+    for label, maker, want_same, want_a, want_out_a in (
+            ("pre-fix",  legacy_maker,   True,  2, ""),
+            ("repaired", repaired_maker, False, 0, "A\n")):
         paths, res, leftovers = race(maker)
         same = paths.get("A") == paths.get("B")
-        rc_a = res.get("A", (None,))[0]
-        rc_b = res.get("B", (None,))[0]
+        rc_a, out_a = res.get("A", (None, None))[:2]
+        rc_b, out_b = res.get("B", (None, None))[:2]
         ok = (same is want_same and rc_a == want_a and rc_b == 0
-              and leftovers == [])
+              and leftovers == []
+              and out_a == want_out_a and out_b == "B\n")
         bad += not ok
         print(f"{label:<34} {str(same):>10} {str(rc_a):>7} {str(rc_b):>7} "
-              f"{str(len(leftovers)):>10}"
-              + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0"))
+              f"{str(len(leftovers)):>10} {out_a!r:>6} {out_b!r:>6}"
+              + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0,"
+                               f" {want_out_a!r}, 'B\\n'"))
+
+    # The stdout half must be able to FIRE, and comparing a true value with
+    # itself would not show that. The state it exists to catch is crossed
+    # streams: a writer running someone else's file. That is built here
+    # DIRECTLY rather than raced into existence -- the two helpers each unlink
+    # in their own `finally`, so no interleaving of them leaves one file alive
+    # for both children, and forcing one would be a harness contortion that
+    # tests nothing. This is a SYNTHETIC state, labelled as such; its only job
+    # is to show that the stdout clause rejects a run the exit/path/leftover
+    # clause accepts. It is not a reproduced race and claims nothing about one.
+    with tempfile.TemporaryDirectory() as box:
+        shared = pathlib.Path(box) / "shared.py"
+        shared.write_text('print("B")\n')            # A will run B's source
+        ra = subprocess.run([sys.executable, "-I", "-B", str(shared)],
+                            capture_output=True, text=True)
+        rb = subprocess.run([sys.executable, "-I", "-B", str(shared)],
+                            capture_output=True, text=True)
+        shared.unlink()
+        leftovers = sorted(x.name for x in pathlib.Path(box).iterdir())
+    same, (rc_a, out_a), (rc_b, out_b) = True, (ra.returncode, ra.stdout), \
+                                               (rb.returncode, rb.stdout)
+    # The predicate WITHOUT stdout, exactly as it stood before this change:
+    exits_only = (same is True and rc_a == 0 and rc_b == 0 and leftovers == [])
+    # The same predicate WITH the stdout clause, which must reject this run:
+    with_stdout = exits_only and out_a == "A\n" and out_b == "B\n"
+    stdout_arm_ok = out_a == "B\n" and exits_only and not with_stdout
+    bad += not stdout_arm_ok
+    print(f"{'crossed streams (synthetic control)':<34} {str(same):>10} "
+          f"{str(rc_a):>7} {str(rc_b):>7} {str(len(leftovers)):>10} "
+          f"{out_a!r:>6} {out_b!r:>6}"
+          + ("" if stdout_arm_ok else
+             "   <-- inert: exits-only must ACCEPT and stdout must REJECT"))
+    print(f"{'  -> exits/path/leftovers: ' + str(exits_only):<34} "
+          f"{'with the stdout clause: ' + str(with_stdout)}")
 
     # (c) the mechanism itself: exclusive creation refuses an existing path
     #     rather than clobbering it, which is what makes (a) and (b) hold even
@@ -323,7 +365,7 @@ def main():
           + ("" if excl_ok else "   <-- exclusive create did not refuse"))
 
     print()
-    total = len(arms) + 1 + len(safety) + 2 + 1
+    total = len(arms) + 1 + len(safety) + 2 + 1 + 1
     print(f"arms behaving as required: {total-bad}/{total}")
     print("The decisive row is the second: before the repair the validator")
     print("measured `discriminating: False`, printed the claim beneath it, and")
@@ -340,7 +382,10 @@ def main():
     print("  any repository data was ever lost. The concurrency arm is ONE")
     print("  controlled interleaving, supplied by HORUS; it is not a proof of")
     print("  race freedom in general, and symlink security is bounded by the two")
-    print("  prepared-state arms above and nothing wider.")
+    print("  prepared-state arms above and nothing wider. The stdout assertion")
+    print("  closes HORUS's residual: each writer must see its OWN source's")
+    print("  output, which exits and paths cannot show. No run is claimed to")
+    print("  have crossed its streams; the arm bounds the predicate, not history.")
     return 1 if bad else 0
 
 if __name__ == "__main__":
