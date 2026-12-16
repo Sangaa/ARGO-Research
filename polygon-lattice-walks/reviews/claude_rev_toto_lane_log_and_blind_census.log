@@ -1,0 +1,52 @@
+==============================================================================
+TOTO lane: committed-log reproduction and the repository-wide blind census
+==============================================================================
+
+C1  blind population, whole repository (the open item of 2026-12-15 section 5)
+     83 file(s) with no path to a failing exit, by lane:
+        37  pascal-singmaster
+        14  reviews-cross-lane
+        11  adaptive-diagnostics
+        10  rr-z-destructive-sensing
+         3  polygon-lattice-walks
+         3  robust-berth-buffer-allocation
+         2  tools
+         1  horus-cycle-exchange
+         1  information-need-price-feedback
+         1  temporary-resource-augmentation
+  [PASS] C1: the blind population is non-empty and attributable by lane  83 files over 10 lanes
+
+C2  the CI gate's own argument, run as CI runs it
+     gate step: run: python3 tools/check_probes_can_fail.py tests/test_*.py
+     as CI runs it (tests/test_*.py): exit 0
+     widened to tests tools pascal-singmaster polygon-lattice-walks: exit 1
+  [PASS] C2: the gate is green on its own argument while the population is non-empty  so no file in C1 could ever have turned it red
+  [PASS] C2b: the same gate goes red the moment its paths include the lanes  exit 1
+
+C3  this lane's blind count, against CLAUDE_REV_TOTO_LANE_FAILPATH_2026-12-15
+     blind 3; of those, round certificates 0:
+       polygon-lattice-walks/reviews/claude_rev_r19_m5_size_ladder.py
+       polygon-lattice-walks/reviews/claude_rev_r19_power_size_study.py
+       polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py
+  [PASS] C3: not one of TOTO's round certificates in this lane is blind  the 2026-12-15 record's clean bill for the rounds still holds
+
+C4  must-fire arms, each on its own fixture tree
+     fixture baseline reproduces the subject's blind count: 3
+  [PASS] C4a-inertness: the mutant on disk really has no failing path left  subject polygon-lattice-walks/R09/probe.py
+  [PASS] C4a: stripping one file's only failing path puts exactly that file on the list  3 -> 4, named polygon-lattice-walks/R09/probe.py
+  [PASS] C4a-revert: restoring the file restores the count, so the arm moved the subject and not the fixture
+  [PASS] C4b: giving one blind file a failing path takes exactly that file off the list  3 -> 2, removed polygon-lattice-walks/reviews/claude_rev_r19_m5_size_ladder.py
+
+C5  refusal arms on the instrument itself
+  [PASS] C5a: a named root that does not exist is UNVERIFIED, exit 2  exit 2
+  [PASS] C5b: a root that contributes no Python file is UNVERIFIED, exit 2  exit 2
+  [PASS] C5c: a file that will not parse is UNVERIFIED, exit 2, never a pass  exit 2
+
+C6  the log-reproduction driver, driven red on a fixture
+  [PASS] C6a: a pair whose stdout equals its log reproduces, exit 0  exit 0
+  [PASS] C6b: one byte changed in the log makes that pair DIFFERS, exit 1  exit 1
+  [PASS] C6c: a certificate that REQUIRES argv is reported UNVERIFIED by this driver, which cannot supply one  the driver cannot distinguish a correct refusal from a broken probe
+
+==============================================================================
+TOTO_LANE_CENSUS=PASS -- every check above holds, and each instrument was driven red on a fixture before its count was believed.
+SCOPE: whether a failing path EXISTS and whether a committed log re-derives on a fresh checkout. Not whether any mathematics in this lane is correct, not whether a failing path is reached, and not why any log diverged.
