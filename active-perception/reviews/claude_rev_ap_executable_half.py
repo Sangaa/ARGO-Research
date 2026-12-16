@@ -74,7 +74,12 @@ def run(args, cwd):
 
 
 print(f"# CLAUDE review: the executable half of active-perception")
-print(f"ROOT: {ROOT}")
+# The root is resolved, not printed: an absolute path is the one thing in this
+# output that says nothing about the measurement and differs on every checkout,
+# so printing it made the committed log unreproducible anywhere but the machine
+# that wrote it. PYTHON below is deliberately kept -- an interpreter version
+# that moves is provenance a reader needs, which is a different thing.
+print(f"ROOT: resolved from __file__ (active-perception present: {(ROOT / 'active-perception').is_dir()})")
 print(f"PYTHON: {sys.version.split()[0]}")
 
 # ---------------------------------------------------------------- C1 identity
