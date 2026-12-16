@@ -243,6 +243,18 @@ jobs:
       - name: independence must be tested, not named
         run: python3 tools/independence_validate.py
 
+      # Not a member of the evidence family: a coordination tool, added the
+      # same day from a measured instance. This seat rebuilt, in four merged
+      # requests, work sitting in its own open branch #379 -- already reviewed
+      # five times. The session was fine and the work was not poor; the seat
+      # chose a task without looking at what it had recorded, and a written
+      # rule saying to look did not stop it. The signal was one git command
+      # away. Only the validator runs here, on a repository it builds itself;
+      # a repository-wide scan is a thing a person runs before starting, not a
+      # gate.
+      - name: the parallel-surface check must itself discriminate
+        run: python3 tools/parallel_surface_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
