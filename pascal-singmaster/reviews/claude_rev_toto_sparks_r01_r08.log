@@ -1,0 +1,19 @@
+subjects: pascal-singmaster/toto-sparks (resolved from this file, under the repository root)
+ok   C1 all eight certificates re-execute with exit 0  exits [0, 0, 0, 0, 0, 0, 0, 0]
+ok   C2a R01-R06 stdout byte-identical to the published log  identical: ['R01', 'R02', 'R03', 'R04', 'R05', 'R06']
+ok   C2b R08 differs from its log only on the numpy version line  1 differing line(s)
+ok   C2c R07 differs only on the numpy line and on 'best design' lines  6 differing line(s); best-lines 5
+ok   C0 re-implemented bin count agrees with the record's closed form  s=1..10, primitive components 1..10
+ok   C3 symmetric direction pairs are exactly equivalent (integer Gram, transpose permutation)  31/31 pairs equal; spectra therefore identical in exact arithmetic
+ok   C4a every budget's reported 'best' is a tie class of two or more  class sizes {73: 2, 76: 2, 80: 2, 90: 2, 100: 8}
+ok   C4b no two tied members are bitwise equal, so the winner is decided below print precision  bitwise-equal members {73: 1, 76: 1, 80: 1, 90: 1, 100: 1}
+ok   C4c the budget-100 class is exactly the eight directions that enumerate all 100 cells  [(1, 10), (3, 10), (7, 10), (9, 10), (10, 1), (10, 3), (10, 7), (10, 9)]
+ok   C5a exhaustive search confirms the derived minimum s^2-s+1 (s=4..10, k<=3, |components|<=s+3)  {4: 13, 5: 21, 6: 31, 7: 43, 8: 57, 9: 73, 10: 91}
+ok   C5b the minimiser is a four-member class, not the single normal the record names  s=9 -> [(1, -7), (1, 7), (7, -1), (7, 1)]
+ok   C6 both lemma steps of the unbounded lower bound hold over a bounded grid  664020 (A,B,N) triples, violations [0, 0]
+ok   C7 R04 uniqueness: on the support its witness forces, the observations determine the law  66/66 pairs 2<=a<=b<=12, exact rational nullity 0
+ok   C8 reachability: negating the first asserted equality makes every round exit non-zero  exits [1, 1, 1, 1, 1, 1, 1, 1]
+ok   C9 subject sensitivity: five one-site model mutations each exit non-zero  rival threshold drops the gcd->exit 1; witness zero-set length off by one->exit 1; asserted difference coefficient->exit 1; nullity formula->exit 1; closed-form bin cost->exit 1
+
+checks run: 12; failed: 0
+RESULT=PASS over the twelve named checks. This bounds what is named above and nothing else.
