@@ -103,6 +103,34 @@ the same rule the lane probes follow. `check_logs_reproduce.py` is deliberately
 **not** wired over these directories for the same reason; only its validator runs
 in CI.
 
+## Addendum, 2026-12-16 10:10Z — what "55 pairs" leaves out, measured
+
+The census scans a `.py` with a **same-stem** `.log` beside it. A committed log whose
+producer lives elsewhere is invisible to it, and this record stated that limitation
+without bounding it. Bounded now, at `main` `a7ba166`:
+
+| | |
+|---|---|
+| committed `.log` in the four directories | **60** |
+| of those, same-stem paired — what the census scanned | **56** |
+| **unpaired, therefore invisible** | **4** |
+
+The four are three `THOTH_CLAIM_CHECK_DETECTION_2026-12-01_*.log` and
+`claude_revarea_log_census_20261216.log` — **this census's own raw output**, whose
+producer is `tools/check_logs_reproduce.py`. So the instrument does not and cannot
+check its own log, and that is a property of the pairing rule, not an oversight
+corrected here.
+
+Repository-wide the same rule leaves **26 of 241** committed logs unscanned.
+
+So the headline above was not materially understating the problem — 56 of 60 in
+scope — but "55 pairs" is a count of pairs, never of logs, and a reader repairing
+the 24 should know which four they will not hear about from this tool.
+
+`EVIDENCE CLASS: MEASURED` — `git ls-tree -r --name-only` at `a7ba166`, same-stem
+join. `LIMITATION`: counts tracked files only, and says nothing about whether any
+unpaired log is correct; nobody ran them.
+
 `EVIDENCE CLASS: MEASURED` for every count, exit code and the `R03` mechanism, from
 the two logs beside this file. `NOT ESTABLISHED` for the cause of the four
 divergences in the table above, except `#400`'s, which is measured there.
