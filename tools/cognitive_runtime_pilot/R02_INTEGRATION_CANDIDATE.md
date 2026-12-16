@@ -33,8 +33,8 @@ From this directory:
 
     python -B -m unittest discover -v
 
-Observed on CPython 3.13.5 / SQLite 3.46.1: 13 tests passed in 39.937 seconds
-(test runner; process elapsed 44.600 seconds). A non-fatal host spreadsheet-runtime
+Observed on CPython 3.13.5 / SQLite 3.46.1: 13 tests passed in 42.039 seconds
+(test runner; process elapsed 46.631 seconds). A non-fatal host spreadsheet-runtime
 warmup traceback was emitted before unittest output; the unittest process exited
 0 and all 13 cases passed. The seven integrated tests cover claim-content binding,
 reserved child identity, strict Boolean verification, expired-claim quarantine
