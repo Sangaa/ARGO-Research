@@ -1,0 +1,15 @@
+R25's own item family, det-greedy vs exhaustive optimum:
+  k=1: greedy det=     9  optimum=     9  greedy optimal: True   stated bound needs det^(k^k) >= o^(k^k-(k-1)^k): True   strengthened det>=o: True
+  k=2: greedy det=    24  optimum=    24  greedy optimal: True   stated bound needs det^(k^k) >= o^(k^k-(k-1)^k): True   strengthened det>=o: True
+  k=3: greedy det=    45  optimum=    45  greedy optimal: True   stated bound needs det^(k^k) >= o^(k^k-(k-1)^k): True   strengthened det>=o: True
+  k=4: greedy det=    73  optimum=    73  greedy optimal: True   stated bound needs det^(k^k) >= o^(k^k-(k-1)^k): True   strengthened det>=o: True
+  k=5: greedy det=    95  optimum=    95  greedy optimal: True   stated bound needs det^(k^k) >= o^(k^k-(k-1)^k): True   strengthened det>=o: True
+
+=> det-greedy is EXACTLY optimal for every tested k on this family: True
+   So the mutation that drops the (k-1)^k correction asserts det(s)>=o, which is TRUE
+   here.  The mutation is INERT on this family, NOT evidence of a missing guard.
+
+   Witness that the exponent is not decorative in general: items=((8, -3, 5), (7, 1, 4), (1, 0, 5), (8, 3, 5), (4, -4, 9)), k=2
+   greedy det=187, optimum=194; stated bound holds: True; strengthened det>=o holds: False
+   => on such a family the dropped-correction mutation WOULD fire, which is what
+      makes this a scope limitation of the chosen fixture, not an absent guard.

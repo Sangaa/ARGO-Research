@@ -25,6 +25,16 @@ Classes, each reported with the exact line:
       Found by attacking this detector rather than by scanning code with it:
       seven such shapes passed version 2 untouched, while it reported zero
       flags over 1,034 files. The count measured output, not detection.
+  U7  a membership assertion whose answer is already fixed where the container
+      was built: a literal container bound in the same scope, never mutated and
+      never handed to anything, against a subject that provably equals none of
+      its elements
+      scoped = {(key, 'stock-v1'): v};  check((key, 'release-v1') not in scoped)
+      Found in use, not by construction: horus-cycle-exchange/
+      horus_transfer_scope_r10.py:78 is exactly that, and its label claims the
+      scoped cache prevents aliasing while nothing in the run is consulted. Only
+      the `not in` direction is reported, for U1/U3's reason -- a decidably
+      false `in` fails loudly, and only silence hides anything.
 
   U8  a constant-true verdict handed to a VERDICT HELPER DEFINED IN THIS FILE
       say(True, "label", "%d of %d" % (a, b))
@@ -51,7 +61,12 @@ deliberate known gap, measured, not an oversight.
 Known gaps, bound by tests rather than by prose: a helper that DOES read its
 condition but discards the verdict, a failure swallowed by a bare except, and a
 test that runs and asserts the wrong thing -- the larger problem, and the one an
-external reviewer exposed by hand. See tests/test_unfailable_assertions.py.
+external reviewer exposed by hand. U7 is deliberately intraprocedural, so the
+sibling shape -- a membership assertion over the RESULT OF A CALL whose own body
+drops the subject before scoring (horus-cycle-exchange/
+horus_tag_retrieval_r12.py's removed-target control, reported in that lane's
+review) -- is NOT detected and is not claimed to be. See
+tests/test_unfailable_assertions.py.
 
 Exit 1 if anything is flagged. Standard library only.
 """
@@ -254,6 +269,173 @@ def verdict_helpers(tree):
         if _branches_on(fn, first) and _reports_failure(fn):
             found[fn.name] = first
     return found
+_MUTATORS = {"update", "add", "append", "extend", "setdefault", "pop", "insert",
+             "clear", "popitem", "remove", "discard", "__setitem__"}
+
+
+def _scope_nodes(scope):
+    """Every node lexically inside `scope` but not inside a nested function or
+    class, so a name is resolved where it is actually bound."""
+    out = []
+    stack = list(ast.iter_child_nodes(scope))
+    while stack:
+        n = stack.pop()
+        out.append(n)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        stack.extend(ast.iter_child_nodes(n))
+    return out
+
+
+def _cannot_equal(a, b):
+    """True only when two expressions provably cannot be equal at run time.
+    Unknown is always answered False, so an undecidable pair never flags.
+
+    Equality is Python's, never type identity. The first version of this helper
+    also answered True when the two constants had different TYPES, which is a
+    false proof: `True == 1`, `1 == 1.0` and `0 == False` all hold, so
+    `s = {(True, 'x')}; assert (1, 'x') not in s` was reported as 'cannot fail'
+    when it actually raises AssertionError -- the detector's own defect, with
+    the verdict inverted. Found at head 0526789c by HORUS's independent runtime
+    check (FALSE_PROOFS 4 OF 7) and reproduced here before repair; the
+    cross-type cases are now regression controls in
+    tests/test_unfailable_assertions.py and check_unfailable_validate.py."""
+    if isinstance(a, ast.Constant) and isinstance(b, ast.Constant):
+        try:
+            return a.value != b.value
+        except Exception:
+            return False
+    if isinstance(a, ast.Tuple) and isinstance(b, ast.Tuple):
+        # AST arity is not runtime arity once anything is unpacked: `(*(1, 2),)`
+        # has one element in the tree and two at run time, so comparing lengths
+        # or positions proves nothing. `(*(1, 2),) == (1, 2)` holds while the
+        # length test called them provably unequal -- a third inverted verdict
+        # from this helper (SEMER, head 07f75f8c), reproduced here as 3 false
+        # proofs of 7 before repair. Forfeited rather than modelled; one
+        # genuinely unequal starred pair loses its proof as a result.
+        if any(isinstance(x, ast.Starred) for x in (*a.elts, *b.elts)):
+            return False
+        if len(a.elts) != len(b.elts):
+            return True
+        return any(_cannot_equal(x, y) for x, y in zip(a.elts, b.elts))
+    return False
+
+
+# Names a binder stores as a STRING rather than as a Name node. Missing these is
+# how `match [4]:\n  case seen:` rebinds a container without any Name in Store ctx.
+_STRING_BINDERS = (
+    (ast.ExceptHandler, "name"), (ast.FunctionDef, "name"),
+    (ast.AsyncFunctionDef, "name"), (ast.ClassDef, "name"), (ast.arg, "arg"),
+    (ast.alias, "asname"), (ast.alias, "name"),
+)
+for _m in ("MatchAs", "MatchStar"):
+    if hasattr(ast, _m):
+        _STRING_BINDERS += ((getattr(ast, _m), "name"),)
+if hasattr(ast, "MatchMapping"):
+    _STRING_BINDERS += ((ast.MatchMapping, "rest"),)
+
+
+# Names through which the running namespace can be rewritten without the AST ever
+# mentioning the container again. `globals()['seen'] = [4]` and `exec('seen = [4]')`
+# both leave an inventory holding one Store and one Load, so a lexical inventory
+# alone cannot see them (SEMER, head 5db59cce, confirmed by executing the detector
+# rather than tracing it). Forfeiting on these spellings is a floor, not a proof:
+# the residual bound is stated in _fixed_container's contract.
+_DYNAMIC_NAMESPACE = {"globals", "locals", "vars", "exec", "eval", "setattr",
+                      "__dict__", "compile"}
+
+
+def _binds_by_string(n, name):
+    for cls, field in _STRING_BINDERS:
+        if isinstance(n, cls) and getattr(n, field, None) == name:
+            return True
+    return False
+
+
+def _fixed_container(name, scope, upto, allowed_loads=()):
+    """The literal container `name` holds at line `upto`, or None.
+
+    None -- 'the contents are not knowable here' -- is returned for every event
+    that could change what the name holds, and the inventory is deliberately
+    over-broad: over-forfeiting only loses flags, while under-forfeiting inverts
+    a verdict, which is the worst output this tool can produce.
+
+    Three inverted verdicts were found here by independent review before merge,
+    each through a door the previous repair did not close:
+
+      * reading only the asserted NAME's mutations missed `alias = seen;
+        alias.append(3)` (SEMER, head 34a23b1c) -- so ANY Load now forfeits;
+      * `_scope_nodes` stops at nested functions, so a closure that FILLS the
+        container was invisible to that repair (CLAUDE #367, head f69a5df0) --
+        so the inventory now walks the scope's whole subtree, closures included;
+      * counting bindings by AST node type missed destructured targets, `:=`
+        and `match`/`case` capture, none of which Load the name (HERMUZ, head
+        f69a5df0) -- so bindings are counted by Store/Del context plus the
+        binders that store a name as a string.
+
+    A fifth boundary is forfeited rather than solved: a lexical inventory cannot
+    establish runtime namespace fixity at all, so any mention of `globals`,
+    `locals`, `vars`, `exec`, `eval`, `setattr`, `compile` or `__dict__` in the
+    scope forfeits the answer (SEMER, head 5db59cce). That is a FLOOR, not a
+    proof -- `getattr(__builtins__, 'ex' + 'ec')` defeats it, and so does any
+    other indirection. **U7's soundness is bound to code that does not rewrite
+    its own namespace dynamically**, and that bound is a property of the class,
+    not a bug left open.
+
+    The unrelated-target control (`other, extra = [4], None`) stays flagged, so
+    the inventory did not buy soundness by refusing everything."""
+    full = list(ast.walk(scope))
+    for n in full:
+        if isinstance(n, ast.Name) and n.id in _DYNAMIC_NAMESPACE:
+            return None                   # the namespace may be rewritten at run time
+        if isinstance(n, ast.Attribute) and n.attr in _DYNAMIC_NAMESPACE:
+            return None
+    bindings, container = 0, None
+    for n in full:
+        if isinstance(n, ast.Name) and n.id == name:
+            if isinstance(n.ctx, ast.Load):
+                if id(n) not in allowed_loads:
+                    return None           # alias, closure read, mutation, capture
+            else:
+                bindings += 1             # Store or Del, however it is spelled
+        elif _binds_by_string(n, name):
+            return None                   # except/match/def/param/import as <name>
+        elif isinstance(n, (ast.Global, ast.Nonlocal)) and name in n.names:
+            return None
+    if bindings != 1:
+        return None
+    # Invalidation is deliberately broad, but ORIGIN SELECTION must be lexical.
+    # Using the whole subtree for both let a CHILD function's unrelated local
+    # `seen = []` become evidence for a free variable the parent only reads, so
+    # `seen = [4]; def f(): (def g(): seen = []); assert 4 not in seen` was
+    # reported unfailable while it raises (HERMUZ, head 9fbbca27, 2 false proofs
+    # of 3). The scope of observation is not the scope of authority over state.
+    for n in _scope_nodes(scope):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 \
+                and isinstance(n.targets[0], ast.Name) \
+                and n.targets[0].id == name and n.lineno < upto \
+                and isinstance(n.value, (ast.Dict, ast.Set, ast.List, ast.Tuple)):
+            container = n.value
+    return container
+
+
+def _membership_fixed_false(t, scope):
+    """`<subject> not in <name>` that is already decided where <name> was built."""
+    if scope is None or not (isinstance(t, ast.Compare) and len(t.ops) == 1
+                             and isinstance(t.ops[0], ast.NotIn)
+                             and isinstance(t.comparators[0], ast.Name)):
+        return None
+    cont = _fixed_container(t.comparators[0].id, scope,
+                            getattr(t, "lineno", 10 ** 9),
+                            allowed_loads={id(t.comparators[0])})
+    if cont is None:
+        return None
+    elements = cont.keys if isinstance(cont, ast.Dict) else cont.elts
+    if any(e is None for e in elements):              # {**other} -- contents unknown
+        return None
+    if not all(_cannot_equal(t.left, e) for e in elements):
+        return None
+    return len(elements)
 
 
 def scan_file(path):
@@ -292,6 +474,12 @@ def scan_file(path):
                             f"helper '{node.name}' never reads '{first}': "
                             "every call is silent"))
 
+    scope_of = {}
+    for scope in [tree] + [n for n in ast.walk(tree)
+                           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        for n in _scope_nodes(scope):
+            scope_of.setdefault(id(n), scope)
+
     for node in ast.walk(tree):
         t = test_of(node)
         if t is None:
@@ -329,6 +517,14 @@ def scan_file(path):
         if isinstance(t, ast.Compare) and isinstance(t.left, ast.Constant) and \
                 all(isinstance(c, ast.Constant) for c in t.comparators):
             out.append((ln, "U4", "compares literals only: no program state tested"))
+            continue
+
+        n_elems = _membership_fixed_false(t, scope_of.get(id(node)))
+        if n_elems is not None:
+            out.append((ln, "U7",
+                        "membership is already decided where the container was "
+                        "built (%d element(s), none can equal the subject): "
+                        "cannot fail" % n_elems))
             continue
 
         # U6: written as an expression, but folds to a constant anyway.
@@ -435,8 +631,8 @@ def main(argv):
             print(f"   {u}")
         return 2
     print("RESULT=" + ("FLAGGED" if flagged else "CLEAN")
-          + " over the files scanned. This bounds unfailable assertions of the six"
-            " classes above, and nothing else.")
+          + " over the files scanned. This bounds unfailable assertions of the"
+            " eight classes above, and nothing else.")
     return 1 if flagged else 0
 
 

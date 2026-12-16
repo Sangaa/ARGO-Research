@@ -1,0 +1,51 @@
+lane: /home/claude/argo-research/polygon-lattice-walks
+subjects: 7, all present
+
+1. provenance -- every hash below is recomputed, not quoted
+[ ok ] R14 cites the R13 record  -- 2e7633a13559aa8e found among the hashes the record quotes
+[ ok ] R14 cites its own probe.py  -- f4f0090be493e2d3 found among the hashes the record quotes
+[ ok ] R14 cites its own probe.log  -- e53e42a2b4c6ce99 found among the hashes the record quotes
+[ ok ] R15 cites the R14 record  -- 17dfeaeb724dbfa2 found among the hashes the record quotes
+[ ok ] R15 cites its own probe.py  -- 71decb22bb158b2d found among the hashes the record quotes
+[ ok ] R15 cites its own probe.log  -- 32630885a9dfcfa9 found among the hashes the record quotes
+
+2. reproduction -- the cheap half, kept because a non-reproducing log voids the rest
+[ ok ] R14 probe re-executes to its committed log  -- exit 0, stdout byte-identical, stderr 0 bytes
+[ ok ] R15 probe re-executes to its committed log  -- exit 0, stdout byte-identical, stderr 0 bytes
+
+3. the mean M -- three routes, no shared algorithm, against the figure the logs print
+[ ok ] R14 and R15 publish the same decimal for M  -- 4.955190673183 and 4.955190673183
+   route 1  trapezoid phase average, box 12 (195313 vectors), 512 nodes : 4.955190673183298
+   route 2  unit-orbit Bessel sum, box 12 (90896 reps, 3098 classes)      : 4.955190673183296
+   route 3  norm spectrum 8*a_K(N)*K_0(sqrt N) to N=40000             : 4.955190673183296
+[ ok ] the three routes agree  -- spread 1.78e-15
+[ ok ] all three reproduce the 12 displayed digits TOTO published  -- published 4.955190673183
+[ ok ] this script's two own K_0 algorithms agree where both are sound  -- max relative difference 1.46e-15 over x <= 2
+[ ok ] this script's own K_0 agrees with scipy where scipy exists  -- max relative difference 2.29e-15
+
+4. R15's law r(N) = 8*a_K(N) -- widened from TOTO's cap 2000 to 20000
+[ ok ] the enumeration is not vacuous  -- 1022 nonzero classes, 43520 representatives, box radius 20, 2825761 lattice points enumerated
+[ ok ] every norm class to 20000 matches 8*a_K(N)  -- mismatches: 0
+[ ok ] the excluded 2A = 3B edge is attained in the even lattice, so the strict inequality is load-bearing  -- smallest such N = 4 at k = (-2, -1, 0, 1) (A=6, B=4)
+
+5. R14's alias bound |f_m - M| <= 1250/(14^m - 1) -- validity, then conservatism
+[ ok ] no measured |c_l| exceeds R14's certified 625*14^-l  -- worst ratio measured/certified = 7.928e-03 at l<=6
+[ ok ] the measured decay is faster than one fourteenth per mode, so the bound is conservative rather than tight  -- measured 1/232 per mode over l=1..5 against the certified 1/14
+[ ok ] the strip bound this script re-derives is not violated by measurement  -- theta=0.500*pi/4: sup|f|=5.224 vs C=334; theta=0.732*pi/4: sup|f|=7.132 vs C=793.9; theta=0.959*pi/4: sup|f|=84.937 vs C=1.976e+04
+   m   R14 published      same chain at pi/8   optimised over theta     at theta/(pi/4)
+    1  9.615385e+01      4.327703e+01         2.679922e+01     0.732
+    2  6.410256e+00      2.482001e+00         2.962072e-01     0.851
+    4  3.253937e-02      9.153490e-03         1.337855e-05     0.921
+    8  8.470045e-07      1.254179e-07         8.738342e-15     0.959
+   12  2.204822e-11      1.718456e-12         3.465079e-24     0.972
+[ ok ] leaving theta free sharpens the same proof chain by orders at m = 8 and 12  -- gain x9.69e+07 at m=8, x6.36e+12 at m=12
+[ ok ] the sharpened bound certifies that the m=8 phase bias is below double precision, which is why a correct run must display zero spread
+
+6. R14's orbit-Bessel mean -- the round's second expression for M -- under mutation
+   exit 0  B2 orbit edge admitted (>0 becomes >=0)    orbit box 8: 19928 reps, mean 6.114544859166; m=8,12 spreads 0,0
+   exit 0  B3 pre-truncation phase folding removed    orbit box 8: 19560 reps, mean 4.955190673183; m=8,12 spreads 6.13731288013e-13,1.04982689209e-12
+   exit 0  B4 Bessel argument displaced by one        orbit box 8: 19560 reps, mean 2.187280757918; m=8,12 spreads 0,0
+[ ok ] R14's probe exits 0 while its orbit-Bessel mean is displaced by more than a tenth  -- B2 -> 6.114544859166, B3 -> 4.955190673183, B4 -> 2.187280757918
+
+checks failed: 0
+RESULT=CLEAN

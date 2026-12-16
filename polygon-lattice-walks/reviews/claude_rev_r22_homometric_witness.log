@@ -1,0 +1,17 @@
+  3-deck equal: False   (distinct classes 14 vs 13)
+  4-deck equal: False   (distinct classes 14 vs 14)
+  5-deck equal: False   (distinct classes 6 vs 6)
+  [ok] S1,S2 congruent (any isometry, incl. reflections): got=False want=False
+  [ok] S1 set stabiliser is trivial: got=1 want=1
+  [ok] H setwise stabilises the anchor pair: got=True want=True
+  [ok] no element of H carries S1 to S2: got=False want=False
+  [ok] pairwise squared-distance multisets equal (homometric): got=True want=True
+  [ok] 3-deck equal: got=False want=False
+  [ok] 4-deck equal: got=False want=False
+  [ok] 5-deck equal: got=False want=False
+  [ok] S1 unique max distance: got=1 want=1
+  [ok] S2 unique max distance: got=1 want=1
+  [ok] S1 max distance is 36: got=36 want=36
+  [ok] control: x-axis reflection of S1 IS congruent to S1: got=True want=True
+  [ok] control: S1 vs a genuinely different set is not homometric: got=False want=False
+homometric witness: 13 ok / 0 FAIL

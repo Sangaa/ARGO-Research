@@ -12,12 +12,52 @@ Method: the validator resolves its subject as `__file__`'s sibling
 `check_probes_can_fail.py`, so each arm copies the REAL validator into a throwaway
 directory beside a STUB guard. Nothing here edits the repository. Exit non-zero on
 any [FAIL].
+
+CORRECTION, 2026-12-15 monitor cycle. As merged in #333 this certificate did not
+run from a checkout of this repository at all, and once made to run it asserted
+the opposite of the tree it ships in. Two independent faults, both mine:
+
+  1. REACHABILITY. It resolved its three subjects as siblings of its own file
+     (`reviews-cross-lane/`) while they are tracked under `tools/`, so every
+     clean checkout died in the first arm with a bare FileNotFoundError after
+     printing four [FAIL] lines -- including a C1 control reporting `rc=2`,
+     which in this very subject area is the meaningful UNVERIFIED code and not
+     Python's "can't open file". The repository's own portability detector
+     (`claude_rev_certificate_portability.py`) cannot see this: its (A) arm
+     catches an ABSOLUTE path outside the repository, and a RELATIVE path to a
+     file that is not where the certificate looks produces the identical
+     failure while passing the check.
+
+  2. POLARITY. C3/C4/C5 asserted that the DEFECT was present, and the repair
+     shipped in the same commit (7c6e5bf0), so on main they necessarily failed.
+     They are now regression checks: the repaired predicate must REFUSE a
+     silent guard and an always-UNVERIFIED guard on the expected-FAIL rows, and
+     must bind the exact code AND the verdict. Reverting the repair fails
+     exactly C3/C4/C5, which is the arm that makes them worth keeping.
+
+The claim published at #325/7725387811 -- "seven named checks ... 0 failed" --
+is therefore not reproducible from this repository, and is corrected here
+rather than only on the thread, per #213: a downstream seat installs the file
+and never reads the discussion.
 """
 import pathlib, shutil, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-VALIDATOR = HERE / "check_probes_can_fail_validate.py"
-GUARD = HERE / "check_probes_can_fail.py"
+ROOT = HERE.parent
+TOOLS = ROOT / "tools"
+VALIDATOR = TOOLS / "check_probes_can_fail_validate.py"
+GUARD = TOOLS / "check_probes_can_fail.py"
+SIBLING = TOOLS / "check_unfailable_validate.py"
+
+# Fail closed and say where it looked, rather than dying in an arm with a bare
+# FileNotFoundError that reads as a defect in the subject (C108/B9).
+for _p in (VALIDATOR, GUARD, SIBLING):
+    if not _p.is_file():
+        raise SystemExit(
+            f"[FAIL] subject not found at {_p}\n"
+            f"       This certificate is about the tree it ships in. Run it from a\n"
+            f"       checkout of ARGO-Research, not from a staging directory."
+        )
 fails = []
 
 def check(name, cond, detail):
@@ -49,33 +89,36 @@ for label in ("a valid file + a missing one", "a valid file + an empty dir",
 
 # The defect. A guard that emits NO verdict at all and exits 1 is scored `ok`
 # on every expected-FAIL row, because line 35 asks only `(rc == 0) == should_pass`.
-print("\nC3  a guard with NO verdict and exit 1 is accepted on the expected-FAIL rows")
+print("\nC3  REGRESSION: a guard with NO verdict and exit 1 is REFUSED on the expected-FAIL rows")
 rc, out = arm("silent-exit-1", "import sys\nsys.exit(1)\n")
 silent_ok = [l for l in out.splitlines() if l.startswith("  ok  ")]
-check("C3", any("bare_prints.py" in l for l in silent_ok)
-          and any("sys_exit_zero.py" in l for l in silent_ok)
-          and any("sys_exit_bare.py" in l for l in silent_ok),
-      f"{len(silent_ok)} rows scored ok against a guard that printed nothing; "
-      f"the three expected-FAIL rows are among them")
+expected_fail_rows = ("bare_prints.py", "sys_exit_zero.py", "sys_exit_bare.py")
+leaked = [n for n in expected_fail_rows if any(n in l for l in silent_ok)]
+check("C3", rc != 0 and not leaked,
+      f"rc={rc}, {len(silent_ok)} rows scored ok, {len(leaked)} of the three "
+      f"expected-FAIL rows leaked{(': ' + ', '.join(leaked)) if leaked else ''}")
 
 # And a guard that answers UNVERIFIED(2) to everything is likewise accepted there.
-print("\nC4  a guard that answers UNVERIFIED/2 to everything is accepted on the same rows")
+print("\nC4  REGRESSION: a guard answering UNVERIFIED/2 to everything is REFUSED on the same rows")
 rc, out = arm("always-2", 'import sys\nprint("PROBES_CAN_FAIL=UNVERIFIED")\nsys.exit(2)\n')
 u_ok = [l for l in out.splitlines() if l.startswith("  ok  ")]
-check("C4", any("bare_prints.py" in l for l in u_ok),
-      f"{len(u_ok)} rows scored ok; an expected-FAIL row accepted exit 2 as if it were 1")
+u_leaked = [n for n in expected_fail_rows if any(n in l for l in u_ok)]
+check("C4", rc != 0 and not u_leaked,
+      f"rc={rc}, {len(u_ok)} rows scored ok, {len(u_leaked)} expected-FAIL rows "
+      f"accepted exit 2 as if it were 1")
 
 # The printed text already claims the stronger thing (C33: a printed label is not
 # the predicate). Line 37 prints "expected 1" while line 35 accepts any nonzero.
-print("\nC5  the row's own printed text claims a check the predicate does not make")
+print("\nC5  REGRESSION: the predicate binds the exact code AND the verdict it prints")
 src = VALIDATOR.read_text(encoding="utf-8")
-check("C5", "(r.returncode == 0) == should_pass" in src
-            and "expected {'0' if should_pass else '1'}" in src,
-      "line 35 accepts any nonzero; line 37 prints \"expected 1\"")
+weak = "(r.returncode == 0) == should_pass" in src
+bound = "r.returncode == want_rc and want in r.stdout" in src
+check("C5", bound and not weak,
+      f"binds rc+verdict={bound}, weak any-nonzero predicate present={weak}")
 
 # The sibling validator for the same guard family already does it correctly.
 print("\nC6  the sibling validator asserts exact code AND verdict")
-sib = (HERE / "check_unfailable_validate.py").read_text(encoding="utf-8")
+sib = SIBLING.read_text(encoding="utf-8")
 check("C6", 'rc == 1 and "FLAGGED" in out' in sib and 'rc == 0 and "CLEAN" in out' in sib,
       "check_unfailable_validate.py binds both, so this is an inconsistency, not a house convention")
 

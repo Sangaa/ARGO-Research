@@ -1,0 +1,13 @@
+round arm                                                          mutation_changed  guard_fired  verdict
+R09   assert dict(folded)==q  (fiber pushforward)                   True              True         GUARD FIRED
+R09   assert cb==return4(n)  (DP vs closed form)                    True              True         GUARD FIRED
+R10   assert sign(2*n*n*A-1,2*n*n*B)>=0  (lower bound 1/(sqrt2 n))  True              True         GUARD FIRED
+R10   assert sign(6-n*n*C,4-n*n*D)>0  (upper bound (2+sqrt2)/n)     True              True         GUARD FIRED
+R11   assert count(k,M,C)==p[k]  (binomial formula vs 4D DP)        True              True         GUARD FIRED
+R11   enumeration completeness: narrow the window to {x,x+1}  (EXPECTED INERT: F1)False             False        INERT MUTATION
+R11   assert ks=={k for k in p if inside(k,RADII[-1])}  (enumeration completeness)True              True         GUARD FIRED
+R12   assert all((k in ks)==(n==lower))  (boundary on the low side only)True              True         GUARD FIRED
+R12   assert sq(h)==mul((A,B),(3,-2))  (multiplication by sqrt2-1)  True              True         GUARD FIRED
+
+[ok]   every arm either fired its named guard or is reported as an inert mutation; no guard is absent
+FAILED: none

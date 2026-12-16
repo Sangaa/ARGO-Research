@@ -164,6 +164,27 @@ jobs:
       - name: the mutation-arm driver must itself discriminate
         run: python3 tools/check_mutation_arms_validate.py
 
+      # Fourth member of the family, added 2026-12-16. The three above ask whether
+      # a script CAN fail, whether its assertions can, and whether a reviewer's
+      # mutation arms moved anything. This one is about the other half of a
+      # measured claim: the committed `.log` a record cites as its evidence.
+      # 204 tracked same-stem `.py`/`.log` pairs are on main and nothing re-ran
+      # any of them; reviewing TOTO's sparks rounds on 2026-12-16, two of eight
+      # did not reproduce, and neither divergence was visible by reading the file.
+      #
+      # As with the mutation-arm driver, only the VALIDATOR runs here. The driver
+      # needs an explicit per-lane scope and refuses to invent one, and a
+      # repository-wide sweep cannot be green today -- several probes still decide
+      # their verdict from an absolute path outside the repository (#203), which
+      # this tool correctly reports as UNVERIFIED/2 rather than passing. Wiring it
+      # repository-wide before that is repaired would make this gate red on
+      # arrival for reasons unrelated to the change under test, which is the one
+      # thing the comment at the top of this file says not to do. It joins lane by
+      # lane, like the lane probes, once a lane's logs reproduce or its records
+      # declare why they do not.
+      - name: the log-reproduction checker must itself discriminate
+        run: python3 tools/check_logs_reproduce_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on

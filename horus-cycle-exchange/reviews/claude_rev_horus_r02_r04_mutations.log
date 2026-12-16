@@ -1,0 +1,9 @@
+round  guard / mutation                                                            changed  fired  verdict
+R02    the staleness signal: make the 'stale' snapshot a copy of the current one   True     True   GUARD FIRED
+R02    the missing-parent control: require exit 0 where the contract says 2        True     True   GUARD FIRED
+R04    the receiver's scope binding: drop the scope comparison                     True     True   GUARD FIRED
+R04    the STOP ordering fault R04 reports having had: read the packet before hon  True     True   GUARD FIRED
+R04    status strings only, selected task unchanged (EXPECTED NOT TO FIRE: R04 st  True     False  GUARD ABSENT
+
+[ok]   every arm resolved: each named guard fired, or the round's own stated limit was confirmed
+FAILED: none

@@ -1,0 +1,12 @@
+  FIRES      exit=1   output_changed=True   B1 alias constant 1250 -> 1/100, so the assertion must bind the measured spread
+  UNGUARDED  exit=0   output_changed=True   B2 orbit representative edge admitted: sign(...)>0 becomes >=0
+  UNGUARDED  exit=0   output_changed=True   B3 pre-truncation phase folding removed
+  UNGUARDED  exit=0   output_changed=True   B4 orbit Bessel argument displaced by one: K0(sqrt a) -> K0(sqrt a + 1)
+MUTATION_ARMS=FLAGGED
+  1 fires, 0 with no observable change, 3 unguarded, over 4 arm(s)
+SCOPE: whether each DESCRIBED mutation moves the subject's exit or output.
+  Not whether the right mutations were written, and not a statement about any
+  guard the reviewer did not attack. NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY
+  for inertness, not proof of it: a gap in a quantity the subject never prints
+  lands in that class. It is never reported as a finding and never
+  publishes a PASS on its own.

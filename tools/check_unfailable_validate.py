@@ -55,10 +55,99 @@ MUST_FLAG = {
         "    if not cond:\n        print(why)\n        sys.exit(2)\n"
         "n = 1\n"
         "require(bool(True), 'n is %d' % n)\n"),
+    # U7 -- the shape found in use at horus_transfer_scope_r10.py:78: a one-key
+    # dict literal, then an assertion that a key differing only in a constant
+    # position is absent from it. True for every runtime value of `key`.
+    "u7_tuple_key_differs.py": ("def f(key):\n    scoped = {(key, 'stock-v1'): True}\n"
+                                "    assert (key, 'release-v1') not in scoped\n"),
+    "u7_constant_set.py": "allowed = {'a', 'b'}\nassert 'c' not in allowed\n",
+    "u7_empty_literal.py": "seen = []\nassert 3 not in seen\n",
+    "u7_via_helper.py": ("def check(c, l=''):\n    assert c, l\n"
+                         "allowed = ('a', 'b')\ncheck('c' not in allowed, 'x')\n"),
+    # The control that keeps the inventory honest: it must not buy soundness by
+    # refusing everything. An unrelated destructured target leaves the container
+    # fixed, this assertion passes when run, and it must STILL be flagged.
+    "u7_unrelated_target_still_flagged.py": ("seen = []\nother, extra = [4], None\n"
+                                             "assert 4 not in seen\n"),
 }
 
 MUST_NOT_FLAG = {
     "real_assert.py": "x = 2\ny = 2\nassert x == y\n",
+    # U7 must stay silent wherever the container's contents are not knowable at
+    # the assertion, and wherever the subject might equal an element.
+    "u7_runtime_subject.py": ("def f(x):\n    allowed = {'a', 'b'}\n"
+                              "    assert x not in allowed\n"),
+    "u7_mutated_by_method.py": ("seen = []\nfor i in range(3):\n    seen.append(i)\n"
+                                "assert 5 not in seen\n"),
+    "u7_mutated_by_subscript.py": ("d = {}\nd['a'] = 1\nassert 'b' not in d\n"),
+    "u7_handed_to_a_call.py": ("def fill(c):\n    c['x'] = 1\nerrs = {}\nfill(errs)\n"
+                               "assert 'x' not in errs\n"),
+    "u7_rebound.py": ("allowed = {'a'}\nallowed = {'a', 'c'}\n"
+                      "assert 'c' not in allowed\n"),
+    "u7_subject_may_equal.py": ("def f(k):\n    d = {(k, 'a'): 1}\n"
+                                "    assert (k, 'a') not in d\n"),
+    "u7_in_direction_fails_loudly.py": "allowed = {'a', 'b'}\nassert 'c' in allowed\n",
+    "u7_spread_unknown.py": ("def f(other):\n    d = {**other, 'a': 1}\n"
+                             "    assert 'b' not in d\n"),
+    "u7_not_a_literal.py": ("def f(src):\n    d = dict(src)\n"
+                            "    assert 'b' not in d\n"),
+    # Cross-type numeric equality: these assertions actually FAIL when run, so
+    # reporting them as unfailable inverts the verdict. Four false proofs at head
+    # 0526789c, found by HORUS's independent runtime check of `_cannot_equal`.
+    "u7_bool_equals_int.py": "s = {(True, 'x')}\nassert (1, 'x') not in s\n",
+    "u7_int_equals_float.py": "s = {1.0}\nassert 1 not in s\n",
+    "u7_zero_equals_false.py": "s = {False}\nassert 0 not in s\n",
+    # Aliasing: nothing touches the asserted name at all, so checking mutation of
+    # that NAME misses it. Three false proofs at head 34a23b1c, found by SEMER's
+    # independent runtime check. All three raise AssertionError when run.
+    "u7_alias_list_append.py": ("seen = []\nalias = seen\nalias.append(3)\n"
+                                "assert 3 not in seen\n"),
+    "u7_alias_dict_subscript.py": ("d = {}\nalias = d\nalias['a'] = 1\n"
+                                   "assert 'a' not in d\n"),
+    "u7_alias_set_add.py": ("s = {'b'}\nalias = s\nalias.add('a')\n"
+                            "assert 'a' not in s\n"),
+    "u7_escapes_by_return.py": ("def f():\n    s = {'b'}\n    g(s)\n"
+                                "    assert 'a' not in s\n"),
+    # Closure capture: _scope_nodes stops at nested functions, so a closure that
+    # FILLS the container was invisible. Three inverted verdicts at head f69a5df0
+    # (CLAUDE #367). All three raise when run.
+    "u7_closure_fills.py": ("seen = []\ndef add(x):\n    seen.append(x)\nadd(4)\n"
+                            "assert 4 not in seen\n"),
+    "u7_closure_subscript.py": ("scoped = {'a': 1}\ndef fill():\n    scoped['b'] = 2\n"
+                                "fill()\nassert 'b' not in scoped\n"),
+    "u7_lambda_fills.py": ("seen = []\npush = lambda x: seen.append(x)\npush(4)\n"
+                           "assert 4 not in seen\n"),
+    # Same-scope rebinding that Loads nothing: destructuring, walrus and match
+    # capture. Four inverted verdicts at head f69a5df0 (HERMUZ). All raise.
+    "u7_destructured_rebind.py": ("seen = []\nseen, extra = [4], None\n"
+                                  "assert 4 not in seen\n"),
+    "u7_walrus_rebind.py": ("seen = []\nif (seen := [4]):\n    pass\n"
+                            "assert 4 not in seen\n"),
+    "u7_match_capture_rebind.py": ("seen = []\nmatch [4]:\n    case seen:\n        pass\n"
+                                   "assert 4 not in seen\n"),
+    "u7_for_tuple_target_rebind.py": ("seen = []\nfor seen, extra in [([4], None)]:\n"
+                                      "    pass\nassert 4 not in seen\n"),
+    # Dynamic namespace rewrite: the AST never mentions the container again, so a
+    # lexical inventory cannot see it. Two inverted verdicts at head 5db59cce
+    # (SEMER). Both raise when run.
+    "u7_globals_rebind.py": ("seen = []\nglobals()['seen'] = [4]\n"
+                             "assert 4 not in seen\n"),
+    "u7_exec_rebind.py": ("seen = []\nexec('seen = [4]')\nassert 4 not in seen\n"),
+    # AST arity is not runtime arity: `(*(1, 2),)` is one element in the tree and
+    # two at run time. Three false proofs at head 07f75f8c (SEMER), both sides and
+    # nested. All of these raise when run.
+    "u7_starred_subject.py": "seen = {(1, 2)}\nassert (*(1, 2),) not in seen\n",
+    "u7_starred_key.py": "seen = {(*(1, 2),)}\nassert (1, 2) not in seen\n",
+    "u7_starred_nested.py": "seen = {((1, 2),)}\nassert ((*(1, 2),),) not in seen\n",
+    # Scope origin: a CHILD function's unrelated local must not become evidence
+    # for a free variable the parent only reads. Two false proofs at head
+    # 9fbbca27 (HERMUZ). Both raise when run.
+    "u7_child_local_shadows_global.py": ("seen = [4]\ndef f():\n    def g():\n"
+                                         "        seen = []\n    assert 4 not in seen\n"
+                                         "f()\n"),
+    "u7_child_local_shadows_outer.py": ("def outer():\n    seen = [4]\n    def f():\n"
+                                        "        def g():\n            seen = []\n"
+                                        "        assert 4 not in seen\n    f()\nouter()\n"),
     "label_first.py": "def check(l, c):\n    assert c, l\nx = 1\ny = 1\ncheck('label', x == y)\n",
     "numeric_label.py": "def check(n, c):\n    assert c, n\nx = 1\ncheck(1, x == 1)\n",
     "fail_marker_idiom.py": ("def g():\n    pass\ntry:\n    g()\nexcept ValueError:\n"
@@ -216,7 +305,7 @@ def main():
           f"{len(MUST_BE_UNVERIFIED) + 4} uncovered or unreadable inputs refused "
           "rather than passed")
     print("SCOPE: that the detector still separates these shapes. Not that its "
-          "six classes cover every unfailable assertion -- the known gaps are "
+          "seven classes cover every unfailable assertion -- the known gaps are "
           "recorded as tests in tests/test_unfailable_assertions.py.")
     return 0
 
