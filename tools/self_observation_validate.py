@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Prove `self_observation.py` still discriminates, on fixtures written here.
+
+A green tool is a claim about the tool as much as about the thing it checked,
+so every guard in it is exercised here by a case that would go red if the guard
+were removed. The cases are written in this file; nothing in the repository is
+read as a subject.
+
+    python3 -I tools/self_observation_validate.py
+"""
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+TOOL = pathlib.Path(__file__).resolve().parent / 'self_observation.py'
+sys.path.insert(0, str(TOOL.parent))
+
+import self_observation as S  # noqa: E402
+
+# (label, kwargs for classify, expected class). Each row exercises one branch,
+# and the branches are the whole mechanism: who observed, whether anyone did,
+# whether they named evidence, and whether a weaker declaration is respected.
+CASES = [
+    ('outside observer + evidence -> MEASURED',
+     dict(asserted_by='runtime', observed_by='bank', declared=S.MEASURED,
+          evidence_id='ref-9'), S.MEASURED),
+    ('observer IS the author -> SELF_REPORTED',
+     dict(asserted_by='runtime', observed_by='runtime', declared=S.MEASURED,
+          evidence_id='ref-9'), S.SELF_REPORTED),
+    ('observer is the author with surrounding space -> SELF_REPORTED',
+     dict(asserted_by='runtime', observed_by='  runtime ', declared=S.MEASURED,
+          evidence_id='ref-9'), S.SELF_REPORTED),
+    ('no observer named -> UNAVAILABLE',
+     dict(asserted_by='runtime', observed_by=None, declared=S.MEASURED,
+          evidence_id='ref-9'), S.UNAVAILABLE),
+    ('observer named as an empty string -> UNAVAILABLE',
+     dict(asserted_by='runtime', observed_by='   ', declared=S.MEASURED,
+          evidence_id='ref-9'), S.UNAVAILABLE),
+    ('observer named as a non-string -> UNAVAILABLE',
+     dict(asserted_by='runtime', observed_by=7, declared=S.MEASURED,
+          evidence_id='ref-9'), S.UNAVAILABLE),
+    ('outside observer, no evidence named -> BOUNDED_PROXY',
+     dict(asserted_by='runtime', observed_by='bank', declared=S.MEASURED,
+          evidence_id=None), S.BOUNDED_PROXY),
+    ('a weaker declaration is kept, not raised',
+     dict(asserted_by='runtime', observed_by='bank', declared=S.DERIVED,
+          evidence_id='ref-9'), S.DERIVED),
+    ('a weak declaration with no evidence is not raised either',
+     dict(asserted_by='runtime', observed_by='bank', declared=S.SELF_REPORTED,
+          evidence_id=None), S.SELF_REPORTED),
+]
+
+REFUSALS = [
+    ('an unknown class is refused',
+     dict(asserted_by='runtime', observed_by='bank', declared='TOTALLY_SURE',
+          evidence_id='x')),
+    ('a record with no author is refused',
+     dict(asserted_by='', observed_by='bank', declared=S.MEASURED,
+          evidence_id='x')),
+    ('a non-string author is refused',
+     dict(asserted_by=None, observed_by='bank', declared=S.MEASURED,
+          evidence_id='x')),
+]
+
+
+def main() -> int:
+    bad = []
+
+    print('classify -- one row per branch')
+    for label, kw, want in CASES:
+        got = S.classify('c', **kw)['evidence_class']
+        ok = got == want
+        print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append(label)
+
+    # The `authoritative` flag is the field a reader acts on, and the rows
+    # above check only the class. Found by mutation-testing this validator: a
+    # tool that stamped EVERY record authoritative still scored 25/25 here,
+    # because nothing read the flag. That is the same blind spot this family of
+    # tools exists to find, in the validator itself.
+    print('\nclassify -- the authoritative flag, which a reader actually acts on')
+    for label, kw, want_auth in [
+            ('an outside finding with evidence is authoritative',
+             dict(asserted_by='runtime', observed_by='bank', declared=S.MEASURED,
+                  evidence_id='ref-9'), True),
+            ('a self-report is NOT authoritative',
+             dict(asserted_by='runtime', observed_by='runtime',
+                  declared=S.MEASURED, evidence_id='ref-9'), False),
+            ('an unobserved record is NOT authoritative',
+             dict(asserted_by='runtime', observed_by=None, declared=S.MEASURED,
+                  evidence_id='ref-9'), False),
+            ('an outside finding with no evidence is NOT authoritative',
+             dict(asserted_by='runtime', observed_by='bank', declared=S.MEASURED,
+                  evidence_id=None), False)]:
+        got = S.classify('c', **kw)['authoritative']
+        ok = got is want_auth
+        print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append(label)
+
+    print('\nclassify -- what it must refuse rather than guess')
+    for label, kw in REFUSALS:
+        try:
+            S.classify('c', **kw)
+            got, ok = 'returned a record', False
+        except S.ProvenanceError as exc:
+            got, ok = 'refused: %s' % str(exc)[:40], True
+        print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append(label)
+
+    # The half #425 was missing: a distinction that changes no decision is
+    # decoration. These two must reach DIFFERENT decisions, not merely carry
+    # different labels.
+    print('\npermit -- the class must change the decision, not just the label')
+    strong = S.classify('c', 'runtime', 'bank', S.MEASURED, 'ref-9')
+    weak = S.classify('c', 'runtime', 'runtime', S.MEASURED, 'ref-9')
+    pairs = [('an outside finding may close it', strong, {S.MEASURED}, True),
+             ('a self-report may not close it', weak, {S.MEASURED}, False),
+             ('a self-report may still be logged', weak,
+              {S.MEASURED, S.SELF_REPORTED}, True)]
+    for label, rec, allowed, want in pairs:
+        got = S.permit(rec, allowed)[0]
+        ok = got == want
+        print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append(label)
+    if S.permit(strong, {S.MEASURED})[0] == S.permit(weak, {S.MEASURED})[0]:
+        print('  FAIL the two classes reach the SAME decision -- decoration')
+        bad.append('classes do not separate decisions')
+    else:
+        print('  ok   the two classes reach different decisions')
+
+    try:
+        S.permit({'evidence_class': 'NONSENSE'}, {S.MEASURED})
+        print('  FAIL an unknown class on a record is accepted')
+        bad.append('unknown class accepted by permit')
+    except S.ProvenanceError:
+        print('  ok   an unknown class on a record is refused')
+    try:
+        S.permit(strong, {'NOT_A_CLASS'})
+        print('  FAIL an unknown class in the allow-set is accepted')
+        bad.append('unknown allow-set accepted')
+    except S.ProvenanceError:
+        print('  ok   an unknown class in the allow-set is refused')
+
+    # The record that prompted the tool, in the shape its author writes it.
+    print('\naudit -- the record measured on #425 at b905cdaa, and its contrast')
+    real_425 = {'effect_id': 'eff-1', 'request_sha256': 'deadbeef',
+                'outcome': 'NOT_APPLIED_FINAL',
+                'proof_type': 'PERSISTED_PRE_DISPATCH_MARKER',
+                'evidence_id': 'runtime-pre-dispatch:pay', 'authoritative': True}
+    rows = [('the runtime writing about itself', real_425, 'runtime', True),
+            ('the same row with a real observer named',
+             dict(real_425, observed_by='payments-adapter',
+                  evidence_id='bank-ref-99'), 'runtime', False),
+            ('an observer that happens to BE the runtime',
+             dict(real_425, observed_by='runtime'), 'runtime', True)]
+    for label, row, who, want_over in rows:
+        got = S.audit(row, who)['overclaimed']
+        ok = got == want_over
+        print('  %s %-56s overclaimed=%s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append(label)
+    try:
+        S.audit('not a mapping', 'runtime')
+        print('  FAIL a non-mapping record is accepted')
+        bad.append('non-mapping accepted')
+    except S.ProvenanceError:
+        print('  ok   a non-mapping record is refused')
+
+    # The command line must refuse unreadable input rather than pass it.
+    print('\nthe command line must refuse what it cannot read')
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / 'bad.json').write_text('{not json', encoding='utf-8')
+    cli = [(['%s' % (d / 'nope.json')], 'a path that does not exist'),
+           (['%s' % (d / 'bad.json')], 'a file that is not JSON')]
+    for args, label in cli:
+        r = subprocess.run([sys.executable, '-I', str(TOOL), *args],
+                           capture_output=True, text=True, timeout=120)
+        ok = r.returncode == 2 and 'UNVERIFIED' in r.stdout
+        print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL', label, r.returncode))
+        if not ok:
+            bad.append(label)
+
+    # And a file of real rows must come back FAIL with an exact exit code.
+    (d / 'rows.json').write_text(
+        '[{"outcome":"X","evidence_id":"runtime-pre-dispatch:pay",'
+        '"authoritative":true}]', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'rows.json'),
+                        'runtime'], capture_output=True, text=True, timeout=120)
+    ok = r.returncode == 1 and 'SELF_OBSERVATION=FAIL' in r.stdout
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'an overclaiming row exits 1 and says FAIL',
+                                  r.returncode))
+    if not ok:
+        bad.append('overclaiming row not reported')
+
+    total = (len(CASES) + len(REFUSALS) + len(pairs) + len(rows) + len(cli) + 9)
+    print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
+    print('SCOPE: that the tool separates these provenance cases on these')
+    print('  fixtures and refuses the malformed ones. NOT that a named observer')
+    print('  is really independent -- the tool takes the names it is given --')
+    print('  and not a claim about any record outside this file.')
+    return 0 if not bad else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

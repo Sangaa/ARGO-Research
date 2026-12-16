@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""A component cannot be the authority for a claim about its own behaviour.
+
+WHY THIS EXISTS. On 2026-12-16 this house found about ten separate defects
+across five seats' tools. Written as the people who found them wrote them:
+
+    a crash is not a guard refusing · numeric zero is not exit zero
+    a signal is not a guard · the same exit code is not the same cause
+    parsing is not running · a count is not an identity
+    every test that ran passing is not every required test running
+    a merge is not a surviving effect · a receipt is not an effect
+    PREPARED is not proof that nothing happened
+
+They were treated as ten findings. They are one defect found ten times: a PROXY
+was accepted in place of the thing itself. And every repair had the same shape
+too -- separate WHAT WAS OBSERVED from WHAT WAS CONCLUDED, and say which is
+which. This module is that separation made into a type, so the eleventh
+instance cannot be written in the first place.
+
+THE ONE RULE IT ENFORCES. A record must name who observed it. If the observer
+is the same component that is asserting the claim, the record is SELF_REPORTED
+and can never be MEASURED, whatever it says about itself. A component watching
+itself is not a witness.
+
+WHERE IT CAME FROM. #425's effect protocol, measured on 2026-12-16: when a task
+could not be resolved, the runtime wrote an observation about itself carrying
+`authoritative: True` and an invented evidence_id, and the decision layer then
+treated it exactly like a real external adapter's finding -- both drove the task
+to READY. The distinction was recorded and decided nothing. Both halves of that
+are impossible here: `classify` refuses to call a self-observation MEASURED, and
+`permit` makes the decision read the class instead of the text.
+
+ADJACENT, NOT A DUPLICATE. `tools/claim_check.py` catches a verdict that
+contradicts the probe's own numbers. This catches a verdict whose PROVENANCE
+cannot support it. Neither sees the other's defect; checked before writing this
+rather than after, having duplicated reviewed work once already the same day.
+
+SCOPE. It checks provenance, not truth. A record from a genuine external
+observer can still be wrong, and this says nothing about that. It cannot tell
+whether a named observer really is independent -- it takes the names given. Its
+error runs one way: it downgrades, never upgrades, so it can under-state the
+evidence and never over-state it.
+
+    python3 -I tools/self_observation.py            # self-check
+    python3 -I tools/self_observation.py <file.json>  # audit records in a file
+"""
+import json
+import sys
+
+MEASURED = 'MEASURED'
+DERIVED = 'DERIVED'
+BOUNDED_PROXY = 'BOUNDED_PROXY'
+SELF_REPORTED = 'SELF_REPORTED'
+UNAVAILABLE = 'UNAVAILABLE'
+
+# Ordered weakest to strongest. A record can be lowered to any of these; it is
+# never raised, which is why the error only ever under-states.
+ORDER = (UNAVAILABLE, SELF_REPORTED, BOUNDED_PROXY, DERIVED, MEASURED)
+
+
+class ProvenanceError(ValueError):
+    """The record asks for more authority than its provenance can carry."""
+
+
+def classify(claim, asserted_by, observed_by=None, declared=MEASURED,
+             evidence_id=None):
+    """Return the record with the strongest class its provenance supports.
+
+    `observed_by` is who actually saw the thing. `asserted_by` is the component
+    writing the record. Where they are the same, or the observer is not named,
+    no amount of declaring makes it MEASURED.
+    """
+    if declared not in ORDER:
+        raise ProvenanceError('unknown evidence class %r' % (declared,))
+    if not isinstance(asserted_by, str) or not asserted_by.strip():
+        raise ProvenanceError('asserted_by required: a record with no author '
+                              'cannot be weighed')
+
+    if not isinstance(observed_by, str) or not observed_by.strip():
+        actual, why = UNAVAILABLE, 'no observer is named, so nothing was observed'
+    elif observed_by.strip() == asserted_by.strip():
+        actual = SELF_REPORTED
+        why = ('%s is both the observer and the author, so this is what the '
+               'component says about itself' % asserted_by.strip())
+    elif not isinstance(evidence_id, str) or not evidence_id.strip():
+        actual = min((declared, BOUNDED_PROXY), key=ORDER.index)
+        why = ('%s is a separate observer but named no evidence anyone else '
+               'can go and read' % observed_by.strip())
+    else:
+        actual = declared
+        why = 'observed by %s, evidence %s' % (observed_by.strip(),
+                                               evidence_id.strip())
+
+    if ORDER.index(actual) < ORDER.index(declared):
+        why = 'declared %s, lowered to %s: %s' % (declared, actual, why)
+    return {'claim': claim, 'asserted_by': asserted_by,
+            'observed_by': observed_by, 'evidence_id': evidence_id,
+            'declared': declared, 'evidence_class': actual,
+            'authoritative': actual == MEASURED, 'why': why}
+
+
+def permit(record, allowed):
+    """Does this record's class permit the action, or must a human decide?
+
+    This is the half that #425 was missing. It recorded the weaker proof type
+    faithfully and then let it drive the same transition as the stronger one.
+    A distinction that changes no decision is decoration. `allowed` is the set
+    of classes the caller will act on; anything else is refused by class, not
+    by reading the record's own words about itself.
+    """
+    if record.get('evidence_class') not in ORDER:
+        raise ProvenanceError('record has no evidence class; run classify first')
+    allowed = set(allowed)
+    unknown = allowed - set(ORDER)
+    if unknown:
+        raise ProvenanceError('unknown evidence class(es) %s'
+                              % ', '.join(sorted(unknown)))
+    ok = record['evidence_class'] in allowed
+    return ok, ('%s is permitted here' % record['evidence_class'] if ok else
+                '%s is not enough for this action; it needs one of %s'
+                % (record['evidence_class'],
+                   ', '.join(sorted(allowed, key=ORDER.index))))
+
+
+def audit(row, asserted_by):
+    """Weigh a record somebody else wrote, in whatever shape they wrote it.
+
+    Reads the usual field names and reports what the provenance supports,
+    beside what the record claims for itself. It does not rewrite the row.
+    """
+    if not isinstance(row, dict):
+        raise ProvenanceError('a record must be a mapping')
+    observed_by = row.get('observed_by') or row.get('observer') or row.get('source')
+    verdict = classify(row.get('outcome', row.get('claim')), asserted_by,
+                       observed_by, MEASURED, row.get('evidence_id'))
+    claimed = bool(row.get('authoritative'))
+    return {'supported': verdict['evidence_class'],
+            'claims_authoritative': claimed,
+            'overclaimed': claimed and verdict['evidence_class'] != MEASURED,
+            'why': verdict['why']}
+
+
+def _self_check() -> int:
+    bad = []
+
+    def check(label, got, want):
+        ok = got == want
+        print('  %s %-54s %s' % ('ok  ' if ok else 'FAIL', label, got))
+        if not ok:
+            bad.append('%s: got %r, wanted %r' % (label, got, want))
+
+    print('classify')
+    check('an outside observer naming evidence',
+          classify('x', 'runtime', 'bank-api', MEASURED, 'ref-99')['evidence_class'],
+          MEASURED)
+    check('the component observing ITSELF',
+          classify('x', 'runtime', 'runtime', MEASURED, 'ref-99')['evidence_class'],
+          SELF_REPORTED)
+    check('no observer named at all',
+          classify('x', 'runtime', None, MEASURED, 'ref-99')['evidence_class'],
+          UNAVAILABLE)
+    check('an outside observer naming no evidence',
+          classify('x', 'runtime', 'bank-api', MEASURED, None)['evidence_class'],
+          BOUNDED_PROXY)
+    check('a weaker class declared is NOT raised',
+          classify('x', 'runtime', 'bank-api', DERIVED, 'ref-99')['evidence_class'],
+          DERIVED)
+    check('self-observation is never marked authoritative',
+          classify('x', 'runtime', 'runtime', MEASURED, 'ref')['authoritative'],
+          False)
+
+    print('\npermit -- the class decides, not the record\'s own words')
+    strong = classify('x', 'runtime', 'bank-api', MEASURED, 'ref-99')
+    weak = classify('x', 'runtime', 'runtime', MEASURED, 'ref-99')
+    check('an outside finding may close the task', permit(strong, {MEASURED})[0], True)
+    check('a self-report may not close the task', permit(weak, {MEASURED})[0], False)
+    check('the two reach DIFFERENT decisions',
+          permit(strong, {MEASURED})[0] != permit(weak, {MEASURED})[0], True)
+
+    print('\naudit -- #425\'s own record, as the runtime writes it')
+    row = {'effect_id': 'eff-1', 'request_sha256': 'deadbeef',
+           'outcome': 'NOT_APPLIED_FINAL',
+           'proof_type': 'PERSISTED_PRE_DISPATCH_MARKER',
+           'evidence_id': 'runtime-pre-dispatch:pay', 'authoritative': True}
+    got = audit(row, 'runtime')
+    check('it claims to be authoritative', got['claims_authoritative'], True)
+    check('its provenance supports', got['supported'], UNAVAILABLE)
+    check('so it is an overclaim', got['overclaimed'], True)
+    print('     %s' % got['why'])
+    print('\n  A real adapter finding, for contrast:')
+    real = dict(row, observed_by='payments-adapter', evidence_id='bank-ref-99')
+    got2 = audit(real, 'runtime')
+    check('provenance supports', got2['supported'], MEASURED)
+    check('not an overclaim', got2['overclaimed'], False)
+
+    print('\nSELF_CHECK=%s' % ('PASS' if not bad else 'FAIL'))
+    print('SCOPE: provenance, not truth. It takes the names it is given and')
+    print('  cannot tell whether a named observer is really independent. It')
+    print('  only ever LOWERS a class, so it can under-state the evidence and')
+    print('  never over-state it.')
+    return 0 if not bad else 1
+
+
+def main(argv) -> int:
+    if len(argv) < 2:
+        return _self_check()
+    try:
+        with open(argv[1], encoding='utf-8') as fh:
+            data = json.load(fh)
+    except (OSError, ValueError) as exc:
+        print('UNVERIFIED: %s could not be read as JSON (%s)'
+              % (argv[1], type(exc).__name__))
+        return 2
+    rows = data if isinstance(data, list) else [data]
+    asserted_by = argv[2] if len(argv) > 2 else 'unknown-component'
+    over = 0
+    for i, row in enumerate(rows):
+        try:
+            got = audit(row, asserted_by)
+        except ProvenanceError as exc:
+            print('  [%d] UNVERIFIED: %s' % (i, exc))
+            continue
+        flag = 'OVERCLAIM' if got['overclaimed'] else 'ok       '
+        over += int(got['overclaimed'])
+        print('  [%d] %s supported=%-14s %s' % (i, flag, got['supported'], got['why']))
+    print('\nSELF_OBSERVATION=%s (%d of %d record(s) claim more than their '
+          'provenance carries)' % ('FAIL' if over else 'PASS', over, len(rows)))
+    return 1 if over else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv))

@@ -215,6 +215,24 @@ jobs:
       - name: the log-reproduction checker must itself discriminate
         run: python3 tools/check_logs_reproduce_validate.py
 
+      # Fifth member of the family, added 2026-12-16. The four above each catch
+      # one shape of proxy accepted for the thing itself. This one catches the
+      # shape they share: a record whose PROVENANCE cannot carry the authority
+      # it claims. It came from #425, where the runtime wrote an observation
+      # about itself marked authoritative and the decision layer then treated
+      # it exactly like a real external adapter's finding.
+      #
+      # Only the validator runs here. The checker needs a file of records and
+      # has no repository-wide sweep to perform; it joins lane by lane, like
+      # the others, as records start carrying an observer.
+      - name: the provenance rule must itself discriminate
+        run: python3 tools/self_observation_validate.py
+
+      # The retrofit it was written for, kept runnable so the claim in the
+      # review cannot quietly stop being true.
+      - name: the #425 provenance retrofit still shows a difference
+        run: python3 tools/self_observation_demo_425.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
