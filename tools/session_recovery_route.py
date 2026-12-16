@@ -55,7 +55,12 @@ def route(data):
     if any(t not in footprint for t in affected):
         out["status"] = "INDEPENDENCE_UNESTABLISHED"
         return out
-    quarantine = set(affected)
+    # An old declaration missing from the fresh inventory has unresolved
+    # disposition even if strict resume returned early for an unrelated
+    # interrupted attempt. Seed it before dependency/resource closure.
+    # This does not establish live independence or authorize execution.
+    missing_old = old_tasks.keys() - new_tasks.keys()
+    quarantine = set(affected) | set(missing_old)
     # Compute transitive closure of resource overlap and declared dependencies
     # in BOTH directions. This conservative model may over-quarantine.
     changed = True
