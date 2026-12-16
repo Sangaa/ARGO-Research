@@ -1,0 +1,37 @@
+{
+ "subject": "horus-cycle-exchange/r14-metric-checks/r14_rank.py",
+ "command": [
+  "python3",
+  "-I",
+  "-B",
+  "-c",
+  "import sys,os,runpy;d=os.path.dirname(os.path.abspath(sys.argv[1]));sys.path.insert(0,d);os.chdir(d);runpy.run_path(os.path.join(d,'test_r14_rank.py'))",
+  "{subject}"
+ ],
+ "timeout": 300,
+ "arms": [
+  {
+   "label": "RECORD R1 reciprocal-rank numerator",
+   "old": "rr += Fraction(1, rank)",
+   "new": "rr += Fraction(1, 1)",
+   "expect": "rank mismatch: back"
+  },
+  {
+   "label": "RECORD R2 MRR denominator",
+   "old": "rr / totals['positives']",
+   "new": "rr / sum(rank is not None for rank in ranks.values())",
+   "expect": "rank mismatch: front"
+  },
+  {
+   "label": "RECORD R3 unknown-corpus-ID guard",
+   "old": "if any(not set(ids) <= allowed for rows in (labels, runs) for ids in rows.values()):",
+   "new": "if False:",
+   "expect": "unknown ID accepted: invented_prediction"
+  },
+  {
+   "label": "NEW C7 corpus-shape guard deleted",
+   "old": "if not isinstance(corpus, list) or not corpus or any(not isinstance(x, str) or not x for x in corpus) or len(set(corpus)) != len(corpus):",
+   "new": "if False:"
+  }
+ ]
+}

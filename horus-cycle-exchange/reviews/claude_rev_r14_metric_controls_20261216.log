@@ -1,0 +1,68 @@
+CLAUDE review instrument | HORUS R14 candidate-metric checks (#398)
+subject: horus-cycle-exchange/r14-metric-checks
+
+[1] IDENTITY -- git blob of each artifact against the record's claim
+    r14_rank.jsonl             9ee2b8199973a3690ad2e909ff54ae5257939f54 MATCH
+    r14_rank.py                72609afb2cf3ed86fb21c9866cbc64bed962530e MATCH
+    r14_rank_mutations.jsonl   7fe5b047487bfbc2fd5e55af961b956b2aa14dd8 MATCH
+    r14_score.jsonl            aaa132e9ffad1661464405ecca79abc0cdefdd19 MATCH
+    r14_score.py               c5da12c65620dab0d937261482399d364ad42fd6 MATCH
+    test_r14_rank.py           fbd5803f6141fdfc41503f27779df95549639c7f MATCH
+    test_r14_score.py          6538d79a7aacfdc54cb89f138591ef2daecb404a MATCH
+
+[2] CERTIFICATE -- re-execute each suite, compare stdout to its archive
+    test_r14_score.py    exit=0 stdout==r14_score.jsonl: YES  stderr_bytes=0
+    test_r14_rank.py     exit=0 stdout==r14_rank.jsonl: YES  stderr_bytes=0
+
+[3a] THE RECORD'S OWN SIX ARMS -- each should fire with its stated text
+    S1 precision_returned empty-denominator    FIRES                      exit=1 | RuntimeError: metric mismatch: empty
+    S2 mean_recall is not hit rate             FIRES                      exit=1 | RuntimeError: metric mismatch: selective
+    S3 negative abstention counts abstentions  FIRES                      exit=1 | RuntimeError: metric mismatch: broad
+    R1 reciprocal rank uses the rank           FIRES                      exit=1 | RuntimeError: rank mismatch: back
+    R2 MRR denominator is positives            FIRES                      exit=1 | RuntimeError: rank mismatch: front
+    R3 unknown-corpus-ID rejection             FIRES                      exit=1 | RuntimeError: unknown ID accepted: invented_prediction
+
+[3b] ARMS THE RECORD DOES NOT CLAIM -- what the suite does NOT watch
+    C1 reported `cases`                        SUITE_GREEN_OUTPUT_MOVED   exit=0
+    C2 reported `returned`                     SUITE_GREEN_OUTPUT_MOVED   exit=0
+    C9 reported `negatives`                    SUITE_GREEN_OUTPUT_MOVED   exit=0
+    C10 reported `positives`, score suite      SUITE_GREEN_OUTPUT_MOVED   exit=0
+    C10b reported `positives`, RANK suite      FIRES                      exit=1
+    C3 k-validity guard deleted                SUITE_GREEN_OUTPUT_IDENTICAL exit=0
+    C4 card-id guard deleted                   SUITE_GREEN_OUTPUT_IDENTICAL exit=0
+    C5 list-type guard deleted                 SUITE_GREEN_OUTPUT_IDENTICAL exit=0
+    C6 duplicate-in-LABELS half deleted        SUITE_GREEN_OUTPUT_IDENTICAL exit=0
+    C7 corpus-shape guard deleted              SUITE_GREEN_OUTPUT_IDENTICAL exit=0
+
+[3c] PAIRED PROBES -- is each unwatched guard REAL, or was the arm inert?
+     original must REFUSE and mutant must ACCEPT the same call.
+    C3 k-validity                  GUARD_REAL_AND_UNWATCHED
+        call     score({'p':['a']},{'p':[]}, k=0)
+        original exit=1 ValueError: invalid k
+        mutant   exit=0 accepted
+    C3 k-validity, non-int k       MUTANT_CRASHES_NOT_REFUSES
+        call     score({'p':['a']},{'p':['a']}, k=None)
+        original exit=1 ValueError: invalid k
+        mutant   exit=1 TypeError: '>' not supported between instances of 'int' and 'NoneType'
+    C4 card-id                     GUARD_REAL_AND_UNWATCHED
+        call     score({'p':['']},{'p':['']})
+        original exit=1 ValueError: invalid card id
+        mutant   exit=0 accepted
+    C5 list-type                   GUARD_REAL_AND_UNWATCHED
+        call     score({'p':('a',)},{'p':('a',)})
+        original exit=1 ValueError: expected lists
+        mutant   exit=0 accepted
+    C6 duplicate-in-LABELS         GUARD_REAL_AND_UNWATCHED
+        call     score({'p':['a','a']},{'p':['a']})
+        original exit=1 ValueError: duplicate or too many candidates
+        mutant   exit=0 accepted
+    C7 corpus-shape                GUARD_REAL_AND_UNWATCHED
+        call     rank_score({'p':['a']},{'p':['a']}, ['a','a'])
+        original exit=1 ValueError: invalid corpus IDs
+        mutant   exit=0 accepted
+
+RESULT=VERIFIED
+SCOPE: identity of 7 artifacts, reproduction of 2 archived stdouts, and
+  whether 16 NAMED mutations move each suite. It says nothing about any
+  guard nobody attacked, nothing about retrieval quality, and nothing
+  about labels or queries, none of which exist in this lane.
