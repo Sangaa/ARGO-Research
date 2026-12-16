@@ -355,9 +355,9 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
                                     'sabotage control could not be calibrated, screen unavailable')
         elif _final_exception(err) in DEPENDENCY_FAILURES:
             verdict, attribution = (UNATTRIBUTED,
-                                    'failure is a dependency failure (%s), which this '
-                                    'screen cannot tell from the control'
-                                    % _final_exception(err))
+                                    'final exception recognized as a dependency '
+                                    'failure (%s), which this screen cannot tell from '
+                                    'the control' % _final_exception(err))
         elif _signature(rc, out, err) == sabotage_sig:
             verdict, attribution = (UNATTRIBUTED,
                                     'failure matches the prepended-import control exactly')
@@ -369,8 +369,9 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_streams,
                 verdict, attribution = (FIRES,
                                         'witness text observed on %s, not a cause' % where)
         else:
-            verdict, attribution = (FIRES, 'not a dependency failure, and unlike '
-                                           'the prepended-import control')
+            verdict, attribution = (FIRES, 'final exception not recognized as a '
+                                           'dependency failure, and unlike the '
+                                           'prepended-import control')
     elif out == baseline_out:
         verdict = NO_CHANGE
     else:
@@ -469,8 +470,9 @@ def main(argv=None):
               'PASS on its own.\n  FIRES means the failure is distinguishable from a '
               'load break -- NOT that a\n  guard fired. An arm carrying a witness '
               'the guard emits says more; an arm\n  whose failure matches the '
-              'dependency failure, or the prepended-import control, says nothing '
-              'and is never a PASS.\n  A witness is '
+              'recognized dependency failure, or the prepended-import control, says '
+              'nothing\n  and is never a PASS -- recognition is by FINAL exception, so '
+              'a dependency\n  failure re-raised as another type is not excluded.\n  A witness is '
               'matched only after the load-break screens, and the tool reports\n  '
               'whether it was found on stdout or stderr -- a runtime traceback echoes '
               'the\n  line that raised, so a witness seen only on stderr may be that '

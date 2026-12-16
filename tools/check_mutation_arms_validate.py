@@ -167,7 +167,7 @@ case('witness emitted: FIRES, attributed to the witness', GUARDED,
 case('dependency failure after the subject has printed: UNVERIFIED', NO_GUARD_AT_ALL,
      [{'label': 'unresolvable import appended after the print', 'old': 'print(2)',
        'new': 'print(2)\nimport nonexistent_argo_dependency_123\n'}],
-     2, 'is a dependency failure')
+     2, 'recognized as a dependency failure')
 
 # The reviewer says what firing looks like and it does NOT appear. A failure is
 # still a failure, but it is not this guard's.
@@ -180,7 +180,23 @@ case('witness supplied and absent: UNVERIFIED, never PASS', GUARDED,
 # class, so its signature differs from the sabotage control's and it still fires.
 case('a real guard is still attributed, not screened away', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
-     0, '"attribution": "not a dependency failure, and unlike the prepended-import control"')
+     0, '"attribution": "final exception not recognized as a dependency failure, '
+        'and unlike the prepended-import control"')
+
+# 8. THOTH, #379, fifth pass. A dependency failure re-raised as RuntimeError ends
+# on a final exception the screen does not recognize. The classification here is
+# FIRES and stays FIRES -- what this case pins is the WORDING, which must say
+# "not RECOGNIZED as" rather than "not", because the screen reads the final
+# exception and that is not a causal classification. Walking __cause__ or reading
+# the chain out of stderr text was declined on purpose.
+case('dependency failure re-raised as RuntimeError: wording must say "recognized"',
+     NO_GUARD_AT_ALL,
+     [{'label': 're-raised dependency failure', 'old': 'print(2)',
+       'new': ("try:\n    import nonexistent_argo_dependency_123\n"
+               "except ImportError as e:\n"
+               "    raise RuntimeError('dependency unavailable') from e\n")}],
+     0, '"attribution": "final exception not recognized as a dependency failure, '
+        'and unlike the prepended-import control"')
 
 
 # --- THOTH's second pass, ARGO-Research#379 ---------------------------------
@@ -192,7 +208,7 @@ case('sabotage above a future import must not mislabel a real import break',
      FUTURE_IMPORT,
      [{'label': 'import break after the future import', 'old': 'print(2)',
        'new': 'import nonexistent_argo_dependency_123\nprint(2)'}],
-     2, 'is a dependency failure')
+     2, 'recognized as a dependency failure')
 
 # 2. A witness must not be read off a traceback that is echoing the mutated
 # source line. Every load-break screen now runs before witness attribution.
