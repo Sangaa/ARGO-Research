@@ -233,6 +233,16 @@ jobs:
       - name: the #425 provenance retrofit still shows a difference
         run: python3 tools/self_observation_demo_425.py
 
+      # Sixth member, added the same day, from the external reviewer's attack
+      # on the fifth. His finding: a rule that forbids self-observation outright
+      # can be worse than the problem -- it discards valid evidence, turns
+      # "cannot prove healthy" into "proved unhealthy", and can be defeated by
+      # renaming a component "Independent Monitor". Independence is answered on
+      # five dimensions here instead of asserted by a name, and an unanswered
+      # dimension lowers rather than passes.
+      - name: independence must be tested, not named
+        run: python3 tools/independence_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
