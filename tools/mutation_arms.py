@@ -73,12 +73,37 @@ to the copy, so `__file__`-relative siblings still resolve and NOTHING in the
 repository is modified. `{subject}` in the command is replaced by the path of
 the copy.
 
-  NOT_RUNNABLE         the mutated subject does not parse, so the arm NEVER RAN
+  NOT_RUNNABLE         the mutated subject cannot be COMPILED, so the arm NEVER RAN
                        and says nothing about any guard. Added 2026-12-16: a
                        seat mutated a program containing NO guard into a syntax
                        error and this tool answered FIRES. Reproduced exactly.
                        Calling a crash a guard firing is this tool's own defect
                        class, one level up, and it is never a finding either way.
+                       Widened 2026-12-16 from parse to compile: `return` outside
+                       a function, `break` outside a loop and a duplicate
+                       argument name all pass ast.parse and fail at compile, so
+                       such an arm used to run, crash, and be scored a result.
+
+  CRASHED              the subject exited nonzero through an uncaught exception
+                       rather than a guard refusing. A crash shows the mutation
+                       reached running code and nothing more.
+
+  KILLED               the subject was killed by a SIGNAL (a negative exit code),
+                       which nothing in the subject decided. Added 2026-12-16: a
+                       mutation sending SIGTERM to the subject's own pid exited
+                       -15 with an empty stderr and this tool answered FIRES and
+                       published PASS. Reproduced exactly. Checked before the
+                       declared witness, because a signal can arrive after the
+                       witness was printed and the kill is still not the guard.
+
+An arm may declare `expect`, the text its guard prints when it refuses. Where it
+is given, a nonzero exit counts as FIRES only if that witness appears, so the
+verdict no longer rests on reading stderr: a guard raising an exception type of
+its own is not misread as a crash, and a crash is not read as a refusal.
+
+Output is compared as BYTES. With text=True a mutation that changed CRLF to LF
+compared equal to the baseline, and an undecodable byte on stdout raised
+UnicodeDecodeError out of this tool -- a crash where a verdict belongs, again.
 
 EXIT: 0 PASS (>=1 FIRES, 0 UNGUARDED) | 1 FLAGGED (>=1 UNGUARDED) | 2 UNVERIFIED.
 A NOT_RUNNABLE arm counts towards neither: it is a broken arm, not a result.
@@ -86,12 +111,16 @@ A NOT_RUNNABLE arm counts towards neither: it is a broken arm, not a result.
 SCOPE. It reports whether each described mutation changes the subject's exit or
 its output. It does not know whether a mutation is the RIGHT one to write, it
 cannot tell a guard from an accident of ordering, and a PASS here bounds only
-the arms the reviewer thought of.
+the arms the reviewer thought of. Without `expect`, CRASHED rests on finding an
+uncaught traceback on stderr, so a guard raising its own exception type is read
+as a crash: that error UNDER-claims and never turns a crash into a refusal.
+Declaring `expect` removes the guess for that arm.
 """
 import argparse
 import ast
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -105,6 +134,7 @@ NO_CHANGE = 'NO_OBSERVABLE_CHANGE'
 UNGUARDED = 'UNGUARDED'
 NOT_RUNNABLE = 'NOT_RUNNABLE'
 CRASHED = 'CRASHED'
+KILLED = 'KILLED'
 
 
 class Unverified(Exception):
@@ -132,7 +162,16 @@ def _copy_subject_dir(subject):
 def _run(command, subject_copy, timeout):
     cmd = [part.replace('{subject}', str(subject_copy)) for part in command]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+        # BYTES, not text. Reported 2026-12-16 by another seat, both halves
+        # reproduced here before repair. With text=True, Python decodes and
+        # applies universal newlines: a mutation that changed CRLF to LF was
+        # compared equal to the baseline and read NO_OBSERVABLE_CHANGE, and a
+        # subject that wrote an undecodable byte to stdout raised
+        # UnicodeDecodeError out of this tool -- which is this tool's own defect
+        # class once more, a crash where a verdict belongs. Comparison is now on
+        # the exact bytes. Decoding happens only where a human must read the
+        # output, and never decides anything.
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout,
                               cwd=str(subject_copy.parent))
     except subprocess.TimeoutExpired:
         raise Unverified('the subject did not finish inside %ss' % timeout)
@@ -155,6 +194,8 @@ def _uncaught_exception(err):
     guard that raises a custom exception type of its own is misread as a crash,
     which under-claims. It never turns a crash into a refusal.
     """
+    if isinstance(err, bytes):
+        err = err.decode('utf-8', 'replace')
     if 'Traceback (most recent call last):' not in err:
         return None
     for line in reversed([l for l in err.splitlines() if l.strip()]):
@@ -203,13 +244,19 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
     # all into a syntax error and got FIRES. Reproduced exactly. Calling a crash
     # a guard firing is this tool's own defect class, one level up.
     try:
-        ast.parse(mutated_text)
-    except SyntaxError as exc:
+        # compile(), not ast.parse(). Reported 2026-12-16 by another seat in the
+        # words "a successful parse does not mean the program can run", and
+        # reproduced: `return` outside a function, `break` outside a loop and a
+        # duplicate argument name all pass ast.parse and fail at compile, so a
+        # mutation producing any of them was run, crashed, and was scored as a
+        # result. compile() raises SyntaxError for both stages.
+        compile(mutated_text, '<mutation>', 'exec')
+    except (SyntaxError, ValueError) as exc:
         return {'label': label, 'verdict': NOT_RUNNABLE, 'exit': None,
                 'output_changed': None, 'stderr_changed': None,
-                'detail': 'the mutated subject does not parse (%s); the arm was '
-                          'never run, so it says nothing about any guard'
-                          % type(exc).__name__}
+                'detail': 'the mutated subject cannot be compiled (%s: %s); the '
+                          'arm was never run, so it says nothing about any guard'
+                          % (type(exc).__name__, exc)}
     tmp, copy = _copy_subject_dir(subject)
     try:
         copy.write_text(mutated_text, encoding='utf-8')
@@ -219,6 +266,48 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
     out_changed = out != baseline_out
     err_changed = err != baseline_err
     crash = _uncaught_exception(err)
+    # An arm may DECLARE the witness its guard prints when it refuses. Third
+    # recommendation of the 2026-12-16 review: require a specific witness before
+    # a nonzero exit counts as the guard catching the fault. With it, this stops
+    # being a guess about stderr in both directions -- a guard raising its own
+    # exception type is no longer misread as a crash, and a crash that happens
+    # to be an exception the heuristic excuses is no longer read as a refusal.
+    # Opt-in, so every existing arm set keeps its meaning.
+    # A negative exit code means the process was KILLED BY A SIGNAL, which no
+    # guard in the subject did. Reported 2026-12-16 against the head of #404:
+    # a mutation that sends SIGTERM to the subject's own pid exits -15 with an
+    # empty stderr and no guard involved, and this tool answered FIRES and
+    # published PASS. Reproduced exactly before repair. It is checked FIRST,
+    # ahead of the declared witness, because a signal can arrive after the
+    # witness has already been printed and the kill is still not the guard
+    # deciding the outcome.
+    if rc < 0:
+        try:
+            signame = signal.Signals(-rc).name
+        except (ValueError, AttributeError):
+            signame = 'signal %d' % -rc
+        return {'label': label, 'verdict': KILLED, 'exit': rc,
+                'output_changed': out_changed, 'stderr_changed': err_changed,
+                'detail': 'the subject was killed by %s; a signal is not a guard '
+                          'refusing, and nothing in the subject decided it'
+                          % signame}
+    witness = arm.get('expect')
+    if witness is not None:
+        seen = witness.encode() in out or witness.encode() in err
+        if rc != 0 and seen:
+            verdict = FIRES
+        elif rc != 0:
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the subject exited %d without printing the declared '
+                              'guard witness %r, so the fault was not shown to be '
+                              'caught by that guard' % (rc, witness)}
+        elif out_changed or err_changed:
+            verdict = UNGUARDED
+        else:
+            verdict = NO_CHANGE
+        return {'label': label, 'verdict': verdict, 'exit': rc,
+                'output_changed': out_changed, 'stderr_changed': err_changed}
     if rc != 0 and crash:
         # SEMER, 2026-12-16: "do not count a program exception as a valid
         # refusal from the guard". Reproduced -- a mutation that made the
@@ -268,7 +357,7 @@ def evaluate(spec_path):
     results = [_drive_arm(subject, command, timeout, arm, baseline_out,
                           baseline_err) for arm in arms]
     counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0,
-              CRASHED: 0}
+              CRASHED: 0, KILLED: 0}
     for row in results:
         counts[row['verdict']] += 1
     if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
@@ -277,13 +366,13 @@ def evaluate(spec_path):
         # a broken arm rather than an inert one. Introduced by the NOT_RUNNABLE
         # fix on 2026-12-16 and caught the same day by its own control.
         if counts[NOT_RUNNABLE] == len(results):
-            raise Unverified('all %d arm(s) left the subject unparseable, so none '
-                             'of them ran; they are broken arms and prove nothing '
-                             'about any guard' % len(results))
+            raise Unverified('all %d arm(s) left the subject unable to compile, so '
+                             'none of them ran; they are broken arms and prove '
+                             'nothing about any guard' % len(results))
         if counts[NOT_RUNNABLE]:
-            raise Unverified('%d of %d arm(s) left the subject unparseable and the '
-                             'rest changed neither its exit nor its output, so this '
-                             'arm set has no demonstrated power'
+            raise Unverified('%d of %d arm(s) left the subject unable to compile '
+                             'and the rest changed neither its exit nor its output, '
+                             'so this arm set has no demonstrated power'
                              % (counts[NOT_RUNNABLE], len(results)))
         # A third nothing, for the same reason as the second. An arm that made
         # the subject crash DID change its exit and its output, so saying
@@ -291,10 +380,27 @@ def evaluate(spec_path):
         # refusing. Added with the CRASHED verdict on 2026-12-16 after SEMER's
         # review, and caught the same hour by this tool's own control, which is
         # how the NOT_RUNNABLE message was caught before it.
+        if counts[KILLED] == len(results):
+            why = '; '.join(sorted({r['detail'] for r in results
+                                    if r.get('detail')}))
+            raise Unverified('all %d arm(s) ended by killing the subject rather '
+                             'than showing a guard refuse, so this arm set '
+                             'demonstrates no guard%s'
+                             % (len(results), ' -- ' + why if why else ''))
+        if counts[KILLED]:
+            raise Unverified('%d of %d arm(s) ended by killing the subject and the '
+                             'rest showed no guard refusing, so this arm set has '
+                             'no demonstrated power' % (counts[KILLED], len(results)))
         if counts[CRASHED] == len(results):
+            # Carry the arms' own details into the reason. A refusal discards the
+            # per-arm rows, and twice today a correct refusal has been paired
+            # with a reason that did not describe the arms it refused on.
+            why = '; '.join(sorted({r['detail'] for r in results
+                                    if r.get('detail')}))
             raise Unverified('all %d arm(s) made the subject crash rather than '
                              'showing a guard refuse, so this arm set '
-                             'demonstrates no guard' % len(results))
+                             'demonstrates no guard%s'
+                             % (len(results), ' -- ' + why if why else ''))
         if counts[CRASHED]:
             raise Unverified('%d of %d arm(s) made the subject crash rather than '
                              'showing a guard refuse, and the rest changed neither '
@@ -304,8 +410,11 @@ def evaluate(spec_path):
                          'unchanged, so this arm set has no demonstrated power '
                          'and proves nothing about any guard' % len(results))
     status = 'FLAGGED' if counts[UNGUARDED] else 'PASS'
+    # baseline_bytes used to re-encode a decoded string to get a byte
+    # count; the capture is bytes now, so it is the real count, which
+    # is what the field name claimed all along.
     return {'status': status, 'subject': str(subject), 'arms': results,
-            'counts': counts, 'baseline_bytes': len(baseline_out.encode())}
+            'counts': counts, 'baseline_bytes': len(baseline_out)}
 
 
 def main(argv=None):
@@ -329,9 +438,9 @@ def main(argv=None):
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
         print('  %d fires, %d with no observable change, %d unguarded, '
-              '%d not runnable, %d crashed, over %d arm(s)'
+              '%d not runnable, %d crashed, %d killed, over %d arm(s)'
               % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[NOT_RUNNABLE],
-                 c[CRASHED], len(report['arms'])))
+                 c[CRASHED], c[KILLED], len(report['arms'])))
         print('SCOPE: whether each DESCRIBED mutation moves the subject\'s exit or '
               'output.\n  Not whether the right mutations were written, and not a '
               'statement about any\n  guard the reviewer did not attack. '

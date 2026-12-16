@@ -91,12 +91,63 @@ def run(args):
                        capture_output=True, text=True, timeout=300)
     return p.returncode, p.stdout + p.stderr
 
+
+def _every_declared_case_ran(executed_keys) -> int:
+    """Compare the case keys WRITTEN in this file with the keys that actually RAN.
+
+    Relayed to the house on 2026-12-16, from a replay tool that accepted a run
+    because every test it found had passed while whole required tests were
+    missing: the success of every test that RAN is not evidence that every
+    required test ran. This validator had the same shape -- its cases live in a
+    dict, a duplicate key drops one in silence, and the ratio it prints is
+    counted from the rows that survived, so it read N/N and looked complete. A
+    duplicate key was found dropping a declared case in this very file earlier
+    the same day while the report said 28/28.
+
+    Two corrections, both reported against the first version of this guard the
+    same day and both reproduced before repair:
+
+    COUNT IS NOT IDENTITY. The first version compared how MANY cases were
+    written with how many ran. If A and B are required and A and C run, the
+    count is 2 of 2 and B is gone. It now compares the keys themselves.
+
+    A SHARED NAME ACROSS TWO DICTS IS NOT A DUPLICATE. The first version pooled
+    the keys of every case dict before counting, so one name appearing in two
+    independent dicts was reported as a dropped case when nothing was lost.
+    Measured: giving CASES and UNVERIFIED_CASES one name in common produced a
+    FAIL naming a case that had in fact run. Duplicates are now counted inside
+    each dict, where a collision actually destroys something.
+
+    Reads its own source, so there is no number to keep in step by hand.
+    Returns the number of declared cases that did not run, 0 when none.
+    """
+    import ast as _ast, collections as _c, pathlib as _p
+    src = _p.Path(__file__).read_text(encoding="utf-8")
+    dropped, written = [], set()
+    for node in _ast.walk(_ast.parse(src)):
+        if isinstance(node, _ast.Assign) and any(
+                isinstance(t, _ast.Name) and "CASE" in t.id.upper()
+                for t in node.targets) and isinstance(node.value, _ast.Dict):
+            keys = [k.value for k in node.value.keys
+                    if isinstance(k, _ast.Constant)]
+            dropped += [k for k, c in _c.Counter(keys).items() if c > 1]
+            written |= set(keys)
+    missing = sorted(written - set(executed_keys))
+    if dropped:
+        print("  FAIL declared case(s) dropped by a duplicate key: %s"
+              % ", ".join(sorted(set(dropped))))
+    if missing:
+        print("  FAIL declared case(s) that never ran: %s" % ", ".join(missing))
+    return len(set(dropped)) + len(missing)
+
 def main():
     if not os.path.isfile(TOOL):
         print(f"UNVERIFIED: checker not found beside this validator at {TOOL}"); return 2
     rows = []
+    ran = []   # the keys this run actually exercised, not the dict's keys
     with tempfile.TemporaryDirectory() as d:
         for i, (name, (body, want_rc, need, forbid)) in enumerate(CASES.items()):
+            ran.append(name)
             p = os.path.join(d, f"case{i}.py")
             open(p, "w").write(textwrap.dedent(body).lstrip())
             rc, out = run([p])
@@ -125,6 +176,11 @@ def main():
     for name, ok, why in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}" + (f"  -- {why}" if not ok else ""))
     bad = [r for r in rows if not r[1]]
+    # Same shape, same guard: CASES is a dict, a duplicate key drops a declared
+    # case in silence, and the ratio below is counted from the rows that ran.
+    unrun = _every_declared_case_ran(ran)
+    if unrun:
+        bad = bad + [("%d declared case(s) did not run" % unrun, False, "")]
     print(f"\n{len(rows)-len(bad)}/{len(rows)} cases behaved as required; "
           f"discriminating: {bool(rows) and not bad}")
     return 1 if bad else 0
