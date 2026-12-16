@@ -1,5 +1,5 @@
 """Bounded diagnostic contract for the archived identity gate, not a new gate."""
-import contextlib, hashlib, io, json, runpy, sys
+import contextlib, hashlib, io, json, sys
 from pathlib import Path
 
 SUBJECT = 'ba235cdce9d791b3ec9877d7e105acc09663df6e'
@@ -33,7 +33,9 @@ def main():
         print('UNVERIFIED: subject identity mismatch', file=sys.stderr)
         return 2
     with contextlib.redirect_stdout(io.StringIO()):
-        gate = runpy.run_path(str(path))['gate']
+        namespace = {'__name__': '<verified_subject>', '__file__': str(path)}
+        exec(compile(raw, str(path), 'exec'), namespace)
+        gate = namespace['gate']
     check(gate)
     print('PASS 8/8 diagnostic fixtures')
     return 0
