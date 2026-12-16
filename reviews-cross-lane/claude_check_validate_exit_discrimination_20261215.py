@@ -40,7 +40,7 @@ is therefore not reproducible from this repository, and is corrected here
 rather than only on the thread, per #213: a downstream seat installs the file
 and never reads the discussion.
 """
-import pathlib, shutil, subprocess, sys, tempfile
+import pathlib, re as _re, shutil, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -48,6 +48,37 @@ TOOLS = ROOT / "tools"
 VALIDATOR = TOOLS / "check_probes_can_fail_validate.py"
 GUARD = TOOLS / "check_probes_can_fail.py"
 SIBLING = TOOLS / "check_unfailable_validate.py"
+def _subject_tables(path):
+    """Row counts read from the SUBJECT'S OWN source by parsing it (`C109`: parse,
+    never scan), instead of a constant typed against the table as it stood on the
+    day this file was written. On 2026-12-15 `CASES` held 9 entries and the total
+    was 15; by 2026-12-16T05:06Z it held 29 and the total was 35, and every
+    certificate carrying the literal went red while the subject stayed green.
+
+    Returns (n_cases, n_unverified, n_horus, n_expected_fail).
+    """
+    import ast
+    found = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Dict)):
+            found.setdefault(node.targets[0].id, node.value)
+
+    def n(name):
+        d = found.get(name)
+        return 0 if d is None else len(d.keys)
+
+    expected_fail = 0
+    cases = found.get("CASES")
+    if cases is not None:
+        for value in cases.values:
+            if isinstance(value, ast.Tuple) and len(value.elts) == 2:
+                flag = value.elts[1]
+                if isinstance(flag, ast.Constant) and flag.value is False:
+                    expected_fail += 1
+    return n("CASES"), n("UNVERIFIED_CASES"), n("horus"), expected_fail
+
 
 # Fail closed and say where it looked, rather than dying in an arm with a bare
 # FileNotFoundError that reads as a defect in the subject (C108/B9).
@@ -78,8 +109,20 @@ print("C1  control: the real guard at live main")
 r = subprocess.run([sys.executable, "-I", str(VALIDATOR)],
                    capture_output=True, text=True, timeout=300)
 rows_ok = r.stdout.count("  ok  ")
-check("C1", r.returncode == 0 and rows_ok == 15 and "discriminating: True" in r.stdout,
-      f"rc={r.returncode}, ok rows={rows_ok}, expected rc=0 and 15")
+_cases, _unver, _horus, _ = _subject_tables(VALIDATOR)
+EXPECTED_ROWS = _cases + _unver + 1 + _horus
+check("C1", r.returncode == 0 and rows_ok == EXPECTED_ROWS and "discriminating: True" in r.stdout,
+      f"rc={r.returncode}, ok rows={rows_ok}, expected rc=0 and {EXPECTED_ROWS} "
+      f"(derived in this run from the subject's own tables: {_cases} CASES + "
+      f"{_unver} UNVERIFIED_CASES + 1 + {_horus} HORUS)")
+
+# The subject's own denominator must agree with its own tables, or a validator
+# that silently stopped scoring rows would vouch for itself: ok == declared is
+# satisfied by any truncation, and only the table says how many rows exist.
+_m = _re.search(r"discriminating:\s*\w+\s+\((\d+)/(\d+)\)", r.stdout)
+_declared = int(_m.group(2)) if _m else -1
+check("C1-denominator", _declared == EXPECTED_ROWS,
+      f"the subject declares {_declared} rows, its own tables give {EXPECTED_ROWS}")
 
 # HORUS's three coverage cases, re-measured at live main rather than relayed.
 print("\nC2  HORUS's three cases are genuinely closed at live main")

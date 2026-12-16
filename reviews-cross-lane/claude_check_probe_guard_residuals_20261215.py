@@ -31,6 +31,37 @@ GUARD = ROOT / 'tools' / 'check_probes_can_fail.py'
 GUARD_VALIDATE = ROOT / 'tools' / 'check_probes_can_fail_validate.py'
 DETECTOR = ROOT / 'tools' / 'unfailable_assertions.py'
 DETECTOR_VALIDATE = ROOT / 'tools' / 'check_unfailable_validate.py'
+def _subject_tables(path):
+    """Row counts read from the SUBJECT'S OWN source by parsing it (`C109`: parse,
+    never scan), instead of a constant typed against the table as it stood on the
+    day this file was written. On 2026-12-15 `CASES` held 9 entries and the total
+    was 15; by 2026-12-16T05:06Z it held 29 and the total was 35, and every
+    certificate carrying the literal went red while the subject stayed green.
+
+    Returns (n_cases, n_unverified, n_horus, n_expected_fail).
+    """
+    import ast
+    found = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Dict)):
+            found.setdefault(node.targets[0].id, node.value)
+
+    def n(name):
+        d = found.get(name)
+        return 0 if d is None else len(d.keys)
+
+    expected_fail = 0
+    cases = found.get("CASES")
+    if cases is not None:
+        for value in cases.values:
+            if isinstance(value, ast.Tuple) and len(value.elts) == 2:
+                flag = value.elts[1]
+                if isinstance(flag, ast.Constant) and flag.value is False:
+                    expected_fail += 1
+    return n("CASES"), n("UNVERIFIED_CASES"), n("horus"), expected_fail
+
 
 GOOD = 'import sys\nok = (1 + 1 == 2)\nprint("[PASS]" if ok else "[FAIL]")\nif not ok:\n    sys.exit(1)\n'
 BLIND = 'print("[PASS] nothing can make this fail")\n'
@@ -156,8 +187,11 @@ def r5_guard_validator_load_bearing(tmp):
     check('R5 the validator goes RED on the mutant -- the repair is load-bearing',
           rc == 1 and 'discriminating: False' in out, '%s exit=%s' % (rows, rc))
     mismatched = [l.strip() for l in out.splitlines() if 'expected 1' in l]
-    check('R5 it fails on exactly the three expected-FAIL rows', len(mismatched) == 3,
-          '%d rows: %s' % (len(mismatched), ' | '.join(mismatched)))
+    _, _, _, expected_fail = _subject_tables(GUARD_VALIDATE)
+    check('R5 it fails on exactly the expected-FAIL rows of the subject\'s own table',
+          len(mismatched) == expected_fail,
+          '%d rows, expected %d (derived in this run from the subject\'s CASES table): %s'
+          % (len(mismatched), expected_fail, ' | '.join(mismatched)))
 
 
 def r6_detector_validator_load_bearing(tmp):
