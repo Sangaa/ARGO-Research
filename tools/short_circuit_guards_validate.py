@@ -91,6 +91,40 @@ def run(args):
                        capture_output=True, text=True, timeout=300)
     return p.returncode, p.stdout + p.stderr
 
+
+def _every_declared_case_ran(executed: int) -> int:
+    """Count the case keys WRITTEN in this file and compare with what ran.
+
+    Relayed to the house on 2026-12-16, from a replay tool that accepted a run
+    because every test it found had passed while whole required tests were
+    missing: the success of every test that RAN is not evidence that every
+    required test ran. This validator had the same shape. Its cases live in a
+    dict, a duplicate key drops one in silence, and the total it prints is
+    counted from the surviving dict -- so it read N/N and looked complete. That
+    is not hypothetical here: a duplicate key was found dropping a declared case
+    in this very file earlier the same day, and the report still said 28/28.
+
+    Reads its own source, so there is no number to keep in step by hand.
+    Returns the count of declared cases that never ran, 0 when none.
+    """
+    import ast as _ast, collections as _c, pathlib as _p
+    src = _p.Path(__file__).read_text(encoding="utf-8")
+    written = []
+    for node in _ast.walk(_ast.parse(src)):
+        if isinstance(node, _ast.Assign) and any(
+                isinstance(t, _ast.Name) and "CASE" in t.id.upper()
+                for t in node.targets) and isinstance(node.value, _ast.Dict):
+            written += [k.value for k in node.value.keys
+                        if isinstance(k, _ast.Constant)]
+    dropped = [k for k, c in _c.Counter(written).items() if c > 1]
+    missing = len(written) - executed
+    if dropped:
+        print("  FAIL declared case(s) dropped by a duplicate key: %s"
+              % ", ".join(sorted(dropped)))
+    elif missing:
+        print("  FAIL %d case(s) declared in this file never ran" % missing)
+    return len(dropped) or missing
+
 def main():
     if not os.path.isfile(TOOL):
         print(f"UNVERIFIED: checker not found beside this validator at {TOOL}"); return 2
@@ -125,6 +159,11 @@ def main():
     for name, ok, why in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}" + (f"  -- {why}" if not ok else ""))
     bad = [r for r in rows if not r[1]]
+    # Same shape, same guard: CASES is a dict, a duplicate key drops a declared
+    # case in silence, and the ratio below is counted from the rows that ran.
+    unrun = _every_declared_case_ran(len(CASES))
+    if unrun:
+        bad = bad + [("%d declared case(s) did not run" % unrun, False, "")]
     print(f"\n{len(rows)-len(bad)}/{len(rows)} cases behaved as required; "
           f"discriminating: {bool(rows) and not bad}")
     return 1 if bad else 0
