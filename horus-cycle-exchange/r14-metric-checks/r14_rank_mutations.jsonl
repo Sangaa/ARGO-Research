@@ -1,0 +1,4 @@
+{"arm": "clean", "error": null, "exit": 0, "stdout_matches_archive": true}
+{"arm": "ignore_rank", "error": "RuntimeError: rank mismatch: back", "exit": 1, "stdout_matches_archive": false}
+{"arm": "ignore_miss", "error": "RuntimeError: rank mismatch: front", "exit": 1, "stdout_matches_archive": false}
+{"arm": "accept_unknown", "error": "RuntimeError: unknown ID accepted: invented_prediction", "exit": 1, "stdout_matches_archive": false}

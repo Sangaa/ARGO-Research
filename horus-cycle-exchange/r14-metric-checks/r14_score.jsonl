@@ -1,0 +1,7 @@
+{"arm": "empty", "metrics": {"cases": 4, "hit_rate": "0", "irrelevant": 0, "mean_recall": "0", "missed_positive": 2, "negative_abstention": "1", "negatives": 2, "positives": 2, "precision_fixed_k": "0", "precision_returned": null, "returned": 0}}
+{"arm": "selective", "metrics": {"cases": 4, "hit_rate": "1/2", "irrelevant": 0, "mean_recall": "1/4", "missed_positive": 1, "negative_abstention": "1", "negatives": 2, "positives": 2, "precision_fixed_k": "1/12", "precision_returned": "1", "returned": 1}}
+{"arm": "broad", "metrics": {"cases": 4, "hit_rate": "1", "irrelevant": 4, "mean_recall": "1", "missed_positive": 0, "negative_abstention": "1/2", "negatives": 2, "positives": 2, "precision_fixed_k": "1/4", "precision_returned": "3/7", "returned": 7}}
+{"control": "missing", "error": "missing or extra case", "rejected": true}
+{"control": "duplicate", "error": "duplicate or too many candidates", "rejected": true}
+{"control": "overflow", "error": "duplicate or too many candidates", "rejected": true}
+{"result": "PASS", "scope": "synthetic scorer checks; not retrieval or learning evaluation"}
