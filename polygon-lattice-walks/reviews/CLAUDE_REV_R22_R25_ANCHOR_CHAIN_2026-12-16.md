@@ -273,3 +273,29 @@ this cycle's own was written to. This record and its certificates are append-onl
 under the lane's `reviews/` and change nobody's result.
 
 **Next:** R34–R36 are the lane's remaining rounds with reproduction but no individual review.
+
+## 12. Addendum, same cycle: a third guard, found by instrument after this record was merged
+
+§2 above censused R22's two crosscheck guards by hand and reported 40 non-vacuous of 252.
+Generalising that census into an instrument (`tools/short_circuit_guards.py`, proposed at
+`ARGO-Research#390`, not merged) immediately found a **third** `or`-guard in the same probe
+that the hand pass did not cover:
+
+`R22/probe.py:40`, `assert sig not in buckets or buckets[sig]==can`, **ran 84 times and
+evaluated its right operand 0 times.** At r=3 all 84 anchored third-moment laws are distinct,
+so the collision branch is never taken. R22's headline — "unique-diameter dihedral classes:
+84 distinct anchored third moment laws: 84" — therefore rests on the equality of the two
+**printed** counts, not on that assertion, which could only speak if two distinct orbits
+shared a signature and disagreed about their canonical representative. Nothing here says the
+84 is wrong; §2 confirms it independently by Burnside. It says the guard that looks like the
+injectivity check is not the thing establishing injectivity.
+
+The instrument's figures for the two guards §2 did census, `252 runs / 40 comparisons` each,
+agree exactly with the hand census, which is the cross-check that makes the new figure
+credible. `EVIDENCE CLASS: MEASURED` — runtime operand counting at main `b1b1e862677a`,
+reproducible with `python3 -I tools/short_circuit_guards.py polygon-lattice-walks/R22/probe.py`
+once that tool is merged.
+
+**A correction of my own method, not of the round:** a hand census found two of the three
+guards in one file and reported the number it had, which read as the number there was. The
+instrument exists because of that.
