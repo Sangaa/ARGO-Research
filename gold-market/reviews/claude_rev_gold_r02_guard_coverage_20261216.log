@@ -1,0 +1,33 @@
+
+[ok] A0_unmutated                                   expected: exit 0, Ran 11 tests, OK                                   measured: rc=0 ran=11 tail='OK'
+[ok] A1_site_census                                 expected: 14 failure-code sites, each textually unique               measured: sites=14 unique=14 codes=14 each_appended_once=True
+[ok] A2_record_mutation_fires                       expected: exit 1 and the record's named test among the failures      measured: rc=1 named_test_failed=True
+[ok] A3_lookalike_control_pins_nothing              expected: under the same mutation the final assertNotAlmostEqual still holds measured: CONTROL_S -0.5 MUTANT -1.666667 NOT_ALMOST_EQUAL True rc=0
+[ok] A5_classifier_positive_control                 expected: a changed forecast amplitude turns the suite red           measured: rc=1
+[ok] A6_classifier_negative_control                 expected: a comment-only change leaves the suite green               measured: rc=0
+[ok] G_approved_session_calendar_invalid            expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_approved_session_calendar_missing            expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_etf_observation_stale                        expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_issued_before_cutoff                         expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_observation_after_base                       expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_post_cutoff_release                          expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_required_feature_missing                     expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_snapshot_sha256_invalid                      expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_source_fetched_after_issue                   expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_source_metadata_missing                      expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_target_not_after_cutoff                      expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_target_not_next_calendar_sessions            expected: removal turns the suite red                                measured: suite goes red without it
+[ok] G_target_session_map_invalid                   expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] G_target_session_order_invalid                 expected: removal leaves the suite GREEN                             measured: suite goes green without it
+[ok] A4_coverage_split                              expected: every one of the 14 codes classified                       measured: 7 watched, 7 unwatched, 14 codes
+
+WATCHED   (7): approved_session_calendar_missing issued_before_cutoff post_cutoff_release required_feature_missing snapshot_sha256_invalid source_fetched_after_issue target_not_next_calendar_sessions
+UNWATCHED (7): approved_session_calendar_invalid etf_observation_stale observation_after_base source_metadata_missing target_not_after_cutoff target_session_map_invalid target_session_order_invalid
+
+GOLD_R02_GUARD_COVERAGE=PASS (21 rows, 0 not as expected)
+SCOPE: which failure codes of validate_issue the subject's own 11 tests
+  can see, measured by removing each code's emission in its own fixture
+  tree. An unwatched code is NOT a wrong guard -- every guard here was
+  read and is correct as written. It is a guard whose removal or
+  inversion this suite would not report. Says nothing about the market
+  claims of the lane, the authority of any calendar, or any source.
