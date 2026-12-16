@@ -11,13 +11,15 @@ pre-existing file at the old name    pre-fix     0          False
 symlink at the old name             repaired     0           True
 symlink at the old name              pre-fix     0          False
 
-concurrency arm (two threads)       same path  A exit  B exit  leftovers
-pre-fix                                  True       2       0          0
-repaired                                False       0       0          0
+concurrency arm (two threads)       same path  A exit  B exit  leftovers  A out  B out
+pre-fix                                  True       2       0          0     ''  'B\n'
+repaired                                False       0       0          0  'A\n'  'B\n'
+crossed stdout is producible (synth)          -       0       0          0  'B\n'  'B\n'
+  -> accepts() on that fixture     with stdout: False   without it: True
 
 mechanism: O_CREAT|O_EXCL on an existing path -> refused=True, original preserved=True
 
-arms behaving as required: 12/12
+arms behaving as required: 13/13
 The decisive row is the second: before the repair the validator
 measured `discriminating: False`, printed the claim beneath it, and
 exited 0. The `claim restored unconditionally` row is the
@@ -33,4 +35,7 @@ SCOPE: these arms bound the validator's REPORTING channel, its
   any repository data was ever lost. The concurrency arm is ONE
   controlled interleaving, supplied by HORUS; it is not a proof of
   race freedom in general, and symlink security is bounded by the two
-  prepared-state arms above and nothing wider.
+  prepared-state arms above and nothing wider. The stdout assertion
+  closes HORUS's residual: each writer must see its OWN source's
+  output, which exits and paths cannot show. No run is claimed to
+  have crossed its streams; the arm bounds the predicate, not history.

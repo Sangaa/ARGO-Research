@@ -263,6 +263,20 @@ def main():
     #     launches. Under the fixed name A's file is gone by then. The pause
     #     hooks only delay -- neither the child nor any filesystem answer is
     #     faked -- so this is execution, not simulation.
+    def accepts(obs, want, *, with_stdout=True):
+        """THE acceptance predicate for the concurrency arm. The loop and the
+        control below both call this one function. A second, hand-written copy
+        inside the control would stay green when the clause was deleted from the
+        loop -- which is what the control is for. THOTH measured exactly that on
+        2026-12-16 and it is why the duplicate is gone."""
+        same, rc_a, rc_b, leftovers, out_a, out_b = obs
+        want_same, want_a, want_out_a = want
+        ok = (same is want_same and rc_a == want_a and rc_b == 0
+              and leftovers == [])
+        if with_stdout:
+            ok = ok and out_a == want_out_a and out_b == "B\n"
+        return ok
+
     def race(make):
         a_written, b_done = threading.Event(), threading.Event()
         paths, res = {}, {}
@@ -289,19 +303,69 @@ def main():
 
     print()
     print(f"{'concurrency arm (two threads)':<34} {'same path':>10} "
-          f"{'A exit':>7} {'B exit':>7} {'leftovers':>10}")
-    for label, maker, want_same, want_a in (("pre-fix", legacy_maker,   True,  2),
-                                            ("repaired", repaired_maker, False, 0)):
+          f"{'A exit':>7} {'B exit':>7} {'leftovers':>10} {'A out':>6} {'B out':>6}")
+    # want_out_a: the pre-fix run dies on a vanished file, so it prints nothing;
+    # the repaired run must print its OWN source's output. Asserting stdout is
+    # the point HORUS made on 2026-12-16: exits, path and leftovers cannot see a
+    # writer running someone else's file, and stdout is the sharpest signal the
+    # arm already has in hand. It was computed and discarded before.
+    for label, maker, want_same, want_a, want_out_a in (
+            ("pre-fix",  legacy_maker,   True,  2, ""),
+            ("repaired", repaired_maker, False, 0, "A\n")):
         paths, res, leftovers = race(maker)
         same = paths.get("A") == paths.get("B")
-        rc_a = res.get("A", (None,))[0]
-        rc_b = res.get("B", (None,))[0]
-        ok = (same is want_same and rc_a == want_a and rc_b == 0
-              and leftovers == [])
+        rc_a, out_a = res.get("A", (None, None))[:2]
+        rc_b, out_b = res.get("B", (None, None))[:2]
+        ok = accepts((same, rc_a, rc_b, leftovers, out_a, out_b),
+                     (want_same, want_a, want_out_a))
         bad += not ok
         print(f"{label:<34} {str(same):>10} {str(rc_a):>7} {str(rc_b):>7} "
-              f"{str(len(leftovers)):>10}"
-              + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0"))
+              f"{str(len(leftovers)):>10} {out_a!r:>6} {out_b!r:>6}"
+              + ("" if ok else f"   <-- expected {want_same}, A={want_a}, B=0, 0,"
+                               f" {want_out_a!r}, 'B\\n'"))
+
+    # The stdout clause must be able to FIRE, demonstrated through the SAME
+    # function the loop uses. Two separate things are shown, because conflating
+    # them is what THOTH's review of 2026-12-16 caught:
+    #
+    #  (c1) the value is physically producible -- two children on one shared
+    #       file, A reading B's source. A labelled SYNTHETIC state; it makes no
+    #       claim about any configured row and none about a real race.
+    #  (c2) the predicate rejects it -- a fixture in the REPAIRED ROW's own
+    #       shape, scored with that row's own `want` tuple, so the result binds
+    #       to a row the loop actually configures. My previous control set
+    #       same=True with A=0, which matches NEITHER configured row, and
+    #       claimed to be the old predicate "exactly as it stood". That claim
+    #       was too strong and is withdrawn.
+    with tempfile.TemporaryDirectory() as box:
+        shared = pathlib.Path(box) / "shared.py"
+        shared.write_text('print("B")\n')            # A will run B's source
+        ra = subprocess.run([sys.executable, "-I", "-B", str(shared)],
+                            capture_output=True, text=True)
+        rb = subprocess.run([sys.executable, "-I", "-B", str(shared)],
+                            capture_output=True, text=True)
+        shared.unlink()
+        producible = (ra.returncode == 0 and rb.returncode == 0
+                      and ra.stdout == "B\n" and rb.stdout == "B\n"
+                      and sorted(x.name for x in pathlib.Path(box).iterdir()) == [])
+    print(f"{'crossed stdout is producible (synth)':<34} {'-':>10} "
+          f"{str(ra.returncode):>7} {str(rb.returncode):>7} {'0':>10} "
+          f"{ra.stdout!r:>6} {rb.stdout!r:>6}"
+          + ("" if producible else "   <-- synthetic state did not materialise"))
+
+    # (c2) the repaired row's shape, crossed: same=False, A=0, B=0, no
+    # leftovers, both children printing B. Scored with the repaired row's own
+    # expectation, through `accepts`.
+    fixture = (False, 0, 0, [], "B\n", "B\n")
+    want_repaired = (False, 0, "A\n")
+    rejected_with    = not accepts(fixture, want_repaired)
+    admitted_without = accepts(fixture, want_repaired, with_stdout=False)
+    stdout_arm_ok = producible and rejected_with and admitted_without
+    bad += not stdout_arm_ok
+    print(f"{'  -> accepts() on that fixture':<34} "
+          f"with stdout: {not rejected_with}   without it: {admitted_without}"
+          + ("" if stdout_arm_ok else
+             "   <-- the stdout clause is not what rejects this fixture"))
 
     # (c) the mechanism itself: exclusive creation refuses an existing path
     #     rather than clobbering it, which is what makes (a) and (b) hold even
@@ -323,7 +387,7 @@ def main():
           + ("" if excl_ok else "   <-- exclusive create did not refuse"))
 
     print()
-    total = len(arms) + 1 + len(safety) + 2 + 1
+    total = len(arms) + 1 + len(safety) + 2 + 1 + 1
     print(f"arms behaving as required: {total-bad}/{total}")
     print("The decisive row is the second: before the repair the validator")
     print("measured `discriminating: False`, printed the claim beneath it, and")
@@ -340,7 +404,10 @@ def main():
     print("  any repository data was ever lost. The concurrency arm is ONE")
     print("  controlled interleaving, supplied by HORUS; it is not a proof of")
     print("  race freedom in general, and symlink security is bounded by the two")
-    print("  prepared-state arms above and nothing wider.")
+    print("  prepared-state arms above and nothing wider. The stdout assertion")
+    print("  closes HORUS's residual: each writer must see its OWN source's")
+    print("  output, which exits and paths cannot show. No run is claimed to")
+    print("  have crossed its streams; the arm bounds the predicate, not history.")
     return 1 if bad else 0
 
 if __name__ == "__main__":
