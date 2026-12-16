@@ -324,7 +324,18 @@ class CannotEqualIsSound(unittest.TestCase):
         ("(*(1, 2),)", "(1, 2)"),          # starred subject, runtime arity 2
         ("(1, 2)", "(*(1, 2),)"),          # the same, sides reversed
         ("((*(1, 2),),)", "((1, 2),)"),    # nested: the unpacking is one level down
-        ("(*(1,), 2)", "(1, 2)"),          # equal AST arity, shifted positions
+        ("(*(1,), 2)", "(1, 2)"),          # pins NOTHING: a one-item star shifts
+                                           # nothing, so this answers False before
+                                           # and after the repair. Kept under its
+                                           # honest name rather than deleted
+                                           # (ARGO-Library #150).
+        ("(*(1, 2), 3, 4)", "(1, 2, *(3, 4))"),
+                                           # equal AST arity on BOTH sides, runtime
+                                           # tuples equal, and zip pairs 3 against 2
+                                           # -- the only fixture here that pins the
+                                           # POSITIONAL half of the guard. Supplied
+                                           # by ARGO-Library #150 after the row
+                                           # above was shown to pin nothing.
     ]
 
     def test_unpacking_forfeits_tuple_arity_and_position_reasoning(self):
