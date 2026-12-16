@@ -1,0 +1,43 @@
+1) the record reproduces before anything is attacked
+   the author's 12 groups         rc=0, Ran 12 tests, 0 failing  ok
+
+2) delete one condition of the screen, re-run the author's own suite
+   B1  the value is exactly a str         rc=1  fires as ERROR: test_invalid_nonces_leave_ledger_unchanged, test_invalid_trusted_authority
+   B2  the value is non-empty             rc=1  fires as FAIL: test_invalid_trusted_authority
+   B3  the value encodes to UTF-8         rc=1  fires as ERROR: test_invalid_nonces_leave_ledger_unchanged, test_invalid_trusted_authority
+   B4  the claim is exactly a dict        rc=0  STAYS GREEN
+
+   Note which arms fire as ERROR rather than FAIL. There the suite
+   notices because the call RAISES, not because it answered wrongly.
+   That is the screen's actual job -- turning a crash into a refusal --
+   and the arm measures it by the crash coming back.
+
+3) for the arms that stayed green: silent suite, or inert edit?
+   shipped:
+   {
+      "a None claim": "INVALID",
+      "a dict SUBCLASS, surrogate nonce": "INVALID",
+      "a dict, valid nonce": "RESERVED",
+      "a list claim": "INVALID",
+      "a str claim": "INVALID"
+   }
+   B4 removed:
+   {
+      "a None claim": "RAISED AttributeError",
+      "a dict SUBCLASS, surrogate nonce": "INVALID",
+      "a dict, valid nonce": "RESERVED",
+      "a list claim": "RAISED AttributeError",
+      "a str claim": "RAISED AttributeError"
+   }
+      -> the condition DOES decide these inputs, so the green
+         above is the suite having no case for them.
+
+RESULT=ACCEPT_IN_SCOPE
+MEASURED at #415 head 22797b6b332a088523785c5b20eecbc53dc34b1e, by
+  re-running the author's twelve groups from a copy of the tree, then
+  deleting one condition of the screen per arm and re-running that
+  same suite, then probing claim shapes the suite does not build.
+  NOT a claim about the malformed-tag limitation the round excludes
+  (#405), about external effects, about migration or live
+  authorization, or about loads above the eight callers the suite
+  starts.
