@@ -48,6 +48,7 @@ class EffectRecoveryTests(unittest.TestCase):
         inspected=self.r.inspect_effect('fx-prepared')
         self.assertEqual((inspected['phase'],inspected['attempt']),('PREPARED',0))
         self.assertEqual(self.r.reconcile_effect('fx-prepared',None),'READY')
+        self.assertEqual(self.r.reconcile_effect('fx-prepared',None),'READY')
         self.assertEqual(self.r.status('task-prepared'),'READY')
         retry=self.r.claim('builder',107)
         self.assertIsNotNone(retry)
