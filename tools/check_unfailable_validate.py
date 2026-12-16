@@ -116,6 +116,12 @@ MUST_NOT_FLAG = {
     "u7_starred_subject.py": "seen = {(1, 2)}\nassert (*(1, 2),) not in seen\n",
     "u7_starred_key.py": "seen = {(*(1, 2),)}\nassert (1, 2) not in seen\n",
     "u7_starred_nested.py": "seen = {((1, 2),)}\nassert ((*(1, 2),),) not in seen\n",
+    # The one case that pins the POSITIONAL half of the starred guard: equal AST
+    # arity on both sides, runtime tuples equal, zip pairs 3 against 2. Without it
+    # a detector that forfeits only on the length path keeps reasoning positionally,
+    # produces a real false proof, and passes both gates green (ARGO-Library #150).
+    "u7_starred_positional.py": ("seen = {(1, 2, *(3, 4))}\n"
+                                 "assert (*(1, 2), 3, 4) not in seen\n"),
     # Scope origin: a CHILD function's unrelated local must not become evidence
     # for a free variable the parent only reads. Two false proofs at head
     # 9fbbca27 (HERMUZ). Both raise when run.
