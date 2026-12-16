@@ -1,0 +1,5 @@
+{"arm": "erase_missing", "diagnostic_exit": 1, "error": "RuntimeError: diagnostic mismatch: substitution", "mutant_blob": "e560644c292fe254c4648ece3978fbbbcd04a25c", "original_exit": 0}
+{"arm": "erase_unexpected", "diagnostic_exit": 1, "error": "RuntimeError: diagnostic mismatch: substitution", "mutant_blob": "e8ca7ca9e091576aae4b4dc8e6f9905d1d5d3a42", "original_exit": 0}
+{"arm": "collapse_counts", "diagnostic_exit": 1, "error": "RuntimeError: diagnostic mismatch: multiplicity", "mutant_blob": "409dc6752a9e335f9ec06c1601f5b9a4a7e30436", "original_exit": 0}
+{"arm": "absent", "error": "UNVERIFIED: subject unavailable", "exit": 2}
+{"arm": "mismatch", "error": "UNVERIFIED: subject identity mismatch", "exit": 2}
