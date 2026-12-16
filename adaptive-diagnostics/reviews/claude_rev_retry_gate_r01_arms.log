@@ -1,0 +1,18 @@
+subjects pinned: 3 of 3 git blobs match the tree at live main
+
+recovered.json: 9 records, 0 carry `expected`, 0 of those are falsy (the `if (r.expected)` guard skips these)
+reconstructed.json: 4 records, 4 carry `expected`, 0 of those are falsy (the `if (r.expected)` guard skips these)
+
+[SILENT] C0 baseline, nothing mutated (must stay SILENT)
+        exit=0 passes=13 
+[FIRED] C1 stored code emits an extra value (observed half)
+        exit=1 passes=0 node:assert:150
+[FIRED] C2 stored `observed` replaced (observed half)
+        exit=1 passes=0 node:assert:150
+[FIRED] C3 stored `expected` replaced, `observed` left intact (expected half)
+        exit=1 passes=9 node:assert:150
+[SILENT] C4 re-serialised JSON, same semantics (must stay SILENT)
+        exit=0 passes=13 
+        (C5 target: R1, observed={'total': 15435, 'UNSAT': 7595, 'INCOMPLETE': 7435, 'PASS': 405, 'violations': 0}, expected set to 0)
+[SILENT] C5 `expected` set to falsy 0 while `observed` stays right
+        exit=0 passes=13 

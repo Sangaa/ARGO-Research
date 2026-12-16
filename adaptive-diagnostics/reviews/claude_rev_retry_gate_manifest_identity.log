@@ -1,0 +1,14 @@
+[ok]   thoth_r13.py 1254B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r14.py 1409B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r15.py 1669B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r16.py 2308B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r17.py 1342B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r18.py 1589B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r19.py 1500B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r20.py 1312B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r21.py 1814B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r22.py 1252B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r23.py 1621B sha256+blob+bytes all match (exit 0)
+[ok]   thoth_r24.py 2250B sha256+blob+bytes all match (TIMEOUT)
+
+MANIFEST IDENTITY: 12 of 12 records match on all three channels
