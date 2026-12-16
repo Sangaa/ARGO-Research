@@ -30,11 +30,37 @@ import ast, pathlib, sys
 SKIP_DIRS = {"__pycache__", ".git"}
 
 
+def _zero_literal(node) -> bool:
+    """A literal that exits successfully: 0 or None."""
+    return isinstance(node, ast.Constant) and node.value in (0, None)
+
+
 def can_fail(tree: ast.AST) -> bool:
+    """Whether a failing exit path EXISTS anywhere in the file.
+
+    Two mechanisms below were added on 2026-12-16 after another seat ran six
+    cases against this tool and compared its verdict with the real exit code.
+    `subprocess.run(..., check=True)` exits 1 and `os._exit(4)` exits 4, and
+    this tool said neither had any failing path. Both reproduce exactly. Its
+    third case, `raise SystemExit(0)`, exposed the opposite error and is fixed
+    here too: a bare `SystemExit` name was taken as a failing path regardless of
+    its argument, so a deliberate successful exit read as a failure path. The
+    syntactic limit it illustrates -- that a name says nothing about the value
+    raised through it -- is real and is now narrowed, not removed.
+    """
     for n in ast.walk(tree):
-        if isinstance(n, (ast.Assert, ast.Raise)):
+        if isinstance(n, ast.Assert):
             return True
-        if isinstance(n, ast.Name) and n.id == "SystemExit":
+        if isinstance(n, ast.Raise):
+            # `raise SystemExit(0)` ends the process successfully; anything else
+            # raised, including a bare `raise`, can fail.
+            exc = n.exc
+            if isinstance(exc, ast.Call) and \
+                    (getattr(exc.func, "id", None) or getattr(exc.func, "attr", None)) == "SystemExit":
+                if exc.args and _zero_literal(exc.args[0]):
+                    continue
+                if not exc.args:
+                    continue                    # SystemExit() exits 0
             return True
         if isinstance(n, ast.Call):
             f = n.func
@@ -44,10 +70,15 @@ def can_fail(tree: ast.AST) -> bool:
                 return True                      # exits non-zero on failure
             if name in ("check_call", "check_output", "check_returncode"):
                 return True
+            if name == "run" and any(
+                    kw.arg == "check" and isinstance(kw.value, ast.Constant)
+                    and kw.value.value is True for kw in n.keywords):
+                return True                      # subprocess.run(check=True) raises
+            if name == "_exit" and n.args and not _zero_literal(n.args[0]):
+                return True                      # os._exit(4) leaves 4, no unwinding
             if name == "exit" and n.args:
-                a = n.args[0]
                 # sys.exit(0) and sys.exit() cannot fail; sys.exit(main()) can
-                if not (isinstance(a, ast.Constant) and a.value in (0, None)):
+                if not _zero_literal(n.args[0]):
                     return True
     return False
 

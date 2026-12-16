@@ -19,7 +19,9 @@ anchor-uniqueness check, and none of them separates the two ways an arm can come
 back green. So this makes the distinction mechanical:
 
   FIRES                the subject fails under the mutation. The guard is real.
-  UNGUARDED            the subject still passes and its output CHANGED.
+  UNGUARDED            the subject still passes and its output CHANGED, on
+                       stdout OR stderr. Watching stdout alone missed a real
+                       change and called it inert; reported 2026-12-16.
                        Behaviour moved and nothing caught it. This is a finding.
   NO_OBSERVABLE_CHANGE the subject still passes and its output is byte-identical
                        to the untreated run.
@@ -71,7 +73,15 @@ to the copy, so `__file__`-relative siblings still resolve and NOTHING in the
 repository is modified. `{subject}` in the command is replaced by the path of
 the copy.
 
+  NOT_RUNNABLE         the mutated subject does not parse, so the arm NEVER RAN
+                       and says nothing about any guard. Added 2026-12-16: a
+                       seat mutated a program containing NO guard into a syntax
+                       error and this tool answered FIRES. Reproduced exactly.
+                       Calling a crash a guard firing is this tool's own defect
+                       class, one level up, and it is never a finding either way.
+
 EXIT: 0 PASS (>=1 FIRES, 0 UNGUARDED) | 1 FLAGGED (>=1 UNGUARDED) | 2 UNVERIFIED.
+A NOT_RUNNABLE arm counts towards neither: it is a broken arm, not a result.
 
 SCOPE. It reports whether each described mutation changes the subject's exit or
 its output. It does not know whether a mutation is the RIGHT one to write, it
@@ -79,6 +89,7 @@ cannot tell a guard from an accident of ordering, and a PASS here bounds only
 the arms the reviewer thought of.
 """
 import argparse
+import ast
 import json
 import shutil
 import subprocess
@@ -92,6 +103,7 @@ MAX_BYTES = 8_000_000
 FIRES = 'FIRES'
 NO_CHANGE = 'NO_OBSERVABLE_CHANGE'
 UNGUARDED = 'UNGUARDED'
+NOT_RUNNABLE = 'NOT_RUNNABLE'
 
 
 class Unverified(Exception):
@@ -125,30 +137,32 @@ def _run(command, subject_copy, timeout):
         raise Unverified('the subject did not finish inside %ss' % timeout)
     except OSError as exc:
         raise Unverified('the subject could not be executed: %s' % exc)
-    return proc.returncode, proc.stdout
+    return proc.returncode, proc.stdout, proc.stderr
 
 
 def _baseline(subject, command, timeout):
     """Run the untreated subject twice. Both the pass and the reproducibility of
     its output are preconditions, not findings."""
     outs = []
+    errs = []
     for _ in range(2):
         tmp, copy = _copy_subject_dir(subject)
         try:
-            rc, out = _run(command, copy, timeout)
+            rc, out, err = _run(command, copy, timeout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         if rc != 0:
             raise Unverified('the untreated subject exits %d; a subject that does '
                              'not pass cannot show a guard biting' % rc)
         outs.append(out)
-    if outs[0] != outs[1]:
+        errs.append(err)
+    if outs[0] != outs[1] or errs[0] != errs[1]:
         raise Unverified('the untreated subject prints different bytes on two runs, '
                          'so INERT and UNGUARDED cannot be separated by output here')
-    return outs[0]
+    return outs[0], errs[0]
 
 
-def _drive_arm(subject, command, timeout, arm, baseline_out):
+def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
     label = arm.get('label') or '<unlabelled>'
     for key in ('old', 'new'):
         if not isinstance(arm.get(key), str) or (key == 'old' and not arm['old']):
@@ -158,20 +172,36 @@ def _drive_arm(subject, command, timeout, arm, baseline_out):
     if hits != 1:
         raise Unverified('arm %r anchors on text occurring %d times, not once; '
                          'the mutation is not the one described' % (label, hits))
+    mutated_text = text.replace(arm['old'], arm['new'])
+    # A mutation that leaves the subject unparseable has not been TESTED: the
+    # file never ran, so nothing can be said about any guard in it. Reported
+    # 2026-12-16 by another seat, who mutated a program containing no guard at
+    # all into a syntax error and got FIRES. Reproduced exactly. Calling a crash
+    # a guard firing is this tool's own defect class, one level up.
+    try:
+        ast.parse(mutated_text)
+    except SyntaxError as exc:
+        return {'label': label, 'verdict': NOT_RUNNABLE, 'exit': None,
+                'output_changed': None, 'stderr_changed': None,
+                'detail': 'the mutated subject does not parse (%s); the arm was '
+                          'never run, so it says nothing about any guard'
+                          % type(exc).__name__}
     tmp, copy = _copy_subject_dir(subject)
     try:
-        copy.write_text(text.replace(arm['old'], arm['new']), encoding='utf-8')
-        rc, out = _run(command, copy, timeout)
+        copy.write_text(mutated_text, encoding='utf-8')
+        rc, out, err = _run(command, copy, timeout)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    out_changed = out != baseline_out
+    err_changed = err != baseline_err
     if rc != 0:
         verdict = FIRES
-    elif out == baseline_out:
-        verdict = NO_CHANGE
-    else:
+    elif out_changed or err_changed:
         verdict = UNGUARDED
+    else:
+        verdict = NO_CHANGE
     return {'label': label, 'verdict': verdict, 'exit': rc,
-            'output_changed': out != baseline_out}
+            'output_changed': out_changed, 'stderr_changed': err_changed}
 
 
 def evaluate(spec_path):
@@ -198,12 +228,26 @@ def evaluate(spec_path):
     if not isinstance(timeout, int) or timeout <= 0:
         raise Unverified('timeout must be a positive integer')
 
-    baseline_out = _baseline(subject, command, timeout)
-    results = [_drive_arm(subject, command, timeout, arm, baseline_out) for arm in arms]
-    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0}
+    baseline_out, baseline_err = _baseline(subject, command, timeout)
+    results = [_drive_arm(subject, command, timeout, arm, baseline_out,
+                          baseline_err) for arm in arms]
+    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0}
     for row in results:
         counts[row['verdict']] += 1
     if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
+        # Two different nothings, and saying "unchanged" for both was wrong: an
+        # arm that does not parse changed nothing because it NEVER RAN, which is
+        # a broken arm rather than an inert one. Introduced by the NOT_RUNNABLE
+        # fix on 2026-12-16 and caught the same day by its own control.
+        if counts[NOT_RUNNABLE] == len(results):
+            raise Unverified('all %d arm(s) left the subject unparseable, so none '
+                             'of them ran; they are broken arms and prove nothing '
+                             'about any guard' % len(results))
+        if counts[NOT_RUNNABLE]:
+            raise Unverified('%d of %d arm(s) left the subject unparseable and the '
+                             'rest changed neither its exit nor its output, so this '
+                             'arm set has no demonstrated power'
+                             % (counts[NOT_RUNNABLE], len(results)))
         raise Unverified('all %d arm(s) left the subject\'s exit and output '
                          'unchanged, so this arm set has no demonstrated power '
                          'and proves nothing about any guard' % len(results))
@@ -232,8 +276,10 @@ def main(argv=None):
                   % (row['verdict'], row['exit'], row['output_changed'], row['label']))
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
-        print('  %d fires, %d with no observable change, %d unguarded, over %d arm(s)'
-              % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], len(report['arms'])))
+        print('  %d fires, %d with no observable change, %d unguarded, '
+              '%d not runnable, over %d arm(s)'
+              % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[NOT_RUNNABLE],
+                 len(report['arms'])))
         print('SCOPE: whether each DESCRIBED mutation moves the subject\'s exit or '
               'output.\n  Not whether the right mutations were written, and not a '
               'statement about any\n  guard the reviewer did not attack. '
