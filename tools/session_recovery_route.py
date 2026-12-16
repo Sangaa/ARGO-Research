@@ -51,11 +51,17 @@ def route(data):
             values.append((set(resources), set(deps)))
         if values and all(x == values[0] for x in values):
             footprint[tid] = values[0]
-    # An unknown affected footprint could overlap any task.
-    if any(t not in footprint for t in affected):
+    # A missing old task has an unresolved disposition even when strict
+    # resume returned early for a different unresolved attempt. An unknown
+    # footprint in either quarantine seed must fail closed BEFORE traversal;
+    # the closure reads footprint[q] for every quarantined task.
+    missing_old = old_tasks.keys() - new_tasks.keys()
+    quarantined_seed = set(affected) | set(missing_old)
+    if any(t not in footprint for t in quarantined_seed):
         out["status"] = "INDEPENDENCE_UNESTABLISHED"
+        out["excluded"] = sorted(all_ids - footprint.keys())
         return out
-    quarantine = set(affected)
+    quarantine = quarantined_seed
     # Compute transitive closure of resource overlap and declared dependencies
     # in BOTH directions. This conservative model may over-quarantine.
     changed = True
