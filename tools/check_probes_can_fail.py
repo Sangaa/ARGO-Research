@@ -30,9 +30,31 @@ import ast, pathlib, sys
 SKIP_DIRS = {"__pycache__", ".git"}
 
 
-def _zero_literal(node) -> bool:
-    """A literal that exits successfully: 0 or None."""
-    return isinstance(node, ast.Constant) and node.value in (0, None)
+def _zero_literal(node, allow_none: bool = True) -> bool:
+    """A literal that exits SUCCESSFULLY: None, or an int equal to zero.
+
+    Numeric equality is not exit behaviour. `0.0 == 0` and `0j == 0` are both
+    true in Python, but CPython prints a non-integer argument to stderr and
+    exits 1, so `raise SystemExit(0.0)` fails while `raise SystemExit(0)`
+    succeeds. The first version of this helper, written earlier the same day,
+    compared with `in (0, None)` and therefore called all three successful.
+    Found by HORUS on 2026-12-16 by running seven exit values and putting the
+    real exit code beside each verdict; reproduced here before repair, three
+    wrong of seven. `bool` is an int subclass and `SystemExit(False)` really
+    does exit 0, so it is deliberately still accepted.
+    """
+    if not isinstance(node, ast.Constant):
+        return False
+    v = node.value
+    if v is None:
+        # API-specific, which is the same lesson one level further in.
+        # `SystemExit(None)` and `sys.exit(None)` exit 0; `os._exit(None)` wants
+        # an integer, raises TypeError and exits 1. Reported in the same hour as
+        # the three above, reproduced here, and the reason it is a parameter
+        # rather than a constant: "None means success" is true of one API and
+        # false of the other.
+        return allow_none
+    return isinstance(v, int) and v == 0
 
 
 def can_fail(tree: ast.AST) -> bool:
@@ -48,6 +70,31 @@ def can_fail(tree: ast.AST) -> bool:
     syntactic limit it illustrates -- that a name says nothing about the value
     raised through it -- is real and is now narrowed, not removed.
     """
+    # A renamed function is the same function. `from sys import exit as bye`
+    # then `bye(7)` really does exit 7, and matching on the written name alone
+    # missed it -- reported against this tool on 2026-12-16 together with two
+    # more alias shapes, all four reproduced before repair. Map each local name
+    # back to the one this walk matches on. `import sys as system` already
+    # worked, because the attribute `exit` survives the module rename.
+    aliases = {}
+    _WATCHED = {("sys", "exit"): "exit", ("os", "_exit"): "_exit",
+                ("sys", "exc_info"): None}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom):
+            for a in n.names:
+                canon = _WATCHED.get((n.module or "", a.name))
+                if canon:
+                    aliases[a.asname or a.name] = canon
+        elif isinstance(n, ast.Assign) and isinstance(n.value, ast.Attribute):
+            # `quit_now = os._exit` -- the one indirect shape cheap to see. A
+            # name taken from a dict, a getattr or a partial is NOT seen, and
+            # that limit is stated in the scope note rather than papered over.
+            canon = _WATCHED.get((getattr(n.value.value, "id", ""), n.value.attr))
+            if canon:
+                for t in n.targets:
+                    if isinstance(t, ast.Name):
+                        aliases[t.id] = canon
+
     for n in ast.walk(tree):
         if isinstance(n, ast.Assert):
             return True
@@ -65,6 +112,8 @@ def can_fail(tree: ast.AST) -> bool:
         if isinstance(n, ast.Call):
             f = n.func
             name = getattr(f, "id", None) or getattr(f, "attr", None)
+            if isinstance(f, ast.Name) and f.id in aliases:
+                name = aliases[f.id]
             owner = getattr(getattr(f, "value", None), "id", "")
             if name == "main" and owner == "unittest":
                 return True                      # exits non-zero on failure
@@ -74,7 +123,7 @@ def can_fail(tree: ast.AST) -> bool:
                     kw.arg == "check" and isinstance(kw.value, ast.Constant)
                     and kw.value.value is True for kw in n.keywords):
                 return True                      # subprocess.run(check=True) raises
-            if name == "_exit" and n.args and not _zero_literal(n.args[0]):
+            if name == "_exit" and n.args and not _zero_literal(n.args[0], allow_none=False):
                 return True                      # os._exit(4) leaves 4, no unwinding
             if name == "exit" and n.args:
                 # sys.exit(0) and sys.exit() cannot fail; sys.exit(main()) can
@@ -158,6 +207,13 @@ def main(argv) -> int:
     print("SCOPE: whether a failing path EXISTS. Not whether it is reached, and")
     print("  not whether any verdict follows from the numbers -- that is")
     print("  semantic and a parser cannot see it.")
+    print("  It reads names, so a call reached through a dict, a getattr or a")
+    print("  partial is not seen, nor is a method merely spelled `exit`, which")
+    print("  is counted as an exit it is not. Both errors run the SAME way: a")
+    print("  file is called blind when it is not, so this count OVER-states the")
+    print("  blind population and a nonzero result is a list to read, never a")
+    print("  proof. The opposite error -- calling a blind probe healthy -- is")
+    print("  the one that would matter, and is what every control here pins.")
     return 1 if blind else 0
 
 

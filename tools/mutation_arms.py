@@ -104,6 +104,7 @@ FIRES = 'FIRES'
 NO_CHANGE = 'NO_OBSERVABLE_CHANGE'
 UNGUARDED = 'UNGUARDED'
 NOT_RUNNABLE = 'NOT_RUNNABLE'
+CRASHED = 'CRASHED'
 
 
 class Unverified(Exception):
@@ -138,6 +139,29 @@ def _run(command, subject_copy, timeout):
     except OSError as exc:
         raise Unverified('the subject could not be executed: %s' % exc)
     return proc.returncode, proc.stdout, proc.stderr
+
+
+_GUARD_EXCEPTIONS = ('SystemExit', 'AssertionError')
+
+
+def _uncaught_exception(err):
+    """The exception name if stderr ends in an uncaught traceback, else None.
+
+    A deliberate refusal -- `raise SystemExit("guard: ...")` or a failed
+    `assert` -- is a guard doing its job. Any other uncaught exception means the
+    mutation broke the subject rather than tripping anything.
+
+    This reads stderr, so it is a HEURISTIC and its error is one-directional: a
+    guard that raises a custom exception type of its own is misread as a crash,
+    which under-claims. It never turns a crash into a refusal.
+    """
+    if 'Traceback (most recent call last):' not in err:
+        return None
+    for line in reversed([l for l in err.splitlines() if l.strip()]):
+        name = line.split(':', 1)[0].strip()
+        if name and not line.startswith((' ', '\t')) and name[0].isalpha():
+            return None if name in _GUARD_EXCEPTIONS else name
+    return None
 
 
 def _baseline(subject, command, timeout):
@@ -194,14 +218,26 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
         shutil.rmtree(tmp, ignore_errors=True)
     out_changed = out != baseline_out
     err_changed = err != baseline_err
-    if rc != 0:
+    crash = _uncaught_exception(err)
+    if rc != 0 and crash:
+        # SEMER, 2026-12-16: "do not count a program exception as a valid
+        # refusal from the guard". Reproduced -- a mutation that made the
+        # subject raise TypeError scored FIRES, identical to a real refusal,
+        # and the tool published PASS on it. A crash proves the mutation
+        # reached running code and nothing more.
+        verdict = CRASHED
+    elif rc != 0:
         verdict = FIRES
     elif out_changed or err_changed:
         verdict = UNGUARDED
     else:
         verdict = NO_CHANGE
-    return {'label': label, 'verdict': verdict, 'exit': rc,
-            'output_changed': out_changed, 'stderr_changed': err_changed}
+    row = {'label': label, 'verdict': verdict, 'exit': rc,
+           'output_changed': out_changed, 'stderr_changed': err_changed}
+    if verdict == CRASHED:
+        row['detail'] = ('the subject raised %s; an uncaught exception is not a '
+                         'guard refusing' % crash)
+    return row
 
 
 def evaluate(spec_path):
@@ -231,7 +267,8 @@ def evaluate(spec_path):
     baseline_out, baseline_err = _baseline(subject, command, timeout)
     results = [_drive_arm(subject, command, timeout, arm, baseline_out,
                           baseline_err) for arm in arms]
-    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0}
+    counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0,
+              CRASHED: 0}
     for row in results:
         counts[row['verdict']] += 1
     if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
@@ -248,6 +285,21 @@ def evaluate(spec_path):
                              'rest changed neither its exit nor its output, so this '
                              'arm set has no demonstrated power'
                              % (counts[NOT_RUNNABLE], len(results)))
+        # A third nothing, for the same reason as the second. An arm that made
+        # the subject crash DID change its exit and its output, so saying
+        # "unchanged" of it is false; what it failed to do is show a guard
+        # refusing. Added with the CRASHED verdict on 2026-12-16 after SEMER's
+        # review, and caught the same hour by this tool's own control, which is
+        # how the NOT_RUNNABLE message was caught before it.
+        if counts[CRASHED] == len(results):
+            raise Unverified('all %d arm(s) made the subject crash rather than '
+                             'showing a guard refuse, so this arm set '
+                             'demonstrates no guard' % len(results))
+        if counts[CRASHED]:
+            raise Unverified('%d of %d arm(s) made the subject crash rather than '
+                             'showing a guard refuse, and the rest changed neither '
+                             'its exit nor its output, so this arm set has no '
+                             'demonstrated power' % (counts[CRASHED], len(results)))
         raise Unverified('all %d arm(s) left the subject\'s exit and output '
                          'unchanged, so this arm set has no demonstrated power '
                          'and proves nothing about any guard' % len(results))
@@ -277,9 +329,9 @@ def main(argv=None):
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
         print('  %d fires, %d with no observable change, %d unguarded, '
-              '%d not runnable, over %d arm(s)'
+              '%d not runnable, %d crashed, over %d arm(s)'
               % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[NOT_RUNNABLE],
-                 len(report['arms'])))
+                 c[CRASHED], len(report['arms'])))
         print('SCOPE: whether each DESCRIBED mutation moves the subject\'s exit or '
               'output.\n  Not whether the right mutations were written, and not a '
               'statement about any\n  guard the reviewer did not attack. '

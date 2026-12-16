@@ -70,6 +70,36 @@ def case(label, subject_text, arms, expect_exit, expect_token, command=None,
 
 
 # --- the three verdicts -----------------------------------------------------
+
+# SEMER, 2026-12-16, reviewing this tool against HERMUZ's R10-R12 and routed to
+# CLAUDE by name: "do not count a program exception as a valid refusal from the
+# guard". Reproduced before the repair -- a mutation that makes the subject
+# raise TypeError exits nonzero and changes its output, so the tool scored it
+# FIRES and published MUTATION_ARMS=PASS. A crash is not a guard. The arm must
+# be named CRASHED and must not be counted as evidence that the guard bites.
+#
+# This reads stderr for an uncaught traceback, so it is a HEURISTIC, and its
+# error runs one way only: a guard that raises a custom exception of its own is
+# read as a crash, which under-claims. It never turns a crash into a refusal.
+case('a crash is not the guard refusing: CRASHED', GUARDED,
+     [{'label': 'the arithmetic raises instead of guarding',
+       'old': 'return n * 2', 'new': 'return n * "x" * None'}],
+     2, 'crash rather than showing a guard refuse')
+
+# A crashing arm beside a real one: the run still passes on the strength of the
+# arm that fires, and the crash is named rather than counted as a second proof.
+case('a crash beside a real guard is named, not counted', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'},
+      {'label': 'the arithmetic raises instead of guarding',
+       'old': 'print("values=%s" % values)', 'new': 'print("v=%s" % (values + 1))'}],
+     0, '"verdict": "CRASHED"')
+
+# Beside it, the guard that really does bite must still read FIRES, so the new
+# verdict cannot be won by calling every nonzero exit a crash.
+case('a real guard still FIRES beside the crash rule', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     0, '"verdict": "FIRES"')
+
 case('a real guard, broken: FIRES', GUARDED,
      [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
      0, '"verdict": "FIRES"')
@@ -186,10 +216,13 @@ def main():
             print('      output: %s' % out.strip().replace('\n', ' | ')[:300])
     total = len(CASES)
     print('\ndiscriminating: %s  (%d/%d)' % (ok == total, ok, total))
-    print('SCOPE: that the tool separates FIRES / UNGUARDED / NO_OBSERVABLE_CHANGE '
-          'on\n  these fixtures and refuses on these seven conditions. NOT that '
-          'NO_OBSERVABLE_CHANGE\n  means the mutation was inert -- the tool says why '
-          'it cannot -- and not a claim\n  about any review that uses it.')
+    print('SCOPE: that the tool separates FIRES / UNGUARDED / NO_OBSERVABLE_CHANGE /'
+          '\n  NOT_RUNNABLE / CRASHED on these fixtures, and refuses with an honest '
+          'reason on\n  each refusal condition exercised above. NOT that '
+          'NO_OBSERVABLE_CHANGE means the\n  mutation was inert -- the tool says why '
+          'it cannot -- not that CRASHED catches every\n  crash, since it reads '
+          'stderr for an uncaught traceback and a guard raising its own\n  exception '
+          'type is read as a crash, and not a claim about any review that uses it.')
     return 0 if ok == total else 1
 
 
