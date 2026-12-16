@@ -151,10 +151,17 @@ def main():
         for name, src, want_rc, want_cls in POSITIVE:
             p = write(tmp, name, src)
             rc, out = run([p])
+            # The summary verdict is asserted as well as the detail lines. Found
+            # 2026-12-16 by mutation before merge: changing the tool's printed
+            # RESULT=FLAGGED to RESULT=CLEAN left this validator green, because
+            # the positive cases read only the class lines and the exit code. A
+            # tool that flags items, exits 1 and prints CLEAN is exactly the
+            # defect this suite exists to find.
             ok = (rc == want_rc) and (want_cls is not None) and \
-                 any(l.startswith(want_cls + "  ") for l in out.splitlines())
-            results.append((ok, f"{name} -> expect exit {want_rc} and a {want_cls} "
-                                f"line; got exit {rc}"))
+                 any(l.startswith(want_cls + "  ") for l in out.splitlines()) and \
+                 ("RESULT=FLAGGED" in out)
+            results.append((ok, f"{name} -> expect exit {want_rc}, a {want_cls} "
+                                f"line and RESULT=FLAGGED; got exit {rc}"))
         for name, src in NEGATIVE:
             p = write(tmp, name, src)
             rc, out = run([p])
