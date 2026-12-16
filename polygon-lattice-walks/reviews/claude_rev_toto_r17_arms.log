@@ -1,0 +1,14 @@
+  FIRES      exit=1   output_changed=True   C1 the phi^2 edge admitted: 3B>=A becomes 3B>A
+  FIRES      exit=1   output_changed=True   C2 residue degree at p = 4 mod 5 wrong: f becomes 4 instead of 2
+  FIRES      exit=1   output_changed=True   C3 unit-group order wrong: h starts at 5 instead of 10
+  FIRES      exit=1   output_changed=True   C4 ideal count off by one in the exponent: comb(e//f+g-1,g-1) -> comb(e//f+g,g-1)
+  FIRES      exit=1   output_changed=True   C5 the rho coordinate map perturbed in one place
+  UNGUARDED  exit=0   output_changed=True   C6 pentagon collision normalisation displaced by one power of five
+MUTATION_ARMS=FLAGGED
+  5 fires, 0 with no observable change, 1 unguarded, over 6 arm(s)
+SCOPE: whether each DESCRIBED mutation moves the subject's exit or output.
+  Not whether the right mutations were written, and not a statement about any
+  guard the reviewer did not attack. NO_OBSERVABLE_CHANGE is a BOUNDED_PROXY
+  for inertness, not proof of it: a gap in a quantity the subject never prints
+  lands in that class. It is never reported as a finding and never
+  publishes a PASS on its own.

@@ -1,0 +1,50 @@
+== 0. identity, asserted before a single arm is run ==
+  PASS  repaired blob == 7bf1d8f41cf10ec8fadafff0fb8b99408b7f8744
+  PASS  original blob == bbb3b87b7ec47da7d5c0f9e943c6e6aa3a67a0ee
+  PASS  archive blob == bf774aeeb9841ea6b92f48a690cff70805ce4413
+  PASS  pinned package present   [package.zip]
+== 1. positive controls: both sources reproduce the archive unmutated ==
+  PASS  repaired unmutated exits 0   [exit 0]
+  PASS  repaired unmutated empty stderr
+  PASS  repaired unmutated prints 20 lines   [20 lines]
+  PASS  repaired unmutated stdout byte-identical to archive
+  PASS  original unmutated exits 0   [exit 0]
+  PASS  original unmutated empty stderr
+  PASS  original unmutated prints 20 lines   [20 lines]
+  PASS  original unmutated stdout byte-identical to archive
+== 2. the round's own stated falsifier: both threshold conditions dropped ==
+   HORUS predicts repaired exit 1 / original exit 0
+   repaired  exit=1 lines=19  RuntimeError: unexpected candidate for removed-target fixture
+   original  exit=0 lines=20  
+  PASS  2. the round's own stated falsifier: both threshold conditions dropped: repaired fire as predicted   [exit 1]
+  PASS  2. the round's own stated falsifier: both threshold conditions dropped: original pass as predicted   [exit 0]
+  PASS  2. the round's own stated falsifier: both threshold conditions dropped: original exited 0 while its OUTPUT changed   [11 of 20 lines differ]
+== 3. dead matcher: the threshold made unreachable, so nothing is ever retrieved ==
+   arm absent from the record: an engine that returns NOTHING for every query
+   repaired  exit=1 lines=19  RuntimeError: present target missing
+   original  exit=0 lines=20  
+  PASS  3. dead matcher: the threshold made unreachable, so nothing is ever retrieved: repaired fire as predicted   [exit 1]
+  PASS  3. dead matcher: the threshold made unreachable, so nothing is ever retrieved: original pass as predicted   [exit 0]
+  PASS  3. dead matcher: the threshold made unreachable, so nothing is ever retrieved: original exited 0 while its OUTPUT changed   [14 of 20 lines differ]
+== 4. exclusion filter disabled: the one defect the OLD assertion could catch ==
+   asks whether the repair kept the superseded assertion's coverage
+   repaired  exit=1 lines=19  RuntimeError: unexpected candidate for removed-target fixture
+   original  exit=1 lines=19  RuntimeError: absent target returned
+  PASS  4. exclusion filter disabled: the one defect the OLD assertion could catch: repaired fire as predicted   [exit 1]
+  PASS  4. exclusion filter disabled: the one defect the OLD assertion could catch: original fire as predicted   [exit 1]
+== 5. inert control: a comment reworded, semantics untouched ==
+   must stay silent; establishes that a silent arm above would read as INERT
+   repaired  exit=0 lines=20  
+   original  exit=0 lines=20  
+  PASS  5. inert control: a comment reworded, semantics untouched: no observable change anywhere -- INERT mutation, not a missing guard
+== 6. scope: a collapse that spares the fixture and breaks the other 17 queries ==
+   the in-script control is a point check on CASES[4]; this is its boundary
+   repaired  exit=0 lines=20  
+  PASS  6. scope: a collapse that spares the fixture and breaks the other 17 queries: repaired pass as predicted   [exit 0]
+  PASS  6. scope: a collapse that spares the fixture and breaks the other 17 queries: repaired exited 0 while its OUTPUT changed   [13 of 20 lines differ]
+
+failed: 0
+REMOVED_TARGET_CONTROL=PASS
+SCOPE: exit behaviour of two sources under six named mutations, and reproduction
+  against the archived stdout. Says nothing about whether R12's reported retrieval
+  figures are the right measurement of anything.

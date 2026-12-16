@@ -1,0 +1,17 @@
+q=1: 4 simple paths enumerated
+q=2: 13 simple paths enumerated
+q=3: 44 simple paths enumerated
+q=4: 149 simple paths enumerated
+q=5: 504 simple paths enumerated
+q=6: 1705 simple paths enumerated
+q=7: 5768 simple paths enumerated
+544 states checked by leading principal minors
+R31 asymptotics, unasserted in its probe:
+   q        C_q         q*P_q      C/(qP)   [limits 1/48=0.0208333, 1/16=0.0625, 1/3]
+     128  0.021155039  0.062011719  0.34114583
+     512  0.020914475  0.062377930  0.33528646
+    2048  0.020853663  0.062469482  0.33382161
+    8192  0.020838419  0.062492371  0.33345540
+   32768  0.020834605  0.062498093  0.33336385
+arms evaluated: 1367
+[RESULT] AGREE: 1367/1367 independent arms reproduce R30 and R31

@@ -1,0 +1,15 @@
+baseline horus_r07.py: exit 0 | counterexample: connected maximum 2, global maximum 4 | positive-witness comparisons 10875
+baseline horus_r08.py: exit 0 | exhaustive topology comparisons 10875 rejected 9605 | larger path/cycle comparisons 1000 PASS
+
+A1 drop cycle wrap-around charge       FIRED       exit 1: assert solve(N,w,c,k)==brute(N,w,c,k)
+A2 drop predecessor charge             FIRED       exit 1: assert r==brute(N,w,c,k),(N,w,c,k,r);count+=1
+A3 widen owner limit 3 -> 4            NOT-FIRED   exit 0 [expected: nothing: redundant with the degree test]
+A4 widen degree limit 2 -> 3           FIRED       exit 1: assert r==brute(N,w,c,k),(N,w,c,k,r);count+=1
+A5 budget test <= -> <                 FIRED       exit 1: assert r==brute(N,w,c,k),(N,w,c,k,r);count+=1
+A6 small-component cutoff 3 -> 2       NOT-FIRED   exit 0 [expected: nothing falsifying: routes 1,324 size-3 components from enumeration to the DP, and the DP is also correct there]
+A7 drop the domain guard               NOT-FIRED   exit 0 [expected: nothing: the guard is not exercised by R08's own loops]
+A8 break the budget cutoff             FIRED       exit 1: assert (r[0]>0)==(brute(N,w,c,k)>0);count+=1
+A9 brute oracle budget <= -> <         FIRED       exit 1: assert
+
+fired 6 / other 3 / total 9
+[RESULT] 6 falsifying mutations caught at their intended assertion; A3 inert, A6 non-falsifying, A7 an unexercised guard -- classified, not gaps

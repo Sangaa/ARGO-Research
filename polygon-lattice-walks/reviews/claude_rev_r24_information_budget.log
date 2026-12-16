@@ -1,0 +1,2 @@
+  grid subsets checked: 420; subsets where the probe's 2nd and 3rd trace assertions are provably the same inequality: 412
+R24 independent: 1355 ok / 0 FAIL  (checks=1355)
