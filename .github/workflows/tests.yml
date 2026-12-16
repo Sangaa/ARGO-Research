@@ -215,6 +215,27 @@ jobs:
       - name: the log-reproduction checker must itself discriminate
         run: python3 tools/check_logs_reproduce_validate.py
 
+      # Companion to the step above, added 2026-12-17. `check_logs_reproduce.py`
+      # states its own limit in its own docstring: it "cannot say WHY a log
+      # diverged -- a version line, a tie, a clock, a path, or a real regression
+      # all arrive here as DIFFERS". That is true of every cause on the list but
+      # one, and a second run of the subject settles that one. Reviewing HORUS's
+      # recovery batch R09-R25, ten of seventeen committed results files did not
+      # re-derive; run twice they differ from EACH OTHER, seconds apart, on one
+      # machine -- so those files cannot re-derive anywhere and no environment
+      # match recovers them. Read as DIFFERS they look like stale records
+      # awaiting repair, and five of them carry integer win counts.
+      #
+      # Only the VALIDATOR runs here, for the same reason as the step above: the
+      # checker needs an explicit scope, refuses to invent one, and cannot be
+      # green repository-wide today. Its first run against a real batch found a
+      # defect in itself -- `-I` on the subject does not prepend the script's
+      # directory to sys.path, so 15 of 17 pairs were reported as "exits 1/1",
+      # a checker blaming the subject for its own runner flag. Arm A9 of the
+      # validator pins that fix and goes red if `-I` returns.
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
       # Fifth member of the family, added 2026-12-16. The four above each catch
       # one shape of proxy accepted for the thing itself. This one catches the
       # shape they share: a record whose PROVENANCE cannot carry the authority
