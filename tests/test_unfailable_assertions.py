@@ -536,5 +536,67 @@ class Reporting(unittest.TestCase):
         self.assertEqual(len(scan("def check(c):\n    return bool(c)\nassert check(True)\n")), 1)
 
 
+SAY = ("F = []\n"
+       "def say(ok, label, detail=''):\n"
+       "    print(('PASS ' if ok else 'FAIL ') + label + detail)\n"
+       "    if not ok:\n        F.append(label)\n")
+
+
+class U8VerdictHelpers(unittest.TestCase):
+    """A project's OWN verdict helper, recognised structurally rather than by name.
+
+    This class exists because this seat shipped the shape it describes, in a review
+    certificate, on 2026-12-15, and the detector scanned that file and flagged zero:
+    `say` is not in ASSERT_NAMES, and U1 excuses a constant first argument whenever
+    any other argument carries state -- which is every `say(True, label, detail)`.
+    """
+
+    def test_flags_a_constant_true_verdict_to_an_own_helper(self):
+        got = scan(SAY + "n = 3\nsay(True, 'measured', '%d of 3' % n)\n")
+        self.assertEqual([c for c, _m in got], ["U8"])
+
+    def test_flags_a_folded_true_verdict(self):
+        got = scan(SAY + "say(not False, 'folded', '')\n")
+        self.assertEqual([c for c, _m in got], ["U8"])
+
+    def test_flags_the_guard_then_record_idiom(self):
+        """The guard checks it; the printed row still claims a PASS it does not test."""
+        src = SAY + ("x = 1\nif x != 1:\n    raise SystemExit(2)\n"
+                     "say(True, 'x is 1', 'x=%d' % x)\n")
+        self.assertEqual([c for c, _m in scan(src)], ["U8"])
+
+    def test_does_not_flag_a_real_condition(self):
+        self.assertEqual(scan(SAY + "x = 1\ny = 2\nsay(x == y, 'equal', '')\n"), [])
+
+    def test_does_not_flag_the_fail_marker_idiom(self):
+        self.assertEqual(scan(SAY + "say(False, 'unreachable', '')\n"), [])
+
+    def test_does_not_flag_a_verbosity_flag(self):
+        """It branches on its first parameter and prints, but has no failure path."""
+        src = "def emit(verbose, msg):\n    if verbose:\n        print(msg)\nemit(True, 'hi')\n"
+        self.assertEqual(scan(src), [])
+
+    def test_does_not_treat_a_truthy_string_as_a_verdict(self):
+        """The measured reason U8 tests identity against True: the loose version
+        produced 116 flags over this repository and only 4 were real."""
+        src = ("T = {}\n"
+               "def feature_score(name, value):\n"
+               "    if name not in T:\n        raise KeyError(name)\n    return value\n"
+               "feature_score('fx_basis', 1.0)\n")
+        self.assertEqual(scan(src), [])
+
+    def test_does_not_treat_a_truthy_int_as_a_verdict(self):
+        src = ("F = []\n"
+               "def solutions(D, limit):\n"
+               "    if D < 0:\n        F.append(D)\n    return limit\n"
+               "solutions(1, 10)\n")
+        self.assertEqual(scan(src), [])
+
+    def test_does_not_double_report_a_line_U1_already_named(self):
+        """`check` is in ASSERT_NAMES and is also a verdict helper by shape."""
+        src = ("def check(c, l=''):\n    assert c, l\ncheck(True, 'x')\n")
+        self.assertEqual(len(scan(src)), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

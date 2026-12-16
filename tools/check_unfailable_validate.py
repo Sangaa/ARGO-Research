@@ -32,6 +32,29 @@ MUST_FLAG = {
     "u6_foldable_call.py": "assert bool(True)\n",
     "u6_conditional.py": "x = 1\nassert x == 2 if False else True\n",
     "u6_via_helper.py": "def check(c, l=''):\n    assert c, l\ncheck(not False, 'x')\n",
+    # U8: the shape this seat shipped on 2026-12-15 -- a project's own verdict
+    # helper, a constant first argument, and a detail argument that carries state,
+    # which is exactly what made U1 excuse it.
+    "u8_own_verdict_helper.py": (
+        "F = []\n"
+        "def say(ok, label, detail=''):\n"
+        "    print(('PASS ' if ok else 'FAIL ') + label + detail)\n"
+        "    if not ok:\n        F.append(label)\n"
+        "n = 3\n"
+        "say(True, 'measured', '%d of 3' % n)\n"),
+    "u8_folded_true_to_helper.py": (
+        "F = []\n"
+        "def record(cond, label):\n"
+        "    if not cond:\n        F.append(label)\n"
+        "    print(label)\n"
+        "x = 1\n"
+        "record(not False, 'x is %d' % x)\n"),
+    "u8_exiting_helper.py": (
+        "import sys\n"
+        "def require(cond, why):\n"
+        "    if not cond:\n        print(why)\n        sys.exit(2)\n"
+        "n = 1\n"
+        "require(bool(True), 'n is %d' % n)\n"),
     # U7 -- the shape found in use at horus_transfer_scope_r10.py:78: a one-key
     # dict literal, then an assertion that a key differing only in a constant
     # position is absent from it. True for every runtime value of `key`.
@@ -142,6 +165,34 @@ MUST_NOT_FLAG = {
     "fixture_given_test_input.py": ("class C:\n    def check(self, data):\n"
                                     "        return len(data)\n"
                                     "C().check([{'seq': 0}])\n"),
+    # U8 must not swallow a verbosity flag: it branches on its first parameter
+    # and prints, but it has no failure path, so True is configuration, not a
+    # verdict. This is the false positive the failure-path requirement prevents.
+    "u8_verbosity_flag.py": ("def emit(verbose, msg):\n    if verbose:\n"
+                             "        print(msg)\nemit(True, 'hello')\n"),
+    # a verdict helper that is never handed a constant is clean, and so is the
+    # fail-marker idiom through one.
+    "u8_verdict_helper_with_real_condition.py": (
+        "F = []\n"
+        "def say(ok, label):\n    print(label)\n    if not ok:\n        F.append(label)\n"
+        "x = 1\ny = 2\nsay(x == y, 'x equals y')\nsay(False, 'unreachable')\n"),
+    # a formatter that takes a boolean as DATA, not as a verdict: no branch on it.
+    "u8_boolean_as_data.py": ("def fmt(flag, name):\n    return name + str(flag)\n"
+                              "print(fmt(True, 'n'))\n"),
+    # the deliberate U8 gap, pinned as a control so it cannot drift silently: a
+    # truthy STRING or INT handed to a function that does branch and does raise is
+    # NOT a verdict -- it is the key/width/name argument of ordinary code, and
+    # accepting it produced 112 of 116 flags here, all of them false.
+    "u8_truthy_string_is_not_a_verdict.py": (
+        "T = {}\n"
+        "def feature_score(name, value):\n"
+        "    if name not in T:\n        raise KeyError(name)\n    return value\n"
+        "feature_score('fx_basis', 1.0)\n"),
+    "u8_truthy_int_is_not_a_verdict.py": (
+        "F = []\n"
+        "def solutions(D, limit):\n"
+        "    if D < 0:\n        F.append(D)\n    return limit\n"
+        "solutions(1, 10)\n"),
 }
 
 
