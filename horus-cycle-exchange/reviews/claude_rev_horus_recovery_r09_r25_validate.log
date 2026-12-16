@@ -1,0 +1,6 @@
+V1 root without the batch        exit=2  REFUSED as required
+V2 R20 results file removed      exit=2  REFUSED and named it
+V3 one digit changed in R13      R13  numbers=6    stable=5    machine-bound=1   nondeterministic=0    diverges from committed  the classifier sees it, and calls it MACHINE-BOUND rather than unstable
+
+RESULT=PASS: 3 of 3 control arms behaved as required
+SCOPE: this pins the certificate's refusals and that its classifier can tell a changed record from an unstable program. It does not bound how many samples are needed to call a field stable -- two runs lower-bound nondeterminism and nothing here changes that.
