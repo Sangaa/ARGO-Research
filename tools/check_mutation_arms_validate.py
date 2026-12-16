@@ -69,6 +69,27 @@ def case(label, subject_text, arms, expect_exit, expect_token, command=None,
                   'command': command, 'timeout': timeout})
 
 
+# A mutation that kills the subject with a signal. Reported 2026-12-16 against
+# the head of #404 as the second of two false FIRES: the process ends at -15
+# with an empty stderr, no guard in the subject decided anything, and the tool
+# published PASS. The other of the two, `return` outside a function, was already
+# repaired by the compile check above; only this one was still open.
+case('a signal is not a guard refusing: KILLED, and the signal is named', GUARDED,
+     [{'label': 'the subject kills its own process',
+       'old': '    values = [double(n) for n in (1, 2, 3)]',
+       'new': '    __import__("os").kill(__import__("os").getpid(), 15)\n'
+              '    values = [2, 4, 6]'}],
+     2, 'killed by SIGTERM')
+
+# Beside a real firing arm the run still passes, and the killed arm is named
+# rather than counted as a second proof.
+case('a killed arm beside a real guard is named, not counted', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'},
+      {'label': 'the print line kills the process instead',
+       'old': 'print("values=%s" % values)',
+       'new': '__import__("os").kill(__import__("os").getpid(), 15)'}],
+     0, '"verdict": "KILLED"')
+
 # An arm that declares the witness its guard prints. Third recommendation of
 # the same review: a nonzero exit alone does not show WHICH fault was caught.
 case('a declared guard witness, present: FIRES', GUARDED,
