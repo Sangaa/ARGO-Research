@@ -88,6 +88,23 @@ the copy.
                        rather than a guard refusing. A crash shows the mutation
                        reached running code and nothing more.
 
+  UNRESOLVED_EXIT      the subject exited in the 128+N band, which an intermediary
+                       reports for a child killed by signal N and which a program
+                       may also choose deliberately. Added 2026-12-16 after both
+                       halves were measured: the same subject killed by SIGTERM
+                       behind `sh -c`, and one doing `raise SystemExit(143)`,
+                       both arrive as exit 143 and both were called FIRES. The
+                       exit code cannot tell them apart, so the tool says so
+                       instead of guessing. Declaring `expect` resolves the arm.
+
+  KILLED               the subject was killed by a SIGNAL (a negative exit code),
+                       which nothing in the subject decided. Added 2026-12-16: a
+                       mutation sending SIGTERM to the subject's own pid exited
+                       -15 with an empty stderr and this tool answered FIRES and
+                       published PASS. Reproduced exactly. Checked before the
+                       declared witness, because a signal can arrive after the
+                       witness was printed and the kill is still not the guard.
+
 An arm may declare `expect`, the text its guard prints when it refuses. Where it
 is given, a nonzero exit counts as FIRES only if that witness appears, so the
 verdict no longer rests on reading stderr: a guard raising an exception type of
@@ -106,12 +123,18 @@ cannot tell a guard from an accident of ordering, and a PASS here bounds only
 the arms the reviewer thought of. Without `expect`, CRASHED rests on finding an
 uncaught traceback on stderr, so a guard raising its own exception type is read
 as a crash: that error UNDER-claims and never turns a crash into a refusal.
-Declaring `expect` removes the guess for that arm.
+Declaring `expect` removes the guess for that arm -- but a witness that merely
+APPEARS is not the guard printing it: where the subject also ends in an uncaught
+traceback the arm is CRASHED, because the text can be a substring of the crash.
+An exit in the 128+N band without a witness is UNRESOLVED_EXIT, which
+UNDER-claims a guard that deliberately exits in that band; that direction is
+deliberate, since the opposite would credit a relayed kill to a guard.
 """
 import argparse
 import ast
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -125,6 +148,8 @@ NO_CHANGE = 'NO_OBSERVABLE_CHANGE'
 UNGUARDED = 'UNGUARDED'
 NOT_RUNNABLE = 'NOT_RUNNABLE'
 CRASHED = 'CRASHED'
+KILLED = 'KILLED'
+UNRESOLVED_EXIT = 'UNRESOLVED_EXIT'
 
 
 class Unverified(Exception):
@@ -263,9 +288,40 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
     # exception type is no longer misread as a crash, and a crash that happens
     # to be an exception the heuristic excuses is no longer read as a refusal.
     # Opt-in, so every existing arm set keeps its meaning.
+    # A negative exit code means the process was KILLED BY A SIGNAL, which no
+    # guard in the subject did. Reported 2026-12-16 against the head of #404:
+    # a mutation that sends SIGTERM to the subject's own pid exits -15 with an
+    # empty stderr and no guard involved, and this tool answered FIRES and
+    # published PASS. Reproduced exactly before repair. It is checked FIRST,
+    # ahead of the declared witness, because a signal can arrive after the
+    # witness has already been printed and the kill is still not the guard
+    # deciding the outcome.
+    if rc < 0:
+        try:
+            signame = signal.Signals(-rc).name
+        except (ValueError, AttributeError):
+            signame = 'signal %d' % -rc
+        return {'label': label, 'verdict': KILLED, 'exit': rc,
+                'output_changed': out_changed, 'stderr_changed': err_changed,
+                'detail': 'the subject was killed by %s; a signal is not a guard '
+                          'refusing, and nothing in the subject decided it'
+                          % signame}
     witness = arm.get('expect')
     if witness is not None:
         seen = witness.encode() in out or witness.encode() in err
+        if rc != 0 and seen and crash:
+            # The witness TEXT appearing is not the guard printing it. Reported
+            # 2026-12-16 and reproduced: a mutation raising
+            # ValueError("guard: double() is wrong -- not really, this is a
+            # crash") put the declared witness inside a traceback, and this tool
+            # answered FIRES and published PASS. An uncaught traceback outranks a
+            # text match, because the match can be a substring of the crash.
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the declared witness %r appears, but the subject '
+                              'ended in an uncaught %s, so the text is part of the '
+                              'crash rather than a guard printing it'
+                              % (witness, crash)}
         if rc != 0 and seen:
             verdict = FIRES
         elif rc != 0:
@@ -280,6 +336,22 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
             verdict = NO_CHANGE
         return {'label': label, 'verdict': verdict, 'exit': rc,
                 'output_changed': out_changed, 'stderr_changed': err_changed}
+    # 128+N is what an intermediary reports for a child killed by signal N, and
+    # it is also a perfectly ordinary exit code a program may choose. Reported
+    # 2026-12-16 with both halves measured: the SAME subject killed by SIGTERM
+    # behind `sh -c` and a subject doing `raise SystemExit(143)` both arrive here
+    # as exit 143, and this tool called both FIRES and published PASS. The exit
+    # code cannot tell them apart, so this says so instead of guessing. The
+    # report's own words for it: matching the result does not prove matching the
+    # cause. Declaring `expect` resolves the arm, and does so above.
+    if 128 < rc <= 128 + 64:
+        return {'label': label, 'verdict': UNRESOLVED_EXIT, 'exit': rc,
+                'output_changed': out_changed, 'stderr_changed': err_changed,
+                'detail': 'exit %d is 128+%d, which an intermediary reports for a '
+                          'child killed by signal %d and which a program may also '
+                          'choose deliberately; the exit code cannot tell a guard '
+                          'from a kill here, so declare the guard\'s witness with '
+                          '"expect" to resolve this arm' % (rc, rc - 128, rc - 128)}
     if rc != 0 and crash:
         # SEMER, 2026-12-16: "do not count a program exception as a valid
         # refusal from the guard". Reproduced -- a mutation that made the
@@ -329,7 +401,7 @@ def evaluate(spec_path):
     results = [_drive_arm(subject, command, timeout, arm, baseline_out,
                           baseline_err) for arm in arms]
     counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0,
-              CRASHED: 0}
+              CRASHED: 0, KILLED: 0, UNRESOLVED_EXIT: 0}
     for row in results:
         counts[row['verdict']] += 1
     if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
@@ -352,6 +424,29 @@ def evaluate(spec_path):
         # refusing. Added with the CRASHED verdict on 2026-12-16 after SEMER's
         # review, and caught the same hour by this tool's own control, which is
         # how the NOT_RUNNABLE message was caught before it.
+        if counts[UNRESOLVED_EXIT] == len(results):
+            why = '; '.join(sorted({r['detail'] for r in results
+                                    if r.get('detail')}))
+            raise Unverified('all %d arm(s) ended on an exit code that cannot be '
+                             'told from a signal relayed by an intermediary, so '
+                             'this arm set demonstrates no guard%s'
+                             % (len(results), ' -- ' + why if why else ''))
+        if counts[UNRESOLVED_EXIT]:
+            raise Unverified('%d of %d arm(s) ended on an exit code that cannot be '
+                             'told from a relayed signal and the rest showed no '
+                             'guard refusing, so this arm set has no demonstrated '
+                             'power' % (counts[UNRESOLVED_EXIT], len(results)))
+        if counts[KILLED] == len(results):
+            why = '; '.join(sorted({r['detail'] for r in results
+                                    if r.get('detail')}))
+            raise Unverified('all %d arm(s) ended by killing the subject rather '
+                             'than showing a guard refuse, so this arm set '
+                             'demonstrates no guard%s'
+                             % (len(results), ' -- ' + why if why else ''))
+        if counts[KILLED]:
+            raise Unverified('%d of %d arm(s) ended by killing the subject and the '
+                             'rest showed no guard refusing, so this arm set has '
+                             'no demonstrated power' % (counts[KILLED], len(results)))
         if counts[CRASHED] == len(results):
             # Carry the arms' own details into the reason. A refusal discards the
             # per-arm rows, and twice today a correct refusal has been paired
@@ -399,9 +494,12 @@ def main(argv=None):
         c = report['counts']
         print('MUTATION_ARMS=%s' % report['status'])
         print('  %d fires, %d with no observable change, %d unguarded, '
-              '%d not runnable, %d crashed, over %d arm(s)'
+              '%d not runnable, %d crashed, %d killed, over %d arm(s)'
               % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[NOT_RUNNABLE],
-                 c[CRASHED], len(report['arms'])))
+                 c[CRASHED], c[KILLED], len(report['arms'])))
+        if c[UNRESOLVED_EXIT]:
+            print('  %d arm(s) on an exit code that cannot be told from a relayed '
+                  'signal' % c[UNRESOLVED_EXIT])
         print('SCOPE: whether each DESCRIBED mutation moves the subject\'s exit or '
               'output.\n  Not whether the right mutations were written, and not a '
               'statement about any\n  guard the reviewer did not attack. '
