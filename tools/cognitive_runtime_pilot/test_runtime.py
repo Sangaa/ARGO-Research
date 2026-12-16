@@ -9,10 +9,12 @@ class Tests(unittest.TestCase):
     def test_handoff_and_reopen(self):
         self.seed();self.assertEqual(self.r.run('builder',1),'DONE');self.r.close();self.r=Runtime(self.path)
         self.assertEqual(self.r.run('reviewer',2),'DONE');self.assertEqual(self.r.status('t/verify'),'DONE');self.assertIsNone(self.r.run('reviewer',3))
-    def test_expired_claim_reject_stale(self):
+    def test_expired_claim_moves_to_reconcile_and_rejects_stale(self):
         self.seed();old=self.r.claim('builder',1,ttl=2);self.r.close();self.r=Runtime(self.path)
-        self.assertEqual(self.r.run('builder',4),'DONE');self.assertRaises(ValueError,self.r.complete,old,{'exit':0,'stdout':'{"value":49}','stderr':''},5)
-        self.assertEqual(self.r.run('reviewer',5),'DONE')
+        self.assertIsNone(self.r.claim('builder',4))
+        self.assertEqual(self.r.status('t'),'RECONCILE')
+        self.assertRaises(ValueError,self.r.complete,old,{'exit':0,'stdout':'{"value":49}','stderr':''},5)
+        self.assertIsNone(self.r.run('builder',6))
     def test_duplicate_identity(self):
         self.seed();self.seed();self.assertRaises(ValueError,self.r.enqueue,'t','builder','build',{'n':8});self.assertEqual(self.r.db.execute('SELECT count(*) FROM tasks').fetchone()[0],1)
     def test_failure_not_success_and_other_task(self):
