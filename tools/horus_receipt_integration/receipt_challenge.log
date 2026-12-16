@@ -1,0 +1,8 @@
+clean True
+reorder True
+duplicate False
+tamper False
+replay False
+same-cycle replay True
+signer compromise True
+PASS 7/7; same-cycle replay and signer compromise remain
