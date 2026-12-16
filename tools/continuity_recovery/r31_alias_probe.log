@@ -1,0 +1,4 @@
+{"alias_acquired": true, "lock": ".request.lock", "same_database": true, "same_path_blocked": true}
+{"alias_acquired": true, "lock": ".lock", "same_database": true, "same_path_blocked": true}
+{"case": "alias_interleaving", "chain_audit": true, "instrumentation": "index return paused; no returned value changed", "results": {"0": "APPLIED", "1": "APPLIED"}, "rows": [["same", "payload"], ["same", "payload"]], "subsequent_retry": "UNKNOWN"}
+{"case": "same_path_control", "chain_audit": true, "results": ["APPLIED", "ALREADY_APPLIED"], "rows": [["same", "payload"]]}
