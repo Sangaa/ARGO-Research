@@ -8,12 +8,15 @@ controls below include those real-code shapes, so the suite tests the detector
 against code it did not write.
 """
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tools.unfailable_assertions import scan_file  # noqa: E402
+from tools.unfailable_assertions import scan_file, _cannot_equal  # noqa: E402
+import ast  # noqa: E402
+import itertools  # noqa: E402
 
 
 REAL = "def check(c, l='', d=''):\n    assert c, l\n"
@@ -209,6 +212,322 @@ class KnownGaps(unittest.TestCase):
                "    try:\n        assert c, l\n    except Exception:\n        pass\n"
                "a = 1\nb = 2\ncheck(a == b, 'swallowed by except')\n")
         self.assertEqual(scan(src), [], "NOT DETECTED -- known gap")
+
+
+class MembershipFixedWhereBuilt(unittest.TestCase):
+    """U7. The shape was found in use, not invented: horus_transfer_scope_r10.py:78
+    asserts a key is absent from a one-key dict literal built two lines above, and
+    labels it 'scoped cache aliases contracts' -- a claim the run never tests."""
+
+    def test_tuple_key_differing_in_a_constant_position(self):
+        src = ("def f(key):\n    scoped = {(key, 'stock-v1'): True}\n"
+               "    assert (key, 'release-v1') not in scoped\n")
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+
+    def test_constant_absent_from_a_set_literal(self):
+        self.assertEqual([c for c, _ in scan("allowed = {'a', 'b'}\n"
+                                            "assert 'c' not in allowed\n")], ["U7"])
+
+    def test_empty_literal_container(self):
+        self.assertEqual([c for c, _ in scan("seen = []\nassert 3 not in seen\n")], ["U7"])
+
+    def test_through_an_assert_helper(self):
+        src = REAL + "allowed = ('a', 'b')\ncheck('c' not in allowed, 'x')\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+
+
+class MembershipThatMustStaySilent(unittest.TestCase):
+    def test_subject_is_program_state(self):
+        self.assertEqual(scan("def f(x):\n    allowed = {'a', 'b'}\n"
+                              "    assert x not in allowed\n"), [])
+
+    def test_subject_may_equal_an_element(self):
+        self.assertEqual(scan("def f(k):\n    d = {(k, 'a'): 1}\n"
+                              "    assert (k, 'a') not in d\n"), [])
+
+    def test_container_filled_by_a_method(self):
+        self.assertEqual(scan("seen = []\nfor i in range(3):\n    seen.append(i)\n"
+                              "assert 5 not in seen\n"), [])
+
+    def test_container_filled_by_subscript(self):
+        self.assertEqual(scan("d = {}\nd['a'] = 1\nassert 'b' not in d\n"), [])
+
+    def test_container_handed_to_a_call(self):
+        self.assertEqual(scan("def fill(c):\n    c['x'] = 1\nerrs = {}\nfill(errs)\n"
+                              "assert 'x' not in errs\n"), [])
+
+    def test_container_rebound(self):
+        self.assertEqual(scan("allowed = {'a'}\nallowed = {'a', 'c'}\n"
+                              "assert 'c' not in allowed\n"), [])
+
+    def test_contents_unknown_through_a_spread(self):
+        self.assertEqual(scan("def f(other):\n    d = {**other, 'a': 1}\n"
+                              "    assert 'b' not in d\n"), [])
+
+    def test_not_a_literal_container(self):
+        self.assertEqual(scan("def f(src):\n    d = dict(src)\n"
+                              "    assert 'b' not in d\n"), [])
+
+    def test_the_in_direction_fails_loudly_and_is_not_reported(self):
+        # U1/U3's asymmetry: a decidably false `in` assertion fails on every run,
+        # and only an assertion that passes in silence can hide anything.
+        self.assertEqual(scan("allowed = {'a', 'b'}\nassert 'c' in allowed\n"), [])
+
+    def test_gap_membership_over_the_result_of_a_filtering_call(self):
+        # horus_tag_retrieval_r12.py's removed-target control: phrase() drops the
+        # subject before scoring, so `check(subject not in phrase(q, subject))`
+        # cannot fail -- but deciding that needs the callee's body. U7 is
+        # intraprocedural by design and does not claim this shape.
+        src = ("def phrase(q, excluded=None):\n"
+               "    return [k for k in ('a', 'b', 'c') if k != excluded]\n"
+               "hits = phrase('q', 'a')\nassert 'a' not in hits\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- known gap, interprocedural")
+
+
+
+class CannotEqualIsSound(unittest.TestCase):
+    """U7 rests entirely on `_cannot_equal` never claiming a false proof. Its first
+    version also answered True for differing constant TYPES, so `True`/`1`, `1`/`1.0`,
+    `0`/`False` and `(1,'x')`/`(True,'x')` were called provably unequal although Python
+    equality holds for all four -- which made the detector report `cannot fail` on an
+    assertion that actually raises. Found at head 0526789c by HORUS's independent
+    runtime check. The property below is the control that generalises past those four."""
+
+    POOL = ["True", "False", "0", "1", "1.0", "0.0", "2", "-0.0", "'x'", "'1'",
+            "b'x'", "None", "()", "(1,)", "(1, 'x')", "(True, 'x')", "(1.0, 'x')"]
+
+    def test_a_claimed_proof_is_never_contradicted_by_python_equality(self):
+        bad = []
+        for left, right in itertools.product(self.POOL, repeat=2):
+            claimed = _cannot_equal(ast.parse(left, mode="eval").body,
+                                    ast.parse(right, mode="eval").body)
+            if claimed and ast.literal_eval(left) == ast.literal_eval(right):
+                bad.append((left, right))
+        self.assertEqual(bad, [], "false proofs of inequality: %r" % (bad,))
+
+    def test_the_four_cross_type_pairs_reported_by_horus(self):
+        for left, right in (("True", "1"), ("1", "1.0"), ("0", "False"),
+                            ("(1, 'x')", "(True, 'x')")):
+            self.assertFalse(_cannot_equal(ast.parse(left, mode="eval").body,
+                                           ast.parse(right, mode="eval").body),
+                             "%s vs %s claimed as provably unequal" % (left, right))
+
+    def test_genuinely_unequal_pairs_are_still_proved(self):
+        for left, right in (("1", "2"), ("'a'", "'b'"), ("(1, 'x')", "(1, 'y')"),
+                            ("None", "0"), ("b'x'", "'x'"), ("()", "(1,)")):
+            self.assertTrue(_cannot_equal(ast.parse(left, mode="eval").body,
+                                          ast.parse(right, mode="eval").body),
+                            "%s vs %s not proved unequal" % (left, right))
+
+
+    STARRED = [
+        ("(*(1, 2),)", "(1, 2)"),          # starred subject, runtime arity 2
+        ("(1, 2)", "(*(1, 2),)"),          # the same, sides reversed
+        ("((*(1, 2),),)", "((1, 2),)"),    # nested: the unpacking is one level down
+        ("(*(1,), 2)", "(1, 2)"),          # equal AST arity, shifted positions
+    ]
+
+    def test_unpacking_forfeits_tuple_arity_and_position_reasoning(self):
+        # AST arity is not runtime arity. SEMER, head 07f75f8c: reproduced as 3
+        # false proofs of 7 here before repair, the nested one included -- which is
+        # why the forfeit sits inside the recursive branch and not only at the top.
+        for left, right in self.STARRED:
+            self.assertFalse(
+                _cannot_equal(ast.parse(left, mode="eval").body,
+                              ast.parse(right, mode="eval").body),
+                "%s vs %s claimed as provably unequal" % (left, right))
+            # the fixture only has force if the two really are equal at run time
+            self.assertEqual(eval(left), eval(right),  # noqa: S307 - fixed literals
+                             "fixture does not actually compare equal")
+
+    def test_the_end_to_end_starred_snippets_are_not_flagged(self):
+        for left, right in self.STARRED:
+            src = "seen = {%s}\nassert %s not in seen\n" % (right, left)
+            self.assertEqual(scan(src), [], "starred shape called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_coverage_given_up_on_purpose_a_truly_unequal_starred_pair(self):
+        # `(*(1, 2),)` really is unequal to `(9, 9)`, and the forfeit loses that
+        # proof. Recorded as traded coverage, the same trade as every repair in
+        # this class: a lost flag costs a finding, an inverted verdict costs trust.
+        src = "seen = {(9, 9)}\nassert (*(1, 2),) not in seen\n"
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
+    def test_plain_tuple_reasoning_still_works(self):
+        for left, right in (("(1, 'x')", "(1, 'y')"), ("(1,)", "(1, 2)")):
+            self.assertTrue(_cannot_equal(ast.parse(left, mode="eval").body,
+                                          ast.parse(right, mode="eval").body),
+                            "%s vs %s no longer proved unequal" % (left, right))
+
+    def test_the_end_to_end_false_positive_is_gone(self):
+        # This assertion raises AssertionError when run; calling it unfailable
+        # inverts the verdict, which is worse than missing it.
+        self.assertEqual(scan("s = {(True, 'x')}\nassert (1, 'x') not in s\n"), [])
+
+
+
+class AliasAndEscapeForfeitTheAnswer(unittest.TestCase):
+    """U7's second inverted verdict. `_fixed_container` checked mutation of the
+    asserted NAME, so `alias = seen; alias.append(3)` slipped past it -- nothing in
+    that snippet touches `seen` after it is built, yet its contents change. Found at
+    head 34a23b1c by SEMER's independent runtime check (FALSE_PROOFS 3 OF 6). The
+    repair forfeits the answer on ANY read of the name other than the membership test
+    itself, because a read is all an alias needs."""
+
+    ALIASED = [
+        "seen = []\nalias = seen\nalias.append(3)\nassert 3 not in seen\n",
+        "d = {}\nalias = d\nalias['a'] = 1\nassert 'a' not in d\n",
+        "s = {'b'}\nalias = s\nalias.add('a')\nassert 'a' not in s\n",
+    ]
+
+    def test_the_three_alias_snippets_reported_by_semer(self):
+        for src in self.ALIASED:
+            self.assertEqual(scan(src), [], "alias mutation called unfailable: %r" % src)
+
+    def test_each_alias_snippet_really_does_raise(self):
+        # The control that gives the three cases their force: if they passed at run
+        # time, flagging them would merely be useless rather than wrong.
+        for src in self.ALIASED:
+            path = os.path.join(tempfile.mkdtemp(), "m.py")
+            with open(path, "w") as fh:
+                fh.write(src)
+            rc = subprocess.run([sys.executable, "-I", "-B", path],
+                                capture_output=True).returncode
+            self.assertNotEqual(rc, 0, "snippet does not actually fail: %r" % src)
+
+    def test_any_other_read_forfeits_the_answer(self):
+        for tail in ("alias = s\n", "g(s)\n", "x = list(s)\n", "print(s)\n",
+                     "y = [s]\n", "z = s or {}\n"):
+            src = "s = {'b'}\n" + tail + "assert 'a' not in s\n"
+            self.assertEqual(scan(src), [], "read did not forfeit: %r" % tail)
+
+    def test_the_membership_test_itself_is_still_allowed_to_read_it(self):
+        self.assertEqual([c for c, _ in scan("s = {'b'}\nassert 'a' not in s\n")], ["U7"])
+
+
+
+def _runs_clean(src):
+    """Execute a snippet and say whether it completes. A flag on a snippet that
+    PASSES is merely useless; a flag on one that RAISES is an inverted verdict,
+    and only execution tells the two apart."""
+    path = os.path.join(tempfile.mkdtemp(), "m.py")
+    with open(path, "w") as fh:
+        fh.write(src)
+    return subprocess.run([sys.executable, "-I", "-B", path],
+                          capture_output=True).returncode == 0
+
+
+class ContainerFixityMustSurviveReview(unittest.TestCase):
+    """Three inverted verdicts were found in U7 by independent review before merge,
+    each through a door the previous repair left open. Every fixture here is both
+    scanned and executed, and the two controls at the end exist so that the
+    inventory cannot pass by refusing everything.
+
+      closure capture ....... CLAUDE #367, head f69a5df0
+      same-scope rebinding .. HERMUZ, head f69a5df0
+      aliasing .............. SEMER, head 34a23b1c (class above)
+    """
+
+    CLOSURE = [
+        "seen = []\ndef add(x):\n    seen.append(x)\nadd(4)\nassert 4 not in seen\n",
+        "scoped = {'a': 1}\ndef fill():\n    scoped['b'] = 2\nfill()\n"
+        "assert 'b' not in scoped\n",
+        "seen = []\npush = lambda x: seen.append(x)\npush(4)\nassert 4 not in seen\n",
+    ]
+    REBOUND = [
+        "seen = []\nseen, extra = [4], None\nassert 4 not in seen\n",
+        "seen = []\nif (seen := [4]):\n    pass\nassert 4 not in seen\n",
+        "seen = []\nmatch [4]:\n    case seen:\n        pass\nassert 4 not in seen\n",
+        "seen = []\nfor seen, extra in [([4], None)]:\n    pass\nassert 4 not in seen\n",
+    ]
+
+    def test_a_closure_that_fills_the_container_forfeits_the_answer(self):
+        for src in self.CLOSURE:
+            self.assertEqual(scan(src), [], "closure fill called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_rebinding_that_loads_nothing_forfeits_the_answer(self):
+        for src in self.REBOUND:
+            self.assertEqual(scan(src), [], "rebinding called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+
+    SHADOWED = [
+        "seen = [4]\ndef f():\n    def g():\n        seen = []\n"
+        "    assert 4 not in seen\nf()\n",
+        "def outer():\n    seen = [4]\n    def f():\n        def g():\n"
+        "            seen = []\n        assert 4 not in seen\n    f()\nouter()\n",
+    ]
+
+    def test_a_child_scopes_local_is_not_evidence_for_the_parents_free_variable(self):
+        # HERMUZ, head 9fbbca27. Invalidation may read the whole subtree; origin
+        # selection may not. The scope of observation is not the scope of authority
+        # over state, and conflating them inverted the verdict twice.
+        for src in self.SHADOWED:
+            self.assertEqual(scan(src), [], "shadowed origin called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_coverage_given_up_on_purpose_a_free_variable_that_really_is_empty(self):
+        # The same shape with the OUTER binding genuinely empty was correctly
+        # flagged at 9fbbca27 and is no longer flagged: a free variable read from
+        # an enclosing scope can no longer be resolved at all. Traded coverage.
+        src = ("seen = []\ndef f():\n    def g():\n        seen = []\n"
+               "    assert 4 not in seen\nf()\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
+    def test_an_origin_in_the_assertions_own_scope_is_still_found(self):
+        # The repair must not empty the class: a literal bound beside the assertion
+        # is still resolved, inside a function as well as at module level.
+        src = "def f():\n    scoped = {'a': 1}\n    assert 'b' not in scoped\nf()\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+        self.assertTrue(_runs_clean(src))
+
+    def test_an_unrelated_destructured_target_is_still_flagged(self):
+        # Soundness bought by refusing everything is not soundness. This snippet
+        # passes when run, and the class must still find it.
+        src = "seen = []\nother, extra = [4], None\nassert 4 not in seen\n"
+        self.assertEqual([c for c, _ in scan(src)], ["U7"])
+        self.assertTrue(_runs_clean(src))
+
+    def test_the_plain_shapes_are_still_flagged(self):
+        for src in ("seen = []\nassert 4 not in seen\n",
+                    "scoped = {'a': 1}\nassert 'b' not in scoped\n"):
+            self.assertEqual([c for c, _ in scan(src)], ["U7"])
+            self.assertTrue(_runs_clean(src))
+
+    DYNAMIC = [
+        "seen = []\nglobals()['seen'] = [4]\nassert 4 not in seen\n",
+        "seen = []\nexec('seen = [4]')\nassert 4 not in seen\n",
+    ]
+
+    def test_a_dynamic_namespace_rewrite_forfeits_the_answer(self):
+        # SEMER, head 5db59cce. The AST holds one Store and one Load in both, so no
+        # lexical inventory can see these; they are forfeited on the spelling.
+        for src in self.DYNAMIC:
+            self.assertEqual(scan(src), [], "dynamic rewrite called unfailable: %r" % src)
+            self.assertFalse(_runs_clean(src), "fixture does not actually fail: %r" % src)
+
+    def test_gap_the_dynamic_forfeit_is_a_floor_not_a_proof(self):
+        # Indirection defeats a name-based forfeit, and nothing in a lexical pass can
+        # close it. Recorded so the bound is a test rather than a sentence: U7 is
+        # sound only for code that does not rewrite its own namespace at run time.
+        src = ("seen = []\ng = __builtins__.__dict__['ex' + 'ec'] "
+               "if hasattr(__builtins__, '__dict__') else exec\n"
+               "assert 4 not in seen\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- bound, not covered")
+
+    def test_coverage_given_up_on_purpose_a_read_only_closure(self):
+        # #367 records this one as correctly flagged at head f69a5df0. The repair
+        # forfeits on ANY read, so a closure that only READS now loses the flag.
+        # Recorded as a deliberate loss, not a passing case: over-forfeiting costs
+        # flags, under-forfeiting inverts verdicts, and only one of those is safe.
+        src = ("seen = []\ndef peek():\n    return len(seen)\npeek()\n"
+               "assert 4 not in seen\n")
+        self.assertEqual(scan(src), [], "NOT DETECTED -- coverage traded for soundness")
+        self.assertTrue(_runs_clean(src))
+
 
 
 class Reporting(unittest.TestCase):
