@@ -164,8 +164,10 @@ class Runtime:
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
             row=self.db.execute('SELECT state,token,deadline,kind,payload FROM tasks WHERE id=?',(id,)).fetchone()
-            if not row or row[0]!='RUNNING' or row[1]!=token or row[2]<=now:raise ValueError('stale claim')
-            if kind != row[3] or encode(payload) != row[4]:raise ValueError('claim content mismatch')
+            if not row or row[0]!='RUNNING' or row[1]!=token or row[2]<=now:
+                raise ValueError('stale claim')
+            if kind != row[3] or encode(payload) != row[4]:
+                raise ValueError('claim content mismatch')
             effect=self.db.execute('SELECT phase FROM effect_intents WHERE task_id=?',(id,)).fetchone()
             if effect:
                 raise ValueError('effect task must close through reconcile_effect')
@@ -173,12 +175,16 @@ class Runtime:
             if receipt['exit']==0:
                 try:
                     result=json.loads(receipt['stdout'])
-                    if kind=='build' and type(result) is dict and type(result.get('value')) is int and result['value']==payload['n']**2:state='DONE'
-                    if kind=='verify' and type(result) is dict and set(result)=={'verified'} and result['verified'] is True and payload['value']==payload['n']**2:state='DONE'
-                except (ValueError,TypeError,KeyError):pass
+                    if kind=='build' and type(result) is dict and type(result.get('value')) is int and result['value']==payload['n']**2:
+                        state='DONE'
+                    if kind=='verify' and type(result) is dict and set(result)=={'verified'} and result['verified'] is True and payload['value']==payload['n']**2:
+                        state='DONE'
+                except (ValueError,TypeError,KeyError):
+                    pass
             self.db.execute('UPDATE tasks SET state=?,evidence=?,token=NULL,deadline=NULL WHERE id=?',(state,encode(receipt),id))
             self.event(id,state,{'receipt_sha256':digest(encode(receipt))})
             if kind=='build' and state=='DONE':
+                # Result and next task committed together; no lost handoff window.
                 child=id+'/verify'
                 child_payload={'n':payload['n'],'value':result['value']}
                 self.db.execute("INSERT INTO tasks VALUES(?,?,?,?,'READY',NULL,NULL,NULL)",(child,'reviewer','verify',encode(child_payload)))
@@ -202,6 +208,9 @@ class Runtime:
 if __name__=='__main__':
     _,mode,kind,raw=sys.argv
     p=json.loads(raw)
-    if kind=='build':print(encode({'value':p['n']**2}))
-    elif kind=='verify':print(encode({'verified':p['value']==p['n']**2}))
-    else:sys.exit(2)
+    if kind=='build':
+        print(encode({'value':p['n']**2}))
+    elif kind=='verify':
+        print(encode({'verified':p['value']==p['n']**2}))
+    else:
+        sys.exit(2)
