@@ -70,7 +70,6 @@ def scenario(name, frozen, executed, expected):
         'missing':sum(r.missing for r in result.regions), 'duplicates':len(result.duplicates),
         'unexpected':len(result.unexpected), 'mismatch':sum(r.fn for r in result.regions)}, sort_keys=True))
 
-
 p = Fixture('pass', 'same.py', b'assert 1 == 1\n', 'PASS')
 f = Fixture('fail', 'same.py', b'print(1)\n', 'FAIL')
 u = Fixture('unverified', 'same.py', b'\xff\n', 'UNVERIFIED')
@@ -83,7 +82,8 @@ wrong = Fixture('unverified', 'same.py', b'\xff\n', 'FAIL')
 scenario('wrong_reference', (p, f, wrong), (p, f, wrong), 'FAIL_FIXTURES')
 # Parser-only negative controls are explicitly synthetic, not child receipts.
 for rc, out, err in [(0,b'PROBES_CAN_FAIL=FAIL (1)\n',b''), (1,b'prefix PROBES_CAN_FAIL=FAIL (1)\n',b''),
-                     (0,b'PROBES_CAN_FAIL=PASS\nPROBES_CAN_FAIL=UNVERIFIED\n',b''), (0,b'PROBES_CAN_FAIL=PASS\n',b'error'), (2,b'PROBES_CAN_FAIL=FAIL (1)\n',b'')]:
+                     (0,b'PROBES_CAN_FAIL=PASS\nPROBES_CAN_FAIL=UNVERIFIED\n',b''),
+                     (0,b'PROBES_CAN_FAIL=PASS\n',b'error'), (2,b'PROBES_CAN_FAIL=FAIL (1)\n',b'')]:
     if classify(rc,out,err) is not None:
         raise RuntimeError('bad parser control accepted')
 print('4/4 scenario decisions; 11 real child runs; 5/5 synthetic parser refusals')
