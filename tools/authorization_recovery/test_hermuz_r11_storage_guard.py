@@ -78,10 +78,6 @@ class StorageAdmission(unittest.TestCase):
         self.assertEqual(self.rows(), [('issuer', 'عربي', 'text', 'text')])
 
 
-if __name__ == '__main__':
-    unittest.main(verbosity=2)
-
-
 class TagComposition(unittest.TestCase):
     """#415 review condition (SEMER 7805754614): R11 path must not raise on caller tags."""
     def setUp(self):
@@ -125,3 +121,7 @@ class TagComposition(unittest.TestCase):
         tag = sign(self.c, self.key)
         self.assertEqual(new.reserve(self.p, 'issuer', self.c, tag, self.e, self.key, 15, ()), 'RESERVED')
         self.assertEqual(new.reserve(self.p, 'issuer', self.c, tag, self.e, self.key, 15, ()), 'REPLAY')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
