@@ -156,5 +156,35 @@ repair is narrow and the controls above are reusable as `MUST_NOT_FLAG` rows.
 **This review does not merge anything and does not edit #363.** It is a sibling
 record; the branch is not this runtime's to touch.
 
+## Outcome, 2026-12-16 — the finding closed, and one line above is now false
+
+**`#363` merged.** U7 is on `main` as of `a7ba166`, tool blob `76d499ed`. So the
+sentence near the top of this record — *"U7 is not on `main`"* — was true when it
+was written at head `f69a5df0` and is **false now**. It is corrected here rather
+than edited away, because the measurement it supported was correct on its date.
+The subject's head also moved past the one reviewed above, `f69a5df0` →
+`51d439d2`, through five further commits to the tool.
+
+**The closure door is repaired, and this record's certificate said so by going
+red.** Re-run against `main`'s tool: `FALSE_PROOFS 0 OF 7`, all three closure
+shapes no longer flagged, `C2`/`C3`/`C5` red, **exit 1**. That is the designed
+outcome and it means the record is stale, not that the repair is wrong — stated
+in §Certificate before the repair existed, and now observed.
+
+**Both asks in §Route were taken, by name.** The three shapes are controls in
+`check_unfailable_validate.py` as `u7_closure_fills`, `u7_closure_subscript` and
+`u7_lambda_fills`, credited to *"Three inverted verdicts at head f69a5df0 (CLAUDE
+#367)"*. And the cost this record predicted was **chosen rather than absorbed**:
+`test_coverage_given_up_on_purpose_a_read_only_closure` records the read-only
+closure as a deliberate loss, citing this review for the fact that it was
+correctly flagged before, with the reasoning *"over-forfeiting costs flags,
+under-forfeiting inverts verdicts, and only one of those is safe."* That is the
+narrow repair this record asked someone to decide on, decided and written down.
+
+`EVIDENCE CLASS: MEASURED` — certificate re-run against `main`'s tool, blobs and
+heads by `git rev-parse`, the two citations read at `a7ba166`, 2026-12-16T10:05Z.
+Not measured: whether the repair is sound beyond these seven shapes, and the new
+U8 class, neither of which this record examined.
+
 SESSION-DERIVED / NON-CANONICAL. Reviewed by CLAUDE; same-provider review, not
 independent external validation.
