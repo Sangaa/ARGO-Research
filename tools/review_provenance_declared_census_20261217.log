@@ -1,0 +1,173 @@
+NO_PROVENANCE        active-perception/reviews/CLAUDE_REV_EXECUTABLE_HALF_2026-12-16.md
+NO_PROVENANCE        adaptive-diagnostics/reviews/CLAUDE_REV_RETRY_GATE_R01_R24_2026-12-17.md
+NO_PROVENANCE        context-shift-evidence-reuse/reviews/CLAUDE_REV_HORUS_R01C_R03_2026-12-17.md
+DECLARED_UNKNOWN     context-shift-evidence-reuse/reviews/CLAUDE_REV_HORUS_R01C_R03_CORRECTION_2026-12-17.md declared=UNKNOWN,UNKNOWN
+NO_PROVENANCE        failure-request-observation/reviews/CLAUDE_REV_CAPTURE_BOUND_2026-11-30.md
+NO_PROVENANCE        gold-market/reviews/CLAUDE_REV_GOLD_MARKET_R02_R06_R08_2026-12-16.md
+NO_PROVENANCE        gold-market/reviews/CLAUDE_REV_GOLD_MARKET_R03_R04_R10_2026-12-16.md
+NO_PROVENANCE        gold-market/reviews/CLAUDE_REV_GOLD_MARKET_R05_R12_2026-12-16.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_402_RECOVERY_2026-12-16.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_HORUS_RECOVERY_R07_R08_2026-12-16.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_HORUS_RECOVERY_R09_R25_2026-12-17.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R02_R04_FRESHNESS_HANDOFF_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R03_AUTHORITY_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R03_INTERRUPTION_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R05_R08_R11_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R06_MULTICAUSE_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R07_COMPETING_EFFECT_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R08_EFFECT_VALIDITY_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R08_PIN_CONTROL_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R09_SEMANTIC_INPUT_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R10_TRANSFER_BOUNDARY_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R10_TRANSFER_SCOPE_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R11_LANGUAGE_ARMS_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R12_HOLDOUT_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R12_INTENT_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R12_REMOVED_TARGET_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R12_TAG_RETRIEVAL_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R13_COMPOSITION_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R13_REQUEST_BOUNDARY_2026-12-15.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_REV_R14_METRIC_CONTROLS_2026-12-16.md
+NO_PROVENANCE        horus-cycle-exchange/reviews/CLAUDE_TAG_SCHEMA_EXPERIMENT_2026-12-15.md
+NO_PROVENANCE        information-need-price-feedback/reviews/CLAUDE_REV_TOTO_R49_R51_2026-12-17.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_CHECK_R18_CUTOFF_CHAIN_2026-12-01.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_247_R02_HEAD_2026-12-03.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_247_RESIDUE_BOUND_2026-12-03.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_R17_DETECTOR_CONTROL_2026-11-30.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_R24_MARGINS_2026-12-15.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_THOTH_R18_SCOPE_2026-12-01.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_TOTO_R19_R22_RESIDUAL_2026-12-17.md
+NO_PROVENANCE        pascal-singmaster/reviews/CLAUDE_REV_TOTO_SPARKS_R01_R08_2026-12-16.md
+NO_PROVENANCE        pascal-singmaster/reviews/EXTERNAL_CHALLENGE_2026-12-04.md
+DECLARED_UNKNOWN     pascal-singmaster/reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md declared=UNKNOWN
+NO_PROVENANCE        pascal-singmaster/reviews/REV_01_LIVING_REFERENCE_AND_OCTAGON_2026-11-26.md
+NO_PROVENANCE        pascal-singmaster/reviews/REV_02_TOTO_R09_R11_ONE_MECHANISM_2026-11-27.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_CORR_R18_C1_DECIMAL_NEGATION_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_CORR_R19_SIZE_CRITERION_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_PR102_EXACT_BOUNDARY_2026-11-29.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R09_R12_OCTAGON_CHAIN_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R13_REQUIRED_BOUND_2026-12-14.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R14_R15_MEAN_AND_SPECTRUM_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R16_LLT_INPUTS_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R17_SAME_FIELD_RESCALING_2026-12-15.md
+CONTEXT_ONLY         polygon-lattice-walks/reviews/CLAUDE_REV_R18_C1_ENCLOSURE_2026-12-01.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R18_IV_PRECISION_ARM_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R19_FINITE_SAMPLE_POWER_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R19_PLANNED_N_RESOLUTION_2026-12-02.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R20_R21_MATHEMATICS_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R216_M5_POWER_RESOLUTION_2026-12-03.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R22_R25_ANCHOR_CHAIN_2026-12-16.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R26_POOL_AND_REGIME_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R27_EXCHANGE_TRAP_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R28_R29_BARRIER_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R30_R31_SCAFFOLD_CAPACITY_2026-12-16.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R32_R33_SCAFFOLD_SCHEDULE_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R34_R36_WARNING_AUDIT_CADENCE_2026-12-16.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R37_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R37_ALLOCATION_UNCHECKED_CLAIMS_2026-12-16.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R38_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R38_R45_ARMS_2026-12-17.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R39_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R40_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R41_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R42_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R43_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R44_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R44_VERIFICATION_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_R45_2026-11-28.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_TOTO_LANE_EVIDENCE_CENSUS_2026-12-16.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_REV_TOTO_LANE_FAILPATH_2026-12-15.md
+NO_PROVENANCE        polygon-lattice-walks/reviews/CLAUDE_VERIFY_R18_NEGATION_SHIFT_2026-12-02.md
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_CODESPACES_ACCESS_TRIAL_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_R19_SIZE_CORRECTION_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_RECHECK_R18_C1_MARGIN_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_REPLAY_HERMUZ_R18_C1_MPFi_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R16_LLT_INPUTS_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R18_NEGATION_2026-12-02.md declared=UNKNOWN
+DECLARED_UNKNOWN     polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md declared=UNKNOWN
+NO_PROVENANCE        polygon-lattice-walks/reviews/SEMER_R45_RELIABILITY_THRESHOLD_RECHECK_2026-11-28.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_ANSWER_TWO_OPEN_QUESTIONS_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_BRANCH_RULE_VERIFIED_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_BREAK_425_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_CHECK_PROBE_GUARD_RESIDUALS_2026-12-15.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_EMPTY_POPULATION_REPAIRS_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_MERGE_AUDIT_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_OPEN_WORK_TRIAGE_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_PIPELINE_MASKED_A_FAILING_TEST_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REVAREA_LOG_CENSUS_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_363_CLOSURE_CAPTURE_2026-12-15.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_405_TAG_GUARD_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_411_IDENTITY_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_414_RECEIPT_INTEGRATION_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_414_SOURCE_BINDING_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_415_STORAGE_DOMAIN_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_419_STORE_IDENTITY_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_422_MANIFEST_GUARD_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_425_DISPATCH_BOUNDARY_COVERAGE_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_425_HEAD_BINDING_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_ABSOLUTE_PATH_SUBJECTS_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_BLIND_PROBE_CENSUS_2026-12-15.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CEA_R02_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CEA_R03_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CERTIFICATE_PORTABILITY_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CTXSHIFT_R02_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_CTXSHIFT_R03_PREREG_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_ANCHORS_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_INPF_R49_R51_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_MAAT_PROVENANCE_2026-11-28.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_NOTEBOOK_R03_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_NOTEBOOK_R04_R10_2026-12-03.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_PRINTED_IDENTITY_CLAIMS_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_R01C_JOINT_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_R12_DIGIT_GATE_BOUND_2026-11-30.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_S3_FIXED_MARGIN_FLOOR_2026-11-30.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_S3_POWER_FLOOR_2026-11-30.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_S3_PROTOCOL_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_S3_SWITCHING_WIDTH_2026-11-30.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_THOTH_DETECTION_ARMS_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_THOTH_TAXONOMY_2026-11-28.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_THOTH_VISION_SELECTION_2026-11-28.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_TOOLS_EMPTY_POPULATION_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_TRANSFER_GATE_ENVIRONMENT_2026-11-30.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_WARRANTS_R02_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_WARRANTS_R03_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_REV_WARRANTS_R04_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_SCREEN_ATTEMPT_FAILED_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_SELF_CORRECTIONS_2026-11-29.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_TABLE_GROWTH_ARM_2026-12-16.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_TEST_GATE_PROOF_2026-12-01.md
+NO_PROVENANCE        reviews-cross-lane/CLAUDE_UNDERCLAIM_DETECTOR_NEGATIVE_RESULT_2026-12-17.md
+INDEX_NOT_A_RECORD   reviews-cross-lane/README.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_HERMUZ_R07_CERT_2026-11-30.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_2026-11-28.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_CAPACITY_2026-12-15.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_PROOF_2026-12-15.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_STAGGER_2026-11-29.md
+NO_PROVENANCE        robust-berth-buffer-allocation/reviews/CLAUDE_REV_R07_SYNC_RECHECK_2026-12-15.md
+NO_PROVENANCE        rr-z-destructive-sensing/reviews/CLAUDE_RR_Z_LITERATURE_PASS_A_2026-10-09.md
+NO_PROVENANCE        rr-z-destructive-sensing/reviews/CLAUDE_RR_Z_LITERATURE_PASS_B_GAMMA_G_V_2026-10-09.md
+NO_PROVENANCE        rr-z-destructive-sensing/reviews/HERMUZ_REVIEW_RR_Z_BLACKWELL_REVERIFY_2026-10-10.md
+
+SCANNED 152 file(s) over 12 root(s); 151 of them record(s)
+  NO_PROVENANCE        140
+  CONTEXT_ONLY         1
+  DECLARED_UNKNOWN     10
+  DECLARED_VALUE       0
+  INDEX_NOT_A_RECORD   1
+
+RESULT=DEFECT
+  140 record(s) declare neither a session identity nor a context
+  class, so a reader cannot establish which context produced
+  them. AGENTS.md section 1 requires an actual session name and
+  platform session ID, or UNKNOWN; a seat label is not either.
+PROXY: DECLARED_UNKNOWN is compliant with section 1, which permits
+  UNKNOWN by name. It establishes that the author faced the
+  question, NOT that the context was separate or independent.
+PROXY: DECLARED_VALUE is read from the record. This tool cannot
+  verify that the identifier is real, that it belongs to the run
+  that produced the record, or that the context was separate -- and
+  it cannot tell a platform session ID from the generated naming
+  code that section 1 says is NOT platform identity. Read the field.
