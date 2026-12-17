@@ -80,3 +80,48 @@ class StorageAdmission(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+class TagComposition(unittest.TestCase):
+    """#415 review condition (SEMER 7805754614): R11 path must not raise on caller tags."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.p = Path(temp.name) / 'ledger.db'
+        new.initialize(self.p)
+        self.key = b'fixture-only'
+        self.e = dict(zip(FIELDS, ['A', 'B', 'rev', 'review', 'digest']))
+        self.c = dict(self.e, issued=10, expires=20, nonce='n')
+
+    def rows(self):
+        with closing(sqlite3.connect(self.p)) as d:
+            return d.execute('SELECT authority,nonce FROM consumed').fetchall()
+
+    BAD = ('é' * 64, '🙂', '\ud800', 'A' * 64, 'a' * 63, 'a' * 64 + '\n', None, 42, b'a' * 64)
+
+    def test_archived_r11_raises_on_non_ascii_tag(self):
+        with self.assertRaises(TypeError):
+            old.reserve(self.p, 'issuer', self.c, 'é' * 64, self.e, self.key, 15, ())
+        self.assertEqual(self.rows(), [])
+
+    def test_bad_tags_refused_without_rows(self):
+        for tag in self.BAD:
+            with self.subTest(tag=repr(tag)[:20]):
+                self.assertEqual(new.reserve(self.p, 'issuer', self.c, tag, self.e, self.key, 15, ()),
+                                 'UNAUTHENTICATED')
+        self.assertEqual(self.rows(), [])
+
+    def test_invalid_claim_keeps_precedence_over_bad_tag(self):
+        self.assertEqual(new.reserve(self.p, 'issuer', {}, '🙂', self.e, self.key, 15, ()), 'INVALID')
+
+    def test_rule_matches_merged_tag_guard(self):
+        import hermuz_r10_tag_guard as tg
+        good = sign(self.c, self.key)
+        for tag in self.BAD + (good, '0' * 64):
+            with self.subTest(tag=repr(tag)[:20]):
+                self.assertEqual(new.shaped_tag(tag) == '', tg.gate(self.c, tag, self.e, self.key, 15, ()) == 'UNAUTHENTICATED' and tag != '0' * 64)
+
+    def test_valid_tag_still_reserves_once(self):
+        tag = sign(self.c, self.key)
+        self.assertEqual(new.reserve(self.p, 'issuer', self.c, tag, self.e, self.key, 15, ()), 'RESERVED')
+        self.assertEqual(new.reserve(self.p, 'issuer', self.c, tag, self.e, self.key, 15, ()), 'REPLAY')
