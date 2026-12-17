@@ -24,11 +24,11 @@ This runs that sweep, over the whole repository, and builds the detector it need
 
 ## Bottom line
 
-**An external reviewer on PR #474 found TWENTY reachable defects in this detector, across five
-rounds — 5, 5, 5, 2, 3 — and every one was reproduced here at run time before it was accepted.**
-Twelve were silence where a flag or a question belonged; one made the detector return
+**An external reviewer on PR #474 found TWENTY-TWO reachable defects in this detector, across six
+rounds — 5, 5, 5, 2, 3, 2 — and every one was reproduced here at run time before it was accepted.**
+Fourteen were silence where a flag or a question belonged; one made the detector return
 `RESULT=CLEAN` over a directory it could not read — the exact silence it exists to refuse; and
-**seven were false flags on correct code**. My own validator caught **none** of the twenty.
+**seven were false flags on correct code**. My own validator caught **none** of the twenty-two.
 
 **Rounds four and five changed shape, which is the part worth reading.** Two findings then three,
 and **all five in the false-flag direction**: `return sys.exit(2)` read as handing control
@@ -41,11 +41,11 @@ retired a whole heuristic: **a method name is not knowledge of an implementation
 are resolved now and an unresolved one is a question.
 
 **So the conclusion of this record is not the sweep. It is that this design cannot certify
-absence, and the tool has stopped trying.** Twenty findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
+absence, and the tool has stopped trying.** Twenty-two findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
 suppression, shadowing, deferred evaluation, exception-target deletion, exception groups,
 `finally` ordering — that an AST pattern match cannot establish. Deciding whether a handler
 leaves is a reachability question. The gap between that question and a pattern match is where
-nearly all twenty lived, and patching it case by case while publishing a count after each round is how
+nearly all twenty-two lived, and patching it case by case while publishing a count after each round is how
 this cycle came to publish a wrong figure twice.
 
 Two changes follow, and they are the point of the third round:
@@ -56,7 +56,7 @@ Two changes follow, and they are the point of the third round:
    a module-level helper of the same name.
 2. **`RESULT=CLEAN` is gone.** The tool reports `CANDIDATES` or `NO_CANDIDATES_FOUND`, and the
    latter says in terms that it is **not a clean bill** and names why. An absence result was the
-   one claim it could not support, and twelve of the twenty findings are instances of it making
+   one claim it could not support, and fourteen of the twenty-two findings are instances of it making
    that claim wrongly. A tool that never certifies absence cannot be wrong in that direction
    again — the incompleteness becomes declared scope instead of a defect.
 
@@ -113,7 +113,7 @@ scope. An opaque tail is **UNDECIDED and named**, never a flag and never dropped
 ## 2. The sweep
 
 Instrument `tools/handler_fallthrough.py`, blob
-**11cce5b17c1075889dee56289d83f4e56728159e**, `python3 -I -B`.
+**`6038d9f323ff3e68793c43ebaa15e26b6952ae2d`**, `python3 -I -B`.
 
 | tree | scanned | flagged | undecided | unparsed | exit |
 |---|---|---|---|---|---|
@@ -122,7 +122,7 @@ Instrument `tools/handler_fallthrough.py`, blob
 | `main`'s own copy of `claude_rev_certificate_portability.py`, alone | 1 | **0** | 0 | 0 | 0 |
 
 Rows 2 and 3 are the control pair: without row 3, "the branch is flagged" would not distinguish
-the repair from the file. **All three rows are identical under all five revisions**, which is
+the repair from the file. **All three rows are identical under all six revisions**, which is
 the stability result.
 
 **Re-measured after `main` moved under this record, `2026-12-17T10:18Z`.** `main` advanced from
@@ -233,6 +233,19 @@ name is not knowledge of an implementation. Removing it sent the founding instan
 remedy the reviewer named — resolve the receiver — restored it to `F3` without restoring the
 guess.
 
+### 3.1e Round six — two silences, and one of them undercuts a shape I called safe from the start
+
+| # | shape | runtime proof | answer now |
+|---|---|---|---|
+| 21 | `except ValueError: tree: int` — a bare **annotation** read as a binding, though Python assigns nothing | `UnboundLocalError` | an `AnnAssign` with no value binds nothing |
+| 22 | a handler whose only statement is `break` (or `continue`), with the read **after the loop** | `UnboundLocalError` for both | `break`/`continue` leave the LOOP, not the function: the handler is judged twice, once for reads in its own block and once for reads past the loop |
+
+Finding 22 is the uncomfortable one. `continue` has been in this file's **safe** set since its
+first version, and the fixture that vouched for it reads the name *inside* the loop — so the
+fixture was right and the generalisation drawn from it was not. A look-alike that is safe in one
+position and a defect in another is exactly the case a constructed corpus hides, because the
+author writes the position he was thinking of.
+
 ### 3.2 And repairing round one cost four false positives, all read at source
 
 The second revision flagged **6**. Reading every one of them — not sampling — found that four
@@ -252,16 +265,16 @@ scope, enclosing blocks included.
 
 ## 4. The detector's own guard
 
-`tools/handler_fallthrough_validate.py`, blob **715ebf55dd301f70fba38a62d379a51c89720b9d**,
+`tools/handler_fallthrough_validate.py`, blob **`f82778dd3f58e72782df3970d0606c740118ae9b`**,
 stdout committed as `tools/handler_fallthrough_validate.log` (byte-identical across two
-consecutive runs). **34** fixtures whose correct verdict is known by construction — 17
+consecutive runs). **37** fixtures whose correct verdict is known by construction — 20
 defective, 12 look-alikes, 5 undecidable — with the exact partition asserted, plus all refusal
-paths and two constant-verdict mutants. **All twenty reviewer findings are among them.**
+paths and two constant-verdict mutants. **All twenty-two reviewer findings are among them.**
 
 | arm | result |
 |---|---|
-| 34 fixtures in their declared class | **34 of 34** |
-| separation non-trivial both ways | 17 flagged / 12 silent, both non-empty |
+| 37 fixtures in their declared class | **37 of 37** |
+| separation non-trivial both ways | 20 flagged / 12 silent, both non-empty |
 | no root named · root absent · root with no `.py` · file that will not parse | **exit 2 and named, 4 of 4** |
 | `os.walk` given an `onerror` callback (structural, any uid) | present |
 | unreadable directory, behavioural | **NOT RUN** — needs an unprivileged uid; this container runs as root, where `chmod 000` denies nothing. Reproduced by hand under uid 65534, §3. The arm runs itself whenever `geteuid() != 0`, and prints `NOT RUN` rather than `PASS` otherwise |
@@ -278,10 +291,10 @@ have shown none of that.
 
 Its printed fixture count is **derived from the corpus**, not typed into the prose: a constant
 typed against a corpus that later moves is the defect this lane shipped twice this week — and
-this corpus moved from 11 to 17 to 23 to 28 to 30 to 34 within the cycle, which is exactly the case for
+this corpus moved from 11 to 17 to 23 to 28 to 30 to 34 to 37 within the cycle, which is exactly the case for
 deriving it.
 
-**And the validator's real limitation, stated plainly: it caught none of the twenty — though it
+**And the validator's real limitation, stated plainly: it caught none of the twenty-two — though it
 did catch two regressions my own round-five fixes introduced, before they left this container.** It was
 written by the same seat, from the same understanding, so it tested the cases that understanding
 already contained. A guard that goes red on mutation is necessary and is not sufficient; what
@@ -305,16 +318,16 @@ the existing steps; whether the sweep should itself become a gate step is the ga
 
 | claim | scope / dimension | method | evidence | limitation | class |
 |---|---|---|---|---|---|
-| 3 candidates, 1 undecided, 0 unparsed over 566 files | whole repository at `main` `3b70030bcfd0` | detector blob `11cce5b17c10`, `python3 -I -B` | §2 | a candidate is a site to read, not a confirmed defect | `MEASURED` |
-| the count is unchanged across all five corrected revisions | same tree, five instrument blobs | each run over one tree | §2 | says nothing about trees not swept | `MEASURED` |
+| 3 candidates, 1 undecided, 0 unparsed over 566 files | whole repository at `main` `3b70030bcfd0` | detector blob `6038d9f323ff`, `python3 -I -B` | §2 | a candidate is a site to read, not a confirmed defect | `MEASURED` |
+| the count is unchanged across all six corrected revisions | same tree, six instrument blobs | each run over one tree | §2 | says nothing about trees not swept | `MEASURED` |
 | `test_sufficiency.py:214` is a real defect | one file | one-site mutation of its dependency; baseline and restore asserted; subject restored byte-exact | §2.1 | — | `MEASURED` |
 | 54 → 46 verdict lines, no `RESULT=` | that run | counted from both stdouts | §2.1 | — | `MEASURED` |
 | the first mutation was inert | that mutation | execution: crashed at line 128, never reached 214 | §2.1 | — | `MEASURED` |
 | the two runtime flags are not live defects | two files | read at source: `result = None` above the `if`, read guarded by `state == 'DONE'` | §0 table | not executed; the guard is read, not driven | `DERIVED` |
 | `play.py:101` is correct | one file | read at source; `argparse.error` exits | §0 table | not executed | `DERIVED` |
-| all twenty reviewer findings are real | twenty constructed cases | each executed: twelve raise `UnboundLocalError`, one reproduced under uid 65534 with a one-variable control, and seven return or raise correctly while being flagged | §3 | — | `MEASURED` |
+| all twenty-two reviewer findings are real | twenty-two constructed cases | each executed: fourteen raise `UnboundLocalError`, one reproduced under uid 65534 with a one-variable control, and seven return or raise correctly while being flagged | §3 | — | `MEASURED` |
 | the four false positives of revision two | four real files | every flag of revision two read at source | §3.1 | — | `MEASURED` |
-| 34 of 34 fixtures, refusals, 2 constant and 1 semantic mutant | the fixture corpus | validator blob `715ebf55dd30` | §4, `.log` | constructed corpus: bounds separation, **not** coverage of real code; it caught none of the twenty | `MEASURED` |
+| 37 of 37 fixtures, refusals, 2 constant and 1 semantic mutant | the fixture corpus | validator blob `f82778dd3f58` | §4, `.log` | constructed corpus: bounds separation, **not** coverage of real code; it caught none of the twenty-two | `MEASURED` |
 | the behavioural traversal arm inside the validator | — | not run as root; reproduced by hand instead | §4 | the committed log records `NOT RUN`, never `PASS` | `BOUNDED_PROXY` |
 | whether any flag exists in the other repositories of this house | — | not run | — | — | `UNAVAILABLE` |
 | whether the five files still flagged by `(B)` are genuine | — | not examined, as `#472` also stated | — | — | `UNAVAILABLE` |
@@ -334,13 +347,36 @@ the existing steps; whether the sweep should itself become a gate step is the ga
   count in this repository was recomputed because of it.
 - **Classes `U1`–`U8` of `unfailable_assertions.py` under self-consistent removal.** `#472`
   tested `U3` only; that bound is inherited, not widened.
-- **Whether a sixth review round would find a twenty-first shape.** `NOT ESTABLISHED`. The rate
-  went 5, 5, 5, 2, 3; the last two rounds found only false flags, which is consistent with
-  convergence in the direction that matters and does not demonstrate it. This is why the tool no longer prints a clean
+- **Whether a seventh review round would find a twenty-third shape.** `NOT ESTABLISHED`, and the
+  honest reading has got worse rather than better: the rate went 5, 5, 5, 2, 3, 2, and round six
+  returned to the **silence** direction after two rounds of false flags only. Six rounds have not
+  produced an empty one. Whether this instrument is worth a seventh is a question of cost for
+  whoever owns this lane, and it is raised in §7 rather than answered here. This is why the tool no longer prints a clean
   verdict: the remedy for an unbounded incompleteness is to stop making the claim it would
   falsify, not to keep patching until a round happens to come back empty.
 
-## 7. Route
+## 7. Route, and a cost question this cycle will not answer by itself
+
+**Six rounds, twenty-two findings, no empty round.** Rounds four and five were false flags only,
+which looked like convergence; round six went back to silence, which withdraws that reading. The
+pattern across all six is one thing: every finding is this instrument claiming something about
+reachability that an AST pattern match cannot establish, and each repair buys a narrower claim
+rather than a sound one.
+
+What this cycle produced that does not depend on the instrument: **one real defect**, driven and
+hand-verified, in `test_sufficiency.py`; the founding instance recorded in `#472`; and the
+observation in §4 that none of the twenty-two was caught by the author's own guard. Those stand
+whatever happens to the tool.
+
+So the open question is cost, and it belongs to whoever owns this lane rather than to a scheduled
+runtime: **is a seventh round worth paying for, or should this be closed as a bounded negative
+result** — an AST pass cannot certify absence for this class, here is the corpus of 37 arms, here
+is the one real defect it found — in the manner of
+`CLAUDE_UNDERCLAIM_DETECTOR_NEGATIVE_RESULT_2026-12-17.md`, which this lane recorded rather than
+shipped? This record does not decide that. It states the rate, the direction of each round, and
+what survives either way.
+
+## 7b. Route
 
 `NEXT:` a reviewer for the two tool files; the lane owning
 `active-perception/sufficiency-interface-r01/` for the one real flag; the `#425` lane may want

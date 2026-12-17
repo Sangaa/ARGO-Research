@@ -379,6 +379,36 @@ def go(paths):
             notes.append((p, len(tree.body)))
     return notes
 ''', 'F3'),
+    # Sixth review round on PR #474, 2026-12-17. Two silences -- and the second
+    # undercuts `continue`, which this file had called safe since its first
+    # version: a handler that only `break`s or `continue`s protects the rest of
+    # its own block, never a read past the loop.
+    ('r474f_bare_annotation.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        tree: int
+    return tree
+''', 'F1'),
+    ('r474f_break_then_read_after_loop.py', '''
+def go(p):
+    for item in [1]:
+        try:
+            tree = int(p)
+        except ValueError:
+            break
+    return tree
+''', 'F3'),
+    ('r474f_continue_then_read_after_loop.py', '''
+def go(p):
+    for item in [1]:
+        try:
+            tree = int(p)
+        except ValueError:
+            continue
+    return tree
+''', 'F3'),
     ('safe_comprehension_target_only.py', '''
 import ast
 def go(p, keys):

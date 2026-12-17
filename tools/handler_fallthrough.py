@@ -221,6 +221,11 @@ def _definitely_binds(s, name):
     targets = []
     if isinstance(s, ast.AugAssign):
         return False                            # reads before it stores
+    if isinstance(s, ast.AnnAssign) and s.value is None:
+        # `tree: int` is an annotation, not an assignment: Python binds nothing.
+        # Reported by an external reviewer on PR #474 and reproduced before it
+        # was accepted, 2026-12-17.
+        return False
     if isinstance(s, ast.Assign):
         targets = list(s.targets)
     elif isinstance(s, ast.AnnAssign):
@@ -591,21 +596,27 @@ class Terminates:
         self.memo[key] = self.block(fn.body, stack + (fname,), ret_leaves=False)
         return self.memo[key]
 
-    def block(self, stmts, stack=(), ret_leaves=True):
+    def block(self, stmts, stack=(), ret_leaves=True, loop_ctl_leaves=True):
         if not stmts:
             return FALLS
         verdict = FALLS
         for s in stmts:                         # an early leave decides the block
-            v = self.stmt(s, stack, ret_leaves)
+            v = self.stmt(s, stack, ret_leaves, loop_ctl_leaves)
             if v == LEAVES:
                 return LEAVES
             if v == UNDECIDED:
                 verdict = UNDECIDED
         return verdict
 
-    def stmt(self, s, stack=(), ret_leaves=True):
+    def stmt(self, s, stack=(), ret_leaves=True, loop_ctl_leaves=True):
         if isinstance(s, ast.Raise):
             return LEAVES
+        if isinstance(s, (ast.Continue, ast.Break)) and not loop_ctl_leaves:
+            # `break` jumps to AFTER the loop and `continue` to its next
+            # iteration: neither makes a read beyond the loop unreachable.
+            # Reported by an external reviewer on PR #474 and reproduced before
+            # it was accepted, 2026-12-17.
+            return FALLS
         if isinstance(s, (ast.Return, ast.Continue, ast.Break)):
             if isinstance(s, ast.Return) and s.value is not None:
                 # `return sys.exit(2)` evaluates the exit first, so it leaves
@@ -616,8 +627,9 @@ class Terminates:
         if isinstance(s, ast.Expr):
             return self._exits_via_call(s.value, stack)
         if isinstance(s, ast.If):
-            a = self.block(s.body, stack, ret_leaves)
-            b = self.block(s.orelse, stack, ret_leaves) if s.orelse else FALLS
+            a = self.block(s.body, stack, ret_leaves, loop_ctl_leaves)
+            b = (self.block(s.orelse, stack, ret_leaves, loop_ctl_leaves)
+                 if s.orelse else FALLS)
             if a == LEAVES and b == LEAVES:
                 return LEAVES
             if UNDECIDED in (a, b):
@@ -628,7 +640,7 @@ class Terminates:
             # exception and falls through, so a body that leaves does NOT make
             # the `with` leave. Reported by an external reviewer on PR #474 and
             # reproduced before it was accepted, 2026-12-17.
-            inner = self.block(s.body, stack, ret_leaves)
+            inner = self.block(s.body, stack, ret_leaves, loop_ctl_leaves)
             return UNDECIDED if inner == LEAVES else inner
         if isinstance(s, (ast.For, ast.AsyncFor)) and s.orelse \
                 and not _has_break(s):
@@ -636,7 +648,7 @@ class Terminates:
             # the else clause runs whenever the loop completes without break.
             # Measured FALSE POSITIVE of this tool's third revision, reported by
             # an external reviewer on PR #474, 2026-12-17.
-            return self.block(s.orelse, stack, ret_leaves)
+            return self.block(s.orelse, stack, ret_leaves, loop_ctl_leaves)
         if isinstance(s, (ast.For, ast.AsyncFor)):
             # A loop over a finite iterable ends and control continues. Even if
             # its body leaves on every iteration, an empty iterable falls
@@ -723,7 +735,8 @@ def scan_tree(tree):
                 # reads and its definite bindings come first in the
                 # continuation. Reported by an external reviewer on PR #474 and
                 # reproduced before it was accepted, 2026-12-17.
-                after = list(s.finalbody) + list(blk[i + 1:]) + list(tail)
+                local_after = list(s.finalbody) + list(blk[i + 1:])
+                after = local_after + list(tail)
                 if not after:
                     continue
                 read_after = _read_names(after)
@@ -750,6 +763,9 @@ def scan_tree(tree):
                         params.add(a.kwarg.arg)
                 for h in s.handlers:
                     verdict = term.block(h.body)
+                    # A handler that only `break`s or `continue`s protects the
+                    # rest of THIS block, never a read past the loop.
+                    verdict_tail = term.block(h.body, loop_ctl_leaves=False)
                     hbound = {n for st in h.body for n in _bound_names([st])
                               if _definitely_binds(st, n)}
                     if h.name:
@@ -759,11 +775,16 @@ def scan_tree(tree):
                         # reviewer on PR #474 and reproduced before it was
                         # accepted, 2026-12-17.
                         hbound.discard(h.name)
-                    live = {}
+                    live, use_verdict = {}, verdict
                     for n in sorted(in_try):
                         if n in hbound:
                             continue
-                        ln = _first_live_read(after, n)
+                        ln = _first_live_read(local_after, n) if local_after else None
+                        if ln is None and tail:
+                            ln = _first_live_read(list(tail), n)
+                            if ln is not None and verdict == LEAVES \
+                                    and verdict_tail != LEAVES:
+                                use_verdict = verdict_tail
                         if ln is not None:
                             live[n] = ln
                     if not live:
@@ -773,10 +794,10 @@ def scan_tree(tree):
                     detail_tail = ('handler catches %s and binds none of %s; read at'
                                    ' line %s' % (exc, ', '.join(names),
                                                  ', '.join(str(live[n]) for n in names)))
-                    if verdict == UNDECIDED:
+                    if use_verdict == UNDECIDED:
                         undecided.append((h.lineno, 'U?', detail_tail))
                         continue
-                    if verdict == LEAVES:
+                    if use_verdict == LEAVES:
                         continue
                     if depth > 0:
                         cls = 'F3'
