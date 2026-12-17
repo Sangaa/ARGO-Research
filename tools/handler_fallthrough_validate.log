@@ -1,0 +1,32 @@
+== 1. every fixture lands in the class it was built for ==
+  PASS  fixture f1_unbound.py   [expected F1, got F1]
+  PASS  fixture f1_helper_returns.py   [expected F1, got F1]
+  PASS  fixture f2_stale.py   [expected F2, got F2]
+  PASS  fixture f3_loop_carried.py   [expected F3, got F3]
+  PASS  fixture f3_for_tail.py   [expected F3, got F3]
+  PASS  fixture undecided_opaque_call.py   [expected U?, got U?]
+  PASS  fixture safe_continue.py   [expected silence, got silence]
+  PASS  fixture safe_binds_none.py   [expected silence, got silence]
+  PASS  fixture safe_helper_exits.py   [expected silence, got silence]
+  PASS  fixture safe_else_clause.py   [expected silence, got silence]
+  PASS  fixture safe_rebound_target.py   [expected silence, got silence]
+  PASS  a corpus containing real instances exits 1   [exit 1]
+
+== 2. the separation is non-trivial in both directions ==
+  PASS  every defective fixture flagged, and only those   [5 of 5]
+  PASS  every look-alike left silent   [5 of 5]
+  PASS  both sides of the partition are non-empty, so it discriminates
+
+== 3. refusals: a verdict needs something to have been read ==
+  PASS  a root with no Python file is UNVERIFIED, not CLEAN   [exit 2]
+  PASS  no argument at all is UNVERIFIED, not a crash   [exit 2]
+  PASS  a named root that does not exist is UNVERIFIED and is named   [exit 2]
+  PASS  a file that will not parse is UNVERIFIED, never CLEAN -- the rule this detector exists to enforce, applied to itself   [exit 2]
+
+== 4. must fail: a detector forced to a constant verdict is caught ==
+  PASS  a detector that flags everything fails arm 1 of this file   [11 flagged, 5 expected]
+  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 5 expected]
+
+HANDLER_FALLTHROUGH_VALIDATE=PASS
+  fixtures 11; defective 5; look-alikes 5; constant-verdict mutants caught 2 of 2
+SCOPE: this bounds the separation of eleven constructed fixtures and the detector's four refusal paths. It does not vouch for any count taken over real code; each such flag must still be read at source.
