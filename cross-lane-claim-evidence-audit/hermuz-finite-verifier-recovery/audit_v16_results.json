@@ -1,0 +1,1340 @@
+{
+  "prior_sha256": "28c4cc3d8594a12239ac3edaf68f23d7a21f32eb19ff66b5fd7ebe66e9c4df6e",
+  "target_sha256": "ebb6d86cf855b58e358ab2085aac208e024bd37d66bfeacf77cb5e28bab2e1a7",
+  "rows": [
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 3,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 5,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 8,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 9,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 12,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 17,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 2,
+      "seed": 19,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 3,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 5,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 8,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 9,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 12,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 17,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 4,
+      "seed": 19,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 3,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 5,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 8,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 9,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 12,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 17,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "fit",
+      "k": 8,
+      "seed": 19,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 0,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 1,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 3,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 4,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 5,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 6,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 7,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 8,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 9,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 10,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 11,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 12,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 13,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 14,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 15,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 16,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 17,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 18,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 2,
+      "seed": 19,
+      "hidden": 0,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 3,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 5,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 8,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 9,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 12,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 17,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 4,
+      "seed": 19,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 0,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 3,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 4,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 5,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 6,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 8,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 9,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 10,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 11,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 12,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 13,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 14,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 15,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 16,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 17,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 18,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "limit",
+      "k": 8,
+      "seed": 19,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 3,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 5,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 8,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 9,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 12,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 17,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 2,
+      "seed": 19,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 0,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 1,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 2,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 3,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 4,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 5,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 6,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 7,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 8,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 9,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 10,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 11,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 12,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 13,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 14,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 15,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 16,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 17,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 18,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 4,
+      "seed": 19,
+      "hidden": 1,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 0,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 1,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 2,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 3,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 4,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 5,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 6,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 7,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 8,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 9,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 10,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 11,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 12,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 13,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 14,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 15,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 16,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 17,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 18,
+      "hidden": 2,
+      "known": 4
+    },
+    {
+      "family": "space",
+      "k": 8,
+      "seed": 19,
+      "hidden": 2,
+      "known": 4
+    }
+  ],
+  "summary": [
+    {
+      "k": 2,
+      "hidden": 0.5666666666666667,
+      "known": 4
+    },
+    {
+      "k": 4,
+      "hidden": 0.8833333333333333,
+      "known": 4
+    },
+    {
+      "k": 8,
+      "hidden": 1.6166666666666667,
+      "known": 4
+    }
+  ],
+  "baseline": [
+    {
+      "k": 2,
+      "mode": "random",
+      "hidden": 0.6833333333333333,
+      "known": 1.3666666666666667
+    },
+    {
+      "k": 2,
+      "mode": "greedy",
+      "hidden": 0.6,
+      "known": 4
+    },
+    {
+      "k": 2,
+      "mode": "trace",
+      "hidden": 0.3,
+      "known": 3
+    },
+    {
+      "k": 4,
+      "mode": "random",
+      "hidden": 0.9166666666666666,
+      "known": 1.8333333333333333
+    },
+    {
+      "k": 4,
+      "mode": "greedy",
+      "hidden": 0.9166666666666666,
+      "known": 4
+    },
+    {
+      "k": 4,
+      "mode": "trace",
+      "hidden": 0.8833333333333333,
+      "known": 4
+    },
+    {
+      "k": 8,
+      "mode": "random",
+      "hidden": 1.3833333333333333,
+      "known": 2.7666666666666666
+    },
+    {
+      "k": 8,
+      "mode": "greedy",
+      "hidden": 1.2166666666666666,
+      "known": 4
+    },
+    {
+      "k": 8,
+      "mode": "trace",
+      "hidden": 1.6166666666666667,
+      "known": 4
+    }
+  ],
+  "limits": "retrospective same benchmark; not independent holdout; no runtime claim; gain-first with novelty tie-break"
+}
