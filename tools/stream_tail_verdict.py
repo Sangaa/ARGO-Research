@@ -126,29 +126,54 @@ class Scan(ast.NodeVisitor):
         self.deciding = set()    # lines that reach a decision in this frame
         self.escaping = set()    # lines returned out of the frame: not decidable here
 
+    # ---- scopes ---------------------------------------------------------
+    # A name is local to its frame. Without this, a `status` only printed in one
+    # function and an unrelated `status` compared in the next are the same key, and
+    # the detector invents a decision (reported by an automated reviewer on #525,
+    # reproduced, and pinned as arm N11).
+    def _scoped(self, node):
+        saved = (dict(self.text_names), dict(self.line_names), dict(self.tail_names))
+        self.generic_visit(node)
+        self.text_names, self.line_names, self.tail_names = saved
+
+    visit_FunctionDef = _scoped
+    visit_AsyncFunctionDef = _scoped
+    visit_Lambda = _scoped
+    visit_ClassDef = _scoped
+
     # ---- bindings -------------------------------------------------------
+    def visit_AnnAssign(self, node):
+        # `lines: list[str] = p.stderr.splitlines()` is an AnnAssign, not an Assign;
+        # adding an annotation must not turn a deciding input into a clean verdict.
+        if node.value is not None and isinstance(node.target, ast.Name):
+            self._bind([node.target], node.value)
+        self.generic_visit(node)
+
     def visit_Assign(self, node):
-        src = node.value
+        self._bind(node.targets, node.value)
+        self.generic_visit(node)
+
+    def _bind(self, targets, src):
         tn = self.text_names
+        names = [t.id for t in targets if isinstance(t, ast.Name)]
+        tail_line = self._tail_in(src)
         if isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
             # [l for l in p.stderr.splitlines() if l.strip()]
             if any(is_stream_split(g.iter, tn) for g in src.generators):
-                for t in node.targets:
-                    if isinstance(t, ast.Name):
-                        self.line_names[t.id] = node.lineno
+                for n in names:
+                    self.line_names[n] = src.lineno
         elif is_stream_split(src, tn):
-            for t in node.targets:
-                if isinstance(t, ast.Name):
-                    self.line_names[t.id] = node.lineno
-        elif self._tail_in(src) is not None:
-            for t in node.targets:
-                if isinstance(t, ast.Name):
-                    self.tail_names[t.id] = node.lineno
+            for n in names:
+                self.line_names[n] = src.lineno
+        elif tail_line is not None:
+            # The site is the subscript, which in a multi-line assignment is not the
+            # statement's own line; storing the statement's line lost the decision
+            # (reported on #525, reproduced, pinned as arm N10).
+            for n in names:
+                self.tail_names[n] = tail_line
         elif is_stream_text(src, tn):
-            for t in node.targets:
-                if isinstance(t, ast.Name):
-                    self.text_names[t.id] = node.lineno
-        self.generic_visit(node)
+            for n in names:
+                self.text_names[n] = src.lineno
 
     # ---- tails ----------------------------------------------------------
     def _tail_in(self, node):
@@ -274,8 +299,10 @@ def main(argv):
           '`or`/`if-else` picking a fallback for a message is NOT a decision: the first revision of '
           'this file counted one, and the one site it invented that way is pinned as arm N4. It does NOT mean the decision is wrong: an arms file asserting on the tail of a '
           'traceback it caused is a correct decider. Anchoring is not inferred. Cross-module flow, '
-          'streams reached through a helper that returns them, a stream bound to a name after the site '
-          'that uses it, and `[len(x)-1]` are not seen.')
+          'streams reached through a helper that returns them, a name bound by tuple unpacking '
+          '(`rc, out, err = run(...)`), a stream bound to a name after the site that uses it, '
+          'and `[len(x)-1]` are not seen. Bindings are per frame: a name bound in one function '
+          'carries no provenance into another that reuses it.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail handed to a caller is '

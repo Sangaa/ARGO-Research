@@ -6,7 +6,11 @@ ARM N5 a tail returned to the caller: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME 
 ARM N6 a stream bound to a local first, then compared: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N7 no tail anywhere (empty population is not a clean one): rc 2 expected 2, 'UNVERIFIED: no stream-tail site found' found -> PASS
 ARM N8 a file that will not parse is not dropped: rc 2 expected 2, 'UNVERIFIED: b.py will not parse' found -> PASS
+ARM N10 a tail assigned across two lines still decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N11 two functions reusing one local name do not share provenance: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N12 an annotated binding is still a binding: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
-ARMS PASS (9 of 9)
+MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it must be
+ARMS PASS (12 of 12)
