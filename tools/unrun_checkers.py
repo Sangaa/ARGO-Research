@@ -191,7 +191,16 @@ def run_scalars(text):
         if not match:
             i += 1
             continue
-        indent = len(match.group(1))
+        # The column of the `run:` KEY, not of the list dash. When `run` is a
+        # step's FIRST key the step's sibling keys sit two columns deeper than
+        # the dash, so measuring from the dash swallowed them and a candidate
+        # named only in a sibling `name:` read as wired -- the same hidden
+        # orphan the docstring above records, returned in the plain form by
+        # the round-eight fold repair. Found by SEMER on 2026-12-17 reviewing
+        # #492 (her W1), reproduced here before repair, and her W2 shows the
+        # block-scalar form was wrong on main before that round too. Both are
+        # in the HIDING direction, which this tool accepts only for comments.
+        indent = line.index("run:")
         inline = match.group(2).strip()
         i += 1
         if inline and inline[0] not in "|>":
