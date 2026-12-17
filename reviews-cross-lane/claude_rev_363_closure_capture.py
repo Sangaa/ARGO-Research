@@ -3,8 +3,39 @@
 
 Subject: tools/unfailable_assertions.py at ARGO-Research PR #363 head
 f69a5df0dae57a9f1f2d4b1429db4d4d0cdfbf5b, tool blob
-bb29bb85771508e621b83e8a5a4904cddc007d8d. U7 exists only on that branch; the
-class is absent from main, so nothing merged is affected.
+bb29bb85771508e621b83e8a5a4904cddc007d8d -- and that blob is now ASSERTED
+below, not merely named here.
+
+CORRECTED 2026-12-16, and the original sentence was TRUE WHEN WRITTEN. It said
+"U7 exists only on that branch; the class is absent from main, so nothing
+merged is affected." At this record's own opening instant (#367,
+2026-12-15T14:26:08Z) main's tool blob was e398aecea1f83ab4080e0af6556e87567c6bbddd
+with "U7" occurring 0 times, so the claim held. It then DECAYED, and nobody
+re-derived it before the merge:
+
+  2026-12-15T14:26:08Z  #367 opened; U7 genuinely absent from main
+  2026-12-15T15:31:55Z  5db59cce -- the closure defect repaired ON THE #363
+                        BRANCH, 1 h 05 min later (this commit is reachable
+                        from main but is NOT on its first-parent chain)
+  2026-12-16T04:23:50Z  fdce1e0f -- U7 REACHES main ALREADY REPAIRED, as the
+                        merge of #363 itself, second parent 51d439d2, tool
+                        blob c7b7f4d7dff4402ec31b8ba1ba4e43adb26354c3
+  2026-12-16T10:04:52Z  a7ba1660 -- this certificate merges, 5 h 41 min later,
+                        with the header now false and the pin still unasserted
+
+Live main carries blob 76d499edec6e851cd877bb25582d8c0ebfa05138. Because the
+subject path below DEFAULTS to <repo>/tools, every clean-checkout run measured
+that unpinned revision and reported C2/C3/C5 red. The absence guard caught a
+MISSING subject and could not catch a PRESENT WRONG one -- which is the only
+reason the decayed header had a consequence.
+
+The flip was placed by running this certificate against each revision of the
+tool in its own fixture tree, each arm asserting its own blob:
+blob bb29bb857715 (f69a5df0) -> FALSE_PROOFS 3 OF 7, 8/8 checks;
+blob bd5f1988eb77 (5db59cce) -> FALSE_PROOFS 0 OF 7, 5/8 checks; adjacent
+commits on this path with nothing between them. NOT 51d439d2, whose title
+describes the closure case exactly but which is 2 commits and ~6 h later --
+attribution by commit title would have named the wrong commit.
 
 Each fixture is BOTH scanned and EXECUTED. A flag alone would show only that a
 flag is useless, not that it is wrong; the runtime failure is what makes an
@@ -34,11 +65,41 @@ def rec(name, got, want):
     CHECKS.append((name, ok))
     print(f"[{'PASS' if ok else 'FAIL'}] {name}: got={got} want={want}")
 
+# The expectations below are pinned to ONE revision of the subject, so the
+# certificate asserts that revision rather than trusting a path. Failing closed
+# on an ABSENT subject is not enough: the default path resolves to a file that
+# is present on main and is a DIFFERENT revision, and a pinned record that does
+# not assert its pin silently measures whatever is there.
+PINNED_TOOL_BLOB = "bb29bb85771508e621b83e8a5a4904cddc007d8d"
+
+def _git_blob_sha1(path):
+    import hashlib
+    data = open(path, "rb").read()
+    h = hashlib.sha1()
+    h.update(b"blob %d\0" % len(data))
+    h.update(data)
+    return h.hexdigest()
+
 tools = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
-if not os.path.isfile(os.path.join(tools, "unfailable_assertions.py")):
-    print(f"[FAIL] subject tool not found under {tools}: UNVERIFIED")
+_subject = os.path.join(tools, "unfailable_assertions.py")
+if not os.path.isfile(_subject):
+    print(f"UNVERIFIED: subject tool not found under {tools}; nothing was read,"
+          f" so there is no verdict. Pass the path to a tree holding blob"
+          f" {PINNED_TOOL_BLOB[:12]} as argv[1].")
     sys.exit(2)
+_actual = _git_blob_sha1(_subject)
+if _actual != PINNED_TOOL_BLOB:
+    print(f"UNVERIFIED: subject is present but is NOT the pinned revision.")
+    print(f"  pinned   {PINNED_TOOL_BLOB}")
+    print(f"  measured {_actual}  ({_subject})")
+    print("  This record's expectations were measured on 2026-12-15 against the")
+    print("  pinned blob only. Against any other revision its C2/C3/C5 rows are")
+    print("  not a verdict about that revision. Pass a tree holding the pinned")
+    print("  blob as argv[1]; see the header for where the defect was repaired.")
+    print("REV_363_CLOSURE_CAPTURE=UNVERIFIED")
+    sys.exit(2)
+print(f"subject blob {_actual} == pinned {PINNED_TOOL_BLOB}")
 sys.path.insert(0, tools)
 import unfailable_assertions as U
 
