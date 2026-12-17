@@ -61,7 +61,7 @@ CHECKER_BODY = "#!/usr/bin/env python3\nimport sys\nassert 1 + 1 == 2\nsys.exit(
 def build(td, *, tools=(("alpha_validate.py", CHECKER_BODY),),
           workflow=WORKFLOW, workflow_name="tests.yml",
           extra=(), make_workflow_dir=True, make_tools=True,
-          git_init=True, untracked=()):
+          git_init=True, untracked=(), delete_after=()):
     """Lay out a fixture repository and return its root.
 
     Every fixture is a real Git checkout, because the checker measures the
@@ -97,6 +97,8 @@ def build(td, *, tools=(("alpha_validate.py", CHECKER_BODY),),
                      ["commit", "-qm", "fixture"]):
             subprocess.run(["git", "-C", root] + args, capture_output=True,
                            check=True, timeout=300)
+    for rel in delete_after:
+        os.remove(os.path.join(root, rel))
     for rel, body in untracked:
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path) or root, exist_ok=True)
@@ -297,6 +299,37 @@ def main():
         results.append(arm("R8 not a Git checkout: refuse, do not walk",
                            2, ["RESULT=UNVERIFIED", "tracked"], rc, out))
 
+
+    print("\n-- arms for two findings on the repair itself -------------------")
+
+    invoke = ('import subprocess\n'
+              'subprocess.run(["python3", "tools/beta_arms.py"])\n')
+    two = (("alpha_validate.py", CHECKER_BODY), ("beta_arms.py", CHECKER_BODY))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, tools=two, extra=(("driver.py", invoke),),
+                     delete_after=("driver.py",))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R9 a tracked file absent from disk: refuse",
+                           2, ["RESULT=UNVERIFIED", "not on disk"], rc, out))
+
+    # The Unicode pair is one variable: the SAME file with the SAME invocation,
+    # differing only in whether the prose before it is ASCII. `ast` reports
+    # col_offset in UTF-8 bytes, so mixing bytes and characters shifted the
+    # span and ate the invocation -- a FALSE orphan, the class that costs most.
+    tail = ('; import subprocess; '
+            'subprocess.run(["python3", "tools/beta_arms.py"])\n')
+    for label, filler in (("F13 non-ASCII prose must not eat the call after it",
+                           "\u00e9" * 80),
+                          ("F13b the same file in ASCII, as its control",
+                           "a" * 80)):
+        with tempfile.TemporaryDirectory() as td:
+            root = build(td, tools=two,
+                         extra=(("driver.py",
+                                 '"""' + filler + '"""' + tail),))
+            rc, out = run_checker(CHECKER, [root])
+            results.append(arm(label, 0, ["RESULT=CLEAN"], rc, out))
+
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
 
     guards = [
@@ -345,18 +378,18 @@ def main():
     # means that exact reproduction is dead rather than merely absent.
     extra_guards = [
         ("G4 the tracked-inventory guard removed",
-         "    tracked = tracked_py(root)",
-         "    tracked = [os.path.relpath(os.path.join(d, f), root)\n"
+         ("    tracked = tracked_py(root)",
+          "    tracked = [os.path.relpath(os.path.join(d, f), root)\n"
          "               for d, _, fs in os.walk(root) for f in fs\n"
-         "               if f.endswith('.py')]",
+         "               if f.endswith('.py')]"),
          dict(tools=(("alpha_validate.py", CHECKER_BODY),
                      ("beta_arms.py", CHECKER_BODY)),
               untracked=(("scratch.py", 'target = "tools/beta_arms.py"\n'),)),
          0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
         ("G5 the run-scalar boundary guard removed",
-         "        run_text.append(run_scalars(text))",
-         '        run_text.append("\\n".join(\n'
-         '            re.findall(r"run:[^\\n]*\\n(?:[ \\t]+[^\\n]*\\n)*", text)))',
+         ("        run_text.append(run_scalars(text))",
+          '        run_text.append("\\n".join(\n'
+          '            re.findall(r"run:[^\\n]*\\n(?:[ \\t]+[^\\n]*\\n)*", text)))'),
          dict(tools=(("alpha_validate.py", CHECKER_BODY),
                      ("beta_arms.py", CHECKER_BODY)),
               workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
@@ -366,17 +399,52 @@ def main():
                         "      - name: TODO wire tools/beta_arms.py\n"
                         "        run: echo world\n")),
          1, ["RESULT=ORPHANED (1 of 2)"], 1, ["RESULT=ORPHANED (2 of 2)"]),
+        ("G6 the missing-tracked-file refusal removed",
+         ('            return refuse("Git lists %s as tracked but it is not on disk "',
+          '            continue  # arm\n            return refuse("unreachable %s "'),
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              extra=(("driver.py",
+                      'import subprocess\n'
+                      'subprocess.run(["python3", "tools/beta_arms.py"])\n'),),
+              delete_after=("driver.py",)),
+         1, ["RESULT=ORPHANED (1 of 2)"], 2, ["RESULT=UNVERIFIED"]),
+        # Three edits, not one. The repair moved the whole span removal onto
+        # bytes, and reverting only the first line makes the checker CRASH
+        # rather than reproduce the defect -- measured, and the reason this
+        # arm takes a list. A mutation that crashes proves the line matters;
+        # it does not prove the defect is dead. These three put the checker
+        # back in character units everywhere, which is where the defect lived.
+        ("G7 the byte-offset guard removed, all three places",
+         [('    raw = source.encode("utf-8")', '    raw = source'),
+          ('offsets.append(offsets[-1] + len(line.encode("utf-8")))',
+           'offsets.append(offsets[-1] + len(line))'),
+          ('    return b"".join(out).decode("utf-8", errors="replace")',
+           '    return "".join(out)')],
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              extra=(("driver.py",
+                      '"""' + "\u00e9" * 80 + '"""'
+                      '; import subprocess; '
+                      'subprocess.run(["python3", "tools/beta_arms.py"])\n'),)),
+         1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
     ]
-    for label, old, new, kwargs, mrc, min_, rrc, rin in extra_guards:
-        if old not in source:
+    for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
+        if isinstance(edits, tuple) and isinstance(edits[0], str):
+            edits = [edits]
+        absent = [old for old, _ in edits if old not in source]
+        if absent:
             print("%-10s %-54s %s" % ("NOT AS PREDICTED", label,
                                       "anchor absent from the checker"))
             results.append(False)
             continue
+        mutated = source
+        for old, new in edits:
+            mutated = mutated.replace(old, new, 1)
         with tempfile.TemporaryDirectory() as td:
             mutant = os.path.join(td, "mutant.py")
             with open(mutant, "w", encoding="utf-8") as fh:
-                fh.write(source.replace(old, new, 1))
+                fh.write(mutated)
             root = build(td, **kwargs)
             rc, out = run_checker(mutant, [root])
             results.append(arm(label, mrc, min_, rc, out))
@@ -413,7 +481,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its eight refusals and five of its "
+          "prose-is-not-reachability rule, its nine refusals and seven of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")

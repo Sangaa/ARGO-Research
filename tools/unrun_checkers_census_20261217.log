@@ -1,7 +1,9 @@
 unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
 
-Re-taken after the three repairs bought from the external review on PR #484.
-The finding is UNCHANGED by those repairs: same two files, same counts.
+Re-taken after both rounds of external review on PR #484 (five findings,
+all reproduced, all repaired). The finding is UNCHANGED across all five:
+same two files, same counts. The repairs changed the instrument, not the
+result.
 
 === A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===
     a clean clone at that commit, the final checker copied in, nothing else

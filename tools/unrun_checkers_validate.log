@@ -26,6 +26,11 @@ AS PREDICTED F11 a block scalar IS read                             rc=0
 AS PREDICTED F12 MUST FAIL: an untracked file cannot hide it        rc=1
 AS PREDICTED R8 not a Git checkout: refuse, do not walk             rc=2
 
+-- arms for two findings on the repair itself -------------------
+AS PREDICTED R9 a tracked file absent from disk: refuse             rc=2
+AS PREDICTED F13 non-ASCII prose must not eat the call after it     rc=0
+AS PREDICTED F13b the same file in ASCII, as its control            rc=0
+
 -- guard arms: revert one guard, the behaviour must change ------
 AS PREDICTED G3 the prose-stripping guard removed                   rc=0
 AS PREDICTED G3 -> reverted, the orphan is found again              rc=1
@@ -33,11 +38,15 @@ AS PREDICTED G4 the tracked-inventory guard removed                 rc=0
 AS PREDICTED G4 -> reverted, the defect is dead                     rc=1
 AS PREDICTED G5 the run-scalar boundary guard removed               rc=1
 AS PREDICTED G5 -> reverted, the defect is dead                     rc=1
+AS PREDICTED G6 the missing-tracked-file refusal removed            rc=1
+AS PREDICTED G6 -> reverted, the defect is dead                     rc=2
+AS PREDICTED G7 the byte-offset guard removed, all three places     rc=1
+AS PREDICTED G7 -> reverted, the defect is dead                     rc=0
 AS PREDICTED G1 the empty-step refusal removed                      rc=1
 AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
 AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
 AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
 
-arms: 30 | as predicted: 30 | not as predicted: 0
-RESULT=DISCRIMINATING on all 30 arms.
-SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its eight refusals and five of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
+arms: 37 | as predicted: 37 | not as predicted: 0
+RESULT=DISCRIMINATING on all 37 arms.
+SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its nine refusals and seven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.

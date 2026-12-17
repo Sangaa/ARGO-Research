@@ -93,10 +93,18 @@ def code_only(source):
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
         return source
-    lines = source.splitlines(keepends=True)
+
+    # `ast` reports col_offset in UTF-8 BYTES within the line, while Python
+    # slices strings by CHARACTER. Mixing the two shifts every span after a
+    # non-ASCII character, and a shifted span deletes code that followed the
+    # prose on the same line -- which an external reviewer reproduced on
+    # 2026-12-17: 80 `e`-acutes in a docstring, then an invocation on the same
+    # line, and the invocation vanished, producing a FALSE orphan. So the
+    # removal is done entirely on bytes and decoded once at the end.
+    raw = source.encode("utf-8")
     offsets = [0]
-    for line in lines:
-        offsets.append(offsets[-1] + len(line))
+    for line in source.splitlines(keepends=True):
+        offsets.append(offsets[-1] + len(line.encode("utf-8")))
 
     def span(node):
         start = offsets[node.lineno - 1] + node.col_offset
@@ -113,9 +121,10 @@ def code_only(source):
     try:
         for tok in tokenize.generate_tokens(io.StringIO(source).readline):
             if tok.type == tokenize.COMMENT:
-                start = offsets[tok.start[0] - 1] + tok.start[1]
-                end = offsets[tok.end[0] - 1] + tok.end[1]
-                cuts.append((start, end))
+                line = source.splitlines(keepends=True)[tok.start[0] - 1]
+                start = offsets[tok.start[0] - 1] + len(
+                    line[:tok.start[1]].encode("utf-8"))
+                cuts.append((start, start + len(tok.string.encode("utf-8"))))
     except (tokenize.TokenError, IndentationError, SyntaxError):
         pass
     if not cuts:
@@ -125,10 +134,10 @@ def code_only(source):
     for start, end in sorted(cuts):
         if start < pos:
             continue
-        out.append(source[pos:start])
+        out.append(raw[pos:start])
         pos = end
-    out.append(source[pos:])
-    return "".join(out)
+    out.append(raw[pos:])
+    return b"".join(out).decode("utf-8", errors="replace")
 
 
 def run_scalars(text):
@@ -246,7 +255,12 @@ def main(argv):
     for rel in tracked:
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
-            continue
+            return refuse("Git lists %s as tracked but it is not on disk "
+                          "(sparse checkout, or an unstaged deletion). The "
+                          "reference population would be incomplete, and an "
+                          "incomplete population manufactures orphans: a file "
+                          "that cannot be read cannot be shown not to invoke "
+                          "anything." % rel)
         try:
             sources[rel] = code_only(read(path))
         except (OSError, UnicodeDecodeError) as exc:
