@@ -130,16 +130,98 @@ class Scan(ast.NodeVisitor):
     # A name is local to its frame. Without this, a `status` only printed in one
     # function and an unrelated `status` compared in the next are the same key, and
     # the detector invents a decision (reported on #525, reproduced, pinned as N11).
-    def _scoped(self, node):
-        saved = (dict(self.text_names), dict(self.line_names),
-                 {k: set(v) for k, v in self.tail_names.items()})
-        self.generic_visit(node)
+    def _save(self):
+        return (dict(self.text_names), dict(self.line_names),
+                {k: set(v) for k, v in self.tail_names.items()})
+
+    def _restore(self, saved):
         self.text_names, self.line_names, self.tail_names = saved
 
-    visit_FunctionDef = _scoped
-    visit_AsyncFunctionDef = _scoped
-    visit_Lambda = _scoped
+    def _scoped(self, node):
+        saved = self._save()
+        self.generic_visit(node)
+        self._restore(saved)
+
     visit_ClassDef = _scoped
+
+    def _function(self, node):
+        # A parameter named like a tracked outer name shadows it. Entering the frame
+        # with the outer provenance still attached invents decisions about the outer
+        # tail (arm N20, found while closing the binding-form class).
+        saved = self._save()
+        a = node.args
+        self._clear([x.arg for x in a.posonlyargs + a.args + a.kwonlyargs]
+                    + ([a.vararg.arg] if a.vararg else [])
+                    + ([a.kwarg.arg] if a.kwarg else []))
+        self.generic_visit(node)
+        self._restore(saved)
+
+    visit_FunctionDef = _function
+    visit_AsyncFunctionDef = _function
+    visit_Lambda = _function
+
+    # ---- stores this pass does not model -------------------------------
+    # Binding forms whose right-hand side is not a value this pass can follow: a loop
+    # target, a `with ... as`, an `except ... as`, a comprehension target, an import
+    # alias, a `del`. Leaving a stale binding on such a name INVENTS a decision about
+    # the old tail, so the name is cleared instead. What that costs is a false
+    # negative, which SCOPE names; what it avoids is a false positive, which is worse.
+    def _clear(self, names):
+        for n in names:
+            self.text_names.pop(n, None)
+            self.line_names.pop(n, None)
+            self.tail_names.pop(n, None)
+
+    @staticmethod
+    def _stored(node):
+        return [] if node is None else [n.id for n in ast.walk(node) if isinstance(n, ast.Name)]
+
+    def _loop(self, node):
+        self.visit(node.iter)
+        self._clear(self._stored(node.target))
+        for stmt in node.body + node.orelse:
+            self.visit(stmt)
+
+    visit_For = _loop
+    visit_AsyncFor = _loop
+
+    def _with(self, node):
+        for item in node.items:
+            self.visit(item.context_expr)
+            self._clear(self._stored(item.optional_vars))
+        for stmt in node.body:
+            self.visit(stmt)
+
+    visit_With = _with
+    visit_AsyncWith = _with
+
+    def visit_ExceptHandler(self, node):
+        if node.name:
+            self._clear([node.name])
+        self.generic_visit(node)
+
+    def _comp(self, node):
+        for g in node.generators:
+            self.visit(g.iter)
+        for g in node.generators:
+            self._clear(self._stored(g.target))
+        self.generic_visit(node)
+
+    visit_ListComp = _comp
+    visit_SetComp = _comp
+    visit_GeneratorExp = _comp
+    visit_DictComp = _comp
+
+    def _import(self, node):
+        self._clear([(n.asname or n.name).split('.')[0] for n in node.names])
+
+    visit_Import = _import
+    visit_ImportFrom = _import
+
+    def visit_Delete(self, node):
+        for t in node.targets:
+            self._clear(self._stored(t))
+        self.generic_visit(node)
 
     # ---- tail sites -----------------------------------------------------
     def _tail_lines(self, node):
@@ -195,6 +277,16 @@ class Scan(ast.NodeVisitor):
         for t in node.targets:
             self.visit(t)
 
+    def visit_NamedExpr(self, node):
+        # `print(status := lines[-1])` binds exactly as an assignment does (N18).
+        self.visit(node.value)
+        self._bind([node.target], node.value)
+
+    def visit_AugAssign(self, node):
+        # `status += lines[-1]` rebinds; take the right-hand side's provenance.
+        self.visit(node.value)
+        self._bind([node.target], node.value)
+
     def _bind(self, targets, src):
         names = [t.id for t in targets if isinstance(t, ast.Name)]
         if not names:
@@ -213,10 +305,7 @@ class Scan(ast.NodeVisitor):
         # Rebinding clears what the name used to carry. Without this, `status = tail`
         # then `status = 'OK'` then `status != 'OK'` invents a decision about the
         # tail (reported on #525, reproduced, pinned as N13).
-        for n in names:
-            self.text_names.pop(n, None)
-            self.line_names.pop(n, None)
-            self.tail_names.pop(n, None)
+        self._clear(names)
         for n in names:
             if comp or split:
                 self.line_names[n] = src.lineno
@@ -330,8 +419,10 @@ def main(argv):
           'traceback it caused is a correct decider. Anchoring is not inferred. Cross-module flow, '
           'streams reached through a helper that returns or yields them, a name bound by tuple unpacking '
           '(`rc, out, err = run(...)`), a stream bound to a name after the site that uses it, '
-          'and `[len(x)-1]` are not seen. Bindings are per frame: a name bound in one function '
-          'carries no provenance into another that reuses it.')
+          'and `[len(x)-1]` are not seen. Bindings are per frame. A name stored by a form this '
+          'pass does not model -- a loop or `with`/`except`/comprehension target, an import '
+          'alias, a parameter, a `del` -- is CLEARED rather than left stale, so such a name '
+          'yields a missed site, never an invented decision.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '

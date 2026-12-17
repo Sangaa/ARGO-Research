@@ -60,18 +60,18 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: seventeen arms, each a fresh one-file git repository
-(`ARMS PASS (17 of 17)`, log byte-identical on a second run). Then it mutates the subject **seven
+`stream_tail_verdict_validate.py`: twenty arms, each a fresh one-file git repository
+(`ARMS PASS (20 of 20)`, log byte-identical on a second run). Then it mutates the subject **nine
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All seven discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All nine discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Eight findings from an automated reviewer, in three rounds, each reproduced before it was believed
+## Nine findings from an automated reviewer, in four rounds, plus two found closing the class
 
-Codex reviewed each head and found more on the next. All eight were real. **Five printed a clean
-verdict over a tail that really did decide** — the worst failure this tool can have, since its whole
-contract is that a verdict requires something to have been read — **two invented a decision** out of
-nothing, and one contradicted a guarantee the tool itself prints.
+Codex reviewed each head and found more on the next. All nine were real, each reproduced before it was
+believed. **Six printed a clean verdict over a tail that really did decide** — the worst failure this
+tool can have, since its whole contract is that a verdict requires something to have been read — **two
+invented a decision** out of nothing, and one contradicted a guarantee the tool itself prints.
 
 | round | finding | arm | was | now |
 |---|---|---|---|---|
@@ -83,6 +83,9 @@ nothing, and one contradicted a guarantee the tool itself prints.
 | 2 | a tail copied to another local (`verdict = status`) lost its provenance | `N15` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | 3 | a **yielded** tail was filed as reporting-only, against this tool's own printed guarantee that a tail handed to a caller is never counted clean | `N16` | `NONE_DECIDE`, exit 0 | `UNDECIDED`, exit 1 |
 | 3 | an assignment whose source is the target it replaces (`lines = lines[-1]`) lost its site entirely, because `_bind` ran before the right-hand side was read | `N17` | site absent, exit 0 | `DECIDES`, exit 1 |
+| 4 | a walrus (`print(status := lines[-1])`) bound nothing | `N18` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| mine | a **loop target** shadowing a tracked name kept the old binding | `N19` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| mine | a **parameter** shadowing a tracked outer name kept it across the frame | `N20` | decision **invented** | `NONE_DECIDE`, exit 0 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -94,13 +97,30 @@ Fixing the scoping finding moved the real-tree population from 12 sites to 11; t
 `gold-market` one above, correctly, since per-frame bindings stop following a name across a helper's
 return. Nothing after that changed the real-tree figures, which 3.12 and 3.13 agree on.
 
-**What eight findings in three rounds say about the tool.** Not one of them was in the detection rule
-itself; every one was in the dataflow that feeds it — a binding read in the wrong order, a name not
-cleared, a second tail in the same expression, a `yield` that is a `return`. The rule was easy and the
-provenance was not, which is the honest summary of this kind of detector and the reason the SCOPE line
+**Round four was answered by closing the class rather than the case.** `N18` was the fourth binding
+form in four rounds, so instead of adding a fifth visitor and waiting, the rule became: bind the forms
+this pass models (assignment, annotated, augmented, walrus, comprehension-over-a-stream) and **clear**
+any name stored by a form it does not (a loop, `with`, `except`, comprehension target, import alias,
+`del`, and a function parameter). Clearing costs a missed site; leaving a stale binding invents a
+decision, which is worse. Probing that change found `N19` and `N20` — two invented decisions nobody had
+reported — before a fifth round could.
+
+**What nine findings in four rounds say about the tool.** Not one was in the detection rule; every one
+was in the dataflow that feeds it — a binding read in the wrong order, a name not cleared, a second
+tail in the same expression, a `yield` that is a `return`, a `:=`. The rule was easy and the provenance
+was not, which is the honest summary of this kind of detector and the reason the `SCOPE` line
 enumerates what it cannot see rather than implying it sees everything. The population is small enough
 (11 sites) to read by hand, and the single decider was found by hand before the tool existed; the
-tool's value is that the next one will not need to be.
+tool's value is that the next one should not have to be.
+
+**The validator caught three of my own errors, which is the point of building it this way.** Twice it
+refused to run — `UNVERIFIED`, no verdict — because a mutation's anchor had moved under an unrelated
+edit, instead of silently skipping that mutation. Once, after the `N13` fix, it reported that the
+scoping mutation left `N11` green, because that fixture rebound `status` and was guarded twice over; it
+was rebuilt to read the leaked name without rebinding it. And once it reported `N20` green under the
+scope-restore mutation, because `N20` rests on parameter clearing rather than on frame restore — my
+mapping of arm to guarantee was wrong, and the run went red until it was corrected. A single mutation
+for all guarantees would have hidden all three.
 
 ## Evidence binding
 

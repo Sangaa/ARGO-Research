@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs seventeen arms, each a
+find, so this file does two things. First it runs twenty arms, each a
 fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject seven times, removing one guarantee each
+a named line. Then it MUTATES the subject nine times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -15,8 +15,9 @@ Two arms are false-positive controls bought from the repository itself: N3
 gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py:117,
 which the first revision of the subject reported as a decider).
 
-N10-N17 are three rounds of findings an automated reviewer raised on #525, each
-round on the head that fixed the one before. Every one was reproduced before it was
+N10-N18 are four rounds of findings an automated reviewer raised on #525, each
+round on the head that fixed the one before; N19 and N20 are the same class as N18,
+found here while closing it instead of waiting for a fifth round. Every one was reproduced before it was
 believed. Five of the eight were a CLEAN verdict printed over a tail that really did
 decide; two were a decision invented out of nothing -- from two functions reusing
 the name `status`, and from a name rebound to a constant; and N16 contradicted a
@@ -145,6 +146,32 @@ lines = lines[-1]
 if lines != 'OK':
     raise SystemExit(1)
 """
+WALRUS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+print(status := lines[-1])
+if status != 'OK':
+    raise SystemExit(1)
+"""
+LOOP_SHADOW = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+for status in ['OK', 'no']:
+    if status != 'OK':
+        raise SystemExit(1)
+"""
+PARAM_SHADOW = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+
+def check(status):
+    if status != 'OK':
+        raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -183,6 +210,14 @@ ARMS = [
      'UNDECIDED, LEAVES FRAME a.py:4'),
     ('N17 an assignment whose source is the target it replaces keeps its site',
      {'a.py': SELF_REBOUND}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    # N18 is the fourth round's finding; N19 and N20 are the same class, found here
+    # while closing it rather than waiting for a fifth round. Both INVENTED a decision.
+    ('N18 a walrus binds like an assignment', {'a.py': WALRUS}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N19 a loop target shadowing a tracked name clears it', {'a.py': LOOP_SHADOW}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N20 a parameter shadowing a tracked outer name clears it', {'a.py': PARAM_SHADOW}, 0,
+     'RESULT=NONE_DECIDE'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -193,8 +228,14 @@ MUTATIONS = [
      '        for line in sorted(s.tails):\n            if True:',
      ('N2', 'N4')),
     ('bindings leak across frames',
+     '    def _restore(self, saved):\n'
      '        self.text_names, self.line_names, self.tail_names = saved\n',
-     '        del saved\n',
+     '    def _restore(self, saved):\n'
+     '        return saved and None\n',
+     # N20 is NOT listed here: a parameter shadowing an outer name is guarded by
+     # clearing the parameter, not by restoring the frame, and listing it here made
+     # this run go red until the mapping was corrected. Each arm belongs under the
+     # guarantee it actually rests on.
      ('N11',)),
     ('rebinding keeps the old provenance',
      '        for n in names:\n'
@@ -217,6 +258,23 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a walrus binds nothing',
+     '    def visit_NamedExpr(self, node):\n'
+     '        # `print(status := lines[-1])` binds exactly as an assignment does (N18).\n'
+     '        self.visit(node.value)\n'
+     '        self._bind([node.target], node.value)\n',
+     '    def visit_NamedExpr(self, node):\n'
+     '        self.generic_visit(node)\n',
+     ('N18',)),
+    ('an unmodelled store leaves the old binding in place',
+     '    def _clear(self, names):\n'
+     '        for n in names:\n'
+     '            self.text_names.pop(n, None)\n'
+     '            self.line_names.pop(n, None)\n'
+     '            self.tail_names.pop(n, None)\n',
+     '    def _clear(self, names):\n'
+     '        return names and None\n',
+     ('N19', 'N20')),
     ('the binding is replaced before its own right-hand side is read',
      '    def visit_Assign(self, node):\n'
      '        self.visit(node.value)\n'
