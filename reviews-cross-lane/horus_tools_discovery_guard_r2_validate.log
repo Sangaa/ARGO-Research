@@ -1,0 +1,11 @@
+ARM A untouched, 3.12: rc 0 expected 0, reason line found -> PASS
+ARM B new directory tools/new_lane (CLAUDE #515 s3), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM B0 same fixture, my #512 probe: passes, which is the finding: rc 0 expected 0, reason line found -> PASS
+ARM C new subdirectory inside a pinned lane, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM D one module renamed out of the pattern, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM E new hermuz_r*.py directory (MAAT finding 1 shape), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM F a failing test, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM G no tools/ (no verdict), 3.12: rc 2 expected 2, reason line found -> PASS
+ARM H untouched under 3.11: rc 0 expected 0, reason line found -> PASS
+ARM I new directory under 3.11 (no exit-5 dependence): rc 1 expected 1, reason line found -> PASS
+ARMS PASS (10 of 10)
