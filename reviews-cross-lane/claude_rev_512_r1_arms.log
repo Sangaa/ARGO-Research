@@ -1,0 +1,11 @@
+subject identity: 8 of 8 pinned blobs match
+ARM P1 PASS | horus_tools_discovery_list_20261217.py rc 0 expected 0, stdout vs committed log cmp-equal
+ARM P2 PASS | horus_tools_discovery_list_20261217_correction_r1.py rc 0 expected 0, stdout vs committed log cmp-equal
+ARM A1 PASS | python3.12 tools:rc0/ran36(pinned 36) tools/authorization_recovery:rc0/ran20(pinned 20) tools/cognitive_runtime_pilot:rc0/ran24(pinned 24) tools/continuity_recovery:rc0/ran20(pinned 20) sum 100
+ARM A2 PASS | no-match discovery exit: 3.11=0 3.12=5 3.13=5 | 3.12+ refuses, 3.11 does not
+ARM A3 PASS | fixture + tools/new_lane/test_new_guard.py (2 tests): all four pinned commands rc 0 at 36/20/24/20 = 100 | author's probe rc 0 RESULT PASS=True saying 'modules 15 directories 5 tests 102'
+ARM A3c PASS | same fixture, new directory absent: 'modules 14 directories 4 tests 100' rc 0 -- A3 moved the subject, not the fixture
+ARM A4 PASS | one command at tools/: without __init__.py rc 0 ran 36; with __init__.py in every test-bearing subdirectory rc 1 ran 46 with 10 import errors -- it descends and does not run
+ARM A5 PASS | hermuz_r*.py: 28 files, 0 with no failing path (rc 0) | test_*.py: 14 files, 0 with no failing path (rc 0) | unfailable_assertions flagged 0 | loop_bound flagged 0, NOT-DECIDED 8 of which 4 in hermuz_r*.py and 0 in tools/test_*.py
+ARM A6 PASS | blind fixture: check_probes_can_fail rc 1 counted 1 | constant-condition fixture: unfailable_assertions rc 1 flagged 1 -- both detectors fire, so A5's zeros are a measurement
+RESULT PASS
