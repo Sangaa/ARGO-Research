@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs thirty-one arms, each
-a fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject seventeen times, removing one guarantee
+find, so this file does two things. First it runs thirty-three arms,
+each a fresh one-file git repository with one shape in it, and requires an exit code
+AND a named line. Then it MUTATES the subject eighteen times, removing one guarantee
 each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -279,6 +279,32 @@ lines = [line.strip() for line in p.stderr.splitlines()]
 if lines[-1] != 'OK':
     raise SystemExit(1)
 """
+SIBLING_METHODS = """import subprocess
+status = 'OK'
+p = subprocess.run(['true'], capture_output=True, text=True)
+
+class C:
+    def f(self):
+        lines = p.stderr.splitlines()
+        status = lines[-1]
+        print(status)
+
+    def g(self):
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+METHOD_PARAM = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+
+class C:
+    def f(self, status):
+        print(status)
+
+if status != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -363,6 +389,13 @@ ARMS = [
      'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report'),
     ('N31 a comprehension whose output uses the target still is', {'a.py': COMP_REAL_OUT}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
+    # N32/N33: the class-entry snapshot must be COPIED into each method, or one
+    # method's locals corrupt what its siblings and the class itself restore from.
+    # Both directions, because aliasing breaks both ways.
+    ('N32 one method local does not reach a sibling method', {'a.py': SIBLING_METHODS}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N33 a method parameter does not erase an enclosing tail', {'a.py': METHOD_PARAM}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -373,15 +406,20 @@ MUTATIONS = [
      '        for line in sorted(s.tails):\n            if True:',
      ('N2', 'N4')),
     ('bindings leak across frames',
-     '    def _restore(self, saved):\n'
-     '        self.text_names, self.line_names, self.tail_names = saved\n',
-     '    def _restore(self, saved):\n'
-     '        return saved and None\n',
+     '        text, line, tail = saved\n'
+     '        self.text_names = dict(text)\n',
+     '        text, line, tail = saved\n'
+     '        return None\n'
+     '        self.text_names = dict(text)\n',
      # N20 is NOT listed here: a parameter shadowing an outer name is guarded by
      # clearing the parameter, not by restoring the frame, and listing it here made
      # this run go red until the mapping was corrected. Each arm belongs under the
      # guarantee it actually rests on.
      ('N11',)),
+    ('a restore installs the saved dictionaries themselves, not copies',
+     '        self.tail_names = {k: set(v) for k, v in tail.items()}\n',
+     '        self.tail_names = tail\n',
+     ('N32', 'N33')),
     ('rebinding keeps the old provenance',
      '        for n in names:\n'
      '            self.text_names.pop(n, None)\n'

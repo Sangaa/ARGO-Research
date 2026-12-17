@@ -136,7 +136,15 @@ class Scan(ast.NodeVisitor):
                 {k: set(v) for k, v in self.tail_names.items()})
 
     def _restore(self, saved):
-        self.text_names, self.line_names, self.tail_names = saved
+        # COPIES, not the saved objects. Installing them directly let a method's own
+        # parameter clearing and assignments mutate the class-entry snapshot that its
+        # sibling methods reuse and that the class restores from: one method's local
+        # tail reached the next method's comparison (invented), and a method parameter
+        # erased an enclosing tail (missed). Arms N32 and N33.
+        text, line, tail = saved
+        self.text_names = dict(text)
+        self.line_names = dict(line)
+        self.tail_names = {k: set(v) for k, v in tail.items()}
 
     def _scoped(self, node):
         saved = self._save()
