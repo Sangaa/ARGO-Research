@@ -12,6 +12,12 @@ of the repository or of one machine:
               and counting it over-reports a repair that has already landed.
   (B) STATUS  a subprocess helper that never inspects the exit status, so a
               failed `git` read returns "" and the caller scores it as data.
+              Also taken from the parsed AST: a real `subprocess.<runner>(...)`
+              CALL, never the word. An unused import, the string inside a
+              `patch(...)` target, and the word as an element of another
+              detector's token list are vocabulary, not instances -- the same
+              distinction (A) draws between a path and a path named in a
+              comment.
 
 A probe can have a path to a failing exit (tools/check_probes_can_fail.py) and
 still be decided by (A) or (B): it fails, but for a reason outside the record.
@@ -74,11 +80,33 @@ for f in files:
                 and ABS.match(n.value) and id(n) not in docstrings}
         for lit in sorted(lits):
             path_hits.append((f, lit))
-    if "subprocess" in text:
-        guarded = ("returncode" in text or "check=True" in text
-                   or "check_output" in text)
-        if not guarded:
-            status_hits.append(f)
+    # (B) is about a CALL, not about the word. Deciding it on `"subprocess"
+    # in text` -- as this arm did until 2026-12-17 -- flags a file for the
+    # vocabulary of the defect rather than an instance of it: an unused
+    # import, the word inside another detector's own token list, and a
+    # `patch("runtime.subprocess.run", ...)` target string asserting the
+    # subprocess must NOT run were all reported. (A) was moved to the AST for
+    # exactly this reason and its docstring says so; this arm was left behind.
+    # Measured at the tree this landed on: reported 8, real 5.
+    if tree is not None:
+        RUNNERS = {"run", "Popen", "call", "check_call", "check_output"}
+        def _is_subprocess_call(n):
+            if not isinstance(n, ast.Call):
+                return False
+            fn = n.func
+            if isinstance(fn, ast.Attribute) and fn.attr in RUNNERS:
+                base = fn.value
+                if isinstance(base, ast.Name) and base.id == "subprocess":
+                    return True
+                if isinstance(base, ast.Attribute) and base.attr == "subprocess":
+                    return True
+            return False
+        calls = [n for n in ast.walk(tree) if _is_subprocess_call(n)]
+        if calls:
+            guarded = ("returncode" in text or "check=True" in text
+                       or "check_output" in text)
+            if not guarded:
+                status_hits.append(f)
 
 print(f"repository root discovered: {ROOT}")
 print(f"HEAD                      : {HEAD}")
