@@ -1,0 +1,84 @@
+unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
+
+Both runs use the FINAL checker on this branch, so the only difference
+between A and B is the tree. Run A is the finding; run B is what this
+branch leaves behind.
+
+=== A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===
+    a clean clone at that commit, the checker copied in, nothing else changed
+    $ python3 -I unrun_checkers.py .        -> exit 1
+---------------------------------------------------------------------------
+Checkers in tools/ that nothing would run
+root: .
+workflows read: 1 | .py files read: 574 | candidates: 21
+
+candidate                                        in CI   referenced by
+check_isolated_reproducibility_validate.py       YES     -
+check_logs_reproduce_validate.py                 YES     -
+check_mutation_arms_validate.py                  YES     -
+check_probes_can_fail_validate.py                YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/table_growth_arm_validate.py
+check_rerun_stability_validate.py                YES     -
+check_unfailable_validate.py                     YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/check_unfailable_validate_scope_arm.py
+check_unfailable_validate_scope_arm.py           no      -
+handler_fallthrough_validate.py                  YES     -
+independence_validate.py                         YES     reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+loop_bound_tautology_validate.py                 YES     -
+mutation_arms.py                                 no      polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms.py, polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms_validate.py, reviews-cross-lane/claude_probe_379_witness_residue.py, tools/check_mutation_arms_validate.py
+parallel_surface_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+printed_identity_claims_validate.py              YES     -
+record_identity_claims_validate.py               YES     -
+review_provenance_declared_arms.py               no      -
+review_provenance_declared_validate.py           YES     tools/review_provenance_declared_arms.py
+self_observation_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+short_circuit_guards_validate.py                 YES     -
+table_growth_arm.py                              no      tools/table_growth_arm_validate.py
+table_growth_arm_validate.py                     YES     -
+vacuous_count_comparison_validate.py             YES     -
+
+RESULT=ORPHANED (2 of 21)
+  tools/check_unfailable_validate_scope_arm.py is named by no workflow step and referenced by no other .py
+  tools/review_provenance_declared_arms.py is named by no workflow step and referenced by no other .py
+SCOPE: reachability by NAME over 21 candidate(s), 1 workflow file(s) and 574 .py file(s) under the named root, with comments and docstrings removed before the name was looked for. A surviving reference is not proof the caller executes it.
+
+=== B. this branch, same command from the repository root ===
+    $ python3 -I tools/unrun_checkers.py .  -> exit 1
+---------------------------------------------------------------------------
+Checkers in tools/ that nothing would run
+root: .
+workflows read: 1 | .py files read: 576 | candidates: 22
+
+candidate                                        in CI   referenced by
+check_isolated_reproducibility_validate.py       YES     -
+check_logs_reproduce_validate.py                 YES     -
+check_mutation_arms_validate.py                  YES     -
+check_probes_can_fail_validate.py                YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/table_growth_arm_validate.py
+check_rerun_stability_validate.py                YES     -
+check_unfailable_validate.py                     YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/check_unfailable_validate_scope_arm.py
+check_unfailable_validate_scope_arm.py           no      -
+handler_fallthrough_validate.py                  YES     -
+independence_validate.py                         YES     reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+loop_bound_tautology_validate.py                 YES     -
+mutation_arms.py                                 no      polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms.py, polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms_validate.py, reviews-cross-lane/claude_probe_379_witness_residue.py, tools/check_mutation_arms_validate.py
+parallel_surface_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+printed_identity_claims_validate.py              YES     -
+record_identity_claims_validate.py               YES     -
+review_provenance_declared_arms.py               no      -
+review_provenance_declared_validate.py           YES     tools/review_provenance_declared_arms.py
+self_observation_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+short_circuit_guards_validate.py                 YES     -
+table_growth_arm.py                              no      tools/table_growth_arm_validate.py
+table_growth_arm_validate.py                     YES     -
+unrun_checkers_validate.py                       no      -
+vacuous_count_comparison_validate.py             YES     -
+
+RESULT=ORPHANED (3 of 22)
+  tools/check_unfailable_validate_scope_arm.py is named by no workflow step and referenced by no other .py
+  tools/review_provenance_declared_arms.py is named by no workflow step and referenced by no other .py
+  tools/unrun_checkers_validate.py is named by no workflow step and referenced by no other .py
+SCOPE: reachability by NAME over 22 candidate(s), 1 workflow file(s) and 576 .py file(s) under the named root, with comments and docstrings removed before the name was looked for. A surviving reference is not proof the caller executes it.
+
+=== reading ===
+A's two orphans are pre-existing and are the finding. B's third is this
+change's own validator, which stays orphaned until a reviewer names it in
+the workflow. It is listed rather than exempted: a tool that exempts its
+own author is not a tool.

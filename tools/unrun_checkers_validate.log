@@ -1,0 +1,30 @@
+Controls and reverted guards for unrun_checkers.py
+
+-- fixture arms ------------------------------------------------
+AS PREDICTED F1 CONTROL: the one candidate is named in CI           rc=0
+AS PREDICTED F2 MUST FAIL: an orphan is planted                     rc=1
+AS PREDICTED F4 a file whose name marks nothing is no candidate     rc=2
+AS PREDICTED F5 MUST FAIL: named only in a docstring and comment    rc=1
+AS PREDICTED F6 an argument string IS reachability                  rc=0
+AS PREDICTED F7 an untokenisable file is kept, not emptied          rc=0
+
+-- refusal arms: a verdict needs something to have been read ----
+AS PREDICTED R1 no root given                                       rc=2
+AS PREDICTED R2 named root does not exist                           rc=2
+AS PREDICTED R3 no tools/ directory                                 rc=2
+AS PREDICTED R4 no .github/workflows directory                      rc=2
+AS PREDICTED R5 workflow directory holds no yml                     rc=2
+AS PREDICTED R6 a workflow that parses to no run: step              rc=2
+AS PREDICTED R7 a .py that will not decode                          rc=2
+
+-- guard arms: revert one guard, the behaviour must change ------
+AS PREDICTED G3 the prose-stripping guard removed                   rc=0
+AS PREDICTED G3 -> reverted, the orphan is found again              rc=1
+AS PREDICTED G1 the empty-step refusal removed                      rc=1
+AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
+AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
+AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
+
+arms: 19 | as predicted: 19 | not as predicted: 0
+RESULT=DISCRIMINATING on all 19 arms.
+SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its seven refusals and three of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.

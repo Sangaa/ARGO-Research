@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""
+Controls and reverted guards for `unrun_checkers.py`.
+
+WHY THIS EXISTS. A green checker is evidence only that the controls it contains
+hold; it is not evidence that its guards are load-bearing. This file asks the
+other question twice over:
+
+  FIXTURE ARMS  -- build a small tree whose answer is known in advance and
+                   require the checker to give that answer, including one
+                   MUST-FAIL fixture that plants an orphan and must be flagged.
+                   A detector that cannot be made to fire is not a detector.
+
+  GUARD ARMS    -- revert one guard of the checker at a time in a COPY and
+                   require the behaviour to change. A refusal that still
+                   refuses with its guard removed was never doing the work.
+
+The guard arm that matters most is the empty-step refusal. If a workflow parses
+to no `run:` step and the checker does not refuse, every candidate looks
+orphaned -- a population of everything, reported as a finding. That is the
+"gate that passes over nothing" defect inverted, and this seat has published its
+mirror image before.
+
+ONE ARM WAS RETIRED, and the reason belongs here rather than in a commit
+message. `F3` asserted that a candidate named in a `#` comment of another `.py`
+counted as reachable, which was true of the checker's first revision and is the
+defect that revision had. When the rule changed, `F3` went red -- correctly --
+and keeping it would have forced the old behaviour back in. `F6` is the arm it
+should always have been: the name in an argument string, which is where an
+invocation actually puts it. The numbering keeps the gap.
+
+    python3 -I tools/unrun_checkers_validate.py
+
+Exit 0 = every arm behaved as predicted.  1 = at least one did not.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHECKER = os.path.join(HERE, "unrun_checkers.py")
+
+WORKFLOW = """\
+name: tests
+on:
+  push:
+    branches: [main]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: the named checker must itself discriminate
+        run: python3 tools/alpha_validate.py
+"""
+
+CHECKER_BODY = "#!/usr/bin/env python3\nimport sys\nassert 1 + 1 == 2\nsys.exit(0)\n"
+
+
+def build(td, *, tools=(("alpha_validate.py", CHECKER_BODY),),
+          workflow=WORKFLOW, workflow_name="tests.yml",
+          extra=(), make_workflow_dir=True, make_tools=True):
+    """Lay out a fixture repository and return its root."""
+    root = os.path.join(td, "repo")
+    os.makedirs(root)
+    if make_tools:
+        os.makedirs(os.path.join(root, "tools"))
+        for name, body in tools:
+            with open(os.path.join(root, "tools", name), "w",
+                      encoding="utf-8") as fh:
+                fh.write(body)
+    if make_workflow_dir:
+        wf = os.path.join(root, ".github", "workflows")
+        os.makedirs(wf)
+        if workflow is not None:
+            with open(os.path.join(wf, workflow_name), "w",
+                      encoding="utf-8") as fh:
+                fh.write(workflow)
+    for rel, body in extra:
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        mode = "wb" if isinstance(body, bytes) else "w"
+        kwargs = {} if isinstance(body, bytes) else {"encoding": "utf-8"}
+        with open(path, mode, **kwargs) as fh:
+            fh.write(body)
+    return root
+
+
+def run_checker(checker_path, args):
+    proc = subprocess.run([sys.executable, "-I", checker_path] + list(args),
+                          capture_output=True, text=True, timeout=900)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def arm(label, predicted_rc, predicted_in, actual_rc, actual_out):
+    ok = actual_rc == predicted_rc and all(s in actual_out for s in predicted_in)
+    missing = [s for s in predicted_in if s not in actual_out]
+    note = "rc=%d" % actual_rc
+    if missing:
+        note += " missing=%r" % missing[0]
+    print("%-10s %-54s %s" % ("AS PREDICTED" if ok else "NOT AS PREDICTED",
+                              label, note))
+    return ok
+
+
+def main():
+    results = []
+    print("Controls and reverted guards for unrun_checkers.py\n")
+    print("-- fixture arms ------------------------------------------------")
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F1 CONTROL: the one candidate is named in CI",
+                           0, ["RESULT=CLEAN"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("beta_validate_scope_arm.py", CHECKER_BODY)))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F2 MUST FAIL: an orphan is planted",
+                           1, ["RESULT=ORPHANED (1 of 2)",
+                               "beta_validate_scope_arm.py"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, tools=(("helper.py", CHECKER_BODY),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F4 a file whose name marks nothing is no candidate",
+                           2, ["RESULT=UNVERIFIED", "No candidate checkers"],
+                           rc, out))
+
+
+    with tempfile.TemporaryDirectory() as td:
+        # Prose naming the orphan must NOT make it look reachable. This arm is
+        # the defect the first revision of the checker actually had: its own
+        # docstring named both real orphans and it reported neither.
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("beta_arms.py", CHECKER_BODY)),
+                     extra=(("record.py",
+                             '"""A record about tools/beta_arms.py."""\n'
+                             "# see also tools/beta_arms.py\n"),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F5 MUST FAIL: named only in a docstring and comment",
+                           1, ["RESULT=ORPHANED (1 of 2)", "beta_arms.py"],
+                           rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # An argument string is where an invocation puts its target, so it
+        # survives. Same tree as F5 with the name moved out of the prose.
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("beta_arms.py", CHECKER_BODY)),
+                     extra=(("driver.py",
+                             "import subprocess, sys\n"
+                             'subprocess.run([sys.executable, '
+                             '"tools/beta_arms.py"])\n'),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F6 an argument string IS reachability",
+                           0, ["RESULT=CLEAN"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A file that will not tokenise must be left whole, not emptied: an
+        # emptied file would make every candidate look orphaned on a parse
+        # error -- a finding manufactured from a broken file.
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),),
+                     extra=(("broken_syntax.py",
+                             'def f(  # tools/alpha_validate.py\n'),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F7 an untokenisable file is kept, not emptied",
+                           0, ["RESULT=CLEAN"], rc, out))
+
+    print("\n-- refusal arms: a verdict needs something to have been read ----")
+
+    with tempfile.TemporaryDirectory() as td:
+        build(td)
+        rc, out = run_checker(CHECKER, [])
+        results.append(arm("R1 no root given",
+                           2, ["RESULT=UNVERIFIED", "does not default"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        rc, out = run_checker(CHECKER, [os.path.join(td, "absent")])
+        results.append(arm("R2 named root does not exist",
+                           2, ["RESULT=UNVERIFIED", "not a directory"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, make_tools=False)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R3 no tools/ directory",
+                           2, ["RESULT=UNVERIFIED", "No tools/"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, make_workflow_dir=False)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R4 no .github/workflows directory",
+                           2, ["RESULT=UNVERIFIED", "no step could be read"],
+                           rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, workflow=None)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R5 workflow directory holds no yml",
+                           2, ["RESULT=UNVERIFIED", "holds no"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, workflow="name: tests\non:\n  push:\n    branches: [main]\n")
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R6 a workflow that parses to no run: step",
+                           2, ["RESULT=UNVERIFIED", "no `run:` step"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, extra=(("broken.py", b"\xff\xfe not utf-8\n"),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R7 a .py that will not decode",
+                           2, ["RESULT=UNVERIFIED", "could not be read"],
+                           rc, out))
+
+    print("\n-- guard arms: revert one guard, the behaviour must change ------")
+
+    guards = [
+        ("G1 the empty-step refusal removed",
+         'if not joined.strip():',
+         'if False:',
+         "name: tests\non:\n  push:\n    branches: [main]\n",
+         1, ["RESULT=ORPHANED"]),
+        ("G2 the empty-candidate refusal removed",
+         'if not candidates:',
+         'if False:',
+         WORKFLOW,
+         0, ["RESULT=CLEAN"]),
+    ]
+    source = open(CHECKER, encoding="utf-8").read()
+
+    # G3 is the guard this file exists for. Revert `code_only` to a plain read
+    # and the prose tree must stop being a finding -- which is exactly what the
+    # checker's first revision did to its own two real orphans.
+    anchor = "sources[os.path.relpath(path, root)] = code_only(read(path))"
+    if anchor not in source:
+        print("%-10s %-54s %s" % ("NOT AS PREDICTED",
+                                  "G3 the prose-stripping guard removed",
+                                  "anchor absent from the checker"))
+        results.append(False)
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            mutant = os.path.join(td, "mutant.py")
+            with open(mutant, "w", encoding="utf-8") as fh:
+                fh.write(source.replace(
+                    anchor, "sources[os.path.relpath(path, root)] = read(path)", 1))
+            root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                    ("beta_arms.py", CHECKER_BODY)),
+                         extra=(("record.py",
+                                 '"""A record about tools/beta_arms.py."""\n'
+                                 "# see also tools/beta_arms.py\n"),))
+            rc, out = run_checker(mutant, [root])
+            results.append(arm("G3 the prose-stripping guard removed",
+                               0, ["RESULT=CLEAN"], rc, out))
+            rc0, out0 = run_checker(CHECKER, [root])
+            results.append(arm("G3 -> reverted, the orphan is found again",
+                               1, ["RESULT=ORPHANED (1 of 2)"], rc0, out0))
+
+    for label, old, new, workflow, want_rc, want_in in guards:
+        if old not in source:
+            print("%-10s %-54s %s" % ("NOT AS PREDICTED", label,
+                                      "anchor %r absent from the checker" % old))
+            results.append(False)
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            mutant = os.path.join(td, "mutant.py")
+            with open(mutant, "w", encoding="utf-8") as fh:
+                fh.write(source.replace(old, new, 1))
+            tools = (("alpha_validate.py", CHECKER_BODY),)
+            if label.startswith("G2"):
+                tools = (("helper.py", CHECKER_BODY),)
+            root = build(td, tools=tools, workflow=workflow)
+            rc, out = run_checker(mutant, [root])
+            results.append(arm(label, want_rc, want_in, rc, out))
+            # and the unmutated checker must NOT behave that way on the same tree
+            rc0, out0 = run_checker(CHECKER, [root])
+            results.append(arm(label + " -> reverted, refuses again",
+                               2, ["RESULT=UNVERIFIED"], rc0, out0))
+
+    good = sum(1 for r in results if r)
+    print("\narms: %d | as predicted: %d | not as predicted: %d"
+          % (len(results), good, len(results) - good))
+    if good != len(results):
+        print("RESULT=NOT_DISCRIMINATING")
+        return 1
+    print("RESULT=DISCRIMINATING on all %d arms." % len(results))
+    print("SCOPE: these pin the checker's one finding class, its "
+          "prose-is-not-reachability rule, its seven refusals and three of its "
+          "guards, on constructed fixtures. They are NOT a claim "
+          "about any real repository tree, nor that reachability by name implies "
+          "a step actually executes the checker.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
