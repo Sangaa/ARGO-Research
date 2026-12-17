@@ -257,16 +257,29 @@ def main(argv):
         return refuse("No tools/ directory under %s, so the candidate "
                       "population could not be formed." % root)
 
-    # 1. Candidates: files in tools/ whose NAME marks them as a self-check.
-    try:
-        candidates = sorted(f for f in os.listdir(tools_dir)
-                            if f.endswith(".py") and CHECKER_NAME.search(f))
-    except OSError as exc:
-        return refuse("tools/ could not be listed: %s" % exc)
+    # The TRACKED inventory comes first, because BOTH populations are drawn
+    # from it. An earlier revision took candidates from os.listdir and
+    # references from Git, and an external reviewer reproduced the asymmetry on
+    # 2026-12-17: one untracked tools/scratch_arms.py became a candidate that
+    # nothing could reference, so a local experiment manufactured an orphan and
+    # two identical tracked trees disagreed. One source, or the two populations
+    # are not comparable.
+    tracked = tracked_py(root)
+    if tracked is None:
+        return refuse("Git could not list the tracked files under %s, so "
+                      "neither population could be formed. This tool measures "
+                      "the TRACKED tree on purpose: a directory walk would let "
+                      "an untracked scratch file both hide an orphan and "
+                      "invent one." % root)
+
+    # 1. Candidates: TRACKED files in tools/ whose NAME marks them a self-check.
+    candidates = sorted(
+        os.path.basename(rel) for rel in tracked
+        if os.path.dirname(rel) == "tools" and CHECKER_NAME.search(rel))
     if not candidates:
-        return refuse("No candidate checkers found in tools/. Either the "
-                      "naming convention moved or this check stopped looking "
-                      "where they live.")
+        return refuse("No tracked candidate checkers found in tools/. Either "
+                      "the naming convention moved or this check stopped "
+                      "looking where they live.")
 
     # 2. Workflow steps. A workflow that parses to no `run:` step is a refusal,
     #    not an empty set: an empty set would make every candidate an orphan.
@@ -292,13 +305,6 @@ def main(argv):
 
     # 3. Everything else that could invoke a candidate by name.
     sources = {}
-    tracked = tracked_py(root)
-    if tracked is None:
-        return refuse("Git could not list the tracked files under %s, so the "
-                      "reference population could not be formed. This tool "
-                      "measures the TRACKED tree on purpose: walking the "
-                      "directory would let an untracked scratch file hide a "
-                      "repository orphan." % root)
     for rel in tracked:
         path = os.path.join(root, rel)
         if not os.path.isfile(path):

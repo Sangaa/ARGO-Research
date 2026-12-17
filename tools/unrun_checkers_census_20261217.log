@@ -1,12 +1,12 @@
 unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
 
-Re-taken after six rounds of external review on PR #484: fourteen findings,
-every one reproduced before any change, every one real. Eleven were repaired;
-the last three ended the comment handling instead, because no version of it
-converged and every version cut a real command. That is a WEAKER claim than
-the tool made at round five, and it is stated in the tool's own SCOPE line.
+Re-taken after seven rounds of external review on PR #484: fifteen findings,
+every one reproduced before any change, every one real. Twelve were repaired;
+three ended the comment handling instead, because no version of it converged
+and every version cut a real command. That is a WEAKER claim than the tool
+made at round five, and it is stated in the tool's own SCOPE line.
 
-The finding is UNCHANGED across all fourteen -- same two files, same counts.
+The finding is UNCHANGED across all fifteen -- same two files, same counts.
 The reviews improved the instrument. They never moved the result.
 
 === A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===

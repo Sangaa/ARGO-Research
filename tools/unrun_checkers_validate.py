@@ -147,8 +147,8 @@ def main():
         root = build(td, tools=(("helper.py", CHECKER_BODY),))
         rc, out = run_checker(CHECKER, [root])
         results.append(arm("F4 a file whose name marks nothing is no candidate",
-                           2, ["RESULT=UNVERIFIED", "No candidate checkers"],
-                           rc, out))
+                           2, ["RESULT=UNVERIFIED",
+                               "No tracked candidate checkers"], rc, out))
 
 
     with tempfile.TemporaryDirectory() as td:
@@ -362,6 +362,16 @@ def main():
         results.append(ok)
 
 
+
+    with tempfile.TemporaryDirectory() as td:
+        # Both populations are drawn from the tracked inventory. An untracked
+        # candidate is not a candidate: otherwise a local experiment in tools/
+        # manufactures an orphan and two identical tracked trees disagree.
+        root = build(td, untracked=(("tools/scratch_arms.py", CHECKER_BODY),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F23 an untracked candidate is not a candidate",
+                           0, ["RESULT=CLEAN", "1 candidate"], rc, out))
+
     print("\n-- the declared limitation, pinned so nobody rediscovers it -----")
 
     with tempfile.TemporaryDirectory() as td:
@@ -526,7 +536,15 @@ def main():
         # patched a fifth time. An arm on a subject that no longer exists is a
         # green light wired to nothing, which is the defect this whole family
         # of tools was written to find.
-            ]
+                ("G13 candidates taken from the directory, not the index",
+         ('    candidates = sorted(\n'
+          '        os.path.basename(rel) for rel in tracked\n'
+          '        if os.path.dirname(rel) == "tools" and CHECKER_NAME.search(rel))',
+          '    candidates = sorted(f for f in os.listdir(tools_dir)\n'
+          '                        if f.endswith(".py") and CHECKER_NAME.search(f))'),
+         dict(untracked=(("tools/scratch_arms.py", CHECKER_BODY),)),
+         1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
+    ]
     for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
         if isinstance(edits, tuple) and isinstance(edits[0], str):
             edits = [edits]
@@ -579,7 +597,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its nine refusals and nine of its "
+          "prose-is-not-reachability rule, its nine refusals and ten of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")
