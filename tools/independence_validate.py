@@ -129,6 +129,31 @@ def main() -> int:
     if not ok:
         bad.append('missing observer not UNAVAILABLE')
 
+    # Two guards that nothing above exercised, found by tools/uncovered_guards.py
+    # on 2026-12-17 and each confirmed by hand before being closed here: the
+    # permitted branch of unproven_is_not_failed, and weigh()'s early return
+    # when no observer is named at all.
+    print('\n4b) the two branches no case above reached')
+    strong_rec = I.weigh('c', 'subject', 'auditor', 'ref-1', data=True,
+                         execution=True, authority=True, control=True,
+                         verification=True)
+    got = I.unproven_is_not_failed(strong_rec, 'CRITICAL')
+    ok = got[0] == 'DECIDED'
+    print('   %s a record that MAY decide returns DECIDED, not HELD   %s'
+          % ('ok  ' if ok else 'FAIL', got[0]))
+    if not ok:
+        bad.append('permitted branch of unproven_is_not_failed')
+
+    none_rec = I.weigh('c', 'subject', None, 'ref-1', data=True, execution=True,
+                       authority=True, control=True, verification=True)
+    ok = (none_rec['evidence_class'] == UNAVAILABLE
+          and none_rec['independence'] is None
+          and none_rec['ceiling'] == UNAVAILABLE)
+    print('   %s no observer: UNAVAILABLE, no independence record at all   %s'
+          % ('ok  ' if ok else 'FAIL', none_rec['evidence_class']))
+    if not ok:
+        bad.append('weigh with no observer')
+
     print('\n5) what it must refuse rather than guess')
     refusals = [('an unknown dimension', lambda: I.independence('a', 'b', nope=True)),
                 ('an unknown risk tier', lambda: I.may_decide({'evidence_class': MEASURED}, 'X')),
@@ -141,7 +166,7 @@ def main() -> int:
         except I.ProvenanceError:
             print('   ok   %s is refused' % label)
 
-    n = 1 + 3 + len(direct) + len(rows) + 2 + len(refusals)
+    n = 1 + 3 + len(direct) + len(rows) + 2 + 2 + len(refusals)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, n - len(bad), n))
     print('SCOPE: that the module separates these provenance and independence')
     print('  cases, that no dimension combination can RAISE a class, and that')
