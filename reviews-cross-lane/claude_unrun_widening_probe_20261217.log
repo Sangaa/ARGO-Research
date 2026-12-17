@@ -1,0 +1,52 @@
+== environment and identity, before any experiment ==
+  date (UTC)        2026-12-17T14:47:38Z
+  python            3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
+  checkout          /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
+  tree              80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
+  checker blob      46bbf1d4bd37f83a8dc55dd2ed53936010b8ce87
+  checker path      tools/unrun_checkers.py
+
+== 1. control: the checker as it stands ==
+
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-control-953sglif/unrun_checkers.py .
+  | workflows read: 1 | .py files read: 633 | candidates: 23
+  | candidate                                        in CI   referenced by
+  | RESULT=CLEAN over the 23 candidate(s) scanned.
+  | SCOPE: reachability by NAME only, over 1 workflow file(s) and 633 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. CLEAN means every candidate is named somewhere, NOT that the step runs it, that the caller reaches it, or that the checker is correct.
+  PASS  no test_*.py is reported at all, orphan or otherwise   [RESULT=CLEAN over ? candidate(s)]
+
+== 2. the name half widened to admit test_*.py ==
+
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-name-hqurb745/unrun_checkers.py .
+  | workflows read: 1 | .py files read: 633 | candidates: 27
+  | candidate                                        in CI   referenced by
+  | RESULT=ORPHANED (4 of 27)
+  |   tools/test_house_closure_triage.py is named by no workflow step and referenced by no other .py
+  |   tools/test_house_triage_delta.py is named by no workflow step and referenced by no other .py
+  |   tools/test_triage_check_identity.py is named by no workflow step and referenced by no other .py
+  |   tools/test_triage_decisions.py is named by no workflow step and referenced by no other .py
+  | SCOPE: reachability by NAME over 27 candidate(s), 1 workflow file(s) and 633 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. A surviving reference is not proof the caller executes it.
+  PASS  every orphan it finds is a TOP-LEVEL tools/test_*.py; the deeper modules are still not candidates   [4 of 27]
+
+== 3. both halves widened ==
+
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-both-su13iqn_/unrun_checkers.py .
+  | workflows read: 1 | .py files read: 633 | candidates: 37
+  | candidate                                        in CI   referenced by
+  | RESULT=ORPHANED (6 of 37)
+  |   tools/test_hermuz_r10_tag_guard.py is named by no workflow step and referenced by no other .py
+  |   tools/test_house_closure_triage.py is named by no workflow step and referenced by no other .py
+  |   tools/test_house_triage_delta.py is named by no workflow step and referenced by no other .py
+  |   tools/test_recovery_delta.py is named by no workflow step and referenced by no other .py
+  |   tools/test_triage_check_identity.py is named by no workflow step and referenced by no other .py
+  |   tools/test_triage_decisions.py is named by no workflow step and referenced by no other .py
+  | SCOPE: reachability by NAME over 37 candidate(s), 1 workflow file(s) and 633 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. A surviving reference is not proof the caller executes it.
+
+== 4. the same question answered without the checker, as a cross-check ==
+  modules under tools/ matching test_*.py      14
+  referenced by at least one other .py          8  test_hermuz_r11_storage_guard.py, test_hermuz_r12_checked.py, test_hermuz_r31_identity.py, test_hermuz_r31_identity_path_guard.py, test_hermuz_r31_text_guard.py, test_integrated.py, test_recovery.py, test_runtime.py
+  referenced by none                            6  test_hermuz_r10_tag_guard.py, test_house_closure_triage.py, test_house_triage_delta.py, test_recovery_delta.py, test_triage_check_identity.py, test_triage_decisions.py
+  PASS  the doubly-widened checker's orphans are exactly the modules nothing refers to   [6 of 37, and 6 unreferenced]
+  PASS  so "named by no workflow step" and "orphan" are DIFFERENT populations, which is the correction this probe exists for   [14 vs 6]
+
+FAILS 0

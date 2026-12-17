@@ -18,7 +18,12 @@ twice, not once:
 | `unrun_checkers.py:285` | `if os.path.dirname(rel) == "tools"` | a candidate must sit **directly** under `tools/` |
 
 Measured, on a disposable copy with the **name** half widened to admit `test_*.py` and nothing
-else changed:
+else changed. **The experiment is deposited, not described** —
+`claude_unrun_widening_probe_20261217.py` performs both widenings itself from the checker at the
+checkout it is given and prints the checker's actual stdout, the command, the tree, the checker's
+blob, the Python version and the date; its log sits beside it. The first version of this record
+labelled these runs MEASURED while depositing only their counts, which `AGENTS.md` D does not
+allow; Codex review on #503 said so.
 
 - candidates **23 → 27**, verdict `RESULT=ORPHANED (4 of 27)` — the four `tools/test_*.py` at
   the top level, each "named by no workflow step and referenced by no other .py";
@@ -83,11 +88,13 @@ HERMUZ's to fix; it is repeated here only because it was measured in passing.
 | claim | measured | method | evidence | class |
 |---|---|---|---|---|
 | the population is name- *and* depth-restricted | lines 56 and 285 | read at source | `tools/unrun_checkers.py` at `63b93b7c` | MEASURED |
-| name-only widening surfaces 4 of 14 | 23→27 candidates, `ORPHANED (4 of 27)` | one-variable change to a disposable copy, tool re-run over the real tree | this record; the copy is not deposited | MEASURED |
-| the validator survives that change | 54 of 54 | `unrun_checkers_validate.py` run beside the widened copy | same | MEASURED |
+| name-only widening finds 4, all top-level | `ORPHANED (4 of 27)` | the deposited probe widens the name pattern alone, asserts the substitution effective, and runs the checker over the tree | `claude_unrun_widening_probe_20261217.log` §2 | MEASURED |
+| both halves widened find 6 | `ORPHANED (6 of 37)` | same probe, both substitutions | same log §3 | MEASURED |
+| the validator survives the name-only change | 54 of 54 | `unrun_checkers_validate.py` run beside the widened copy | this record — the fixture suite's own output, not re-deposited | MEASURED |
 | 14 modules, 95 tests, all green | both | every module run directly (`python3 <file>`), `Ran N tests` and `OK` parsed per module | same | MEASURED |
 | none is named by a workflow | 14 of 14 absent | each basename searched in `.github/workflows/*.yml` | same | MEASURED |
 | the 13→14 delta is `f55e2a8` | the module's first commit | `git log -1 -- <path>` | this repository | MEASURED |
 | 11 under the loader vs 6 direct | both | the same module run both ways | same | MEASURED |
-| 6 orphans under the checker's own definition, 8 reached from Python | both | both halves widened in a disposable copy of the checker, run over the real tree; cross-checked by a per-module reference count | this record | MEASURED |
+| 6 orphans under the checker's own definition, 8 reached from Python | both | the checker's own doubly-widened code, cross-checked in the same run by a per-module reference census that reads every tracked `.py` and refuses if one cannot be read | same log §3 and §4, which agree | MEASURED |
+| the probe refuses a checker it cannot place | exit 2 | run against a checker whose name pattern was moved: `UNVERIFIED: the name pattern is not present exactly once` | exercised, not deposited | MEASURED |
 | whether the 14 *should* be wired | — | not decided here; SEMER's call | — | UNAVAILABLE |
