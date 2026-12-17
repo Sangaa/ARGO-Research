@@ -63,11 +63,76 @@ CASES = []
 
 
 def case(label, subject_text, arms, expect_exit, expect_token, command=None,
-         timeout=300):
+         timeout=300, suffix='.py'):
     CASES.append({'label': label, 'subject': subject_text, 'arms': arms,
                   'exit': expect_exit, 'token': expect_token,
-                  'command': command, 'timeout': timeout})
+                  'command': command, 'timeout': timeout, 'suffix': suffix})
 
+
+# The sabotage screen, ported from #379 on 2026-12-17. THOTH's point there:
+# a nonzero exit is not a guard firing, and the way to know is to MEASURE what
+# a failure that is not the guard looks like for this subject, rather than
+# inferring it from stderr. The control breaks the untreated subject with a
+# missing import, checks that the control itself failed for that reason and
+# still compiles, and records the signature. An arm matching it is not credited.
+case('a failure indistinguishable from the sabotage control', GUARDED,
+     [{'label': 'the arm breaks an import, exactly as the control does',
+       'old': '    values = [double(n) for n in (1, 2, 3)]',
+       'new': '    import no_such_module_here_9f2\n    values = [2, 4, 6]'}],
+     2, 'indistinguishable from the sabotage control')
+
+# And the screen must not swallow a real guard whose failure looks different.
+case('a real guard is not screened out by it', GUARDED,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3'}],
+     0, '"verdict": "FIRES"')
+
+# HERMUZ's control on that branch: the sabotage import must go BELOW a module
+# docstring, or it is a syntax error -- which calibrates the wrong thing, and a
+# signature taken from it would mislabel every arm compared against it.
+DOCSTRING_SUBJECT = '''"""A subject whose first statement is a docstring."""
+from __future__ import annotations
+
+
+def double(n):
+    return n * 2
+
+
+def main():
+    values = [double(n) for n in (1, 2, 3)]
+    if values != [2, 4, 6]:
+        raise SystemExit("guard: double() is wrong -- %r" % (values,))
+    print("values=%s" % values)
+    return 0
+
+
+raise SystemExit(main())
+'''
+
+case('a docstring and __future__ do not break the control', DOCSTRING_SUBJECT,
+     [{'label': 'the arm breaks an import',
+       'old': '    values = [double(n) for n in (1, 2, 3)]',
+       'new': '    import no_such_module_here_9f2\n    values = [2, 4, 6]'}],
+     2, 'indistinguishable from the sabotage control')
+
+# A subject that is NOT Python, which the reconciliation turned up as a live
+# defect: the compile check merged here in #409 compiled every subject as
+# Python, so a shell script was always "unable to compile" and no arm against
+# one could ever run. The branch being merged had this right. Both halves are
+# controls now -- that a shell guard is reachable at all, and that breaking the
+# script is still seen.
+SHELL_SUBJECT = '''#!/bin/sh
+v=$(( 2 * 3 ))
+if [ "$v" != "6" ]; then
+  echo "guard: arithmetic is wrong -- $v" >&2
+  exit 1
+fi
+echo "v=$v"
+'''
+
+case('a shell subject reaches its guard at all', SHELL_SUBJECT,
+     [{'label': 'the arithmetic stops being 6', 'old': 'v=$(( 2 * 3 ))',
+       'new': 'v=$(( 2 * 4 ))'}],
+     0, '"verdict": "FIRES"', command=['sh', '{subject}'], suffix='.sh')
 
 # 128+N: what an intermediary reports for a child killed by signal N, and also
 # an ordinary exit code a program may choose. Reported 2026-12-16 with both
@@ -286,7 +351,7 @@ def run_case(entry):
         root = Path(tmp)
         lane = root / 'lane'
         lane.mkdir()
-        subject = lane / 'subject.py'
+        subject = lane / ('subject' + entry.get('suffix', '.py'))
         subject.write_text(entry['subject'], encoding='utf-8')
         spec = {'subject': str(subject), 'arms': entry['arms'],
                 'timeout': entry['timeout']}
