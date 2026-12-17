@@ -338,29 +338,6 @@ def main():
     two = (("alpha_validate.py", CHECKER_BODY), ("beta_arms.py", CHECKER_BODY))
 
     with tempfile.TemporaryDirectory() as td:
-        # A shell comment in a run block is prose. Documenting an unwired
-        # checker there must not wire it.
-        wf = (head + "      - name: suite\n        run: |\n"
-              "          python3 tools/alpha_validate.py\n"
-              "          # TODO wire tools/beta_arms.py\n")
-        root = build(td, tools=two, workflow=wf)
-        rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F14 MUST FAIL: a shell comment is not wiring",
-                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
-
-    with tempfile.TemporaryDirectory() as td:
-        # ...and the opposite control: a `#` INSIDE a quoted argument must not
-        # truncate a real command, or the repair trades a false CLEAN for a
-        # false ORPHANED.
-        wf = (head + "      - name: suite\n        run: |\n"
-              "          echo '#not-a-comment'\n"
-              "          python3 tools/alpha_validate.py\n")
-        root = build(td, workflow=wf)
-        rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F14b a quoted # does not truncate the command",
-                           0, ["RESULT=CLEAN"], rc, out))
-
-    with tempfile.TemporaryDirectory() as td:
         # A quoted scalar folds across lines. Reading only its first physical
         # line INVENTED an orphan for a valid workflow.
         wf = (head + '      - name: suite\n        run: "python3\n'
@@ -385,59 +362,43 @@ def main():
         results.append(ok)
 
 
-    print("\n-- arms for the fourth round: my own fix had a mirror defect ----")
+    print("\n-- the declared limitation, pinned so nobody rediscovers it -----")
 
     with tempfile.TemporaryDirectory() as td:
-        # A multiline quoted shell argument whose second line opens with `#`.
-        # Bash runs the invocation after it; the first comment stripper cut it,
-        # turning a false CLEAN fix into a false ORPHANED.
+        # Comment handling was WITHDRAWN after six review rounds: every version
+        # of it cut a real invocation and invented an orphan. The tool now
+        # removes nothing from a command, so a checker named only in a shell
+        # comment reads as wired. This arm asserts that limitation rather than
+        # leaving it to be rediscovered as a bug -- and asserts the direction:
+        # CLEAN, never a manufactured ORPHANED.
+        wf = (head + "      - name: suite\n        run: |\n"
+              "          python3 tools/alpha_validate.py\n"
+              "          # TODO wire tools/beta_arms.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F20 DECLARED: a comment-only mention reads as wired",
+                           0, ["RESULT=CLEAN", "shell comment"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # ...and the case that matters more, which is still caught: a step NAME
+        # is not a command, so the run-scalar boundary still does the work.
+        wf = (head + "      - name: first\n        run: echo hello\n"
+              "      - name: TODO wire tools/beta_arms.py\n"
+              "        run: python3 tools/alpha_validate.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F21 MUST FAIL: a step name is still not wiring",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # No step may cut text, so a quoted `#` cannot manufacture an orphan.
         wf = (head + "      - name: suite\n        run: |\n"
               "          printf '%s' 'first\n"
               "          # not a comment'; python3 tools/beta_arms.py\n"
               "          python3 tools/alpha_validate.py\n")
         root = build(td, tools=two, workflow=wf)
         rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F17 a multiline quoted argument keeps its command",
-                           0, ["RESULT=CLEAN"], rc, out))
-
-    with tempfile.TemporaryDirectory() as td:
-        # ...and the opposite control: an unclosed quote in ONE step must not
-        # carry into the next, or a stray apostrophe anywhere would make every
-        # later comment look like code. Step one leaves a quote open; step two
-        # names the candidate only in a comment, so it must stay an orphan.
-        wf = (head + "      - name: one\n        run: |\n"
-              "          echo 'unclosed\n"
-              "      - name: two\n        run: |\n"
-              "          python3 tools/alpha_validate.py\n"
-              "          # TODO wire tools/beta_arms.py\n")
-        root = build(td, tools=two, workflow=wf)
-        rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F17b quoting does not carry between steps",
-                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
-
-
-    print("\n-- arms for the fifth round, and the redesign it forced ---------")
-
-    with tempfile.TemporaryDirectory() as td:
-        # YAML strips its own quotes before the shell sees the command. Keeping
-        # them made the outer quote read as a SHELL quote, so the `#` looked
-        # quoted and the comment survived, hiding an orphan.
-        wf = (head + "      - name: suite\n        run: 'python3 "
-              "tools/alpha_validate.py # TODO tools/beta_arms.py'\n")
-        root = build(td, tools=two, workflow=wf)
-        rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F18 MUST FAIL: YAML quotes are not shell quotes",
-                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
-
-    with tempfile.TemporaryDirectory() as td:
-        # An escaped double quote does not close the string. The hand scanner
-        # thought it did and cut the invocation after it.
-        wf = (head + "      - name: suite\n        run: |\n"
-              '          printf \'%s\' "a\\" # data"; python3 tools/beta_arms.py\n'
-              "          python3 tools/alpha_validate.py\n")
-        root = build(td, tools=two, workflow=wf)
-        rc, out = run_checker(CHECKER, [root])
-        results.append(arm("F19 an escaped quote keeps the command after it",
+        results.append(arm("F22 a quoted # can never invent an orphan",
                            0, ["RESULT=CLEAN"], rc, out))
 
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
@@ -538,18 +499,7 @@ def main():
                       '; import subprocess; '
                       'subprocess.run(["python3", "tools/beta_arms.py"])\n'),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
-        ("G8 the shell-comment stripper removed",
-         ('    return "\\n".join(drop_shell_comments(piece) for piece in found)',
-          '    return "\\n".join(found)'),
-         dict(tools=(("alpha_validate.py", CHECKER_BODY),
-                     ("beta_arms.py", CHECKER_BODY)),
-              workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
-                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
-                        "    steps:\n      - name: suite\n        run: |\n"
-                        "          python3 tools/alpha_validate.py\n"
-                        "          # TODO wire tools/beta_arms.py\n")),
-         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
-        ("G9 the folded-quoted-scalar guard removed",
+                ("G9 the folded-quoted-scalar guard removed",
          ('            if inline[0] in "\'\\"" and not (len(inline) > 1',
           '            if False and (len(inline) > 1'),
          dict(workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
@@ -570,24 +520,13 @@ def main():
                         "    steps:\n      - name: suite\n"
                         "        run: python3 tools/not_alpha_validate.py\n")),
          0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
-        # G11 is retired. It reverted the hand scanner's per-line quote state,
-        # and the hand scanner is gone: three rounds of review each found
-        # another quoting rule it got wrong, so the lexing was handed to
-        # `shlex`, which knows quotes, escapes and comments. An arm whose
-        # subject no longer exists is removed rather than kept passing on a
-        # dead anchor. G12 guards what replaced it.
-        ("G12 the YAML-unquoting guard removed",
-         ('            found.append(yaml_unquote(" ".join(p.strip() for p in piece)))',
-          '            found.append(" ".join(p.strip() for p in piece))'),
-         dict(tools=(("alpha_validate.py", CHECKER_BODY),
-                     ("beta_arms.py", CHECKER_BODY)),
-              workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
-                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
-                        "    steps:\n      - name: suite\n"
-                        "        run: 'python3 tools/alpha_validate.py "
-                        "# TODO tools/beta_arms.py'\n")),
-         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
-    ]
+        # G8, G11 and G12 are RETIRED, not kept green. Each guarded a piece of
+        # the comment handling that six review rounds showed could not be done
+        # without a shell emulator, and that handling was withdrawn rather than
+        # patched a fifth time. An arm on a subject that no longer exists is a
+        # green light wired to nothing, which is the defect this whole family
+        # of tools was written to find.
+            ]
     for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
         if isinstance(edits, tuple) and isinstance(edits[0], str):
             edits = [edits]
@@ -640,7 +579,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its nine refusals and eleven of its "
+          "prose-is-not-reachability rule, its nine refusals and nine of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")

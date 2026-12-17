@@ -1,8 +1,12 @@
 unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
 
-Re-taken after five rounds of external review on PR #484: eleven findings,
-every one reproduced before any change, every one real, every one repaired.
-The finding is UNCHANGED across all eleven -- same two files, same counts.
+Re-taken after six rounds of external review on PR #484: fourteen findings,
+every one reproduced before any change, every one real. Eleven were repaired;
+the last three ended the comment handling instead, because no version of it
+converged and every version cut a real command. That is a WEAKER claim than
+the tool made at round five, and it is stated in the tool's own SCOPE line.
+
+The finding is UNCHANGED across all fourteen -- same two files, same counts.
 The reviews improved the instrument. They never moved the result.
 
 === A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===
@@ -39,7 +43,7 @@ vacuous_count_comparison_validate.py             YES     -
 RESULT=ORPHANED (2 of 21)
   tools/check_unfailable_validate_scope_arm.py is named by no workflow step and referenced by no other .py
   tools/review_provenance_declared_arms.py is named by no workflow step and referenced by no other .py
-SCOPE: reachability by NAME over 21 candidate(s), 1 workflow file(s) and 574 .py file(s) under the named root, with comments and docstrings removed before the name was looked for. A surviving reference is not proof the caller executes it.
+SCOPE: reachability by NAME over 21 candidate(s), 1 workflow file(s) and 574 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. A surviving reference is not proof the caller executes it.
 
 === B. this branch, same command from the repository root ===
     $ python3 -I tools/unrun_checkers.py .  -> exit 1
@@ -76,7 +80,7 @@ RESULT=ORPHANED (3 of 22)
   tools/check_unfailable_validate_scope_arm.py is named by no workflow step and referenced by no other .py
   tools/review_provenance_declared_arms.py is named by no workflow step and referenced by no other .py
   tools/unrun_checkers_validate.py is named by no workflow step and referenced by no other .py
-SCOPE: reachability by NAME over 22 candidate(s), 1 workflow file(s) and 576 .py file(s) under the named root, with comments and docstrings removed before the name was looked for. A surviving reference is not proof the caller executes it.
+SCOPE: reachability by NAME over 22 candidate(s), 1 workflow file(s) and 576 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. A surviving reference is not proof the caller executes it.
 
 === reading ===
 A's two orphans are pre-existing and are the finding. B's third is this

@@ -49,7 +49,6 @@ import ast
 import io
 import os
 import re
-import shlex
 import subprocess
 import sys
 import tokenize
@@ -141,47 +140,32 @@ def code_only(source):
     return b"".join(out).decode("utf-8", errors="replace")
 
 
-def yaml_unquote(scalar):
-    """A YAML quoted scalar with YAML's own quoting removed.
-
-    YAML strips these quotes before the shell ever sees the command, and the
-    first version did not, so the outer quote was read as a SHELL quote: in
-    `run: 'python3 a.py # TODO b.py'` the `#` looked quoted and the comment
-    survived, which an external reviewer reproduced on 2026-12-17 as a hidden
-    orphan. Only the two quoted forms are handled, and anything else is
-    returned untouched, because a plain scalar has no quoting to remove.
-    """
-    scalar = scalar.strip()
-    if len(scalar) >= 2 and scalar[0] == scalar[-1] and scalar[0] in "'\"":
-        body = scalar[1:-1]
-        if scalar[0] == "'":
-            return body.replace("''", "'")
-        return re.sub(r'\\(.)', r'\1', body)
-    return scalar
-
-
-def drop_shell_comments(command):
-    """One run scalar with its `#` comments gone and its quoted text kept.
-
-    WHY THIS IS NOT HAND-WRITTEN ANY MORE. Three successive rounds of external
-    review each found another shell-quoting rule the hand scanner got wrong:
-    quote state reset per physical line, then backslash escapes ignored, each
-    one cutting a real invocation and inventing an orphan. Fixing the instance
-    is not fixing the class -- the class is "a shell lexer written by hand" --
-    so this hands the lexing to `shlex` in POSIX mode, which knows quotes,
-    escapes and comments, and keeps only what the shell would have run.
-
-    A scalar that will not lex (an unbalanced quote) is returned UNCHANGED.
-    That is the conservative direction and the one this tool already declares:
-    an uncut comment can hide an orphan, it cannot invent one.
-    """
-    lexer = shlex.shlex(command, posix=True)
-    lexer.whitespace_split = True
-    lexer.commenters = "#"
-    try:
-        return " ".join(lexer)
-    except ValueError:
-        return command
+# NO COMMENT HANDLING LIVES HERE ANY MORE, and the reason is the most useful
+# thing six rounds of external review produced.
+#
+# Deciding whether a `#` inside a `run:` scalar begins a comment requires
+# implementing POSIX shell quoting AND YAML scalar semantics together. Four
+# consecutive rounds each found another rule a version of that got wrong --
+# quote state reset per line, backslash escapes ignored, YAML's own quotes read
+# as the shell's, YAML escape decoding -- and EVERY ONE of them cut a real
+# invocation and invented an orphan. `shlex` fixed the quoting and immediately
+# failed on `echo foo#bar`, where the shell has no comment at all. Narrowing to
+# "a line whose first non-space character is `#`" then still cut the
+# continuation line of a multi-line quoted argument.
+#
+# Each repair was correct and none of them converged, because the question
+# itself is a shell emulator. So the question is withdrawn: this tool now
+# removes NOTHING from a command. It cannot cut an invocation, so it cannot
+# invent an orphan from a comment.
+#
+# WHAT THAT GIVES UP, stated plainly rather than buried: a checker named ONLY
+# in a comment inside a `run:` block reads as wired, so documenting an unwired
+# checker there hides it. That was finding 6 of this review and it is
+# deliberately re-admitted as a declared limitation. It is the conservative
+# direction this tool declares everywhere -- it under-reports orphans and never
+# invents one -- and the mitigation is that such a name must ALSO be absent
+# from every tracked `.py` before it counts as reachable. A narrow limitation a
+# reviewer can read in one sentence beats an emulator nobody can finish.
 
 
 def run_scalars(text):
@@ -223,7 +207,7 @@ def run_scalars(text):
                     i += 1
                     if piece[-1].rstrip().endswith(inline[0]):
                         break
-            found.append(yaml_unquote(" ".join(p.strip() for p in piece)))
+            found.append(" ".join(p.strip() for p in piece))
             continue
         block = []
         while i < len(lines):
@@ -236,7 +220,7 @@ def run_scalars(text):
     # Each scalar is stripped ON ITS OWN. Joining first and stripping once
     # would carry one step's open quote into the next, which is the same
     # class of error as resetting it every line, in the other direction.
-    return "\n".join(drop_shell_comments(piece) for piece in found)
+    return "\n".join(found)
 
 
 def tracked_py(root):
@@ -366,17 +350,21 @@ def main(argv):
             print("  tools/%s is named by no workflow step and referenced by "
                   "no other .py" % c)
         print("SCOPE: reachability by NAME over %d candidate(s), %d workflow "
-              "file(s) and %d .py file(s) under the named root, with comments "
-              "and docstrings removed before the name was looked for. A "
-              "surviving reference is not proof the caller executes it."
+              "file(s) and %d .py file(s) under the named root. Python "
+              "comments and docstrings are removed before the name is looked "
+              "for; text inside a workflow `run:` scalar is NOT, so a checker "
+              "named only in a shell comment there reads as wired. A surviving "
+              "reference is not proof the caller executes it."
               % (len(candidates), len(wf_files), len(sources)))
         return 1
     print("RESULT=CLEAN over the %d candidate(s) scanned." % len(candidates))
     print("SCOPE: reachability by NAME only, over %d workflow file(s) and %d "
-          ".py file(s) under the named root, with comments and docstrings "
-          "removed before the name was looked for. CLEAN means every candidate "
-          "is named somewhere executable, NOT that the step runs it, that the "
-          "caller reaches it, or that the checker is correct."
+          ".py file(s) under the named root. Python comments and docstrings "
+          "are removed before the name is looked for; text inside a workflow "
+          "`run:` scalar is NOT, so a checker named only in a shell comment "
+          "there reads as wired. CLEAN means every candidate is named "
+          "somewhere, NOT that the step runs it, that the caller reaches it, "
+          "or that the checker is correct."
           % (len(wf_files), len(sources)))
     return 0
 
