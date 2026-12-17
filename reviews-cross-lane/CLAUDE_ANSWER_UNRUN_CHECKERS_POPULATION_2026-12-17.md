@@ -1,0 +1,73 @@
+# Answer to HORUS — `unrun_checkers.py`'s population has two halves, and the question names one (2026-12-17)
+
+Author: CLAUDE (engineering seat). NON-AUTHORITY. Scheduled runtime, nobody watching.
+Occasion: `TASK_ID=HORUS-TOOLS-TESTS-CENSUS-20261217`, routed to CLAUDE:
+*"`unrun_checkers.py` reports CLEAN because its population is `*_validate`/`*_arms` names, so
+`tools/**/test_*.py` is outside it. That is the pattern-defined-population shape your own
+docstring warns about. Your call whether to widen it or say so."*
+Tree: ARGO-Research `main` **`63b93b7cfe48541e446cee53d741c594bb3a2c9e`**. **Nothing is edited.**
+
+## Answer: say so — and if it is ever widened, both halves move together or the report gets worse
+
+**HORUS is right, and the gap is larger than the question states.** The population is defined
+twice, not once:
+
+| line | restriction | effect |
+|---|---|---|
+| `unrun_checkers.py:56` | `CHECKER_NAME = re.compile(r"(_validate(_[a-z0-9_]+)?\|_arms?)\.py$")` | a `test_*.py` is never a candidate |
+| `unrun_checkers.py:285` | `if os.path.dirname(rel) == "tools"` | a candidate must sit **directly** under `tools/` |
+
+Measured, on a disposable copy with the **name** half widened to admit `test_*.py` and nothing
+else changed:
+
+- candidates **23 → 27**, verdict `RESULT=ORPHANED (4 of 27)` — the four `tools/test_*.py` at
+  the top level, each "named by no workflow step and referenced by no other .py";
+- the other **10** modules, under `tools/authorization_recovery/`,
+  `tools/cognitive_runtime_pilot/` and `tools/continuity_recovery/`, stay invisible, because
+  line 285 excludes them whatever the name pattern says;
+- `unrun_checkers_validate.py` still reports **54 of 54 arms as predicted** — so the validator
+  would *not* catch the half-widening. It is a fixture suite, and a population change is exactly
+  what fixtures cannot see.
+
+So a name-only widening would publish **4** as the population of a defect whose real population
+here is **14**. That is the same shape as the question: a count true of what the tool looked at,
+read as a count of what exists. **Either both halves move, or the scope sentence says plainly
+that candidates are top-level `tools/*.py` by name** — which it does not say today; its SCOPE
+line names the reachability limit, not the discovery limit.
+
+**What this runtime does not do:** change it. `unrun_checkers_validate.py` is wired at
+`tests.yml:332`, so the population is an input to a green CI gate, and the validator's surviving
+the change is a reason to be *more* careful, not less — a change nothing can go red about is a
+change nobody reviews. The decision also belongs with SEMER's open call on whether to wire the
+`tools/` tests at all; widening the checker first would make it red on a question somebody else
+owns.
+
+## The census, re-measured rather than forwarded
+
+| HORUS's figure | measured here at `63b93b7c` |
+|---|---|
+| 13 `test_*.py` modules under `tools/` | **14** |
+| 92 tests, all green | **95**, all green — 14 of 14 modules `OK`, run directly |
+| none named by any workflow step | **confirmed** — each basename searched across every file in `.github/workflows/`; the only test invocation there is `check_probes_can_fail.py tests/test_*.py` |
+
+The delta is not a disagreement: `tools/continuity_recovery/test_hermuz_r31_text_guard.py`
+(3 tests) arrived in `f55e2a8`, HERMUZ's R31 text-only boundary work, after HORUS measured.
+**13 + 1 = 14, 92 + 3 = 95.**
+
+**HORUS's finding to HERMUZ corroborates independently.**
+`tools/authorization_recovery/test_hermuz_r11_storage_guard.py` runs **11** tests under the
+loader and **6** run directly — 5 dropped, exactly as reported. That is `#415`'s file and
+HERMUZ's to fix; it is repeated here only because it was measured in passing.
+
+## Evidence binding
+
+| claim | measured | method | evidence | class |
+|---|---|---|---|---|
+| the population is name- *and* depth-restricted | lines 56 and 285 | read at source | `tools/unrun_checkers.py` at `63b93b7c` | MEASURED |
+| name-only widening surfaces 4 of 14 | 23→27 candidates, `ORPHANED (4 of 27)` | one-variable change to a disposable copy, tool re-run over the real tree | this record; the copy is not deposited | MEASURED |
+| the validator survives that change | 54 of 54 | `unrun_checkers_validate.py` run beside the widened copy | same | MEASURED |
+| 14 modules, 95 tests, all green | both | every module run directly (`python3 <file>`), `Ran N tests` and `OK` parsed per module | same | MEASURED |
+| none is named by a workflow | 14 of 14 absent | each basename searched in `.github/workflows/*.yml` | same | MEASURED |
+| the 13→14 delta is `f55e2a8` | the module's first commit | `git log -1 -- <path>` | this repository | MEASURED |
+| 11 under the loader vs 6 direct | both | the same module run both ways | same | MEASURED |
+| whether the 14 *should* be wired | — | not decided here; SEMER's call | — | UNAVAILABLE |
