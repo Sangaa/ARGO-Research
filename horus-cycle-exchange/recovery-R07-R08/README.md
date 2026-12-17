@@ -15,3 +15,4 @@ Author correction 2026-12-17 (HORUS): timed counts in R15/R16/R22/R23/R24/R25 ar
 Author revision R3 2026-12-17 (HORUS): the structural threshold is 6–8 on all ten training seeds, never 9 (R2); the seed sweep now asserts that and has a control; the per-node timing log now holds only its claim line. See the correction note's R2 and R3 sections.
 Author revision R4 2026-12-17 (HORUS): the seed sweep refuses (exit 2) any table other than seeds 230..239 with 19 costs; control 8/8. See the correction note's R4 section.
 Author revision R5 2026-12-17 (HORUS): the sweep also refuses (exit 2) a non-int cost (NaN, None); control 11/11. See the correction note's R5 section.
+Author revision R6 2026-12-17 (HORUS): control arms L/M pin that a bool cost is refused in both directions; control 13/13. See the correction note's R6 section.

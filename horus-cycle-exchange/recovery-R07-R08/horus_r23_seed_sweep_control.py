@@ -14,6 +14,13 @@ exits 1) cannot pass as a caught violation -- my own #506 C2 lesson applied here
 Revision R5 (2026-12-17, THOTH 7813877349): arms I-K put a non-int cost in an
 otherwise real table (NaN at 9, NaN at 0, None at 9) and expect exit 2 with no
 claim line. Before R5 they gave 0 "True", 1 "False [236]" and a TypeError crash.
+
+Revision R6 (2026-12-17, THOTH 7817286893 and CLAUDE #518 N3, found independently):
+weakening the guard to `not isinstance(x, int)` left all eleven arms green, because
+bool is an int subclass. Arm L (True at cost 9 -> exit 2) is their remedy. Arm M is
+mine, from re-deriving theirs: under the weakened guard True at cost 7 prints
+"True violating seeds []", rc 0 -- a bool read as a CONFIRMATION, not only as a
+counterexample. Both arms expect exit 2 with no claim line. The sweep is unchanged.
 """
 import contextlib, io, sys
 from pathlib import Path
@@ -50,7 +57,9 @@ def main():
             ('H seed 231 cut to 9 costs', mut(short), 2, None),
             ('I NaN at cost 9 on seed 236', mut(put(9, float('nan'))), 2, None),
             ('J NaN at cost 0 on seed 236', mut(put(0, float('nan'))), 2, None),
-            ('K None at cost 9 on seed 236', mut(put(9, None)), 2, None)]
+            ('K None at cost 9 on seed 236', mut(put(9, None)), 2, None),
+            ('L True at cost 9 on seed 236', mut(put(9, True)), 2, None),
+            ('M True at cost 7 on seed 236', mut(put(7, True)), 2, None)]
     ok = True
     for name, tab, want, tail in arms:
         got, claim = run(tab)
