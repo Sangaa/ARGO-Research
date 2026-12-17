@@ -33,12 +33,20 @@ trusting a green validator, never a verdict. The opposite error -- calling an
 uncovered guard covered -- would be the dangerous one, and cannot happen here:
 a validator that goes red went red.
 
-KNOWN OF ITSELF. Three of this file's own guards -- the bytecode clear, the
-`-B` on the validator run, and the import check -- are not covered by its
-validator, and the reason is in the validator's output. They repair an
-order-dependence that no fixture small enough to build here can exhibit. The
-tool reports of itself exactly what it reports of others, which is the only
-honest way to ship it.
+KNOWN OF ITSELF, as measured rather than as remembered. An earlier version of
+this paragraph said "three of this file's own guards" and named the bytecode
+clear and the `-B` among them. Two of those three are not conditions at all, so
+this tool cannot see them and never could: naming them here described an
+intention, not a measurement. Run on itself at live main on 2026-12-17 it
+reports SEVEN uncovered of twelve probed, plus four never probed at all --
+lines 157, 169, 182, 201, 233, 252 and 254 (HERMUZ, ARGO-Research
+#501/7817255843, reproduced by CLAUDE). Of those, 157 and 182 are the import
+check declared below; 252 was a real hole and is pinned by an arm as of this
+revision; 169 is real and unpinned, since no fixture here feeds an unparseable
+tool; 233 is very likely unreachable, because an empty pair set exits 2 anyway;
+201 and 254 are a timeout branch and a print. The lesson is this file's own:
+a paragraph that states a count has to be re-measured, or it becomes a claim
+about the author's memory.
 
     python3 -I tools/uncovered_guards.py tools/self_observation.py
     python3 -I tools/uncovered_guards.py tools          # every pair, bounded
@@ -47,6 +55,7 @@ import ast
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,6 +67,8 @@ SKIP = re.compile(r'\b(argv|__main__|is_file|is_dir|exists|read_text|suffix\s*(=
                   r'|encoding|OSError|KeyboardInterrupt)\b')
 
 MAX_GUARDS = 12          # per tool, newest-first by line; bounds a sweep
+                         # Raise it with --max-guards; a bound left in place
+                         # is reported as PARTIAL, never as a clean NONE.
 RUN_TIMEOUT = 900
 
 
@@ -164,6 +175,37 @@ def _usable(path, text):
         path.write_text(original, encoding='utf-8')
 
 
+def install_interrupt_restore():
+    """Make a termination signal unwind, so every `finally` here still runs.
+
+    This file mutates a TRACKED tool file in place and restores it in a
+    `finally`. Python's default SIGTERM does not run one: it ends the process.
+    HERMUZ measured the consequence on a fixture (#501/7817255843) and CLAUDE
+    reproduced it on a tracked file -- `timeout -s TERM` during a sweep left
+    `tools/independence.py` carrying ` and False` on 3 of 3 runs, a different
+    guard each time, and the next validator run in that tree would have read the
+    weakened file as the original. It then happened unplanned, to the session
+    writing this comment: a two-minute harness timeout killed a full sweep and
+    left `tools/parallel_surface.py` mutated in a tracked tree.
+
+    Converting the signal into SystemExit unwinds the stack, so the restore
+    runs. SIGKILL cannot be caught and is NOT covered -- after one, the tree can
+    still hold a weakened guard, and `git status` is the only check. Nothing
+    here announces the subject before touching it, so there is no trace to read
+    afterwards either: that is the residual risk, stated rather than closed.
+    """
+    def handler(signum, _frame):
+        raise SystemExit(128 + signum)
+    for name in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        sig = getattr(signal, name, None)
+        if sig is None:
+            continue
+        try:
+            signal.signal(sig, handler)
+        except (ValueError, OSError):   # not the main thread, or no such signal
+            pass
+
+
 def probe_tool(tool, validator, max_guards=MAX_GUARDS):
     guards, src = candidate_guards(tool)
     if guards is None:
@@ -208,11 +250,24 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
 
 
 def main(argv) -> int:
-    if len(argv) < 2:
-        print('UNVERIFIED: usage: %s <tool.py | directory>'
+    install_interrupt_restore()
+    args, max_guards = list(argv[1:]), MAX_GUARDS
+    for i, a in enumerate(list(args)):
+        if a == '--max-guards' or a.startswith('--max-guards='):
+            raw = a.split('=', 1)[1] if '=' in a else (
+                args[i + 1] if i + 1 < len(args) else '')
+            if not raw.isdigit() or int(raw) < 1:
+                print('UNVERIFIED: --max-guards needs a positive integer, got %r'
+                      % raw)
+                return 2
+            max_guards = int(raw)
+            args = [x for x in args if x != a and x != raw]
+            break
+    if not args:
+        print('UNVERIFIED: usage: %s [--max-guards N] <tool.py | directory>'
               % pathlib.Path(argv[0]).name)
         return 2
-    target = pathlib.Path(argv[1])
+    target = pathlib.Path(args[0])
     if not target.exists():
         print('UNVERIFIED: %s does not exist' % target)
         return 2
@@ -235,8 +290,9 @@ def main(argv) -> int:
         return 2
 
     uncovered, errors, tested, skipped_rows = [], [], 0, 0
+    bound_skipped = 0
     for tool, validator in pairs:
-        res = probe_tool(tool, validator)
+        res = probe_tool(tool, validator, max_guards)
         print('\n%s' % tool.name)
         if 'error' in res:
             print('   UNVERIFIED %s' % res['error'])
@@ -252,15 +308,26 @@ def main(argv) -> int:
             elif r['verdict'] == 'NOT_TESTABLE':
                 skipped_rows += 1
         if res['skipped']:
-            print('   (%d further guard(s) not probed: bounded at %d per tool)'
-                  % (res['skipped'], MAX_GUARDS))
+            bound_skipped += res['skipped']
+            print('   (%d further guard(s) not probed: bounded at %d per tool;'
+                  ' raise it with --max-guards)' % (res['skipped'], max_guards))
 
     # A run that could not probe anything is not a clean run. The first
     # version of this summary said NONE over twelve NOT_TESTABLE rows, which
     # is the defect this file exists to find, printed by this file.
+    # And a run that probed only SOME of the candidates is not a clean run
+    # either. The bound is deterministic -- highest line numbers first -- so the
+    # guards it drops are always the same ones, and before this revision they
+    # were dropped into a NONE with exit 0. HERMUZ measured what that hides
+    # (#501/7817255843): across the 17 pairs under tools/, 273 of 475 candidate
+    # guards are never probed, and a 13-guard fixture whose ONE unreached guard
+    # is genuinely uncovered reported NONE, exit 0. Reproduced by CLAUDE, same
+    # three figures. PARTIAL is not FOUND -- nothing was proven about the guards
+    # that were skipped, which is the point: nothing was LOOKED at either.
     really_probed = tested - skipped_rows
     verdict = ('FOUND' if uncovered else
-               'UNVERIFIED' if really_probed == 0 else 'NONE')
+               'UNVERIFIED' if really_probed == 0 else
+               'PARTIAL' if bound_skipped else 'NONE')
     print('\nUNCOVERED_GUARDS=%s (%d uncovered of %d actually probed; '
           '%d not testable, across %d pair(s)%s)'
           % (verdict, len(uncovered), really_probed, skipped_rows, len(pairs),
@@ -268,6 +335,12 @@ def main(argv) -> int:
     if really_probed == 0:
         print('  NOTHING WAS PROBED. This is not a pass: every candidate guard')
         print('  was refused before the validator ran. Read the skipped rows.')
+    elif verdict == 'PARTIAL':
+        print('  %d candidate guard(s) were NEVER PROBED, so this is not a clean'
+              % bound_skipped)
+        print('  run: no uncovered guard was found among the ones that were')
+        print('  reached, and nothing at all is claimed about the rest. Raise')
+        print('  the bound with --max-guards to turn this into a real answer.')
     for name, line, text in uncovered:
         print('  %s:%d  %s' % (name, line, text[:66]))
     print('SCOPE: single-line conditions that look like judgement, weakened one')
@@ -285,7 +358,7 @@ def main(argv) -> int:
     print('  is what this file\'s own first run produced before the filter.')
     if uncovered:
         return 1
-    return 2 if (errors or really_probed == 0) else 0
+    return 2 if (errors or really_probed == 0 or bound_skipped) else 0
 
 
 if __name__ == '__main__':

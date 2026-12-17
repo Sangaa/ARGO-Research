@@ -9,9 +9,11 @@ exactly one thing.
 """
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 TOOL = pathlib.Path(__file__).resolve().parent / 'uncovered_guards.py'
 
@@ -91,6 +93,81 @@ if __name__ == '__main__':
 '''
 
 
+# A subject whose candidate guards all come back NOT_TESTABLE, which is NOT the
+# same shape as a subject with no candidates at all. The SUBJECT_SELFCHECK arm
+# has ZERO candidates, so it reaches `really_probed == 0` through `tested == 0`
+# and never exercises the NOT_TESTABLE accounting at all. HERMUZ showed the gap
+# with a one-guard mutant that kept this validator at 18/18 while the tool read
+# `NONE`, exit 0, over two guards it had refused (#501/7817255843). This subject
+# imports a sibling by bare module name, which resolves when the file is run as
+# a script and not when it is imported by location -- so every mutation is
+# refused at the import check, and the run must say so rather than pass.
+SUBJECT_SIBLING_IMPORT = '''"""A fixture whose every candidate guard is refused before the validator."""
+import helper
+import sys
+
+
+def judge(n):
+    if n < 0:
+        return 'neg'
+    if n > helper.LIMIT:
+        return 'big'
+    return 'ok'
+
+
+if __name__ == '__main__':
+    print(judge(int(sys.argv[1])))
+'''
+
+VALIDATOR_SIBLING_IMPORT = '''import pathlib
+import subprocess
+import sys
+
+t = str(pathlib.Path(__file__).with_name('subject.py'))
+
+
+def run(n):
+    r = subprocess.run([sys.executable, '-B', t, str(n)],
+                       capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+bad = [k for k, want in ((-1, 'neg'), (101, 'big'), (5, 'ok')) if run(k) != want]
+print('bad=%s' % bad)
+raise SystemExit(1 if bad else 0)
+'''
+
+
+def build_over_bound(d, n_reached=12):
+    """A subject with n_reached+1 guards whose UNREACHED one has the LOWEST line.
+
+    The bound takes the highest line numbers first, so the guard at line 3 is
+    the one no run reaches. Its removal is invisible to the fixture validator --
+    which is exactly the shape that must not read as a clean NONE.
+    """
+    body = ['import sys', 'def judge(n):', "    if n == -999:",
+            "        return 'never'"]
+    for k in range(n_reached):
+        body += ['    if n == %d:' % k, "        return 'v%d'" % k]
+    body += ["    return 'other'", "if __name__ == '__main__':",
+             '    print(judge(int(sys.argv[1])))']
+    (d / 'subject.py').write_text('\n'.join(body) + '\n', encoding='utf-8')
+    (d / 'subject_validate.py').write_text(
+        'import pathlib\n'
+        'import subprocess\n'
+        'import sys\n'
+        "t = str(pathlib.Path(__file__).with_name('subject.py'))\n"
+        'def run(n):\n'
+        "    return subprocess.run([sys.executable, '-B', t, str(n)],\n"
+        '                          capture_output=True,\n'
+        '                          text=True).stdout.strip()\n'
+        'raise SystemExit(0 if (all(run(k) == chr(118) + str(k)\n'
+        '                          for k in range(%d))\n'
+        "                       and run(50) == 'other') else 1)\n" % n_reached,
+        encoding='utf-8')
+    return d
+
+
 def build(subject_text, validator_text, stem='subject'):
     d = pathlib.Path(tempfile.mkdtemp())
     (d / (stem + '.py')).write_text(subject_text, encoding='utf-8')
@@ -105,10 +182,11 @@ def run(*args):
 
 
 def main() -> int:
-    bad = []
+    bad, ran = [], []
 
     def check(label, got, want):
         ok = got == want
+        ran.append(label)
         print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
         if not ok:
             bad.append('%s: got %r wanted %r' % (label, got, want))
@@ -179,7 +257,75 @@ def main() -> int:
           ('n < 0' in out_alone) == ('n < 0' in out_sweep), True)
     shutil.rmtree(d, ignore_errors=True)
 
-    total = 18
+    # ---- added after HERMUZ's review of #501, one arm per finding ----
+
+    # F1. A bound left in place is not a clean run. Before this arm, a pair with
+    # 13 guards whose ONE unreached guard was genuinely uncovered reported
+    # `NONE`, exit 0, and printed the bound as a note underneath it. The note is
+    # not what a caller acts on.
+    print('\na pair with a guard the bound never reaches')
+    d = build_over_bound(pathlib.Path(tempfile.mkdtemp()))
+    rc, out = run(d / 'subject.py')
+    check('bound left in place -> exit 2, not 0', rc, 2)
+    check('  says PARTIAL', 'UNCOVERED_GUARDS=PARTIAL' in out, True)
+    check('  and never says NONE', 'UNCOVERED_GUARDS=NONE' not in out, True)
+    check('  and says what was never probed', 'NEVER PROBED' in out, True)
+    # The same pair with the bound lifted is a real answer, and it finds the
+    # guard. Without this half, PARTIAL could be hard-coded and still pass.
+    rc, out = run('--max-guards=13', d / 'subject.py')
+    check('bound lifted -> the unreached guard is FOUND', rc, 1)
+    check('  names it', 'n == -999' in out, True)
+    shutil.rmtree(d, ignore_errors=True)
+
+    # F2. Candidates that all come back NOT_TESTABLE is a different shape from
+    # no candidates at all, and only the second was pinned. A one-line mutant of
+    # the NOT_TESTABLE accounting kept every other arm green.
+    print('\na pair whose every candidate guard is refused before the validator')
+    d = build(SUBJECT_SIBLING_IMPORT, VALIDATOR_SIBLING_IMPORT)
+    (d / 'helper.py').write_text('LIMIT = 100\n', encoding='utf-8')
+    rc, out = run(d / 'subject.py')
+    check('every candidate refused -> exit 2, not 0', rc, 2)
+    check('  says UNVERIFIED', 'UNCOVERED_GUARDS=UNVERIFIED' in out, True)
+    check('  says NOTHING WAS PROBED', 'NOTHING WAS PROBED' in out, True)
+    check('  and does not say NONE', 'UNCOVERED_GUARDS=NONE' not in out, True)
+    check('  and counts the refusals rather than hiding them',
+          'not testable' in out and '0 not testable' not in out, True)
+    shutil.rmtree(d, ignore_errors=True)
+
+    # F4. The subject is a TRACKED file. A termination signal that skips every
+    # `finally` leaves it weakened on disk, and the next run in that tree reads
+    # the weakened file as the original. Measured on a fixture by HERMUZ and on
+    # tools/independence.py by CLAUDE, 3 of 3 -- then once unplanned, when a
+    # harness timeout killed a sweep and left tools/parallel_surface.py mutated.
+    print('\nthe subject survives a termination signal mid-sweep')
+    d = build_over_bound(pathlib.Path(tempfile.mkdtemp()))
+    subject = d / 'subject.py'
+    before = subject.read_bytes()
+    left_mutated = 0
+    for _ in range(3):
+        subject.write_bytes(before)
+        proc = subprocess.Popen([sys.executable, '-I', str(TOOL), str(subject)],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+        time.sleep(0.8)
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGTERM)
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=60)
+        if subject.read_bytes() != before:
+            left_mutated += 1
+    check('SIGTERM leaves the subject byte-identical (3 runs)', left_mutated, 0)
+    subject.write_bytes(before)
+    shutil.rmtree(d, ignore_errors=True)
+
+    # Counted, not remembered. This said `total = 18` over 19 actual checks
+    # until 2026-12-17: with one arm failing it would have printed 17/18 while
+    # 18 arms passed. A validator that miscounts its own arms is this pair's own
+    # defect class, and the repair is to stop writing the number down.
+    total = len(ran)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
     print('UNCOVERED BY THESE FIXTURES, stated rather than left to be found:')
     print('  the bytecode clear, the -B on the validator run, and the import')
