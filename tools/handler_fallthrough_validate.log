@@ -19,14 +19,19 @@
   PASS  fixture r474b_augmented_assign_read.py   [expected F1, got F1]
   PASS  fixture r474b_suppressing_context.py   [expected U?, got U?]
   PASS  fixture r474b_shadowed_helper.py   [expected U?, got U?]
+  PASS  fixture r474c_exception_target_cleared.py   [expected F1, got F1]
+  PASS  fixture r474c_finally_reads.py   [expected F1, got F1]
+  PASS  fixture r474c_except_star.py   [expected F1, got F1]
+  PASS  fixture safe_deferred_nested_def.py   [expected silence, got silence]
+  PASS  fixture safe_for_else_raises.py   [expected silence, got silence]
   PASS  fixture safe_comprehension_target_only.py   [expected silence, got silence]
   PASS  fixture safe_awaited_async_raise.py   [expected silence, got silence]
   PASS  fixture safe_rebound_target.py   [expected silence, got silence]
   PASS  a corpus containing real instances exits 1   [exit 1]
 
 == 2. the separation is non-trivial in both directions ==
-  PASS  every defective fixture flagged, and only those   [13 of 13]
-  PASS  every look-alike left silent   [7 of 7]
+  PASS  every defective fixture flagged, and only those   [16 of 16]
+  PASS  every look-alike left silent   [9 of 9]
   PASS  both sides of the partition are non-empty, so it discriminates
 
 == 3. refusals: a verdict needs something to have been read ==
@@ -40,9 +45,9 @@
   NOT RUN  the behavioural traversal arm needs an unprivileged uid; running as root, chmod 000 does not deny this process. Reproduced by hand under uid 65534 and recorded in CLAUDE_HANDLER_FALLTHROUGH_SWEEP_2026-12-17.md.
 
 == 4. must fail: a detector forced to a constant verdict is caught ==
-  PASS  a detector that flags everything fails arm 1 of this file   [23 flagged, 13 expected]
-  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 13 expected]
+  PASS  a detector that flags everything fails arm 1 of this file   [28 flagged, 16 expected]
+  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 16 expected]
 
 HANDLER_FALLTHROUGH_VALIDATE=PASS
-  fixtures 23; defective 13; look-alikes 7; constant-verdict mutants caught 2 of 2
-SCOPE: this bounds the separation of the 23 constructed fixtures above and the detector's refusal paths. A count typed into prose goes stale the moment the corpus moves, so this one is derived. It does not vouch for any count taken over real code; each such flag must still be read at source.
+  fixtures 28; defective 16; look-alikes 9; constant-verdict mutants caught 2 of 2
+SCOPE: this bounds the separation of the 28 constructed fixtures above and the detector's refusal paths. A count typed into prose goes stale the moment the corpus moves, so this one is derived. It does not vouch for any count taken over real code; each such flag must still be read at source.

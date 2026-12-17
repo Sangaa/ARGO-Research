@@ -2,11 +2,21 @@
 """A name bound only inside a `try` body, read after a handler that neither binds it nor leaves.
 
     python3 -I -B handler_fallthrough.py ROOT [ROOT ...]
-        exit 0  nothing of these classes in what was scanned
-        exit 1  at least one flag
+        exit 0  this pass matched no candidate -- NOT a clean bill; see below
+        exit 1  at least one candidate, each to be read at source
         exit 2  UNVERIFIED -- nothing was read, a named root contributed nothing,
-                or a file would not parse, so a clean result would cover files
-                nobody read
+                a directory could not be listed, or a file would not parse
+
+WHAT THIS TOOL DOES NOT CLAIM. It does not certify that a tree is free of this
+defect class, and `exit 0` is not an absence result. Three rounds of external
+review on PR #474 found fifteen reachable shapes this detector answered with
+silence or with a wrong flag. All fifteen are fixed and each is pinned by an arm
+in handler_fallthrough_validate.py -- and nothing establishes that a fourth
+round would find none. Deciding whether a handler leaves is a reachability
+question; this is an AST pattern match, and the gap between the two is where
+every one of the fifteen lived. So the default is conservative: what cannot be
+decided is UNDECIDED and named, and the absence of candidates is reported as
+"this pass matched nothing", never as clean.
 
 Why this exists. On 2026-12-17 a repair to arm (B) of
 `reviews-cross-lane/claude_rev_certificate_portability.py` bound `tree` inside the
@@ -67,6 +77,10 @@ RETURNS_METHODS = {
 
 LEAVES, FALLS, UNDECIDED = 'LEAVES', 'FALLS', 'UNDECIDED'
 
+# `except*` parses as TryStar on 3.11+. Matching only ast.Try silently excluded
+# every exception-group handler -- reported by an external reviewer on PR #474.
+TRY_NODES = (ast.Try, ast.TryStar) if hasattr(ast, 'TryStar') else (ast.Try,)
+
 
 class Unreadable(Exception):
     pass
@@ -85,6 +99,25 @@ def _call_name(node):
 
 
 COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+DEFERRED = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+
+
+def _eager_parts(n):
+    """The parts of a definition evaluated where it is written, body aside."""
+    out = []
+    for field in ('decorator_list', 'bases', 'keywords', 'returns'):
+        v = getattr(n, field, None)
+        if isinstance(v, list):
+            out.extend(x for x in v if isinstance(x, ast.AST))
+        elif isinstance(v, ast.AST):
+            out.append(v)
+    a = getattr(n, 'args', None)
+    if isinstance(a, ast.arguments):
+        out.extend(x for x in list(a.defaults) + list(a.kw_defaults)
+                   if isinstance(x, ast.AST))
+    return out
 
 
 def _comprehension_locals(node):
@@ -108,7 +141,7 @@ def _outside_comprehensions(root, _loads=False):
     reported by an external reviewer on PR #474 and reproduced before it was
     accepted. So the node is walked, and only its own targets are hidden.
     """
-    stack, out, hidden = [(root, frozenset())], [], None
+    stack, out = [(root, frozenset())], []
     while stack:
         n, shadowed = stack.pop()
         if isinstance(n, ast.Name) and n.id in shadowed:
@@ -116,6 +149,17 @@ def _outside_comprehensions(root, _loads=False):
         out.append(n)
         if isinstance(n, COMPREHENSIONS):
             shadowed = shadowed | _comprehension_locals(n)
+        if isinstance(n, DEFERRED):
+            # A nested def's BODY runs later, in its own scope: `tree = 123`
+            # inside an unused helper binds nothing here, and `return tree`
+            # inside one reads nothing here. Only the eagerly evaluated parts --
+            # decorators, defaults, annotations, bases -- belong to this scope.
+            # Measured FALSE POSITIVE of this tool's third revision, reported by
+            # an external reviewer on PR #474 and reproduced before it was
+            # accepted, 2026-12-17.
+            for child in _eager_parts(n):
+                stack.append((child, shadowed))
+            continue
         for child in ast.iter_child_nodes(n):
             stack.append((child, shadowed))
     return out
@@ -462,6 +506,13 @@ class Terminates:
             # reproduced before it was accepted, 2026-12-17.
             inner = self.block(s.body, stack, ret_leaves)
             return UNDECIDED if inner == LEAVES else inner
+        if isinstance(s, (ast.For, ast.AsyncFor)) and s.orelse \
+                and not _has_break(s):
+            # `for x in []: pass / else: raise` leaves on an empty iterable too:
+            # the else clause runs whenever the loop completes without break.
+            # Measured FALSE POSITIVE of this tool's third revision, reported by
+            # an external reviewer on PR #474, 2026-12-17.
+            return self.block(s.orelse, stack, ret_leaves)
         if isinstance(s, (ast.For, ast.AsyncFor)):
             # A loop over a finite iterable ends and control continues. Even if
             # its body leaves on every iteration, an empty iterable falls
@@ -475,7 +526,7 @@ class Terminates:
             if test_true and not _has_break(s):
                 return LEAVES                   # `while True:` with no break
             return FALLS
-        if isinstance(s, (ast.Try, ast.Match)):
+        if isinstance(s, TRY_NODES) or isinstance(s, ast.Match):
             return UNDECIDED                    # not decided by this pass
         if isinstance(s, ast.Assign) and isinstance(s.value, ast.Call):
             v = self._exits_via_call(s.value, stack)
@@ -536,9 +587,13 @@ def scan_tree(tree):
             term.shadow = frozenset()
         for blk, depth, tail in _blocks(body):
             for i, s in enumerate(blk):
-                if not isinstance(s, ast.Try):
+                if not isinstance(s, TRY_NODES):
                     continue
-                after = list(blk[i + 1:]) + list(tail)
+                # `finally` runs BEFORE the statements after the `try`, so its
+                # reads and its definite bindings come first in the
+                # continuation. Reported by an external reviewer on PR #474 and
+                # reproduced before it was accepted, 2026-12-17.
+                after = list(s.finalbody) + list(blk[i + 1:]) + list(tail)
                 if not after:
                     continue
                 read_after = _read_names(after)
@@ -567,6 +622,13 @@ def scan_tree(tree):
                     verdict = term.block(h.body)
                     hbound = {n for st in h.body for n in _bound_names([st])
                               if _definitely_binds(st, n)}
+                    if h.name:
+                        # `except ValueError as tree: tree = None` does NOT
+                        # survive: Python clears the target name at handler exit,
+                        # whatever was assigned to it. Reported by an external
+                        # reviewer on PR #474 and reproduced before it was
+                        # accepted, 2026-12-17.
+                        hbound.discard(h.name)
                     live = {}
                     for n in sorted(in_try):
                         if n in hbound:
@@ -697,11 +759,22 @@ def main(argv):
         for u in unreadable:
             print('   %s' % u)
         return 2
-    print('RESULT=' + ('FLAGGED' if flagged else 'CLEAN')
-          + ' over the files scanned. This bounds the three classes above --'
-            ' a name bound only in a `try` body and read after a handler that'
-            ' neither binds it nor leaves -- and nothing else.')
-    return 1 if flagged else 0
+    if flagged:
+        print('RESULT=CANDIDATES over the files scanned. Each is a candidate to'
+              ' be READ at source, not a confirmed defect: a guard this pass'
+              ' cannot see -- one correlated with another variable -- makes some'
+              ' of them unreachable.')
+        return 1
+    print('RESULT=NO_CANDIDATES_FOUND over the files scanned.')
+    print('SCOPE: this is NOT a clean bill, and this tool does not issue one.'
+          ' Three rounds of external review on PR #474 found FIFTEEN reachable'
+          ' shapes it answered with silence or with a wrong flag -- suppressing'
+          ' context managers, shadowed callees, deferred function bodies,'
+          ' exception-group handlers, `finally` ordering, exception-target'
+          ' deletion, and more. Each is fixed and pinned by an arm; nothing'
+          ' establishes that the list is closed. Absence of candidates here'
+          ' means this pass matched nothing, and no more than that.')
+    return 0
 
 
 if __name__ == '__main__':

@@ -251,6 +251,56 @@ def go(refuse, p):
         refuse()
     return tree
 ''', 'U?'),
+    # Third review round on PR #474, 2026-12-17. Three more under-reports and
+    # the first two FALSE POSITIVES the reviewer found, each reproduced before
+    # it was accepted.
+    ('r474c_exception_target_cleared.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError as tree:
+        tree = None
+    return tree
+''', 'F1'),
+    ('r474c_finally_reads.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        pass
+    finally:
+        print(tree)
+''', 'F1'),
+    ('r474c_except_star.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except* ValueError:
+        pass
+    return tree
+''', 'F1'),
+    ('safe_deferred_nested_def.py', '''
+tree = 'module global'
+def go(p):
+    try:
+        def helper():
+            tree = 123
+            return tree
+    except ValueError:
+        pass
+    return tree
+''', None),
+    ('safe_for_else_raises.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        for candidate in []:
+            pass
+        else:
+            raise RuntimeError('no fallback')
+    return tree
+''', None),
     ('safe_comprehension_target_only.py', '''
 import ast
 def go(p, keys):
