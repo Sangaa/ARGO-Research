@@ -113,26 +113,26 @@ def is_stream_split(node, text_names=()):
 
 
 class Scan(ast.NodeVisitor):
-    """One pass per module: collect names bound to stream lines, then the
-    subscripts that take the last element of such a value, then whether the
-    result reaches a decision."""
+    """One pass per module, in source order: bindings of captured stream text, then of
+    the line lists split from it, then every last-element subscript of such a value,
+    then whether that value reaches a decision in the same frame."""
 
     def __init__(self, rel):
         self.rel = rel
         self.text_names = {}     # name -> line, bound to captured stream TEXT
-        self.line_names = {}     # name -> line it was bound on
-        self.tail_names = {}     # name -> line the tail was taken on
-        self.tails = []          # (line, text) every tail site
-        self.deciding = set()    # lines that reach a decision in this frame
-        self.escaping = set()    # lines returned out of the frame: not decidable here
+        self.line_names = {}     # name -> line, bound to the lines split from one
+        self.tail_names = {}     # name -> the tail SITES it carries (a set of lines)
+        self.tails = set()       # every tail site in the module
+        self.deciding = set()    # sites that reach a decision in this frame
+        self.escaping = set()    # sites returned out of the frame: not decidable here
 
     # ---- scopes ---------------------------------------------------------
     # A name is local to its frame. Without this, a `status` only printed in one
     # function and an unrelated `status` compared in the next are the same key, and
-    # the detector invents a decision (reported by an automated reviewer on #525,
-    # reproduced, and pinned as arm N11).
+    # the detector invents a decision (reported on #525, reproduced, pinned as N11).
     def _scoped(self, node):
-        saved = (dict(self.text_names), dict(self.line_names), dict(self.tail_names))
+        saved = (dict(self.text_names), dict(self.line_names),
+                 {k: set(v) for k, v in self.tail_names.items()})
         self.generic_visit(node)
         self.text_names, self.line_names, self.tail_names = saved
 
@@ -141,10 +141,42 @@ class Scan(ast.NodeVisitor):
     visit_Lambda = _scoped
     visit_ClassDef = _scoped
 
+    # ---- tail sites -----------------------------------------------------
+    def _tail_lines(self, node):
+        """EVERY last-element subscript of a stream-derived value inside NODE. All of
+        them, not the first: a comparison between `a[-1]` and `b[-1]` is a decision
+        about both (reported on #525, reproduced, pinned as N14)."""
+        out = set()
+        for sub in ast.walk(node):
+            if not isinstance(sub, ast.Subscript):
+                continue
+            idx = sub.slice
+            if not (isinstance(idx, ast.UnaryOp) and isinstance(idx.op, ast.USub)
+                    and isinstance(idx.operand, ast.Constant) and idx.operand.value == 1):
+                continue
+            base = sub.value
+            if is_stream_split(base, self.text_names):
+                out.add(sub.lineno)
+            elif isinstance(base, ast.Name) and base.id in self.line_names:
+                out.add(sub.lineno)
+        return out
+
+    def _carried(self, node):
+        """The tail sites that names inside NODE carry."""
+        out = set()
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Name) and sub.id in self.tail_names:
+                out |= self.tail_names[sub.id]
+        return out
+
+    def visit_Subscript(self, node):
+        self.tails |= self._tail_lines(node)
+        self.generic_visit(node)
+
     # ---- bindings -------------------------------------------------------
     def visit_AnnAssign(self, node):
         # `lines: list[str] = p.stderr.splitlines()` is an AnnAssign, not an Assign;
-        # adding an annotation must not turn a deciding input into a clean verdict.
+        # an annotation must not turn a deciding input into a clean verdict (N12).
         if node.value is not None and isinstance(node.target, ast.Name):
             self._bind([node.target], node.value)
         self.generic_visit(node)
@@ -154,61 +186,43 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _bind(self, targets, src):
-        tn = self.text_names
         names = [t.id for t in targets if isinstance(t, ast.Name)]
-        tail_line = self._tail_in(src)
-        if isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
-            # [l for l in p.stderr.splitlines() if l.strip()]
-            if any(is_stream_split(g.iter, tn) for g in src.generators):
-                for n in names:
-                    self.line_names[n] = src.lineno
-        elif is_stream_split(src, tn):
-            for n in names:
+        if not names:
+            return
+        tn = self.text_names
+        # Read the right-hand side's provenance BEFORE clearing the targets, so that
+        # `x = x` and aliases behave.
+        comp = (isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp))
+                and any(is_stream_split(g.iter, tn) for g in src.generators))
+        split = is_stream_split(src, tn)
+        sites = self._tail_lines(src) | self._carried(src)
+        plain = isinstance(src, ast.Name)
+        line_alias = self.line_names.get(src.id) if plain else None
+        text_alias = self.text_names.get(src.id) if plain else None
+        text = is_stream_text(src, tn)
+        # Rebinding clears what the name used to carry. Without this, `status = tail`
+        # then `status = 'OK'` then `status != 'OK'` invents a decision about the
+        # tail (reported on #525, reproduced, pinned as N13).
+        for n in names:
+            self.text_names.pop(n, None)
+            self.line_names.pop(n, None)
+            self.tail_names.pop(n, None)
+        for n in names:
+            if comp or split:
                 self.line_names[n] = src.lineno
-        elif tail_line is not None:
-            # The site is the subscript, which in a multi-line assignment is not the
-            # statement's own line; storing the statement's line lost the decision
-            # (reported on #525, reproduced, pinned as arm N10).
-            for n in names:
-                self.tail_names[n] = tail_line
-        elif is_stream_text(src, tn):
-            for n in names:
-                self.text_names[n] = src.lineno
-
-    # ---- tails ----------------------------------------------------------
-    def _tail_in(self, node):
-        """Return the line of a last-element subscript somewhere inside NODE,
-        or None. Walks into IfExp/Attribute/Call so that
-        `lines[-1].strip() if lines else '(none)'` is found."""
-        for sub in ast.walk(node):
-            if not isinstance(sub, ast.Subscript):
-                continue
-            idx = sub.slice
-            neg_one = (isinstance(idx, ast.UnaryOp) and isinstance(idx.op, ast.USub)
-                       and isinstance(idx.operand, ast.Constant) and idx.operand.value == 1)
-            if not neg_one:
-                continue
-            base = sub.value
-            if is_stream_split(base, self.text_names):
-                return sub.lineno
-            if isinstance(base, ast.Name) and base.id in self.line_names:
-                return sub.lineno
-        return None
-
-    def visit_Subscript(self, node):
-        line = self._tail_in(node)
-        if line is not None:
-            self.tails.append(line)
-        self.generic_visit(node)
+            elif line_alias is not None:
+                self.line_names[n] = line_alias
+            elif sites:
+                # The site is the subscript, which in a multi-line assignment is not
+                # the statement's own line (N10); an alias carries its source's
+                # sites rather than losing them (N15).
+                self.tail_names[n] = set(sites)
+            elif text or text_alias is not None:
+                self.text_names[n] = text_alias if text_alias is not None else src.lineno
 
     # ---- decisions ------------------------------------------------------
     def _mark(self, node):
-        line = self._tail_in(node)
-        if line is not None:
-            self.deciding.add(line)
-        for sub in ast.walk(node):
-            if isinstance(sub, ast.Name) and sub.id in self.tail_names:
-                self.deciding.add(self.tail_names[sub.id])
+        self.deciding |= self._tail_lines(node) | self._carried(node)
 
     def visit_Compare(self, node):
         self._mark(node)
@@ -231,14 +245,9 @@ class Scan(ast.NodeVisitor):
         # 2026-12-17: BOTH repository instances of this shape are in fact compared by
         # their callers (claude_rev_363_closure_capture.py:168 -> :185/:197 and
         # claude_rev_r10_line78_arms.py:63 -> :100). Naming the class is the point;
-        # filing it as reporting-only would be a false negative stated as a clean result.
+        # filing it as reporting-only would be a false negative stated as clean.
         if node.value is not None:
-            line = self._tail_in(node.value)
-            if line is not None:
-                self.escaping.add(line)
-            for sub in ast.walk(node.value):
-                if isinstance(sub, ast.Name) and sub.id in self.tail_names:
-                    self.escaping.add(self.tail_names[sub.id])
+            self.escaping |= self._tail_lines(node.value) | self._carried(node.value)
         self.generic_visit(node)
 
 
@@ -270,7 +279,7 @@ def main(argv):
         read += 1
         s = Scan(rel)
         s.visit(tree)
-        for line in sorted(set(s.tails)):
+        for line in sorted(s.tails):
             if line in s.deciding:
                 deciding.append((rel, line))
             elif line in s.escaping:

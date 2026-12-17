@@ -3,13 +3,11 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twelve arms, each a fresh
+find, so this file does two things. First it runs fifteen arms, each a fresh
 one-file git repository with one shape in it, and requires an exit code AND a
-named line. Then it MUTATES the subject twice -- once collapsing the distinction
-between a tail that decides and a tail that only describes, once letting name
-bindings leak across frames -- and requires the arms resting on each guarantee to
-go RED. If they stay green, those arms are decoration, and this file says so and
-exits 1.
+named line. Then it MUTATES the subject five times, removing one guarantee each
+time, and requires the arms resting on that guarantee to go RED. If they stay
+green, those arms are decoration, and this file says so and exits 1.
 
 Two arms are false-positive controls bought from the repository itself: N3
 (`lines[-1]` where `lines` is a literal list -- a word is not a call) and N4 (the
@@ -17,10 +15,12 @@ Two arms are false-positive controls bought from the repository itself: N3
 gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py:117,
 which the first revision of the subject reported as a decider).
 
-N10, N11 and N12 are three findings an automated reviewer raised on #525. Each was
-reproduced before it was believed: two of them printed a CLEAN verdict over a tail
-that really did decide, and one invented a decision out of two functions that
-happened to reuse the name `status`.
+N10-N12 and N13-N15 are two rounds of findings an automated reviewer raised on
+#525, the second on the head that fixed the first. Each was reproduced before it
+was believed. In both rounds, two findings were a CLEAN verdict printed over a tail
+that really did decide, and one was a decision invented out of nothing -- from two
+functions reusing the name `status` in the first round, from a name rebound to a
+constant in the second.
 
     python3 -I tools/stream_tail_verdict_validate.py <repo root>
 
@@ -83,6 +83,8 @@ status = (
 if status != 'OK':
     raise SystemExit(1)
 """
+# b() READS the name without rebinding it: with the rebinding fix in place, a fixture
+# that reassigns `status` is guarded twice over and stops isolating scope at all.
 SCOPES = """import subprocess
 def a():
     p = subprocess.run(['true'], capture_output=True, text=True)
@@ -91,7 +93,6 @@ def a():
     print(status)
 
 def b():
-    status = 'OK'
     if status != 'OK':
         raise SystemExit(1)
 """
@@ -99,6 +100,32 @@ ANNOTATED = """import subprocess
 p = subprocess.run(['true'], capture_output=True, text=True)
 lines: list = p.stderr.splitlines()
 if lines[-1] != 'OK':
+    raise SystemExit(1)
+"""
+REBOUND = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+status = 'OK'
+if status != 'OK':
+    raise SystemExit(1)
+"""
+TWO_TAILS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+q = subprocess.run(['true'], capture_output=True, text=True)
+a = p.stderr.splitlines()
+b = q.stdout.splitlines()
+if (a[-1]
+        == b[-1]):
+    raise SystemExit(1)
+"""
+ALIASED = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+verdict = status
+if verdict != 'OK':
     raise SystemExit(1)
 """
 BROKEN = "def f(:\n    pass\n"
@@ -125,19 +152,42 @@ ARMS = [
      {'a.py': SCOPES}, 0, 'RESULT=NONE_DECIDE'),
     ('N12 an annotated binding is still a binding', {'a.py': ANNOTATED}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
+    # N13-N15: a second round from the same reviewer, on the head that fixed N10-N12.
+    # Again two clean verdicts over real deciders and one invented decision.
+    ('N13 rebinding a name drops what it used to carry', {'a.py': REBOUND}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N14 both operands of a multi-line comparison decide', {'a.py': TWO_TAILS}, 1,
+     'population: 2 site(s) in 1 tracked .py file(s); 2 decide, 0 leave the frame undecided, 0 report'),
+    ('N15 a tail copied to another local still decides', {'a.py': ALIASED}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
 # that survives the removal of what it claims to test is decoration.
 MUTATIONS = [
     ('every tail decides',
-     '        for line in sorted(set(s.tails)):\n            if line in s.deciding:',
-     '        for line in sorted(set(s.tails)):\n            if True:',
+     '        for line in sorted(s.tails):\n            if line in s.deciding:',
+     '        for line in sorted(s.tails):\n            if True:',
      ('N2', 'N4')),
     ('bindings leak across frames',
      '        self.text_names, self.line_names, self.tail_names = saved\n',
      '        del saved\n',
      ('N11',)),
+    ('rebinding keeps the old provenance',
+     '        for n in names:\n'
+     '            self.text_names.pop(n, None)\n'
+     '            self.line_names.pop(n, None)\n'
+     '            self.tail_names.pop(n, None)\n',
+     '        pass\n',
+     ('N13',)),
+    ('only the first tail in an expression counts',
+     '        return out\n\n    def _carried(self, node):',
+     '        return set(sorted(out)[:1])\n\n    def _carried(self, node):',
+     ('N14',)),
+    ('an alias carries nothing',
+     '        sites = self._tail_lines(src) | self._carried(src)\n',
+     '        sites = self._tail_lines(src)\n',
+     ('N15',)),
 ]
 
 

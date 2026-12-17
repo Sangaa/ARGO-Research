@@ -60,28 +60,37 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: twelve arms, each a fresh one-file git repository
-(`ARMS PASS (12 of 12)`, log byte-identical on a second run). Then it mutates the subject **twice** —
-once collapsing `decide` and `describe` into "every tail decides", once letting bindings leak across
-frames — and **requires** the arms resting on each guarantee to go red (`N2`/`N4`, then `N11`). All
-three do. If one stayed green the file says so and exits 1, because an arm that survives the removal
-of what it tests is decoration.
+`stream_tail_verdict_validate.py`: fifteen arms, each a fresh one-file git repository
+(`ARMS PASS (15 of 15)`, log byte-identical on a second run). Then it mutates the subject **five
+times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
+red. All five discriminate. If one stayed green the file says so and exits 1, because an arm that
+survives the removal of what it tests is decoration.
 
-## Three findings from an automated reviewer, each reproduced before it was believed
+## Six findings from an automated reviewer, in two rounds, each reproduced before it was believed
 
-Codex raised three on #525. All three were real, and two of them **printed a clean verdict over a tail
-that really did decide** — the worst failure this tool can have, because its whole contract is that a
-verdict requires something to have been read.
+Codex raised three on the first head and three more on the head that fixed those. All six were real.
+In each round, **two printed a clean verdict over a tail that really did decide** — the worst failure
+this tool can have, since its whole contract is that a verdict requires something to have been read —
+and **one invented a decision** out of nothing.
 
-| finding | reproduced as | was | now |
-|---|---|---|---|
-| the site recorded is the statement's line, not the subscript's, so a tail assigned across two lines loses its classification | arm `N10` | `RESULT=NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
-| bindings were module-wide, so a `status` only printed in one function and an unrelated `status` compared in the next shared a key | arm `N11` | a **decision invented**, exit 1 | `RESULT=NONE_DECIDE`, exit 0 |
-| `lines: list = p.stderr.splitlines()` is an `AnnAssign`, which `visit_Assign` never saw | arm `N12` | site absent, exit 0 | `DECIDES`, exit 1 |
+| round | finding | arm | was | now |
+|---|---|---|---|---|
+| 1 | the statement's line was stored, not the subscript's, so a tail assigned across two lines lost its classification | `N10` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 1 | bindings were module-wide, so a `status` printed in one function and an unrelated `status` read in the next shared a key | `N11` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 1 | `lines: list = p.stderr.splitlines()` is an `AnnAssign`, never seen by `visit_Assign` | `N12` | site absent, exit 0 | `DECIDES`, exit 1 |
+| 2 | a rebound name kept its old provenance: `status = tail`, then `status = 'OK'`, then `status != 'OK'` | `N13` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 2 | only the first tail in an expression was classified, so `a[-1] == b[-1]` counted one decider and one reporter | `N14` | 1 decide / 1 report | 2 decide |
+| 2 | a tail copied to another local (`verdict = status`) lost its provenance | `N15` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 
-Fixing the second moved the real-tree population from 12 sites to 11, and the dropped site is the
-`gold-market` one above — correctly, since per-frame bindings stop following a name across a helper's
-return. Every figure in this record is from after the fixes.
+**One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
+`N11` fixture was guarded twice over — its second function rebound `status`, which now clears
+provenance on its own — so the scoping mutation left `N11` green and the run went red saying exactly
+that. The fixture was rebuilt to *read* the leaked name without rebinding it, which isolates scope
+again. This is the point of running a mutation per guarantee rather than one mutation for all of them.
+
+Fixing the scoping finding moved the real-tree population from 12 sites to 11; the dropped site is the
+`gold-market` one above, correctly, since per-frame bindings stop following a name across a helper's
+return. Every figure in this record is from after all six fixes, and 3.12 and 3.13 agree on it.
 
 ## Evidence binding
 
