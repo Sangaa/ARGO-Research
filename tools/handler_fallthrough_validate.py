@@ -325,6 +325,60 @@ def go(p):
     sys.exit(2)
     return tree
 ''', None),
+    # Fifth review round on PR #474, 2026-12-17. Three findings, all FALSE flags.
+    # The first retired a whole heuristic: a METHOD NAME is not knowledge of an
+    # implementation. Receivers are resolved now, and an unresolved one is a
+    # question.
+    ('r474e_unresolved_method_receiver.py', '''
+class Refusal:
+    def get(self):
+        raise RuntimeError('stop')
+refusal = Refusal()
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refusal.get()
+    return tree
+''', 'U?'),
+    ('r474e_finally_overrides_return.py', '''
+def refuse():
+    try:
+        return 1
+    finally:
+        raise RuntimeError('stop')
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refuse()
+    return tree
+''', 'U?'),
+    ('safe_exhaustive_branches_bind.py', '''
+def go(p, recover):
+    try:
+        tree = int(p)
+    except ValueError:
+        pass
+    if recover:
+        tree = 1
+    else:
+        tree = 2
+    return tree
+''', None),
+    ('r474e_resolved_container_receiver.py', '''
+import ast
+def go(paths):
+    notes = []
+    for p in paths:
+        try:
+            tree = ast.parse(open(p).read())
+        except SyntaxError as e:
+            notes.append((p, str(e)))
+        if tree is not None:
+            notes.append((p, len(tree.body)))
+    return notes
+''', 'F3'),
     ('safe_comprehension_target_only.py', '''
 import ast
 def go(p, keys):

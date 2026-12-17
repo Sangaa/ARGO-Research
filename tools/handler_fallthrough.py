@@ -70,10 +70,12 @@ RETURNS = {
     'format', 'type', 'isinstance', 'getattr', 'min', 'max', 'sum', 'list',
     'dict', 'set', 'tuple', 'enumerate', 'range', 'abs', 'round',
 }
-RETURNS_METHODS = {
-    'append', 'add', 'update', 'extend', 'write', 'pop', 'get', 'setdefault',
-    'join', 'format', 'strip', 'split', 'insert', 'sort', 'flush',
-}
+# There is deliberately no RETURNS_METHODS table any more. Judging `x.get()` by
+# the NAME `get` is not knowledge of what `x` is: a user class whose `get` raises
+# made this detector report a candidate on safe code. Reported by an external
+# reviewer on PR #474 and reproduced before it was accepted, 2026-12-17. An
+# attribute call this pass cannot resolve is UNDECIDED -- which reports the site
+# as a question instead of a flag, and that is the honest trade.
 
 LEAVES, FALLS, UNDECIDED = 'LEAVES', 'FALLS', 'UNDECIDED'
 
@@ -185,6 +187,26 @@ def _bound_names(stmts):
 DEFINITE_BIND = (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Import,
                  ast.ImportFrom, ast.For, ast.AsyncFor, ast.With, ast.AsyncWith,
                  ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+def _exhaustive_branches_bind(s, name):
+    """An `if`/`else` whose BOTH arms definitely bind the name.
+
+    `if recover: tree = 1 / else: tree = 2` leaves the name bound on every path,
+    so a later read is safe. Scanning each arm separately and discarding the
+    result reported a candidate on safe code -- reported by an external reviewer
+    on PR #474 and reproduced before it was accepted, 2026-12-17.
+    """
+    if not isinstance(s, ast.If) or not s.orelse:
+        return False
+    return _block_binds(s.body, name) and _block_binds(s.orelse, name)
+
+
+def _block_binds(stmts, name):
+    for st in stmts:
+        if _definitely_binds(st, name) or _exhaustive_branches_bind(st, name):
+            return True
+    return False
 
 
 def _definitely_binds(s, name):
@@ -338,7 +360,9 @@ def _first_live_read(stmts, name):
         does NOT make the later read safe, so it must not stop the scan
         (reported by an external reviewer on PR #474).
 
-    A definite binding ends this path; a conditional one does not.
+    A definite binding ends this path; a conditional one does not -- but an
+    `if`/`else` whose BOTH arms bind the name is definite, which is a third
+    false positive the same reviewer reported on round five.
     """
     for s in stmts:
         ln = None
@@ -348,7 +372,7 @@ def _first_live_read(stmts, name):
                 ln = found
         if ln is not None:
             return ln
-        if _definitely_binds(s, name):
+        if _definitely_binds(s, name) or _exhaustive_branches_bind(s, name):
             return None                         # this path is re-bound
         nested = _nested_blocks(s)
         if nested:
@@ -379,6 +403,54 @@ def _read_names(stmts):
     return out
 
 
+CONTAINER_CALLS = {'list', 'dict', 'set', 'bytearray'}
+CONTAINER_METHODS = {
+    'append', 'extend', 'insert', 'add', 'update', 'clear', 'sort', 'reverse',
+    'setdefault', 'discard', 'remove', 'pop', 'get', 'keys', 'values', 'items',
+    'copy', 'count', 'index',
+}
+
+
+def _container_names(bodies):
+    """Names a scope assigns ONLY a list/dict/set display, hence resolvable.
+
+    The reviewer's own remedy for judging a call by its method name: restrict the
+    assumption to receivers established to have the expected implementation. A
+    name assigned `[]` here and never anything else is such a receiver; anything
+    else stays UNDECIDED. This is what keeps `unparsed.append(...)` -- the
+    founding instance's own handler -- a flag rather than a question, without
+    assuming that every `.get()` in the house belongs to a dict.
+    """
+    good, bad = set(), set()
+
+    def classify(target, value):
+        if isinstance(target, ast.Name):
+            ok = isinstance(value, (ast.List, ast.Dict, ast.Set))
+            if not ok:
+                nm = _call_name(value) if isinstance(value, ast.Call) else None
+                ok = nm is not None and nm[0] == '' and nm[1] in CONTAINER_CALLS
+            (good if ok else bad).add(target.id)
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            vals = value.elts if isinstance(value, (ast.Tuple, ast.List)) else None
+            for i, el in enumerate(target.elts):
+                classify(el, vals[i] if vals and i < len(vals) else None)
+
+    for body in bodies:
+        for st in body:
+            for n in _outside_comprehensions(st):
+                if isinstance(n, ast.Assign):
+                    for t in n.targets:
+                        classify(t, n.value)
+                elif isinstance(n, (ast.AnnAssign, ast.AugAssign)) \
+                        and isinstance(n.target, ast.Name):
+                    bad.add(n.target.id)
+                elif isinstance(n, (ast.For, ast.AsyncFor)):
+                    for x in ast.walk(n.target):
+                        if isinstance(x, ast.Name):
+                            bad.add(x.id)
+    return good - bad
+
+
 def _is_generator(fn):
     """A `yield` belonging to this function, nested definitions excluded."""
     stack = list(fn.body)
@@ -402,6 +474,12 @@ def _returns_to_caller(fn):
     revision, reported by an external reviewer on PR #474 and reproduced before
     it was accepted, 2026-12-17.
     """
+    for n in ast.walk(fn):
+        if isinstance(n, TRY_NODES) and getattr(n, 'finalbody', None):
+            # `try: return / finally: raise` never reaches the caller. Deciding
+            # which wins needs real flow analysis, so this is UNDECIDED.
+            # Reported by an external reviewer on PR #474, 2026-12-17.
+            return 'undecided'
     stack, verdict = list(fn.body), 'no'
     while stack:
         n = stack.pop()
@@ -456,6 +534,7 @@ class Terminates:
                 self.funcs.setdefault(n.name, n)
         self.memo = {}
         self.shadow = frozenset()
+        self.containers = frozenset()
 
     def _exits_via_call(self, node, stack):
         if isinstance(node, ast.Await):
@@ -480,8 +559,9 @@ class Terminates:
             return self.func_leaves(name[1], stack)
         if name[0] == '' and name[1] in RETURNS:
             return FALLS
-        if name[0] != '' and name[1] in RETURNS_METHODS:
-            return FALLS
+        if name[0] != '' and name[0] in self.containers \
+                and name[1] in CONTAINER_METHODS:
+            return FALLS                        # receiver resolved to a container
         # A call we cannot resolve may raise, may exit, may return. Saying FALLS
         # here would invent a flag; saying LEAVES would hide one.
         return UNDECIDED
@@ -629,6 +709,12 @@ def scan_tree(tree):
                 | ({a.kwarg.arg} if a.kwarg else set()))
         else:
             term.shadow = frozenset()
+        # Not minus `shadow`: shadow is about CALLEE names, and a local
+        # container is exactly the receiver we want to resolve. Subtracting it
+        # removed every local list and sent the founding instance back to
+        # UNDECIDED -- caught by this tool's own validator, 2026-12-17.
+        term.containers = frozenset(_container_names([tree.body, body]))
+        term.memo.clear()
         for blk, depth, tail in _blocks(body):
             for i, s in enumerate(blk):
                 if not isinstance(s, TRY_NODES):
