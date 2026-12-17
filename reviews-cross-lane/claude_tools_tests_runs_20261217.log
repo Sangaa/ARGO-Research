@@ -1,5 +1,5 @@
 == environment and identity ==
-  date (UTC)   2026-12-17T16:49:49Z
+  date (UTC)   2026-12-17T16:55:35Z
   python       3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
   checkout     /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
   tree         80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
@@ -34,8 +34,9 @@
 == 3. the loader against a direct run, for one module ==
   $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 -m unittest test_hermuz_r11_storage_guard
   $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 test_hermuz_r11_storage_guard.py
-  | loader  Ran 11  OK
-  | direct  Ran 6   OK
+  | loader  Ran 11  exit 0  OK
+  | direct  Ran 6   exit 0  OK
+  PASS  both comparison runs exited 0 with a successful summary   [failing: none]
   PASS  the loader runs strictly more tests of this module than a direct run does   [11 under the loader, 6 directly, 5 dropped]
 
 FAILS 0

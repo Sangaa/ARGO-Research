@@ -47,7 +47,11 @@ print('== environment and identity ==')
 print('  date (UTC)   %s' % datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
 print('  python       %s on %s' % (platform.python_version(), platform.platform()))
 print('  checkout     %s' % REPO)
-print('  tree         %s' % git('rev-parse', 'HEAD'))
+tree = git('rev-parse', 'HEAD')
+print('  tree         %s' % tree)
+if not re.fullmatch(r'[0-9a-f]{40}', tree):
+    unverified('the checkout did not name a commit (%s); evidence that cannot name its '
+               'tree is not evidence' % tree)
 
 print('\n== 1. the validator, run as CI runs it ==')
 cmd = [sys.executable, '-I', 'tools/unrun_checkers_validate.py']
@@ -116,14 +120,32 @@ loader = subprocess.run([sys.executable, '-m', 'unittest', base], capture_output
 print('  $ cd %s/%s && python3 %s.py' % (REPO, d, base))
 direct = subprocess.run([sys.executable, base + '.py'], capture_output=True,
                         text=True, cwd=str(REPO / d), timeout=900)
-counts = {}
+# Both runs are checked the same way section 2 checks its modules: the printed
+# summary AND the exit status. Printing 'not OK' without consulting the status let a
+# FAILING loader-only test produce a green certificate -- the loader exited 1, the
+# direct run exited 0 because it never discovers those five tests, and the aggregate
+# still read FAILS 0. Codex review on #503, reproduced first. Section 2 had already
+# been repaired for exactly this in the same commit; its sibling here was not swept,
+# which is the actual defect and is recorded as such.
+counts, bad = {}, []
 for name, r in (('loader', loader), ('direct', direct)):
-    mm = re.search(r'Ran (\d+) tests? in', r.stdout + r.stderr)
+    out = r.stdout + r.stderr
+    mm = re.search(r'Ran (\d+) tests? in', out)
     if not mm:
         unverified('the %s run printed no total' % name)
     counts[name] = int(mm.group(1))
-    print('  | %-7s Ran %-3d %s' % (name, counts[name],
-                                    'OK' if 'OK' in (r.stdout + r.stderr) else 'not OK'))
+    printed_ok = any(l.strip() == 'OK' for l in out.strip().split('\n'))
+    good = printed_ok and r.returncode == 0
+    if not good:
+        bad.append('%s (exit %d, summary %s)' % (name, r.returncode,
+                                                 'OK' if printed_ok else 'not OK'))
+    print('  | %-7s Ran %-3d exit %-2d %s' % (name, counts[name], r.returncode,
+                                              'OK' if good else 'NOT OK'))
+    if not good:
+        for line in [l for l in out.strip().split('\n') if l.startswith(('FAIL:', 'ERROR:'))][:3]:
+            print('  |     %s' % line.rstrip())
+say(not bad, 'both comparison runs exited 0 with a successful summary',
+    'failing: %s' % (bad or 'none'))
 say(counts['loader'] > counts['direct'],
     'the loader runs strictly more tests of this module than a direct run does',
     '%d under the loader, %d directly, %d dropped'
