@@ -1,0 +1,41 @@
+lane dir: <repo>/context-shift-evidence-reuse
+subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R02_2026-12-03.md  5723 bytes  blob ec022984b87e2c6c033d8122fe357a966ba0dec9
+subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md  3707 bytes  blob 6c7222c7d9cef56c50be9b8323e3d4f7f1a5493f
+  R02 script blob 39df46480c571a86bcd41cc4f5b2bd6041d5ea7b
+  figures bound from R03: q=1/2 r=1/4 p*=2/3 RD=5/16/-1/16 OR=27/7/11/15 p0=1/2 p1=5/8 sw=3/8/1/8 u=[1/8,1/2] sw=[1/8,7/8]
+
+[ok] C1a   R02 carries exactly one python block and one log block (got 1 / 1)
+[ok] C1b   R02's own script exits 0 as the record claims (rc=0)
+[ok] C1c   re-executed stdout is byte-identical to the log preserved beside it (558 vs 558 bytes)
+[ok] P-qr  R03 still states the qr figure in the form this certificate binds to
+[ok] P-pstar R03 still states the pstar figure in the form this certificate binds to
+[ok] P-rd  R03 still states the rd figure in the form this certificate binds to
+[ok] P-or  R03 still states the or figure in the form this certificate binds to
+[ok] P-switch R03 still states the switch figure in the form this certificate binds to
+[ok] P-ranges R03 still states the ranges figure in the form this certificate binds to
+[ok] P-bound R03 still states the bound figure in the form this certificate binds to
+[ok] P-tables R03 still states the tables figure in the form this certificate binds to
+[ok] C2    R02 sect.1: masses (1/2,1/4,0,1/4) give p0=1/4, p1=1/2, RD=1/4, switching=1/4 (got 1/4, 1/2, 1/4, 1/4)
+[ok] C3a   R03: RD=(1-p)q-pr crosses zero at the p* the record states (2/3), solved from the affine form (got 2/3)
+[ok] C3b   R03's closed form q/(q+r) equals the solved root
+[ok] C3c   R03: RD = 5/16 at p=1/4 and -1/16 at p=3/4 (got 5/16 and -1/16)
+[ok] C3d   the sign genuinely reverses across p* with q and r held fixed
+[ok] C4a   R03: odds ratios are 27/7 and 11/15 as stated (got 27/7 and 11/15)
+[ok] C4b   R03: the odds ratios reverse direction relative to 1, as the record states
+[ok] C5a   R03: a feasible table with p0=1/2, p1=5/8 has switching 3/8
+[ok] C5b   R03: a second, equally feasible table has switching 1/8 on the same margins
+[ok] C6a   enumeration over sixteenths returns a non-empty feasible set (7 values of u)
+[ok] C6b   R03: u ranges from 1/8 to 1/2 -- obtained by enumeration, not by the closed form (got 1/8 to 1/2)
+[ok] C6c   R03's closed form max(0,RD) <= u <= min(1-p0,p1) reproduces the enumerated endpoints exactly at this instance
+[ok] C7    R03: switching = 2u-RD ranges from 1/8 to 7/8 (got 1/8 to 7/8)
+[ok] C8a   R03's two extremal tables ('3/8', '1/8', '0', '1/2') and ('0', '1/2', '3/8', '1/8') in eighths are non-negative and sum to 1
+[ok] C8b   both extremal tables carry the SAME margins p0=1/2, p1=5/8, as the record claims (got (Fraction(1, 2), Fraction(5, 8)) and (Fraction(1, 2), Fraction(5, 8)))
+[ok] C8c   the two tables attain the switching extremes 1/8 and 7/8 the record names
+[ok] C9a   every one of the 289 margin pairs on the sixteenth grid is feasible and was enumerated (got 289)
+[ok] C9b   R03's closed-form bound equals the enumerated min/max of u at ALL 289 margin pairs, not just its own instance (0 disagreements)
+[ok] C10a  both latent joints carry the same P(U=1)=1/4 (got 1/4, 1/4)
+[ok] C10b  both carry the same MARGINAL P(T=1)=1/3 (got 1/3, 1/3)
+[ok] C10c  yet they give different p1 (1/2 vs 7/12) -- so equal marginal P(T=1) is not sufficient without the same U/T dependence, exactly as R03 sect.1 states
+[ok] C10d  the first joint is the independent one R02 stipulates (P(U=0,T=1) = P(U=0)P(T=1))
+
+subjects read: 2 of 2 | checks: 33 | passed: 33 | failed: 0
