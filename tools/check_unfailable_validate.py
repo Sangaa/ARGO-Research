@@ -14,12 +14,53 @@ version 2 of the detector while it reported zero flags over 1,034 files.
     python3 -I tools/check_unfailable_validate.py
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DETECTOR = os.path.join(HERE, "unfailable_assertions.py")
+
+NUMBER_WORD = {
+    1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+    7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve",
+}
+
+
+def detector_class_count():
+    """How many classes the detector CAN EMIT, and how many its own RESULT line
+    claims -- both read out of the detector, neither typed here.
+
+    This exists because the scope sentence below used to carry a literal word.
+    It said "seven classes" while the detector documented, reported and emitted
+    eight: `U8` was added after the sentence was written, and nothing anywhere
+    could go red about it. A derived count and a lucky one read identically
+    until a class is added -- so derive it, and let the arms add one.
+
+    Returns (emitted, claimed); either may be None, which is UNVERIFIED and
+    never a pass.
+    """
+    try:
+        with open(DETECTOR, encoding="utf-8") as fh:
+            src = fh.read()
+    except OSError:
+        return (None, None)
+    # Codes the detector actually appends to its findings, not the ones its
+    # docstring lists: a documented class that is never emitted is not a class.
+    emitted = {m for m in re.findall(r'out\.append\(\(\s*[^,]+,\s*"(U\d+)"', src)}
+    m = re.search(r"unfailable assertions of the\s*\"?\s*([a-z]+) classes above", src)
+    if m is None:
+        m = re.search(r'"\s*([a-z]+) classes above', src)
+    claimed = None
+    if m:
+        word = m.group(1)
+        for num, wd in NUMBER_WORD.items():
+            if wd == word:
+                claimed = num
+                break
+    return (len(emitted) or None, claimed)
+
 
 MUST_FLAG = {
     "u1_constant_true.py": "def check(c, l=''):\n    assert c, l\ncheck(True, 'x')\n",
@@ -310,9 +351,21 @@ def main():
           f"separated from {len(MUST_NOT_FLAG)} clean, and "
           f"{len(MUST_BE_UNVERIFIED) + 4} uncovered or unreadable inputs refused "
           "rather than passed")
-    print("SCOPE: that the detector still separates these shapes. Not that its "
-          "seven classes cover every unfailable assertion -- the known gaps are "
-          "recorded as tests in tests/test_unfailable_assertions.py.")
+    emitted, claimed = detector_class_count()
+    if emitted is None or claimed is None:
+        print("SCOPE_CLASS_COUNT=UNVERIFIED  the detector's emitted class codes or "
+              "its printed claim could not be read; no count is asserted here.")
+        return 1
+    if emitted != claimed:
+        print(f"[FAIL] SCOPE_CLASS_COUNT  the detector emits {emitted} class codes "
+              f"but its RESULT line claims {claimed}. One of the two is stale.")
+        return 1
+    print(f"SCOPE: that the detector still separates these shapes. Not that its "
+          f"{NUMBER_WORD[emitted]} classes cover every unfailable assertion -- the "
+          "known gaps are recorded as tests in tests/test_unfailable_assertions.py.")
+    print(f"SCOPE_CLASS_COUNT=OK  {emitted} emitted class codes, and the detector's "
+          f"own RESULT line claims {claimed}. Derived from the detector, not typed "
+          "here, so this sentence cannot go stale when a class is added.")
     return 0
 
 
