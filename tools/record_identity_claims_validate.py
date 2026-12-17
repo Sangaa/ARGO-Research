@@ -25,11 +25,11 @@ it reaches any other -- including the harmless-looking ones.
       falling back to a content lookup. Reverse the order and W10 goes green
       while a stale pin is called a match, which is the only direction of
       error that matters here.
-  W12 the printed tree identity        -> identical on a re-run
-  W13 the same, from an absolute root  -> identical, so a reader can recompute it
-  W14 one file added to the tree       -> identity changes
-      W12-W14 are why a stored log can be replayed at all: print a constant, or
-      print an argument, and W14 goes green while the log claims a tree it
+  W13 the printed tree identity        -> identical on a re-run
+  W14 the same, from an absolute root  -> identical, so a reader can recompute it
+  W15 one file added to the tree       -> identity changes
+      W13-W15 are why a stored log can be replayed at all: print a constant, or
+      print an argument, and W15 goes green while the log claims a tree it
       never read.
   W11 a claim about a `.log` subject   -> findable, never a mismatch
       From a real defect in this tool: the content index was built from a
@@ -163,7 +163,26 @@ def main():
                  % (count(out, 'MISMATCH'), count(out, 'MATCH_BY_CONTENT'),
                     count(out, 'MISATTRIBUTED_OR_STALE'))))
 
-    # W12-W14 -- the printed tree identity must be derived from what was read.
+    # W12. The whole reason this tool exists is that it reads Markdown where
+    # the other gates read only .py. Nothing above would notice if it stopped:
+    # found by mutation-testing this validator on 2026-12-17 -- forcing the
+    # suffix test to reject every file left it fully green, because every arm
+    # checks WHICH verdict a claim got and none checks that a claim was SEEN at
+    # all. A tool that reads nothing reports nothing, and reporting nothing
+    # looks exactly like reporting no problem.
+    # The subject must be named by the name the record uses, or the claim is
+    # UNRESOLVED and this arm would pass on the wrong reason -- which is what a
+    # looser first version of it did, counting the word "claim" anywhere in the
+    # output, including in the tool's own scope note.
+    d = tree('subject.py: `%s`\n' % ('0' * 64), with_subject=True)
+    rc, out = run([d])
+    arms.append(('W12 a claim in a .md is read at all, not silently skipped',
+                 count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                 'MISMATCH=%s (exactly 1 expected): a tool that reads nothing '
+                 'reports nothing, and that looks like finding nothing wrong'
+                 % count(out, 'MISMATCH')))
+
+    # W13-W15 -- the printed tree identity must be derived from what was read.
     # A log that states a population without the tree it came from is the defect
     # this tool exists to find, and the first version of this tool printed its
     # counts with no identity in them at all.
@@ -180,16 +199,16 @@ def main():
     rc, out_a = run([base])
     d_a = digest(out_a)
     rc, out_b = run([base])
-    arms.append(('W12 identity is stable across runs', d_a is not None and d_a == digest(out_b),
+    arms.append(('W13 identity is stable across runs', d_a is not None and d_a == digest(out_b),
                  rc, (d_a or 'ABSENT')[:16]))
 
     rc, out_c = run([base.resolve()])
-    arms.append(('W13 identity does not depend on the path given',
+    arms.append(('W14 identity does not depend on the path given',
                  d_a == digest(out_c), rc, 'same digest from an absolute root'))
 
     (base / 'unrelated.txt').write_bytes(b'one more file the run reads\n')
     rc, out_d = run([base])
-    arms.append(('W14 identity moves when the tree moves', digest(out_d) not in (None, d_a),
+    arms.append(('W15 identity moves when the tree moves', digest(out_d) not in (None, d_a),
                  rc, 'was %s now %s' % ((d_a or '?')[:8], (digest(out_d) or 'ABSENT')[:8])))
 
     width = max(len(a[0]) for a in arms)
