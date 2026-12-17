@@ -59,6 +59,11 @@ survive storing this run's own output inside the tree it scans. The exclusions
 are printed on the same line, so the command behind a stored digest is readable
 from the digest itself.
 
+A stored sweep log is a DATED SNAPSHOT of a tree that keeps moving: replay it at
+a later `main` and the digest differs, which is the digest working rather than
+failing. `AT_COMMIT` names the commit to check out in order to reproduce it, read
+from `.git` and reported as read, never as verified.
+
 Exit 0 clean, 1 if any MISMATCH, 2 if nothing was read -- a verdict over no input
 is UNVERIFIED, not PASS.
 """
@@ -118,6 +123,40 @@ def claims_in(record, roots):
             out.append(('blob', attach, value, line.strip(), on_line,
                         bool(ELSEWHERE.search(line))))
     return out
+
+
+def head_commit(root):
+    """The checkout's HEAD, read from the tree itself, or None.
+
+    Read from `.git` rather than taken as an argument, and reported as READ,
+    not as verified: nothing here proves the working tree is clean at that
+    commit. It exists so a stored sweep log names the tree to check out --
+    without it, a reader who replays a committed log at a later `main` sees a
+    different digest and cannot tell which commit produced the stored one.
+    Measured 2026-12-17: at `15cce511` the log committed by #482 stated
+    0cd3de6d over 1811 files while a replay at main gave e2af0d30 over 1831,
+    because twenty files arrived in the merges that followed.
+    """
+    git = root / '.git'
+    try:
+        if git.is_file():
+            git = root / git.read_text(encoding='utf-8').split('gitdir:', 1)[1].strip()
+        head = (git / 'HEAD').read_text(encoding='utf-8').strip()
+        if not head.startswith('ref:'):
+            return head if len(head) == 40 else None
+        ref = head.split(':', 1)[1].strip()
+        loose = git / ref
+        if loose.is_file():
+            return loose.read_text(encoding='utf-8').strip()
+        packed = git / 'packed-refs'
+        if packed.is_file():
+            for line in packed.read_text(encoding='utf-8').splitlines():
+                parts = line.split()
+                if len(parts) == 2 and parts[1] == ref:
+                    return parts[0]
+    except (OSError, IndexError, UnicodeDecodeError):
+        return None
+    return None
 
 
 def main(argv):
@@ -314,6 +353,12 @@ def main(argv):
 
     print()
     print('SCANNED %d record(s) over %d root(s)' % (len(records), len(roots)))
+    for r in roots:
+        at = head_commit(r)
+        if at:
+            print('AT_COMMIT %s  read from %s/.git, not verified against the digest'
+                  % (at, r.name or str(r)))
+            break
     print('TREE_SHA256 %s  over %d file(s) actually read%s'
           % (tree_digest, tree_files,
              ', excluding ' + ' '.join(sorted(excluded)) if excluded else ''))
