@@ -14,6 +14,11 @@ Usage: python3 -I claude_unrun_widening_probe_20261217.py <ARGO-Research checkou
   name-only    CHECKER_NAME admits test_*.py   -> orphans are top-level tools/test_*.py only
   both halves  + candidates may sit deeper     -> orphans are exactly the modules that no
                                                   other .py refers to
+The cross-check in step 4 applies the checker's OWN reference semantics -- prose
+removed, name matched on a boundary -- in separate code. A raw substring search was
+used first; Codex review on #503 showed that one tracked file carrying nothing but a
+docstring naming an orphan then moved the cross-check to five while the checker still
+found six, so documenting an orphan broke the experiment. Reproduced before the repair.
 Counts are reported rather than pinned, because they are properties of the tree, and
 so is the checker's blob -- it is printed for the reader, NOT asserted, because this
 probe is meant to replay at any checkout. The guard is that each line it intends to
@@ -21,7 +26,7 @@ change must be present exactly once, and each substitution must be effective: a
 checker whose pattern or depth test has moved exits 2 UNVERIFIED before any
 experiment runs, rather than quietly measuring something else.
 """
-import hashlib, os, platform, re, subprocess, sys, tempfile, shutil
+import ast, hashlib, io, os, platform, re, subprocess, sys, tempfile, shutil, tokenize
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -120,18 +125,72 @@ mods = [m for m in git('ls-files', 'tools/**/test_*.py', 'tools/test_*.py').spli
         if m.endswith('.py')]
 if not mods:
     unverified('no tools test module was listed, so nothing was cross-checked')
+def prose_removed(source):
+    """`source` with comments and bare string expressions dropped.
+
+    The checker defines a reference this way on purpose: a docstring or a `#`
+    comment naming a module is DESCRIBING it, not running it, so a record that
+    documents an orphan must not hide it. This is an independent implementation
+    of that definition -- which is not the same thing as an independent
+    definition, and the limitation is stated in the record.
+
+    A file that will not parse is returned UNCHANGED, never emptied: emptying it
+    would make every candidate look orphaned, a finding manufactured from a
+    parse error.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source
+    spans = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) \
+                and isinstance(node.value.value, str) and node.end_lineno:
+            spans.append((node.lineno, node.end_lineno))
+    lines = source.split('\n')
+    for a, b in spans:
+        for i in range(a - 1, min(b, len(lines))):
+            lines[i] = ''
+    out = []
+    for line in lines:
+        try:
+            toks = list(tokenize.generate_tokens(io.StringIO(line + '\n').readline))
+        except (tokenize.TokenError, IndentationError):
+            out.append(line); continue
+        if any(tk.type == tokenize.COMMENT for tk in toks):
+            cut = min(tk.start[1] for tk in toks if tk.type == tokenize.COMMENT)
+            line = line[:cut]
+        out.append(line)
+    return '\n'.join(out)
+
 referenced, unreferenced = [], []
 all_py = [f for f in git('ls-files', '*.py').split('\n') if f.endswith('.py')]
-bodies = {}
+bodies, unparsed = {}, 0
 for f in all_py:
     try:
-        bodies[f] = (REPO / f).read_text(encoding='utf-8', errors='replace')
+        src = (REPO / f).read_text(encoding='utf-8', errors='replace')
     except OSError as e:
         unverified('could not read %s (%s); a reference census must read every file' % (f, e))
+    try:
+        ast.parse(src)
+    except SyntaxError:
+        unparsed += 1
+    bodies[f] = prose_removed(src)
 for m in mods:
-    stem = os.path.basename(m)[:-3]
-    hits = [f for f in all_py if f != m and (stem in bodies[f])]
-    (referenced if hits else unreferenced).append(os.path.basename(m))
+    base = os.path.basename(m)
+    # The checker's own boundary, read at tools/unrun_checkers.py: a match must
+    # begin AND end at a filename boundary. The first version of this probe
+    # guarded only the left side; its own glue test then counted
+    # `test_house_triage_delta.pyx` as a reference while the checker did not, so
+    # the right-hand guard is here because half a boundary was measured as a
+    # whole one.
+    rx = re.compile(r"(?<![A-Za-z0-9_.\-])" + re.escape(base) + r"(?![A-Za-z0-9_])")
+    hits = [f for f in all_py if f != m and rx.search(bodies[f])]
+    (referenced if hits else unreferenced).append(base)
+if unparsed:
+    print('  note: %d tracked .py would not parse, so their prose was NOT stripped and '
+          'they were searched whole -- this can only ADD references, never remove one'
+          % unparsed)
 print('  modules under tools/ matching test_*.py      %d' % len(mods))
 print('  referenced by at least one other .py          %d  %s'
       % (len(referenced), ', '.join(sorted(referenced))))

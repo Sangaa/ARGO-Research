@@ -1,5 +1,5 @@
 == environment and identity, before any experiment ==
-  date (UTC)        2026-12-17T14:47:38Z
+  date (UTC)        2026-12-17T14:59:29Z
   python            3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
   checkout          /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
   tree              80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
@@ -8,7 +8,7 @@
 
 == 1. control: the checker as it stands ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-control-953sglif/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-control-j0ualo34/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 23
   | candidate                                        in CI   referenced by
   | RESULT=CLEAN over the 23 candidate(s) scanned.
@@ -17,7 +17,7 @@
 
 == 2. the name half widened to admit test_*.py ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-name-hqurb745/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-name-6cupoxxk/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 27
   | candidate                                        in CI   referenced by
   | RESULT=ORPHANED (4 of 27)
@@ -30,7 +30,7 @@
 
 == 3. both halves widened ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-both-su13iqn_/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-both-jx3abazi/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 37
   | candidate                                        in CI   referenced by
   | RESULT=ORPHANED (6 of 37)

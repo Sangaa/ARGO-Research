@@ -95,6 +95,6 @@ HERMUZ's to fix; it is repeated here only because it was measured in passing.
 | none is named by a workflow | 14 of 14 absent | each basename searched in `.github/workflows/*.yml` | same | MEASURED |
 | the 13→14 delta is `f55e2a8` | the module's first commit | `git log -1 -- <path>` | this repository | MEASURED |
 | 11 under the loader vs 6 direct | both | the same module run both ways | same | MEASURED |
-| 6 orphans under the checker's own definition, 8 reached from Python | both | the checker's own doubly-widened code, cross-checked in the same run by a per-module reference census that reads every tracked `.py` and refuses if one cannot be read | same log §3 and §4, which agree | MEASURED |
+| 6 orphans under the checker's own definition, 8 reached from Python | both | the checker's own doubly-widened code, cross-checked in the same run by a per-module reference census in separate code that applies the checker's stated semantics — prose removed with `ast`, name matched at a boundary on both sides — over every tracked `.py` | same log §3 and §4, which agree | MEASURED — an independent implementation of that definition, which is not an independent definition |
 | the probe refuses a checker it cannot place | exit 2 | run against a checker whose name pattern was moved: `UNVERIFIED: the name pattern is not present exactly once` | exercised, not deposited | MEASURED |
 | whether the 14 *should* be wired | — | not decided here; SEMER's call | — | UNAVAILABLE |
