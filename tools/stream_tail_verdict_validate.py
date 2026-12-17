@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twenty-seven arms, each
+find, so this file does two things. First it runs twenty-nine arms, each
 a fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject fifteen times, removing one guarantee each
+a named line. Then it MUTATES the subject sixteen times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -236,6 +236,32 @@ for cache[status] in ['x']:
 if status != 'OK':
     raise SystemExit(1)
 """
+CLASS_SCOPE = """import subprocess
+status = 'OK'
+p = subprocess.run(['true'], capture_output=True, text=True)
+
+class C:
+    lines = p.stderr.splitlines()
+    status = lines[-1]
+    print(status)
+
+    def check(self):
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+CLOSURE = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+
+def outer():
+    lines = p.stderr.splitlines()
+    status = lines[-1]
+    print(status)
+
+    def inner():
+        if status != 'OK':
+            raise SystemExit(1)
+    inner()
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -306,6 +332,13 @@ ARMS = [
      {'a.py': COMP_WALRUS}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
     ('N27 a subscript target writes nothing the clearing rule should touch',
      {'a.py': SUBSCRIPT_TARGET}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    # N28/N29 are the second deliberate pair: a METHOD does not resolve a bare name
+    # through its class namespace, while a nested function DOES close over its
+    # enclosing function. Same-looking fixtures, opposite verdicts.
+    ('N28 a method does not inherit the class body bindings', {'a.py': CLASS_SCOPE}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N29 a nested function does inherit the enclosing function', {'a.py': CLOSURE}, 1,
+     'DECIDES ON STREAM TAIL  a.py:6'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -346,6 +379,12 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a method inherits its class body bindings',
+     '        if self._class_entry and self._class_entry[-1] is not None:\n'
+     '            self._restore(self._class_entry[-1])\n',
+     '        if False:\n'
+     '            self._restore(self._class_entry[-1])\n',
+     ('N28',)),
     ('a comprehension over a tracked line list loses it',
      '                and any(is_stream_split(g.iter, tn)\n'
      '                        or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)\n'

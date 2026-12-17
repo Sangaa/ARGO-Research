@@ -60,15 +60,15 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: twenty-seven arms, each a fresh one-file git repository
-(`ARMS PASS (27 of 27)`, log byte-identical on a second run). Then it mutates the subject **fifteen
+`stream_tail_verdict_validate.py`: twenty-nine arms, each a fresh one-file git repository
+(`ARMS PASS (29 of 29)`, log byte-identical on a second run). Then it mutates the subject **sixteen
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All fifteen discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All sixteen discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Fifteen findings from an automated reviewer, in seven rounds, plus three found closing a class
+## Sixteen findings from an automated reviewer, in eight rounds, plus four found by probing the fixes
 
-Codex reviewed each head and found more on the next. All fifteen were real, each reproduced before it
+Codex reviewed each head and found more on the next. All sixteen were real, each reproduced before it
 was believed; six were regressions from my own earlier rounds in this same sitting.
 **Eleven printed a clean verdict over a tail that really did decide** — the worst failure this
 tool can have, since its whole contract is that a verdict requires something to have been read — **three
@@ -94,6 +94,8 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | 7 | **original asymmetry**: a comprehension over an already-tracked line list lost provenance — inlining the split was recognised, extracting it to a local was not | `N25` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | 7 | **regression from round six**: a `:=` inside a comprehension binds in the *enclosing* scope, and the restore discarded it | `N26` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | 7 | **regression from round four**: `for cache[status] in …` stores nothing named, but the clearing rule erased `status` anyway | `N27` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 8 | a **method** inherited its class body's bindings, though a bare name in a method does not resolve through the class namespace | `N28` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| mine | the contrast pinned: a nested function *does* close over its enclosing function | `N29` | — | `DECIDES`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -121,7 +123,7 @@ differently, because Python scopes a comprehension target and does *not* scope a
 clearing rule was right about the loop and wrong about the comprehension; both are now pinned, so a
 future fix for one cannot quietly break the other.
 
-## What to make of fifteen findings in seven rounds, stated plainly
+## What to make of twenty findings in eight rounds, stated plainly
 
 The detection rule — *is the last element of a captured stream used to decide, or only to describe?* —
 has not been wrong once. Every single finding has been in the **provenance layer** that feeds it: which
@@ -131,8 +133,12 @@ honest conclusion is that it is **best-effort, not exhaustive**, and should be r
 - A missed site is a **false negative**: the tool prints a smaller population than the truth, which is
   why the output calls the decider count a **floor** and why `SCOPE` enumerates what the pass cannot
   see. That is the direction the design deliberately fails in.
-- An **invented** decision is the failure that matters, and three were found and closed (`N11`, `N13`,
-  `N19`/`N20`, `N21`, `N27`); each now has an arm and a mutation standing over it.
+- An **invented** decision is the failure that matters. Six were found and closed — `N11`, `N13`,
+  `N19`/`N20`, `N21`, `N27`, `N28` — and each now has an arm and a mutation standing over it.
+- **Two deliberate pairs** carry what a single fixture cannot: `N23`/`N24` (a comprehension target is
+  scoped, a `for` target is not) and `N28`/`N29` (a method does not see its class body, a nested
+  function does see its enclosing function). In both pairs the fixtures look almost identical and must
+  come out opposite, so a future fix for one cannot quietly break the other.
 - The population is small enough — **11 sites in 657 files** — that a reviewer can read every one. That
   is not a weakness of the measurement; it is what makes the measurement checkable. Anyone doubting the
   count can read eleven lines of code and settle it.

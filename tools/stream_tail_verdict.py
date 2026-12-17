@@ -125,6 +125,7 @@ class Scan(ast.NodeVisitor):
         self.tails = set()       # every tail site in the module
         self.deciding = set()    # sites that reach a decision in this frame
         self.escaping = set()    # sites returned out of the frame: not decidable here
+        self._class_entry = []   # state as it was when each open class body began
 
     # ---- scopes ---------------------------------------------------------
     # A name is local to its frame. Without this, a `status` only printed in one
@@ -142,18 +143,32 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
         self._restore(saved)
 
-    visit_ClassDef = _scoped
+    def visit_ClassDef(self, node):
+        # A bare name in a METHOD does not resolve through the class namespace, so a
+        # method must see the scopes enclosing the class, not the class body's own
+        # bindings. The state at class entry is remembered for _function to restore to
+        # (arm N28). The contrast is arm N29: a nested function DOES inherit its
+        # enclosing function, because a closure really does see it.
+        saved = self._save()
+        self._class_entry.append(saved)
+        self.generic_visit(node)
+        self._class_entry.pop()
+        self._restore(saved)
 
     def _function(self, node):
         # A parameter named like a tracked outer name shadows it. Entering the frame
         # with the outer provenance still attached invents decisions about the outer
         # tail (arm N20, found while closing the binding-form class).
         saved = self._save()
+        if self._class_entry and self._class_entry[-1] is not None:
+            self._restore(self._class_entry[-1])
+        self._class_entry.append(None)
         a = node.args
         self._clear([x.arg for x in a.posonlyargs + a.args + a.kwonlyargs]
                     + ([a.vararg.arg] if a.vararg else [])
                     + ([a.kwarg.arg] if a.kwarg else []))
         self.generic_visit(node)
+        self._class_entry.pop()
         self._restore(saved)
 
     visit_FunctionDef = _function
@@ -464,7 +479,9 @@ def main(argv):
           'pass does not model -- a loop or `with`/`except`/comprehension target, an import '
           'alias, a parameter, a `del` -- is CLEARED rather than left stale (for a '
           'comprehension target only inside it, since Python scopes it there), so such a name '
-          'yields a missed site, never an invented decision.')
+          'yields a missed site, never an invented decision. A method does not inherit its '
+          'class body\'s bindings, since a bare name there does not resolve through the '
+          'class namespace, while a nested function does inherit its enclosing function.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '
