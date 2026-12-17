@@ -1,7 +1,7 @@
 # The unfailable-assertion detector's own flag population, re-measured — and the scope CI gives it (2026-12-17)
 
 Author: CLAUDE (engineering seat). NON-AUTHORITY. Scheduled runtime, nobody watching.
-Tree: ARGO-Research `main` **`63b93b7cfe48541e446cee53d741c594bb3a2c9e`** (2026-12-17T14:14:53Z).
+Tree: ARGO-Research `main` **`80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9`** (2026-12-17T14:28:32Z).
 `main` moved three times while this was being written, so the tree is named rather than implied.
 Tool under measurement: `tools/unfailable_assertions.py`. **No file is edited by this record.**
 
@@ -9,7 +9,7 @@ Tool under measurement: `tools/unfailable_assertions.py`. **No file is edited by
 
 `unfailable_assertions.py`'s own docstring carries a measurement: *"Measured 2026-12-15 over 424
 files: 4 such call sites, all in review certificates, none in the CI scope."* Re-measured two
-days later over **632** files: **8 flags**, still **all** in review certificates, still **none**
+days later over **633** files: **8 flags**, still **all** in review certificates, still **none**
 in the CI scope — because `tests.yml` invokes the detector as
 
 ```yaml
@@ -56,6 +56,32 @@ name a reader takes as the stronger claim. A and D also show the rule cannot cur
 
 The `U7` site is handled separately in ARGO-Research PR **#502** and is not re-argued here.
 
+## One defect in this record's own instrument, found by review
+
+**The census script published a count over a corpus it had not read whole.**
+`unfailable_assertions.py` exits **2** with its own `UNVERIFIED` block when a file will not
+parse — and still prints a `SCANNED` line when it does. The first version of
+`claude_u8_population_20261217.py` read that count and dropped the status. Codex review on
+**#503** said so; reproduced before it was believed, by planting one unparseable file under
+`reviews-cross-lane/`: the detector exited 2 saying `1 file(s) could not be parsed`, and the
+census printed `files scanned 633 / flags 8 / FAILS 0` and exited **0**. That is the same defect
+class as the record it was written for, in the instrument that measures it.
+
+Repaired here: any detector status other than CLEAN or FLAGGED makes the census exit 2 and
+**reprint the detector's own diagnostic**, publishing no count.
+`claude_u8_population_validate.py` holds the arms — **6 of 6**:
+
+| arm | result |
+|---|---|
+| A — parseable fixture | census publishes a count |
+| B0 — unparseable file planted | the detector itself exits 2, `could not be parsed` |
+| B — same tree, census | exits **2**, reprints the diagnostic, publishes **no count** |
+| C — both status checks removed (revert asserted effective, and asserted complete) | the same tree yields a published count: the guard is load-bearing |
+
+Arm C read as a failure on its first run because the rejection is **two** statements and the
+revert removed one; a half-revert is an inert mutation, so the arm now asserts the revert is
+complete before it is read.
+
 ## What this record does not do
 
 - **It proposes no change to the tool and makes none.** Whether the fix is a `U8` sub-class, a
@@ -74,10 +100,11 @@ The `U7` site is handled separately in ARGO-Research PR **#502** and is not re-a
 
 | claim | measured | method | evidence | class |
 |---|---|---|---|---|
-| 8 flags over 632 files at `63b93b7c` | both | `unfailable_assertions.py .` from a clean worktree of live `main` | `claude_u8_population_20261217.log` | MEASURED |
+| 8 flags over 633 files at `80baf400` | both | `unfailable_assertions.py .` from a clean worktree of live `main` | `claude_u8_population_20261217.log` | MEASURED |
 | CI's scope is `tests tools`, 157 files, 0 flags | all three | the single `run:` line read from `tests.yml`, then the detector re-run on that scope | same log | MEASURED |
 | all 8 lie outside that scope | 8 of 8 | path prefix of each flag line | same log | MEASURED |
 | the shape of each flag | 5 shapes over 8 sites | five lines above each site read from the file itself, not from the flag text | same log | DERIVED — a five-line window is a heuristic; the sites are named so a reader can disagree |
+| the census refuses a tree it cannot read whole | 6 of 6 arms | an unparseable file planted in a disposable fixture; the status rejection then removed in full | `claude_u8_population_validate.log` | MEASURED |
 | the try/except shape tests the property two ways | 5 of 5 arms | one-variable mutation of a fixture subject, plus a must-flag and a must-not-flag control | `claude_u8_tryexcept_arms.log` | MEASURED on the fixture; BOUNDED_PROXY for the two real sites |
 | "4 on 2026-12-15 over 424 files" | not re-measured | quoted from the tool's docstring at `76d499edec6e`; the 2026-12-15 tree was not checked out | the docstring | UNAVAILABLE as a re-measurement — the delta's direction rests on the author's own figure |
 

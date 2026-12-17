@@ -7,7 +7,12 @@ only true of the tree it was taken from, so this re-measures at the tree given o
 the command line and reports the delta rather than repeating the figure.
 
 Usage: python3 -I claude_u8_population_20261217.py <ARGO-Research checkout>
-Exit 0 only if every row below holds; exit 2 UNVERIFIED if nothing was scanned.
+Exit 0 only if every row below holds.  Exit 2 UNVERIFIED, publishing no count, if
+the detector refuses any scan -- nothing scanned, a file that will not parse, or a
+named root that contributed nothing.  Its diagnostic is reprinted rather than
+swallowed, because a count is only true of a corpus that was read whole.
+`claude_u8_population_validate.py` plants an unparseable file in a disposable
+fixture and requires exactly that.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -33,6 +38,24 @@ def detect(*targets):
     flags = [l for l in r.stdout.split('\n') if re.match(r'^U\d\s', l)]
     if not scanned:
         print('UNVERIFIED: the detector printed no SCANNED line'); sys.exit(2)
+    # The detector exits 2 and prints its own UNVERIFIED block when a file will not
+    # parse, when a named root contributed nothing, or when nothing was scanned. It
+    # still prints a SCANNED line in those cases, so reading the count and dropping
+    # the status publishes a figure over a corpus nobody read whole -- the exact
+    # defect this record is about. Found in this file by Codex review on #503,
+    # reproduced before being believed: with one unparseable file planted under
+    # reviews-cross-lane/ the detector exited 2 saying so, and this script printed
+    # 'files scanned 632 / flags 8 / FAILS 0' and exited 0.
+    if r.returncode == 2:
+        print('UNVERIFIED: the detector refused this scan, so no count from it may be '
+              'published. Its own words:')
+        for line in (r.stdout.strip().split('\n') + r.stderr.strip().split('\n')):
+            if line.strip():
+                print('    %s' % line.rstrip())
+        sys.exit(2)
+    if r.returncode not in (0, 1):
+        print('UNVERIFIED: the detector exited %d, which is neither CLEAN nor FLAGGED'
+              % r.returncode); sys.exit(2)
     return int(scanned.group(1)), flags, r.returncode
 
 print('== 1. the whole tree, against the docstring\'s 2026-12-15 figure ==')

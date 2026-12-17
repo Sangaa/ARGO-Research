@@ -1,5 +1,5 @@
 == 1. the whole tree, against the docstring's 2026-12-15 figure ==
-  PASS  files scanned over the whole tree   [632]
+  PASS  files scanned over the whole tree   [633]
   flags: 8
     U7  ./horus-cycle-exchange/horus_transfer_scope_r10.py:78  membership is already decided where the container was built (1 element(s), none can equal the subject): cannot fail
     U8  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154  constant-true verdict to 'ck', whose first parameter 'cond' is the condition: the row cannot fail
