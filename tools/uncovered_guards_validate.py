@@ -321,6 +321,73 @@ def main() -> int:
     subject.write_bytes(before)
     shutil.rmtree(d, ignore_errors=True)
 
+    # N1/N2 (HERMUZ, #521/7819085980). The arm above sends ONE signal. Two
+    # findings sat underneath it, both reproduced at f57b162b before the repair:
+    #   N1  a SECOND signal arriving while the first unwinds can land inside the
+    #       restore's truncate-then-write and leave the TRACKED subject ZERO
+    #       BYTES -- 4 of 80 runs for HERMUZ, 1 of 40 for CLAUDE.
+    #   N2  SIGINT and SIGHUP were pinned by NOTHING: narrowing the handler
+    #       tuple to ('SIGTERM',) left every arm here green while the narrowed
+    #       tool went on to leave the subject weakened on SIGHUP, 6 of 6.
+    # The end-to-end race is probabilistic and a dozen runs would not catch a
+    # 1-in-40 defect, so the load-bearing arm is the deterministic property the
+    # repair installs: after the first signal, every signal this tool catches
+    # must be SIG_IGN, so no later one can interrupt the restore. That single
+    # assertion pins N1 (the deafening happens) and N2 (which signals are in the
+    # tuple at all) at once -- drop either and this arm goes red.
+    print('\nthe restore cannot be interrupted by a second signal')
+    probe = ('import signal, sys, importlib.util\n'
+             "spec = importlib.util.spec_from_file_location('t', %r)\n"
+             'm = importlib.util.module_from_spec(spec)\n'
+             'spec.loader.exec_module(m)\n'
+             'm.install_interrupt_restore()\n'
+             'h = signal.getsignal(signal.SIGTERM)\n'
+             "assert callable(h), 'no handler installed at all'\n"
+             'try:\n'
+             '    h(signal.SIGTERM, None)\n'
+             'except SystemExit:\n'
+             '    pass\n'
+             "print(' '.join('%%s=%%s' %% (n, signal.getsignal(getattr(signal, n)) is signal.SIG_IGN)\n"
+             "                for n in ('SIGTERM', 'SIGINT', 'SIGHUP')))\n") % str(TOOL)
+    r = subprocess.run([sys.executable, '-I', '-B', '-c', probe],
+                       capture_output=True, text=True, timeout=120)
+    out_sig = r.stdout.strip()
+    check('the probe ran', r.returncode, 0)
+    check('SIGTERM is deafened once the first signal unwinds',
+          'SIGTERM=True' in out_sig, True)
+    check('  and SIGINT too', 'SIGINT=True' in out_sig, True)
+    check('  and SIGHUP too -- this is what pins the handler tuple',
+          'SIGHUP=True' in out_sig, True)
+
+    # The end-to-end consequence, kept as SUPPORTING evidence and deliberately
+    # not as the discriminator: at this rate it is a floor, not a population.
+    print('\n  (supporting, not load-bearing) two signals, second mid-unwind')
+    d = build_over_bound(pathlib.Path(tempfile.mkdtemp()))
+    subject = d / 'subject.py'
+    before = subject.read_bytes()
+    emptied = 0
+    for i in range(6):
+        subject.write_bytes(before)
+        proc = subprocess.Popen([sys.executable, '-I', str(TOOL), str(subject)],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+        time.sleep(0.8)
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGTERM)
+        time.sleep(0.001 * (i % 5))
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGTERM)
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=60)
+        if len(subject.read_bytes()) == 0:
+            emptied += 1
+    check('  the subject is never left zero-byte (6 runs)', emptied, 0)
+    subject.write_bytes(before)
+    shutil.rmtree(d, ignore_errors=True)
+
     # Counted, not remembered. This said `total = 18` over 19 actual checks
     # until 2026-12-17: with one arm failing it would have printed 17/18 while
     # 18 arms passed. A validator that miscounts its own arms is this pair's own

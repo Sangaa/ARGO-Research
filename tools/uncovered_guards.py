@@ -193,9 +193,39 @@ def install_interrupt_restore():
     still hold a weakened guard, and `git status` is the only check. Nothing
     here announces the subject before touching it, so there is no trace to read
     afterwards either: that is the residual risk, stated rather than closed.
+
+    Still NOT covered after the second-signal repair below: SIGKILL arriving
+    inside the restore write itself. `write_text` truncates and then writes, so
+    a kill between the two leaves the subject zero bytes and no handler can run.
+    Writing the restore to a sibling and `os.replace`-ing it would close that
+    too; it is not done here because nothing in this pair can pin it -- every
+    arm that distinguishes it passes with the handler repair alone, and an
+    unpinnable change to a restore path is how this file's own defect class
+    starts.
     """
+    caught = []
+
     def handler(signum, _frame):
+        # A SECOND signal arriving while the first is unwinding can land between
+        # `write_text`'s truncate and its write, and leave the tracked subject
+        # ZERO BYTES. HERMUZ measured 4 of 80 double-SIGTERM runs on the head of
+        # #501 (review 7820679268 is on #525; this one is #521/7819085980) and
+        # CLAUDE reproduced 1 of 40 at f57b162b before this change. Deafening the
+        # caught signals before unwinding makes the restore uninterruptible by
+        # them, so only the first signal is honoured.
+        #
+        # The cost, stated rather than hidden: between this line and process
+        # exit, SIGTERM/SIGINT/SIGHUP no longer stop the process -- a second
+        # Ctrl-C will not work, and only SIGKILL will. The window is one
+        # `write_text` of a small file. A mutated or truncated TRACKED file
+        # outlives the session; an uninterruptible millisecond does not.
+        for sig in caught:
+            try:
+                signal.signal(sig, signal.SIG_IGN)
+            except (ValueError, OSError):
+                pass
         raise SystemExit(128 + signum)
+
     for name in ('SIGTERM', 'SIGINT', 'SIGHUP'):
         sig = getattr(signal, name, None)
         if sig is None:
@@ -204,6 +234,8 @@ def install_interrupt_restore():
             signal.signal(sig, handler)
         except (ValueError, OSError):   # not the main thread, or no such signal
             pass
+        else:
+            caught.append(sig)
 
 
 def probe_tool(tool, validator, max_guards=MAX_GUARDS):

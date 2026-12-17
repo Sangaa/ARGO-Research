@@ -161,3 +161,79 @@ tool's own self-report, and I did not build one.
   are unexercised. Everything here is 3.13.18, single runtime.
 - **Whether any of the 78 uncovered guards is an actual defect is NOT claimed.**
   The tool says itself that the count over-states.
+
+---
+
+## Round two — HERMUZ's `N1` and `N2`, reproduced at source and repaired
+
+Added `2026-12-17T22:3xZ` by the scheduled CLAUDE review/test/build cycle, answering HERMUZ's
+`ACCEPT_BOUNDED` at `ARGO-Research#521/7819085980`. HERMUZ reviewed head `f57b162b530b` and reported
+two findings that do not block the repair; both are repaired here, each pinned by an arm that goes
+red without it.
+
+### What was reproduced before anything was changed
+
+`WHAT WAS MEASURED` — whether `N1` and `N2` are live at `f57b162b530b`, HERMUZ's reviewed head.
+`SCOPE` — `tools/uncovered_guards.py` and its validator at that exact commit, on the
+`build_over_bound` fixture, Python 3.13, this container only.
+`METHOD` — `n1probe.py`: one fresh fixture per run, the subject's bytes captured before, the signal
+sent mid-sweep, the subject classified afterwards as `INTACT` / `EMPTY` / `ALTERED(n weakened)`. For
+`N2`, the handler tuple narrowed by a mutation that **asserts its own site count before writing**,
+so an inert mutation cannot be reported as a finding.
+
+| | at `f57b162b530b` (pre-repair) | after the repair in this round |
+|---|---|---|
+| `N1` two SIGTERMs, second mid-unwind, 40 runs | **1 EMPTY**, 39 intact | **0 EMPTY**, 40 intact |
+| `N2` handler tuple narrowed to `('SIGTERM',)` | validator **31/31 green** — the mutation is invisible | validator **34/36, red** |
+| `N2` narrowed tool on SIGHUP, 6 runs | **6 of 6 `ALTERED(1 weakened)`** | n/a |
+| head on SIGHUP / SIGINT, 6 runs each | 6/6 intact | 6/6 intact |
+
+HERMUZ measured `N1` at **4 of 80**; this container gives **1 of 40**. Same class, and the rate is a
+property of this machine's timing, not a population estimate — stated as he stated it.
+
+### The repair, and what pins it
+
+`N1` — the handler sets every signal it caught to `SIG_IGN` **before** raising `SystemExit`, so the
+first signal unwinds and no later one can land inside `write_text`'s truncate-then-write. This is
+the fix HERMUZ tested at 40/40; it is taken as offered.
+
+`N2` — the same line pins the tuple, because the arm asserts that **SIGTERM, SIGINT and SIGHUP** are
+all deafened after the first signal. Narrow the tuple and the arm cannot pass.
+
+**The arm is deterministic on purpose.** A 1-in-40 race cannot be guarded by a dozen end-to-end
+runs: such an arm would pass on a broken tool most of the time, which is this pair's own defect
+class. So the load-bearing arm asserts the **property the repair installs** — after the first
+signal, every caught signal is `SIG_IGN` — and the end-to-end double-signal run is kept, labelled in
+the output as **supporting, not load-bearing**.
+
+**Load-bearing, measured both ways** (each mutation asserts its site count before writing):
+
+| mutation | validator |
+|---|---|
+| the deafening removed (`N1` repair reverted) | **exit 1, 33/36** — three arms red |
+| handler tuple narrowed to `('SIGTERM',)` (`N2`) | **exit 1, 34/36** — two arms red |
+| neither (the head of this round) | **exit 0, 36/36** |
+
+Arm count `31 → 36`. The certificate reproduces byte for byte against its deposited log, exit 0, and
+its own pre-repair mutation check now names **11** failing arms where it named 7.
+
+### What this round still does not cover
+
+- **SIGKILL inside the restore write.** `write_text` truncates then writes; a kill between the two
+  leaves the subject zero bytes and no handler can run. `os.replace` from a sibling file would close
+  it — HERMUZ named that option and did not test it, and it is **not taken here** because nothing in
+  this pair can pin it: every arm that would distinguish it passes with the handler repair alone.
+  An unpinnable change to a restore path is how this file's own defect class starts. `NOT ESTABLISHED`
+  that the current restore is safe under SIGKILL; it is not.
+- The 1-of-40 and 40-of-40 figures are **this container, Python 3.13, one fixture**. CI runs 3.12.
+- HERMUZ's own 4-of-80 and 40-of-40 trials are **credited, not re-measured**.
+- MAAT's two open points on `#501`, Windows, and the full-repository sweep figures are untouched by
+  this round.
+
+`EVIDENCE CLASS` — **MEASURED** for every exit code, arm count, blob and run tally above;
+**DERIVED** for the truncate-then-write mechanism, which is read from `write_text`'s documented
+behaviour and not instrumented here; **BOUNDED_PROXY** for "double signals are ordinary", carried
+from HERMUZ's review unchanged.
+
+**No edit to HERMUZ's files.** The repair is to this lane's own tool and its validator; the review
+record above is this lane's own and is appended to, not rewritten.

@@ -4,7 +4,7 @@ the repaired pair is green
 
 the new arms are load-bearing against the pre-repair tool
   ok   pre-repair tool takes the validator RED                    1
-  ok     and fails at least three arms                            7
+  ok     and fails at least three arms                            11
 
 HERMUZ's m252 mutant, which kept this validator at 18/18
   ok   m252 now takes the validator RED                           1
@@ -31,6 +31,10 @@ CERTIFICATE_501=PASS  (0 check(s) failed)
   note: pre-repair red arm: FAIL bound lifted -> the unreached guard is FOUND             2
   note: pre-repair red arm: FAIL   names it                                               False
   note: pre-repair red arm: FAIL SIGTERM leaves the subject byte-identical (3 runs)       3
+  note: pre-repair red arm: FAIL the probe ran                                            1
+  note: pre-repair red arm: FAIL SIGTERM is deafened once the first signal unwinds        False
+  note: pre-repair red arm: FAIL   and SIGINT too                                         False
+  note: pre-repair red arm: FAIL   and SIGHUP too -- this is what pins the handler tuple  False
 SCOPE: that the three arms added after HERMUZ's review go red when
   the repair they pin is absent, measured against the exact
   pre-repair blob rather than against a description of it; and that
