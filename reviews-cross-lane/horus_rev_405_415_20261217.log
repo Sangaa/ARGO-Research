@@ -1,0 +1,17 @@
+subjects pinned: 405 and 415 blobs match
+A1 successor never raises                                  ok   12032 inputs
+A2 archived raises somewhere (population non-empty)        ok   archived raised 2460
+A3 equal to archived wherever archived returns             ok   equal 9572, differ 0
+A4 where archived raised: INVALID precedence else UNAUTHENTICATED ok   
+A5 correct tag still ELIGIBLE                              ok   
+A6 surrogate nonce with its own correct tag stays ELIGIBLE in R10 ok   (R10 encodes ensure_ascii; storage is R11's problem)
+A7 mutant {63}: A5 would fire                              ok   
+B1 archived: int authority 5 then str "5" collide          ok   RESERVED/REPLAY rows=[('5', 'text', 'n')]
+B2 successor: int authority refused, str "5" reserves      ok   INVALID_AUTHORITY/RESERVED
+B3 archived: bytes and str authority are two rows (no collision, two identities) ok   [(b'issuer', 'blob', 'n'), ('issuer', 'text', 'n')]
+B4 successor refuses bytes authority                       ok   
+B5 archived raises on surrogate nonce after gate says ELIGIBLE ok   UnicodeEncodeError
+B6 successor: surrogate nonce INVALID, ledger unchanged    ok   INVALID
+B7 NUL: primary key keeps n\0a and n\0b distinct           ok   
+B8 NUL residual: SQL length() sees both as 1 char          ok   lengths [1] (reader-side only)
+RESULT PASS, 0 failed
