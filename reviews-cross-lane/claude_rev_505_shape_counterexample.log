@@ -1,0 +1,8 @@
+subject as #505 leaves it
+   shape hits (#505's scan): none
+   collected: direct 11, loader 11  -> equal
+counterexample: same guard, LAST in the file, restricted by defaultTest
+   shape hits (#505's scan): none
+   collected: direct 6, loader 11  -> SHORT
+
+CONCLUSION: shape absent, defect present.

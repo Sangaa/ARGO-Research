@@ -1,0 +1,8 @@
+TREE=80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
+FILES=52
+SHORT_DIRECT_RUN=1  (0 < collected(direct) < collected(loader))
+  SHORT tools/authorization_recovery/test_hermuz_r11_storage_guard.py: direct 6 < loader 11
+NO_DIRECT_ENTRYPOINT=0  (collected(direct)==0, loader>0)
+ERRORS=0
+TOTAL_COLLECTED_LOADER=471
+RESULT=SHORT (1 short, 0 without a direct entry point)
