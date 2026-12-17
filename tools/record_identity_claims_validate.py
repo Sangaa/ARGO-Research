@@ -31,6 +31,10 @@ it reaches any other -- including the harmless-looking ones.
       W13-W15 are why a stored log can be replayed at all: print a constant, or
       print an argument, and W15 goes green while the log claims a tree it
       never read.
+  W18 a subject resolved from OUTSIDE
+      the roots, then changed           -> identity changes with the verdict
+  W19 --exclude on a hidden path
+      (`.run.log`)                      -> excluded as written, round-trips
   W16 the run's own output stored in
       the tree, with --exclude         -> identity unchanged; and WITHOUT the
                                           exclusion it must differ, or the
@@ -52,7 +56,7 @@ it reaches any other -- including the harmless-looking ones.
 
     python3 -I record_identity_claims_validate.py
 """
-import hashlib, os, subprocess, sys, tempfile
+import hashlib, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -211,9 +215,18 @@ def main():
     arms.append(('W13 identity is stable across runs', d_a is not None and d_a == digest(out_b),
                  rc, (d_a or 'ABSENT')[:16]))
 
-    rc, out_c = run([base.resolve()])
-    arms.append(('W14 identity does not depend on the path given',
-                 d_a == digest(out_c), rc, 'same digest from an absolute root'))
+    # W14 originally re-ran the SAME root through `base.resolve()`. `base` comes
+    # from `tempfile.mkdtemp()` and is already absolute, so `resolve()` returned
+    # an identical path and the arm repeated W13: with the identity switched to
+    # absolute paths it still passed. Found in review of #479 and verified here.
+    # The control has to be a genuinely different checkout location.
+    elsewhere = Path(tempfile.mkdtemp()) / 'a' / 'different' / 'place'
+    elsewhere.parent.mkdir(parents=True)
+    shutil.copytree(base, elsewhere)
+    rc, out_c = run([elsewhere])
+    arms.append(('W14 identity does not depend on where the tree lives',
+                 d_a is not None and d_a == digest(out_c), rc,
+                 'same digest from a different parent directory'))
 
     (base / 'unrelated.txt').write_bytes(b'one more file the run reads\n')
     rc, out_d = run([base])
@@ -260,6 +273,43 @@ def main():
                  moved and digest(out_before) != digest(out_after), rc,
                  'verdict moved=%s digest moved=%s'
                  % (moved, digest(out_before) != digest(out_after))))
+
+    # W18 -- a subject the verdict read from OUTSIDE the roots is an input to
+    # the counts and must be inside the identity. Found in review of #479:
+    # changing such a subject flipped CLEAN to MISMATCH with the digest
+    # byte-identical.
+    out_root = Path(tempfile.mkdtemp())
+    (out_root / 'records').mkdir()
+    (out_root / 'subject.py').write_bytes(BODY)
+    (out_root / 'records' / 'RECORD.md').write_text('../subject.py: %s\n' % SHA,
+                                                    encoding='utf-8')
+    rc, before = run([out_root / 'records'])
+    (out_root / 'subject.py').write_bytes(b"print('changed outside the root')\n")
+    rc, after = run([out_root / 'records'])
+    arms.append(('W18 a subject outside the roots is in the identity',
+                 'RESULT=CLEAN' in before and 'MISMATCH' in after
+                 and digest(before) not in (None,) and digest(before) != digest(after),
+                 rc, 'verdict moved=%s digest moved=%s'
+                 % ('RESULT=CLEAN' in before and 'MISMATCH' in after,
+                    digest(before) != digest(after))))
+
+    # W19 -- the exclusion must take the path as written. `lstrip('./')` strips
+    # any leading '.' or '/', so `--exclude .run.log` excluded `run.log`, left
+    # the real output file in the digest and printed the wrong exclusion. Found
+    # in review of #482.
+    hid = Path(tempfile.mkdtemp()) / 'tree'
+    hid.mkdir(parents=True)
+    (hid / 'subject.py').write_bytes(BODY)
+    (hid / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    (hid / '.run.log').write_bytes(b'')
+    rc, h1 = run(['--exclude', '.run.log', hid])
+    (hid / '.run.log').write_text(h1, encoding='utf-8')
+    rc, h2 = run(['--exclude', '.run.log', hid])
+    arms.append(('W19 a hidden output path is excluded as written',
+                 digest(h1) is not None and digest(h1) == digest(h2)
+                 and 'excluding .run.log' in h2,
+                 rc, 'round-trips=%s names it correctly=%s'
+                 % (digest(h1) == digest(h2), 'excluding .run.log' in h2)))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
