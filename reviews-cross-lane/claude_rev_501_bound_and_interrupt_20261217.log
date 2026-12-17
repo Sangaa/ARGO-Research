@@ -4,7 +4,7 @@ the repaired pair is green
 
 the new arms are load-bearing against the pre-repair tool
   ok   pre-repair tool takes the validator RED                    1
-  ok     and fails at least three arms                            11
+  ok     and fails at least three arms                            22
 
 HERMUZ's m252 mutant, which kept this validator at 18/18
   ok   m252 now takes the validator RED                           1
@@ -16,12 +16,12 @@ the census F1 rests on, at the tree HERMUZ measured
   ok     never_probed                                             273
   ok     over_bound                                               14
 
-and at this head, where this change added five candidates of its own
+and at this head, where this change added six candidates of its own
   ok     pairs                                                    17
-  ok     candidates                                               480
-  ok     never_probed                                             278
+  ok     candidates                                               481
+  ok     never_probed                                             279
   ok     over_bound                                               14
-  ok     the whole drift is this change's own                     5
+  ok     the whole drift is this change's own                     6
 
 CERTIFICATE_501=PASS  (0 check(s) failed)
   note: pre-repair red arm: FAIL bound left in place -> exit 2, not 0                     0
@@ -35,6 +35,17 @@ CERTIFICATE_501=PASS  (0 check(s) failed)
   note: pre-repair red arm: FAIL SIGTERM is deafened once the first signal unwinds        False
   note: pre-repair red arm: FAIL   and SIGINT too                                         False
   note: pre-repair red arm: FAIL   and SIGHUP too -- this is what pins the handler tuple  False
+  note: pre-repair red arm: FAIL control: signal 0 in the gap, nothing is harmed          False
+  note: pre-repair red arm: FAIL   and the truncate really happened (size 0 at the injection) False
+  note: pre-repair red arm: FAIL SIGTERM between truncate and write -> not zero-byte      False
+  note: pre-repair red arm: FAIL SIGINT between truncate and write -> not zero-byte       False
+  note: pre-repair red arm: FAIL SIGHUP between truncate and write -> not zero-byte       False
+  note: pre-repair red arm: FAIL SIGTERM before the restore write -> not left weakened    False
+  note: pre-repair red arm: FAIL SIGINT before the restore write -> not left weakened     False
+  note: pre-repair red arm: FAIL SIGHUP before the restore write -> not left weakened     False
+  note: pre-repair red arm: FAIL SIGTERM before the mask goes up -> the flush still restores False
+  note: pre-repair red arm: FAIL SIGINT before the mask goes up -> the flush still restores False
+  note: pre-repair red arm: FAIL SIGHUP before the mask goes up -> the flush still restores False
 SCOPE: that the three arms added after HERMUZ's review go red when
   the repair they pin is absent, measured against the exact
   pre-repair blob rather than against a description of it; and that

@@ -41,14 +41,18 @@ VALIDATOR = ROOT / 'tools' / 'uncovered_guards_validate.py'
 # the answer is UNVERIFIED, never a pass.
 UNREPAIRED_BLOB = '832815115d7187f3b2da107ac197477b6e5f9c7b'
 # The census is a property of the TREE, not of the tool, so it is pinned twice.
-# HERMUZ measured 475/273 at main 0095255b04b3. This change itself adds five
-# candidate guards to uncovered_guards.py -- the --max-guards parsing and the
-# interrupt handler -- so at this head the same census reads 480/278. Asserting
-# only one of the two would have read as a refuted count; asserting both is what
-# shows the whole drift is this change's own.
+# HERMUZ measured 475/273 at main 0095255b04b3. This change itself adds six
+# candidate guards to uncovered_guards.py -- the --max-guards parsing, the
+# interrupt handler, and the `pthread_sigmask is None` degradation inside
+# _restore added on 2026-12-18 for HERMUZ's restore-window finding -- so at
+# this head the same census reads 481/279. Asserting only one of the two would
+# have read as a refuted count; asserting both is what shows the whole drift is
+# this change's own. RE-PINNED 2026-12-18: 480/278 and a drift of 5 were this
+# certificate's figures before the restore-window repair, and they are exactly
+# the three checks that went red when it landed -- which is the pin working.
 CENSUS_PRE = {'pairs': 17, 'candidates': 475, 'never_probed': 273,
               'over_bound': 14}
-CENSUS_NOW = {'pairs': 17, 'candidates': 480, 'never_probed': 278,
+CENSUS_NOW = {'pairs': 17, 'candidates': 481, 'never_probed': 279,
               'over_bound': 14}
 
 FAIL = []
@@ -168,13 +172,13 @@ def main() -> int:
     got = census(unrepaired)
     for k, want in CENSUS_PRE.items():
         say(got[k] == want, '  %s' % k, got[k], want)
-    print('\nand at this head, where this change added five candidates of its own')
+    print('\nand at this head, where this change added six candidates of its own')
     got_now = census(repaired)
     for k, want in CENSUS_NOW.items():
         say(got_now[k] == want, '  %s' % k, got_now[k], want)
-    say(got_now['candidates'] - got['candidates'] == 5,
+    say(got_now['candidates'] - got['candidates'] == 6,
         '  the whole drift is this change\'s own',
-        got_now['candidates'] - got['candidates'], 5)
+        got_now['candidates'] - got['candidates'], 6)
 
     print('\nCERTIFICATE_501=%s  (%d check(s) failed)'
           % ('PASS' if not FAIL else 'FAIL', len(FAIL)))

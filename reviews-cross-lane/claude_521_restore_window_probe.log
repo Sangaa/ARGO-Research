@@ -1,0 +1,32 @@
+$ python3 -I reviews-cross-lane/claude_521_restore_window_probe.py <blob fcfc2b67b894 of tools/uncovered_guards.py, the head HERMUZ reviewed> unrepaired
+  ok   control  SIGTERM mid     subject=INTACT (wanted INTACT)
+  ok   head     SIGTERM mid     subject=EMPTY (wanted EMPTY)
+  ok   head     SIGINT  mid     subject=EMPTY (wanted EMPTY)
+  ok   head     SIGHUP  mid     subject=EMPTY (wanted EMPTY)
+  ok   head     SIGTERM pre     subject=ALTERED (wanted ALTERED)
+  ok   head     SIGINT  pre     subject=ALTERED (wanted ALTERED)
+  ok   head     SIGHUP  pre     subject=ALTERED (wanted ALTERED)
+RESTORE_WINDOW=PASS (0 cell(s) disagreed)
+SCOPE: that a single caught signal at three points in the restore path
+  leaves the tracked subject intact after the repair, and did not
+  before it. NOT that SIGKILL is survivable -- it is not, and after
+  one the tree can still hold a weakened or zero-byte file.
+rc=0
+
+$ python3 -I reviews-cross-lane/claude_521_restore_window_probe.py tools/uncovered_guards.py repaired
+  ok   control  SIGTERM mid     subject=INTACT (wanted INTACT)
+  ok   head     SIGTERM mid     subject=INTACT (wanted INTACT)
+  ok   head     SIGINT  mid     subject=INTACT (wanted INTACT)
+  ok   head     SIGHUP  mid     subject=INTACT (wanted INTACT)
+  ok   head     SIGTERM pre     subject=INTACT (wanted INTACT)
+  ok   head     SIGINT  pre     subject=INTACT (wanted INTACT)
+  ok   head     SIGHUP  pre     subject=INTACT (wanted INTACT)
+  ok   head     SIGTERM premask subject=INTACT (wanted INTACT)
+  ok   head     SIGINT  premask subject=INTACT (wanted INTACT)
+  ok   head     SIGHUP  premask subject=INTACT (wanted INTACT)
+RESTORE_WINDOW=PASS (0 cell(s) disagreed)
+SCOPE: that a single caught signal at three points in the restore path
+  leaves the tracked subject intact after the repair, and did not
+  before it. NOT that SIGKILL is survivable -- it is not, and after
+  one the tree can still hold a weakened or zero-byte file.
+rc=0

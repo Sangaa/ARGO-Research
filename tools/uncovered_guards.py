@@ -154,6 +154,7 @@ def _usable(path, text):
     except (SyntaxError, ValueError):
         return False, 'does not compile'
     original = path.read_text(encoding='utf-8')
+    _PENDING[str(path)] = original
     try:
         path.write_text(text, encoding='utf-8')
         r = subprocess.run([sys.executable, '-I', '-c',
@@ -172,7 +173,59 @@ def _usable(path, text):
     except subprocess.TimeoutExpired:
         return False, 'import timed out'
     finally:
+        _restore(path, original)
+
+
+# The signals this file catches, resolved once at import so that _restore's
+# first real statement is the block itself: every name lookup and set build
+# done inside _restore would widen the window _restore exists to close.
+_CATCHABLE = tuple(s for s in (getattr(signal, n, None)
+                               for n in ('SIGTERM', 'SIGINT', 'SIGHUP'))
+                   if s is not None)
+
+# Every in-place mutation of a TRACKED file registers its original text here
+# before the file is touched, and clears it when the original is back on disk.
+# The interrupt handler flushes whatever is left. THREE measured windows need
+# that, not one:
+#
+#   * between the restore write's truncate and its write -- HERMUZ measured a
+#     zero-byte tracked subject on 5 of 300 single-SIGTERM runs at c2c3f656
+#     (#521/7823900727), and CLAUDE reproduced it deterministically on all
+#     three caught signals;
+#   * before the restore write starts at all -- the subject is left carrying
+#     the WEAKENED guard, which is not zero bytes and is just as wrong;
+#   * in the few bytecodes between entering the `finally` and the mask going
+#     up -- the same weakened-file outcome, and the one a mask ALONE cannot
+#     reach. Measured by injecting from inside pthread_sigmask itself:
+#     masked-but-unflushed left ALTERED(81 bytes) on SIGTERM and on SIGINT.
+#
+# The flush covers all three because it does not depend on where the signal
+# landed -- and that is also why the mask below is DEFENCE IN DEPTH and not a
+# guard this pair can pin. Measured, not assumed: with the flush in place and
+# the mask deleted, every injection arm that can still run stays green, and
+# narrowing _CATCHABLE to ('SIGTERM',) leaves the validator at 47/47. The mask
+# is kept because it keeps the ordinary case from needing file I/O inside a
+# signal handler at all, which is the fragile part of the flush; it is named
+# here as unpinned rather than left to be discovered, which is the whole point
+# of this file.
+_PENDING: dict = {}
+
+
+def _restore(path, original):
+    """Put `original` back with the caught signals held off, then forget it."""
+    block = getattr(signal, 'pthread_sigmask', None)
+    if block is None:            # Windows has no sigmask; degrade, do not fail
         path.write_text(original, encoding='utf-8')
+        _PENDING.pop(str(path), None)
+        return
+    old = block(signal.SIG_BLOCK, _CATCHABLE)
+    try:
+        path.write_text(original, encoding='utf-8')
+        _PENDING.pop(str(path), None)
+    finally:
+        # A signal that arrived while blocked is delivered here -- after the
+        # original is back on disk.
+        block(signal.SIG_SETMASK, old)
 
 
 def install_interrupt_restore():
@@ -194,14 +247,21 @@ def install_interrupt_restore():
     here announces the subject before touching it, so there is no trace to read
     afterwards either: that is the residual risk, stated rather than closed.
 
-    Still NOT covered after the second-signal repair below: SIGKILL arriving
-    inside the restore write itself. `write_text` truncates and then writes, so
-    a kill between the two leaves the subject zero bytes and no handler can run.
-    Writing the restore to a sibling and `os.replace`-ing it would close that
-    too; it is not done here because nothing in this pair can pin it -- every
-    arm that distinguishes it passes with the handler repair alone, and an
-    unpinnable change to a restore path is how this file's own defect class
-    starts.
+    CORRECTED 2026-12-18. An earlier version of this docstring said a signal
+    inside the restore write could not be pinned by this pair, and left it to
+    the handler repair. That was wrong, and HERMUZ's review of #521
+    (7823900727) showed why: fault injection pins it deterministically. ONE
+    SIGTERM -- not two -- landing between `write_text`'s truncate and its write
+    left the tracked subject ZERO BYTES, with the validator 36/36 green in that
+    state. Both restores now go through the masked `_restore` above and through
+    the pending registry, and three injection arms in the validator fire if
+    either is removed.
+
+    Still NOT covered: SIGKILL, which no handler can see, and which can still
+    leave the subject zero bytes or weakened. `git status` is the only check
+    after one. Nothing here announces the subject before touching it, so there
+    is no trace to read afterwards either: that is the residual risk, stated
+    rather than closed.
     """
     caught = []
 
@@ -223,6 +283,16 @@ def install_interrupt_restore():
             try:
                 signal.signal(sig, signal.SIG_IGN)
             except (ValueError, OSError):
+                pass
+        # Whatever is still registered is a tracked file that is mutated on
+        # disk right now. Put it back here, where the signal cannot be anywhere
+        # else: the caught signals are SIG_IGN above, so this write cannot be
+        # re-entered by them. The `finally` below then finds the registry empty
+        # and does not write twice.
+        for _p, _original in list(_PENDING.items()):
+            try:
+                _restore(pathlib.Path(_p), _original)
+            except OSError:      # nothing better is available from a handler
                 pass
         raise SystemExit(128 + signum)
 
@@ -257,6 +327,7 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
             rows.append(dict(g, verdict='NOT_TESTABLE', detail=why))
             continue
         original = tool.read_text(encoding='utf-8')
+        _PENDING[str(tool)] = original
         try:
             tool.write_text(text, encoding='utf-8')
             # Clear bytecode before every run, and run with -B so this run
@@ -271,7 +342,7 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
         except subprocess.TimeoutExpired:
             rc = None
         finally:
-            tool.write_text(original, encoding='utf-8')
+            _restore(tool, original)
         if rc is None:
             rows.append(dict(g, verdict='NOT_TESTABLE', detail='validator timed out'))
         else:

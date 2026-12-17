@@ -168,6 +168,89 @@ def build_over_bound(d, n_reached=12):
     return d
 
 
+# ---------------------------------------------------------------------------
+# Deterministic fault injection into the restore write.
+#
+# HERMUZ's review of #521 (7823900727) found that ONE catchable signal can land
+# inside a restore and leave the tracked subject ZERO BYTES, with every arm
+# above green. They also refuted this pair's own docstring claim that such a
+# window could not be pinned here: it can, by injection, and this is it.
+#
+# The real `pathlib.Path.write_text` runs. Only `Path.open` is wrapped, so the
+# real `io.open(mode='w')` performs the real O_TRUNC and the signal is
+# delivered immediately before the first real write on the real handle. The
+# subject's size is reported AT THAT MOMENT: 0 proves the truncate happened, so
+# an injection that silently stopped reaching the gap cannot be read as a pass.
+#
+# Three points, because the repair needs three different things to be true:
+#   mid     - between the truncate and the write      (was EMPTY)
+#   pre     - before the restore write is entered     (was ALTERED: weakened)
+#   premask - inside pthread_sigmask, before it blocks (was ALTERED: weakened,
+#             and this is the one a mask ALONE cannot reach -- it needs the
+#             pending registry and the handler flush)
+# ---------------------------------------------------------------------------
+INJECTION_PROBE = r'''
+import importlib.util, os, pathlib, signal, sys, tempfile
+tool, variant, signame, where = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+SIG = getattr(signal, signame)
+spec = importlib.util.spec_from_file_location('ug_under_test', tool)
+ug = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ug)
+work = pathlib.Path(tempfile.mkdtemp(prefix='ug-inject-'))
+SUBJ = "def f(x):\n    if x < 0:\n        raise ValueError('neg')\n    return x\n"
+subj = work / 'subject.py'
+subj.write_text(SUBJ, encoding='utf-8')
+(work / 'subject_validate.py').write_text(
+    "import sys; sys.path.insert(0, %r)\nimport subject\nassert subject.f(1) == 1\n"
+    % str(work), encoding='utf-8')
+fired, size_at = [], []
+def shoot(path):
+    fired.append(1)
+    size_at.append(os.path.getsize(path))
+    os.kill(os.getpid(), 0 if variant == 'control' else SIG)
+real_open, real_wt = pathlib.Path.open, pathlib.Path.write_text
+class _Handle:
+    def __init__(self, fh, path): self._fh, self._path = fh, path
+    def write(self, data):
+        if where == 'mid' and data == SUBJ and not fired:
+            shoot(self._path)
+        return self._fh.write(data)
+    def __enter__(self): self._fh.__enter__(); return self
+    def __exit__(self, *a): return self._fh.__exit__(*a)
+    def __getattr__(self, n): return getattr(self._fh, n)
+def patched_open(self, mode='r', *a, **k):
+    fh = real_open(self, mode, *a, **k)
+    if 'w' in mode and self.name.startswith('subject.py'):
+        return _Handle(fh, self)
+    return fh
+def patched_wt(self, data, *a, **k):
+    if where == 'pre' and data == SUBJ and self.name.startswith('subject.py') and not fired:
+        shoot(self)
+    return real_wt(self, data, *a, **k)
+if where == 'premask':
+    _real_mask = signal.pthread_sigmask
+    def _mask_inject(how, mask=None):
+        if how == signal.SIG_BLOCK and not fired:
+            shoot(subj)
+        return _real_mask(how, mask) if mask is not None else _real_mask(how)
+    ug.signal.pthread_sigmask = _mask_inject
+pathlib.Path.open = patched_open
+pathlib.Path.write_text = patched_wt
+ug.install_interrupt_restore()
+exit_info = 'returned'
+try:
+    ug.probe_tool(subj, work / 'subject_validate.py', max_guards=1)
+except SystemExit as e:
+    exit_info = 'SystemExit(%s)' % e.code
+finally:
+    pathlib.Path.open, pathlib.Path.write_text = real_open, real_wt
+    signal.signal(SIG, signal.SIG_DFL)
+now = subj.read_bytes()
+state = 'INTACT' if now == SUBJ.encode() else ('EMPTY' if not now else 'ALTERED(%d)' % len(now))
+print('injected=%d size_at_inject=%s exit=%s subject=%s'
+      % (len(fired), size_at[0] if size_at else 'n/a', exit_info, state))
+'''
+
 def build(subject_text, validator_text, stem='subject'):
     d = pathlib.Path(tempfile.mkdtemp())
     (d / (stem + '.py')).write_text(subject_text, encoding='utf-8')
@@ -359,6 +442,41 @@ def main() -> int:
     check('  and SIGHUP too -- this is what pins the handler tuple',
           'SIGHUP=True' in out_sig, True)
 
+    # The three injection points. Each asserts that the injection actually
+    # fired and what the subject's size was when it did, so an injection that
+    # stopped reaching its gap cannot be read as a clean result -- a verdict
+    # needs something to have been read.
+    print('\none signal inside the restore leaves the tracked subject intact')
+    inj = pathlib.Path(tempfile.mkdtemp()) / 'inject.py'
+    inj.parent.mkdir(parents=True, exist_ok=True)
+    inj.write_text(INJECTION_PROBE, encoding='utf-8')
+
+    def shoot(variant, signame, where):
+        r = subprocess.run([sys.executable, '-I', '-B', str(inj), str(TOOL),
+                            variant, signame, where],
+                           capture_output=True, text=True, timeout=300)
+        return r.returncode, (r.stdout + r.stderr).strip()
+
+    rc, out = shoot('control', 'SIGTERM', 'mid')
+    check('control: signal 0 in the gap, nothing is harmed',
+          'subject=INTACT' in out and 'injected=1' in out, True)
+    check('  and the truncate really happened (size 0 at the injection)',
+          'size_at_inject=0' in out, True)
+
+    for signame in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        rc, out = shoot('head', signame, 'mid')
+        check('%s between truncate and write -> not zero-byte' % signame,
+              'subject=INTACT' in out and 'injected=1' in out, True)
+    for signame in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        rc, out = shoot('head', signame, 'pre')
+        check('%s before the restore write -> not left weakened' % signame,
+              'subject=INTACT' in out and 'injected=1' in out, True)
+    for signame in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        rc, out = shoot('head', signame, 'premask')
+        check('%s before the mask goes up -> the flush still restores' % signame,
+              'subject=INTACT' in out and 'injected=1' in out, True)
+    shutil.rmtree(inj.parent, ignore_errors=True)
+
     # The end-to-end consequence, kept as SUPPORTING evidence and deliberately
     # not as the discriminator: at this rate it is a floor, not a population.
     print('\n  (supporting, not load-bearing) two signals, second mid-unwind')
@@ -395,6 +513,12 @@ def main() -> int:
     total = len(ran)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
     print('UNCOVERED BY THESE FIXTURES, stated rather than left to be found:')
+    print('  the signal mask inside _restore, and the membership of _CATCHABLE.')
+    print('  With the pending-registry flush in place, deleting the mask leaves')
+    print('  every injection arm that can still run green, and narrowing')
+    print('  _CATCHABLE to (SIGTERM,) leaves this validator at full marks. The')
+    print('  mask is defence in depth against doing file I/O in a handler; no')
+    print('  arm here measures it, and the tool says so in its own comment.')
     print('  the bytecode clear, the -B on the validator run, and the import')
     print('  check survive removal with every arm above still green. They are')
     print('  the repair for an order-dependence that cost an afternoon -- the')
