@@ -41,6 +41,10 @@ AS PREDICTED F16 MUST FAIL: a suffix collision is not a reference   rc=1
 AS PREDICTED F17 a multiline quoted argument keeps its command      rc=0
 AS PREDICTED F17b quoting does not carry between steps              rc=1
 
+-- arms for the fifth round, and the redesign it forced ---------
+AS PREDICTED F18 MUST FAIL: YAML quotes are not shell quotes        rc=1
+AS PREDICTED F19 an escaped quote keeps the command after it        rc=0
+
 -- guard arms: revert one guard, the behaviour must change ------
 AS PREDICTED G3 the prose-stripping guard removed                   rc=0
 AS PREDICTED G3 -> reverted, the orphan is found again              rc=1
@@ -58,13 +62,13 @@ AS PREDICTED G9 the folded-quoted-scalar guard removed              rc=1
 AS PREDICTED G9 -> reverted, the defect is dead                     rc=0
 AS PREDICTED G10 the filename-boundary guard removed                rc=0
 AS PREDICTED G10 -> reverted, the defect is dead                    rc=1
-AS PREDICTED G11 the carried quote state reverted to per-line       rc=1
-AS PREDICTED G11 -> reverted, the defect is dead                    rc=0
+AS PREDICTED G12 the YAML-unquoting guard removed                   rc=0
+AS PREDICTED G12 -> reverted, the defect is dead                    rc=1
 AS PREDICTED G1 the empty-step refusal removed                      rc=1
 AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
 AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
 AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
 
-arms: 51 | as predicted: 51 | not as predicted: 0
-RESULT=DISCRIMINATING on all 51 arms.
+arms: 53 | as predicted: 53 | not as predicted: 0
+RESULT=DISCRIMINATING on all 53 arms.
 SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its nine refusals and eleven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.

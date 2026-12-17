@@ -415,6 +415,31 @@ def main():
         results.append(arm("F17b quoting does not carry between steps",
                            1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
 
+
+    print("\n-- arms for the fifth round, and the redesign it forced ---------")
+
+    with tempfile.TemporaryDirectory() as td:
+        # YAML strips its own quotes before the shell sees the command. Keeping
+        # them made the outer quote read as a SHELL quote, so the `#` looked
+        # quoted and the comment survived, hiding an orphan.
+        wf = (head + "      - name: suite\n        run: 'python3 "
+              "tools/alpha_validate.py # TODO tools/beta_arms.py'\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F18 MUST FAIL: YAML quotes are not shell quotes",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # An escaped double quote does not close the string. The hand scanner
+        # thought it did and cut the invocation after it.
+        wf = (head + "      - name: suite\n        run: |\n"
+              '          printf \'%s\' "a\\" # data"; python3 tools/beta_arms.py\n'
+              "          python3 tools/alpha_validate.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F19 an escaped quote keeps the command after it",
+                           0, ["RESULT=CLEAN"], rc, out))
+
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
 
     guards = [
@@ -514,7 +539,7 @@ def main():
                       'subprocess.run(["python3", "tools/beta_arms.py"])\n'),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
         ("G8 the shell-comment stripper removed",
-         ('    return "\\n".join(strip_shell_comments(piece) for piece in found)',
+         ('    return "\\n".join(drop_shell_comments(piece) for piece in found)',
           '    return "\\n".join(found)'),
          dict(tools=(("alpha_validate.py", CHECKER_BODY),
                      ("beta_arms.py", CHECKER_BODY)),
@@ -545,20 +570,23 @@ def main():
                         "    steps:\n      - name: suite\n"
                         "        run: python3 tools/not_alpha_validate.py\n")),
          0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
-        ("G11 the carried quote state reverted to per-line",
-         [('    out = []\n    quote = None\n    for line in command.split("\\n"):\n'
-           '        cut = None',
-           '    out = []\n    for line in command.split("\\n"):\n'
-           '        quote = None\n        cut = None')],
+        # G11 is retired. It reverted the hand scanner's per-line quote state,
+        # and the hand scanner is gone: three rounds of review each found
+        # another quoting rule it got wrong, so the lexing was handed to
+        # `shlex`, which knows quotes, escapes and comments. An arm whose
+        # subject no longer exists is removed rather than kept passing on a
+        # dead anchor. G12 guards what replaced it.
+        ("G12 the YAML-unquoting guard removed",
+         ('            found.append(yaml_unquote(" ".join(p.strip() for p in piece)))',
+          '            found.append(" ".join(p.strip() for p in piece))'),
          dict(tools=(("alpha_validate.py", CHECKER_BODY),
                      ("beta_arms.py", CHECKER_BODY)),
               workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
                         "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
-                        "    steps:\n      - name: suite\n        run: |\n"
-                        "          printf '%s' 'first\n"
-                        "          # not a comment'; python3 tools/beta_arms.py\n"
-                        "          python3 tools/alpha_validate.py\n")),
-         1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
+                        "    steps:\n      - name: suite\n"
+                        "        run: 'python3 tools/alpha_validate.py "
+                        "# TODO tools/beta_arms.py'\n")),
+         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
     ]
     for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
         if isinstance(edits, tuple) and isinstance(edits[0], str):

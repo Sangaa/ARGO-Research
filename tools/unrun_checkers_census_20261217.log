@@ -1,8 +1,8 @@
 unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
 
-Re-taken after four rounds of external review on PR #484: nine findings,
+Re-taken after five rounds of external review on PR #484: eleven findings,
 every one reproduced before any change, every one real, every one repaired.
-The finding is UNCHANGED across all nine -- same two files, same counts.
+The finding is UNCHANGED across all eleven -- same two files, same counts.
 The reviews improved the instrument. They never moved the result.
 
 === A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===

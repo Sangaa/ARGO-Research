@@ -48,8 +48,9 @@ Exit 0 = every candidate is reachable.  1 = at least one orphan.  2 = UNVERIFIED
 import ast
 import io
 import os
-import subprocess
 import re
+import shlex
+import subprocess
 import sys
 import tokenize
 
@@ -140,39 +141,47 @@ def code_only(source):
     return b"".join(out).decode("utf-8", errors="replace")
 
 
-def strip_shell_comments(command):
-    """One run scalar with its `#` comments removed and its quoted text kept.
+def yaml_unquote(scalar):
+    """A YAML quoted scalar with YAML's own quoting removed.
 
-    A shell comment inside a `run: |` block is prose, exactly as a docstring is:
-    an external reviewer reproduced an orphan hidden by
-    `# TODO wire tools/beta_arms.py` sitting in a block whose actual command
-    named something else. The quote tracking is what keeps a `#` inside an
-    argument -- a colour, a fragment, a format string -- from truncating a real
-    command.
-
-    THE QUOTE STATE CARRIES ACROSS LINES, and must. The first version of this
-    reset it per physical line, and the same reviewer reproduced the mirror
-    defect one round later: a multiline quoted argument whose second line opens
-    with `#` had the rest of that line cut, including a real invocation Bash
-    does run. Fixing a false CLEAN by creating a false ORPHANED is not a fix.
-    So state is per SCALAR: this function is called once per run block, never
-    on several blocks joined, because quoting does not carry between steps.
+    YAML strips these quotes before the shell ever sees the command, and the
+    first version did not, so the outer quote was read as a SHELL quote: in
+    `run: 'python3 a.py # TODO b.py'` the `#` looked quoted and the comment
+    survived, which an external reviewer reproduced on 2026-12-17 as a hidden
+    orphan. Only the two quoted forms are handled, and anything else is
+    returned untouched, because a plain scalar has no quoting to remove.
     """
-    out = []
-    quote = None
-    for line in command.split("\n"):
-        cut = None
-        for i, ch in enumerate(line):
-            if quote:
-                if ch == quote:
-                    quote = None
-            elif ch in "'\"":
-                quote = ch
-            elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
-                cut = i
-                break
-        out.append(line if cut is None else line[:cut])
-    return "\n".join(out)
+    scalar = scalar.strip()
+    if len(scalar) >= 2 and scalar[0] == scalar[-1] and scalar[0] in "'\"":
+        body = scalar[1:-1]
+        if scalar[0] == "'":
+            return body.replace("''", "'")
+        return re.sub(r'\\(.)', r'\1', body)
+    return scalar
+
+
+def drop_shell_comments(command):
+    """One run scalar with its `#` comments gone and its quoted text kept.
+
+    WHY THIS IS NOT HAND-WRITTEN ANY MORE. Three successive rounds of external
+    review each found another shell-quoting rule the hand scanner got wrong:
+    quote state reset per physical line, then backslash escapes ignored, each
+    one cutting a real invocation and inventing an orphan. Fixing the instance
+    is not fixing the class -- the class is "a shell lexer written by hand" --
+    so this hands the lexing to `shlex` in POSIX mode, which knows quotes,
+    escapes and comments, and keeps only what the shell would have run.
+
+    A scalar that will not lex (an unbalanced quote) is returned UNCHANGED.
+    That is the conservative direction and the one this tool already declares:
+    an uncut comment can hide an orphan, it cannot invent one.
+    """
+    lexer = shlex.shlex(command, posix=True)
+    lexer.whitespace_split = True
+    lexer.commenters = "#"
+    try:
+        return " ".join(lexer)
+    except ValueError:
+        return command
 
 
 def run_scalars(text):
@@ -214,7 +223,7 @@ def run_scalars(text):
                     i += 1
                     if piece[-1].rstrip().endswith(inline[0]):
                         break
-            found.append(" ".join(p.strip() for p in piece))
+            found.append(yaml_unquote(" ".join(p.strip() for p in piece)))
             continue
         block = []
         while i < len(lines):
@@ -227,7 +236,7 @@ def run_scalars(text):
     # Each scalar is stripped ON ITS OWN. Joining first and stripping once
     # would carry one step's open quote into the next, which is the same
     # class of error as resetting it every line, in the other direction.
-    return "\n".join(strip_shell_comments(piece) for piece in found)
+    return "\n".join(drop_shell_comments(piece) for piece in found)
 
 
 def tracked_py(root):
