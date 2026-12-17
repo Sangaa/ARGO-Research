@@ -141,7 +141,7 @@ def code_only(source):
 
 
 def strip_shell_comments(command):
-    """`command` with `#` comments removed, quoted strings kept.
+    """One run scalar with its `#` comments removed and its quoted text kept.
 
     A shell comment inside a `run: |` block is prose, exactly as a docstring is:
     an external reviewer reproduced an orphan hidden by
@@ -149,10 +149,18 @@ def strip_shell_comments(command):
     named something else. The quote tracking is what keeps a `#` inside an
     argument -- a colour, a fragment, a format string -- from truncating a real
     command.
+
+    THE QUOTE STATE CARRIES ACROSS LINES, and must. The first version of this
+    reset it per physical line, and the same reviewer reproduced the mirror
+    defect one round later: a multiline quoted argument whose second line opens
+    with `#` had the rest of that line cut, including a real invocation Bash
+    does run. Fixing a false CLEAN by creating a false ORPHANED is not a fix.
+    So state is per SCALAR: this function is called once per run block, never
+    on several blocks joined, because quoting does not carry between steps.
     """
     out = []
+    quote = None
     for line in command.split("\n"):
-        quote = None
         cut = None
         for i, ch in enumerate(line):
             if quote:
@@ -208,13 +216,18 @@ def run_scalars(text):
                         break
             found.append(" ".join(p.strip() for p in piece))
             continue
+        block = []
         while i < len(lines):
             nxt = lines[i]
             if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
                 break
-            found.append(nxt)
+            block.append(nxt)
             i += 1
-    return strip_shell_comments("\n".join(found))
+        found.append("\n".join(block))
+    # Each scalar is stripped ON ITS OWN. Joining first and stripping once
+    # would carry one step's open quote into the next, which is the same
+    # class of error as resetting it every line, in the other direction.
+    return "\n".join(strip_shell_comments(piece) for piece in found)
 
 
 def tracked_py(root):
