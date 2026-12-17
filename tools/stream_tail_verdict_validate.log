@@ -1,0 +1,12 @@
+ARM N1 a tail compared in an if test: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N2 a tail only printed: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N3 a literal list subscripted alongside a real report (a word is not a call): rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
+ARM N4 or-as-fallback inside a message (the site the first revision invented): rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N5 a tail returned to the caller: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:5' found -> PASS
+ARM N6 a stream bound to a local first, then compared: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N7 no tail anywhere (empty population is not a clean one): rc 2 expected 2, 'UNVERIFIED: no stream-tail site found' found -> PASS
+ARM N8 a file that will not parse is not dropped: rc 2 expected 2, 'UNVERIFIED: b.py will not parse' found -> PASS
+ARM N9 no root given: rc 2 expected 2 -> PASS
+MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
+MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
+ARMS PASS (9 of 9)

@@ -1,0 +1,16 @@
+DECIDES ON STREAM TAIL  reviews-cross-lane/horus_tools_discovery_guard_r3.py:43
+UNDECIDED, LEAVES FRAME adaptive-diagnostics/reviews/claude_rev_retry_gate_r24_arms.py:40
+UNDECIDED, LEAVES FRAME horus-cycle-exchange/reviews/claude_rev_r10_line78_arms.py:63
+UNDECIDED, LEAVES FRAME horus-cycle-exchange/reviews/claude_rev_r13_composition_20261215.py:128
+UNDECIDED, LEAVES FRAME polygon-lattice-walks/reviews/claude_rev_toto_r37_arms.py:100
+UNDECIDED, LEAVES FRAME polygon-lattice-walks/reviews/claude_rev_toto_r37_mutations.py:93
+UNDECIDED, LEAVES FRAME reviews-cross-lane/claude_rev_363_closure_capture.py:168
+UNDECIDED, LEAVES FRAME tools/uncovered_guards.py:159
+reports a stream tail   gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py:117
+reports a stream tail   horus-cycle-exchange/reviews/claude_rev_r03_authority_arms.py:220
+reports a stream tail   horus-cycle-exchange/reviews/claude_rev_r03_authority_arms.py:247
+reports a stream tail   reviews-cross-lane/claude_rev_414_receipt_integration_20261216.py:119
+population: 12 site(s) in 657 tracked .py file(s); 1 decide, 7 leave the frame undecided, 4 report
+SCOPE: a site is a last-element subscript of a `split`/`splitlines` call whose receiver chain names stdout or stderr, or of a local name assigned from one. DECIDES means the value reaches a comparison, or the test of an if/while/assert, in the same module. A bare `or`/`if-else` picking a fallback for a message is NOT a decision: the first revision of this file counted one, and the one site it invented that way is pinned as arm N4. It does NOT mean the decision is wrong: an arms file asserting on the tail of a traceback it caused is a correct decider. Anchoring is not inferred. Cross-module flow, streams reached through a helper that returns them, a stream bound to a name after the site that uses it, and `[len(x)-1]` are not seen.
+RESULT=DECIDERS_PRESENT
+The decider count is a FLOOR, not a total: a tail handed to a caller is counted undecided, never clean.
