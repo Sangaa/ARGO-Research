@@ -60,8 +60,15 @@ CHECKER_BODY = "#!/usr/bin/env python3\nimport sys\nassert 1 + 1 == 2\nsys.exit(
 
 def build(td, *, tools=(("alpha_validate.py", CHECKER_BODY),),
           workflow=WORKFLOW, workflow_name="tests.yml",
-          extra=(), make_workflow_dir=True, make_tools=True):
-    """Lay out a fixture repository and return its root."""
+          extra=(), make_workflow_dir=True, make_tools=True,
+          git_init=True, untracked=()):
+    """Lay out a fixture repository and return its root.
+
+    Every fixture is a real Git checkout, because the checker measures the
+    TRACKED tree. `untracked` writes files AFTER the commit, so they exist on
+    disk and in no index -- that is the shape an external reviewer used to hide
+    an orphan with a scratch file.
+    """
     root = os.path.join(td, "repo")
     os.makedirs(root)
     if make_tools:
@@ -83,6 +90,17 @@ def build(td, *, tools=(("alpha_validate.py", CHECKER_BODY),),
         mode = "wb" if isinstance(body, bytes) else "w"
         kwargs = {} if isinstance(body, bytes) else {"encoding": "utf-8"}
         with open(path, mode, **kwargs) as fh:
+            fh.write(body)
+    if git_init:
+        for args in (["init", "-q"], ["config", "user.email", "arm@fixture"],
+                     ["config", "user.name", "arm"], ["add", "-A"],
+                     ["commit", "-qm", "fixture"]):
+            subprocess.run(["git", "-C", root] + args, capture_output=True,
+                           check=True, timeout=300)
+    for rel, body in untracked:
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path) or root, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
             fh.write(body)
     return root
 
@@ -214,6 +232,71 @@ def main():
                            2, ["RESULT=UNVERIFIED", "could not be read"],
                            rc, out))
 
+
+    print("\n-- arms for three findings an external reviewer reproduced ------")
+
+    for label, record in (
+            ("F8 MUST FAIL: parenthesized docstring names the orphan",
+             '("""A record about tools/beta_arms.py.""")\n'),
+            ("F9 MUST FAIL: two adjacent string literals name the orphan",
+             '"""A record about """ "tools/beta_arms.py"\n')):
+        with tempfile.TemporaryDirectory() as td:
+            root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                    ("beta_arms.py", CHECKER_BODY)),
+                         extra=(("record.py", record),))
+            rc, out = run_checker(CHECKER, [root])
+            results.append(arm(label, 1, ["RESULT=ORPHANED (1 of 2)",
+                                          "beta_arms.py"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A candidate named only in a STEP NAME is not wired. The first version
+        # of the workflow reader swallowed every indented line after `run:`,
+        # so writing down that a checker is unwired suppressed the finding.
+        wf = ("name: tests\non:\n  push:\n    branches: [main]\njobs:\n"
+              "  tests:\n    runs-on: ubuntu-latest\n    steps:\n"
+              "      - name: first\n        run: echo hello\n"
+              "      - name: TODO wire tools/beta_arms.py\n"
+              "        run: echo world\n")
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("beta_arms.py", CHECKER_BODY)), workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        ok = arm("F10 MUST FAIL: named only in a step name, not a command",
+                 1, ["RESULT=ORPHANED (2 of 2)"], rc, out)
+        results.append(ok)
+        row = [ln for ln in out.splitlines() if ln.startswith("beta_arms.py")]
+        named_yes = any("YES" in ln for ln in row)
+        results.append(arm("F10b and its `in CI` column says no", 1,
+                           ["RESULT=ORPHANED"], 1 if not named_yes else 0,
+                           "RESULT=ORPHANED" if not named_yes else ""))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A block scalar must still be read, or wiring a checker inside one
+        # would look like no wiring at all. This is F10's opposite control.
+        wf = ("name: tests\non:\n  push:\n    branches: [main]\njobs:\n"
+              "  tests:\n    runs-on: ubuntu-latest\n    steps:\n"
+              "      - name: run the suite\n        run: |\n"
+              "          set -u\n          python3 tools/alpha_validate.py\n"
+              "      - name: next step\n        run: echo done\n")
+        root = build(td, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F11 a block scalar IS read", 0,
+                           ["RESULT=CLEAN"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("beta_arms.py", CHECKER_BODY)),
+                     untracked=(("scratch.py",
+                                 'target = "tools/beta_arms.py"\n'),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F12 MUST FAIL: an untracked file cannot hide it",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, git_init=False)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R8 not a Git checkout: refuse, do not walk",
+                           2, ["RESULT=UNVERIFIED", "tracked"], rc, out))
+
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
 
     guards = [
@@ -233,7 +316,7 @@ def main():
     # G3 is the guard this file exists for. Revert `code_only` to a plain read
     # and the prose tree must stop being a finding -- which is exactly what the
     # checker's first revision did to its own two real orphans.
-    anchor = "sources[os.path.relpath(path, root)] = code_only(read(path))"
+    anchor = "sources[rel] = code_only(read(path))"
     if anchor not in source:
         print("%-10s %-54s %s" % ("NOT AS PREDICTED",
                                   "G3 the prose-stripping guard removed",
@@ -243,8 +326,8 @@ def main():
         with tempfile.TemporaryDirectory() as td:
             mutant = os.path.join(td, "mutant.py")
             with open(mutant, "w", encoding="utf-8") as fh:
-                fh.write(source.replace(
-                    anchor, "sources[os.path.relpath(path, root)] = read(path)", 1))
+                fh.write(source.replace(anchor,
+                                        "sources[rel] = read(path)", 1))
             root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
                                     ("beta_arms.py", CHECKER_BODY)),
                          extra=(("record.py",
@@ -256,6 +339,50 @@ def main():
             rc0, out0 = run_checker(CHECKER, [root])
             results.append(arm("G3 -> reverted, the orphan is found again",
                                1, ["RESULT=ORPHANED (1 of 2)"], rc0, out0))
+
+    # G4 and G5 revert the two guards bought from the external review. Each is
+    # checked against the fixture that reproduced the defect, so a green arm
+    # means that exact reproduction is dead rather than merely absent.
+    extra_guards = [
+        ("G4 the tracked-inventory guard removed",
+         "    tracked = tracked_py(root)",
+         "    tracked = [os.path.relpath(os.path.join(d, f), root)\n"
+         "               for d, _, fs in os.walk(root) for f in fs\n"
+         "               if f.endswith('.py')]",
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              untracked=(("scratch.py", 'target = "tools/beta_arms.py"\n'),)),
+         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
+        ("G5 the run-scalar boundary guard removed",
+         "        run_text.append(run_scalars(text))",
+         '        run_text.append("\\n".join(\n'
+         '            re.findall(r"run:[^\\n]*\\n(?:[ \\t]+[^\\n]*\\n)*", text)))',
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
+                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                        "    steps:\n      - name: first\n"
+                        "        run: echo hello\n"
+                        "      - name: TODO wire tools/beta_arms.py\n"
+                        "        run: echo world\n")),
+         1, ["RESULT=ORPHANED (1 of 2)"], 1, ["RESULT=ORPHANED (2 of 2)"]),
+    ]
+    for label, old, new, kwargs, mrc, min_, rrc, rin in extra_guards:
+        if old not in source:
+            print("%-10s %-54s %s" % ("NOT AS PREDICTED", label,
+                                      "anchor absent from the checker"))
+            results.append(False)
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            mutant = os.path.join(td, "mutant.py")
+            with open(mutant, "w", encoding="utf-8") as fh:
+                fh.write(source.replace(old, new, 1))
+            root = build(td, **kwargs)
+            rc, out = run_checker(mutant, [root])
+            results.append(arm(label, mrc, min_, rc, out))
+            rc0, out0 = run_checker(CHECKER, [root])
+            results.append(arm(label.split()[0] + " -> reverted, the defect is dead",
+                               rrc, rin, rc0, out0))
 
     for label, old, new, workflow, want_rc, want_in in guards:
         if old not in source:
@@ -286,7 +413,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its seven refusals and three of its "
+          "prose-is-not-reachability rule, its eight refusals and five of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")

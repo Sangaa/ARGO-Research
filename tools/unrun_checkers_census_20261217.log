@@ -1,11 +1,10 @@
 unrun_checkers.py census -- 2026-12-17, one tool, two trees, one variable.
 
-Both runs use the FINAL checker on this branch, so the only difference
-between A and B is the tree. Run A is the finding; run B is what this
-branch leaves behind.
+Re-taken after the three repairs bought from the external review on PR #484.
+The finding is UNCHANGED by those repairs: same two files, same counts.
 
 === A. pristine live main 8dbc10d79d6539eb61e0f926268dd940704d82fc ===
-    a clean clone at that commit, the checker copied in, nothing else changed
+    a clean clone at that commit, the final checker copied in, nothing else
     $ python3 -I unrun_checkers.py .        -> exit 1
 ---------------------------------------------------------------------------
 Checkers in tools/ that nothing would run

@@ -45,8 +45,10 @@ and says UNVERIFIED. A verdict here requires that something was actually read.
 
 Exit 0 = every candidate is reachable.  1 = at least one orphan.  2 = UNVERIFIED.
 """
+import ast
 import io
 import os
+import subprocess
 import re
 import sys
 import tokenize
@@ -69,46 +71,120 @@ def read(path):
 
 
 def code_only(source):
-    """`source` with comments and bare string expressions (docstrings) removed.
+    """`source` with comments and bare string expressions removed.
 
     A docstring and a `#` comment are prose: a record naming an orphan in either
     is describing it, not running it. Every other string survives, because that
     is where an invocation puts the path it runs.
 
-    A bare string expression is recognised structurally: a STRING token that
-    begins a statement and is immediately followed by its end. That is what a
-    docstring is, and no argument string can take that position.
+    A bare string expression is found STRUCTURALLY, with `ast`, not by token
+    shape. The token version this replaced missed two forms an external
+    reviewer reproduced on 2026-12-17: a parenthesized docstring, which does
+    not begin with a STRING token, and one written as two adjacent string
+    literals, which is not followed by its statement end. Both left the prose
+    searchable, so documenting an orphan hid it -- the exact defect the guard
+    exists to prevent, one level down.
 
-    A file that will not tokenise is returned UNCHANGED rather than silently
-    emptied -- an empty return would make every candidate look orphaned, which
-    is a finding manufactured from a parse error.
+    A file that will not parse is returned UNCHANGED rather than silently
+    emptied: an empty return would make every candidate look orphaned, which is
+    a finding manufactured from a parse error.
     """
     try:
-        toks = list(tokenize.generate_tokens(io.StringIO(source).readline))
-    except (tokenize.TokenError, IndentationError, SyntaxError):
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
         return source
-    kept = []
-    starts_statement = True
-    for i, tok in enumerate(toks):
-        if tok.type == tokenize.COMMENT:
+    lines = source.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+
+    def span(node):
+        start = offsets[node.lineno - 1] + node.col_offset
+        end = offsets[node.end_lineno - 1] + node.end_col_offset
+        return start, end
+
+    cuts = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Expr):
             continue
-        if tok.type == tokenize.STRING and starts_statement:
-            nxt = None
-            for later in toks[i + 1:]:
-                if later.type not in (tokenize.NL, tokenize.COMMENT):
-                    nxt = later
-                    break
-            if nxt is not None and nxt.type in (tokenize.NEWLINE,
-                                                tokenize.ENDMARKER):
-                starts_statement = False
-                continue
-        if tok.type in (tokenize.NEWLINE, tokenize.NL, tokenize.INDENT,
-                        tokenize.DEDENT, tokenize.ENCODING):
-            starts_statement = True
-        elif tok.type != tokenize.COMMENT:
-            starts_statement = False
-        kept.append(tok.string)
-    return "\n".join(kept)
+        value = node.value
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            cuts.append(span(node))
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+            if tok.type == tokenize.COMMENT:
+                start = offsets[tok.start[0] - 1] + tok.start[1]
+                end = offsets[tok.end[0] - 1] + tok.end[1]
+                cuts.append((start, end))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass
+    if not cuts:
+        return source
+    out = []
+    pos = 0
+    for start, end in sorted(cuts):
+        if start < pos:
+            continue
+        out.append(source[pos:start])
+        pos = end
+    out.append(source[pos:])
+    return "".join(out)
+
+
+def run_scalars(text):
+    """Only the contents of each `run:` scalar, with YAML block boundaries kept.
+
+    The regex this replaced swallowed every indented line after a `run:` key,
+    so a sibling `- name: TODO wire beta_arms.py` was read as part of the
+    command. An external reviewer reproduced that on 2026-12-17: a candidate
+    named ONLY in a step's name was reported `in CI: YES`. Merely writing down
+    that a checker is unwired would have suppressed the finding.
+
+    A block scalar ends at the first non-blank line indented no further than
+    its own key, which is what separates one step from the next.
+    """
+    found = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        match = re.match(r"^(\s*)(?:-\s+)?run:[ \t]*(.*)$", line)
+        if not match:
+            i += 1
+            continue
+        indent = len(match.group(1))
+        inline = match.group(2).strip()
+        i += 1
+        if inline and inline[0] not in "|>":
+            found.append(inline)
+            continue
+        while i < len(lines):
+            nxt = lines[i]
+            if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                break
+            found.append(nxt)
+            i += 1
+    return "\n".join(found)
+
+
+def tracked_py(root):
+    """The repository's tracked `.py` files, or None if Git cannot say.
+
+    This tool's reference population is the TRACKED tree, because that is what
+    another checkout of the same commit would see. Walking the directory counts
+    an untracked scratch file as an invoker: an external reviewer reproduced
+    that on 2026-12-17, where one ignored `scratch.py` naming a candidate
+    turned ORPHANED into CLEAN. A local file must not be able to hide a
+    repository orphan.
+    """
+    try:
+        proc = subprocess.run(["git", "-C", root, "ls-files", "-z", "*.py"],
+                              capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return [p for p in proc.stdout.split("\0") if p]
 
 
 def main(argv):
@@ -151,8 +227,7 @@ def main(argv):
             text = read(os.path.join(wf_dir, f))
         except (OSError, UnicodeDecodeError) as exc:
             return refuse("Workflow %s could not be read: %s" % (f, exc))
-        run_text.extend(re.findall(r"run:\s*\|?(.*)", text))
-        run_text.extend(re.findall(r"run:[^\n]*\n(?:[ \t]+[^\n]*\n)*", text))
+        run_text.append(run_scalars(text))
     joined = "\n".join(run_text)
     if not joined.strip():
         return refuse("Workflows were read but no `run:` step was parsed, so "
@@ -161,19 +236,23 @@ def main(argv):
 
     # 3. Everything else that could invoke a candidate by name.
     sources = {}
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        for name in filenames:
-            if not name.endswith(".py"):
-                continue
-            path = os.path.join(dirpath, name)
-            try:
-                sources[os.path.relpath(path, root)] = code_only(read(path))
-            except (OSError, UnicodeDecodeError) as exc:
-                return refuse("%s could not be read: %s"
-                              % (os.path.relpath(path, root), exc))
+    tracked = tracked_py(root)
+    if tracked is None:
+        return refuse("Git could not list the tracked files under %s, so the "
+                      "reference population could not be formed. This tool "
+                      "measures the TRACKED tree on purpose: walking the "
+                      "directory would let an untracked scratch file hide a "
+                      "repository orphan." % root)
+    for rel in tracked:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        try:
+            sources[rel] = code_only(read(path))
+        except (OSError, UnicodeDecodeError) as exc:
+            return refuse("%s could not be read: %s" % (rel, exc))
     if not sources:
-        return refuse("No .py file was read under %s." % root)
+        return refuse("Git listed no tracked .py file under %s." % root)
 
     orphans = []
     rows = []
