@@ -11,4 +11,5 @@ J NaN at cost 0 on seed 236 rc 2 expected 2 PASS
 K None at cost 9 on seed 236 rc 2 expected 2 PASS
 L True at cost 9 on seed 236 rc 2 expected 2 PASS
 M True at cost 7 on seed 236 rc 2 expected 2 PASS
+X True in every cell (190 cells) expected 2 each PASS
 ARMS PASS

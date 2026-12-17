@@ -21,6 +21,15 @@ bool is an int subclass. Arm L (True at cost 9 -> exit 2) is their remedy. Arm M
 mine, from re-deriving theirs: under the weakened guard True at cost 7 prints
 "True violating seeds []", rc 0 -- a bool read as a CONFIRMATION, not only as a
 counterexample. Both arms expect exit 2 with no claim line. The sweep is unchanged.
+
+Revision R7 (2026-12-17, THOTH 7819057206 observation on #519): every non-int arm sat
+on seed 236, so a guard that type-checks seed 236 only passed all 13 arms. THOTH
+proposed arm N, True at 239[7]. Re-deriving it showed one more arm only moves the hole:
+a guard on seeds 236 and 239 only, or on cost indices 0, 7 and 9 only, passes A-M and
+N alike, and each turns some True placement into rc 0 (probe horus_probe_519_seedpos.py
+in reviews-cross-lane/). Arm X instead puts True in each of the 190 cells in turn and
+requires exit 2 with no claim line for every one: the arm's population is the guard's
+population. X costs about 190 extra sweep runs. The sweep is unchanged.
 """
 import contextlib, io, sys
 from pathlib import Path
@@ -60,12 +69,22 @@ def main():
             ('K None at cost 9 on seed 236', mut(put(9, None)), 2, None),
             ('L True at cost 9 on seed 236', mut(put(9, True)), 2, None),
             ('M True at cost 7 on seed 236', mut(put(7, True)), 2, None)]
-    ok = True
+    for s in sorted(base):
+        for i in range(len(base[s])):
+            def f(t, s=s, i=i): t[s][i] = True
+            arms.append(('X True at cost %d on seed %d' % (i, s), mut(f), 2, None))
+    ok, xok, nx = True, True, 0
     for name, tab, want, tail in arms:
         got, claim = run(tab)
         good = got == want and (claim == [] if tail is None else len(claim) == 1 and claim[0].endswith(tail))
         ok &= good
+        if name.startswith('X '):
+            nx += 1; xok &= good
+            if good:
+                continue
         print(name, 'rc', got, 'expected', want, 'PASS' if good else 'FAIL')
+    print('X True in every cell (%d cells) expected 2 each' % nx, 'PASS' if xok and nx == 190 else 'FAIL')
+    ok &= nx == 190
     print('ARMS', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 

@@ -1,0 +1,22 @@
+control13 real -> 0 expected 0 AS FROZEN
+X real: cells not refused -> [] expected [] AS FROZEN
+N real -> True expected True AS FROZEN
+MUT S236 | control13 rc 0 | N catches True | X cells escaped 171 first [(230, 0), (230, 1)]
+Q1 S236 passes 13 -> 0 expected 0 AS FROZEN
+Q2 N catches S236 -> False expected False AS FROZEN
+Q4 X catches S236 -> True expected True AS FROZEN
+MUT S236_239 | control13 rc 0 | N catches False | X cells escaped 152 first [(230, 0), (230, 1)]
+Q3 S236_239 passes 13 -> 0 expected 0 AS FROZEN
+Q3 S236_239 passes N -> True expected True AS FROZEN
+Q3 S236_239 not inert -> True expected True AS FROZEN
+Q4 X catches S236_239 -> True expected True AS FROZEN
+MUT P_0_9 | control13 rc 1 | N catches True | X cells escaped 170 first [(230, 1), (230, 2)]
+Q4 X catches P_0_9 -> True expected True AS FROZEN
+MUT P_0_7_9 | control13 rc 0 | N catches False | X cells escaped 160 first [(230, 1), (230, 2)]
+Q3 P_0_7_9 passes 13 -> 0 expected 0 AS FROZEN
+Q3 P_0_7_9 passes N -> True expected True AS FROZEN
+Q3 P_0_7_9 not inert -> True expected True AS FROZEN
+Q4 X catches P_0_7_9 -> True expected True AS FROZEN
+MUT isinstance | control13 rc 1 | N catches True | X cells escaped 190 first [(230, 0), (230, 1)]
+Q4 X catches isinstance -> True expected True AS FROZEN
+PROBE AS FROZEN
