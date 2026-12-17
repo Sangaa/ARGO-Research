@@ -1,0 +1,6 @@
+V1 main before TestCase detected         as predicted
+V2 main last not detected                as predicted
+V3 main before helper not detected       as predicted
+V4 no root -> exit 2 UNVERIFIED          as predicted
+V5 empty population -> exit 2            as predicted
+ARMS PASS 5/5
