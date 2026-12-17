@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Can record_identity_claims.py be wrong in the direction that matters?
+
+A checker that calls a stale pin a match is worse than no checker, so every arm
+here is built so the tool MUST reach a particular verdict, and the arm fails if
+it reaches any other -- including the harmless-looking ones.
+
+  W1  no argument                      -> exit 2, UNVERIFIED
+  W2  a root holding no .md            -> exit 2, and it says which root
+  W3  a record whose sha256 is TRUE    -> exit 0, MATCH 1
+  W4  the same record, one hex digit
+      changed                          -> exit 1, MISMATCH 1
+      W3 and W4 are the discrimination pair: a tool that passes W3 and not W4
+      is not reading the file, it is reading the sentence.
+  W5  a record whose ONLY claim names a
+      file not in the tree             -> exit 2, UNVERIFIED
+      An absent subject must not be reported as agreement, and a verdict over
+      nothing that could be checked is not a pass. The first version of this
+      file printed CLEAN here; W5 is why it does not.
+  W8  one checkable claim and one not  -> exit 0, CLEAN_WITH_UNCHECKED
+  W9  records declaring no identity    -> exit 0, NO_CLAIMS, not CLEAN
+  W10 a stale pin whose old bytes
+      survive elsewhere in the tree    -> never agreement
+      This is the arm that justifies comparing against the NAMED path before
+      falling back to a content lookup. Reverse the order and W10 goes green
+      while a stale pin is called a match, which is the only direction of
+      error that matters here.
+  W11 a claim about a `.log` subject   -> findable, never a mismatch
+      From a real defect in this tool: the content index was built from a
+      list of eight suffixes, `.log` not among them, and a record naming its
+      own stdout blob correctly was reported as disagreeing with the script
+      beside it.
+  W6  a TRUE blob claim with no path
+      on the line                      -> MATCH_BY_CONTENT 1
+  W7  the same blob, one digit changed -> UNRESOLVED 1, MATCH_BY_CONTENT 0
+      The content lookup must not fall back to "near enough".
+
+    python3 -I record_identity_claims_validate.py
+"""
+import hashlib, os, subprocess, sys, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TOOL = HERE / 'record_identity_claims.py'
+BODY = b"print('subject')\n"
+SHA = hashlib.sha256(BODY).hexdigest()
+BLOB = hashlib.sha1(b'blob %d\0' % len(BODY) + BODY).hexdigest()
+
+
+def tree(record_text, with_subject=True):
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    if with_subject:
+        (d / 'subject.py').write_bytes(BODY)
+    (d / 'RECORD.md').write_text(record_text, encoding='utf-8')
+    return d
+
+
+def run(args):
+    p = subprocess.run([sys.executable, '-I', str(TOOL)] + [str(a) for a in args],
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def count(out, label):
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == label:
+            return int(parts[1])
+    return None
+
+
+def main():
+    arms = []
+
+    rc, out = run([])
+    arms.append(('W1 no argument', rc == 2 and 'UNVERIFIED' in out, rc, out[-60:].strip()))
+
+    empty = Path(tempfile.mkdtemp()) / 'empty'
+    empty.mkdir(parents=True)
+    rc, out = run([empty])
+    arms.append(('W2 root with no .md', rc == 2 and 'contributed no .md file' in out, rc, 'names the root'))
+
+    t = tree('subject.py: %s\n' % SHA)
+    rc, out = run([t])
+    arms.append(('W3 true sha256 claim', rc == 0 and count(out, 'MATCH') == 1, rc,
+                 'MATCH=%s' % count(out, 'MATCH')))
+
+    bad = SHA[:-1] + ('0' if SHA[-1] != '0' else '1')
+    t = tree('subject.py: %s\n' % bad)
+    rc, out = run([t])
+    arms.append(('W4 one hex digit changed', rc == 1 and count(out, 'MISMATCH') == 1, rc,
+                 'MISMATCH=%s' % count(out, 'MISMATCH')))
+
+    t = tree('absent_file.py: %s\n' % SHA, with_subject=False)
+    rc, out = run([t])
+    arms.append(('W5 only claim is unresolvable',
+                 rc == 2 and 'RESULT=UNVERIFIED' in out and count(out, 'MISMATCH') == 0,
+                 rc, 'UNRESOLVED=%s MISMATCH=%s' % (count(out, 'UNRESOLVED'), count(out, 'MISMATCH'))))
+
+    import hashlib as _h
+    other = _h.sha256(b'bytes no file in this tree holds\n').hexdigest()
+    d = tree('subject.py: %s\nabsent_file.py: %s\n' % (SHA, other))
+    rc, out = run([d])
+    arms.append(('W8 one checkable, one not', rc == 0 and 'CLEAN_WITH_UNCHECKED' in out, rc,
+                 'MATCH=%s UNRESOLVED=%s' % (count(out, 'MATCH'), count(out, 'UNRESOLVED'))))
+
+    d = tree('no identity is declared here at all\n')
+    rc, out = run([d])
+    arms.append(('W9 records declaring no identity', rc == 0 and 'RESULT=NO_CLAIMS' in out, rc,
+                 'no claim is not a pass'))
+
+    t = tree('Measured against Git blob %s for the increment.\n' % BLOB)
+    rc, out = run([t])
+    arms.append(('W6 true blob, no path on the line', count(out, 'MATCH_BY_CONTENT') == 1, rc,
+                 'MATCH_BY_CONTENT=%s' % count(out, 'MATCH_BY_CONTENT')))
+
+    badblob = BLOB[:-1] + ('0' if BLOB[-1] != '0' else '1')
+    t = tree('Measured against Git blob %s for the increment.\n' % badblob)
+    rc, out = run([t])
+    arms.append(('W7 blob one digit off',
+                 count(out, 'MATCH_BY_CONTENT') == 0 and count(out, 'UNRESOLVED') == 1, rc,
+                 'MATCH_BY_CONTENT=%s UNRESOLVED=%s'
+                 % (count(out, 'MATCH_BY_CONTENT'), count(out, 'UNRESOLVED'))))
+
+    # W10 -- the arm that justifies comparing against the NAMED path first. A
+    # stale pin whose old bytes survive elsewhere in the tree must not be
+    # reported as agreement.
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    (d / 'subject.py').write_bytes(b"print('moved on')\n")
+    (d / 'archive_copy.py').write_bytes(BODY)
+    (d / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out = run([d])
+    arms.append(('W10 stale pin, old bytes survive elsewhere',
+                 rc == 1 and count(out, 'MATCH') == 0 and count(out, 'MATCH_BY_CONTENT') == 0
+                 and count(out, 'MISATTRIBUTED_OR_STALE') == 1,
+                 rc, 'MATCH=%s MATCH_BY_CONTENT=%s MISATTRIBUTED_OR_STALE=%s'
+                 % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'),
+                    count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    # W11 -- the content index must cover every file, not a suffix list. A record
+    # naming its own stdout blob is correct, and an index blind to `.log` reports
+    # it as a mismatch against the script beside it.
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    (d / 'probe.py').write_bytes(b"print('p')\n")
+    (d / 'probe.log').write_bytes(BODY)
+    (d / 'RECORD.md').write_text(
+        'Ran `probe.py`; stdout Git blob `%s` matches the committed log.\n' % BLOB,
+        encoding='utf-8')
+    rc, out = run([d])
+    arms.append(('W11 identity of a .log subject is findable',
+                 count(out, 'MISMATCH') == 0 and
+                 (count(out, 'MATCH_BY_CONTENT') == 1 or count(out, 'MISATTRIBUTED_OR_STALE') == 1),
+                 rc, 'MISMATCH=%s MATCH_BY_CONTENT=%s MISATTRIBUTED_OR_STALE=%s'
+                 % (count(out, 'MISMATCH'), count(out, 'MATCH_BY_CONTENT'),
+                    count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    width = max(len(a[0]) for a in arms)
+    inert = 0
+    for name, ok, rc, detail in arms:
+        if not ok:
+            inert += 1
+        print('[%s] %-*s exit=%s  %s' % ('ok  ' if ok else 'FAIL', width, name, rc, detail))
+    print()
+    print('ARMS %d  FIRED %d  INERT %d' % (len(arms), len(arms) - inert, inert))
+    if inert:
+        print('RESULT=NOT_LOAD_BEARING -- the checker is not evidence until every arm fires.')
+        return 1
+    print('RESULT=DISCRIMINATING on all %d arms.' % len(arms))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
