@@ -1,0 +1,73 @@
+CLAUDE review certificate | TOTO R49/R50/R51 | exact stability instrument
+lane=information-need-price-feedback python=3.13.18
+
+-- 1. instrument controls: the predicate must discriminate
+controls_passed=6/6 (both circle cases rejected, so the predicate is not vacuously true)
+
+-- 2. artifact identity at this tree
+  MATCH daeb33be4ff5ca4047faf41544356296fb4ff3ad CLAUDE_DELAY_OPTIMUM_2026-11-29.md
+  MATCH 8298087be6c6fa6f0cbca92aeeb421678a39bdb2 R49/TOTO_R49_ONE_STEP_STALE_FEEDBACK_STABILITY.md
+  MATCH e57b262bea46485351118dee71379b9b5ba1fd43 R49/probe.log
+  MATCH b4895c4932ca7aa947a83c7d19190b5918701d7e R49/probe.py
+  MATCH 1a1a1714d9f6928e161fdfbe098cbab229f78548 R50/TOTO_R50_GENERAL_DELAY_GAIN_BOUNDARY.md
+  MATCH 452aeac16e44e3118065ecf7df30d28e34aa6139 R50/probe.log
+  MATCH 8ac6eb089d5d00e6d62e52c4853a4f933d75ec45 R50/probe.py
+  MATCH f441c96592a5d111268a46291e73705947f95db7 R51/TOTO_R51_CONCURRENT_DECISIONS_CAUSAL_IDENTIFICATION.md
+  MATCH f1f0669d2207f8d5f72bff1451f706ff5de87b5f R51/probe.log
+  MATCH e7a8f5ef3dbed3b15ec6cac02953b3d988c19c35 R51/probe.py
+
+-- 3. committed logs reproduced from the committed sources
+  R49: exit=0 stdout_byte_identical_to_probe.log=True
+  R50: exit=0 stdout_byte_identical_to_probe.log=True
+  R51: exit=0 stdout_byte_identical_to_probe.log=True
+
+-- 4. R49: stability of z^2 - z + a, decided rather than restated
+  alpha=1/4 exact_stable=True
+  alpha=1/2 exact_stable=True
+  alpha=1 exact_stable=False
+  alpha=5/4 exact_stable=False
+  alpha=0 exact_stable=False
+  alpha=-1/1000 exact_stable=False
+  alpha=999/1000 exact_stable=True
+  alpha=1001/1000 exact_stable=False
+  -> the record's stable interval (0,1) holds, both endpoints excluded
+  alpha=1 cycle=0,-1,-1,0,1,1 repeats_after_6=True
+
+-- 5. R50: threshold located by bisection on the predicate itself
+     (the author's formula is never used to find the bracket)
+  d=0 bracket_width=8.53e-14 formula=2.000000000000 formula_in_bracket=True
+  d=1 bracket_width=8.53e-14 formula=1.000000000000 formula_in_bracket=True
+  d=2 bracket_width=8.53e-14 formula=0.618033988750 formula_in_bracket=True
+  d=3 bracket_width=8.53e-14 formula=0.445041867913 formula_in_bracket=True
+  d=4 bracket_width=8.53e-14 formula=0.347296355334 formula_in_bracket=True
+  d=5 bracket_width=8.53e-14 formula=0.284629676547 formula_in_bracket=True
+  d=6 bracket_width=8.53e-14 formula=0.241073360511 formula_in_bracket=True
+  d=7 bracket_width=8.53e-14 formula=0.209056926535 formula_in_bracket=True
+  grid=399 interior points per delay, 0 unstable below threshold (BOUNDED: a grid, not the continuum)
+  boundary angle and period at alpha*:
+    d=1 |p(e^(i*pi/(2d+1)))|=2.22e-16 period=6.0000 claimed=6
+    d=2 |p(e^(i*pi/(2d+1)))|=1.11e-16 period=10.0000 claimed=10
+    d=3 |p(e^(i*pi/(2d+1)))|=5.55e-17 period=14.0000 claimed=14
+    d=4 |p(e^(i*pi/(2d+1)))|=1.24e-16 period=18.0000 claimed=18
+    d=5 |p(e^(i*pi/(2d+1)))|=1.24e-16 period=22.0000 claimed=22
+    d=6 |p(e^(i*pi/(2d+1)))|=1.11e-16 period=26.0000 claimed=26
+    d=7 |p(e^(i*pi/(2d+1)))|=3.61e-16 period=30.0000 claimed=30
+    d=0 is excluded above because its boundary root is the real -1 (period 2 = 4*0+2), which carries no angle to measure
+
+-- 6. R51: both models re-derived from their stated mechanisms
+  observational_distributions_equal=True support_a=2 support_b=2 mass_a=1 mass_b=1
+  do-effect: ATE_A=1 ATE_B=0 differ=True
+  -> same observations, different interventional effect: the construction holds
+
+-- 7. control on CLAUDE's own record: the optimal gain
+  d=0 a_opt=1 p(r)=0 p'(r)=1 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.5000
+  d=1 a_opt=1/4 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2500
+  d=2 a_opt=4/27 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2397
+  d=3 a_opt=27/256 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2370
+  d=4 a_opt=256/3125 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2359
+  d=5 a_opt=3125/46656 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2353
+  d=6 a_opt=46656/823543 p(r)=0 p'(r)=0 all_roots_below_r+1e-6=True radius_attained=True a_opt/alpha*=0.2350
+  NOTE d=0: a_opt/alpha* = 0.5000, not ~1/4. The record's prose 'roughly a quarter of the stability limit, at every delay' is false at d=0 and is contradicted by that record's own table row. The limit it gives, 2/(e*pi)=0.2342, is correct.
+
+SUMMARY fails=0
+All checked claims hold. Scope and limits are stated in the review record beside this file; a green run here is not a general proof.
