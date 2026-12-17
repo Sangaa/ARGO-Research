@@ -31,6 +31,15 @@ it reaches any other -- including the harmless-looking ones.
       W13-W15 are why a stored log can be replayed at all: print a constant, or
       print an argument, and W15 goes green while the log claims a tree it
       never read.
+  W16 the run's own output stored in
+      the tree, with --exclude         -> identity unchanged; and WITHOUT the
+                                          exclusion it must differ, or the
+                                          exclusion is doing nothing
+  W17 two roots sharing a relative
+      path, contents swapped           -> identity changes with the verdict
+      W16 and W17 are both from the Codex review of #479, both reproduced at
+      `1dcf4747` before they were fixed, and both are cases where the digest
+      agreed while the tree or the verdict did not.
   W11 a claim about a `.log` subject   -> findable, never a mismatch
       From a real defect in this tool: the content index was built from a
       list of eight suffixes, `.log` not among them, and a record naming its
@@ -210,6 +219,47 @@ def main():
     rc, out_d = run([base])
     arms.append(('W15 identity moves when the tree moves', digest(out_d) not in (None, d_a),
                  rc, 'was %s now %s' % ((d_a or '?')[:8], (digest(out_d) or 'ABSENT')[:8])))
+
+    # W16 -- the published identity must survive storing this run's own output
+    # inside the tree it scans. Found by Codex review of #479 and reproduced
+    # before it was fixed: at commit 1dcf4747 the committed log stated
+    # ca71829d... and replaying that exact checkout stated 64a16c45...
+    base = Path(tempfile.mkdtemp()) / 'tree'
+    base.mkdir(parents=True)
+    (base / 'subject.py').write_bytes(BODY)
+    (base / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    (base / 'run.log').write_bytes(b'')
+    rc, out = run(['--exclude', 'run.log', base])
+    first = digest(out)
+    (base / 'run.log').write_text(out, encoding='utf-8')
+    rc, out2 = run(['--exclude', 'run.log', base])
+    without = digest(run([base])[1])
+    (base / 'run.log').write_text(out2, encoding='utf-8')
+    rc, out3 = run(['--exclude', 'run.log', base])
+    arms.append(('W16 identity survives storing the run output',
+                 first is not None and first == digest(out2) == digest(out3)
+                 and without != first,
+                 rc, 'excluded=%s twice-stored=%s; unexcluded differs=%s'
+                 % ((first or '?')[:8], (digest(out3) or '?')[:8], without != first)))
+
+    # W17 -- two roots holding the same relative path must not collapse. Also
+    # from the #479 review: without the argument ordinal, swapping the two
+    # subjects left the digest unchanged while the verdict moved CLEAN ->
+    # NEEDS_READING.
+    two = Path(tempfile.mkdtemp())
+    (two / 'a').mkdir(); (two / 'b').mkdir()
+    (two / 'a' / 'subject.py').write_bytes(BODY)
+    (two / 'b' / 'subject.py').write_bytes(b"print('other')\n")
+    (two / 'a' / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out_before = run([two / 'a', two / 'b'])
+    (two / 'a' / 'subject.py').write_bytes(b"print('other')\n")
+    (two / 'b' / 'subject.py').write_bytes(BODY)
+    rc, out_after = run([two / 'a', two / 'b'])
+    moved = 'RESULT=CLEAN' in out_before and 'NEEDS_READING' in out_after
+    arms.append(('W17 two roots, same relative path, contents swapped',
+                 moved and digest(out_before) != digest(out_after), rc,
+                 'verdict moved=%s digest moved=%s'
+                 % (moved, digest(out_before) != digest(out_after))))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
