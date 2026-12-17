@@ -276,6 +276,52 @@ jobs:
       - name: the parallel-surface check must itself discriminate
         run: python3 tools/parallel_surface_validate.py
 
+      # Five tools merged on 2026-12-16 and 2026-12-17 and none of them ran
+      # anywhere. A tool that exists and never runs is the same as no tool,
+      # which is the lesson written into parallel_surface.py the day before:
+      # an unread warning is the same as no warning.
+      #
+      # Only the VALIDATORS are wired. The repository-wide sweeps are not, on
+      # purpose: record_identity_claims is red on main right now --
+      # tools/cognitive_runtime_pilot/README.md pins SHA-256 values that are
+      # the first revision of two files changed five times since -- and making
+      # that a gate would block every other seat over a record whose author has
+      # not yet decided whether to re-run and re-pin or to mark the revision it
+      # describes. That decision is theirs, so the sweep stays a thing a person
+      # runs until it is made.
+      - name: the printed-identity checker must itself discriminate
+        run: python3 tools/printed_identity_claims_validate.py
+
+      - name: the record-identity checker must itself discriminate
+        run: python3 tools/record_identity_claims_validate.py
+
+      - name: the vacuous-count gate must itself discriminate
+        run: python3 tools/vacuous_count_comparison_validate.py
+
+      - name: the handler-fallthrough sweep must itself discriminate
+        run: python3 tools/handler_fallthrough_validate.py
+
+      - name: the provenance-declaration census must itself discriminate
+        run: python3 tools/review_provenance_declared_validate.py
+
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
+      - name: the table-growth arm must itself discriminate
+        run: python3 tools/table_growth_arm_validate.py
+
+      # These two were never named here at all. They were being run only by a
+      # local loop over tools/*_validate.py, and reports of "the full gate" in
+      # this seat's own commit messages meant that loop, not this workflow --
+      # which is a provenance error of exactly the kind these tools check, made
+      # by the seat that wrote them. Found 2026-12-17 by counting what the
+      # workflow actually names against what is on disk.
+      - name: the isolated-reproducibility checker must itself discriminate
+        run: python3 tools/check_isolated_reproducibility_validate.py
+
+      - name: the short-circuit guard checker must itself discriminate
+        run: python3 tools/short_circuit_guards_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
