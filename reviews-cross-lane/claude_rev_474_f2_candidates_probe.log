@@ -1,0 +1,25 @@
+# Driven 2026-12-17 against ARGO-Research main a7166675ea77 (#474 merged 10:44:16Z).
+# Candidate 1 of 2
+module driven            : tools/cognitive_runtime_pilot/runtime.py
+receipts through complete: 76
+undeclared exceptions    : 0
+state/result inconsistent: 0
+
+F2_CANDIDATE_READ=NOT_REACHABLE
+SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
+exit=0
+
+# Candidate 2 of 2
+module driven            : tools/cognitive_runtime_pilot/baseline/runtime.py
+receipts through complete: 76
+undeclared exceptions    : 0
+state/result inconsistent: 0
+
+F2_CANDIDATE_READ=NOT_REACHABLE
+SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
+exit=0
+
+# Positive control: one site changed -- the build guard's int check removed.
+# 9 undeclared exceptions, exit 1. Reproduce by deleting
+#   type(result) is dict and type(result.get('value')) is int and result['value']==payload['n']**2
+# from the kind=='build' condition. Mutant not committed.
