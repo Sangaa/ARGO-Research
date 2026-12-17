@@ -1,0 +1,24 @@
+1. the two deposited starts
+   n=4  even  01 12 23 | 03 02 13
+         balls=12  claimed=12  closed form=12  OK
+   n=5  odd   01 12 23 34 | 03 02 04 14 13 24
+         balls=19  claimed=19  closed form=19  OK
+
+2. iterate the construction, both families, to n=29
+   even: sizes 4..28  every size equals the closed form
+   odd: sizes 5..29  every size equals the closed form
+   mismatches: none
+
+3. the gain per round is exactly 4n+2
+   deviations: none
+
+4. their implementation control: 6 -> 8 leading with the isolated vertex 4
+   got (8, 55), claimed (8, 55); correct order gives 56  REPRODUCED
+
+5. the four recounted witnesses
+   n=6: construction 30, reported 30, closed form 30  agree
+   n=7: construction 41, reported 41, closed form 41  agree
+   n=8: construction 56, reported 56, closed form 56  agree
+   n=9: construction 71, reported 71, closed form 71  agree
+
+RESULT=PASS
