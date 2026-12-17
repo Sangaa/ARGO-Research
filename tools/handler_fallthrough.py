@@ -84,11 +84,32 @@ def _call_name(node):
     return None
 
 
+COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _outside_comprehensions(root):
+    """Nodes of `root`, skipping comprehension bodies -- their own scope.
+
+    `witness.assess(repo, *(claim[k] for k in keys))` binds `k` only inside the
+    generator expression, so a later `for k in keys` elsewhere is unrelated.
+    Measured false positive of this tool's own second revision, found by reading
+    its flags at source, 2026-12-17.
+    """
+    stack, out = [root], []
+    while stack:
+        n = stack.pop()
+        if isinstance(n, COMPREHENSIONS):
+            continue
+        out.append(n)
+        stack.extend(ast.iter_child_nodes(n))
+    return out
+
+
 def _bound_names(stmts):
     """Names this list of statements can bind, looked at as a whole."""
     out = set()
     for s in stmts:
-        for n in ast.walk(s):
+        for n in _outside_comprehensions(s):
             if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
                 out.add(n.id)
             elif isinstance(n, ast.NamedExpr) and isinstance(n.target, ast.Name):
@@ -99,6 +120,44 @@ def _bound_names(stmts):
             elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 out.add(n.name)
     return out
+
+
+DEFINITE_BIND = (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Import,
+                 ast.ImportFrom, ast.For, ast.AsyncFor, ast.With, ast.AsyncWith,
+                 ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+def _definitely_binds(s, name):
+    """Does this statement bind `name` on EVERY path through itself?
+
+    Only a top-level binding counts. A binding nested inside an `if`, a `try`,
+    a handler or a loop body may not happen, so it cannot be used to argue that
+    a later read is safe -- possible is not definite.
+    """
+    if not isinstance(s, DEFINITE_BIND):
+        return False
+    targets = []
+    if isinstance(s, ast.Assign):
+        targets = list(s.targets)
+    elif isinstance(s, (ast.AnnAssign, ast.AugAssign)):
+        targets = [s.target]
+    elif isinstance(s, (ast.For, ast.AsyncFor)):
+        targets = [s.target]
+    elif isinstance(s, (ast.With, ast.AsyncWith)):
+        targets = [it.optional_vars for it in s.items if it.optional_vars]
+    elif isinstance(s, (ast.Import, ast.ImportFrom)):
+        return any((a.asname or a.name).split('.')[0] == name for a in s.names)
+    elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        # `try: from numba import njit / except Exception: def njit(...)` is the
+        # commonest correct shape in this repository's numerical code: the
+        # handler SUPPLIES the fallback. Measured false positive of this tool's
+        # own second revision, found by reading its flags at source, 2026-12-17.
+        return s.name == name
+    for t in targets:
+        for n in ast.walk(t):
+            if isinstance(n, ast.Name) and n.id == name:
+                return True
+    return False
 
 
 BLOCK_FIELDS = ('body', 'orelse', 'finalbody', 'handlers')
@@ -123,35 +182,98 @@ def _header_nodes(s):
     return out
 
 
-def _first_live_read(stmts, name):
-    """Line where `name` is first READ in these statements, or None.
+def _bound_before(scope_body, try_stmt):
+    """Names bound EARLIER in the scope than this `try`, by source position.
 
-    A read that happens after the name has been re-bound in the same block is a
-    read of the NEW binding, not of the one the `try` made. Measured false
-    positive, found by this tool's own sweep before it shipped, 2026-12-17:
-    `polygon-lattice-walks/reviews/claude_rev_toto_r14_r15_probe.py` binds `d`
-    inside a `try` and then re-binds it as a `for` target 10 lines later; every
-    later read belongs to the loop. Scanning for the word alone reports that as
-    a defect, which is the regex-is-not-a-parse error in a different costume.
+    Bindings from enclosing blocks count -- `result = None` two lines above the
+    `if` that holds the `try` makes a later read stale rather than unbound --
+    but a binding that comes AFTER the `try` does not, which is the whole
+    difference between F1 and F2. Position is the cheap proxy for reachability
+    here; it decides the symptom label only, never whether a flag is raised.
+    """
+    cut = getattr(try_stmt, 'lineno', 0)
+    out = set()
+    for st in scope_body:
+        if st is try_stmt:
+            continue
+        for n in _outside_comprehensions(st):
+            if getattr(n, 'lineno', 10 ** 9) >= cut:
+                continue
+            if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+                out.add(n.id)
+            elif isinstance(n, ast.NamedExpr) and isinstance(n.target, ast.Name):
+                out.add(n.target.id)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                for a in n.names:
+                    out.add((a.asname or a.name).split('.')[0])
+            elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                out.add(n.name)
+    return out
+
+
+def _nested_blocks(s):
+    """The statement lists nested inside this statement, its own scope aside."""
+    if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return []
+    out = []
+    for field in ('body', 'orelse', 'finalbody'):
+        sub = getattr(s, field, None)
+        if isinstance(sub, list) and sub:
+            out.append(sub)
+    for h in getattr(s, 'handlers', []) or []:
+        if h.body:
+            out.append(h.body)
+    return out
+
+
+def _load_line(root, name):
+    """Lowest line where `name` is READ in this subtree, comprehensions aside."""
+    best = None
+    for n in _outside_comprehensions(root):
+        if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load):
+            ln = getattr(n, 'lineno', None)
+            if ln is not None and (best is None or ln < best):
+                best = ln
+    return best
+
+
+def _first_live_read(stmts, name):
+    """Line where `name` is first read while the `try`'s binding still stands.
+
+    Walked block by block rather than by a flat `ast.walk`, because a nested
+    block may re-bind the name before reading it. Two measured false positives of
+    this tool's own revisions drove each half, both found by reading its flags at
+    source rather than by argument, 2026-12-17:
+
+      * a later `with open(...) as fh:` re-binds `fh` inside a `with` block, so
+        `fh.write(...)` beneath it is the NEW binding
+        (`claude_rev_horus_r01c_r03_bounds.py`);
+      * a re-binding that is itself conditional -- `if recover: tree = None` --
+        does NOT make the later read safe, so it must not stop the scan
+        (reported by an external reviewer on PR #474).
+
+    A definite binding ends this path; a conditional one does not.
     """
     for s in stmts:
-        rebinds = name in _bound_names([s])
-        # When a statement re-binds the name, only its HEADER is evaluated with
-        # the old binding still in force. `for a, b, c, d in product(...)` binds
-        # `d` before its body runs, so every `d` in the body is the loop's.
-        scope = _header_nodes(s) if rebinds else [s]
-        read_line = None
-        for part in scope:
-            for n in ast.walk(part):
-                if isinstance(n, ast.Name) and n.id == name \
-                        and isinstance(n.ctx, ast.Load):
-                    ln = getattr(n, 'lineno', None)
-                    if ln is not None and (read_line is None or ln < read_line):
-                        read_line = ln
-        if read_line is not None:
-            return read_line                    # read before any re-binding
-        if rebinds:
-            return None                         # re-bound before ever being read
+        ln = None
+        for part in _header_nodes(s):           # evaluated before s binds
+            found = _load_line(part, name)
+            if found is not None and (ln is None or found < ln):
+                ln = found
+        if ln is not None:
+            return ln
+        if _definitely_binds(s, name):
+            return None                         # this path is re-bound
+        nested = _nested_blocks(s)
+        if nested:
+            for blk in nested:
+                found = _first_live_read(blk, name)
+                if found is not None:
+                    return found
+        else:
+            found = _load_line(s, name)
+            if found is not None:
+                return found
     return None
 
 
@@ -162,6 +284,20 @@ def _read_names(stmts):
             if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
                 out.add(n.id)
     return out
+
+
+def _contains_return(fn):
+    """A `return` on any path of this function, nested definitions excluded."""
+    stack = list(fn.body)
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(n, ast.Return):
+            return True
+        for child in ast.iter_child_nodes(n):
+            stack.append(child)
+    return False
 
 
 def _has_break(loop):
@@ -176,18 +312,33 @@ class Terminates:
     """Does a block always leave? Module-local helpers resolved by fixpoint."""
 
     def __init__(self, tree):
-        self.funcs = {}
+        self.funcs, self.coroutines, self.async_funcs = {}, set(), {}
         for n in ast.walk(tree):
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if isinstance(n, ast.AsyncFunctionDef):
+                self.async_funcs.setdefault(n.name, n)
+                # Calling an async def without awaiting it only CREATES a
+                # coroutine; its body never runs, so a `raise` or `sys.exit`
+                # inside it leaves nothing. Reported by an external reviewer on
+                # PR #474 and reproduced before it was accepted, 2026-12-17.
+                self.coroutines.add(n.name)
+            elif isinstance(n, ast.FunctionDef):
                 self.funcs.setdefault(n.name, n)
         self.memo = {}
 
     def _exits_via_call(self, node, stack):
+        if isinstance(node, ast.Await):
+            # `await refuse()` DOES run the body, unlike a bare `refuse()`.
+            inner = _call_name(node.value)
+            if inner is not None and inner[0] == '' and inner[1] in self.async_funcs:
+                return self.func_leaves(inner[1], stack, self.async_funcs)
+            return UNDECIDED
         name = _call_name(node)
         if name is None:
             return UNDECIDED
         if name in EXITERS or (name[0] == '' and name[1] in BARE_EXITERS):
             return LEAVES
+        if name[0] == '' and name[1] in self.coroutines:
+            return FALLS                        # a coroutine object, not a run
         if name[0] == '' and name[1] in self.funcs:
             return self.func_leaves(name[1], stack)
         if name[0] == '' and name[1] in RETURNS:
@@ -198,17 +349,26 @@ class Terminates:
         # here would invent a flag; saying LEAVES would hide one.
         return UNDECIDED
 
-    def func_leaves(self, fname, stack=()):
+    def func_leaves(self, fname, stack=(), table=None):
+        table = self.funcs if table is None else table
+        key = (id(table), fname)
         if fname in stack:                      # recursion: not decided here
             return UNDECIDED
-        if fname in self.memo:
-            return self.memo[fname]
-        fn = self.funcs[fname]
-        self.memo[fname] = UNDECIDED            # guard against re-entry
+        if key in self.memo:
+            return self.memo[key]
+        fn = table[fname]
+        self.memo[key] = UNDECIDED              # guard against re-entry
         # Inside a called function, `return` hands control BACK to the caller, so
-        # it does not leave the caller's block. Only raising or exiting does.
-        self.memo[fname] = self.block(fn.body, stack + (fname,), ret_leaves=False)
-        return self.memo[fname]
+        # it does not leave the caller's block. A helper that CAN return on any
+        # path therefore cannot be claimed to always leave, even if another path
+        # exits: `if not fatal: return` followed by `sys.exit(2)` returns to its
+        # caller whenever `fatal` is false. Reported by an external reviewer on
+        # PR #474 and reproduced before it was accepted, 2026-12-17.
+        if _contains_return(fn):
+            self.memo[key] = FALLS
+            return self.memo[key]
+        self.memo[key] = self.block(fn.body, stack + (fname,), ret_leaves=False)
+        return self.memo[key]
 
     def block(self, stmts, stack=(), ret_leaves=True):
         if not stmts:
@@ -269,21 +429,29 @@ def _scopes(tree):
 
 
 def _blocks(body):
-    """Every statement list reachable from a scope body, with its loop depth."""
-    stack = [(body, 0)]
+    """Every statement list in a scope, with its loop depth and its TAIL.
+
+    The tail is what runs after this block finishes, inside the same scope. A
+    `try` that is the last statement of an `if` body has no sibling after it,
+    but the statements following the `if` still read whatever it bound -- so
+    without the tail those instances are reported CLEAN. Reported by an external
+    reviewer on PR #474 and reproduced before it was accepted, 2026-12-17.
+    """
+    stack = [(body, 0, [])]
     while stack:
-        blk, depth = stack.pop()
-        yield blk, depth
-        for s in blk:
+        blk, depth, tail = stack.pop()
+        yield blk, depth, tail
+        for i, s in enumerate(blk):
             if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 continue                        # its own scope
             d = depth + 1 if isinstance(s, (ast.For, ast.While, ast.AsyncFor)) else depth
+            sub_tail = list(blk[i + 1:]) + list(tail)
             for field in ('body', 'orelse', 'finalbody'):
                 sub = getattr(s, field, None)
                 if isinstance(sub, list) and sub:
-                    stack.append((sub, d))
+                    stack.append((sub, d, sub_tail))
             for h in getattr(s, 'handlers', []) or []:
-                stack.append((h.body, d))
+                stack.append((h.body, d, sub_tail))
 
 
 def scan_tree(tree):
@@ -291,11 +459,11 @@ def scan_tree(tree):
     term = Terminates(tree)
     out, undecided = [], []
     for scope, body in _scopes(tree):
-        for blk, depth in _blocks(body):
+        for blk, depth, tail in _blocks(body):
             for i, s in enumerate(blk):
                 if not isinstance(s, ast.Try):
                     continue
-                after = blk[i + 1:]
+                after = list(blk[i + 1:]) + list(tail)
                 if not after:
                     continue
                 read_after = _read_names(after)
@@ -304,7 +472,12 @@ def scan_tree(tree):
                 in_try = _bound_names(s.body) & read_after
                 if not in_try:
                     continue
-                before = _bound_names(blk[:i])
+                # Bindings from ENCLOSING blocks count too: `result = None`
+                # before an `if` that contains the `try` makes the later read
+                # stale, not unbound. Measured mislabelling of this tool's own
+                # second revision (`cognitive_runtime_pilot/runtime.py` was
+                # called F1 when its name is bound two lines above the `if`).
+                before = _bound_before(body, s)
                 # a parameter is bound on entry, so it is never unbound
                 params = set()
                 if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -317,7 +490,8 @@ def scan_tree(tree):
                         params.add(a.kwarg.arg)
                 for h in s.handlers:
                     verdict = term.block(h.body)
-                    hbound = _bound_names(h.body)
+                    hbound = {n for st in h.body for n in _bound_names([st])
+                              if _definitely_binds(st, n)}
                     live = {}
                     for n in sorted(in_try):
                         if n in hbound:
@@ -358,7 +532,22 @@ def scan_file(path):
 
 
 def _walk_roots(roots):
-    files, missing, empty = [], [], []
+    """(files, missing roots, empty roots, traversal errors).
+
+    `os.walk` discards a directory it cannot list unless an `onerror` callback
+    is given, so a root holding one readable file and one unreadable directory
+    enumerates cleanly and the scan then reports CLEAN over files nobody read --
+    the exact silence this detector exists to refuse, in the detector itself.
+    Reported by an external reviewer on PR #474, reproduced under an
+    unprivileged uid with a one-variable control (the subdirectory's mode),
+    2026-12-17.
+    """
+    files, missing, empty, errors = [], [], [], []
+
+    def on_walk_error(exc):
+        errors.append('%s: %s' % (getattr(exc, 'filename', '?'),
+                                  type(exc).__name__))
+
     for r in roots:
         if not os.path.exists(r):
             missing.append(r)
@@ -368,7 +557,7 @@ def _walk_roots(roots):
             if r.endswith('.py'):
                 found.append(r)
         else:
-            for dirpath, dirnames, filenames in os.walk(r):
+            for dirpath, dirnames, filenames in os.walk(r, onerror=on_walk_error):
                 dirnames[:] = [d for d in sorted(dirnames)
                                if d not in ('.git', '__pycache__')]
                 for fn in sorted(filenames):
@@ -377,7 +566,7 @@ def _walk_roots(roots):
         if not found:
             empty.append(r)
         files.extend(found)
-    return sorted(set(files)), missing, empty
+    return sorted(set(files)), missing, empty, errors
 
 
 def main(argv):
@@ -386,7 +575,7 @@ def main(argv):
         print('UNVERIFIED: usage: %s ROOT [ROOT ...]' % os.path.basename(argv[0]))
         print('A scan with no named root is not an absence result.')
         return 2
-    files, missing, empty = _walk_roots(roots)
+    files, missing, empty, walk_errors = _walk_roots(roots)
     flagged, undecided, unreadable, scanned = [], [], [], 0
     for p in files:
         try:
@@ -411,6 +600,13 @@ def main(argv):
     # silent about WHICH root contributed nothing is the same silence this
     # detector exists to refuse -- caught by handler_fallthrough_validate.py
     # before this tool was published, 2026-12-17.
+    if walk_errors:
+        print('UNVERIFIED: %d director%s could not be read, so a clean result'
+              ' would cover files nobody read:'
+              % (len(walk_errors), 'y' if len(walk_errors) == 1 else 'ies'))
+        for e in walk_errors:
+            print('   %s' % e)
+        return 2
     if missing or empty:
         for r in missing:
             print('UNVERIFIED: named root does not exist: %s' % r)

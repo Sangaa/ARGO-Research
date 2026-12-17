@@ -9,12 +9,18 @@
   PASS  fixture safe_binds_none.py   [expected silence, got silence]
   PASS  fixture safe_helper_exits.py   [expected silence, got silence]
   PASS  fixture safe_else_clause.py   [expected silence, got silence]
+  PASS  fixture r474_conditional_rebind.py   [expected F1, got F1]
+  PASS  fixture r474_helper_returns_early.py   [expected F1, got F1]
+  PASS  fixture r474_read_in_enclosing_block.py   [expected F1, got F1]
+  PASS  fixture r474_bare_async_call.py   [expected F1, got F1]
+  PASS  fixture r474_conditional_handler_bind.py   [expected F1, got F1]
+  PASS  fixture safe_awaited_async_raise.py   [expected silence, got silence]
   PASS  fixture safe_rebound_target.py   [expected silence, got silence]
   PASS  a corpus containing real instances exits 1   [exit 1]
 
 == 2. the separation is non-trivial in both directions ==
-  PASS  every defective fixture flagged, and only those   [5 of 5]
-  PASS  every look-alike left silent   [5 of 5]
+  PASS  every defective fixture flagged, and only those   [10 of 10]
+  PASS  every look-alike left silent   [6 of 6]
   PASS  both sides of the partition are non-empty, so it discriminates
 
 == 3. refusals: a verdict needs something to have been read ==
@@ -23,10 +29,14 @@
   PASS  a named root that does not exist is UNVERIFIED and is named   [exit 2]
   PASS  a file that will not parse is UNVERIFIED, never CLEAN -- the rule this detector exists to enforce, applied to itself   [exit 2]
 
+== 3a. a directory that could not be read is UNVERIFIED, never CLEAN ==
+  PASS  os.walk is given an onerror callback, so a traversal failure is not discarded (structural; holds at any uid)
+  NOT RUN  the behavioural traversal arm needs an unprivileged uid; running as root, chmod 000 does not deny this process. Reproduced by hand under uid 65534 and recorded in CLAUDE_HANDLER_FALLTHROUGH_SWEEP_2026-12-17.md.
+
 == 4. must fail: a detector forced to a constant verdict is caught ==
-  PASS  a detector that flags everything fails arm 1 of this file   [11 flagged, 5 expected]
-  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 5 expected]
+  PASS  a detector that flags everything fails arm 1 of this file   [17 flagged, 10 expected]
+  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 10 expected]
 
 HANDLER_FALLTHROUGH_VALIDATE=PASS
-  fixtures 11; defective 5; look-alikes 5; constant-verdict mutants caught 2 of 2
-SCOPE: this bounds the separation of eleven constructed fixtures and the detector's four refusal paths. It does not vouch for any count taken over real code; each such flag must still be read at source.
+  fixtures 17; defective 10; look-alikes 6; constant-verdict mutants caught 2 of 2
+SCOPE: this bounds the separation of the 17 constructed fixtures above and the detector's refusal paths. A count typed into prose goes stale the moment the corpus moves, so this one is derived. It does not vouch for any count taken over real code; each such flag must still be read at source.

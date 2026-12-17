@@ -9,7 +9,7 @@
                 no classification at all
 
 SCOPE. This bounds ONE thing: that the detector's three flag classes separate
-eleven fixtures whose correct verdict is known by construction, and that a
+the fixtures below, whose correct verdict is known by construction, and that a
 detector which answers the same thing for every input fails this file. It does
 NOT bound the detector over real code, and it is NOT cover for the two findings
 the sweep reported -- those were each read at source, and this file does not
@@ -142,6 +142,72 @@ def go(p):
     else:
         print(len(tree.body))
 ''', None),
+    # The five shapes an external reviewer reported on PR #474, 2026-12-17.
+    # Each was reproduced at run time (all four raise UnboundLocalError) before
+    # it was accepted, and each was reported CLEAN by the detector's first
+    # published revision. They are arms now so a regression goes red.
+    ('r474_conditional_rebind.py', '''
+def go(recover):
+    try:
+        tree = int('bad')
+    except ValueError:
+        pass
+    if recover:
+        tree = None
+    return tree
+''', 'F1'),
+    ('r474_helper_returns_early.py', '''
+import sys
+def note(fatal=False):
+    if not fatal:
+        return
+    sys.exit(2)
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        note()
+    return tree
+''', 'F1'),
+    ('r474_read_in_enclosing_block.py', '''
+def go(enabled):
+    if enabled:
+        try:
+            tree = int('bad')
+        except ValueError:
+            pass
+    return tree
+''', 'F1'),
+    ('r474_bare_async_call.py', '''
+async def refuse():
+    raise RuntimeError('stop')
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refuse()
+    return tree
+''', 'F1'),
+    ('r474_conditional_handler_bind.py', '''
+def go(p, recover):
+    try:
+        tree = int(p)
+    except ValueError:
+        if recover:
+            tree = None
+    return tree
+''', 'F1'),
+    ('safe_awaited_async_raise.py', '''
+import asyncio
+async def refuse():
+    raise RuntimeError('stop')
+async def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        await refuse()
+    return tree
+''', None),
     ('safe_rebound_target.py', '''
 import ast
 from itertools import product
@@ -257,6 +323,34 @@ def main(argv):
             'this detector exists to enforce, applied to itself',
             'exit %d' % r.returncode)
 
+    print('\n== 3a. a directory that could not be read is UNVERIFIED, never CLEAN ==')
+    say('onerror=' in detector_src,
+        'os.walk is given an onerror callback, so a traversal failure is not '
+        'discarded (structural; holds at any uid)')
+    if os.geteuid() == 0:
+        print('  NOT RUN  the behavioural traversal arm needs an unprivileged '
+              'uid; running as root, chmod 000 does not deny this process. '
+              'Reproduced by hand under uid 65534 and recorded in '
+              'CLAUDE_HANDLER_FALLTHROUGH_SWEEP_2026-12-17.md.')
+    else:
+        with tempfile.TemporaryDirectory() as troot:
+            sub = os.path.join(troot, 'sub')
+            os.mkdir(sub)
+            with open(os.path.join(troot, 'ok.py'), 'w', encoding='utf-8') as fh:
+                fh.write('x = 1\n')
+            with open(os.path.join(sub, 'broken.py'), 'w', encoding='utf-8') as fh:
+                fh.write('def (:\n')
+            os.chmod(sub, 0)
+            try:
+                r = subprocess.run([sys.executable, '-I', '-B', detector, troot],
+                                   capture_output=True, text=True)
+                say(r.returncode == 2 and 'could not be read' in r.stdout,
+                    'a root with one readable file and one unreadable directory '
+                    'is UNVERIFIED and the directory is named',
+                    'exit %d' % r.returncode)
+            finally:
+                os.chmod(sub, 0o755)
+
     print('\n== 4. must fail: a detector forced to a constant verdict is caught ==')
     constants = [
         ('flags everything', "    return out, undecided",
@@ -291,9 +385,11 @@ def main(argv):
         for f in FAILS:
             print('  FAILED: %s' % f)
         return 1
-    print('SCOPE: this bounds the separation of eleven constructed fixtures and '
-          'the detector\'s four refusal paths. It does not vouch for any count '
-          'taken over real code; each such flag must still be read at source.')
+    print('SCOPE: this bounds the separation of the %d constructed fixtures above'
+          ' and the detector\'s refusal paths. A count typed into prose goes '
+          'stale the moment the corpus moves, so this one is derived. It does '
+          'not vouch for any count taken over real code; each such flag must '
+          'still be read at source.' % len(FIXTURES))
     return 0
 
 
