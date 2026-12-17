@@ -1,0 +1,11 @@
+R8 control under real rc 0
+R8 control under S236 rc 1
+R8 control under S236_239 rc 1
+R8 control under P_0_7_9 rc 1
+R8 control under isinstance rc 1
+R8 control under V rc 1
+R8 control under D1 rc 1
+R8 control under D2 rc 1
+R8 control under D2 with Z deleted rc 0
+R8 control under real with Z deleted rc 0
+PROBE AS FROZEN
