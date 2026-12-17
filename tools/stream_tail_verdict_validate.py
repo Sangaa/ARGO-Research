@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs thirty-six arms,
+find, so this file does two things. First it runs thirty-eight arms,
 each a fresh one-file git repository with one shape in it, and requires an exit code
-AND a named line. Then it MUTATES the subject twenty-one times, removing one
+AND a named line. Then it MUTATES the subject twenty-three times, removing one
 guarantee each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -334,6 +334,23 @@ def status():
 if status != 'OK':
     raise SystemExit(1)
 """
+COMP_IN_TEST = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+if [status for status in ['OK']]:
+    pass
+"""
+DEFAULT_EXPR = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+
+def f(status=(status != 'OK')):
+    pass
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -432,6 +449,13 @@ ARMS = [
     ('N35 a lambda body is not evaluated where it is written', {'a.py': LAMBDA_BODY}, 0,
      'RESULT=NONE_DECIDE'),
     ('N36 a def rebinds the name it reuses', {'a.py': DEF_REBINDS}, 0, 'RESULT=NONE_DECIDE'),
+    # N37/N38, both about WHERE a name resolves: a comprehension's own target is not
+    # the enclosing name of the same spelling, and a default expression is evaluated
+    # where the def is written, not inside it.
+    ('N37 a comprehension-local read is not a read of the enclosing name',
+     {'a.py': COMP_IN_TEST}, 0, 'RESULT=NONE_DECIDE'),
+    ('N38 a default expression decides in the enclosing frame', {'a.py': DEFAULT_EXPR}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -452,6 +476,16 @@ MUTATIONS = [
      # this run go red until the mapping was corrected. Each arm belongs under the
      # guarantee it actually rests on.
      ('N11',)),
+    ('a comprehension-local read resolves to the enclosing name',
+     '        shadowed = self._comp_locals(node)\n',
+     '        shadowed = set()\n',
+     ('N37',)),
+    ('defaults are read inside the function scope',
+     '        for d in list(a.defaults) + [k for k in a.kw_defaults if k is not None]:\n'
+     '            self.visit(d)\n',
+     '        for d in []:\n'
+     '            self.visit(d)\n',
+     ('N38',)),
     ('a write counts as a read',
      '            if not isinstance(sub.ctx, ast.Load):\n'
      '                continue\n',
@@ -479,9 +513,23 @@ MUTATIONS = [
      '            self.tail_names.pop(n, None)\n',
      '        pass\n',
      ('N13',)),
+    # This anchor is deliberately the whole classifying tail of _tail_lines. An earlier
+    # version anchored on `return out` plus the next `def`, and when a new helper was
+    # added that happened to end the same way, the anchor silently RE-TARGETED onto it:
+    # the mutation still applied, to the wrong function, and was inert. Nothing caught
+    # that except arm N14 staying green. An anchor that moves is reported; an anchor
+    # that re-aims is not, so it must be specific enough that it cannot.
     ('only the first tail in an expression counts',
-     '        return out\n\n    def _carried(self, node):',
-     '        return set(sorted(out)[:1])\n\n    def _carried(self, node):',
+     '            if is_stream_split(base, self.text_names):\n'
+     '                out.add(sub.lineno)\n'
+     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
+     '                out.add(sub.lineno)\n'
+     '        return out\n',
+     '            if is_stream_split(base, self.text_names):\n'
+     '                out.add(sub.lineno)\n'
+     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
+     '                out.add(sub.lineno)\n'
+     '        return set(sorted(out)[:1])\n',
      ('N14',)),
     ('an alias carries nothing',
      '        sites = self._tail_lines(src) | self._carried(src)\n',
@@ -533,8 +581,9 @@ MUTATIONS = [
      ('N23',)),
     ('a written name counts as a read',
      "            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)\n"
-     "                    and sub.id in self.tail_names):\n",
-     "            if isinstance(sub, ast.Name) and sub.id in self.tail_names:\n",
+     "                    and sub.id in self.tail_names and sub.id not in shadowed):\n",
+     "            if (isinstance(sub, ast.Name)\n"
+     "                    and sub.id in self.tail_names and sub.id not in shadowed):\n",
      ('N21',)),
     ('an augmented assignment drops the target provenance',
      '        if held and isinstance(node.target, ast.Name):\n'

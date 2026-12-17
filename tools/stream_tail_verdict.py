@@ -168,15 +168,31 @@ class Scan(ast.NodeVisitor):
         # A parameter named like a tracked outer name shadows it. Entering the frame
         # with the outer provenance still attached invents decisions about the outer
         # tail (arm N20, found while closing the binding-form class).
+        # Defaults, annotations and decorators are evaluated where the def is WRITTEN,
+        # in the enclosing frame, so they must be read before the parameters are
+        # cleared: `def f(status=(status != 'OK'))` really does compare the enclosing
+        # tail, and clearing first dropped that decision (arm N38).
+        a = node.args
+        for d in list(a.defaults) + [k for k in a.kw_defaults if k is not None]:
+            self.visit(d)
+        for ann in [x.annotation for x in a.posonlyargs + a.args + a.kwonlyargs
+                    if x.annotation is not None] + \
+                   ([a.vararg.annotation] if a.vararg is not None and a.vararg.annotation else []) + \
+                   ([a.kwarg.annotation] if a.kwarg is not None and a.kwarg.annotation else []) + \
+                   ([node.returns] if getattr(node, 'returns', None) is not None else []):
+            self.visit(ann)
+        for dec in getattr(node, 'decorator_list', []):
+            self.visit(dec)
         saved = self._save()
         if self._class_entry and self._class_entry[-1] is not None:
             self._restore(self._class_entry[-1])
         self._class_entry.append(None)
-        a = node.args
         self._clear([x.arg for x in a.posonlyargs + a.args + a.kwonlyargs]
                     + ([a.vararg.arg] if a.vararg else [])
                     + ([a.kwarg.arg] if a.kwarg else []))
-        self.generic_visit(node)
+        body = node.body if isinstance(node.body, list) else [node.body]
+        for stmt in body:
+            self.visit(stmt)
         self._class_entry.pop()
         self._restore(saved)
         # The def binds its own name in the ENCLOSING frame, and a function object is
@@ -317,15 +333,30 @@ class Scan(ast.NodeVisitor):
                 out.add(sub.lineno)
         return out
 
+    @staticmethod
+    def _comp_locals(node):
+        """Names a comprehension anywhere inside NODE binds locally. A read of one of
+        those is NOT a read of the enclosing name of the same spelling: with
+        `status = <tail>`, `if [status for status in ['OK']]:` reads the
+        comprehension's own `status` and invented a decision (arm N37)."""
+        out = set()
+        for sub in ast.walk(node):
+            if isinstance(sub, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+                for g in sub.generators:
+                    out |= {n.id for n in ast.walk(g.target)
+                            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+        return out
+
     def _carried(self, node):
         """The tail sites that names READ inside NODE carry. A name being written is
         not a read of its old value: `if (status := 'OK') != 'OK'` counts as a
         decision about `status`'s previous tail only if Store context is ignored,
         which invented one (arm N21, a regression from adding walrus support)."""
         out = set()
+        shadowed = self._comp_locals(node)
         for sub in self._walk_expr(node):
             if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)
-                    and sub.id in self.tail_names):
+                    and sub.id in self.tail_names and sub.id not in shadowed):
                 out |= self.tail_names[sub.id]
         return out
 
