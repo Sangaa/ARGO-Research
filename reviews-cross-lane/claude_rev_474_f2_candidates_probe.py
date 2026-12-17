@@ -70,10 +70,35 @@ for stdout, code, kind in itertools.product(STDOUTS, EXITS, KINDS):
             escapes.append(f"kind={kind} exit={code} stdout={stdout!r} -> "
                            f"{type(e).__name__}: {e}")
             continue
-        # A stale `state` would record DONE for a receipt that failed.
-        if code != 0 and state == 'DONE':
-            inconsistent.append(f"exit={code} nonzero yet state=DONE "
-                                f"(stdout={stdout!r})")
+        # A stale `state` records DONE for a receipt that does not warrant it.
+        # Checking only `code != 0` left every zero-exit receipt unchecked, so a
+        # mutant marking each zero-exit verify DONE -- malformed JSON and
+        # {"verified": false} included -- passed this probe at NOT_REACHABLE.
+        # Found by an external reviewer on #481 and reproduced before repair.
+        #
+        # The expected state is derived from the task CONTRACT, not from the
+        # implementation's branch structure: DONE requires a zero exit AND a
+        # payload-consistent result of the kind's declared shape. That it
+        # resembles the implementation's conditions is what makes it an oracle;
+        # it is not read from the module, so the module cannot define itself
+        # correct.
+        try:
+            parsed, parse_ok = json.loads(stdout), True
+        except (ValueError, TypeError):
+            parsed, parse_ok = None, False
+        if kind == 'build':
+            warranted = (code == 0 and parse_ok and type(parsed) is dict
+                         and type(parsed.get('value')) is int
+                         and parsed['value'] == payload['n'] ** 2)
+        else:
+            warranted = (code == 0 and parse_ok and type(parsed) is dict
+                         and set(parsed) == {'verified'}
+                         and parsed['verified'] is True
+                         and payload['value'] == payload['n'] ** 2)
+        if (state == 'DONE') != warranted:
+            inconsistent.append(f"kind={kind} exit={code} stdout={stdout!r} -> "
+                                f"state={state}, contract warrants "
+                                f"{'DONE' if warranted else 'FAILED'}")
         # If DONE on a build, the child must carry the int the receipt supplied;
         # a stale `result` would have put a previous input's value there.
         if kind == 'build' and state == 'DONE':
