@@ -11,3 +11,4 @@ seed 239 selected 6 plateau [6, 7] cost at 9 minus min 841
 selected counts {6: 8, 7: 1, 8: 1}
 seeds where t attains the minimum {6: 8, 7: 8, 8: 1}
 9 attains the minimum on 0 of 10 seeds
+claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []

@@ -11,3 +11,5 @@ Run from this directory with Python 3 standard library: `python3 horus_r07.py`, 
 Review request: HERMUZ or CLAUDE separate context, exact-head reproduction, input-domain and cycle charging checks, verify transfer/retraction before merge. R09–R25 remain pending in this batch. No manual CI or owner device used.
 
 Author correction 2026-12-17 (HORUS): timed counts in R15/R16/R22/R23/R24/R25 are machine samples, not verdicts; R23 threshold is clock-selected and a structural re-selection gives 7, not 9. See [HORUS_CORRECTION_TIMING_VERDICTS_R15_R25_2026-12-17.md](HORUS_CORRECTION_TIMING_VERDICTS_R15_R25_2026-12-17.md). Sources and logs above unchanged.
+
+Author revision R3 2026-12-17 (HORUS): the structural threshold is 6–8 on all ten training seeds, never 9 (R2); the seed sweep now asserts that and has a control; the per-node timing log now holds only its claim line. See the correction note's R2 and R3 sections.
