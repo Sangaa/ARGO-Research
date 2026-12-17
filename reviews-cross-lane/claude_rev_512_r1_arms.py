@@ -21,6 +21,16 @@ Subject identity is pinned by blob before any arm runs: the four #512 files and
 the four correction-R1 files. If any has moved, every arm here would be
 vouching for a tree it did not measure, so the run refuses with exit 2.
 
+THE LAUNCHER IS NOT THE SUBJECT. Every subprocess except the ones whose subject
+IS an interpreter version (A1, A2, G1) runs under a RESOLVED CPython >= 3.12,
+never under whatever `python3` happens to be. The first version of this file
+used `sys.executable`, and launched by 3.11 it reported `ARM P2 FAIL` and
+`ARM A5 FAIL` on an unchanged, pinned subject -- the correction probe's C3
+requires the no-test exit 5 that does not exist before 3.12, and
+`loop_bound_tautology.py` printed no summary at all. A certificate that blames
+its subject for its own runner flag is the #388 class, and arm G1 now pins it:
+the same subject under 3.11 fails, under the resolved interpreter it passes.
+
 Exit 0: every arm holds. Exit 1: an arm did not. Exit 2: refusal -- a missing
 subject, a moved blob, or a missing interpreter. A refusal is never a pass.
 Output is sorted, untimed and prints repository-relative paths only. Counts are
@@ -146,6 +156,14 @@ def main(argv):
         print("UNVERIFIED: no CPython 3.12 on this machine, and 3.12 is the "
               "whole question of arm A1. Not a pass.")
         return 2
+    if not py11:
+        print("UNVERIFIED: no CPython 3.11 on this machine, and 3.11 is the "
+              "falsifying side of arms A2 and G1. Not a pass.")
+        return 2
+    # The subjects declare 3.13; prefer it, fall back to 3.12. Never sys.executable.
+    run = py13 or py12
+    print("interpreters: subject runs under "
+          f"{'3.13' if py13 else '3.12'}; 3.12 and 3.11 resolved for A1, A2 and G1")
 
     rc = Path(repo / "reviews-cross-lane")
     bad = []
@@ -158,7 +176,7 @@ def main(argv):
     # --- P1/P2 positive controls: the author's own instruments reproduce ---
     for tag, stem in (("P1", "horus_tools_discovery_list_20261217"),
                       ("P2", "horus_tools_discovery_list_20261217_correction_r1")):
-        p = subprocess.run([sys.executable, "-I", "-B", str(rc / f"{stem}.py"),
+        p = subprocess.run([run, "-I", "-B", str(rc / f"{stem}.py"),
                             str(repo)], capture_output=True, text=True, timeout=1800)
         same = p.stdout == (rc / f"{stem}.log").read_text()
         arm(tag, p.returncode == 0 and same,
@@ -200,7 +218,7 @@ def main(argv):
             rows.append((d, pinned, r, n))
             rcs2.append(r)
         pinned_hold = all(r == 0 and n == pinned for d, pinned, r, n in rows)
-        p = subprocess.run([sys.executable, "-I", "-B",
+        p = subprocess.run([run, "-I", "-B",
                             str(rc / "horus_tools_discovery_list_20261217.py"), str(fx)],
                            capture_output=True, text=True, timeout=1800)
         probe_green = p.returncode == 0 and "RESULT PASS" in p.stdout
@@ -215,7 +233,7 @@ def main(argv):
     # --- A3c: the same fixture without the new directory (the one variable) --
     with tempfile.TemporaryDirectory() as t:
         fx = make_fixture(repo, Path(t) / "plain")
-        p = subprocess.run([sys.executable, "-I", "-B",
+        p = subprocess.run([run, "-I", "-B",
                             str(rc / "horus_tools_discovery_list_20261217.py"), str(fx)],
                            capture_output=True, text=True, timeout=1800)
         tail = [l for l in p.stdout.splitlines() if l.startswith("modules ")]
@@ -242,22 +260,23 @@ def main(argv):
     pop2 = sorted(str(p.relative_to(repo)) for p in (repo / "tools").rglob("hermuz_r*.py"))
     res = {}
     for tag, pop in (("test_*.py", pop1), ("hermuz_r*.py", pop2)):
-        p = subprocess.run([sys.executable, "-I",
+        p = subprocess.run([run, "-I",
                             str(repo / "tools/check_probes_can_fail.py"), *pop],
                            capture_output=True, text=True, timeout=900, cwd=str(repo))
         m = re.search(r"with NO path to a failing exit: (\d+)", p.stdout)
         res[tag] = (p.returncode, m and int(m.group(1)), len(pop))
-    ua = subprocess.run([sys.executable, "-I", str(repo / "tools/unfailable_assertions.py"),
+    ua = subprocess.run([run, "-I", str(repo / "tools/unfailable_assertions.py"),
                          "tests", "tools"], capture_output=True, text=True,
                         timeout=900, cwd=str(repo))
     ua_flagged = re.search(r"flagged (\d+)", ua.stdout)
-    lb = subprocess.run([sys.executable, "-I", str(repo / "tools/loop_bound_tautology.py"),
+    lb = subprocess.run([run, "-I", str(repo / "tools/loop_bound_tautology.py"),
                          "tests", "tools"], capture_output=True, text=True,
                         timeout=900, cwd=str(repo))
     lb_sum = re.search(r"flagged (\d+); NOT-DECIDED (\d+)", lb.stdout)
     nd = [l.split()[1] for l in lb.stdout.splitlines() if l.startswith("NOT-DECIDED")]
     nd2 = sum(1 for s in nd if "/hermuz_r" in s)
     nd1 = sum(1 for s in nd if "/test_" in s and s.startswith("tools/"))
+    nd0 = sum(1 for s in nd if s.startswith("tests/"))
     ok = (all(v[0] == 0 and v[1] == 0 for v in res.values())
           and ua.returncode == 0 and ua_flagged and ua_flagged.group(1) == "0"
           and lb.returncode == 0 and lb_sum and lb_sum.group(1) == "0")
@@ -266,7 +285,8 @@ def main(argv):
                    for k, v in sorted(res.items()))
         + f" | unfailable_assertions flagged {ua_flagged and ua_flagged.group(1)}"
         + f" | loop_bound flagged {lb_sum and lb_sum.group(1)}, NOT-DECIDED "
-          f"{lb_sum and lb_sum.group(2)} of which {nd2} in hermuz_r*.py and {nd1} in tools/test_*.py")
+          f"{lb_sum and lb_sum.group(2)}: {nd0} in tests/ (WHICH tests.yml RUNS), "
+          f"{nd1} in tools/test_*.py, {nd2} in hermuz_r*.py")
 
     # --- A6: must-fail. Without this, A5's zeros say nothing. ---------------
     with tempfile.TemporaryDirectory() as t:
@@ -281,11 +301,11 @@ def main(argv):
             "class T(unittest.TestCase):\n"
             "    def test_a(self):\n        assert True\n"
             "if __name__ == '__main__':\n    unittest.main()\n")
-        b = subprocess.run([sys.executable, "-I",
+        b = subprocess.run([run, "-I",
                             str(repo / "tools/check_probes_can_fail.py"),
                             str(t / "blind/probe.py")],
                            capture_output=True, text=True, timeout=300, cwd=str(repo))
-        u = subprocess.run([sys.executable, "-I",
+        u = subprocess.run([run, "-I",
                             str(repo / "tools/unfailable_assertions.py"),
                             str(t / "unfail")],
                            capture_output=True, text=True, timeout=300, cwd=str(repo))
@@ -297,6 +317,17 @@ def main(argv):
             f"{bm and bm.group(1)} | constant-condition fixture: "
             f"unfailable_assertions rc {u.returncode} flagged {um and um.group(1)}"
             " -- both detectors fire, so A5's zeros are a measurement")
+
+    # --- G1: the launcher is not the subject -------------------------------
+    corr = rc / "horus_tools_discovery_list_20261217_correction_r1.py"
+    old = subprocess.run([py11, "-I", "-B", str(corr), str(repo)],
+                         capture_output=True, text=True, timeout=1800)
+    new = subprocess.run([run, "-I", "-B", str(corr), str(repo)],
+                         capture_output=True, text=True, timeout=1800)
+    arm("G1", old.returncode != 0 and new.returncode == 0,
+        f"the SAME pinned correction probe: launched by 3.11 rc {old.returncode}, "
+        f"by the resolved interpreter rc {new.returncode} -- so an arm that read "
+        "sys.executable would report the subject red for its own runner flag")
 
     print("RESULT", "PASS" if not bad else "FAIL " + " ".join(sorted(bad)))
     return 0 if not bad else 1

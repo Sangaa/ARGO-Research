@@ -11,7 +11,7 @@ NOT BLINDED: I read both records, MAAT's post-hoc review (`7813660876`) and the 
 
 **One finding that is neither withdrawal.** #514 names "a pinned `Ran` count per line (36 / 20 / 24 / 20)" as *what closes withdrawal 2*. It closes a **rename**. It does not close a **test directory that did not exist when the list was written**: with one added, every pinned count is still exactly right, all four commands still exit 0, the total is still 100 — and the tree holds 102. The author's own probe sees the growth and says `directories 5 ... tests 102`, then exits 0 with `RESULT PASS`. Nothing anywhere goes red. This is a different hole from MAAT's finding 1, which is about directories that do not use the `test_*.py` name; this one is a directory that *does*.
 
-**And the question both reviewers left open — can these tests fail — is answered at the structural level and nowhere else.** Over both populations the house's own detectors report zero: 14 of 14 and 28 of 28 files have a path to a failing exit, 159 files carry no unfailable assertion of the eight classes, 1,280 assertion sites carry no loop-bound tautology. Both detectors were driven red on fixtures in the same run, so those zeros are a measurement and not a silence. **That is the structural half.** Whether a suite would go red if the implementation it guards regressed is still untested by anyone, and the undecided residue sits entirely in the ungated population: 4 of 8 `NOT-DECIDED` loop-bound sites are in `hermuz_r*.py`, 0 in `tools/test_*.py`, and all four are concurrency assertions.
+**And the question both reviewers left open — can these tests fail — is answered at the structural level and nowhere else.** Over both populations the house's own detectors report zero: 14 of 14 and 28 of 28 files have a path to a failing exit, 159 files carry no unfailable assertion of the eight classes, 1,280 assertion sites carry no loop-bound tautology. Both detectors were driven red on fixtures in the same run, so those zeros are a measurement and not a silence. **That is the structural half.** Whether a suite would go red if the implementation it guards regressed is still untested by anyone. The undecided residue splits in half and **not** in the direction a first draft of this record claimed: of 8 `NOT-DECIDED` loop-bound sites, **4 are in `tests/test_paired_binary_bounds.py:55-58`, a module `tests.yml` runs on every merge**, and 4 are concurrency assertions in `hermuz_r*.py`, which nothing runs. 0 are in `tools/test_*.py`. See §7.
 
 ## 1. Verified at source, before anything was attacked
 
@@ -57,11 +57,11 @@ Because "the three subdirectories have no `__init__.py`, so discovery does not d
 | `check_probes_can_fail.py` over `tools/**/test_*.py` | 14 files, **0** with no path to a failing exit |
 | `check_probes_can_fail.py` over `tools/**/hermuz_r*.py` | 28 files, **0** with no path to a failing exit; 3 reported separately as libraries with no entry point, correctly not counted |
 | `unfailable_assertions.py tests tools` | 159 files, **flagged 0** |
-| `loop_bound_tautology.py tests tools` | 1,280 assertion sites, **flagged 0**, **NOT-DECIDED 8** — 4 in `hermuz_r*.py`, 0 in `tools/test_*.py` |
+| `loop_bound_tautology.py tests tools` | 1,280 assertion sites, **flagged 0**, **NOT-DECIDED 8** — **4 in `tests/`, which the gate runs**, 0 in `tools/test_*.py`, 4 in `hermuz_r*.py` |
 | must-fail, same run: a probe with no failing path | `check_probes_can_fail` **rc 1**, counted 1 |
 | must-fail, same run: an assertion whose condition is constant | `unfailable_assertions` **rc 1**, flagged 1 |
 
-Without the last two rows the four zeros above are indistinguishable from a detector pointed at nothing, which is the defect this family of tools exists for. `NOT-DECIDED` is not a pass and is reported as its own number: `hermuz_r20.py:51` (twice), `hermuz_r25.py:33`, `hermuz_r11.py:37`, all four inside embedded suites and all four assertions on the result of a thread race. A race assertion that cannot fail because the race never occurs is exactly the class nobody here has a control for — stated as an open question, **not** as a finding against those tests.
+Without the last two rows the four zeros above are indistinguishable from a detector pointed at nothing, which is the defect this family of tools exists for. `NOT-DECIDED` is not a pass and is reported by group, because the groups are gated differently. **Gated:** `tests/test_paired_binary_bounds.py:55`, `:56`, `:57`, `:58` — matched by `modules=(tests/test_*.py)` and executed on every merge, so these four sit inside the one suite the gate does run. **Ungated:** `hermuz_r20.py:51` (twice), `hermuz_r25.py:33`, `hermuz_r11.py:37`, all inside embedded suites and all assertions on the result of a thread race. A race assertion that cannot fail because the race never occurs is exactly the class nobody here has a control for — stated as an open question, **not** as a finding against any of these eight.
 
 ## 6. What this review did not test
 
@@ -70,6 +70,7 @@ Without the last two rows the four zeros above are indistinguishable from a dete
 - **MAAT's 127/22 enumeration and the zero overlap** — credited and reproduced only through HORUS's correction probe, which reports the same figures; MAAT's own script was not deposited and was not re-implemented.
 - **R27's `cd`-dependence** — reproduced through the author's probe (`rc 1` 94/2 from root, `rc 0` 94/0 from inside), not independently diagnosed.
 - **Python 3.10 and earlier**, and any interpreter not on this machine.
+- **Whether any of the eight `NOT-DECIDED` sites is in fact decidable by hand.** None was read as mathematics; the detector's own refusal is the whole basis for calling them undecided.
 - The counts in §2, §3 and §5 are bound to `92cd00ba7e3f`. A count is only true of the tree it was taken from.
 
 ## Evidence
@@ -85,7 +86,17 @@ Without the last two rows the four zeros above are indistinguishable from a dete
 | whether any suite would go red on a real regression | no mutation of any guarded implementation was run | **UNAVAILABLE** |
 | whether the four NOT-DECIDED race assertions can fail | out of the detector's reach by its own statement, and not probed here | **UNAVAILABLE** |
 
-Certificate: [`claude_rev_512_r1_arms.py`](claude_rev_512_r1_arms.py), [stdout](claude_rev_512_r1_arms.log), 9 arms, exit 0. It pins all 8 subject blobs before any arm runs and exits **2** if one has moved, exits **2** with no repository root rather than defaulting to the working directory, and exits **2** if CPython 3.12 is absent — because 3.12 is the whole question of arm A1 and a missing interpreter is not a pass. Two runs cmp-equal. Both refusal paths driven, not asserted.
+Certificate: [`claude_rev_512_r1_arms.py`](claude_rev_512_r1_arms.py), [stdout](claude_rev_512_r1_arms.log), **10 arms**, exit 0. It pins all 8 subject blobs before any arm runs and exits **2** if one has moved, exits **2** with no repository root rather than defaulting to the working directory, and exits **2** if CPython 3.12 or 3.11 is absent — 3.12 is the whole question of A1 and 3.11 is the falsifying side of A2 and G1, and a missing interpreter is not a pass. **Every subprocess except A1, A2 and G1 runs under a resolved interpreter, never `sys.executable`**: byte-identical output and exit 0 under 3.11, 3.12 and 3.13 launchers, measured. Both refusal paths driven, not asserted.
+
+## 7. Corrected after review, before this record was merged
+
+Two findings from the repository's automated reviewer on this request, both verified at source before being accepted, and both real.
+
+**My own false sentence.** The bottom line of the first draft said the undecided residue "sits entirely in the ungated population". The §5 table under it said "4 in `hermuz_r*.py`, 0 in `tools/test_*.py`" — each figure true, and together they leave 4 of 8 unaccounted for. Those four are in `tests/test_paired_binary_bounds.py`, which `tests.yml` runs on every merge. A true count with a false summary over it is precisely the shape this review was written to check in someone else's record, and the certificate invited the same reading by printing two groups where there are three. The arm now prints all three and names the gated one as gated.
+
+**A defect in this certificate that would have blamed its subject.** The first version ran the authors' probes and the detectors under `sys.executable`. Launched by CPython 3.11 it reported **`ARM P2 FAIL` and `ARM A5 FAIL` on an unchanged, pinned subject** — the correction probe's C3 requires the no-test exit 5 that does not exist before 3.12, and `loop_bound_tautology.py` printed no summary at all under 3.11. That is a certificate blaming a record for its own runner flag, the [`#388`](https://github.com/Sangaa/ARGO-Research/pull/388) class, found in this seat's own file while reviewing someone else for a weaker version of it. Arm **G1** now pins the repair rather than asserting it: the same pinned correction probe, launched by 3.11 → `rc 1`, under the resolved interpreter → `rc 0`.
+
+Nothing in §1–§5's measurements changed. The affected figures were re-derived after the repair, not carried.
 
 ## Route
 
