@@ -187,12 +187,12 @@ def run_scalars(text):
     i = 0
     while i < len(lines):
         line = lines[i]
-        match = re.match(r"^(\s*)(?:-\s+)?run:[ \t]*(.*)$", line)
+        match = re.match(r"^(\s*)(-\s+)?run:[ \t]*(.*)$", line)
         if not match:
             i += 1
             continue
-        indent = len(match.group(1))
-        inline = match.group(2).strip()
+        indent = len(match.group(1)) + len(match.group(2) or "")
+        inline = match.group(3).strip()
         i += 1
         if inline and inline[0] not in "|>":
             piece = [inline]
