@@ -46,7 +46,16 @@ through the function at the live head:
 | **invalid UTF-8 before valid JSON** — *not named in the record* | `BAD` |
 | **a dict as a value** — *not named in the record* | `BAD` |
 
-Eleven of eleven. The two unnamed ones land inside the remedy by construction rather than by luck:
+Eleven of eleven, plus the well-formed control accepted, so the function is not simply refusing
+everything. **Deposited as a control rather than as prose**, after this repository's automated
+reviewer pointed out — correctly — that the first push of this record claimed twelve `MEASURED` rows
+and shipped no command, no stdout and no source SHA, which `AGENTS.md` §3.D requires:
+`reviews-cross-lane/claude_rev_530_result_shapes.py`, with its stdout in the `.log` beside it. It
+**asserts its pin**: handed any blob other than `dbfdeee929c2`, it answers `UNVERIFIED` with both
+hashes named and exits 2 rather than answering about an unknown subject, and the log carries that
+arm and the no-argument arm as its must-fail evidence.
+
+The two unnamed ones land inside the remedy by construction rather than by luck:
 `UnicodeDecodeError` is a `ValueError` subclass, so the existing catch takes it, and the value-type
 test is `type(r[k]) is not int`, which is why `bool` and `dict` both fall out. That `is not int`
 rather than `isinstance` is the part that earns the bool row, and it is deliberate.
@@ -77,7 +86,8 @@ re-measured. Not tested: the setsid limit, POSIX-only behaviour, Python versions
 container's 3.13.18 driver, and whether the real tree's four pinned counts are themselves right.
 
 `EVIDENCE CLASS` — **MEASURED** for the two blobs, both exit codes, both byte-identical log
-comparisons, the 43-arm count and all twelve `result()` rows. **DERIVED** for §3's reachability
+comparisons, the 43-arm count and all twelve `result()` rows, the last of these now reproducible from
+the deposited control and its stdout rather than from this prose. **DERIVED** for §3's reachability
 argument, which rests on reading `command()` and `WRAP` rather than on an executed attempt to place a
 directory there from inside a test. **UNAVAILABLE** for arm load-bearingness, which was not measured.
 
