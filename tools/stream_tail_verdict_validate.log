@@ -31,27 +31,33 @@ ARM N31 a comprehension whose output uses the target still is: rc 1 expected 1, 
 ARM N32 one method local does not reach a sibling method: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N33 a method parameter does not erase an enclosing tail: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N34 a write-only tail subscript is not a read: rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
-ARM N35 a lambda body is not evaluated where it is written: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N35 a lambda body is not evaluated where it is written: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
 ARM N36 a def rebinds the name it reuses: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N37 a comprehension-local read is not a read of the enclosing name: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N38 a default expression decides in the enclosing frame: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N39 an annotation is not a decision (PEP 563 never evaluates it): rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N40 a nested class does not see the outer class body: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N41 a generator body is deferred and may never read the tail: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N42 a read beside a comprehension is still a read of the enclosing name: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N43 a lambda body is its return, so the tail leaves the frame: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:3' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
 MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it must be
 MUTATION a comprehension-local read resolves to the enclosing name -> ARM N37: rc 1 (wanted 0), red, as it must be
 MUTATION defaults are read inside the function scope -> ARM N38: rc 0 (wanted 1), red, as it must be
+MUTATION a lambda body is not a return -> ARM N43: rc 0 (wanted 1), red, as it must be
 MUTATION a write counts as a read -> ARM N34: rc 0 (wanted 0), red, as it must be
-MUTATION an expression walk enters a lambda body -> ARM N35: rc 1 (wanted 0), red, as it must be
+MUTATION an expression walk enters a deferred body -> ARM N41: rc 1 (wanted 0), red, as it must be
 MUTATION a def leaves the name it reuses bound to the old tail -> ARM N36: rc 1 (wanted 0), red, as it must be
 MUTATION a restore installs the saved dictionaries themselves, not copies -> ARM N32: rc 1 (wanted 0), red, as it must be
-MUTATION a restore installs the saved dictionaries themselves, not copies -> ARM N33: rc 0 (wanted 1), red, as it must be
 MUTATION rebinding keeps the old provenance -> ARM N13: rc 1 (wanted 0), red, as it must be
 MUTATION only the first tail in an expression counts -> ARM N14: rc 1 (wanted 1), red, as it must be
 MUTATION an alias carries nothing -> ARM N15: rc 0 (wanted 1), red, as it must be
 MUTATION a yielded tail does not escape -> ARM N16: rc 0 (wanted 1), red, as it must be
 MUTATION a comprehension output is not checked -> ARM N30: rc 1 (wanted 0), red, as it must be
 MUTATION a method inherits its class body bindings -> ARM N28: rc 1 (wanted 0), red, as it must be
+MUTATION a nested class inherits the outer class body bindings -> ARM N40: rc 1 (wanted 0), red, as it must be
 MUTATION a comprehension over a tracked line list loses it -> ARM N25: rc 0 (wanted 1), red, as it must be
 MUTATION a comprehension discards an enclosing walrus binding -> ARM N26: rc 0 (wanted 1), red, as it must be
 MUTATION a target receiver counts as stored -> ARM N27: rc 0 (wanted 1), red, as it must be
@@ -62,4 +68,4 @@ MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (38 of 38)
+ARMS PASS (43 of 43)

@@ -158,7 +158,11 @@ class Scan(ast.NodeVisitor):
         # (arm N28). The contrast is arm N29: a nested function DOES inherit its
         # enclosing function, because a closure really does see it.
         saved = self._save()
-        self._class_entry.append(saved)
+        # A class nested in a class body does not see the outer class's namespace
+        # either, for the same reason a method does not (arm N40).
+        if self._class_entry and self._class_entry[-1] is not None:
+            self._restore(self._class_entry[-1])
+        self._class_entry.append(self._save())
         self.generic_visit(node)
         self._class_entry.pop()
         self._restore(saved)
@@ -175,12 +179,10 @@ class Scan(ast.NodeVisitor):
         a = node.args
         for d in list(a.defaults) + [k for k in a.kw_defaults if k is not None]:
             self.visit(d)
-        for ann in [x.annotation for x in a.posonlyargs + a.args + a.kwonlyargs
-                    if x.annotation is not None] + \
-                   ([a.vararg.annotation] if a.vararg is not None and a.vararg.annotation else []) + \
-                   ([a.kwarg.annotation] if a.kwarg is not None and a.kwarg.annotation else []) + \
-                   ([node.returns] if getattr(node, 'returns', None) is not None else []):
-            self.visit(ann)
+        # Annotations are NOT read for decisions: under `from __future__ import
+        # annotations` they are stored unevaluated, so `def f(x: status != 'OK')`
+        # executes no comparison at all, and treating one as a decision invented it
+        # (arm N39). Defaults and decorators below really do execute here.
         for dec in getattr(node, 'decorator_list', []):
             self.visit(dec)
         saved = self._save()
@@ -190,6 +192,10 @@ class Scan(ast.NodeVisitor):
         self._clear([x.arg for x in a.posonlyargs + a.args + a.kwonlyargs]
                     + ([a.vararg.arg] if a.vararg else [])
                     + ([a.kwarg.arg] if a.kwarg else []))
+        if isinstance(node, ast.Lambda):
+            # A lambda has no Return node, but its body is its result, so a tail there
+            # is handed to whoever calls it (arm N43).
+            self.escaping |= self._tail_lines(node.body) | self._carried(node.body)
         body = node.body if isinstance(node.body, list) else [node.body]
         for stmt in body:
             self.visit(stmt)
@@ -297,7 +303,9 @@ class Scan(ast.NodeVisitor):
     # ---- tail sites -----------------------------------------------------
     @staticmethod
     def _walk_expr(node):
-        """Walk NODE but NOT into a lambda body: that body runs in its own frame,
+        """Walk NODE but NOT into a lambda or generator body: those run in their own
+        frame, later or never. `if (lines[-1] for _ in []):` tests a generator object
+        and may never read the tail at all (arm N41). A lambda body runs in its own
         later or never. `f = lambda: lines[-1]` then `if f:` tests a function object,
         and walking in made it a decision about the tail (arm N35). The body is still
         visited for decisions of its own, by visit_Lambda."""
@@ -305,7 +313,7 @@ class Scan(ast.NodeVisitor):
         while todo:
             cur = todo.pop()
             out.append(cur)
-            if isinstance(cur, ast.Lambda):
+            if isinstance(cur, (ast.Lambda, ast.GeneratorExp)):
                 continue
             todo.extend(ast.iter_child_nodes(cur))
         return out
@@ -333,31 +341,42 @@ class Scan(ast.NodeVisitor):
                 out.add(sub.lineno)
         return out
 
-    @staticmethod
-    def _comp_locals(node):
-        """Names a comprehension anywhere inside NODE binds locally. A read of one of
-        those is NOT a read of the enclosing name of the same spelling: with
-        `status = <tail>`, `if [status for status in ['OK']]:` reads the
-        comprehension's own `status` and invented a decision (arm N37)."""
-        out = set()
-        for sub in ast.walk(node):
-            if isinstance(sub, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
-                for g in sub.generators:
-                    out |= {n.id for n in ast.walk(g.target)
-                            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-        return out
+    def _carried(self, node, blocked=frozenset()):
+        """The tail sites that names READ inside NODE carry.
 
-    def _carried(self, node):
-        """The tail sites that names READ inside NODE carry. A name being written is
-        not a read of its old value: `if (status := 'OK') != 'OK'` counts as a
-        decision about `status`'s previous tail only if Store context is ignored,
-        which invented one (arm N21, a regression from adding walrus support)."""
+        A name being written is not a read of its old value: `if (status := 'OK') != 'OK'`
+        counted as a decision about `status`'s previous tail until Store context was
+        ignored (arm N21).
+
+        Shadowing is resolved PER SCOPE, not over the whole expression. A comprehension
+        binds its targets only inside itself, so `if status and [status for status in
+        ['OK']]:` reads the enclosing `status` on the left and the comprehension's own
+        on the right. Excluding the name across the whole expression dropped the real
+        read (arm N42); that is why this recurses instead of walking flat.
+
+        A lambda or generator body is not entered at all: it runs in its own frame.
+        """
         out = set()
-        shadowed = self._comp_locals(node)
-        for sub in self._walk_expr(node):
-            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)
-                    and sub.id in self.tail_names and sub.id not in shadowed):
-                out |= self.tail_names[sub.id]
+        if isinstance(node, (ast.Lambda, ast.GeneratorExp)):
+            return out
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp)):
+            local = set()
+            for g in node.generators:
+                out |= self._carried(g.iter, blocked)
+                local |= {n.id for n in ast.walk(g.target)
+                          if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+            inner = blocked | local
+            parts = ([node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt])
+            for g in node.generators:
+                parts.extend(g.ifs)
+            for part in parts:
+                out |= self._carried(part, inner)
+            return out
+        if (isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Store)
+                and node.id in self.tail_names and node.id not in blocked):
+            out |= self.tail_names[node.id]
+        for child in ast.iter_child_nodes(node):
+            out |= self._carried(child, blocked)
         return out
 
     def visit_Subscript(self, node):
@@ -372,8 +391,6 @@ class Scan(ast.NodeVisitor):
     def visit_AnnAssign(self, node):
         # `lines: list[str] = p.stderr.splitlines()` is an AnnAssign, not an Assign;
         # an annotation must not turn a deciding input into a clean verdict (N12).
-        if node.annotation is not None:
-            self.visit(node.annotation)
         if node.value is not None:
             self.visit(node.value)
             if isinstance(node.target, ast.Name):

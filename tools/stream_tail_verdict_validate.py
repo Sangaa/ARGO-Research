@@ -3,11 +3,15 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs thirty-eight arms,
+find, so this file does two things. First it runs forty-three arms,
 each a fresh one-file git repository with one shape in it, and requires an exit code
-AND a named line. Then it MUTATES the subject twenty-three times, removing one
+AND a named line. Then it MUTATES the subject twenty-six times, removing one
 guarantee each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
+
+Arm N33 is a regression pin with no discriminating mutation; the comment beside the
+mutation list says why, because an arm whose backing cannot be demonstrated should be
+labelled, not implied.
 
 Two arms are false-positive controls bought from the repository itself: N3
 (`lines[-1]` where `lines` is a literal list -- a word is not a call) and N4 (the
@@ -351,6 +355,48 @@ print(status)
 def f(status=(status != 'OK')):
     pass
 """
+POSTPONED_ANN = """from __future__ import annotations
+import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+
+def f(x: status != 'OK'):
+    pass
+"""
+NESTED_CLASS = """import subprocess
+status = 'OK'
+p = subprocess.run(['true'], capture_output=True, text=True)
+
+class Outer:
+    lines = p.stderr.splitlines()
+    status = lines[-1]
+    print(status)
+
+    class Inner:
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+GENEXP_TEST = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+if (lines[-1] for _ in []):
+    pass
+"""
+COMP_BESIDE_READ = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+if status and [status for status in ['OK']]:
+    pass
+"""
+LAMBDA_RETURNS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+read_status = lambda: p.stderr.splitlines()[-1]
+if read_status() != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -446,8 +492,12 @@ ARMS = [
     # never; a `def` binds a function object over the name it reuses.
     ('N34 a write-only tail subscript is not a read', {'a.py': WRITE_ONLY}, 0,
      'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report'),
-    ('N35 a lambda body is not evaluated where it is written', {'a.py': LAMBDA_BODY}, 0,
-     'RESULT=NONE_DECIDE'),
+    # N35's claim is unchanged -- `if f:` is not a decision about the tail -- but its
+    # true outcome got STRONGER once a lambda body counted as handing the tail to a
+    # caller (N43): the site is now UNDECIDED rather than merely reporting. Expectation
+    # updated for that reason, not to make the arm pass.
+    ('N35 a lambda body is not evaluated where it is written', {'a.py': LAMBDA_BODY}, 1,
+     'UNDECIDED, LEAVES FRAME a.py:4'),
     ('N36 a def rebinds the name it reuses', {'a.py': DEF_REBINDS}, 0, 'RESULT=NONE_DECIDE'),
     # N37/N38, both about WHERE a name resolves: a comprehension's own target is not
     # the enclosing name of the same spelling, and a default expression is evaluated
@@ -456,6 +506,22 @@ ARMS = [
      {'a.py': COMP_IN_TEST}, 0, 'RESULT=NONE_DECIDE'),
     ('N38 a default expression decides in the enclosing frame', {'a.py': DEFAULT_EXPR}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
+    # N39-N43. Three of these were answered by NARROWING the analysis rather than
+    # extending it: an annotation is never read for a decision, a deferred body is not
+    # entered, and an ambiguous scope yields no decision rather than a guessed one.
+    ('N39 an annotation is not a decision (PEP 563 never evaluates it)',
+     {'a.py': POSTPONED_ANN}, 0, 'RESULT=NONE_DECIDE'),
+    ('N40 a nested class does not see the outer class body', {'a.py': NESTED_CLASS}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N41 a generator body is deferred and may never read the tail',
+     {'a.py': GENEXP_TEST}, 0, 'RESULT=NONE_DECIDE'),
+    # N42 is the contrast half of N37 and has NO discriminating mutation of its own:
+    # blocking a comprehension's name across a whole expression cannot be expressed as
+    # a one-line removal here. Labelled rather than implied, like N33.
+    ('N42 a read beside a comprehension is still a read of the enclosing name',
+     {'a.py': COMP_BESIDE_READ}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N43 a lambda body is its return, so the tail leaves the frame',
+     {'a.py': LAMBDA_RETURNS}, 1, 'UNDECIDED, LEAVES FRAME a.py:3'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -477,8 +543,8 @@ MUTATIONS = [
      # guarantee it actually rests on.
      ('N11',)),
     ('a comprehension-local read resolves to the enclosing name',
-     '        shadowed = self._comp_locals(node)\n',
-     '        shadowed = set()\n',
+     '            inner = blocked | local\n',
+     '            inner = blocked\n',
      ('N37',)),
     ('defaults are read inside the function scope',
      '        for d in list(a.defaults) + [k for k in a.kw_defaults if k is not None]:\n'
@@ -486,26 +552,40 @@ MUTATIONS = [
      '        for d in []:\n'
      '            self.visit(d)\n',
      ('N38',)),
+    ('a lambda body is not a return',
+     '        if isinstance(node, ast.Lambda):\n',
+     '        if False:\n',
+     ('N43',)),
     ('a write counts as a read',
      '            if not isinstance(sub.ctx, ast.Load):\n'
      '                continue\n',
      '            if False:\n'
      '                continue\n',
      ('N34',)),
-    ('an expression walk enters a lambda body',
-     '            if isinstance(cur, ast.Lambda):\n'
+    ('an expression walk enters a deferred body',
+     '            if isinstance(cur, (ast.Lambda, ast.GeneratorExp)):\n'
      '                continue\n',
      '            if False:\n'
      '                continue\n',
-     ('N35',)),
+     ('N41',)),
     ('a def leaves the name it reuses bound to the old tail',
      "        self._clear([getattr(node, 'name', None)] if getattr(node, 'name', None) else [])\n",
      '        pass\n',
      ('N36',)),
+    # N33 is NOT listed here any more: once the class-entry snapshot became a saved
+    # COPY in its own right, a method parameter could no longer reach it through
+    # _restore, so this mutation left N33 green and the run said so. It is guarded by
+    # the snapshot instead, and the mutation below removes that guarantee.
     ('a restore installs the saved dictionaries themselves, not copies',
      '        self.tail_names = {k: set(v) for k, v in tail.items()}\n',
      '        self.tail_names = tail\n',
-     ('N32', 'N33')),
+     ('N32',)),
+    # N33 has NO discriminating mutation, and that is recorded rather than dressed up.
+    # It was discriminated when the class-entry snapshot was the same object a method
+    # later restored from; once that snapshot became an independent copy, a method
+    # parameter can no longer reach the enclosing state by any single-line removal
+    # tried here -- the guarantee became structural. Both candidate mutations left it
+    # green and the run said so. It stays as a regression pin, honestly unbacked.
     ('rebinding keeps the old provenance',
      '        for n in names:\n'
      '            self.text_names.pop(n, None)\n'
@@ -545,12 +625,27 @@ MUTATIONS = [
      '            comp = over_stream and from_iteration\n',
      '            comp = over_stream\n',
      ('N30',)),
+    # The anchor includes the line AFTER the restore, because the method path and the
+    # nested-class path now share the restore itself and the anchor must not re-aim.
     ('a method inherits its class body bindings',
      '        if self._class_entry and self._class_entry[-1] is not None:\n'
-     '            self._restore(self._class_entry[-1])\n',
+     '            self._restore(self._class_entry[-1])\n'
+     '        self._class_entry.append(None)\n',
      '        if False:\n'
-     '            self._restore(self._class_entry[-1])\n',
+     '            self._restore(self._class_entry[-1])\n'
+     '        self._class_entry.append(None)\n',
      ('N28',)),
+    # Pointed at the RESTORE, not at the append: the append only decides what frames
+    # nested inside the inner class restore to, and mutating it left N40 green, which
+    # the run reported. The restore is the guarantee N40 actually rests on.
+    ('a nested class inherits the outer class body bindings',
+     '        if self._class_entry and self._class_entry[-1] is not None:\n'
+     '            self._restore(self._class_entry[-1])\n'
+     '        self._class_entry.append(self._save())\n',
+     '        if False:\n'
+     '            self._restore(self._class_entry[-1])\n'
+     '        self._class_entry.append(self._save())\n',
+     ('N40',)),
     ('a comprehension over a tracked line list loses it',
      '            over_stream = any(is_stream_split(g.iter, tn)\n'
      '                              or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)\n'
@@ -580,10 +675,10 @@ MUTATIONS = [
      '        saved = self._save()\n',
      ('N23',)),
     ('a written name counts as a read',
-     "            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)\n"
-     "                    and sub.id in self.tail_names and sub.id not in shadowed):\n",
-     "            if (isinstance(sub, ast.Name)\n"
-     "                    and sub.id in self.tail_names and sub.id not in shadowed):\n",
+     "        if (isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Store)\n"
+     "                and node.id in self.tail_names and node.id not in blocked):\n",
+     "        if (isinstance(node, ast.Name)\n"
+     "                and node.id in self.tail_names and node.id not in blocked):\n",
      ('N21',)),
     ('an augmented assignment drops the target provenance',
      '        if held and isinstance(node.target, ast.Name):\n'

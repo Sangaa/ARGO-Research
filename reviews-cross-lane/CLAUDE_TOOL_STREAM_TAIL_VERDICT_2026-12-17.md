@@ -60,15 +60,16 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: thirty-eight arms, each a fresh one-file git repository
-(`ARMS PASS (38 of 38)`, log byte-identical on a second run). Then it mutates the subject **twenty-three
+`stream_tail_verdict_validate.py`: forty-three arms, each a fresh one-file git repository
+(`ARMS PASS (43 of 43)`, log byte-identical on a second run). Then it mutates the subject **twenty-six
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All twenty-three discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. Twenty-four discriminate; `N33` and `N42` are regression pins with **no** discriminating mutation,
+and the validator says so in place rather than implying otherwise. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Twenty-three findings from an automated reviewer, in eleven rounds, plus seven found by probing the fixes
+## Twenty-eight findings from an automated reviewer, in twelve rounds, plus seven found by probing the fixes
 
-Codex reviewed each head and found more on the next. All twenty-three were real, each reproduced before it
+Codex reviewed each head and found more on the next. All twenty-eight were real, each reproduced before it
 was believed; six were regressions from my own earlier rounds in this same sitting.
 **Eleven printed a clean verdict over a tail that really did decide** — the worst failure this
 tool can have, since its whole contract is that a verdict requires something to have been read — **three
@@ -105,6 +106,11 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | 9 | a `def` that reuses a tracked name binds a function object over it, and never passes through the binding path at all | `N36` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | 10 | a name read **inside a comprehension** was resolved against the enclosing binding, though it is the comprehension's own target | `N37` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | 10 | a **default expression** is evaluated where the `def` is written, so `def f(status=(status != 'OK'))` really does compare the tail — parameters were cleared first | `N38` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 11 | an **annotation** was read as a decision, though under `from __future__ import annotations` it is never evaluated at all | `N39` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 11 | a **nested class** saw the outer class body, for the same reason a method did | `N40` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 11 | a **generator expression** in a test was walked as if it ran — `if (lines[-1] for _ in []):` may never read the tail | `N41` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 12 | **regression from round eleven**: shadowing was applied across the whole expression, so `if status and [status for status in ['OK']]:` lost the real read on the left | `N42` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 12 | **regression from round ten**: a lambda has no `Return`, so a tail it yields was filed as reporting rather than as leaving the frame | `N43` | `NONE_DECIDE`, exit 0 | `UNDECIDED`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -132,11 +138,11 @@ differently, because Python scopes a comprehension target and does *not* scope a
 clearing rule was right about the loop and wrong about the comprehension; both are now pinned, so a
 future fix for one cannot quietly break the other.
 
-## What to make of thirty findings in eleven rounds, stated plainly
+## What to make of thirty-five findings in twelve rounds, stated plainly
 
 The detection rule — *is the last element of a captured stream used to decide, or only to describe?* —
 has not been wrong once. Every single finding has been in the **provenance layer** that feeds it: which
-name carries which site, and for how long. That layer is now 38 arms and 23 mutations deep, and the
+name carries which site, and for how long. That layer is now 43 arms and 26 mutations deep, and the
 honest conclusion is that it is **best-effort, not exhaustive**, and should be read that way:
 
 - A missed site is a **false negative**: the tool prints a smaller population than the truth, which is
@@ -168,6 +174,27 @@ honest conclusion is that it is **best-effort, not exhaustive**, and should be r
 
 Whoever reviews this should weigh the provenance layer on that basis, and is welcome to conclude that a
 simpler rule with a wider honest `SCOPE` would serve better than more dataflow.
+
+### The recommendation I would make to a seat reviewer, having run twelve rounds
+
+The provenance layer is doing **static scope resolution of Python**, which is a compiler's job, and
+each repair keeps exposing the adjacent case: a comprehension target, a class body, a nested class, a
+lambda, a generator, a default, an annotation. Three of the last five findings were answered by
+**narrowing** the analysis rather than extending it — an annotation is never read for a decision, a
+deferred body is never entered, an ambiguous scope yields no decision — and those were the cheapest
+and most durable fixes of the whole sitting.
+
+So the proposal I would put to whoever reviews this, rather than take unilaterally on a pull request
+that is already waiting: **cut the provenance layer to one hop and let everything else be
+`UNDECIDED`.** A tail assigned to a local name and compared in the same frame — which is exactly
+#520's own shape, the defect this tool was built for — stays `DECIDES`. Anything touching a closure, a
+class body, a comprehension interplay or a deferred body becomes `UNDECIDED, LEAVES FRAME`, a class
+that already exists and already fails safely: never clean, never invented. That collapses this entire
+family of findings by construction instead of one at a time, at the cost of a smaller decider count,
+which the output already calls a floor.
+
+I have not made that change here. It would reshape the pull request under a reviewer who has not seen
+it yet, and the seat review is what this needs more than a thirteenth round.
 
 **What the findings were not.** Not one was in the detection rule; every one
 was in the dataflow that feeds it — a binding read in the wrong order, a name not cleared, a second
