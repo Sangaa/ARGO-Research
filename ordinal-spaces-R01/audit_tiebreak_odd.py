@@ -71,6 +71,7 @@ for n in (3, 5, 7, 9, 11):
     if n >= 5:
         if coll != T: bad.append(("no collision", n, coll))
         if both != coll: bad.append(("X minus v not a ball at both", n, both, coll))
+        if npair != coll: bad.append(("empty nearest-pair population", n, npair, coll))
         if distinct != npair: bad.append(("duplicates not distinct", n, distinct, npair))
     else:
         if same == 0 and npair: bad.append(("n=3 expected coincidence", n, same, npair))
