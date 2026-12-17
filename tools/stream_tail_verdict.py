@@ -201,11 +201,18 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _comp(self, node):
+        # A comprehension target lives in its own scope, so clearing it must not
+        # outlive the comprehension: `[status for status in ['OK']]` between a tail
+        # and its comparison erased the decision (arm N23, a regression from adding
+        # the clearing rule). A `for` target is different -- it DOES leak in Python,
+        # so arm N19 keeps the permanent clear there, and the contrast is the point.
         for g in node.generators:
             self.visit(g.iter)
+        saved = self._save()
         for g in node.generators:
             self._clear(self._stored(g.target))
         self.generic_visit(node)
+        self._restore(saved)
 
     visit_ListComp = _comp
     visit_SetComp = _comp
@@ -433,7 +440,8 @@ def main(argv):
           '(`rc, out, err = run(...)`), a stream bound to a name after the site that uses it, '
           'and `[len(x)-1]` are not seen. Bindings are per frame. A name stored by a form this '
           'pass does not model -- a loop or `with`/`except`/comprehension target, an import '
-          'alias, a parameter, a `del` -- is CLEARED rather than left stale, so such a name '
+          'alias, a parameter, a `del` -- is CLEARED rather than left stale (for a '
+          'comprehension target only inside it, since Python scopes it there), so such a name '
           'yields a missed site, never an invented decision.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))

@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twenty-two arms, each a
+find, so this file does two things. First it runs twenty-four arms, each a
 fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject eleven times, removing one guarantee each
+a named line. Then it MUTATES the subject twelve times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -192,6 +192,24 @@ status += '!'
 if status != 'OK':
     raise SystemExit(1)
 """
+COMP_SCOPE = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print([status for status in ['OK']])
+if status != 'OK':
+    raise SystemExit(1)
+"""
+LOOP_LEAKS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+for status in ['OK']:
+    pass
+if status != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -245,6 +263,14 @@ ARMS = [
      {'a.py': WALRUS_IN_TEST}, 0, 'RESULT=NONE_DECIDE'),
     ('N22 an augmented assignment keeps the target provenance as well as the RHS',
      {'a.py': AUGMENTED}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    # N23/N24 are a pair, and the pair is the point: Python scopes a comprehension
+    # target and does NOT scope a `for` target, so the same-looking fixture must come
+    # out differently. N23 was a regression from the clearing rule; N24 pins the
+    # contrast so a fix for one cannot quietly break the other.
+    ('N23 a comprehension target does not erase the enclosing binding',
+     {'a.py': COMP_SCOPE}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N24 a for target does leak, so it still clears', {'a.py': LOOP_LEAKS}, 0,
+     'RESULT=NONE_DECIDE'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -285,6 +311,16 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a comprehension target clears for good',
+     '        saved = self._save()\n'
+     '        for g in node.generators:\n'
+     '            self._clear(self._stored(g.target))\n'
+     '        self.generic_visit(node)\n'
+     '        self._restore(saved)\n',
+     '        for g in node.generators:\n'
+     '            self._clear(self._stored(g.target))\n'
+     '        self.generic_visit(node)\n',
+     ('N23',)),
     ('a written name counts as a read',
      "            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)\n"
      "                    and sub.id in self.tail_names):\n",
