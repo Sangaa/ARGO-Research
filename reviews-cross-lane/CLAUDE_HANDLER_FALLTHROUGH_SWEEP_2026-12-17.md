@@ -24,11 +24,21 @@ This runs that sweep, over the whole repository, and builds the detector it need
 
 ## Bottom line
 
-**An external reviewer on PR #474 found TWENTY-FOUR reachable defects in this detector, across seven
-rounds — 5, 5, 5, 2, 3, 2, 2 — and **the last two are recorded here unfixed, on purpose** — and every one was reproduced here at run time before it was accepted.**
+**An external reviewer on PR #474 found TWENTY-SIX reachable defects in this detector, across eight
+rounds — 5, 5, 5, 2, 3, 2, 2, 2 — **as of the commit that carries this sentence** — and every one was reproduced here at run time before it was accepted.**
 Fourteen were silence where a flag or a question belonged; one made the detector return
 `RESULT=CLEAN` over a directory it could not read — the exact silence it exists to refuse; and
-**seven were false flags on correct code**. My own validator caught **none** of the twenty-four.
+**seven were false flags on correct code**. My own validator caught **none** of the twenty-six.
+
+**This tally is bound to a commit, and that is not pedantry — it is the only way it can be
+true.** Every push to this branch triggers another review round, *including a push that changes
+nothing but this file*, so a record updated inside the pull request it describes can never hold a
+current count of its own reviews. Twice this cycle the count went stale between writing it and
+reading it back. The live list is the pull request's own review thread; what is fixed here is the
+state at this commit. **Findings 1–22 are fixed and each is an arm. Findings 23–26 are reproduced
+and recorded unfixed, on purpose (§6b).**
+
+`A RECORD INSIDE THE PULL REQUEST IT DESCRIBES CANNOT COUNT ITS OWN REVIEWS`
 
 **Rounds four and five changed shape, which is the part worth reading.** Two findings then three,
 and **all five in the false-flag direction**: `return sys.exit(2)` read as handing control
@@ -41,7 +51,7 @@ retired a whole heuristic: **a method name is not knowledge of an implementation
 are resolved now and an unresolved one is a question.
 
 **So the conclusion of this record is not the sweep. It is that this design cannot certify
-absence, and the tool has stopped trying.** Twenty-four findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
+absence, and the tool has stopped trying.** Twenty-six findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
 suppression, shadowing, deferred evaluation, exception-target deletion, exception groups,
 `finally` ordering — that an AST pattern match cannot establish. Deciding whether a handler
 leaves is a reachability question. The gap between that question and a pattern match is where
@@ -347,19 +357,20 @@ the existing steps; whether the sweep should itself become a gate step is the ga
   count in this repository was recomputed because of it.
 - **Classes `U1`–`U8` of `unfailable_assertions.py` under self-consistent removal.** `#472`
   tested `U3` only; that bound is inherited, not widened.
-- **Whether an eighth review round would find a twenty-fifth shape.** `NOT ESTABLISHED`, and seven
-  rounds have not produced an empty one: 5, 5, 5, 2, 3, 2, 2. Round six returned to the silence
-  direction after two rounds of false flags, which withdrew the convergence reading; round seven
-  was false flags again. Whether this instrument is worth an eighth is a question of cost for
-  whoever owns this lane, raised in §7 and not answered here — and §6b is where this runtime
-  stopped answering it by patching. This is why the tool no longer prints a clean
+- **Whether a ninth review round would find a twenty-seventh shape.** `NOT ESTABLISHED`, and eight
+  rounds have not produced an empty one: 5, 5, 5, 2, 3, 2, 2, 2. The direction alternates —
+  silence, silence, mixed, false flags, false flags, silence, false flags, silence — so neither
+  "converging" nor "one class remains" survives contact with the next round. Whether this
+  instrument is worth a ninth is a question of cost for whoever owns this lane, raised in §7 and
+  not answered here; §6b is where this runtime stopped answering it by patching. This is why the tool no longer prints a clean
   verdict: the remedy for an unbounded incompleteness is to stop making the claim it would
   falsify, not to keep patching until a round happens to come back empty.
 
-## 6b. Round seven, recorded and NOT fixed — where this runtime stopped
+## 6b. Rounds seven and eight, recorded and NOT fixed — where this runtime stopped
 
-Two findings at `10:22Z` on the round-six fix, **both false flags**, both reproduced here before
-being recorded:
+Four findings, all reproduced here at run time before being recorded, none patched.
+
+**Round seven, `10:22Z`, both false flags:**
 
 | # | shape | runtime proof |
 |---|---|---|
@@ -374,11 +385,25 @@ in §2 were each read at source and neither of these shapes is among them. They 
 nobody reads this record as "all findings addressed", and they are left for whoever reviews the
 pull request.
 
+**Round eight, `10:35Z`, both silences — and the second is the same class as finding 13:**
+
+| # | shape | runtime proof |
+|---|---|---|
+| 25 | a handler that assigns the candidate and then `del`etes it (`tree = None; del tree`) kept the assignment as an exemption, though no binding survives | `UnboundLocalError`; reported as silence |
+| 26 | a `try` inside a `match` **case** is never visited at all: case bodies live under `s.cases`, which the block enumeration does not walk — exactly the shape of finding 13, where `except*` was skipped as `ast.TryStar` | `UnboundLocalError`; reported as silence |
+
+Finding 26 repeating finding 13's shape is itself a result: the repair for `TryStar` was made at
+the one site that failed, not as a question about which node types the enumeration misses. A fix
+applied where the symptom appeared rather than where the omission lives is how the same defect
+arrives twice under two names.
+
 `FROM ROUND SEVEN ON, FINDINGS ARE RECORDED AND LEFT FOR THE REVIEWER`
+
+`FIXING THE SYMPTOM'S SITE IS NOT FIXING THE OMISSION`
 
 ## 7. Route, and a cost question this cycle will not answer by itself
 
-**Seven rounds, twenty-four findings, no empty round.** Rounds four and five were false flags only,
+**Eight rounds, twenty-six findings, no empty round.** Rounds four and five were false flags only,
 which looked like convergence; round six went back to silence, which withdraws that reading. The
 pattern across all six is one thing: every finding is this instrument claiming something about
 reachability that an AST pattern match cannot establish, and each repair buys a narrower claim
