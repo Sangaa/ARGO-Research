@@ -1,0 +1,39 @@
+Controls -- 5 fixtures against the committed detector
+   fixture                                              want  got  verdict
+   vacuous gate, nested dependence, no anchor              1    1  OK
+   the same gate, repaired by one anchoring assertion      0    0  OK
+   nested counters, outer anchored to a constant           0    0  OK
+   two independent counters compared                       0    0  OK
+   nested counters compared, but not as a failure condition    0    0  OK
+   all controls hold: True
+
+   why each fixture is in the table
+   vacuous gate, nested dependence, no anchor  (expects exit 1)
+      the defect itself: `distinct` rises only inside the branch that raises `npair`, and nothing ties either to a quantity that cannot vanish
+   the same gate, repaired by one anchoring assertion  (expects exit 0)
+      the repair must be RECOGNISED. A detector that still flags a fixed file cannot be satisfied, and would be ignored within a week
+   nested counters, outer anchored to a constant  (expects exit 0)
+      anchoring to a literal is the other lawful repair
+   two independent counters compared  (expects exit 0)
+      no nested dependence, so the comparison can genuinely fail
+   nested counters compared, but not as a failure condition  (expects exit 0)
+      a printed observation is not a gate; flagging it would be noise
+
+UNVERIFIED control -- a root that contributes nothing is not a pass
+   empty directory      : exit 2 (want 2)
+   non-existent root    : exit 2 (want 2)
+   both UNVERIFIED: True
+
+Arms -- weaken the detector; this validator must go red
+   anchor test always satisfied         FIRES
+      expected effect: nothing can ever be flagged, so the vacuous control must stop flagging
+   nested-dependence requirement dropped FIRES
+      expected effect: two independent counters compared to each other become a finding, so that negative control must break
+   failure-condition test dropped       FIRES
+      expected effect: a printed observation becomes a finding, so that negative control breaks
+
+========================================================================
+controls: True   unverified controls: True   arms fired: 3 of 3
+RESULT=PASS  the detector flags the defect, recognises its repair, and goes red when weakened
+SCOPE: these controls pin the detector's behaviour on five hand-written shapes and under three weakenings. They do not establish that the one shape it detects is the only way a gate can be vacuous.
+========================================================================
