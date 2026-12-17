@@ -49,10 +49,15 @@ match, so a CLEAN result bounds the two forms above and nothing else.
 
     python3 -I record_identity_claims.py <root> [<root> ...]
 
-Every run prints `TREE_SHA256`, a digest over the relative path and Git blob of
-every file it read, so a stored log says which tree produced its counts and a
-reader can recompute it. It is derived from the bytes read, not printed from an
-argument, and it does not depend on where the tree was checked out.
+Every run prints `TREE_SHA256`, a digest over the argument ordinal, relative path
+and Git blob of every file it read, so a stored log says which tree produced its
+counts and a reader can recompute it. It is derived from the bytes read, not
+printed from an argument, and it does not depend on where the tree was checked
+out. `--exclude <relpath>` drops a path from that identity -- and from that
+identity ONLY, never from the content index -- which is what makes the digest
+survive storing this run's own output inside the tree it scans. The exclusions
+are printed on the same line, so the command behind a stored digest is readable
+from the digest itself.
 
 Exit 0 clean, 1 if any MISMATCH, 2 if nothing was read -- a verdict over no input
 is UNVERIFIED, not PASS.
@@ -116,6 +121,38 @@ def claims_in(record, roots):
 
 
 def main(argv):
+    # --exclude <relative path>, repeatable. For the one case that makes the
+    # published identity irreproducible: this run's own stdout saved inside the
+    # tree it scans. The digest would then cover the PREVIOUS contents of that
+    # file, so storing the output invalidates the identity the output states --
+    # measured, not argued: at commit 1dcf4747 the committed log says
+    # ca71829d... and replaying that exact checkout says 64a16c45...
+    excluded, rest = set(), []
+    i = 0
+    while i < len(argv):
+        if argv[i] == '--exclude':
+            if i + 1 >= len(argv):
+                print('usage: --exclude needs a path relative to a root')
+                print('RESULT=UNVERIFIED -- malformed arguments.')
+                return 2
+            # Only a literal './' prefix. `lstrip('./')` strips ANY leading
+            # '.' or '/', so `--exclude .run.log` excluded `run.log` instead,
+            # left the output file inside the digest and printed the wrong
+            # exclusion -- which silently voided the reproducibility guarantee
+            # for any hidden output path. Found in review of #482.
+            raw = argv[i + 1].replace('\\', '/')
+            while raw.startswith('./'):
+                raw = raw[2:]
+            excluded.add(raw)
+            i += 2
+            continue
+        rest.append(argv[i])
+        i += 1
+    argv = rest
+    if not argv:
+        print('usage: record_identity_claims.py [--exclude <relpath>] <root> [<root> ...]')
+        print('RESULT=UNVERIFIED -- no root given.')
+        return 2
     roots, unverified, records = [], [], []
     for a in argv:
         p = Path(a)
@@ -153,22 +190,54 @@ def main(argv):
     # index that cannot see the file is indistinguishable from a file that
     # disagrees, and the tool said the wrong one of the two.
     index, sha_index, identity = {}, {}, []
-    for r in roots:
+    for ordinal, r in enumerate(roots):
         for q in r.rglob('*'):
             if q.is_file() and '.git' not in q.parts:
                 b = blob_of(q)
                 index.setdefault(b, []).append(q)
                 sha_index.setdefault(sha256_of(q), []).append(q)
-                # Path relative to its root, so the digest a reader recomputes
-                # does not depend on where the tree was checked out.
-                identity.append('%s %s' % (q.relative_to(r).as_posix(), b))
-    # The tree this run actually read, derived from the bytes it read rather
-    # than printed from an argument. Published beside the counts because a
-    # population figure without the tree it was taken from is the defect this
-    # tool exists to find -- and the first version of this file printed its
-    # counts with no tree identity anywhere in them.
-    tree_digest = hashlib.sha256('\n'.join(sorted(identity)).encode()).hexdigest()
-    tree_files = len(identity)
+                rel = q.relative_to(r).as_posix()
+                if rel in excluded:
+                    # Excluded from the IDENTITY only. The file stays in the
+                    # content index, so a claim whose bytes live in it is still
+                    # found -- the exclusion must not quietly narrow what the
+                    # run can check.
+                    continue
+                # The argument ordinal travels with the path. Without it, two
+                # roots holding the same relative path collapse into one entry
+                # after sorting, and swapping their contents leaves the digest
+                # unchanged while the verdict changes from CLEAN to
+                # NEEDS_READING -- reproduced before this line was written.
+                identity.append('%d %s %s' % (ordinal, rel, b))
+    under_a_root = set()
+    for r in roots:
+        for q in r.rglob('*'):
+            if q.is_file():
+                under_a_root.add(q.resolve())
+
+    def note_input(target, rec, name):
+        """A subject the verdict read that the tree walk never saw.
+
+        `resolve()` accepts a path outside the roots -- `../subject.py` from a
+        record in a scanned subdirectory -- and the verdict reads its bytes. The
+        identity covered only files under the roots, so changing such a subject
+        flipped CLEAN to MISMATCH with the digest byte-identical: an actual input
+        to the counts, absent from the identity that is supposed to bind them.
+        Reproduced before this was written; found in review of #479.
+
+        Keyed by the record and the name as the record writes it, so the entry is
+        the same from any checkout.
+        """
+        if target.resolve() in under_a_root:
+            return
+        for i, r in enumerate(roots):
+            try:
+                rel_rec = rec.relative_to(r).as_posix()
+            except ValueError:
+                continue
+            identity.append('external %d %s %s %s' % (i, rel_rec, name, blob_of(target)))
+            return
+        identity.append('external ? %s %s' % (name, blob_of(target)))
 
     tally = {'MATCH': 0, 'MATCH_BY_CONTENT': 0, 'MISMATCH': 0, 'UNRESOLVED': 0,
              'ELSEWHERE': 0, 'AMBIGUOUS_LINE': 0, 'MISATTRIBUTED_OR_STALE': 0}
@@ -183,6 +252,7 @@ def main(argv):
             hits0 = index.get(value, []) if kind == 'blob' else sha_index.get(value, [])
             target = resolve(name, rec, roots) if name else None
             if target is not None:
+                note_input(target, rec, name)
                 got = sha256_of(target) if kind == 'sha256' else blob_of(target)
                 if got == value:
                     tally['MATCH'] += 1
@@ -236,9 +306,17 @@ def main(argv):
             print('        tree   %s %s' % (r[3], r[6][:16] + '...'))
         print('        line   %s' % r[5][:120])
 
+    # Finalized only here, after the claims loop, because a subject the verdict
+    # read from outside the roots is an input to these counts and the tree walk
+    # above cannot see it.
+    tree_digest = hashlib.sha256('\n'.join(sorted(set(identity))).encode()).hexdigest()
+    tree_files = len(set(identity))
+
     print()
     print('SCANNED %d record(s) over %d root(s)' % (len(records), len(roots)))
-    print('TREE_SHA256 %s  over %d file(s) actually read' % (tree_digest, tree_files))
+    print('TREE_SHA256 %s  over %d file(s) actually read%s'
+          % (tree_digest, tree_files,
+             ', excluding ' + ' '.join(sorted(excluded)) if excluded else ''))
     for k in ('MATCH', 'MATCH_BY_CONTENT', 'MISMATCH', 'MISATTRIBUTED_OR_STALE',
               'UNRESOLVED', 'ELSEWHERE', 'AMBIGUOUS_LINE'):
         print('  %-11s %d' % (k, tally[k]))
