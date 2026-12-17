@@ -1,5 +1,7 @@
-# Driven 2026-12-17 against ARGO-Research main a7166675ea77 (#474 merged 10:44:16Z).
-# Candidate 1 of 2
+# Re-driven 2026-12-17 after the #481 external-review repair, against main 8dbc10d79d65.
+# Four controls: the two live candidates, and a mutant for EACH half of the claim.
+
+## 1. tools/cognitive_runtime_pilot/runtime.py (as merged)
 module driven            : tools/cognitive_runtime_pilot/runtime.py
 receipts through complete: 76
 undeclared exceptions    : 0
@@ -9,7 +11,7 @@ F2_CANDIDATE_READ=NOT_REACHABLE
 SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
 exit=0
 
-# Candidate 2 of 2
+## 2. tools/cognitive_runtime_pilot/baseline/runtime.py (as merged)
 module driven            : tools/cognitive_runtime_pilot/baseline/runtime.py
 receipts through complete: 76
 undeclared exceptions    : 0
@@ -19,7 +21,57 @@ F2_CANDIDATE_READ=NOT_REACHABLE
 SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
 exit=0
 
-# Positive control: one site changed -- the build guard's int check removed.
-# 9 undeclared exceptions, exit 1. Reproduce by deleting
-#   type(result) is dict and type(result.get('value')) is int and result['value']==payload['n']**2
-# from the kind=='build' condition. Mutant not committed.
+## 3. POSITIVE CONTROL, state half -- the reviewer's mutant on #481.
+##    state=('DONE' if kind=='verify' and receipt['exit']==0 else 'FAILED')
+##    Before the repair this returned NOT_REACHABLE exit 0. Mutant not committed.
+module driven            : <mutant: state half>
+receipts through complete: 76
+undeclared exceptions    : 0
+state/result inconsistent: 18
+    kind=verify exit=0 stdout='' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='not json' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='null' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='3' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='"s"' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='[]' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='[1,2]' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": null}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": "4"}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": 4}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": 5}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"verified": false}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"verified": true, "x": 1}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": 4, "extra": 1}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": 4.0}' -> state=DONE, contract warrants FAILED
+    kind=verify exit=0 stdout='{"value": true}' -> state=DONE, contract warrants FAILED
+
+F2_CANDIDATE_READ=REACHABLE (18)
+SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
+exit=1
+
+## 4. POSITIVE CONTROL, result half -- int check deleted from the build condition.
+##    Mutant not committed.
+module driven            : <mutant: result half>
+receipts through complete: 76
+undeclared exceptions    : 9
+    kind=build exit=0 stdout='null' -> TypeError: 'NoneType' object is not subscriptable
+    kind=build exit=0 stdout='3' -> TypeError: 'int' object is not subscriptable
+    kind=build exit=0 stdout='"s"' -> TypeError: string indices must be integers, not 'str'
+    kind=build exit=0 stdout='[]' -> TypeError: list indices must be integers or slices, not str
+    kind=build exit=0 stdout='[1,2]' -> TypeError: list indices must be integers or slices, not str
+    kind=build exit=0 stdout='{}' -> KeyError: 'value'
+    kind=build exit=0 stdout='{"verified": true}' -> KeyError: 'value'
+    kind=build exit=0 stdout='{"verified": false}' -> KeyError: 'value'
+    kind=build exit=0 stdout='{"verified": true, "x": 1}' -> KeyError: 'value'
+state/result inconsistent: 5
+    kind=build exit=0 stdout='{"value": null}' -> state=DONE, contract warrants FAILED
+    kind=build exit=0 stdout='{"value": "4"}' -> state=DONE, contract warrants FAILED
+    kind=build exit=0 stdout='{"value": 5}' -> state=DONE, contract warrants FAILED
+    kind=build exit=0 stdout='{"value": 4.0}' -> state=DONE, contract warrants FAILED
+    kind=build exit=0 stdout='{"value": true}' -> state=DONE, contract warrants FAILED
+
+F2_CANDIDATE_READ=REACHABLE (14)
+SCOPE: reachability of the post-handler reads of `state` and `result` in Runtime.complete, over the receipt shapes above, driven through the real method. NOT a claim about the rest of the runtime, and NOT a proof that the receipt space is exhaustive.
+exit=1
