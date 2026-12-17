@@ -1,4 +1,6 @@
 A guard_present_no_argument      as predicted  rc=2 stdout=0B stderr='UNVERIFIED: usage: claude_rev_absolute_path_subjects_arms.py'
 B guard_removed_no_argument      as predicted  rc=1 last_stderr_line='IndexError: list index out of range'
 C guard_present_valid_subject    as predicted  rc=0 stdout_equals_deposited_log=True sha256=fa40ac3bb828189c
-ARGV_GUARD_CONTROL PASS 3/3
+D guard_present_missing_subject  as predicted  rc=2 stdout=0B stderr='UNVERIFIED: subject not a file: /nonexistent/claude-arm-d-su'
+E isfile_half_removed_missing_subject as predicted  rc=1 arms_verdict='ARMS=FAIL'
+ARGV_GUARD_CONTROL PASS 5/5
