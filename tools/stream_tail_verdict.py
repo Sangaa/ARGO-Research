@@ -244,10 +244,14 @@ class Scan(ast.NodeVisitor):
         return out
 
     def _carried(self, node):
-        """The tail sites that names inside NODE carry."""
+        """The tail sites that names READ inside NODE carry. A name being written is
+        not a read of its old value: `if (status := 'OK') != 'OK'` counts as a
+        decision about `status`'s previous tail only if Store context is ignored,
+        which invented one (arm N21, a regression from adding walrus support)."""
         out = set()
         for sub in ast.walk(node):
-            if isinstance(sub, ast.Name) and sub.id in self.tail_names:
+            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)
+                    and sub.id in self.tail_names):
                 out |= self.tail_names[sub.id]
         return out
 
@@ -283,9 +287,17 @@ class Scan(ast.NodeVisitor):
         self._bind([node.target], node.value)
 
     def visit_AugAssign(self, node):
-        # `status += lines[-1]` rebinds; take the right-hand side's provenance.
+        # `status += x` reads the target as well as the right-hand side, so the result
+        # carries BOTH. Replacing the target's provenance with the RHS's alone dropped
+        # the tail entirely (arm N22, a regression from adding augmented support).
         self.visit(node.value)
+        held = set()
+        if isinstance(node.target, ast.Name):
+            held = set(self.tail_names.get(node.target.id, ()))
         self._bind([node.target], node.value)
+        if held and isinstance(node.target, ast.Name):
+            self.tail_names.setdefault(node.target.id, set())
+            self.tail_names[node.target.id] |= held
 
     def _bind(self, targets, src):
         names = [t.id for t in targets if isinstance(t, ast.Name)]

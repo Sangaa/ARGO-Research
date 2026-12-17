@@ -60,17 +60,18 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: twenty arms, each a fresh one-file git repository
-(`ARMS PASS (20 of 20)`, log byte-identical on a second run). Then it mutates the subject **nine
+`stream_tail_verdict_validate.py`: twenty-two arms, each a fresh one-file git repository
+(`ARMS PASS (22 of 22)`, log byte-identical on a second run). Then it mutates the subject **eleven
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All nine discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All eleven discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Nine findings from an automated reviewer, in four rounds, plus two found closing the class
+## Eleven findings from an automated reviewer, in five rounds, plus two found closing a class
 
-Codex reviewed each head and found more on the next. All nine were real, each reproduced before it was
-believed. **Six printed a clean verdict over a tail that really did decide** — the worst failure this
-tool can have, since its whole contract is that a verdict requires something to have been read — **two
+Codex reviewed each head and found more on the next. All eleven were real, each reproduced before it
+was believed, and the last two were regressions from my own previous round.
+**Seven printed a clean verdict over a tail that really did decide** — the worst failure this
+tool can have, since its whole contract is that a verdict requires something to have been read — **three
 invented a decision** out of nothing, and one contradicted a guarantee the tool itself prints.
 
 | round | finding | arm | was | now |
@@ -86,6 +87,8 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | 4 | a walrus (`print(status := lines[-1])`) bound nothing | `N18` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | mine | a **loop target** shadowing a tracked name kept the old binding | `N19` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | mine | a **parameter** shadowing a tracked outer name kept it across the frame | `N20` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 5 | **regression from round four**: a name *written* by a walrus in a test counted as a read of its old value — `if (status := 'OK') != 'OK'` | `N21` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 5 | **regression from round four**: an augmented assignment replaced the target's provenance with the right-hand side's, dropping the tail | `N22` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -103,9 +106,12 @@ this pass models (assignment, annotated, augmented, walrus, comprehension-over-a
 any name stored by a form it does not (a loop, `with`, `except`, comprehension target, import alias,
 `del`, and a function parameter). Clearing costs a missed site; leaving a stale binding invents a
 decision, which is worse. Probing that change found `N19` and `N20` — two invented decisions nobody had
-reported — before a fifth round could.
+reported — before a fifth round could. **It also opened two holes of its own**, which the fifth round
+found: adding walrus support made a *written* name count as a read, and adding augmented-assignment
+support made `status += x` forget what `status` already carried. Closing a class is worth doing and is
+not free; `N21` and `N22` are the price, paid and pinned.
 
-**What nine findings in four rounds say about the tool.** Not one was in the detection rule; every one
+**What eleven findings in five rounds say about the tool.** Not one was in the detection rule; every one
 was in the dataflow that feeds it — a binding read in the wrong order, a name not cleared, a second
 tail in the same expression, a `yield` that is a `return`, a `:=`. The rule was easy and the provenance
 was not, which is the honest summary of this kind of detector and the reason the `SCOPE` line

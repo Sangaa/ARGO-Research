@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twenty arms, each a
+find, so this file does two things. First it runs twenty-two arms, each a
 fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject nine times, removing one guarantee each
+a named line. Then it MUTATES the subject eleven times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -17,7 +17,11 @@ which the first revision of the subject reported as a decider).
 
 N10-N18 are four rounds of findings an automated reviewer raised on #525, each
 round on the head that fixed the one before; N19 and N20 are the same class as N18,
-found here while closing it instead of waiting for a fifth round. Every one was reproduced before it was
+found here while closing it instead of waiting for a fifth round -- and N21 and N22
+are two REGRESSIONS that closing introduced, reported in a fifth round: writing a
+name was counted as reading it, and an augmented assignment dropped the target's own
+provenance. Round four closed one class and opened two holes, which is the honest
+record of it. Every one was reproduced before it was
 believed. Five of the eight were a CLEAN verdict printed over a tail that really did
 decide; two were a decision invented out of nothing -- from two functions reusing
 the name `status`, and from a name rebound to a constant; and N16 contradicted a
@@ -172,6 +176,22 @@ def check(status):
     if status != 'OK':
         raise SystemExit(1)
 """
+WALRUS_IN_TEST = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+if (status := 'OK') != 'OK':
+    raise SystemExit(1)
+"""
+AUGMENTED = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+status += '!'
+if status != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -218,6 +238,13 @@ ARMS = [
      'RESULT=NONE_DECIDE'),
     ('N20 a parameter shadowing a tracked outer name clears it', {'a.py': PARAM_SHADOW}, 0,
      'RESULT=NONE_DECIDE'),
+    # N21 and N22 are regressions the fourth round's own fixes introduced, reported in
+    # a fifth round. Writing a name is not reading it; an augmented assignment reads
+    # both sides. Round four closed one class and opened these two.
+    ('N21 a name written by a walrus in a test is not read there',
+     {'a.py': WALRUS_IN_TEST}, 0, 'RESULT=NONE_DECIDE'),
+    ('N22 an augmented assignment keeps the target provenance as well as the RHS',
+     {'a.py': AUGMENTED}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -258,6 +285,17 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a written name counts as a read',
+     "            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)\n"
+     "                    and sub.id in self.tail_names):\n",
+     "            if isinstance(sub, ast.Name) and sub.id in self.tail_names:\n",
+     ('N21',)),
+    ('an augmented assignment drops the target provenance',
+     '        if held and isinstance(node.target, ast.Name):\n'
+     '            self.tail_names.setdefault(node.target.id, set())\n'
+     '            self.tail_names[node.target.id] |= held\n',
+     '        del held\n',
+     ('N22',)),
     ('a walrus binds nothing',
      '    def visit_NamedExpr(self, node):\n'
      '        # `print(status := lines[-1])` binds exactly as an assignment does (N18).\n'

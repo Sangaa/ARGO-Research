@@ -17,6 +17,8 @@ ARM N17 an assignment whose source is the target it replaces keeps its site: rc 
 ARM N18 a walrus binds like an assignment: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N19 a loop target shadowing a tracked name clears it: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N20 a parameter shadowing a tracked outer name clears it: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N21 a name written by a walrus in a test is not read there: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N22 an augmented assignment keeps the target provenance as well as the RHS: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
@@ -25,8 +27,10 @@ MUTATION rebinding keeps the old provenance -> ARM N13: rc 1 (wanted 0), red, as
 MUTATION only the first tail in an expression counts -> ARM N14: rc 1 (wanted 1), red, as it must be
 MUTATION an alias carries nothing -> ARM N15: rc 0 (wanted 1), red, as it must be
 MUTATION a yielded tail does not escape -> ARM N16: rc 0 (wanted 1), red, as it must be
+MUTATION a written name counts as a read -> ARM N21: rc 1 (wanted 0), red, as it must be
+MUTATION an augmented assignment drops the target provenance -> ARM N22: rc 0 (wanted 1), red, as it must be
 MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (20 of 20)
+ARMS PASS (22 of 22)
