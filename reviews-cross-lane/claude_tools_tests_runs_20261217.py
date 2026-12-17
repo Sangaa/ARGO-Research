@@ -11,7 +11,9 @@ So the runs happen here and their real output is printed, not summarised.
 
 Usage: python3 -I claude_tools_tests_runs_20261217.py <ARGO-Research checkout>
   1  tools/unrun_checkers_validate.py            -> its own arm total, whatever it is
-  2  every tools/**/test_*.py run DIRECTLY        -> per-module 'Ran N tests' and OK
+  2  every tools/**/test_*.py run DIRECTLY        -> per-module 'Ran N tests', the
+                                                  printed summary AND the exit status,
+                                                  which must agree
   3  one module under the loader and directly     -> the two totals side by side
 Totals are reported, not pinned: they are properties of the tree. What is asserted is
 that every module was actually executed and none reported a failure, and that the
@@ -65,22 +67,40 @@ mods = [p for p in git('ls-files', 'tools/**/test_*.py', 'tools/test_*.py').spli
         if p.endswith('.py')]
 if not mods:
     unverified('no tools test module was listed')
-total, ok_mods, unparsed = 0, 0, []
+# A module counts as OK only if it printed the summary AND exited 0. Reading the
+# printed 'OK' and discarding r.returncode let a module that prints a successful
+# summary and THEN fails -- unittest.main(exit=False) followed by a raise -- be
+# counted green: exit 1 with a traceback, reported as '14 of 14 modules OK' at
+# FAILS 0. Codex review on #503, reproduced before being believed. It is the same
+# defect this session had already repaired once today in the census, which read a
+# count out of a detector run that had exited 2: read the STATUS, not the message.
+total, ok_mods, unparsed, contradictions = 0, 0, [], []
 for mod in mods:
     r = subprocess.run([sys.executable, mod], capture_output=True, text=True,
                        cwd=str(REPO), timeout=900)
     tail = (r.stdout + r.stderr).strip().split('\n')
     ran = re.search(r'Ran (\d+) tests? in', '\n'.join(tail))
-    verdict = 'OK' if any(l.strip() == 'OK' for l in tail) else tail[-1][:40]
+    printed_ok = any(l.strip() == 'OK' for l in tail)
     if not ran:
         unparsed.append(mod); print('  | %-62s NO TOTAL' % mod); continue
     total += int(ran.group(1))
-    ok_mods += 1 if verdict == 'OK' else 0
-    print('  | %-62s Ran %-3s %s' % (mod, ran.group(1), verdict))
+    good = printed_ok and r.returncode == 0
+    ok_mods += 1 if good else 0
+    note = 'OK' if good else ('OK PRINTED BUT EXIT %d' % r.returncode if printed_ok
+                              else 'exit %d: %s' % (r.returncode, tail[-1][:40]))
+    print('  | %-62s Ran %-3s %s' % (mod, ran.group(1), note))
+    if printed_ok and r.returncode != 0:
+        contradictions.append(mod)
+        for line in tail[-4:]:
+            print('  |     %s' % line.rstrip())
 if unparsed:
     unverified('%d module(s) printed no "Ran N tests" line, so their tests were not '
                'counted and no total may be published: %s' % (len(unparsed), unparsed))
-say(ok_mods == len(mods), 'every module ran and none reported a failure',
+say(not contradictions,
+    'no module printed a successful summary and then exited nonzero',
+    'contradictions: %s' % (contradictions or 'none'))
+say(ok_mods == len(mods),
+    'every module ran, exited 0, and reported no failure',
     '%d of %d modules OK, %d tests in total' % (ok_mods, len(mods), total))
 say(len(mods) > 0 and total > len(mods),
     'and the total is a count of tests, not of modules', '%d tests / %d modules'
