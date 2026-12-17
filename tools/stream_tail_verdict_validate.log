@@ -12,6 +12,8 @@ ARM N12 an annotated binding is still a binding: rc 1 expected 1, 'DECIDES ON ST
 ARM N13 rebinding a name drops what it used to carry: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N14 both operands of a multi-line comparison decide: rc 1 expected 1, 'population: 2 site(s) in 1 tracked .py file(s); 2 decide, 0 leave the frame undecided, 0 report' found -> PASS
 ARM N15 a tail copied to another local still decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N16 a yielded tail leaves the frame, like a returned one: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N17 an assignment whose source is the target it replaces keeps its site: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
@@ -19,4 +21,6 @@ MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it mus
 MUTATION rebinding keeps the old provenance -> ARM N13: rc 1 (wanted 0), red, as it must be
 MUTATION only the first tail in an expression counts -> ARM N14: rc 1 (wanted 1), red, as it must be
 MUTATION an alias carries nothing -> ARM N15: rc 0 (wanted 1), red, as it must be
-ARMS PASS (15 of 15)
+MUTATION a yielded tail does not escape -> ARM N16: rc 0 (wanted 1), red, as it must be
+MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
+ARMS PASS (17 of 17)

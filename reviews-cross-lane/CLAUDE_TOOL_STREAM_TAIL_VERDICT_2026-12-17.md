@@ -60,18 +60,18 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: fifteen arms, each a fresh one-file git repository
-(`ARMS PASS (15 of 15)`, log byte-identical on a second run). Then it mutates the subject **five
+`stream_tail_verdict_validate.py`: seventeen arms, each a fresh one-file git repository
+(`ARMS PASS (17 of 17)`, log byte-identical on a second run). Then it mutates the subject **seven
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All five discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All seven discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Six findings from an automated reviewer, in two rounds, each reproduced before it was believed
+## Eight findings from an automated reviewer, in three rounds, each reproduced before it was believed
 
-Codex raised three on the first head and three more on the head that fixed those. All six were real.
-In each round, **two printed a clean verdict over a tail that really did decide** — the worst failure
-this tool can have, since its whole contract is that a verdict requires something to have been read —
-and **one invented a decision** out of nothing.
+Codex reviewed each head and found more on the next. All eight were real. **Five printed a clean
+verdict over a tail that really did decide** — the worst failure this tool can have, since its whole
+contract is that a verdict requires something to have been read — **two invented a decision** out of
+nothing, and one contradicted a guarantee the tool itself prints.
 
 | round | finding | arm | was | now |
 |---|---|---|---|---|
@@ -81,6 +81,8 @@ and **one invented a decision** out of nothing.
 | 2 | a rebound name kept its old provenance: `status = tail`, then `status = 'OK'`, then `status != 'OK'` | `N13` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | 2 | only the first tail in an expression was classified, so `a[-1] == b[-1]` counted one decider and one reporter | `N14` | 1 decide / 1 report | 2 decide |
 | 2 | a tail copied to another local (`verdict = status`) lost its provenance | `N15` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 3 | a **yielded** tail was filed as reporting-only, against this tool's own printed guarantee that a tail handed to a caller is never counted clean | `N16` | `NONE_DECIDE`, exit 0 | `UNDECIDED`, exit 1 |
+| 3 | an assignment whose source is the target it replaces (`lines = lines[-1]`) lost its site entirely, because `_bind` ran before the right-hand side was read | `N17` | site absent, exit 0 | `DECIDES`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -90,7 +92,15 @@ again. This is the point of running a mutation per guarantee rather than one mut
 
 Fixing the scoping finding moved the real-tree population from 12 sites to 11; the dropped site is the
 `gold-market` one above, correctly, since per-frame bindings stop following a name across a helper's
-return. Every figure in this record is from after all six fixes, and 3.12 and 3.13 agree on it.
+return. Nothing after that changed the real-tree figures, which 3.12 and 3.13 agree on.
+
+**What eight findings in three rounds say about the tool.** Not one of them was in the detection rule
+itself; every one was in the dataflow that feeds it — a binding read in the wrong order, a name not
+cleared, a second tail in the same expression, a `yield` that is a `return`. The rule was easy and the
+provenance was not, which is the honest summary of this kind of detector and the reason the SCOPE line
+enumerates what it cannot see rather than implying it sees everything. The population is small enough
+(11 sites) to read by hand, and the single decider was found by hand before the tool existed; the
+tool's value is that the next one will not need to be.
 
 ## Evidence binding
 

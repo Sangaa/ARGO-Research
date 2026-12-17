@@ -174,16 +174,26 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
 
     # ---- bindings -------------------------------------------------------
+    # The right-hand side is read BEFORE the binding is replaced, because it is
+    # evaluated under the old one: `lines = p.stderr.splitlines()` then
+    # `lines = lines[-1]` lost its site entirely when _bind ran first, and the
+    # deciding line was dropped for want of a matching site (N17).
     def visit_AnnAssign(self, node):
         # `lines: list[str] = p.stderr.splitlines()` is an AnnAssign, not an Assign;
         # an annotation must not turn a deciding input into a clean verdict (N12).
-        if node.value is not None and isinstance(node.target, ast.Name):
-            self._bind([node.target], node.value)
-        self.generic_visit(node)
+        if node.annotation is not None:
+            self.visit(node.annotation)
+        if node.value is not None:
+            self.visit(node.value)
+            if isinstance(node.target, ast.Name):
+                self._bind([node.target], node.value)
+        self.visit(node.target)
 
     def visit_Assign(self, node):
+        self.visit(node.value)
         self._bind(node.targets, node.value)
-        self.generic_visit(node)
+        for t in node.targets:
+            self.visit(t)
 
     def _bind(self, targets, src):
         names = [t.id for t in targets if isinstance(t, ast.Name)]
@@ -239,6 +249,16 @@ class Scan(ast.NodeVisitor):
     def visit_Assert(self, node):
         self._mark(node.test)
         self.generic_visit(node)
+
+    def visit_Yield(self, node):
+        # A yielded tail leaves the frame exactly as a returned one does, and the
+        # printed guarantee says a tail handed to a caller is never counted clean
+        # (N16).
+        if node.value is not None:
+            self.escaping |= self._tail_lines(node.value) | self._carried(node.value)
+        self.generic_visit(node)
+
+    visit_YieldFrom = visit_Yield
 
     def visit_Return(self, node):
         # A tail handed to the caller cannot be judged from this frame. Measured on
@@ -308,14 +328,14 @@ def main(argv):
           '`or`/`if-else` picking a fallback for a message is NOT a decision: the first revision of '
           'this file counted one, and the one site it invented that way is pinned as arm N4. It does NOT mean the decision is wrong: an arms file asserting on the tail of a '
           'traceback it caused is a correct decider. Anchoring is not inferred. Cross-module flow, '
-          'streams reached through a helper that returns them, a name bound by tuple unpacking '
+          'streams reached through a helper that returns or yields them, a name bound by tuple unpacking '
           '(`rc, out, err = run(...)`), a stream bound to a name after the site that uses it, '
           'and `[len(x)-1]` are not seen. Bindings are per frame: a name bound in one function '
           'carries no provenance into another that reuses it.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
-    print('The decider count is a FLOOR, not a total: a tail handed to a caller is '
-          'counted undecided, never clean.')
+    print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '
+          'caller is counted undecided, never clean.')
     return 1 if (deciding or escaping) else 0
 
 

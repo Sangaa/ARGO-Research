@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs fifteen arms, each a fresh
-one-file git repository with one shape in it, and requires an exit code AND a
-named line. Then it MUTATES the subject five times, removing one guarantee each
+find, so this file does two things. First it runs seventeen arms, each a
+fresh one-file git repository with one shape in it, and requires an exit code AND
+a named line. Then it MUTATES the subject seven times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -15,12 +15,13 @@ Two arms are false-positive controls bought from the repository itself: N3
 gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py:117,
 which the first revision of the subject reported as a decider).
 
-N10-N12 and N13-N15 are two rounds of findings an automated reviewer raised on
-#525, the second on the head that fixed the first. Each was reproduced before it
-was believed. In both rounds, two findings were a CLEAN verdict printed over a tail
-that really did decide, and one was a decision invented out of nothing -- from two
-functions reusing the name `status` in the first round, from a name rebound to a
-constant in the second.
+N10-N17 are three rounds of findings an automated reviewer raised on #525, each
+round on the head that fixed the one before. Every one was reproduced before it was
+believed. Five of the eight were a CLEAN verdict printed over a tail that really did
+decide; two were a decision invented out of nothing -- from two functions reusing
+the name `status`, and from a name rebound to a constant; and N16 contradicted a
+guarantee this tool PRINTS, that a tail handed to a caller is never counted clean,
+which is worse than an unstated gap.
 
     python3 -I tools/stream_tail_verdict_validate.py <repo root>
 
@@ -128,6 +129,22 @@ verdict = status
 if verdict != 'OK':
     raise SystemExit(1)
 """
+YIELDED = """import subprocess
+def statuses(p):
+    lines = p.stderr.splitlines()
+    yield lines[-1]
+
+p = subprocess.run(['true'], capture_output=True, text=True)
+if next(statuses(p)) != 'OK':
+    raise SystemExit(1)
+"""
+SELF_REBOUND = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+lines = lines[-1]
+if lines != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -160,6 +177,12 @@ ARMS = [
      'population: 2 site(s) in 1 tracked .py file(s); 2 decide, 0 leave the frame undecided, 0 report'),
     ('N15 a tail copied to another local still decides', {'a.py': ALIASED}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
+    # N16-N17: a third round. N16 contradicted a guarantee this tool PRINTS, which is
+    # worse than an unstated gap.
+    ('N16 a yielded tail leaves the frame, like a returned one', {'a.py': YIELDED}, 1,
+     'UNDECIDED, LEAVES FRAME a.py:4'),
+    ('N17 an assignment whose source is the target it replaces keeps its site',
+     {'a.py': SELF_REBOUND}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -188,6 +211,20 @@ MUTATIONS = [
      '        sites = self._tail_lines(src) | self._carried(src)\n',
      '        sites = self._tail_lines(src)\n',
      ('N15',)),
+    ('a yielded tail does not escape',
+     '        if node.value is not None:\n'
+     '            self.escaping |= self._tail_lines(node.value) | self._carried(node.value)\n'
+     '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
+     '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
+     ('N16',)),
+    ('the binding is replaced before its own right-hand side is read',
+     '    def visit_Assign(self, node):\n'
+     '        self.visit(node.value)\n'
+     '        self._bind(node.targets, node.value)\n',
+     '    def visit_Assign(self, node):\n'
+     '        self._bind(node.targets, node.value)\n'
+     '        self.visit(node.value)\n',
+     ('N17',)),
 ]
 
 
