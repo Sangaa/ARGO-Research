@@ -60,17 +60,17 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: twenty-four arms, each a fresh one-file git repository
-(`ARMS PASS (24 of 24)`, log byte-identical on a second run). Then it mutates the subject **twelve
+`stream_tail_verdict_validate.py`: twenty-seven arms, each a fresh one-file git repository
+(`ARMS PASS (27 of 27)`, log byte-identical on a second run). Then it mutates the subject **fifteen
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All twelve discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All fifteen discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Twelve findings from an automated reviewer, in six rounds, plus three found closing a class
+## Fifteen findings from an automated reviewer, in seven rounds, plus three found closing a class
 
-Codex reviewed each head and found more on the next. All twelve were real, each reproduced before it
-was believed, and the last three were regressions from my own round-four change.
-**Eight printed a clean verdict over a tail that really did decide** — the worst failure this
+Codex reviewed each head and found more on the next. All fifteen were real, each reproduced before it
+was believed; six were regressions from my own earlier rounds in this same sitting.
+**Eleven printed a clean verdict over a tail that really did decide** — the worst failure this
 tool can have, since its whole contract is that a verdict requires something to have been read — **three
 invented a decision** out of nothing, and one contradicted a guarantee the tool itself prints.
 
@@ -91,6 +91,9 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | 5 | **regression from round four**: an augmented assignment replaced the target's provenance with the right-hand side's, dropping the tail | `N22` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | 6 | **regression from round four**: a comprehension target erased the *enclosing* binding for good, though Python scopes it to the comprehension | `N23` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | mine | the contrast pinned: a `for` target really does leak, so clearing it permanently is correct | `N24` | — | `NONE_DECIDE`, exit 0 |
+| 7 | **original asymmetry**: a comprehension over an already-tracked line list lost provenance — inlining the split was recognised, extracting it to a local was not | `N25` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 7 | **regression from round six**: a `:=` inside a comprehension binds in the *enclosing* scope, and the restore discarded it | `N26` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 7 | **regression from round four**: `for cache[status] in …` stores nothing named, but the clearing rule erased `status` anyway | `N27` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -118,7 +121,26 @@ differently, because Python scopes a comprehension target and does *not* scope a
 clearing rule was right about the loop and wrong about the comprehension; both are now pinned, so a
 future fix for one cannot quietly break the other.
 
-**What twelve findings in six rounds say about the tool.** Not one was in the detection rule; every one
+## What to make of fifteen findings in seven rounds, stated plainly
+
+The detection rule — *is the last element of a captured stream used to decide, or only to describe?* —
+has not been wrong once. Every single finding has been in the **provenance layer** that feeds it: which
+name carries which site, and for how long. That layer is now 27 arms and 15 mutations deep, and the
+honest conclusion is that it is **best-effort, not exhaustive**, and should be read that way:
+
+- A missed site is a **false negative**: the tool prints a smaller population than the truth, which is
+  why the output calls the decider count a **floor** and why `SCOPE` enumerates what the pass cannot
+  see. That is the direction the design deliberately fails in.
+- An **invented** decision is the failure that matters, and three were found and closed (`N11`, `N13`,
+  `N19`/`N20`, `N21`, `N27`); each now has an arm and a mutation standing over it.
+- The population is small enough — **11 sites in 657 files** — that a reviewer can read every one. That
+  is not a weakness of the measurement; it is what makes the measurement checkable. Anyone doubting the
+  count can read eleven lines of code and settle it.
+
+Whoever reviews this should weigh the provenance layer on that basis, and is welcome to conclude that a
+simpler rule with a wider honest `SCOPE` would serve better than more dataflow.
+
+**What the findings were not.** Not one was in the detection rule; every one
 was in the dataflow that feeds it — a binding read in the wrong order, a name not cleared, a second
 tail in the same expression, a `yield` that is a `return`, a `:=`. The rule was easy and the provenance
 was not, which is the honest summary of this kind of detector and the reason the `SCOPE` line

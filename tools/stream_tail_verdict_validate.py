@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twenty-four arms, each a
-fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject twelve times, removing one guarantee each
+find, so this file does two things. First it runs twenty-seven arms, each
+a fresh one-file git repository with one shape in it, and requires an exit code AND
+a named line. Then it MUTATES the subject fifteen times, removing one guarantee each
 time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -210,6 +210,32 @@ for status in ['OK']:
 if status != 'OK':
     raise SystemExit(1)
 """
+COMP_OVER_TRACKED = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+print(lines[-1])
+nonempty = [line for line in lines if line.strip()]
+if nonempty[-1] != 'OK':
+    raise SystemExit(1)
+"""
+COMP_WALRUS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = ''
+print([status := lines[-1] for _ in [0]])
+if status != 'OK':
+    raise SystemExit(1)
+"""
+SUBSCRIPT_TARGET = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+cache = {}
+for cache[status] in ['x']:
+    pass
+if status != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -271,6 +297,15 @@ ARMS = [
      {'a.py': COMP_SCOPE}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
     ('N24 a for target does leak, so it still clears', {'a.py': LOOP_LEAKS}, 0,
      'RESULT=NONE_DECIDE'),
+    # N25-N27, a seventh round. N25 is an asymmetry that was there from the start:
+    # inlining the split was recognised, extracting it to a local was not. N26 and N27
+    # are regressions from the clearing rule and from its own round-six repair.
+    ('N25 a comprehension over an already tracked line list keeps provenance',
+     {'a.py': COMP_OVER_TRACKED}, 1, 'DECIDES ON STREAM TAIL  a.py:6'),
+    ('N26 a walrus inside a comprehension binds in the enclosing scope',
+     {'a.py': COMP_WALRUS}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
+    ('N27 a subscript target writes nothing the clearing rule should touch',
+     {'a.py': SUBSCRIPT_TARGET}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -311,15 +346,33 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a comprehension over a tracked line list loses it',
+     '                and any(is_stream_split(g.iter, tn)\n'
+     '                        or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)\n'
+     '                        for g in src.generators))',
+     '                and any(is_stream_split(g.iter, tn) for g in src.generators))',
+     ('N25',)),
+    ('a comprehension discards an enclosing walrus binding',
+     '        self._restore(saved)\n'
+     '        for n, (txt, ln, tl) in kept.items():\n',
+     '        self._restore(saved)\n'
+     '        for n, (txt, ln, tl) in []:\n',
+     ('N26',)),
+    ('a target receiver counts as stored',
+     '        return [n.id for n in ast.walk(node)\n'
+     '                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]\n',
+     '        return [n.id for n in ast.walk(node) if isinstance(n, ast.Name)]\n',
+     ('N27',)),
+    # Re-saving AFTER the clear makes the restore put the cleared state back, which is
+    # exactly "the clear is permanent" without breaking the file.
     ('a comprehension target clears for good',
      '        saved = self._save()\n'
      '        for g in node.generators:\n'
-     '            self._clear(self._stored(g.target))\n'
-     '        self.generic_visit(node)\n'
-     '        self._restore(saved)\n',
+     '            self._clear(self._stored(g.target))\n',
+     '        saved = self._save()\n'
      '        for g in node.generators:\n'
      '            self._clear(self._stored(g.target))\n'
-     '        self.generic_visit(node)\n',
+     '        saved = self._save()\n',
      ('N23',)),
     ('a written name counts as a read',
      "            if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)\n"

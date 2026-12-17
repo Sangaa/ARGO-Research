@@ -174,7 +174,13 @@ class Scan(ast.NodeVisitor):
 
     @staticmethod
     def _stored(node):
-        return [] if node is None else [n.id for n in ast.walk(node) if isinstance(n, ast.Name)]
+        """Only the names this target actually WRITES. In `for cache[status] in ...`
+        both `cache` and `status` are read, not stored, and clearing them erased an
+        untouched tail (arm N27)."""
+        if node is None:
+            return []
+        return [n.id for n in ast.walk(node)
+                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
 
     def _loop(self, node):
         self.visit(node.iter)
@@ -212,7 +218,21 @@ class Scan(ast.NodeVisitor):
         for g in node.generators:
             self._clear(self._stored(g.target))
         self.generic_visit(node)
+        # A `:=` inside a comprehension binds in the ENCLOSING scope, so its result
+        # must survive the restore that undoes the target clearing (arm N26).
+        walrus = {t.id for sub in ast.walk(node) if isinstance(sub, ast.NamedExpr)
+                  for t in [sub.target] if isinstance(t, ast.Name)}
+        kept = {n: (self.text_names.get(n), self.line_names.get(n),
+                    set(self.tail_names.get(n, ()))) for n in walrus}
         self._restore(saved)
+        for n, (txt, ln, tl) in kept.items():
+            self._clear([n])
+            if ln is not None:
+                self.line_names[n] = ln
+            elif tl:
+                self.tail_names[n] = tl
+            elif txt is not None:
+                self.text_names[n] = txt
 
     visit_ListComp = _comp
     visit_SetComp = _comp
@@ -314,7 +334,9 @@ class Scan(ast.NodeVisitor):
         # Read the right-hand side's provenance BEFORE clearing the targets, so that
         # `x = x` and aliases behave.
         comp = (isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp))
-                and any(is_stream_split(g.iter, tn) for g in src.generators))
+                and any(is_stream_split(g.iter, tn)
+                        or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)
+                        for g in src.generators))
         split = is_stream_split(src, tn)
         sites = self._tail_lines(src) | self._carried(src)
         plain = isinstance(src, ast.Name)
