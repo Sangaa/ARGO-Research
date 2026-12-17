@@ -1,0 +1,104 @@
+{
+  "source_v8_sha256": "aadbfb92602bb551629960b6bdaab34d07c7b3d737ea2357fdd6d7c8b4f003ed",
+  "domain": 384,
+  "training_patterns": 8,
+  "plans": 56,
+  "optimal": {
+    "cases": [
+      [
+        0,
+        -1,
+        1,
+        false,
+        false
+      ],
+      [
+        0,
+        0,
+        1,
+        false,
+        true
+      ],
+      [
+        1,
+        1,
+        1,
+        false,
+        false
+      ]
+    ],
+    "train": [
+      "ignore_freeze",
+      "ignore_size",
+      "ignore_used",
+      "negative"
+    ],
+    "heldout": [
+      "off_by_one"
+    ]
+  },
+  "greedy": {
+    "cases": [
+      [
+        1,
+        1,
+        1,
+        false,
+        false
+      ],
+      [
+        0,
+        -1,
+        1,
+        false,
+        false
+      ],
+      [
+        0,
+        0,
+        1,
+        false,
+        true
+      ]
+    ],
+    "train": [
+      "ignore_freeze",
+      "ignore_size",
+      "ignore_used",
+      "negative"
+    ],
+    "heldout": [
+      "off_by_one"
+    ]
+  },
+  "baseline": {
+    "cases": [
+      [
+        0,
+        -1,
+        1,
+        false,
+        false
+      ],
+      [
+        0,
+        -1,
+        1,
+        false,
+        true
+      ],
+      [
+        0,
+        -1,
+        1,
+        true,
+        false
+      ]
+    ],
+    "train": [
+      "negative"
+    ],
+    "heldout": []
+  },
+  "scope": "local synthetic executable policy; same-author mutants and oracle; no production claims"
+}

@@ -1,0 +1,52 @@
+{
+  "source_v6_sha256": "42cd79e07a013b0a14ffd93dbac7d7718f63af4683e6a1da3376350c4c2ef2b3",
+  "crosschecks": 144,
+  "solver_calls": 272,
+  "baseline_plan_calls": 576,
+  "example": [
+    {
+      "cost": 1,
+      "plan": [],
+      "calls": 2,
+      "rounds": 2,
+      "witnesses": [
+        [
+          "b"
+        ]
+      ]
+    },
+    {
+      "cost": 1,
+      "plan": [],
+      "calls": 3,
+      "rounds": 3,
+      "witnesses": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ]
+    },
+    {
+      "cost": 4,
+      "plan": [
+        "a",
+        "b"
+      ],
+      "calls": 3,
+      "rounds": 3,
+      "witnesses": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ]
+    }
+  ],
+  "negative_control": 4,
+  "scope": "finite enumerated investment plans, monotone fixed-state model; no general speed guarantee; oracle shares evaluator but not MILP"
+}

@@ -1,0 +1,33 @@
+{
+  "source_v7_sha256": "01d5d4f068e4aab6fcf1b1041d0a7f17121450550dfb2ae98d0999a8b94b06e5",
+  "crosschecks": 60,
+  "rounds": 136,
+  "growth": [
+    {
+      "n": 16,
+      "budget": 8,
+      "plans": 39203,
+      "rounds": 10,
+      "seconds": 0.019190002000016193
+    },
+    {
+      "n": 32,
+      "budget": 16,
+      "plans": 2448023843,
+      "rounds": 18,
+      "seconds": 0.03889961400000175
+    },
+    {
+      "n": 64,
+      "budget": 32,
+      "plans": 10139684107326071075,
+      "rounds": 34,
+      "seconds": 0.09592082800000412
+    }
+  ],
+  "negative_control": {
+    "mutant": 4,
+    "correct": 1
+  },
+  "scope": "synthetic monotone reliability; unit investment cost; solver status not independent certificate; no general iteration bound; ties not minimized"
+}

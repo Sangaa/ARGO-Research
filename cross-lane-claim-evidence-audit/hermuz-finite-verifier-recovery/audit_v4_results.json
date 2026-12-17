@@ -1,0 +1,38 @@
+{
+  "source_v3_sha256": "ec60c1841e6bb506553945b7bf8cf2c4fb7fb517127393be74f8a7dbbd40093b",
+  "crosschecks": 40,
+  "negative_control_detected": true,
+  "existing_acceptance_empty_cut": true,
+  "shared_guard_example": [
+    [
+      "a"
+    ],
+    [
+      "b",
+      "c"
+    ]
+  ],
+  "output_growth": [
+    {
+      "guards": 4,
+      "minimal_sets": 4,
+      "seconds": 3.670499999941512e-05
+    },
+    {
+      "guards": 8,
+      "minimal_sets": 16,
+      "seconds": 6.222300000047198e-05
+    },
+    {
+      "guards": 12,
+      "minimal_sets": 64,
+      "seconds": 0.0004622360000006154
+    },
+    {
+      "guards": 16,
+      "minimal_sets": 256,
+      "seconds": 0.004663927000002843
+    }
+  ],
+  "scope": "monotone AND/OR only; finite fixed guard values; no NOT, side effects, or production validation; author-designed tests"
+}
