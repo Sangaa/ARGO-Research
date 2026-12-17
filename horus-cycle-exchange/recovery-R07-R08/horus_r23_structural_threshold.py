@@ -12,6 +12,9 @@ Also printed: every t that attains the structural minimum (the plateau), and the
 plateau of the timed choice is NOT computed here (that would need the clock).
 Deterministic: no timing anywhere in this file.
 """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # runs under python3 -I (THOTH, #489)
 from horus_r21 import solve, pareto
 from horus_r23 import cases, features
 
