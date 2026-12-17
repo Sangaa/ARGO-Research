@@ -337,6 +337,12 @@ jobs:
       - name: the provenance-declaration arms must hold
         run: python3 tools/review_provenance_declared_arms.py
 
+      # Only the validator. The sweep itself rewrites tool files in place while
+      # it runs, which is not something a shared gate should do -- it is a thing
+      # a person runs against one pair before trusting its green.
+      - name: the uncovered-guard prober must itself discriminate
+        run: python3 tools/uncovered_guards_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
