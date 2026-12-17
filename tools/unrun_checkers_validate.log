@@ -31,6 +31,12 @@ AS PREDICTED R9 a tracked file absent from disk: refuse             rc=2
 AS PREDICTED F13 non-ASCII prose must not eat the call after it     rc=0
 AS PREDICTED F13b the same file in ASCII, as its control            rc=0
 
+-- arms for three findings in the third review round ------------
+AS PREDICTED F14 MUST FAIL: a shell comment is not wiring           rc=1
+AS PREDICTED F14b a quoted # does not truncate the command          rc=0
+AS PREDICTED F15 a folded quoted scalar is read whole               rc=0
+AS PREDICTED F16 MUST FAIL: a suffix collision is not a reference   rc=1
+
 -- guard arms: revert one guard, the behaviour must change ------
 AS PREDICTED G3 the prose-stripping guard removed                   rc=0
 AS PREDICTED G3 -> reverted, the orphan is found again              rc=1
@@ -42,11 +48,17 @@ AS PREDICTED G6 the missing-tracked-file refusal removed            rc=1
 AS PREDICTED G6 -> reverted, the defect is dead                     rc=2
 AS PREDICTED G7 the byte-offset guard removed, all three places     rc=1
 AS PREDICTED G7 -> reverted, the defect is dead                     rc=0
+AS PREDICTED G8 the shell-comment stripper removed                  rc=0
+AS PREDICTED G8 -> reverted, the defect is dead                     rc=1
+AS PREDICTED G9 the folded-quoted-scalar guard removed              rc=1
+AS PREDICTED G9 -> reverted, the defect is dead                     rc=0
+AS PREDICTED G10 the filename-boundary guard removed                rc=0
+AS PREDICTED G10 -> reverted, the defect is dead                    rc=1
 AS PREDICTED G1 the empty-step refusal removed                      rc=1
 AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
 AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
 AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
 
-arms: 37 | as predicted: 37 | not as predicted: 0
-RESULT=DISCRIMINATING on all 37 arms.
-SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its nine refusals and seven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
+arms: 47 | as predicted: 47 | not as predicted: 0
+RESULT=DISCRIMINATING on all 47 arms.
+SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its nine refusals and ten of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.

@@ -140,17 +140,46 @@ def code_only(source):
     return b"".join(out).decode("utf-8", errors="replace")
 
 
+def strip_shell_comments(command):
+    """`command` with `#` comments removed, quoted strings kept.
+
+    A shell comment inside a `run: |` block is prose, exactly as a docstring is:
+    an external reviewer reproduced an orphan hidden by
+    `# TODO wire tools/beta_arms.py` sitting in a block whose actual command
+    named something else. The quote tracking is what keeps a `#` inside an
+    argument -- a colour, a fragment, a format string -- from truncating a real
+    command.
+    """
+    out = []
+    for line in command.split("\n"):
+        quote = None
+        cut = None
+        for i, ch in enumerate(line):
+            if quote:
+                if ch == quote:
+                    quote = None
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+                cut = i
+                break
+        out.append(line if cut is None else line[:cut])
+    return "\n".join(out)
+
+
 def run_scalars(text):
-    """Only the contents of each `run:` scalar, with YAML block boundaries kept.
+    """Only the contents of each `run:` scalar, with YAML boundaries kept.
 
     The regex this replaced swallowed every indented line after a `run:` key,
     so a sibling `- name: TODO wire beta_arms.py` was read as part of the
-    command. An external reviewer reproduced that on 2026-12-17: a candidate
-    named ONLY in a step's name was reported `in CI: YES`. Merely writing down
-    that a checker is unwired would have suppressed the finding.
+    command: a candidate named ONLY in a step's name reported `in CI: YES`.
 
-    A block scalar ends at the first non-blank line indented no further than
-    its own key, which is what separates one step from the next.
+    Two forms were added after a second review round, each reproduced first.
+    A block scalar (`|`, `>`) ends at the first non-blank line indented no
+    further than its own key. A QUOTED scalar may fold across lines, and taking
+    only its first physical line invented an orphan for a workflow that is
+    perfectly valid. Shell comments are then removed, because a comment in a
+    command is prose and prose is not reachability.
     """
     found = []
     lines = text.splitlines()
@@ -165,7 +194,19 @@ def run_scalars(text):
         inline = match.group(2).strip()
         i += 1
         if inline and inline[0] not in "|>":
-            found.append(inline)
+            piece = [inline]
+            # A quoted scalar that does not close on this line folds onward.
+            if inline[0] in "'\"" and not (len(inline) > 1
+                                           and inline.endswith(inline[0])):
+                while i < len(lines):
+                    nxt = lines[i]
+                    if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                        break
+                    piece.append(nxt)
+                    i += 1
+                    if piece[-1].rstrip().endswith(inline[0]):
+                        break
+            found.append(" ".join(p.strip() for p in piece))
             continue
         while i < len(lines):
             nxt = lines[i]
@@ -173,7 +214,7 @@ def run_scalars(text):
                 break
             found.append(nxt)
             i += 1
-    return "\n".join(found)
+    return strip_shell_comments("\n".join(found))
 
 
 def tracked_py(root):
@@ -271,10 +312,18 @@ def main(argv):
     orphans = []
     rows = []
     for c in candidates:
-        in_ci = c in joined
+        # A plain substring search makes one name match inside a longer one:
+        # with `alpha_validate.py` and `not_alpha_validate.py` present, wiring
+        # only the longer reported BOTH as `in CI: YES`, so wiring a different
+        # checker hid a real orphan. An external reviewer reproduced that on
+        # 2026-12-17. A match must therefore begin and end at a filename
+        # boundary.
+        name = re.compile(r"(?<![A-Za-z0-9_.\-])" + re.escape(c)
+                          + r"(?![A-Za-z0-9_])")
+        in_ci = bool(name.search(joined))
         self_rel = os.path.join("tools", c)
         invokers = sorted(k for k, v in sources.items()
-                          if k != self_rel and c in v)
+                          if k != self_rel and name.search(v))
         if not in_ci and not invokers:
             orphans.append(c)
         rows.append((c, in_ci, invokers))

@@ -330,6 +330,60 @@ def main():
             rc, out = run_checker(CHECKER, [root])
             results.append(arm(label, 0, ["RESULT=CLEAN"], rc, out))
 
+
+    print("\n-- arms for three findings in the third review round ------------")
+
+    head = ("name: tests\non:\n  push:\n    branches: [main]\njobs:\n"
+            "  tests:\n    runs-on: ubuntu-latest\n    steps:\n")
+    two = (("alpha_validate.py", CHECKER_BODY), ("beta_arms.py", CHECKER_BODY))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A shell comment in a run block is prose. Documenting an unwired
+        # checker there must not wire it.
+        wf = (head + "      - name: suite\n        run: |\n"
+              "          python3 tools/alpha_validate.py\n"
+              "          # TODO wire tools/beta_arms.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F14 MUST FAIL: a shell comment is not wiring",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # ...and the opposite control: a `#` INSIDE a quoted argument must not
+        # truncate a real command, or the repair trades a false CLEAN for a
+        # false ORPHANED.
+        wf = (head + "      - name: suite\n        run: |\n"
+              "          echo '#not-a-comment'\n"
+              "          python3 tools/alpha_validate.py\n")
+        root = build(td, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F14b a quoted # does not truncate the command",
+                           0, ["RESULT=CLEAN"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A quoted scalar folds across lines. Reading only its first physical
+        # line INVENTED an orphan for a valid workflow.
+        wf = (head + '      - name: suite\n        run: "python3\n'
+              '          tools/alpha_validate.py"\n')
+        root = build(td, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F15 a folded quoted scalar is read whole",
+                           0, ["RESULT=CLEAN"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # One candidate's name inside a longer one. Wiring the longer must not
+        # wire the shorter.
+        wf = (head + "      - name: suite\n"
+              "        run: python3 tools/not_alpha_validate.py\n")
+        root = build(td, tools=(("alpha_validate.py", CHECKER_BODY),
+                                ("not_alpha_validate.py", CHECKER_BODY)),
+                     workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        ok = arm("F16 MUST FAIL: a suffix collision is not a reference",
+                 1, ["RESULT=ORPHANED (1 of 2)", "tools/alpha_validate.py is"],
+                 rc, out)
+        results.append(ok)
+
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
 
     guards = [
@@ -428,6 +482,38 @@ def main():
                       '; import subprocess; '
                       'subprocess.run(["python3", "tools/beta_arms.py"])\n'),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
+        ("G8 the shell-comment stripper removed",
+         ('    return strip_shell_comments("\\n".join(found))',
+          '    return "\\n".join(found)'),
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
+                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                        "    steps:\n      - name: suite\n        run: |\n"
+                        "          python3 tools/alpha_validate.py\n"
+                        "          # TODO wire tools/beta_arms.py\n")),
+         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
+        ("G9 the folded-quoted-scalar guard removed",
+         ('            if inline[0] in "\'\\"" and not (len(inline) > 1',
+          '            if False and (len(inline) > 1'),
+         dict(workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
+                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                        "    steps:\n      - name: suite\n"
+                        '        run: "python3\n'
+                        '          tools/alpha_validate.py"\n')),
+         1, ["RESULT=ORPHANED (1 of 1)"], 0, ["RESULT=CLEAN"]),
+        ("G10 the filename-boundary guard removed",
+         [('        in_ci = bool(name.search(joined))',
+           '        in_ci = c in joined'),
+          ('                          if k != self_rel and name.search(v))',
+           '                          if k != self_rel and c in v)')],
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("not_alpha_validate.py", CHECKER_BODY)),
+              workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
+                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                        "    steps:\n      - name: suite\n"
+                        "        run: python3 tools/not_alpha_validate.py\n")),
+         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
     ]
     for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
         if isinstance(edits, tuple) and isinstance(edits[0], str):
@@ -481,7 +567,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its nine refusals and seven of its "
+          "prose-is-not-reachability rule, its nine refusals and ten of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")
