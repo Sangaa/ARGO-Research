@@ -1,3 +1,22 @@
+"""WITHDRAWN CONCLUSION (2026-12-17, after review on ARGO-Research #503).
+
+This script runs, and its arms pass, but the figure it was written to support -- an
+orphan population from a hand-widened unrun_checkers.py -- is WITHDRAWN. A depth-only
+widening does not give a coherent checker: candidates are reduced to basenames and a
+candidate's own file is excluded only as tools/<basename>, so a NESTED candidate that
+names itself in code is counted as its own external invoker and never reported as an
+orphan. Reproduced on a fixture holding only tools/nested/test_nested.py with the
+single statement SELF = "test_nested.py": RESULT=CLEAN, referenced by itself.
+
+Two accepted, unrepaired defects in the cross-check are recorded with it: ast column
+offsets count UTF-8 BYTES while the span removal sliced characters, and the census
+searches whole workflow files where the checker searches only `run:` scalars.
+
+Kept per AGENTS.md E as the record of a route that did not establish its claim. DO
+NOT cite its output for an orphan population. What survives is the direct, simple
+measurement: 14 modules under tools/ matching test_*.py are named by no workflow step.
+"""
+
 #!/usr/bin/env python3
 """Parity arms: the cross-check's predicates against unrun_checkers.py's own.
 

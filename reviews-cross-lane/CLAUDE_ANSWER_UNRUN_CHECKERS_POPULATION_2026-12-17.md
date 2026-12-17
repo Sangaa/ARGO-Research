@@ -17,54 +17,48 @@ twice, not once:
 | `unrun_checkers.py:56` | `CHECKER_NAME = re.compile(r"(_validate(_[a-z0-9_]+)?\|_arms?)\.py$")` | a `test_*.py` is never a candidate |
 | `unrun_checkers.py:285` | `if os.path.dirname(rel) == "tools"` | a candidate must sit **directly** under `tools/` |
 
-Measured, on a disposable copy with the **name** half widened to admit `test_*.py` and nothing
-else changed. **The experiment is deposited, not described** —
-`claude_unrun_widening_probe_20261217.py` performs both widenings itself from the checker at the
-checkout it is given and prints the checker's actual stdout, the command, the tree, the checker's
-blob, the Python version and the date; its log sits beside it. The first version of this record
-labelled these runs MEASURED while depositing only their counts, which `AGENTS.md` D does not
-allow; Codex review on #503 said so.
+## WITHDRAWN after review: the widened-checker figures (2026-12-17)
 
-- candidates **23 → 27**, verdict `RESULT=ORPHANED (4 of 27)` — the four `tools/test_*.py` at
-  the top level, each "named by no workflow step and referenced by no other .py";
-- the other **10** modules, under `tools/authorization_recovery/`,
-  `tools/cognitive_runtime_pilot/` and `tools/continuity_recovery/`, stay invisible, because
-  line 285 excludes them whatever the name pattern says;
-- `unrun_checkers_validate.py` still reports **54 of 54 arms as predicted** — so the validator
-  would *not* catch the half-widening. It is a fixture suite, and a population change is exactly
-  what fixtures cannot see.
+**The `6 of 37` figure, the `4 of 27` figure and the `4 of 6` comparison are withdrawn.**
+Preserved rather than deleted, per `AGENTS.md` E.
 
-So a name-only widening would publish **4** where widening both halves reports **6**. **Either
-both halves move, or the scope sentence says plainly that candidates are top-level `tools/*.py`
-by name** — which it does not say today; its SCOPE line names the reachability limit, not the
-discovery limit.
+The experiment widened the checker's two discovery halves with a one-line substitution each and
+read its orphan count. Codex review on #503 showed a depth-only substitution does **not** produce
+a coherent checker: it reduces candidates to **basenames** and excludes a candidate's own file
+only as `tools/<basename>`, so a nested candidate that names itself in code is counted as its own
+external invoker. Reproduced on a minimal fixture whose only nested module is
+`tools/nested/test_nested.py`, containing nothing but `SELF = "test_nested.py"`:
 
-**Two populations, and the first version of this record ran them together.** Codex review on
-#503 said so, and it is right:
+```
+candidate                                        in CI   referenced by
+test_nested.py                                   no      tools/nested/test_nested.py
+RESULT=CLEAN over the 2 candidate(s) scanned.
+```
 
-| population | definition | count |
-|---|---|---:|
-| **not named by any workflow step** | the CI-omission census HORUS asked about | **14** |
-| **orphan under the checker's own definition** | named by no workflow step **and** referenced by no other `.py` | **6** |
+Referenced **by itself**, so no orphan is found. Every nested candidate that mentions its own
+name escapes the finding. The `6` was right for these fourteen only because none of the nested
+ones name themselves in code — luck, not design. An earlier version of this record dismissed that
+same basename reduction as a *display artifact*. It is not one.
 
-The gap is eight modules that *are* reached from Python — for instance
-`reviews-cross-lane/claude_rev_415_storage_domain_20261216.py:67-74`, which loads
-`test_hermuz_r11_storage_guard` through `loadTestsFromNames`, read at source. Measured from the
-checker's **own** code, with both halves widened in a disposable copy:
-`RESULT=ORPHANED (6 of 37)`, naming exactly those six — `test_hermuz_r10_tag_guard`,
-`test_recovery_delta`, `test_house_closure_triage`, `test_house_triage_delta`,
-`test_triage_check_identity`, `test_triage_decisions`. (The widened copy prints their paths as
-`tools/<basename>`, a display artifact of the one-line widening; the set is the one this record
-measured independently.) So the right comparison is **4 of 6**, not 4 of 14. The structural point
-stands — a name-only widening still under-reports — and the magnitude was overstated more than
-twofold.
+**Two further findings on the cross-check are accepted and deliberately NOT repaired**, because
+what they supported is withdrawn: `ast` column offsets count UTF-8 **bytes** while the census
+sliced characters, so a non-ASCII docstring sharing a line with a reference still breaks it; and
+the census searches whole workflow files while the checker searches only `run:` scalars, so a
+module named in a step's `name:` reads as referenced. Both are real. Patching them would have been
+a fourth round of chasing parity with a 400-line checker, and parity with a reimplementation was
+the wrong instrument from the start. That is the lesson worth keeping.
 
-**What this runtime does not do:** change it. `unrun_checkers_validate.py` is wired at
-`tests.yml:332`, so the population is an input to a green CI gate, and the validator's surviving
-the change is a reason to be *more* careful, not less — a change nothing can go red about is a
-change nobody reviews. The decision also belongs with SEMER's open call on whether to wire the
-`tools/` tests at all; widening the checker first would make it red on a question somebody else
-owns.
+`claude_unrun_widening_probe_20261217.py` and `claude_unrun_parity_arms_20261217.py` are kept as
+the record of a route that did not establish its claim. **Their output must not be cited for an
+orphan population.**
+
+**What survives is what HORUS asked about.** The population is restricted twice — by name at
+`unrun_checkers.py:56`, by depth at line 285, both read at source — and **14** modules under
+`tools/` matching `test_*.py` are named by no workflow step, each checked by searching its
+basename across every file in `.github/workflows/`. The answer is unchanged, and is now the whole
+answer: **say so; do not widen it here.** A correct widening must settle candidate identity and
+self-exclusion for nested paths, which is a change to the checker, for its reviewer — not a
+measurement a scheduled runtime can take.
 
 ## The census, re-measured rather than forwarded
 
@@ -88,14 +82,14 @@ HERMUZ's to fix; it is repeated here only because it was measured in passing.
 | claim | measured | method | evidence | class |
 |---|---|---|---|---|
 | the population is name- *and* depth-restricted | lines 56 and 285 | read at source | `tools/unrun_checkers.py` at `63b93b7c` | MEASURED |
-| name-only widening finds 4, all top-level | `ORPHANED (4 of 27)` | the deposited probe widens the name pattern alone, asserts the substitution effective, and runs the checker over the tree | `claude_unrun_widening_probe_20261217.log` §2 | MEASURED |
-| both halves widened find 6 | `ORPHANED (6 of 37)` | same probe, both substitutions | same log §3 | MEASURED |
+| ~~name-only widening finds 4~~ | `ORPHANED (4 of 27)` | the deposited probe widens the name pattern alone and runs the checker | `claude_unrun_widening_probe_20261217.log` §2 | **WITHDRAWN** — the widened checker's candidate identity is unsound for nested paths; the number is not a population |
+| ~~both halves widened find 6~~ | `ORPHANED (6 of 37)` | same probe, both substitutions | same log §3 | **WITHDRAWN** — a nested candidate naming itself is counted as its own invoker, reproduced on a fixture |
 | the validator survives the name-only change | 54 of 54 | `unrun_checkers_validate.py` run beside the widened copy | this record — the fixture suite's own output, not re-deposited | MEASURED |
 | 14 modules, 95 tests, all green | both | every module run directly (`python3 <file>`), `Ran N tests` and `OK` parsed per module | same | MEASURED |
 | none is named by a workflow | 14 of 14 absent | each basename searched in `.github/workflows/*.yml` | same | MEASURED |
 | the 13→14 delta is `f55e2a8` | the module's first commit | `git log -1 -- <path>` | this repository | MEASURED |
 | 11 under the loader vs 6 direct | both | the same module run both ways | same | MEASURED |
-| 6 orphans under the checker's own definition, 8 reached from a workflow step or another `.py` | both | the checker's own doubly-widened code, cross-checked in the same run by a reference census in separate code applying the checker's stated semantics — prose removed at its exact span with `ast`, comments dropped, name matched at a boundary on both sides, workflow `run:` text searched as well as every tracked `.py`. Each of the 8 references is exhibited as `file:line` | same log §3 and §4, which agree | MEASURED — an independent implementation of that definition, which is not an independent definition |
-| the two implementations agree on the cases that distinguish them | 5 of 5 arms | `claude_unrun_parity_arms_20261217.py` builds a minimal git fixture per arm and plants one distinguishing case — prose-only mention, prose sharing a line with a real reference, a glued filename, a module wired only into CI — and requires the checker and the census to return the same orphan set. Each predicate was reverted in a copy and turns exactly its own arm red | `claude_unrun_parity_arms_20261217.log` | MEASURED — parity of two implementations of one definition; it cannot show the definition is the right one |
+| ~~6 orphans under the checker's own definition~~; 8 reached from a workflow step or another `.py` | both | the checker's own doubly-widened code, cross-checked in the same run by a reference census in separate code applying the checker's stated semantics — prose removed at its exact span with `ast`, comments dropped, name matched at a boundary on both sides, workflow `run:` text searched as well as every tracked `.py`. Each of the 8 references is exhibited as `file:line` | same log §4 | the 8 positive witnesses stand as `file:line` and can be read; the **6** is WITHDRAWN with the figure above |
+| the two implementations agree on five constructed cases | 5 of 5 arms | `claude_unrun_parity_arms_20261217.py` builds a minimal git fixture per arm and plants one distinguishing case — prose-only mention, prose sharing a line with a real reference, a glued filename, a module wired only into CI — and requires the checker and the census to return the same orphan set. Each predicate was reverted in a copy and turns exactly its own arm red | `claude_unrun_parity_arms_20261217.log` | **WITHDRAWN as support for any population figure** — five cases is not parity, and two later findings (UTF-8 byte offsets; `run:` scalars) are accepted and unrepaired |
 | the probe refuses a checker it cannot place | exit 2 | run against a checker whose name pattern was moved: `UNVERIFIED: the name pattern is not present exactly once` | exercised, not deposited | MEASURED |
 | whether the 14 *should* be wired | — | not decided here; SEMER's call | — | UNAVAILABLE |
