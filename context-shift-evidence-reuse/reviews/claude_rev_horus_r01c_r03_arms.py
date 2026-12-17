@@ -56,6 +56,16 @@ arm("A8b second table (3,1,0,4) -> (4,0,1,3)", R03, "(3,1,0,4)", "(4,0,1,3)", 1,
 arm("A9  q 1/2 -> 1/3, nothing else", R03,
     "with fixed q=1/2 and r=1/4", "with fixed q=1/3 and r=1/4", 1, "C3a")
 
+# ---- the sign of the FORMULA, not only the numbers ----------------------
+# Found by an external reviewer on #461: the first version of the certificate
+# bound R03's numbers but evaluated formulas of its own, so flipping a sign in
+# the record left all checks green. These two arms are that reviewer's finding,
+# kept as controls.
+arm("A16 R03's RD formula - -> +", R03,
+    "RD=(1-p)q-pr", "RD=(1-p)q+pr", 1, "C3a")
+arm("A17 R03's switching formula - -> +", R03,
+    "switching=2u-RD", "switching=2u+RD", 1, "C7")
+
 # ---- a verdict needs something to have been read -------------------------
 arm("A10 the bound sentence deleted", R03,
     "max(0,RD)<=u<=min(1-p0,p1)", "[sentence removed]", 2, "P-bound")
