@@ -60,15 +60,15 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: thirty-three arms, each a fresh one-file git repository
-(`ARMS PASS (33 of 33)`, log byte-identical on a second run). Then it mutates the subject **eighteen
+`stream_tail_verdict_validate.py`: thirty-six arms, each a fresh one-file git repository
+(`ARMS PASS (36 of 36)`, log byte-identical on a second run). Then it mutates the subject **twenty-one
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. All eighteen discriminate. If one stayed green the file says so and exits 1, because an arm that
+red. All twenty-one discriminate. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Eighteen findings from an automated reviewer, in nine rounds, plus seven found by probing the fixes
+## Twenty-one findings from an automated reviewer, in ten rounds, plus seven found by probing the fixes
 
-Codex reviewed each head and found more on the next. All eighteen were real, each reproduced before it
+Codex reviewed each head and found more on the next. All twenty-one were real, each reproduced before it
 was believed; six were regressions from my own earlier rounds in this same sitting.
 **Eleven printed a clean verdict over a tail that really did decide** — the worst failure this
 tool can have, since its whole contract is that a verdict requires something to have been read — **three
@@ -100,6 +100,9 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | mine | the contrast pinned: an output that uses the target — `[line.strip() for line in …]` — still is | `N31` | — | `DECIDES`, exit 1 |
 | 8 | **regression from round eight**: the class-entry snapshot was installed, not copied, so one method's locals corrupted what its siblings restored from | `N32` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | 8 | the same aliasing in the other direction: a method parameter erased an enclosing tail | `N33` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
+| 9 | `lines[-1] = 'OK'` is a **write**, and was counted as a tail read, so a non-read entered the population | `N34` | 1 report | empty, exit 2 refusal |
+| 9 | a **lambda body** was walked as if it ran where it is written — `f = lambda: lines[-1]`, then `if f:` tests a function object | `N35` | decision **invented** | `NONE_DECIDE`, exit 0 |
+| 9 | a `def` that reuses a tracked name binds a function object over it, and never passes through the binding path at all | `N36` | decision **invented** | `NONE_DECIDE`, exit 0 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -127,19 +130,19 @@ differently, because Python scopes a comprehension target and does *not* scope a
 clearing rule was right about the loop and wrong about the comprehension; both are now pinned, so a
 future fix for one cannot quietly break the other.
 
-## What to make of twenty-five findings in nine rounds, stated plainly
+## What to make of twenty-eight findings in ten rounds, stated plainly
 
 The detection rule — *is the last element of a captured stream used to decide, or only to describe?* —
 has not been wrong once. Every single finding has been in the **provenance layer** that feeds it: which
-name carries which site, and for how long. That layer is now 33 arms and 18 mutations deep, and the
+name carries which site, and for how long. That layer is now 36 arms and 21 mutations deep, and the
 honest conclusion is that it is **best-effort, not exhaustive**, and should be read that way:
 
 - A missed site is a **false negative**: the tool prints a smaller population than the truth, which is
   why the output calls the decider count a **floor** and why `SCOPE` enumerates what the pass cannot
   see. That is the direction the design deliberately fails in.
-- An **invented** decision is the failure that matters. Eight were found and closed — `N11`, `N13`,
-  `N19`/`N20`, `N21`, `N27`, `N28`, `N30`, `N32` — and each now has an arm and a mutation standing over
-  it. `N32`/`N33` are one aliasing bug seen from both sides: installing a saved snapshot instead of a
+- An **invented** decision is the failure that matters. Ten were found and closed — `N11`, `N13`,
+  `N19`/`N20`, `N21`, `N27`, `N28`, `N30`, `N32`, `N35`, `N36` — and each now has an arm and a mutation
+  standing over it. `N32`/`N33` are one aliasing bug seen from both sides: installing a saved snapshot instead of a
   copy of it both invented a decision and erased a real one, which is why both directions are pinned.
 - **Four times the validator refused to run rather than skip a mutation** whose source anchor had
   moved under an unrelated edit. Text anchors are brittle by nature; what makes them safe is that a

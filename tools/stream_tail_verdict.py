@@ -162,6 +162,7 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
         self._class_entry.pop()
         self._restore(saved)
+        self._clear([node.name])
 
     def _function(self, node):
         # A parameter named like a tracked outer name shadows it. Entering the frame
@@ -178,6 +179,10 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
         self._class_entry.pop()
         self._restore(saved)
+        # The def binds its own name in the ENCLOSING frame, and a function object is
+        # not a stream tail. A FunctionDef never passes through _bind, so the name has
+        # to be cleared here (arm N36).
+        self._clear([getattr(node, 'name', None)] if getattr(node, 'name', None) else [])
 
     visit_FunctionDef = _function
     visit_AsyncFunctionDef = _function
@@ -274,13 +279,32 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
 
     # ---- tail sites -----------------------------------------------------
+    @staticmethod
+    def _walk_expr(node):
+        """Walk NODE but NOT into a lambda body: that body runs in its own frame,
+        later or never. `f = lambda: lines[-1]` then `if f:` tests a function object,
+        and walking in made it a decision about the tail (arm N35). The body is still
+        visited for decisions of its own, by visit_Lambda."""
+        out, todo = [], [node]
+        while todo:
+            cur = todo.pop()
+            out.append(cur)
+            if isinstance(cur, ast.Lambda):
+                continue
+            todo.extend(ast.iter_child_nodes(cur))
+        return out
+
     def _tail_lines(self, node):
         """EVERY last-element subscript of a stream-derived value inside NODE. All of
         them, not the first: a comparison between `a[-1]` and `b[-1]` is a decision
         about both (reported on #525, reproduced, pinned as N14)."""
         out = set()
-        for sub in ast.walk(node):
+        for sub in self._walk_expr(node):
             if not isinstance(sub, ast.Subscript):
+                continue
+            # A write is not a read: `lines[-1] = 'OK'` reads no tail, and counting it
+            # put a non-read into the population (arm N34).
+            if not isinstance(sub.ctx, ast.Load):
                 continue
             idx = sub.slice
             if not (isinstance(idx, ast.UnaryOp) and isinstance(idx.op, ast.USub)
@@ -299,7 +323,7 @@ class Scan(ast.NodeVisitor):
         decision about `status`'s previous tail only if Store context is ignored,
         which invented one (arm N21, a regression from adding walrus support)."""
         out = set()
-        for sub in ast.walk(node):
+        for sub in self._walk_expr(node):
             if (isinstance(sub, ast.Name) and not isinstance(sub.ctx, ast.Store)
                     and sub.id in self.tail_names):
                 out |= self.tail_names[sub.id]

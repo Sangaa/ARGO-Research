@@ -3,10 +3,10 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs thirty-three arms,
+find, so this file does two things. First it runs thirty-six arms,
 each a fresh one-file git repository with one shape in it, and requires an exit code
-AND a named line. Then it MUTATES the subject eighteen times, removing one guarantee
-each time, and requires the arms resting on that guarantee to go RED. If they stay
+AND a named line. Then it MUTATES the subject twenty-one times, removing one
+guarantee each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
 Two arms are false-positive controls bought from the repository itself: N3
@@ -305,6 +305,35 @@ class C:
 if status != 'OK':
     raise SystemExit(1)
 """
+# A write-only tail plus one real reporting site, so the arm tests the population
+# rather than the empty-population refusal.
+WRITE_ONLY = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+lines[-1] = 'OK'
+q = subprocess.run(['true'], capture_output=True, text=True)
+other = q.stdout.splitlines()
+print(other[-1] if other else '')
+"""
+LAMBDA_BODY = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+f = lambda: lines[-1]
+if f:
+    raise SystemExit(1)
+"""
+DEF_REBINDS = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+status = lines[-1]
+print(status)
+
+def status():
+    return 'OK'
+
+if status != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -396,6 +425,13 @@ ARMS = [
      'RESULT=NONE_DECIDE'),
     ('N33 a method parameter does not erase an enclosing tail', {'a.py': METHOD_PARAM}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
+    # N34-N36: a write is not a read; a lambda body runs in its own frame, later or
+    # never; a `def` binds a function object over the name it reuses.
+    ('N34 a write-only tail subscript is not a read', {'a.py': WRITE_ONLY}, 0,
+     'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report'),
+    ('N35 a lambda body is not evaluated where it is written', {'a.py': LAMBDA_BODY}, 0,
+     'RESULT=NONE_DECIDE'),
+    ('N36 a def rebinds the name it reuses', {'a.py': DEF_REBINDS}, 0, 'RESULT=NONE_DECIDE'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -416,6 +452,22 @@ MUTATIONS = [
      # this run go red until the mapping was corrected. Each arm belongs under the
      # guarantee it actually rests on.
      ('N11',)),
+    ('a write counts as a read',
+     '            if not isinstance(sub.ctx, ast.Load):\n'
+     '                continue\n',
+     '            if False:\n'
+     '                continue\n',
+     ('N34',)),
+    ('an expression walk enters a lambda body',
+     '            if isinstance(cur, ast.Lambda):\n'
+     '                continue\n',
+     '            if False:\n'
+     '                continue\n',
+     ('N35',)),
+    ('a def leaves the name it reuses bound to the old tail',
+     "        self._clear([getattr(node, 'name', None)] if getattr(node, 'name', None) else [])\n",
+     '        pass\n',
+     ('N36',)),
     ('a restore installs the saved dictionaries themselves, not copies',
      '        self.tail_names = {k: set(v) for k, v in tail.items()}\n',
      '        self.tail_names = tail\n',
