@@ -1,5 +1,5 @@
 == environment and identity, before any experiment ==
-  date (UTC)        2026-12-17T14:59:29Z
+  date (UTC)        2026-12-17T15:08:17Z
   python            3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
   checkout          /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
   tree              80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
@@ -8,7 +8,7 @@
 
 == 1. control: the checker as it stands ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-control-j0ualo34/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-control-a68a8c3e/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 23
   | candidate                                        in CI   referenced by
   | RESULT=CLEAN over the 23 candidate(s) scanned.
@@ -17,7 +17,7 @@
 
 == 2. the name half widened to admit test_*.py ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-name-6cupoxxk/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-name-zxl33y6p/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 27
   | candidate                                        in CI   referenced by
   | RESULT=ORPHANED (4 of 27)
@@ -30,7 +30,7 @@
 
 == 3. both halves widened ==
 
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-both-jx3abazi/unrun_checkers.py .
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I /tmp/unrun-both-f33dq7_h/unrun_checkers.py .
   | workflows read: 1 | .py files read: 633 | candidates: 37
   | candidate                                        in CI   referenced by
   | RESULT=ORPHANED (6 of 37)
@@ -44,9 +44,17 @@
 
 == 4. the same question answered without the checker, as a cross-check ==
   modules under tools/ matching test_*.py      14
-  referenced by at least one other .py          8  test_hermuz_r11_storage_guard.py, test_hermuz_r12_checked.py, test_hermuz_r31_identity.py, test_hermuz_r31_identity_path_guard.py, test_hermuz_r31_text_guard.py, test_integrated.py, test_recovery.py, test_runtime.py
-  referenced by none                            6  test_hermuz_r10_tag_guard.py, test_house_closure_triage.py, test_house_triage_delta.py, test_recovery_delta.py, test_triage_check_identity.py, test_triage_decisions.py
-  PASS  the doubly-widened checker's orphans are exactly the modules nothing refers to   [6 of 37, and 6 unreferenced]
+  referenced by a workflow step or another .py  8
+      test_hermuz_r11_storage_guard.py               first reference at reviews-cross-lane/claude_rev_415_storage_domain_20261216.py:26
+      test_hermuz_r12_checked.py                     first reference at reviews-cross-lane/claude_rev_printed_identity_arms_20261216.py:88
+      test_hermuz_r31_identity.py                    first reference at reviews-cross-lane/claude_rev_printed_identity_arms_20261216.py:70
+      test_hermuz_r31_identity_path_guard.py         first reference at reviews-cross-lane/claude_rev_printed_identity_arms_20261216.py:108
+      test_hermuz_r31_text_guard.py                  first reference at reviews-cross-lane/claude_rev_printed_identity_arms_20261216.py:72
+      test_integrated.py                             first reference at reviews-cross-lane/claude_rev_horus_425_caller_table.py:44
+      test_recovery.py                               first reference at reviews-cross-lane/claude_rev_425_dispatch_boundary_coverage_20261216.py:35
+      test_runtime.py                                first reference at reviews-cross-lane/claude_rev_horus_425_caller_table.py:46
+  referenced by neither                         6  test_hermuz_r10_tag_guard.py, test_house_closure_triage.py, test_house_triage_delta.py, test_recovery_delta.py, test_triage_check_identity.py, test_triage_decisions.py
+  PASS  the doubly-widened checker's orphans are exactly the modules that neither a workflow step nor another .py names   [6 of 37, and 6 unreferenced]
   PASS  so "named by no workflow step" and "orphan" are DIFFERENT populations, which is the correction this probe exists for   [14 vs 6]
 
 FAILS 0

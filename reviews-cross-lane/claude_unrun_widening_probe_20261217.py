@@ -12,8 +12,10 @@ Usage: python3 -I claude_unrun_widening_probe_20261217.py <ARGO-Research checkou
 
   control      the checker unmodified          -> no test_*.py is a candidate at all
   name-only    CHECKER_NAME admits test_*.py   -> orphans are top-level tools/test_*.py only
-  both halves  + candidates may sit deeper     -> orphans are exactly the modules that no
-                                                  other .py refers to
+  both halves  + candidates may sit deeper     -> orphans are exactly the modules that
+                                                  neither a workflow step nor another
+                                                  .py names, each reference exhibited
+                                                  as file:line
 The cross-check in step 4 applies the checker's OWN reference semantics -- prose
 removed, name matched on a boundary -- in separate code. A raw substring search was
 used first; Codex review on #503 showed that one tracked file carrying nothing but a
@@ -142,15 +144,28 @@ def prose_removed(source):
         tree = ast.parse(source)
     except SyntaxError:
         return source
-    spans = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) \
-                and isinstance(node.value.value, str) and node.end_lineno:
-            spans.append((node.lineno, node.end_lineno))
     lines = source.split('\n')
-    for a, b in spans:
-        for i in range(a - 1, min(b, len(lines))):
-            lines[i] = ''
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str) and node.end_lineno):
+            continue
+        # Blank the expression's EXACT span. Blanking whole lines also deleted any
+        # statement sharing the line -- `"""runner"""; target = "x.py"` lost its
+        # assignment, so a real reference read as prose. Codex review on #503, and
+        # the checker removes only the byte span for the same reason.
+        a, b = node.lineno - 1, node.end_lineno - 1
+        if a == b:
+            if a < len(lines):
+                lines[a] = (lines[a][:node.col_offset]
+                            + ' ' * (node.end_col_offset - node.col_offset)
+                            + lines[a][node.end_col_offset:])
+        else:
+            if a < len(lines):
+                lines[a] = lines[a][:node.col_offset]
+            for i in range(a + 1, min(b, len(lines))):
+                lines[i] = ''
+            if b < len(lines):
+                lines[b] = ' ' * node.end_col_offset + lines[b][node.end_col_offset:]
     out = []
     for line in lines:
         try:
@@ -176,6 +191,20 @@ for f in all_py:
     except SyntaxError:
         unparsed += 1
     bodies[f] = prose_removed(src)
+wf_files = [f for f in git('ls-files', '.github/workflows/*').split('\n') if f]
+if not wf_files:
+    unverified('no workflow file was listed, so a reference census cannot be complete')
+for f in wf_files:
+    try:
+        bodies[f] = (REPO / f).read_text(encoding='utf-8', errors='replace')
+    except OSError as e:
+        unverified('could not read %s (%s)' % (f, e))
+# The checker calls a candidate an orphan only when NEITHER a workflow step NOR
+# another .py names it. Searching only the .py half called a module wired straight
+# into CI unreferenced, which the checker never does -- Codex review on #503, with a
+# planted `run: python3 tools/test_house_triage_delta.py` step as the reproduction.
+searched = all_py + wf_files
+witness = {}
 for m in mods:
     base = os.path.basename(m)
     # The checker's own boundary, read at tools/unrun_checkers.py: a match must
@@ -185,19 +214,32 @@ for m in mods:
     # the right-hand guard is here because half a boundary was measured as a
     # whole one.
     rx = re.compile(r"(?<![A-Za-z0-9_.\-])" + re.escape(base) + r"(?![A-Za-z0-9_])")
-    hits = [f for f in all_py if f != m and rx.search(bodies[f])]
-    (referenced if hits else unreferenced).append(base)
+    hits = []
+    for f in searched:
+        if f == m:
+            continue
+        hit = rx.search(bodies[f])
+        if hit:
+            line = bodies[f][:hit.start()].count('\n') + 1
+            hits.append('%s:%d' % (f, line))
+    if hits:
+        referenced.append(base)
+        witness[base] = hits[0]
+    else:
+        unreferenced.append(base)
 if unparsed:
     print('  note: %d tracked .py would not parse, so their prose was NOT stripped and '
           'they were searched whole -- this can only ADD references, never remove one'
           % unparsed)
 print('  modules under tools/ matching test_*.py      %d' % len(mods))
-print('  referenced by at least one other .py          %d  %s'
-      % (len(referenced), ', '.join(sorted(referenced))))
-print('  referenced by none                            %d  %s'
+print('  referenced by a workflow step or another .py  %d' % len(referenced))
+for b in sorted(referenced):
+    print('      %-46s first reference at %s' % (b, witness[b]))
+print('  referenced by neither                         %d  %s'
       % (len(unreferenced), ', '.join(sorted(unreferenced))))
 say({os.path.basename(o) for o in orph2} == set(unreferenced),
-    "the doubly-widened checker's orphans are exactly the modules nothing refers to",
+    "the doubly-widened checker's orphans are exactly the modules that neither a "
+    "workflow step nor another .py names",
     '%s of %s, and %d unreferenced' % (n2, tot2, len(unreferenced)))
 say(len(unreferenced) < len(mods),
     'so "named by no workflow step" and "orphan" are DIFFERENT populations, which is '
