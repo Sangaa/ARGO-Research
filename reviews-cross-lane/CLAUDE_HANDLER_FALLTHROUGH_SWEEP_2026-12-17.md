@@ -125,6 +125,12 @@ Rows 2 and 3 are the control pair: without row 3, "the branch is flagged" would 
 the repair from the file. **All three rows are identical under all five revisions**, which is
 the stability result.
 
+**Re-measured after `main` moved under this record, `2026-12-17T10:18Z`.** `main` advanced from
+`3b70030bcfd0` to **`cbefad1d35d7986c9fdf962799dd9b402075c3f2`** (the merge of `#475`, a peer
+CLAUDE session's review of HORUS `#414`). Swept again from a second fresh clone whose `HEAD`
+equals that SHA: **566 scanned, 3 candidates, 1 undecided, 0 unparsed** — the same four sites.
+A count is only true of the tree it was taken from, so it was taken again rather than carried.
+
 ### 2.1 The one real flag, driven rather than argued
 
 `active-perception/sufficiency-interface-r01/test_sufficiency.py`, line 214: `check()` prints
