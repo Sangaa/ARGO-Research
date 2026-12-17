@@ -49,6 +49,11 @@ match, so a CLEAN result bounds the two forms above and nothing else.
 
     python3 -I record_identity_claims.py <root> [<root> ...]
 
+Every run prints `TREE_SHA256`, a digest over the relative path and Git blob of
+every file it read, so a stored log says which tree produced its counts and a
+reader can recompute it. It is derived from the bytes read, not printed from an
+argument, and it does not depend on where the tree was checked out.
+
 Exit 0 clean, 1 if any MISMATCH, 2 if nothing was read -- a verdict over no input
 is UNVERIFIED, not PASS.
 """
@@ -147,12 +152,23 @@ def main(argv):
     # correctly -- was reported as a mismatch against the script beside it. An
     # index that cannot see the file is indistinguishable from a file that
     # disagrees, and the tool said the wrong one of the two.
-    index, sha_index = {}, {}
+    index, sha_index, identity = {}, {}, []
     for r in roots:
         for q in r.rglob('*'):
             if q.is_file() and '.git' not in q.parts:
-                index.setdefault(blob_of(q), []).append(q)
+                b = blob_of(q)
+                index.setdefault(b, []).append(q)
                 sha_index.setdefault(sha256_of(q), []).append(q)
+                # Path relative to its root, so the digest a reader recomputes
+                # does not depend on where the tree was checked out.
+                identity.append('%s %s' % (q.relative_to(r).as_posix(), b))
+    # The tree this run actually read, derived from the bytes it read rather
+    # than printed from an argument. Published beside the counts because a
+    # population figure without the tree it was taken from is the defect this
+    # tool exists to find -- and the first version of this file printed its
+    # counts with no tree identity anywhere in them.
+    tree_digest = hashlib.sha256('\n'.join(sorted(identity)).encode()).hexdigest()
+    tree_files = len(identity)
 
     tally = {'MATCH': 0, 'MATCH_BY_CONTENT': 0, 'MISMATCH': 0, 'UNRESOLVED': 0,
              'ELSEWHERE': 0, 'AMBIGUOUS_LINE': 0, 'MISATTRIBUTED_OR_STALE': 0}
@@ -222,6 +238,7 @@ def main(argv):
 
     print()
     print('SCANNED %d record(s) over %d root(s)' % (len(records), len(roots)))
+    print('TREE_SHA256 %s  over %d file(s) actually read' % (tree_digest, tree_files))
     for k in ('MATCH', 'MATCH_BY_CONTENT', 'MISMATCH', 'MISATTRIBUTED_OR_STALE',
               'UNRESOLVED', 'ELSEWHERE', 'AMBIGUOUS_LINE'):
         print('  %-11s %d' % (k, tally[k]))
@@ -263,7 +280,7 @@ def main(argv):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print(__doc__.strip().splitlines()[-4])
+        print('usage: record_identity_claims.py <root> [<root> ...]')
         print('RESULT=UNVERIFIED -- no root given.')
         sys.exit(2)
     sys.exit(main(sys.argv[1:]))

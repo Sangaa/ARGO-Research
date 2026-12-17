@@ -42,17 +42,24 @@
         claims sha256 207479a15d07738d... for test_runtime.py
         tree   sha256 3f63621718e9e23b...
         line   - test_runtime.py: 207479a15d07738dc3030e0b6f7a0622d6d1130b15a644acc847ef2bf15145e9
+[UNRESOLVED] tools/horus_receipt_integration/DIAGNOSTICS_DELTA.md
+        claims blob 17f27e1e15fb75d0... for (no path named on the line)
+        line   SESSION-DERIVED / NON-CANONICAL / BOUNDED. Credit CLAUDE #420 for detecting the unguarded missing/unexpected diagnostics
+[UNRESOLVED] tools/horus_receipt_integration/SOURCE_BINDING_DELTA.md
+        claims blob 89229d257b53135d... for (no path named on the line)
+        line   SESSION-DERIVED / NON-CANONICAL. HORUS self-review of #414 at b7f01b7ee7f7ecb3c52af0c2bf38b6c4bf6ab467. Retrieved and ap
 [UNRESOLVED] voynich-geometry/README.md
         claims blob 07cb307b1fb67d0f... for (no path named on the line)
         line   (blob `07cb307b1fb67d0f3852168ae14a130fca95a3b8`, 8378 bytes) — roughly nine hours.
 
-SCANNED 784 record(s) over 1 root(s)
+SCANNED 795 record(s) over 1 root(s)
+TREE_SHA256 ca71829dd857ae7d28e567b72cb7e5df14df1c9bb2aebf64976830831eb0e7f4  over 1809 file(s) actually read
   MATCH       54
-  MATCH_BY_CONTENT 192
+  MATCH_BY_CONTENT 195
   MISMATCH    2
   MISATTRIBUTED_OR_STALE 2
-  UNRESOLVED  11
+  UNRESOLVED  13
   ELSEWHERE   23
-  AMBIGUOUS_LINE 21
+  AMBIGUOUS_LINE 22
 
 RESULT=MISMATCH -- read every row. The named subject disagrees and the claimed bytes are nowhere in this tree. Even so, a mismatch may be an identity the record deliberately retains as historical, which is semantic and not decided here, so this count over-states live stale pins.
