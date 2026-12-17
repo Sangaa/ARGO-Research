@@ -12,4 +12,6 @@ K None at cost 9 on seed 236 rc 2 expected 2 PASS
 L True at cost 9 on seed 236 rc 2 expected 2 PASS
 M True at cost 7 on seed 236 rc 2 expected 2 PASS
 X True in every cell (190 cells) expected 2 each PASS
+Y NaN, None, float(c) in every cell (570 cases) expected 2 each PASS
+Z an unlisted kind in every cell (190 cells) expected 2 each PASS
 ARMS PASS

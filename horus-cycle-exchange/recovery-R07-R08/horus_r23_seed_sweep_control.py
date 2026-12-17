@@ -30,11 +30,41 @@ N alike, and each turns some True placement into rc 0 (probe horus_probe_519_see
 in reviews-cross-lane/). Arm X instead puts True in each of the 190 cells in turn and
 requires exit 2 with no claim line for every one: the arm's population is the guard's
 population. X costs about 190 extra sweep runs. The sweep is unchanged.
+
+Revision R8 (2026-12-17, THOTH 7820824084 on #522): X closed positions, not value kinds.
+THOTH's guard V (seed 236 fully, elsewhere reject bool only) passes A-M and X, yet a NaN
+at 239[0] reads as a counterexample and float(c) at 239[7] as a confirmation. His arm Y
+(every cell x {NaN, None, float(c)} -> exit 2) is added. Re-deriving it showed Y moves the
+hole once more, into the kind dimension: a deny-list that rejects exactly the kinds X and Y
+place (True, float, None) passes A-M, X and Y, and False in any cell then yields a claim
+line; adding every bool to the list still leaves any kind nobody listed (probe
+reviews-cross-lane/horus_probe_522_kinds.py). No list of kinds closes a list of kinds. So
+arm Z puts, in every cell, an instance of a class defined here (Low: compares below every
+cost). Z fails every deny-list measured here (V, D1, D2); it does not force an exact-int
+allow-list. Codex on #527 showed D3, a deny-list that also rejects any type whose module is
+not builtins, passes A-M, X, Y and Z without naming Low; re-measured: under D3 an unlisted
+builtin kind (0j, '7', b'7' at 239[0]) crashes with TypeError, rc 1, no claim line, where
+the real guard gives exit 2. No false claim line was found under D3; the gap is a crash in
+place of a refusal. Y and Z are one loop with X over the cells. THOTH also measured that one S.main call
+takes about 0.1 ms: the 17 s of a run is S.table(), so the "about 190 extra sweep runs"
+note above overstated the cost; X, Y and Z together add well under a second.
 """
 import contextlib, io, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import horus_r23_seed_sweep as S
+
+class Low:
+    """A kind no guard can have listed: compares below every cost, equal only to itself."""
+    def __lt__(self, o): return o is not self
+    def __gt__(self, o): return False
+    def __le__(self, o): return True
+    def __ge__(self, o): return o is self
+    def __eq__(self, o): return o is self
+    def __ne__(self, o): return o is not self
+    def __hash__(self): return 0
+    def __sub__(self, o): return 0
+    def __rsub__(self, o): return 0
 
 def run(tab):
     buf = io.StringIO()
@@ -69,22 +99,29 @@ def main():
             ('K None at cost 9 on seed 236', mut(put(9, None)), 2, None),
             ('L True at cost 9 on seed 236', mut(put(9, True)), 2, None),
             ('M True at cost 7 on seed 236', mut(put(7, True)), 2, None)]
+    kinds = [('X', 'True', lambda c: True), ('Y', 'NaN', lambda c: float('nan')),
+             ('Y', 'None', lambda c: None), ('Y', 'float(c)', lambda c: float(c)),
+             ('Z', 'Low', lambda c: Low())]
     for s in sorted(base):
         for i in range(len(base[s])):
-            def f(t, s=s, i=i): t[s][i] = True
-            arms.append(('X True at cost %d on seed %d' % (i, s), mut(f), 2, None))
-    ok, xok, nx = True, True, 0
+            for arm, kind, v in kinds:
+                def f(t, s=s, i=i, v=v): t[s][i] = v(t[s][i])
+                arms.append(('%s %s at cost %d on seed %d' % (arm, kind, i, s), mut(f), 2, None))
+    ok, cnt, aok = True, {'X': 0, 'Y': 0, 'Z': 0}, {'X': True, 'Y': True, 'Z': True}
     for name, tab, want, tail in arms:
         got, claim = run(tab)
         good = got == want and (claim == [] if tail is None else len(claim) == 1 and claim[0].endswith(tail))
         ok &= good
-        if name.startswith('X '):
-            nx += 1; xok &= good
+        if name[0] in cnt and name[1] == ' ':
+            cnt[name[0]] += 1; aok[name[0]] &= good
             if good:
                 continue
         print(name, 'rc', got, 'expected', want, 'PASS' if good else 'FAIL')
-    print('X True in every cell (%d cells) expected 2 each' % nx, 'PASS' if xok and nx == 190 else 'FAIL')
-    ok &= nx == 190
+    need = {'X': 190, 'Y': 570, 'Z': 190}
+    print('X True in every cell (%d cells) expected 2 each' % cnt['X'], 'PASS' if aok['X'] and cnt['X'] == 190 else 'FAIL')
+    print('Y NaN, None, float(c) in every cell (%d cases) expected 2 each' % cnt['Y'], 'PASS' if aok['Y'] and cnt['Y'] == 570 else 'FAIL')
+    print('Z an unlisted kind in every cell (%d cells) expected 2 each' % cnt['Z'], 'PASS' if aok['Z'] and cnt['Z'] == 190 else 'FAIL')
+    ok &= cnt == need
     print('ARMS', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 
