@@ -60,16 +60,16 @@ interpreter CI uses — so the behaviour is consistent across the three tools, m
 
 ## The validator is load-bearing, and proves it
 
-`stream_tail_verdict_validate.py`: forty-three arms, each a fresh one-file git repository
-(`ARMS PASS (43 of 43)`, log byte-identical on a second run). Then it mutates the subject **twenty-six
+`stream_tail_verdict_validate.py`: forty-four arms, each a fresh one-file git repository
+(`ARMS PASS (44 of 44)`, log byte-identical on a second run). Then it mutates the subject **twenty-seven
 times**, removing one guarantee per mutation, and **requires** the arms resting on that guarantee to go
-red. Twenty-four discriminate; `N33` and `N42` are regression pins with **no** discriminating mutation,
+red. Twenty-five discriminate; `N33` and `N42` are regression pins with **no** discriminating mutation,
 and the validator says so in place rather than implying otherwise. If one stayed green the file says so and exits 1, because an arm that
 survives the removal of what it tests is decoration.
 
-## Twenty-eight findings from an automated reviewer, in twelve rounds, plus seven found by probing the fixes
+## Twenty-nine findings from an automated reviewer, in thirteen rounds, plus seven found by probing the fixes
 
-Codex reviewed each head and found more on the next. All twenty-eight were real, each reproduced before it
+Codex reviewed each head and found more on the next. All twenty-nine were real, each reproduced before it
 was believed; six were regressions from my own earlier rounds in this same sitting.
 **Eleven printed a clean verdict over a tail that really did decide** — the worst failure this
 tool can have, since its whole contract is that a verdict requires something to have been read — **three
@@ -111,6 +111,7 @@ invented a decision** out of nothing, and one contradicted a guarantee the tool 
 | 11 | a **generator expression** in a test was walked as if it ran — `if (lines[-1] for _ in []):` may never read the tail | `N41` | decision **invented** | `NONE_DECIDE`, exit 0 |
 | 12 | **regression from round eleven**: shadowing was applied across the whole expression, so `if status and [status for status in ['OK']]:` lost the real read on the left | `N42` | `NONE_DECIDE`, exit 0 | `DECIDES`, exit 1 |
 | 12 | **regression from round ten**: a lambda has no `Return`, so a tail it yields was filed as reporting rather than as leaving the frame | `N43` | `NONE_DECIDE`, exit 0 | `UNDECIDED`, exit 1 |
+| 13 | the symmetric case: a **generator expression's element** is what it yields to its consumer, and was filed as reporting — the same broken guarantee one construct over | `N44` | `NONE_DECIDE`, exit 0 | `UNDECIDED`, exit 1 |
 
 **One arm stopped testing what it claimed, and the validator caught it.** After the `N13` fix, the
 `N11` fixture was guarded twice over — its second function rebound `status`, which now clears
@@ -138,11 +139,11 @@ differently, because Python scopes a comprehension target and does *not* scope a
 clearing rule was right about the loop and wrong about the comprehension; both are now pinned, so a
 future fix for one cannot quietly break the other.
 
-## What to make of thirty-five findings in twelve rounds, stated plainly
+## What to make of thirty-six findings in thirteen rounds, stated plainly
 
 The detection rule — *is the last element of a captured stream used to decide, or only to describe?* —
 has not been wrong once. Every single finding has been in the **provenance layer** that feeds it: which
-name carries which site, and for how long. That layer is now 43 arms and 26 mutations deep, and the
+name carries which site, and for how long. That layer is now 44 arms and 27 mutations deep, and the
 honest conclusion is that it is **best-effort, not exhaustive**, and should be read that way:
 
 - A missed site is a **false negative**: the tool prints a smaller population than the truth, which is
@@ -194,7 +195,15 @@ family of findings by construction instead of one at a time, at the cost of a sm
 which the output already calls a floor.
 
 I have not made that change here. It would reshape the pull request under a reviewer who has not seen
-it yet, and the seat review is what this needs more than a thirteenth round.
+it yet, and the seat review is what this needs more than another round.
+
+**Round thirteen is the argument for that proposal, in one line.** It found the generator-expression
+twin of the lambda fix made one round earlier: the same guarantee, broken one construct over, because
+the construct was handled where it is *written* and not where its result *goes*. A rule that treats
+every deferred or cross-frame value as `UNDECIDED` has no twin to miss. I fixed it, because it
+contradicted a guarantee the tool prints, and because it completes a change already made rather than
+opening a new one. I am taking no further rounds on the provenance layer before a seat has reviewed
+this.
 
 **What the findings were not.** Not one was in the detection rule; every one
 was in the dataflow that feeds it — a binding read in the wrong order, a name not cleared, a second

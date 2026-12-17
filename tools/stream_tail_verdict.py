@@ -264,6 +264,13 @@ class Scan(ast.NodeVisitor):
         # so arm N19 keeps the permanent clear there, and the contrast is the point.
         for g in node.generators:
             self.visit(g.iter)
+        if isinstance(node, ast.GeneratorExp):
+            # A generator expression has no Yield node, but its element IS what it
+            # yields to whoever consumes it, so the tail leaves this frame -- exactly
+            # as a lambda body does (arm N44, the symmetric case of N43). Without this
+            # the tool broke its own printed guarantee that a tail handed to a caller
+            # is never counted clean.
+            self.escaping |= self._tail_lines(node.elt) | self._carried(node.elt)
         saved = self._save()
         for g in node.generators:
             self._clear(self._stored(g.target))

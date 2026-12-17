@@ -3,9 +3,9 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs forty-three arms,
+find, so this file does two things. First it runs forty-four arms,
 each a fresh one-file git repository with one shape in it, and requires an exit code
-AND a named line. Then it MUTATES the subject twenty-six times, removing one
+AND a named line. Then it MUTATES the subject twenty-seven times, removing one
 guarantee each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
@@ -397,6 +397,13 @@ read_status = lambda: p.stderr.splitlines()[-1]
 if read_status() != 'OK':
     raise SystemExit(1)
 """
+GENEXP_RESULT = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+values = (lines[-1] for _ in [0])
+if next(values) != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -513,8 +520,12 @@ ARMS = [
      {'a.py': POSTPONED_ANN}, 0, 'RESULT=NONE_DECIDE'),
     ('N40 a nested class does not see the outer class body', {'a.py': NESTED_CLASS}, 0,
      'RESULT=NONE_DECIDE'),
+    # N41's claim is unchanged -- the body is deferred, so it is not a decision of the
+    # enclosing frame -- but once a generator's element counted as handed to its
+    # consumer (N44), the site became UNDECIDED rather than merely reporting. Updated
+    # for that reason, as N35 was for the lambda.
     ('N41 a generator body is deferred and may never read the tail',
-     {'a.py': GENEXP_TEST}, 0, 'RESULT=NONE_DECIDE'),
+     {'a.py': GENEXP_TEST}, 1, 'UNDECIDED, LEAVES FRAME a.py:4'),
     # N42 is the contrast half of N37 and has NO discriminating mutation of its own:
     # blocking a comprehension's name across a whole expression cannot be expressed as
     # a one-line removal here. Labelled rather than implied, like N33.
@@ -522,6 +533,8 @@ ARMS = [
      {'a.py': COMP_BESIDE_READ}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
     ('N43 a lambda body is its return, so the tail leaves the frame',
      {'a.py': LAMBDA_RETURNS}, 1, 'UNDECIDED, LEAVES FRAME a.py:3'),
+    ('N44 a generator element is what it yields, so the tail leaves the frame',
+     {'a.py': GENEXP_RESULT}, 1, 'UNDECIDED, LEAVES FRAME a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -552,6 +565,10 @@ MUTATIONS = [
      '        for d in []:\n'
      '            self.visit(d)\n',
      ('N38',)),
+    ('a generator element is not yielded',
+     '        if isinstance(node, ast.GeneratorExp):\n',
+     '        if False:\n',
+     ('N44',)),
     ('a lambda body is not a return',
      '        if isinstance(node, ast.Lambda):\n',
      '        if False:\n',
