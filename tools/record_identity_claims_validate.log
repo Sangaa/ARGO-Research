@@ -18,6 +18,7 @@ RESULT=UNVERIFIED -- no root given.
 [ok  ] W17 two roots, same relative path, contents swapped       exit=1  verdict moved=True digest moved=True
 [ok  ] W18 a subject outside the roots is in the identity        exit=1  verdict moved=True digest moved=True
 [ok  ] W19 a hidden output path is excluded as written           exit=0  round-trips=True names it correctly=True
+[ok  ] W20 the commit is read from .git, or absent               exit=0  loose=True packed=True without-git=True
 
-ARMS 19  FIRED 19  INERT 0
-RESULT=DISCRIMINATING on all 19 arms.
+ARMS 20  FIRED 20  INERT 0
+RESULT=DISCRIMINATING on all 20 arms.

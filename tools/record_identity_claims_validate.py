@@ -31,6 +31,10 @@ it reaches any other -- including the harmless-looking ones.
       W13-W15 are why a stored log can be replayed at all: print a constant, or
       print an argument, and W15 goes green while the log claims a tree it
       never read.
+  W20 AT_COMMIT                        -> a loose ref, a packed ref, and
+                                          ABSENT when there is no .git, which
+                                          is the half that matters: a guessed
+                                          commit is worse than none
   W18 a subject resolved from OUTSIDE
       the roots, then changed           -> identity changes with the verdict
   W19 --exclude on a hidden path
@@ -310,6 +314,46 @@ def main():
                  and 'excluding .run.log' in h2,
                  rc, 'round-trips=%s names it correctly=%s'
                  % (digest(h1) == digest(h2), 'excluding .run.log' in h2)))
+
+    # W20 -- the commit the sweep was taken at, read from the tree, never
+    # invented. Built by hand rather than with `git init` so the arm tests the
+    # parser and needs no git on the machine. Three ways it must behave: a loose
+    # ref, a packed ref, and no .git at all -- where the line must be ABSENT, not
+    # guessed.
+    sha = 'a' * 39 + 'b'
+    packed_sha = 'c' * 39 + 'd'
+
+    def git_tree(mode):
+        g = Path(tempfile.mkdtemp()) / 'tree'
+        (g / '.git' / 'refs' / 'heads').mkdir(parents=True)
+        (g / 'subject.py').write_bytes(BODY)
+        (g / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+        (g / '.git' / 'HEAD').write_text('ref: refs/heads/main\n', encoding='utf-8')
+        if mode == 'loose':
+            (g / '.git' / 'refs' / 'heads' / 'main').write_text(sha + '\n', encoding='utf-8')
+        elif mode == 'packed':
+            (g / '.git' / 'packed-refs').write_text(
+                '# pack-refs with: peeled fully-peeled sorted \n%s refs/heads/main\n'
+                % packed_sha, encoding='utf-8')
+        return g
+
+    def at_commit(out):
+        for line in out.splitlines():
+            if line.startswith('AT_COMMIT '):
+                return line.split()[1]
+        return None
+
+    loose = at_commit(run([git_tree('loose')])[1])
+    packed = at_commit(run([git_tree('packed')])[1])
+    plain = Path(tempfile.mkdtemp()) / 'tree'
+    plain.mkdir(parents=True)
+    (plain / 'subject.py').write_bytes(BODY)
+    (plain / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    none_at = at_commit(run([plain])[1])
+    arms.append(('W20 the commit is read from .git, or absent',
+                 loose == sha and packed == packed_sha and none_at is None, 0,
+                 'loose=%s packed=%s without-git=%s'
+                 % (loose == sha, packed == packed_sha, none_at is None)))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
