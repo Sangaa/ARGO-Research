@@ -1,0 +1,10 @@
+subject under test: /home/claude/argo-research/tools/mutation_arms.py
+
+[GAP ] A: arm declares a witness it writes itself
+       exit 0; FIRES / PASS, with no guard anywhere
+[GAP ] B: witness already on the untreated subject stderr
+       exit 0; FIRES / PASS, with no guard anywhere
+[ ok ] C: a real guard printing a witness of its own
+       exit 0; a sound build MUST accept this one
+
+WITNESS_PROBE=GAP_PRESENT (2 of 2) -- both refusals are absent
