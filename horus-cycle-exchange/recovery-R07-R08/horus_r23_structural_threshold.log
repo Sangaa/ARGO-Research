@@ -1,0 +1,6 @@
+component sizes seen (train): [2, 3, 4, 6, 7, 8, 9, 18]
+train node cost by threshold: [5296, 5296, 5077, 4354, 4289, 4289, 3653, 3505, 3592, 4948, 4948, 4948, 4948, 4948, 4948, 4948, 4948, 4948, 51779]
+structural threshold 7 plateau [7]
+timed threshold recorded by R23: 9 -> DIFFERENT | 9 on structural plateau: False
+train direct_nodes 5296 pareto_nodes 51779 selector_nodes 3505 oracle_choice_nodes 3452 wins 33 of 36
+holdout direct_nodes 5484 pareto_nodes 137104 selector_nodes 3890 oracle_choice_nodes 3810 wins 33 of 36
