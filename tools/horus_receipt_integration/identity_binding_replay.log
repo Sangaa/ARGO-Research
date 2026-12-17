@@ -1,0 +1,9 @@
+{"condition": "clean", "exit": 0, "implementation": "old", "replacement": false, "stderr": "", "stdout_blob": "3daf599af73da0dd0af3762660f203963cb02178", "substitute_executed": false}
+{"condition": "substitute_after_check", "exit": 0, "implementation": "old", "replacement": true, "stderr": "INTERLEAVING=1", "stdout_blob": "3daf599af73da0dd0af3762660f203963cb02178", "substitute_executed": true}
+{"condition": "missing", "exit": 2, "implementation": "old", "replacement": false, "stderr": "UNVERIFIED: subject unavailable", "stdout_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "substitute_executed": false}
+{"condition": "changed_before_check", "exit": 2, "implementation": "old", "replacement": true, "stderr": "UNVERIFIED: subject identity mismatch", "stdout_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "substitute_executed": false}
+{"condition": "clean", "exit": 0, "implementation": "bound", "replacement": false, "stderr": "", "stdout_blob": "3daf599af73da0dd0af3762660f203963cb02178", "substitute_executed": false}
+{"condition": "substitute_after_check", "exit": 0, "implementation": "bound", "replacement": true, "stderr": "INTERLEAVING=1", "stdout_blob": "3daf599af73da0dd0af3762660f203963cb02178", "substitute_executed": false}
+{"condition": "missing", "exit": 2, "implementation": "bound", "replacement": false, "stderr": "UNVERIFIED: subject unavailable", "stdout_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "substitute_executed": false}
+{"condition": "changed_before_check", "exit": 2, "implementation": "bound", "replacement": true, "stderr": "UNVERIFIED: subject identity mismatch", "stdout_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "substitute_executed": false}
+PASS 8/8 controlled source-binding observations

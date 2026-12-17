@@ -1,0 +1,59 @@
+IDENTICAL  gold-market/reviews/claude_rev_gold_market_r11_r12.py  
+IDENTICAL  horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_mutations.py  
+IDENTICAL  horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_probe.py  
+DIFFERS    horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py  1 line(s), first at 8
+IDENTICAL  horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08_arms.py  
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r03_authority_arms.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r06_multicause.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r07_competing_effect.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r08_effect_validity.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r08_pin_control.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r09_semantic_input.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r10_transfer_boundary.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r10_transfer_scope.py  exited 1: IndexError: list index out of range
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r11_retrieval_language.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r12_holdout_20261215.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r12_intent_20261215.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py  exited 2: 
+UNVERIFIED horus-cycle-exchange/reviews/claude_rev_r12_tag_retrieval.py  exited 1: IndexError: list index out of range
+DIFFERS    horus-cycle-exchange/reviews/claude_rev_r13_composition_20261215.py  71 line(s), first at 1
+UNVERIFIED horus-cycle-exchange/reviews/claude_tag_schema_experiment_20261215.py  exited 2: 
+IDENTICAL  reviews-cross-lane/claude_answer_r12_gate_circularity.py  
+IDENTICAL  reviews-cross-lane/claude_answer_s3_power_vs_reachability.py  
+UNVERIFIED reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py  exited 1: 
+UNVERIFIED reviews-cross-lane/claude_rev_405_tag_guard_20261216.py  exited 2: 
+IDENTICAL  reviews-cross-lane/claude_rev_411_identity_20261216.py  
+UNVERIFIED reviews-cross-lane/claude_rev_414_source_binding_20261216.py  exited 2: UNVERIFIED: subject directory absent: tools/horus_receipt_integration 
+UNVERIFIED reviews-cross-lane/claude_rev_blind_probe_census_20261215.py  exited 2: 
+IDENTICAL  reviews-cross-lane/claude_rev_cea_r02_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_cea_r02_probe2.py  
+IDENTICAL  reviews-cross-lane/claude_rev_cea_r03_probe.py  
+UNVERIFIED reviews-cross-lane/claude_rev_certificate_portability.py  exited 1: FileNotFoundError: [Errno 2] No such file or directory: '/home/claude/
+IDENTICAL  reviews-cross-lane/claude_rev_ctxshift_r02_crosswalk.py  
+IDENTICAL  reviews-cross-lane/claude_rev_ctxshift_r02_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_maat_provenance_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_notebook_r03_probe.py  
+UNVERIFIED reviews-cross-lane/claude_rev_notebook_r04_r10_probe.py  exited 2: error: in-work-experience-evidence-capture/ does not hold PR #152's fi
+IDENTICAL  reviews-cross-lane/claude_rev_r01c_joint_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_r12_cutoff_precision.py  
+IDENTICAL  reviews-cross-lane/claude_rev_r12_digit_gate_bound.py  
+IDENTICAL  reviews-cross-lane/claude_rev_s3_fixed_margin_floor.py  
+IDENTICAL  reviews-cross-lane/claude_rev_s3_power_floor.py  
+IDENTICAL  reviews-cross-lane/claude_rev_s3_protocol_probe.py  
+IDENTICAL  reviews-cross-lane/claude_rev_s3_size_not_power.py  
+IDENTICAL  reviews-cross-lane/claude_rev_s3_switching_width.py  
+UNVERIFIED reviews-cross-lane/claude_rev_thoth_taxonomy_probe.py  exited 1: FileNotFoundError: [Errno 2] No such file or directory: 'thoth-longitu
+IDENTICAL  reviews-cross-lane/claude_rev_thoth_vision_selection_probe.py  
+UNVERIFIED reviews-cross-lane/claude_rev_warrants_r02_probe.py  exited 1: IndexError: list index out of range
+UNVERIFIED reviews-cross-lane/claude_rev_warrants_r02_validate.py  exited 1: IndexError: list index out of range
+DIFFERS    reviews-cross-lane/claude_rev_warrants_r03_probe.py  272 line(s), first at 6
+IDENTICAL  reviews-cross-lane/claude_rev_warrants_r03_stdout_mechanism.py  
+UNVERIFIED reviews-cross-lane/claude_rev_warrants_r04_probe.py  exited 1: 
+DIFFERS    reviews-cross-lane/claude_self_corrections_probe.py  1 line(s), first at 28
+DIFFERS    active-perception/reviews/claude_rev_ap_executable_half.py  1 line(s), first at 2
+
+scanned 55 pair(s): 26 identical, 5 differing, 24 unverified
+tree check: no scanned path changed
+RESULT=UNVERIFIED. Not a pass and not a failure: this run is not a complete measurement.

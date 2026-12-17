@@ -1,0 +1,17 @@
+========================================================================
+ARMS
+========================================================================
+  [ok] 1 no arguments                                 want rc=2 got rc=2
+  [ok] 2 both trees the same commit                   want rc=2 got rc=2
+  [ok] 3 divergent tree is not a repository           want rc=2 got rc=2
+  [ok] 4 the absent path exists                       want rc=2 got rc=2
+  [ok] 5 population empty                             want rc=2 got rc=2
+  [ok] 6 a tracked .py does not parse                 want rc=2 got rc=2
+  [ok] 7 MUST FAIL silent different answer            want rc=1 got rc=1
+  [ok] 8 pinned in its own source                     want rc=0 got rc=0
+  [ok] 9 refuses at the divergent tree                want rc=0 got rc=0
+  [ok] arm 7 classified SILENT_DIFFERENT_ANSWER
+  [ok] arm 8 classified SAME_ANSWER_PINNED
+  [ok] arm 9 classified REFUSED_ON_DIVERGENT
+
+ARMS=PASS

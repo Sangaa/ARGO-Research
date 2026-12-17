@@ -1,5 +1,5 @@
 # CLAUDE review: the executable half of active-perception
-ROOT: /tmp/claude-0/-home-claude/1cbda74c-5e0b-5c55-a4e6-b5521f2d3824/scratchpad/rsrch
+ROOT: resolved from __file__ (active-perception present: True)
 PYTHON: 3.13.18
 
 C1. HORUS XOR recovery -- declared identity against the bytes on disk

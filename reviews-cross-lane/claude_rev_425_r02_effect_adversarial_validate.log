@@ -1,0 +1,7 @@
+[ok  ] V1 no argument                         exit=2 expected=2 evidence=True
+[ok  ] V2 empty directory                     exit=2 expected=2 evidence=True
+[ok  ] V3 subject moved (pin must break)      exit=1 expected=1 evidence=True
+[ok  ] V4 defect repaired (A2 row must break) exit=1 expected=1 evidence=True
+
+ARMS 4  FIRED 4  INERT 0
+RESULT=CERTIFICATE_CAN_GO_RED on all four arms.

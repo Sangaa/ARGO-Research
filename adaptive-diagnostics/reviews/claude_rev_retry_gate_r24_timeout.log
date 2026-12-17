@@ -1,0 +1,10 @@
+subject pinned: thoth_r24.py sha256 matches the record
+
+run 1: exit=0 wall=2.35s (deadline 300s)
+run 2: exit=0 wall=2.35s (deadline 300s)
+run 3: exit=0 wall=2.35s (deadline 300s)
+
+3 of 3 runs completed, exit 0, totals equal to the declared totals.
+wall time min=2.35s max=2.35s over 72 subprocess launches per run.
+SCOPE: this is one runtime. It bounds the workload's cost here; it says nothing about the machine the TIMEOUT was recorded on, and does not establish that cause.
+[{"run": 1, "exit": 0, "wall_s": 2.35, "timed_out": false}, {"run": 2, "exit": 0, "wall_s": 2.35, "timed_out": false}, {"run": 3, "exit": 0, "wall_s": 2.35, "timed_out": false}]

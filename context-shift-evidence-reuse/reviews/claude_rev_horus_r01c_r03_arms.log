@@ -1,0 +1,42 @@
+Mutation arms against claude_rev_horus_r01c_r03_bounds.py
+Subject records are copied into a private fixture per arm; the repository
+copies are never written to.
+
+A1  CONTROL: unmutated fixture                 want rc=0 / all green
+                                               -> AS PREDICTED     (rc=0, no red checks)
+A2  p* 2/3 -> 3/4                              want rc=1 / red C3a
+                                               -> AS PREDICTED     (rc=1, red: C3a)
+A3  RD 5/16 -> 5/8                             want rc=1 / red C3c
+                                               -> AS PREDICTED     (rc=1, red: C3c)
+A4  odds ratio 27/7 -> 27/8                    want rc=1 / red C4a
+                                               -> AS PREDICTED     (rc=1, red: C4a)
+A5  switching 1/8 -> 1/4 (second table)        want rc=1 / red C5b
+                                               -> AS PREDICTED     (rc=1, red: C5b)
+A6  u upper bound 1/2 -> 3/4                   want rc=1 / red C6b
+                                               -> AS PREDICTED     (rc=1, red: C6b)
+A7  switching range 7/8 -> 5/8                 want rc=1 / red C7
+                                               -> AS PREDICTED     (rc=1, red: C7;C8c)
+A8  extremal table (0,4,3,1) -> (0,4,2,2)      want rc=1 / red C8b
+                                               -> AS PREDICTED     (rc=1, red: C8b;C8c)
+A8b second table (3,1,0,4) -> (4,0,1,3)        want rc=1 / red C8b
+                                               -> AS PREDICTED     (rc=1, red: C8b)
+A9  q 1/2 -> 1/3, nothing else                 want rc=1 / red C3a
+                                               -> AS PREDICTED     (rc=1, red: C3a;C3c;C4a)
+A16 R03's RD formula - -> +                    want rc=1 / red C3a
+                                               -> AS PREDICTED     (rc=1, red: C3a;C3b;C3c;C3d;C3e;C4a)
+A17 R03's switching formula - -> +             want rc=1 / red C7
+                                               -> AS PREDICTED     (rc=1, red: C7;C7b)
+A10 the bound sentence deleted                 want rc=2 / red P-bound
+                                               -> AS PREDICTED     (rc=2, red: P-bound)
+A11 R03 removed from the tree                  want rc=2 / all green
+                                               -> AS PREDICTED     (rc=2, no red checks)
+A12 one byte of R02's preserved log            want rc=1 / red C1c
+                                               -> AS PREDICTED     (rc=1, red: C1c)
+A13 R02's preserved script made to raise       want rc=1 / red C1b
+                                               -> AS PREDICTED     (rc=1, red: C1b;C1c)
+A14 INERT: prose reworded in R03 sect.3        want rc=0 / all green
+                                               -> AS PREDICTED     (rc=0, no red checks)
+A15 INERT: R02 disposition prose reworded      want rc=0 / all green
+                                               -> AS PREDICTED     (rc=0, no red checks)
+
+arms: 18 | as predicted: 18 | not as predicted: 0

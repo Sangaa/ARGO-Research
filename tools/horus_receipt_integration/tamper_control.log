@@ -1,0 +1,10 @@
+tamper False
+duplicate False
+valid True
+replay False
+cross-cycle False
+trusted signer forgery True
+PASS 7/7 including durable readback; signer compromise remains
+tamper rejected; no consumption
+original accepted after rejection
+signer forgery accepted; trust boundary remains

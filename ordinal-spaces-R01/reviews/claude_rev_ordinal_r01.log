@@ -1,0 +1,59 @@
+A. the three deposited witnesses, recounted by the radius route
+   (two independent distance bands, to show the count is a property of
+    the ORDER and not of the numbers chosen to realize it)
+     lane n=6: recount [30, 30, 30]  claimed 30  axioms hold  OK
+    blind n=6: recount [30, 30, 30]  claimed 30  axioms hold  OK
+    blind n=7: recount [41, 41, 41]  claimed 41  axioms hold  OK
+
+B. exhaustive maximum over EVERY order of the pairs, n = 2..5
+    n | orders | max | conjectured | closed form | verdict
+    2 |      1 |   3 |           3 |           3 | agree   (counts seen: [3])
+    3 |      6 |   6 |           6 |           6 | agree   (counts seen: [6])
+    4 |    720 |  12 |          12 |          12 | agree   (counts seen: [9, 10, 11, 12])
+    5 | 3628800 |  19 |          19 |          19 | agree   (counts seen: [13, 14, 15, 16, 17, 18, 19])
+
+C. CONTROL the lane does not run: is the paper's own Example 6.2 reachable?
+   Conjecture 6.1 comes with a six-point space realizing 29 balls. If this
+   reading of Definition 3.1 could not produce 29 at all, the reading would
+   be refuted by the paper's own example rather than refuting the paper.
+   60,000 random orders at n=6, counts seen: 17:2, 18:12, 19:81, 20:337, 21:1183, 22:2861, 23:5686, 24:9321, 25:12409, 26:12869, 27:10019, 28:4120, 29:941, 30:159
+   29 reachable: yes, 941 times   |   any count above 30: 0
+   OK  29 is reachable and 30 is never exceeded
+
+D. the upper bound's two structural lemmas, EXHAUSTIVELY (the lane samples)
+    n | orders | nn fixed pt | nn cycle>=3 | far fixed pt | far cycle>=3 | far injective (odd)
+    3 |      6 |           0 |           0 |            0 |            0 |                   0  OK
+    4 |    720 |           0 |           0 |            0 |            0 |                   -  OK
+    5 | 3628800 |           0 |           0 |            0 |            0 |                   0  OK
+
+E. the bound n^2-n (even) / n^2-n-1 (odd n>=5) is never exceeded
+    n |   orders tested | method      | max seen | bound | verdict
+    3 |               6 | exhaustive  |        6 |     6 | OK
+    4 |             720 | exhaustive  |       12 |    12 | OK
+    5 |         3628800 | exhaustive  |       19 |    19 | OK
+    6 |           40000 | random      |       30 |    30 | OK  (attained)
+    7 |           40000 | random      |       41 |    41 | OK  (attained)
+    8 |           15000 | random      |       56 |    56 | OK  (attained)
+
+F. why the two lemmas are not really sampling questions
+   A cycle c_1 -> ... -> c_k -> c_1 (k>=3) in the nearest map forces
+   delta(c_i, c_i+1) < delta(c_i-1, c_i) at every step, because c_i+1 is
+   the strict nearest to c_i and c_i-1 is some other point. Chaining the k
+   strict inequalities around the cycle yields delta(c_1,c_2) < delta(c_1,c_2).
+   Checked mechanically as an inequality chain rather than by sampling:
+     k=3: 3 strict relations close a cycle of length 3: True
+     k=4: 4 strict relations close a cycle of length 4: True
+     k=5: 5 strict relations close a cycle of length 5: True
+     k=6: 6 strict relations close a cycle of length 6: True
+     k=7: 7 strict relations close a cycle of length 7: True
+     k=8: 8 strict relations close a cycle of length 8: True
+     k=9: 9 strict relations close a cycle of length 9: True
+   OK  unsatisfiable for every k>=3, so no sampling is load-bearing
+
+========================================================================
+RESULT=PASS  all six arms hold
+SCOPE: this certificate verifies the lane's COUNTING and its two structural
+  lemmas. It does NOT verify Conjecture 6.1's text, its values b_1..b_7, or
+  Definitions 1.2 and 3.1 against arXiv:2412.17391 -- no record in this
+  repository does, and this runtime could not reach the paper.
+========================================================================

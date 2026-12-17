@@ -1,0 +1,21 @@
+SUBJECT=pascal-singmaster/argo-geometry/R02; ROUTE=per-coordinate GF
+MODEL=Z4_SIGNED_UNIT_STEPS; CUTOFF=300; EXACT_LAYERS=25
+[ OK ] C1 record identity == DP == GF on every support point, layers 1..10  points=13661 disagreements=0
+[ OK ] C2 signed-permutation orbits cover every support point
+[ OK ] C3 exactly 48 points with 1 < c <= 300 per layer, all on the (n-1,1,0,0) orbit, layers 26..34
+[ OK ] C4 interior >= n(n-1); smallest nonvertex boundary = n; next = C(n,2)
+n  small_pts  interior_min  derived_bound  bnd_min  bnd_next
+26  48  1976  650  26  325
+27  48  2133  702  27  351
+28  48  2296  756  28  378
+29  48  2465  812  29  406
+30  48  2640  870  30  435
+31  48  2821  930  31  465
+32  48  3008  992  32  496
+33  48  3201  1056  33  528
+34  48  3400  1122  34  561
+[ OK ] C5 checkpoints 210/120/300 and the three cap maxima  210=400 120=208 300=128 caps={10: (104, [6]), 100: (304, [60]), 300: (400, [210])}
+[ OK ] C6 must-fail: tail started at n=18 breaks checkpoint 210, and the mutation is live  layers 18..25 carry 96 small points each, not 48; premature 210=352 vs 400
+[ OK ] C7 the guard comb(EXACT_LAYERS+1,2) > CUTOFF is sufficient, not only necessary  C(26,2)=325 > 300, C(25,2)=300 <= 300, so n>=26 is tight at this cap
+CHECKS=7 FAILED=0
+RESULT=R02 MATHEMATICS HOLDS over the stated scope

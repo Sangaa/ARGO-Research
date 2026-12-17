@@ -1,0 +1,109 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "source": "Recovered conversation attachment hermuz_r31_bundle.zip; original local file bytes; no claim of canonical or independently verified original provenance.",
+  "records": [
+    {
+      "file": "hermuz_r14.py",
+      "bytes": 3390,
+      "git_blob_sha1": "134ab36c31b1fb6f20a636553f194b53cde75588",
+      "sha256": "22b0167dde8fa846baef29227c460c654579d4dad42815a2cdd524b2a3f1a3af"
+    },
+    {
+      "file": "hermuz_r15.py",
+      "bytes": 2580,
+      "git_blob_sha1": "570afea90f69d201ec782953d4986706d1f4c0ee",
+      "sha256": "596fdeb92ca26ab6894949b23a2dd6088a15a06a08f7758bd6fac9d435272613"
+    },
+    {
+      "file": "hermuz_r16.py",
+      "bytes": 2779,
+      "git_blob_sha1": "437f6b7f98c8e6fd050e4421f2dd6a8954000c0c",
+      "sha256": "3c56272e6b4c17254a8f96c15ac71e7dab4f9c669d37e309703f89499458f5cd"
+    },
+    {
+      "file": "hermuz_r17.py",
+      "bytes": 3448,
+      "git_blob_sha1": "0ac0587b235ac949df744c7a2376d1b092f228ab",
+      "sha256": "ee3137343a5a728e4bc03c56aa598509d0379c59daefb4c3047eb85d2b14f469"
+    },
+    {
+      "file": "hermuz_r18.py",
+      "bytes": 4367,
+      "git_blob_sha1": "c8264171b2c516fd143205a91b0099f14df86a38",
+      "sha256": "63475160df8efbcb521d159d27e2668bd3f46936027ea7b5aae4ae47134bd358"
+    },
+    {
+      "file": "hermuz_r19.py",
+      "bytes": 3422,
+      "git_blob_sha1": "b29b9ac9ac664427c2e7665189b60da9ac1d5ea1",
+      "sha256": "40ab9c761fa6b5b7f7adc0c99ce9128b808ac5ca55a707400f48b18537a22d15"
+    },
+    {
+      "file": "hermuz_r20.py",
+      "bytes": 3901,
+      "git_blob_sha1": "379010cb551a801ee5abdd89bea727f505d10730",
+      "sha256": "84b1b55ad5fc94037d9f85bc70689bac23956637035718d32131715a35aeea9b"
+    },
+    {
+      "file": "hermuz_r21.py",
+      "bytes": 2102,
+      "git_blob_sha1": "fdc88550a0173d77c5f62eb0bf5f82e3b47e5078",
+      "sha256": "95c035c6bb8770e57f8c5246338af54e49460d87223f53359db937febd2ee96a"
+    },
+    {
+      "file": "hermuz_r22.py",
+      "bytes": 3427,
+      "git_blob_sha1": "ef09102413f23443e4373772ae70247303386d75",
+      "sha256": "f793eb4b4ac8d6ce9acdd3b6c3b858fe1b6f472af7501bdc1f71dd6404235d69"
+    },
+    {
+      "file": "hermuz_r23.py",
+      "bytes": 3062,
+      "git_blob_sha1": "e98f6fa72e2a9d5d8d3903a389f89e527e6b8fec",
+      "sha256": "e945e8f0200be0dc63c668bc213717b468a27243fbd8b2220fa3fe34dfbbfcc3"
+    },
+    {
+      "file": "hermuz_r24.py",
+      "bytes": 3908,
+      "git_blob_sha1": "4a131aeb79bc393bccc37dfd7d0eedd6697008e8",
+      "sha256": "7db1e29bf5a0bc928b69cc1ec4e2c44cf759db20cc79ca011d8bc96a1c222ca0"
+    },
+    {
+      "file": "hermuz_r25.py",
+      "bytes": 2182,
+      "git_blob_sha1": "da74ac060cb56d3eaaa8ed908167edd6bd3071ed",
+      "sha256": "52f956d0ab08925423272bf5194ad56861009226ca91b89d01ea0d0bb43d241e"
+    },
+    {
+      "file": "hermuz_r26.py",
+      "bytes": 3694,
+      "git_blob_sha1": "1ac76b7ff32701b5325520aa7b991c9656770d4c",
+      "sha256": "3633d7bf90c98c41d5ffc761aededcf916015c51b2bd46a45e2dfd7e7962dc42"
+    },
+    {
+      "file": "hermuz_r27.py",
+      "bytes": 2883,
+      "git_blob_sha1": "c965abc7b77d6ec79101d18c83a7221d5a17efd2",
+      "sha256": "056ea293dcc0cfd7b78735c57c34f76de2b4b4f8b442a6da9ea4792acc7a9ccc"
+    },
+    {
+      "file": "hermuz_r28.py",
+      "bytes": 3074,
+      "git_blob_sha1": "4583c412d34e388e138e0f1830235f7864ca92a1",
+      "sha256": "5b9ab4be15364f307fd3ed0d1d515c80610e52db42479e427870133822aac7d7"
+    },
+    {
+      "file": "hermuz_r29.py",
+      "bytes": 3543,
+      "git_blob_sha1": "0afc2d094d2bf4ca7bffae1d495288f3ac328005",
+      "sha256": "cb97d1413ef1f12f4c4aa34f612f517845b4a45d37ed2686b6f30f8ba722c87e"
+    },
+    {
+      "file": "evidence-r10-r31.tar.gz",
+      "bytes": 3503,
+      "git_blob_sha1": "6808c60dc66dbeaf9174d4dbeb3e832e693c021d",
+      "sha256": "1cc557578211b76011ec2a472e2ef7a36be091d3b3f1ddffa95a82a66f60bb68",
+      "note": "New packaging of 33 historical evidence files and 2 current rerun logs, preserving member bytes."
+    }
+  ]
+}

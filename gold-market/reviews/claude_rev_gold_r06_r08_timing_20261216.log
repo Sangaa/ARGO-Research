@@ -1,0 +1,24 @@
+
+[ok] D1_continuous_seconds                        expected: A in (138565, 224965] seconds                                              measured: inf=138565 max=224965
+[ok] D2_minutes_as_exact_rationals                expected: (27713/12, 44993/12] minutes                                               measured: inf=27713/12 max=44993/12
+[ok] D3_one_second_lattice                        expected: [138566, 224965] seconds, i.e. [2309.43333..., 3749.41666...] min          measured: min=138566 max=224965 min_min=69283/30
+[ok] D4_no_leap_day_in_2026                       expected: the date 2026-02-28 is followed by 2026-03-01                              measured: (D1-D0)=86400 s
+[ok] R08_C1_reversal_is_real                      expected: R06 ties 2309.4167 to the earliest post and 3749.4167 to the latest; the derivation says the reverse measured: r06_earliest='2309.4167' r06_latest='3749.4167' derived_max_at_D0=3749 min
+[ok] R08_C2_outward_enclosure_is_outward          expected: [2309.4166, 3749.4167] encloses the exact minutes interval on both sides   measured: lo<=inf: True  hi>=max: True
+[ok] R08_C3_four_decimals_is_the_tightest_outward expected: no larger 4-decimal lower bound and no smaller 4-decimal upper bound still encloses measured: lo+1e-4>inf: True  hi-1e-4<max: True
+[ok] R08_C4_capture_probability                   expected: 60/1440 = 1/24 exactly                                                     measured: 1/24
+[ok] NEW_F1_r06_day_interval_lower_end_is_inward  expected: the stated 1.603762 days is ABOVE the true infimum, so it cuts into the interval measured: stated=1.603762 true=1.603761574074074 cuts_in=True
+[ok] NEW_F2_r06_day_interval_upper_end_is_outward expected: the stated 2.603762 days is at or above the true maximum                   measured: stated=2.603762 true=2.603761574074074
+[ok] NEW_F3_the_cut_is_immaterial                 expected: the amount cut off is well under one second, so no conclusion moves        measured: cut=0.036800 s
+[ok] NEW_F4_r08_does_not_mention_the_day_interval expected: R08 corrects R06's minutes and endpoint labels and never names the day interval measured: r08 mentions 1.603762: False ; mentions "day": False
+[ok] CTX_r06_claims_outward_rounding              expected: R06 states the safe form is an outward-rounded interval                    measured: phrase present: True
+
+READ 9de636af2ef4123d16f430f5a156e4a403c151de  gold-market/R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md
+READ a32c98bbfa66ba7f39a66a01e948400cfbf1fbc3  gold-market/R08/R08_2026-11-29_HORUS_CLOUD_REVIEW_AND_TIMING_ERRATA.md
+
+GOLD_R06_R08_TIMING=PASS (13 rows, 0 not as expected)
+SCOPE: the interval arithmetic of R06 and R08 only, re-derived from the
+  three timestamps both records state, in whole seconds and exact
+  rationals. It does NOT verify that the label time or the first-post
+  date are what any source says, and it establishes nothing about gold
+  prices, any market effect, or the rumour itself.

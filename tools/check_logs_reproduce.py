@@ -29,7 +29,32 @@ UNVERIFIED with exit 2 -- never a pass. Precedence is UNVERIFIED > DIFFERS >
 IDENTICAL, because a 2 means this run is not a complete measurement and a 1 would
 imply it was.
 
-    python3 -I tools/check_logs_reproduce.py [--timeout N] [--no-tree-check] PATH...
+THE ARGUMENT CHANNEL, AND WHY IT IS NOT A GUESS. Some certificates in this
+repository REQUIRE a repository root in argv and refuse with a non-zero exit when
+given none -- deliberately, because a verdict over nothing read is not a pass.
+Until 2026-12-16 this tool ran every subject with no argument at all, so those
+refusals arrived as "exited 2" and its tally printed a correct refusal next to a
+dead probe, indistinguishable. That gap was reported against this tool by the TOTO
+lane census (ARGO-Research #426) and is what `--probe-arg` repairs.
+
+It repairs it WITHOUT sniffing: no text is matched against "usage" or any other
+word. Every subject is still run first with NO argument, exactly as before, so a
+probe that needs none is unaffected. Only if that first invocation exits non-zero
+AND `--probe-arg` was supplied is the subject run a second time with those
+arguments appended; if the second invocation succeeds, then the subject REQUIRED
+an argument -- measured by the retry, not inferred from its output. Every verdict
+says which of the two invocations produced the stdout it compared, because a
+verdict that does not name its own invocation is a claim about a run nobody can
+identify. With no `--probe-arg`, a non-zero exit says so in as many words: this
+tool supplied nothing, so a lawful refusal and a defect are not told apart here.
+
+Each subject runs with its OWN directory as the working directory, so a path given
+to `--probe-arg` is resolved there and not from where this tool was started. Pass
+absolute paths. Measured, not assumed: relative-from-the-repository-root values
+leave all three of the certificates this was written for still refusing.
+
+    python3 -I tools/check_logs_reproduce.py [--timeout N] [--no-tree-check]
+        [--probe-arg VALUE]... PATH...
 """
 import argparse, pathlib, subprocess, sys
 
@@ -62,24 +87,56 @@ def compare(new, old):
     return DIFFERS, f"{len(diff)} line(s), first at {first}"
 
 
-def run_pair(py, log, timeout):
+def invoke(py, timeout, extra):
+    """One invocation. Returns (completed_process, None) or (None, reason it did not run)."""
+    try:
+        return subprocess.run([sys.executable, "-I", py.name] + list(extra), cwd=py.parent,
+                              capture_output=True, text=True, timeout=timeout), None
+    except subprocess.TimeoutExpired:
+        return None, f"did not finish within {timeout}s"
+    except OSError as exc:
+        return None, f"could not start: {type(exc).__name__}"
+
+
+def run_pair(py, log, timeout, probe_args=()):
+    """Verdict for one pair, plus whether the subject required an argument.
+
+    Returns (verdict, detail, needed_arg) where needed_arg is True only when the
+    no-argument invocation failed and the one WITH arguments succeeded -- measured,
+    never inferred from the subject's output.
+    """
     try:
         committed = log.read_text()
     except (OSError, UnicodeDecodeError) as exc:
-        return UNVERIFIED, f"log unreadable: {type(exc).__name__}"
-    try:
-        cp = subprocess.run([sys.executable, "-I", py.name], cwd=py.parent,
-                            capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return UNVERIFIED, f"did not finish within {timeout}s"
-    except OSError as exc:
-        return UNVERIFIED, f"could not start: {type(exc).__name__}"
+        return UNVERIFIED, f"log unreadable: {type(exc).__name__}", False
+
+    cp, why = invoke(py, timeout, ())
+    if cp is None:
+        return UNVERIFIED, why, False
+
+    used, needed = "", False
     if cp.returncode != 0:
-        tail = (cp.stderr.strip().split("\n") or [""])[-1][:70]
-        return UNVERIFIED, f"exited {cp.returncode}: {tail}"
+        if not probe_args:
+            tail = (cp.stderr.strip().split("\n") or [""])[-1][:60]
+            return (UNVERIFIED,
+                    f"exited {cp.returncode} with no argument supplied, and none was offered: "
+                    f"a probe that requires one is not told apart from a defect here "
+                    f"(--probe-arg) -- {tail}", False)
+        retry, why = invoke(py, timeout, probe_args)
+        if retry is None:
+            return UNVERIFIED, f"{why} (with {len(probe_args)} argument(s))", False
+        if retry.returncode != 0:
+            tail = (retry.stderr.strip().split("\n") or [""])[-1][:60]
+            return (UNVERIFIED,
+                    f"exited {cp.returncode} with no argument and {retry.returncode} with "
+                    f"{len(probe_args)} -- not an argument refusal: {tail}", False)
+        cp, used, needed = retry, f" [measured with {len(probe_args)} argument(s)]", True
+
     if cp.stdout == "":
-        return UNVERIFIED, "produced no stdout, so the log records nothing re-runnable"
-    return compare(cp.stdout, committed)
+        return (UNVERIFIED, "produced no stdout, so the log records nothing re-runnable" + used,
+                needed)
+    verdict, detail = compare(cp.stdout, committed)
+    return verdict, (detail + used).strip(), needed
 
 
 def tree_dirty(paths):
@@ -99,6 +156,9 @@ def main(argv=None):
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--no-tree-check", action="store_true")
+    ap.add_argument("--probe-arg", action="append", default=[], metavar="VALUE",
+                    help="appended to a subject's argv ONLY after it has already failed "
+                         "with no argument at all; never to a subject that ran")
     args = ap.parse_args(argv)
 
     if not args.paths:
@@ -122,16 +182,28 @@ def main(argv=None):
         print("UNVERIFIED: nothing scanned. A verdict needs something to have been read.")
         return 2
 
+    if args.probe_arg:
+        print(f"argument channel: {len(args.probe_arg)} value(s), offered only to a subject "
+              f"that has already failed with none")
+
     before = None if args.no_tree_check else tree_dirty(args.paths)
     results = []
     for py, log in found:
-        verdict, detail = run_pair(py, log, args.timeout)
-        results.append((verdict, py, detail))
+        verdict, detail, needed = run_pair(py, log, args.timeout, tuple(args.probe_arg))
+        results.append((verdict, py, detail, needed))
         print(f"{verdict:<10} {py}  {detail}")
 
     tally = {v: sum(1 for r in results if r[0] == v) for v in (IDENTICAL, DIFFERS, UNVERIFIED)}
+    needed_n = sum(1 for r in results if r[3])
+    blind = sum(1 for r in results if r[0] == UNVERIFIED and "none was offered" in r[2])
     print(f"\nscanned {len(found)} pair(s): "
           f"{tally[IDENTICAL]} identical, {tally[DIFFERS]} differing, {tally[UNVERIFIED]} unverified")
+    if needed_n:
+        print(f"  {needed_n} of them required an argument and were measured only because one "
+              f"was supplied")
+    if blind:
+        print(f"  {blind} exited non-zero with no argument offered: this run cannot say whether "
+              f"those are refusals or defects")
 
     perturbed = []
     if not args.no_tree_check:

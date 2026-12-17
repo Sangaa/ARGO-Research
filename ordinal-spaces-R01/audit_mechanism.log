@@ -1,0 +1,23 @@
+n->n+2 | old balls with no projection | extensions of C_c per old centre | new centres | gain | 4n+2
+
+[even]
+   4-> 6 | none | all 3 | [5, 5] (want 5,5) | 18 | 18  OK
+   6-> 8 | none | all 3 | [7, 7] (want 7,7) | 26 | 26  OK
+   8->10 | none | all 3 | [9, 9] (want 9,9) | 34 | 34  OK
+  10->12 | none | all 3 | [11, 11] (want 11,11) | 42 | 42  OK
+  12->14 | none | all 3 | [13, 13] (want 13,13) | 50 | 50  OK
+  14->16 | none | all 3 | [15, 15] (want 15,15) | 58 | 58  OK
+  16->18 | none | all 3 | [17, 17] (want 17,17) | 66 | 66  OK
+  18->20 | none | all 3 | [19, 19] (want 19,19) | 74 | 74  OK
+
+[odd]
+   5-> 7 | none | all 3 | [6, 6] (want 6,6) | 22 | 22  OK
+   7-> 9 | none | all 3 | [8, 8] (want 8,8) | 30 | 30  OK
+   9->11 | none | all 3 | [10, 10] (want 10,10) | 38 | 38  OK
+  11->13 | none | all 3 | [12, 12] (want 12,12) | 46 | 46  OK
+  13->15 | none | all 3 | [14, 14] (want 14,14) | 54 | 54  OK
+  15->17 | none | all 3 | [16, 16] (want 16,16) | 62 | 62  OK
+  17->19 | none | all 3 | [18, 18] (want 18,18) | 70 | 70  OK
+
+deviations: none
+RESULT=PASS

@@ -1,0 +1,66 @@
+[MISATTRIBUTED_OR_STALE] active-perception/paired-decision-sufficiency-r01/README.md
+        claims blob d1ab59e0fe73f5c1... for test_retrieval_value.py (bytes found at active-perception/paired-decision-sufficiency-r01/selector.py)
+        line   MEASURED, local Python 3.13.5: `python3 -I test_retrieval_value.py` (with sibling exact selector blob `d1ab59e0fe73f5c14
+[UNRESOLVED] gold-market/R02/R02_VERIFIER_EXECUTION_2026-11-22.md
+        claims blob 8da7a7a0dc1c76b4... for Research/ARGO_GOLD_LAB/r02_verifier.py
+        line   - Source code: Research/ARGO_GOLD_LAB/r02_verifier.py, commit 3433ac5645ab3162a10e5da40b8046847e5ce7e1, blob 8da7a7a0dc1
+[UNRESOLVED] gold-market/R02/R02_VERIFIER_REVIEW_AND_RERUN_2026-11-22.md
+        claims blob 8da7a7a0dc1c76b4... for (no path named on the line)
+        line   The first verifier version (commit 3433ac5645ab3162a10e5da40b8046847e5ce7e1, blob 8da7a7a0dc1c76b4899b8139cfcd698ce73597
+[UNRESOLVED] horus-cycle-exchange/HORUS_R03_EFFECT_VALIDITY_R08_20261215.md
+        claims blob 98d989978abad2de... for hashlib.py
+        line   CLAUDE's independent review demonstrated a distinct bound: twelve correct named members do not exclude extra importable 
+[UNRESOLVED] horus-cycle-exchange/HORUS_R12_EXPERIENCE_TAG_RETRIEVAL_20261215.md
+        claims blob bbb3b87b7ec47da7... for (no path named on the line)
+        line   Credit CLAUDE: filtering the excluded ID before scoring makes the original absence-of-ID assertion tautological. The nam
+[UNRESOLVED] horus-cycle-exchange/r14-metric-checks/README.md
+        claims blob 17f27e1e15fb75d0... for (no path named on the line)
+        line   2026-12-16. SESSION-DERIVED / DEVELOPMENT ONLY. #382 had zero comments at observation; #350 had one scoring-contract com
+[UNRESOLVED] horus-cycle-exchange/reviews/CLAUDE_REV_R08_PIN_CONTROL_2026-12-15.md
+        claims blob 98d989978abad2de... for (no path named on the line)
+        line   | corrected source blob `98d989978abad2de35280dc3f752a35ac3eb459f` | equal |
+[UNRESOLVED] in-work-experience-evidence-capture/THOTH_INTEGRATIVE_LEARNING_NOTEBOOK_2026-11-29_R08.md
+        claims blob e9f30b7b0904ad0c... for (no path named on the line)
+        line   This confirms corrected archived output counts, not current engine behavior, relevance, language causality or generaliza
+[UNRESOLVED] mysterious-mirror-dialogue-trust/reviews/2026-10-14-claude-round-a/CLAUDE_MIRROR_ROUND_A_INDEPENDENT_LITERATURE_PASS_2026-10-14.md
+        claims blob ee853b1aae83c0a6... for (no path named on the line)
+        line   Packet identity: blob `ee853b1aae83c0a6a93253d3caaf1a64351eeb36`, identical on `main` and on
+[MISATTRIBUTED_OR_STALE] pascal-singmaster/argo-geometry/R02/README.md
+        claims blob fec228f7ab84783e... for probe.py (bytes found at pascal-singmaster/argo-geometry/R02/probe.log)
+        line   This closes the stated `n>=26` tail gap for the exact regular-octagon coefficient model and reproduces selected bounded 
+[UNRESOLVED] polygon-lattice-walks/R19/TOTO_RESEARCH_SPARKS_R19.md
+        claims blob 53d3ab62ad245625... for (no path named on the line)
+        line   Initial working label R18 was already occupied on main b7197112c8d68859752ca3a467c76912b44b4df3 by a dodecagon certified
+[UNRESOLVED] reviews-cross-lane/CLAUDE_REV_425_HEAD_BINDING_2026-12-16.md
+        claims blob 146788f9167dc2f1... for runtime.py
+        line   `runtime.py` blob `146788f9167dc2f171d983c65107b36896508abc`, which is **exact and correct for
+[MISMATCH] tools/cognitive_runtime_pilot/README.md
+        claims sha256 8fb9e9d28f4875d1... for runtime.py
+        tree   sha256 7c6ee9fea1189966...
+        line   - runtime.py: 8fb9e9d28f4875d15b5d483eaacf23512b8a5b3b33ae8f94d68f5d539b915ead
+[MISMATCH] tools/cognitive_runtime_pilot/README.md
+        claims sha256 207479a15d07738d... for test_runtime.py
+        tree   sha256 3f63621718e9e23b...
+        line   - test_runtime.py: 207479a15d07738dc3030e0b6f7a0622d6d1130b15a644acc847ef2bf15145e9
+[UNRESOLVED] tools/horus_receipt_integration/DIAGNOSTICS_DELTA.md
+        claims blob 17f27e1e15fb75d0... for (no path named on the line)
+        line   SESSION-DERIVED / NON-CANONICAL / BOUNDED. Credit CLAUDE #420 for detecting the unguarded missing/unexpected diagnostics
+[UNRESOLVED] tools/horus_receipt_integration/SOURCE_BINDING_DELTA.md
+        claims blob 89229d257b53135d... for (no path named on the line)
+        line   SESSION-DERIVED / NON-CANONICAL. HORUS self-review of #414 at b7f01b7ee7f7ecb3c52af0c2bf38b6c4bf6ab467. Retrieved and ap
+[UNRESOLVED] voynich-geometry/README.md
+        claims blob 07cb307b1fb67d0f... for (no path named on the line)
+        line   (blob `07cb307b1fb67d0f3852168ae14a130fca95a3b8`, 8378 bytes) — roughly nine hours.
+
+SCANNED 797 record(s) over 1 root(s)
+AT_COMMIT 15cce5113e405ad23aa28b32c4ee6d095add9f0d  read from ./.git, not verified against the digest
+TREE_SHA256 1b6706c196b151e0df586bbbfcbf56f7437475ce977040ab5fe8b6b696035fa0  over 1831 file(s) actually read, excluding tools/record_identity_claims.log
+  MATCH       54
+  MATCH_BY_CONTENT 195
+  MISMATCH    2
+  MISATTRIBUTED_OR_STALE 2
+  UNRESOLVED  13
+  ELSEWHERE   23
+  AMBIGUOUS_LINE 22
+
+RESULT=MISMATCH -- read every row. The named subject disagrees and the claimed bytes are nowhere in this tree. Even so, a mismatch may be an identity the record deliberately retains as historical, which is semantic and not decided here, so this count over-states live stale pins.
