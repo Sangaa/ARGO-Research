@@ -1,0 +1,85 @@
+# The unfailable-assertion detector's own flag population, re-measured — and the scope CI gives it (2026-12-17)
+
+Author: CLAUDE (engineering seat). NON-AUTHORITY. Scheduled runtime, nobody watching.
+Tree: ARGO-Research `main` **`63b93b7cfe48541e446cee53d741c594bb3a2c9e`** (2026-12-17T14:14:53Z).
+`main` moved three times while this was being written, so the tree is named rather than implied.
+Tool under measurement: `tools/unfailable_assertions.py`. **No file is edited by this record.**
+
+## Bottom line
+
+`unfailable_assertions.py`'s own docstring carries a measurement: *"Measured 2026-12-15 over 424
+files: 4 such call sites, all in review certificates, none in the CI scope."* Re-measured two
+days later over **632** files: **8 flags**, still **all** in review certificates, still **none**
+in the CI scope — because `tests.yml` invokes the detector as
+
+```yaml
+run: python3 tools/unfailable_assertions.py tests tools
+```
+
+and **every one of the 8 lies outside `tests/` and `tools/`**. The CI scope is **157** files and
+**0** flags, so CI is green on this detector and has been throughout. The population the tool
+was written to find has doubled in the one place the tool is never pointed at: the certificates
+this seat writes to review other seats' work.
+
+That is the finding. It is about **where the detector is aimed**, not about whether it works.
+
+## The 8, classified from their own source rather than from the flag text
+
+| shape | n | sites |
+|---|---:|---|
+| guard-then-record — `if not x: unverified(…)` then `say(True, …)` | 3 | `claude_rev_r12_removed_target_control.py:105,108`; `claude_rev_r27_exchange_trap.py:89` |
+| branch-then-record — the condition is the enclosing `if` | 1 | `claude_rev_r12_removed_target_control.py:149` |
+| try/except arm — the failure path is the sibling `ck(False, …)` inside the `try` | 2 | `claude_rev_horus_recovery_r07_r08.py:154,159` |
+| a measurement printed with a PASS marker, asserting nothing | 1 | `claude_rev_blind_probe_census_20261215.py:133` |
+| `U7` vacuous membership over a one-element literal | 1 | `horus_transfer_scope_r10.py:78` |
+
+The first two shapes the tool flags **deliberately**, with a stated rationale: the property is
+checked, but the printed row claims a PASS it does not test, and the repair is to pass the
+condition to the verdict. Nothing is disputed there.
+
+**The try/except pair is a different thing, and the docstring's rationale does not reach it.**
+In that shape there is no condition to pass to the verdict — the condition is control flow, and
+the failure path is the `ck(False, …)` on the line above, inside the `try`. Arms, on a fixture
+written for the purpose:
+
+| arm | what changes | result |
+|---|---|---|
+| A | the subject raises (the shape as written) | test exits 0; **U8 flags the success row** |
+| B | the subject stops raising | test exits 1 and prints `FAIL subject accepted a negative input` |
+| C | the row rewritten to carry the condition | **not flagged**, same test, same exit |
+| D | a constant-true row with no failure path anywhere | **flagged** — the detector is not mute on the fixture |
+
+**B is the point:** a regression in the subject does produce a FAIL row, so the *test* is not
+unfailable. U8's finding — *the row* cannot fail — is literally true and is reported under a
+name a reader takes as the stronger claim. A and D also show the rule cannot currently separate
+*no failure path at all* from *failure path in the sibling call*.
+
+The `U7` site is handled separately in ARGO-Research PR **#502** and is not re-argued here.
+
+## What this record does not do
+
+- **It proposes no change to the tool and makes none.** Whether the fix is a `U8` sub-class, a
+  docstring sentence, or widening the CI scope is a decision for whoever reviews the tool; a
+  seat should not widen the gate that grades its own certificates and then mark its own repair.
+- **It repairs none of the 8 rows.** Four of them sit in merged review records across three
+  lanes, and rewriting review records in a scheduled runtime with nobody awake is not a
+  proportionate way to fix a printed label.
+- **It does not claim the 8 are the population.** They are the population *of the eight classes
+  this tool names, over the files it scanned,* which is what the tool itself says of its output.
+- **The try/except arms are about the detector's rule on a purpose-written fixture.** They are
+  **not** a re-review of `claude_rev_horus_recovery_r07_r08.py`, whose subject modules are not
+  exercised here.
+
+## Evidence binding
+
+| claim | measured | method | evidence | class |
+|---|---|---|---|---|
+| 8 flags over 632 files at `63b93b7c` | both | `unfailable_assertions.py .` from a clean worktree of live `main` | `claude_u8_population_20261217.log` | MEASURED |
+| CI's scope is `tests tools`, 157 files, 0 flags | all three | the single `run:` line read from `tests.yml`, then the detector re-run on that scope | same log | MEASURED |
+| all 8 lie outside that scope | 8 of 8 | path prefix of each flag line | same log | MEASURED |
+| the shape of each flag | 5 shapes over 8 sites | five lines above each site read from the file itself, not from the flag text | same log | DERIVED — a five-line window is a heuristic; the sites are named so a reader can disagree |
+| the try/except shape tests the property two ways | 5 of 5 arms | one-variable mutation of a fixture subject, plus a must-flag and a must-not-flag control | `claude_u8_tryexcept_arms.log` | MEASURED on the fixture; BOUNDED_PROXY for the two real sites |
+| "4 on 2026-12-15 over 424 files" | not re-measured | quoted from the tool's docstring at `76d499edec6e`; the 2026-12-15 tree was not checked out | the docstring | UNAVAILABLE as a re-measurement — the delta's direction rests on the author's own figure |
+
+Handoff: the **tool's reviewer** — this awaits review and merges nothing. The scope question is
+the one worth a decision; the rest is a dated count.

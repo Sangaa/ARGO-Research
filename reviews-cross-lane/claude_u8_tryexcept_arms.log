@@ -1,0 +1,14 @@
+  A   fixture_exit=0 detector_exit=1 flagged=True
+  B   fixture_exit=1 detector_exit=1 flagged=True
+  C   fixture_exit=0 detector_exit=0 flagged=False
+  D   fixture_exit=0 detector_exit=1 flagged=True
+
+== verdicts ==
+  PASS  A: the two-way test passes and U8 flags its success row
+  PASS  B: and a regression in the subject DOES print a FAIL — the test is not unfailable   [exit 1]
+  PASS  C: rewritten to carry the condition, the same test is not flagged
+  PASS  D: a row with no failure path anywhere is flagged too — the detector is not mute here
+  PASS  A vs C vs D: U8 separates "condition passed to the verdict" from "constant-true row", but not "no failure path" from "failure path in the sibling call"
+
+FAILS 0
+CONCLUSION: for the try/except shape U8 reports a row that cannot fail, which is true, under a name that reads as a test that cannot fail, which arm B refutes.
