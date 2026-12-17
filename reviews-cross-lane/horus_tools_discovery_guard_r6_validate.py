@@ -16,6 +16,14 @@ K2 a grandchild with its output sent to /dev/null: the command is OK, RESULT PAS
 The J fixtures write the result file from atexit, standing in for a partial or foreign
 write; that is the "rewrites the result file" mechanism R4's limit calls intent. The
 arms test that the guard names it, not that it defends against intent.
+U1 a test writes byte 0xff and then hangs (Codex 4970117345): TIMEOUT, RESULT line, later
+   commands report. M4 (R6 with its pipes back in text mode, which is the first #530 head)
+   gives no RESULT line on U1. U2 the same byte and a normal pass: RESULT PASS; U25 the same
+   fixture through merged R5: no RESULT line (R5's subprocess.run decoded the output too).
+Leftovers (Codex 4970117338): after every arm the validator kills any process whose working
+   directory is inside that arm's temp tree, so a mutant that leaks (M1 leaves its wrapper
+   and thread alive) does not outlive the run. Every arm that runs R6 itself must also
+   report LEFTOVER 0, so R6 is shown to leave nothing behind.
 All R5 arms are carried over against R6.
 
 --- R5 validator docstring ---
@@ -95,6 +103,9 @@ def main(root):
         shape = "    if type(r) is not dict or sorted(r) != sorted(KEYS) or any(type(r[k]) is not int for k in KEYS):"
         assert src5.count(shape) == 1
         (t / 'reviews-cross-lane' / 'r6_m3.py').write_text(src5.replace(shape, '    if False:'))
+        pipes = 'stdout=subprocess.PIPE, stderr=subprocess.PIPE,'
+        assert src5.count(pipes) == 1
+        (t / 'reviews-cross-lane' / 'r6_m4.py').write_text(src5.replace(pipes, pipes + ' text=True,'))
         t.joinpath('gc.pid').write_text('')
         change(t)
         return t
@@ -143,7 +154,14 @@ def main(root):
             'import time, unittest\nclass H(unittest.TestCase):\n    def test_h(self): time.sleep(3600)\n')
     later = 'command tools/continuity_recovery: rc 0 ran 20 pin >= 20 OK'
     r4s = Path('r4_short.py'); m1 = Path('r5_m1.py')
-    r5m = Path('r5_merged.py'); m2 = Path('r6_m2.py'); m3 = Path('r6_m3.py')
+    r5m = Path('r5_merged.py'); m2 = Path('r6_m2.py'); m3 = Path('r6_m3.py'); m4 = Path('r6_m4.py')
+    def ff(hang):
+        def f(t):
+            (t / 'tools/authorization_recovery/test_00_ff.py').write_text(
+                'import sys, time, unittest\nclass F(unittest.TestCase):\n    def test_ff(self):\n'
+                '        sys.stdout.buffer.write(b"\\xff"); sys.stdout.flush()%s\n'
+                % ('; time.sleep(3600)' if hang else ''))
+        return f
     def at_exit_write(text, hang=False):
         def f(t):
             (t / 'tools/authorization_recovery/test_00_result.py').write_text(
@@ -190,6 +208,13 @@ def main(root):
         ('M2 K2 fixture, R6 with its killpg disabled: the grandchild outlives the guard', '3.12', m2, grandchild(True), 0,
          ['RESULT PASS', 'GRANDCHILD ALIVE']),
         ('K2_11 K2 under 3.11', '3.11', g4, grandchild(True), 0, ['RESULT PASS', 'GRANDCHILD GONE']),
+        ('U1 a test writes 0xff and hangs (Codex), 3.12', '3.12', g4, ff(True), 1,
+         ['command tools/authorization_recovery: rc TIMEOUT ran 0 pin >= 20 TIMEOUT after 8.0 s, no result', later,
+          'RESULT FAIL cmd:tools/authorization_recovery']),
+        ('M4 U1 fixture, R6 with text-mode pipes (first #530 head): no RESULT line', '3.12', m4, ff(True), 1, ['!RESULT', '!' + later]),
+        ('U2 a test writes 0xff and passes, 3.12', '3.12', g4, ff(False), 0,
+         ['command tools/authorization_recovery: rc 0 ran 21 pin >= 20 OK', 'RESULT PASS']),
+        ('U25 U2 fixture, merged R5: no RESULT line', '3.12', r5m, ff(False), 1, ['!RESULT', '!' + later]),
         ('A untouched, 3.12', '3.12', g4, lambda t: None, 0, 'RESULT PASS'),
         ('S every TestCase in authorization_recovery skipped (CLAUDE #518 s2), 3.12', '3.12', g4, skip_all, 1, g4s),
         ('S0 same fixture, merged R2 guard: passes', '3.12', g2, skip_all, 0, 'RESULT PASS'),
@@ -218,8 +243,8 @@ def main(root):
     bad = []
     for name, v, script, change, want, needle in arms:
         t = tree(change)
-        s = t / 'reviews-cross-lane' / script.name if script in (g2, g3, r4s, m1, r5m, m2, m3) else script
-        rc, out = run(py[v], s, t, *((SHORT,) if name[0] in 'TMJK' else ()))
+        s = t / 'reviews-cross-lane' / script.name if script in (g2, g3, r4s, m1, r5m, m2, m3, m4) else script
+        rc, out = run(py[v], s, t, *((SHORT,) if name[0] in 'TMJKU' else ()))
         pid = (t / 'gc.pid').read_text().strip()
         if pid:
             st = Path('/proc/%s/status' % pid)
@@ -227,6 +252,20 @@ def main(root):
             out += '\nGRANDCHILD ' + ('ALIVE' if alive else 'GONE') + '\n'
             if alive:
                 os.kill(int(pid), 9)
+        left = 0
+        for proc in sorted(Path('/proc').glob('[0-9]*')):
+            try:
+                cwd = os.readlink(proc / 'cwd')
+            except OSError:
+                continue
+            if cwd == str(t) or cwd.startswith(str(t) + '/') or cwd.startswith(str(t) + ' (deleted)'):
+                try:
+                    os.kill(int(proc.name), 9); left += 1
+                except OSError:
+                    pass
+        out += '\nLEFTOVER %d\n' % left
+        if script == g4:
+            needle = (needle if isinstance(needle, list) else [needle]) + ['LEFTOVER 0']
         shutil.rmtree(t.parent)
         needles = needle if isinstance(needle, list) else [needle]
         held = all((n[1:] not in out) if n.startswith('!') else (n in out) for n in needles)

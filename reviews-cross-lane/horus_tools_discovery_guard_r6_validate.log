@@ -13,6 +13,10 @@ ARM K1 grandchild holds the output pipe (MAAT Q1), 3.12: rc 1 expected 1, reason
 ARM K2 grandchild with output to /dev/null, 3.12: rc 0 expected 0, reason lines as required -> PASS
 ARM M2 K2 fixture, R6 with its killpg disabled: the grandchild outlives the guard: rc 0 expected 0, reason lines as required -> PASS
 ARM K2_11 K2 under 3.11: rc 0 expected 0, reason lines as required -> PASS
+ARM U1 a test writes 0xff and hangs (Codex), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM M4 U1 fixture, R6 with text-mode pipes (first #530 head): no RESULT line: rc 1 expected 1, reason lines as required -> PASS
+ARM U2 a test writes 0xff and passes, 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM U25 U2 fixture, merged R5: no RESULT line: rc 1 expected 1, reason lines as required -> PASS
 ARM A untouched, 3.12: rc 0 expected 0, reason lines as required -> PASS
 ARM S every TestCase in authorization_recovery skipped (CLAUDE #518 s2), 3.12: rc 1 expected 1, reason lines as required -> PASS
 ARM S0 same fixture, merged R2 guard: passes: rc 0 expected 0, reason lines as required -> PASS
@@ -31,4 +35,4 @@ ARM G no tools/ (no verdict), 3.12: rc 2 expected 2, reason lines as required ->
 ARM H untouched under 3.11: rc 0 expected 0, reason lines as required -> PASS
 ARM P2_11 MAAT P2 under 3.11: rc 1 expected 1, reason lines as required -> PASS
 ARM P3_11 MAAT P3 under 3.11: rc 0 expected 0, reason lines as required -> PASS
-ARMS PASS (33 of 33)
+ARMS PASS (37 of 37)

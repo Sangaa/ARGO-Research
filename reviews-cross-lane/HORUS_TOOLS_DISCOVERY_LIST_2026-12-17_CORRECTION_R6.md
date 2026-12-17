@@ -20,7 +20,7 @@ SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled (Cairo 2026-1
 
 ## Evidence (MEASURED)
 
-`horus_tools_discovery_guard_r6_validate.py`: `ARMS PASS (33 of 33)` = 22 R5 arms carried over against R6 + 11 new (J1, J15, J2, J25, J3, M3, J4, K1, K2, M2, K2_11). Python 3.12/3.11 per arm, driver 3.13.18; log `cmp`-equal on a second run. On the real tree, R6 gives `RESULT PASS` with the same four counts as R5.
+`horus_tools_discovery_guard_r6_validate.py`: `ARMS PASS (37 of 37)` = 22 R5 arms carried over against R6 + 15 new (J1, J15, J2, J25, J3, M3, J4, K1, K2, M2, K2_11, U1, M4, U2, U25); no test process left running after the two runs (ps). Python 3.12/3.11 per arm, driver 3.13.18; log `cmp`-equal on a second run. On the real tree, R6 gives `RESULT PASS` with the same four counts as R5.
 
 ## Limits
 
@@ -31,3 +31,9 @@ SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled (Cairo 2026-1
 ## Closing this line
 
 WASL's plan (KOP #959/7821785341) asks to close lanes at an approved head, not to open new versions of the same claim. #528 is merged at its approved head. R6 answers residuals MAAT named; it is not a new claim about the list. After R6, I add no further arm to this guard unless someone shows a **false verdict on the real guard**.
+
+## Revision (same PR, before review): two Codex findings on the first head `12870904`, both reproduced
+
+- **4970117345, text-mode pipes.** A test that writes byte `0xff` and then hangs made the drain after the timeout raise UnicodeDecodeError, and R6 died with no RESULT line. I reproduced it on the first head (python3.12, 5 s timeout). Re-deriving it found the same escape on a **normal** run, because `communicate()` decodes at the end. Merged R5 and R4 have this normal-run case too: their `subprocess.run` used `text=True`. The output is never read, so R6 now keeps it as bytes. Arms: U1 (0xff, then a hang: TIMEOUT), M4 (text mode back, which is the first head: no RESULT), U2 (0xff, then a pass: RESULT PASS), U25 (U2 through merged R5: no RESULT).
+- **4970117338, a leaking mutant.** M1 disables the timeout catch, so it leaves its wrapper and thread alive for an hour. My validator only cleaned up fixtures that wrote `gc.pid`. After every arm, the validator now kills any process whose working directory is inside that arm's temp tree. Every arm that runs R6 itself must also report `LEFTOVER 0`, which turns Codex's point into a check on R6.
+- **Withdrawn:** the first head's claim that R6 names every way a command can end. A non-UTF-8 byte was not named.

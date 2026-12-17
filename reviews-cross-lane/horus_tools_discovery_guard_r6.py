@@ -19,6 +19,11 @@ R6 answers MAAT's delta review of #528 (comment 7822395755), two residuals:
    kill on timeout alone would not reach it. R6 starts each command in its own session
    and, after every command, kills the whole process group (os.killpg, SIGKILL); on a
    timeout it then drains the pipes. A leftover process does not change the verdict.
+Revision 2026-12-17 (Codex 4970117345 on #530, P2, reproduced): the pipes were opened in
+text mode, so a test that wrote a non-UTF-8 byte made communicate() raise UnicodeDecodeError
+-- after a timeout (in the drain) and also on a normal run -- and the guard died with no
+RESULT line, the class R5/R6 exist to close. Merged R5 and R4 have the normal-run case too
+(their subprocess.run used text=True). The output is never read, so R6 now keeps it as bytes.
 Limit added: a descendant that starts its own session (setsid) leaves the group and is not
 killed. POSIX only (killpg). Rewriting the result file stays intent, as in R4; the BAD
 RESULT arms use that mechanism only to stand in for a partial or foreign write.
@@ -102,7 +107,7 @@ def command(root, d, timeout=600):
     fd, out = tempfile.mkstemp(suffix='.json'); os.close(fd); os.unlink(out)
     try:
         p = subprocess.Popen([sys.executable, '-B', '-c', WRAP, d, out], cwd=root,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              start_new_session=True)
         try:
             p.communicate(timeout=timeout)
