@@ -43,7 +43,19 @@ def run(subject, p, d, nx, extra=()):
     return r.returncode, r.stdout
 
 def main():
+    # Arm 1 below requires the SUBJECT to refuse a missing input with rc=2. This file
+    # enforced that rule and broke it: with no argument of its own it raised IndexError
+    # and exited 1, which is "a failing exit for any input" -- the second half of the
+    # defect its own docstring names. The eighteen sibling arms files in this directory
+    # refuse cleanly; this is the same guard, in the same shape.
+    if len(sys.argv) != 2:
+        print("UNVERIFIED: usage: %s <path-to-subject>" % pathlib.Path(sys.argv[0]).name,
+              file=sys.stderr)
+        return 2
     subject = pathlib.Path(sys.argv[1]).resolve()
+    if not subject.is_file():
+        print("UNVERIFIED: subject not a file: %s" % subject, file=sys.stderr)
+        return 2
     results = []
 
     # 1 -- zero input
