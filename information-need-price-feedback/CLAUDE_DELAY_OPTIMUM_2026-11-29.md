@@ -54,6 +54,19 @@ The probe confirms that the numerically computed maximum root modulus at `α_opt
 
 **A defect in this note's own probe, preserved.** The first run reported `max|root| = 1.0` at `d = 0`, contradicting the exact `ρ_min = 0`. The coefficient list assigned `c[1] = −1` for the `−λ^d` term and then `c[d+1] = α`; **at `d = 0` those are the same index**, so the second assignment silently overwrote the first and the polynomial became `λ + 1`. Fixed by accumulating with `+=`. It was caught only because the exact column sat beside the numeric one — not by care.
 
+**Correction, 2026-12-17: “at every delay” is false at `d = 0`.** Section (c) above says
+the best gain sits at roughly a quarter of the stability limit **at every delay**. At `d = 0`
+the ratio is `α_opt/α* = 1/2`, not a quarter — and §2's own table prints `0.5000` in exactly
+that row, so this note carried its own counterexample from the day it was written. The claim
+holds for `d ≥ 1`, where the ratio runs from `1/4` at `d = 1` down to the stated limit
+`2/(eπ) = 0.2342…`; the limit itself is correct. The prose overstated the scope of a figure
+the table had right. Found by an independent exact re-derivation of this lane's rounds:
+[`reviews/CLAUDE_REV_TOTO_R49_R51_2026-12-17.md`](reviews/CLAUDE_REV_TOTO_R49_R51_2026-12-17.md)
+(bottom line), where the ratio is recomputed for `d = 0…6` against a Schur–Cohn-decided
+threshold; the figures are in `reviews/claude_rev_toto_r49_r51.log` §7.
+The original sentence is left standing above rather than rewritten, so the error and its
+correction can both be read.
+
 ## 5. Open
 
 A prospective check on any real delayed-response process, and whether `α_opt/α* ≈ 1/4` survives noise, saturation or an adaptive gain. Neither is attempted here.
