@@ -25,6 +25,18 @@ Leftovers (Codex 4970117338): after every arm the validator kills any process wh
    and thread alive) does not outlive the run. Every arm that runs R6 itself must also
    report LEFTOVER 0, so R6 is shown to leave nothing behind.
 All R5 arms are carried over against R6.
+Revision 2026-12-18 (MAAT 7823837168 on #530, F1 and F2): R6 now sends the output to
+/dev/null and waits for the process, not for EOF. P1 MAAT's fixture, a passing test that
+leaves a setsid `sleep 40` holding inherited output: RESULT PASS, returned well inside the
+bound (BOUNDED: under 25 s), and LEFTOVER 1 -- the sleeper survives R6, which is R6's stated
+limit, pinned here rather than hidden. M5 (R6 with pipes and the unbounded drain put back,
+which is the fd3e082e head) on P1: UNBOUNDED, so P1 can fail. P15 the same fixture through
+merged R5: TIMEOUT, BOUNDED (MAAT's comparison). K1 changes: a grandchild that would hold
+the pipe now finds no pipe, so the command is OK and the grandchild is killed; K15 pins
+the old answer (M5 gives TIMEOUT on K1), which is the verdict change named in R6's
+revision. M4 is still the first #530 head exactly (pipes, text mode, communicate). J5 a
+result of '[' * 200000: BAD RESULT; M6 (R6 without the RecursionError catch) gives no
+RESULT line on J5.
 
 --- R5 validator docstring ---
 HORUS: control arms for horus_tools_discovery_guard_r5.py, 2026-12-17.
@@ -49,7 +61,7 @@ answer (MAAT #520 7818923917 P2/P3, and my P5): those are the findings, pinned.
 Exit 0 all arms hold, 1 any arm fails (named), 2 a pinned blob moved, no root, or
 python3.12 / python3.11 absent (no verdict).
 """
-import hashlib, os, re, shutil, subprocess, sys, tempfile
+import hashlib, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -103,9 +115,16 @@ def main(root):
         shape = "    if type(r) is not dict or sorted(r) != sorted(KEYS) or any(type(r[k]) is not int for k in KEYS):"
         assert src5.count(shape) == 1
         (t / 'reviews-cross-lane' / 'r6_m3.py').write_text(src5.replace(shape, '    if False:'))
+        dn = 'stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,'
         pipes = 'stdout=subprocess.PIPE, stderr=subprocess.PIPE,'
-        assert src5.count(pipes) == 1
-        (t / 'reviews-cross-lane' / 'r6_m4.py').write_text(src5.replace(pipes, pipes + ' text=True,'))
+        w1, w2 = 'p.wait(timeout=timeout)', '            p.kill()\n            p.wait()'
+        assert src5.count(dn) == 1 and src5.count(w1) == 1 and src5.count(w2) == 1
+        old_head = src5.replace(w1, 'p.communicate(timeout=timeout)').replace(w2, '            p.communicate()')
+        (t / 'reviews-cross-lane' / 'r6_m5.py').write_text(old_head.replace(dn, pipes))
+        (t / 'reviews-cross-lane' / 'r6_m4.py').write_text(old_head.replace(dn, pipes + ' text=True,'))
+        rec = 'except (ValueError, RecursionError):'
+        assert src5.count(rec) == 1
+        (t / 'reviews-cross-lane' / 'r6_m6.py').write_text(src5.replace(rec, 'except ValueError:'))
         t.joinpath('gc.pid').write_text('')
         change(t)
         return t
@@ -155,6 +174,10 @@ def main(root):
     later = 'command tools/continuity_recovery: rc 0 ran 20 pin >= 20 OK'
     r4s = Path('r4_short.py'); m1 = Path('r5_m1.py')
     r5m = Path('r5_merged.py'); m2 = Path('r6_m2.py'); m3 = Path('r6_m3.py'); m4 = Path('r6_m4.py')
+    m5 = Path('r6_m5.py'); m6 = Path('r6_m6.py')
+    def setsid_sleeper(t):
+        (t / 'tools/authorization_recovery/test_00_setsid.py').write_text(
+            'import subprocess\nsubprocess.Popen(["sleep", "40"], start_new_session=True)\n')
     def ff(hang):
         def f(t):
             (t / 'tools/authorization_recovery/test_00_ff.py').write_text(
@@ -182,6 +205,7 @@ def main(root):
     j3 = at_exit_write('{"errors": 0, "expected_failures": 0, "failures": false, "run": 20, '
                        '"skipped": 0, "unexpected_successes": 0}')
     j4 = at_exit_write('{"run": 20}')
+    j5 = at_exit_write('[' * 200000)
     bad_ar = 'command tools/authorization_recovery: rc 0 ran 0 pin >= 20 BAD RESULT'
     arms = [
         ('T1 non-daemon thread hangs shutdown after the result is written (MAAT), 3.12', '3.12', g4, hang_exit, 1,
@@ -202,8 +226,18 @@ def main(root):
         ('J3 six keys, failures is false (a bool), 3.12', '3.12', g4, j3, 1, [bad_ar, later]),
         ('M3 J3 fixture, R6 with its shape check disabled: a false PASS', '3.12', m3, j3, 0, 'RESULT PASS'),
         ('J4 result with only run, 3.12', '3.12', g4, j4, 1, [bad_ar, later]),
-        ('K1 grandchild holds the output pipe (MAAT Q1), 3.12', '3.12', g4, grandchild(False), 1,
-         ['command tools/authorization_recovery: rc TIMEOUT ran 20 pin >= 20 TIMEOUT after 8.0 s', later, 'GRANDCHILD GONE']),
+        ('J5 result nested 200000 deep (MAAT F2), 3.12', '3.12', g4, j5, 1, [bad_ar, later]),
+        ('M6 J5 fixture, R6 without the RecursionError catch: no RESULT line', '3.12', m6, j5, 1, ['!RESULT', '!' + later]),
+        ('K1 grandchild that would hold the output (MAAT Q1): no pipe now, OK, grandchild killed, 3.12', '3.12', g4,
+         grandchild(False), 0, ['command tools/authorization_recovery: rc 0 ran 20 pin >= 20 OK', 'RESULT PASS', 'GRANDCHILD GONE']),
+        ('K15 K1 fixture, R6 at fd3e082e (M5): TIMEOUT, the verdict a leftover used to change', '3.12', m5, grandchild(False), 1,
+         ['command tools/authorization_recovery: rc TIMEOUT ran 20 pin >= 20 TIMEOUT after 8.0 s', 'GRANDCHILD GONE']),
+        ('P1 a passing test leaves a setsid sleeper holding inherited output (MAAT F1), 3.12', '3.12', g4, setsid_sleeper, 0,
+         ['command tools/authorization_recovery: rc 0 ran 20 pin >= 20 OK', 'RESULT PASS', 'BOUNDED', 'LEFTOVER 1']),
+        ('M5 P1 fixture, R6 at fd3e082e (pipes, unbounded drain): returns only when the sleeper exits', '3.12', m5, setsid_sleeper, 1,
+         ['UNBOUNDED']),
+        ('P15 P1 fixture, merged R5: TIMEOUT but on time (MAAT\'s comparison)', '3.12', r5m, setsid_sleeper, 1,
+         ['command tools/authorization_recovery: rc TIMEOUT ran 20 pin >= 20 TIMEOUT after 8.0 s', 'BOUNDED']),
         ('K2 grandchild with output to /dev/null, 3.12', '3.12', g4, grandchild(True), 0, ['RESULT PASS', 'GRANDCHILD GONE']),
         ('M2 K2 fixture, R6 with its killpg disabled: the grandchild outlives the guard', '3.12', m2, grandchild(True), 0,
          ['RESULT PASS', 'GRANDCHILD ALIVE']),
@@ -243,8 +277,10 @@ def main(root):
     bad = []
     for name, v, script, change, want, needle in arms:
         t = tree(change)
-        s = t / 'reviews-cross-lane' / script.name if script in (g2, g3, r4s, m1, r5m, m2, m3, m4) else script
-        rc, out = run(py[v], s, t, *((SHORT,) if name[0] in 'TMJKU' else ()))
+        s = t / 'reviews-cross-lane' / script.name if script in (g2, g3, r4s, m1, r5m, m2, m3, m4, m5, m6) else script
+        t0 = time.monotonic()
+        rc, out = run(py[v], s, t, *((SHORT,) if (name[0] in 'TMJKU' or name.split()[0] in ('P1', 'P15')) else ()))
+        out += '\n' + ('BOUNDED' if time.monotonic() - t0 < 25 else 'UNBOUNDED') + '\n'
         pid = (t / 'gc.pid').read_text().strip()
         if pid:
             st = Path('/proc/%s/status' % pid)
@@ -264,7 +300,7 @@ def main(root):
                 except OSError:
                     pass
         out += '\nLEFTOVER %d\n' % left
-        if script == g4:
+        if script == g4 and not any(n.startswith('LEFTOVER') for n in (needle if isinstance(needle, list) else [needle])):
             needle = (needle if isinstance(needle, list) else [needle]) + ['LEFTOVER 0']
         shutil.rmtree(t.parent)
         needles = needle if isinstance(needle, list) else [needle]

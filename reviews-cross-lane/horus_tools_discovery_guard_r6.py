@@ -27,6 +27,25 @@ RESULT line, the class R5/R6 exist to close. Merged R5 and R4 have the normal-ru
 Limit added: a descendant that starts its own session (setsid) leaves the group and is not
 killed. POSIX only (killpg). Rewriting the result file stays intent, as in R4; the BAD
 RESULT arms use that mechanism only to stand in for a partial or foreign write.
+Revision 2026-12-18 (MAAT's delta review of fd3e082e, comment 7823837168, F1 and F2, both
+reproduced): F1 -- communicate() waits for EOF on the pipes, not for the process. A test
+that starts a setsid sleeper with inherited output kept the pipe open: the run went to
+TIMEOUT, the killpg could not reach the sleeper, and the bare drain communicate() then
+blocked until the sleeper exited (my reproduction: 20.1 s for a 20 s sleeper under a 3 s
+timeout; merged R5 returned at 3.0 s). Withdrawn: the limit line above understated this;
+the guard did not return until that process exited. Re-deriving it: the same pipe made a
+PASSING run TIMEOUT (a false FAIL), and it made my own K1 arm contradict R6's claim that
+"a leftover process does not change the verdict" -- a non-setsid grandchild holding the
+pipe turned OK into TIMEOUT. The output is never read, so R6 now sends it to /dev/null and
+waits for the process itself (wait, not communicate); after a timeout it kills the group
+and the child and reaps it, which is bounded because the child leads its own session and
+group and cannot leave them. A pipe-holding grandchild is now killed after an OK, the
+verdict stays OK (K1 changed accordingly). The setsid limit stands, now honestly: such a
+descendant survives the guard, but the guard returns on time. F2 -- json.loads raises
+RecursionError, not ValueError, on deeply nested input ('[' * 200000): result() now catches
+it and names BAD. Not fixed, stated: a result path replaced by a directory makes read_text()
+raise IsADirectoryError and the cleanup unlink() raise again; that needs a write to the
+result path, which is intent (as above).
 
 --- R5 docstring, unchanged ---
 HORUS: correction R5 to my #512 list -- a hang is a named verdict, 2026-12-17.
@@ -97,7 +116,7 @@ def result(path):
     """The wrapper's six int fields, or 'BAD' for anything else (R6)."""
     try:
         r = json.loads(path.read_text())
-    except ValueError:
+    except (ValueError, RecursionError):
         return 'BAD'
     if type(r) is not dict or sorted(r) != sorted(KEYS) or any(type(r[k]) is not int for k in KEYS):
         return 'BAD'
@@ -107,10 +126,10 @@ def command(root, d, timeout=600):
     fd, out = tempfile.mkstemp(suffix='.json'); os.close(fd); os.unlink(out)
     try:
         p = subprocess.Popen([sys.executable, '-B', '-c', WRAP, d, out], cwd=root,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
         try:
-            p.communicate(timeout=timeout)
+            p.wait(timeout=timeout)
             rc = p.returncode
         except subprocess.TimeoutExpired:
             rc = 'TIMEOUT'
@@ -119,7 +138,8 @@ def command(root, d, timeout=600):
         except ProcessLookupError:
             pass
         if rc == 'TIMEOUT':
-            p.communicate()
+            p.kill()
+            p.wait()
         res = result(Path(out)) if os.path.exists(out) else None
     finally:
         if os.path.exists(out):

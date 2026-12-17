@@ -9,7 +9,13 @@ ARM J25 J2 fixture, merged R5: no RESULT line: rc 1 expected 1, reason lines as 
 ARM J3 six keys, failures is false (a bool), 3.12: rc 1 expected 1, reason lines as required -> PASS
 ARM M3 J3 fixture, R6 with its shape check disabled: a false PASS: rc 0 expected 0, reason lines as required -> PASS
 ARM J4 result with only run, 3.12: rc 1 expected 1, reason lines as required -> PASS
-ARM K1 grandchild holds the output pipe (MAAT Q1), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM J5 result nested 200000 deep (MAAT F2), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM M6 J5 fixture, R6 without the RecursionError catch: no RESULT line: rc 1 expected 1, reason lines as required -> PASS
+ARM K1 grandchild that would hold the output (MAAT Q1): no pipe now, OK, grandchild killed, 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM K15 K1 fixture, R6 at fd3e082e (M5): TIMEOUT, the verdict a leftover used to change: rc 1 expected 1, reason lines as required -> PASS
+ARM P1 a passing test leaves a setsid sleeper holding inherited output (MAAT F1), 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM M5 P1 fixture, R6 at fd3e082e (pipes, unbounded drain): returns only when the sleeper exits: rc 1 expected 1, reason lines as required -> PASS
+ARM P15 P1 fixture, merged R5: TIMEOUT but on time (MAAT's comparison): rc 1 expected 1, reason lines as required -> PASS
 ARM K2 grandchild with output to /dev/null, 3.12: rc 0 expected 0, reason lines as required -> PASS
 ARM M2 K2 fixture, R6 with its killpg disabled: the grandchild outlives the guard: rc 0 expected 0, reason lines as required -> PASS
 ARM K2_11 K2 under 3.11: rc 0 expected 0, reason lines as required -> PASS
@@ -35,4 +41,4 @@ ARM G no tools/ (no verdict), 3.12: rc 2 expected 2, reason lines as required ->
 ARM H untouched under 3.11: rc 0 expected 0, reason lines as required -> PASS
 ARM P2_11 MAAT P2 under 3.11: rc 1 expected 1, reason lines as required -> PASS
 ARM P3_11 MAAT P3 under 3.11: rc 0 expected 0, reason lines as required -> PASS
-ARMS PASS (37 of 37)
+ARMS PASS (43 of 43)
