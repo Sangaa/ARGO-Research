@@ -46,13 +46,23 @@ for n in (2,3,4,5):
     s = "" if b == conj[n] else "  <-- MISMATCH"
     if b != conj[n]: ok = False
     print(f"{n:>2} {conj[n]:>12} {b:>9} {m:>12} {n*n-n+1:>12}{s}")
+# n = 6 is NOT a control. It is the finding: the conjecture says 29 and this
+# lane's construction reaches 30, so DISAGREEMENT here is the expected result
+# and agreement would be the failure. Keeping it inside `ok` would have made
+# the refutation read as a broken method -- caught on 2026-12-17 while giving
+# this script an exit code, which is the point: adding an exit code is not
+# free, and a wrong one turns a finding into a failure.
+exceeds_at_6 = False
 for n in (6,):
     b = max(anneal(n, 120000, 7+s) for s in range(6)); m = "annealing"
-    st = "" if b == conj[n] else "  <-- MISMATCH"
-    if b != conj[n]: ok = False
+    exceeds_at_6 = b > conj[n]
+    st = "  <-- EXCEEDS, which is this lane's finding" if b > conj[n] else (
+        "" if b == conj[n] else "  <-- BELOW the conjecture")
     print(f"{n:>2} {conj[n]:>12} {b:>9} {m:>12} {n*n-n+1:>12}{st}")
-print("  ok    method reproduces A263511 on every n it could check"
-      if ok else "  FAIL  method disagrees with the conjecture on a known value")
+print("  ok    method reproduces A263511 on every n where the conjecture holds"
+      if ok else "  FAIL  method disagrees with the conjecture on a CONTROL value")
+print("  ok    and exceeds it at n=6, as the counterexample requires"
+      if exceeds_at_6 else "  FAIL  n=6 did not exceed 29; the counterexample is not reproduced")
 print()
 print("n = 7 :  conjecture 40 | preprint claims 41 | trivial upper bound 43")
 best = 0
@@ -62,3 +72,8 @@ for s in range(14):
     print(f"   seed {1000+s}: run={b}  best={best}")
 print()
 print(f"MAXIMUM FOUND FOR n=7 : {best}")
+
+# Two conditions, and they point opposite ways on purpose: the method must
+# AGREE with A263511 on the exhaustive controls n=2..5, and must EXCEED it at
+# n=6. The n=7 search printed below is a measurement, not a gate.
+raise SystemExit(0 if ok and exceeds_at_6 else 1)

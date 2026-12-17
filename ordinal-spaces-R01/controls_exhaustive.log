@@ -4,8 +4,9 @@ CONTROL - exhaustive where feasible, annealing otherwise
  3            6         6   exhaustive            7
  4           12        12   exhaustive           13
  5           19        19   exhaustive           21
- 6           29        30    annealing           31  <-- MISMATCH
-  FAIL  method disagrees with the conjecture on a known value
+ 6           29        30    annealing           31  <-- EXCEEDS, which is this lane's finding
+  ok    method reproduces A263511 on every n where the conjecture holds
+  ok    and exceeds it at n=6, as the counterexample requires
 
 n = 7 :  conjecture 40 | preprint claims 41 | trivial upper bound 43
    seed 1000: run=41  best=41

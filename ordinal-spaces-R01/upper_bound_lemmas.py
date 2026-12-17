@@ -53,3 +53,5 @@ print("  the farthest map was never injective for odd n, as the parity argument 
 print()
 print("so: at least one size-2 collision always; plus one size-(n-1) collision when n is odd")
 print("=> M(n) <= n^2 - n   (n>=3),   and   M(n) <= n^2 - n - 1   (odd n >= 5)")
+
+raise SystemExit(0 if bad_nn == 0 and bad_far == 0 and odd_far_injective == 0 else 1)

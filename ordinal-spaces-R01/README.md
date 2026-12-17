@@ -229,3 +229,26 @@ from 4 to 28 and `n²−n−1` for odd `n` from 5 to 29, gains exactly `4n+2` pe
 the authors' own negative control (55 against 56), and does so through the claimed mechanism
 checked part by part up to n=20. The generalization is the induction step and remains theirs;
 nothing measured here contradicts it.
+
+## Exit codes (added 2026-12-17, before this deposit was merged)
+
+Four scripts here printed their verdict and exited 0 whatever it said:
+`verify_n6_counterexample`, `crosscheck_second_witness`, `upper_bound_lemmas`
+and `controls_exhaustive`. A reader or a job that looked only at the exit code
+learned nothing from them, and a broken construction would have read as green.
+This repository's own `tools/check_probes_can_fail.py` flagged all four against
+this lane. Each now exits on the condition it already printed, and each exit was
+mutation-tested by breaking that condition and confirming it goes red.
+
+One of those exit codes was wrong when first added, and the mistake is the
+reason this note exists. `controls_exhaustive` tracked a single `ok` flag over
+n = 2..6, so the n = 6 disagreement -- which is **this lane's finding** -- was
+counted as a control failure. The control and the finding now point opposite
+ways on purpose: the method must AGREE with A263511 on the exhaustive values
+n = 2..5, and must EXCEED it at n = 6. Adding an exit code is not free; a wrong
+one turns a finding into a failure.
+
+`search.py` is still reported as having no path to a failing exit, and that is
+correct rather than a defect: it is a search, not a probe. A search that finds
+nothing has produced a result, not a failure, so no assertion was bolted onto
+it to make the count look clean.

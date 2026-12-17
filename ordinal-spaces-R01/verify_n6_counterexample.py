@@ -54,3 +54,10 @@ for b in sorted(allballs, key=lambda s: (len(s), sorted(s))):
 print(f"\nKeller-Petrov Conjecture 6.1 says the maximum for n=6 is 29.")
 print(f"This explicit ordinal space has {len(allballs)}.")
 print("REFUTES_AT_N6" if len(allballs) > 29 else "consistent with the conjecture")
+
+# The exit code must agree with the line above it. Flagged on 2026-12-17 by this
+# repository's own check_probes_can_fail against this lane: four scripts here
+# printed their verdict and exited 0 whatever it said, so a reader or a job that
+# looked only at the exit code learned nothing, and a broken construction would
+# have read as green. Same defect class this lane's own audits were written for.
+raise SystemExit(0 if len(allballs) > 29 else 1)
