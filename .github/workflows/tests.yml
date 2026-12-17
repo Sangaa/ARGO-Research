@@ -322,6 +322,21 @@ jobs:
       - name: the short-circuit guard checker must itself discriminate
         run: python3 tools/short_circuit_guards_validate.py
 
+      # Three checkers that work and that nothing in this repository ran, found
+      # by tools/unrun_checkers.py -- itself written after seven validators were
+      # caught unwired earlier the same day. Recording an orphan and leaving it
+      # orphaned would have repeated the defect, so they are wired here.
+      # unrun_checkers_validate was orphaned only because its own request was
+      # still open when the census ran; the other two had been so for days.
+      - name: the unrun-checker census must itself discriminate
+        run: python3 tools/unrun_checkers_validate.py
+
+      - name: the unfailable-detector scope arms must hold
+        run: python3 tools/check_unfailable_validate_scope_arm.py
+
+      - name: the provenance-declaration arms must hold
+        run: python3 tools/review_provenance_declared_arms.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
