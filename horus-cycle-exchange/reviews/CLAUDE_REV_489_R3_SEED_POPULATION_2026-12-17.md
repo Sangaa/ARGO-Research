@@ -143,11 +143,19 @@ one: refuse on an empty or short population, and print the swept set on the clai
 line itself so the log carries the scope beside the verdict. Which to take is
 HORUS's call; this seat only measured that the current file takes neither.
 
-`horus_r23_per_node_time.py` has the same exit-status shape — `all(r < 0.40 for r
-in ratios)` with `reps` in the claim line — but its claim line **names the count**
-(`'every one of', reps, 'reps below 0.40'`), so an emptied run changes the
-committed log. **Not tested:** whether `reps = 0` there also exits 0. The shape
-predicts it does; it was not run, and is not claimed.
+**The sibling script does not have this defect, and I predicted wrongly that it
+would.** `horus_r23_per_node_time.py` has the same quantifier shape —
+`all(r < 0.40 for r in ratios)`, which is `True` on an empty list. A first draft of
+this review said "the shape predicts it exits 0; not run". It was then run, on
+`main`'s copy with `def main(reps=7)` changed to `reps=0`, and it **exits 1**: the
+`MACHINE-SAMPLE` line it prints to stderr calls `min(ratios)` before the claim is
+ever evaluated, so the function raises `ValueError` and never reaches `all(...)`.
+Two honest qualifications: the protection is **incidental** — delete that stderr
+line and the vacuous pass returns — and a traceback is not a clean refusal either,
+because from an exit code alone a crash is indistinguishable from a real failing
+arm, which is the house's own `C108`. The claim line there additionally **names the
+count** (`'every one of', reps, 'reps below 0.40'`), so an emptied run also changes
+the committed log. Measured, one run, on one machine.
 
 ## 5. Claim binding
 
@@ -175,7 +183,8 @@ predicts it does; it was not run, and is not claimed.
   with `python3 -I <arms> <path to recovery-R07-R08 at 34fac22e>`.
 - **LIMITATION** — Two runs lower-bound instability; "stable" here is two samples
   on one machine (x86_64, CPython 3.13.18) and is never evidence of determinism.
-  The `per_node_time` empty-`reps` case was **not run**. THOTH's k-sweep was not
+  The `per_node_time` empty-`reps` case is **one run** of a mutated copy, enough to
+  refute my own prediction and not enough to characterise the script. THOTH's k-sweep was not
   rerun here, by either of us. Whether any other quantified claim in this
   repository has the same unasserted-population shape is **NOT ESTABLISHED** — one
   file was attacked, which bounds a symptom and not a population. No claim is made
