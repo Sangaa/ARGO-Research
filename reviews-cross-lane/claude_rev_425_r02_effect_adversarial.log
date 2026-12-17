@@ -1,0 +1,34 @@
+[ok  ] PIN runtime.py                                                      7c6ee9fea1189966a65f2ece040cc976d8b5cdae8d3536704af4df81fe2deb78
+                                                                           -- subject digest asserted before any arm ran
+[ok  ] A1 prepare_effect(now=5) under lease that expired at 30             ACCEPTED
+[ok  ] A1 mark_effect_dispatching(now=5), same lease                       ACCEPTED
+[ok  ] A1 phase after dispatch at a past clock                             DISPATCHING
+[ok  ] A1 CONTROL prepare_effect(now=100), honest clock                    REFUSED:stale claim
+[ok  ] A1 second claim after real expiry                                   None
+                                                                           -- the state machine, not the clock, is what blocks a second holder
+[ok  ] A1 task state after the recovery pass                               RECONCILE
+[ok  ] A2 first effect closed with RECEIPT-SHARED-0001                     ACCEPTED:DONE
+[ok  ] A2 second effect closed with the SAME evidence_id                   ACCEPTED:DONE
+                                                                           -- one receipt, two effects, both DONE
+[ok  ] A2 CONTROL same evidence_id reused within ONE task                  REFUSED:observation evidence identity conflict
+[ok  ] A2 MUTATION repository-wide replay scan refuses the shared receipt  REFUSED:observation evidence identity conflict
+                                                                           -- the arm flips under the repair, so the arm measures the scan and not something else
+[ok  ] A3 build task result                                                DONE
+[ok  ] A3 child payload                                                    {"n":5,"value":25}
+[ok  ] A3 verify task result                                               DONE
+[ok  ] A3 direct enqueue of a /verify identity with a wrong value          REFUSED:reserved internal task identity
+[ok  ] A3 reachable child payloads with value != n**2, n=0..11             0
+                                                                           -- the verify gate's value conjunct has no falsifying reachable input
+[ok  ] A3 CONTROL verify with a worker that answers verified=False         FAILED
+                                                                           -- the flag conjunct is live; so the gate is half decorative, not decorative
+[ok  ] A4 complete() with deadline NULL                                    TYPEERROR
+                                                                           -- state injected by direct SQL; reachability through the public API NOT ESTABLISHED
+[ok  ] A4 prepare_effect() with deadline NULL, same injected state         REFUSED:stale claim
+                                                                           -- the structured refusal exists on one path and not the other
+[ok  ] A5 reconcile_effect called with no claim and no token               ACCEPTED:DONE
+[ok  ] A5 effect_id recoverable from the events table by any reader        ['eff-z']
+[ok  ] A5 CONTROL same call with a wrong request digest                    REFUSED:effect identity/request digest mismatch
+
+ROWS 22  MATCHED 22  FAILED 0
+SUBJECT_FILES_READ 1
+RESULT=AS_RECORDED over five named routes against the pinned subject. Not an enumeration of the API and not a claim about any other route.
