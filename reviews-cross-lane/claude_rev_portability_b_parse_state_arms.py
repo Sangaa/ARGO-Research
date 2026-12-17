@@ -77,6 +77,33 @@ FIX = {
                                     'def g():\n'
                                     '    return subprocess.check_output(["git","x"])\n'},
                            False, "a runner that raises on non-zero by itself"),
+  "getoutput":            ({"a.py": 'import subprocess\n'
+                                    'def g():\n'
+                                    '    return subprocess.getoutput("git rev-parse HEAD")\n'},
+                           True, "`getoutput` discards the status inside the stdlib"),
+  "getoutput_with_returncode_elsewhere":
+                          ({"a.py": 'import subprocess\n'
+                                    'def other():\n'
+                                    '    r = subprocess.run(["git","x"], check=True)\n'
+                                    '    return r.returncode\n'
+                                    'def g():\n'
+                                    '    return subprocess.getoutput("git x")\n'},
+                           True, "no guard elsewhere in the module can clear `getoutput`"),
+  "getstatusoutput_unchecked":
+                          ({"a.py": 'import subprocess\n'
+                                    'def g():\n'
+                                    '    st, out = subprocess.getstatusoutput("git x")\n'
+                                    '    return out\n'},
+                           True, "the status is handed back and never read"),
+  "getstatusoutput_checked":
+                          ({"a.py": 'import subprocess\n'
+                                    'def g():\n'
+                                    '    st, out = subprocess.getstatusoutput("git x")\n'
+                                    '    if st != 0:\n'
+                                    '        raise SystemExit(1)\n'
+                                    '    return out\n'},
+                           False, "the status element IS read -- the text scan on main "
+                                  "reports this one and is wrong"),
   "unused_import":        ({"a.py": 'import subprocess, sys\n'
                                     'print(sys.argv)\n'},
                            False, "the word, with no call (the 2026-12-17 gain)"),
@@ -164,6 +191,19 @@ MUTATIONS = {
       ("            if isinstance(fn, ast.Name) and fn.id in direct:",
        "            if False and isinstance(fn, ast.Name) and fn.id in direct:"),
       ["alias_from_import"]),
+  "revert_getoutput_runners": (
+      ('        RUNNERS = {"run", "Popen", "call", "check_call", "check_output",\n'
+       '                   "getoutput", "getstatusoutput"}',
+       '        RUNNERS = {"run", "Popen", "call", "check_call", "check_output"}'),
+      ["getoutput", "getstatusoutput_unchecked"]),
+  "revert_unguardable": (
+      ('        UNGUARDABLE = {"getoutput"}',
+       '        UNGUARDABLE = set()'),
+      ["getoutput_with_returncode_elsewhere"]),
+  "revert_status_pair_guard": (
+      ("            if not guarded and all(r == \"getstatusoutput\" for _, r in calls):",
+       "            if False and all(r == \"getstatusoutput\" for _, r in calls):"),
+      ["getstatusoutput_checked"]),
   "revert_ast_guard": (
       ("            guarded = any(r in CHECKED for _, r in calls)",
        "            guarded = (\"returncode\" in text or \"check=True\" in text\n"
@@ -202,11 +242,11 @@ def main():
     if len(sys.argv) > 2 and os.path.isfile(sys.argv[2]):
         cand = arms(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"), "candidate")
 
-    hdr = f"{'arm':<24}{'repaired':<12}" + ("candidate" if cand else "")
+    hdr = f"{'arm':<38}{'repaired':<12}" + ("candidate" if cand else "")
     print(hdr); print("-" * len(hdr))
     for name in list(FIX) + list(PARSE_ARMS):
         c = "" if cand is None else ("PASS" if cand[name] else "FAIL")
-        print(f"{name:<24}{'PASS' if base[name] else 'FAIL':<12}{c}")
+        print(f"{name:<38}{'PASS' if base[name] else 'FAIL':<12}{c}")
     print()
 
     # GATE 3 -- mutations.

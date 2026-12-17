@@ -18,6 +18,10 @@ of the repository or of one machine:
               guard HIDES a real instance.  Runner aliases are resolved from
               the import statements, so `import subprocess as sp; sp.run(...)`
               and `from subprocess import run; run(...)` are instances.
+              `getoutput` discards the status inside the stdlib, so no guard
+              can clear it; `getstatusoutput` hands the status back as the
+              first element of a pair and is guarded exactly when that element
+              is read.
 
 A file that does not parse cannot be decided by (B) at all.  It is NOT scored
 clean: it is listed as UNDECIDED and the certificate may then report FAIL (one
@@ -105,8 +109,24 @@ for f in files:
         # the risk population, and (A) says the same thing eleven lines up.
         undecided_b.append(f)
     else:
-        RUNNERS = {"run", "Popen", "call", "check_call", "check_output"}
+        RUNNERS = {"run", "Popen", "call", "check_call", "check_output",
+                   "getoutput", "getstatusoutput"}
         CHECKED = {"check_call", "check_output"}   # non-zero raises by itself
+        # `getoutput` returns the output and NOTHING else: the exit status is
+        # discarded inside the stdlib, so no caller can inspect it and no guard
+        # in this module can make it safe.  It is therefore flagged
+        # unconditionally, which is the one runner a guard token may not clear.
+        # An external reviewer (chatgpt-codex-connector) raised it on PR #485
+        # against the first revision of this change, which missed it while the
+        # text scan it replaces caught it; re-measured at source, it is right,
+        # and `getstatusoutput` was missing too.
+        UNGUARDABLE = {"getoutput"}
+        # `getstatusoutput` DOES hand the status back, as the first element of a
+        # pair, so it is guarded exactly when that element is read.  Deciding it
+        # on `.returncode` would miss every correct use, and flagging it
+        # unconditionally would report one -- the text scan on main reports a
+        # correctly-checked `st, out = getstatusoutput(...); if st != 0:` as a
+        # defect, and that is a false positive this arm does not inherit.
         mod_names, direct = {"subprocess"}, {}
         for n in ast.walk(tree):
             if isinstance(n, ast.Import):
@@ -134,7 +154,25 @@ for f in files:
             return None
 
         calls = [(n, r) for n in ast.walk(tree) if (r := runner_of(n))]
-        if calls:
+
+        def status_pair_is_read(call):
+            """`st, out = subprocess.getstatusoutput(...)` with `st` read later."""
+            for a in ast.walk(tree):
+                if not (isinstance(a, ast.Assign) and a.value is call):
+                    continue
+                for tgt in a.targets:
+                    if (isinstance(tgt, (ast.Tuple, ast.List)) and len(tgt.elts) == 2
+                            and isinstance(tgt.elts[0], ast.Name)):
+                        name = tgt.elts[0].id
+                        if any(isinstance(u, ast.Name) and u.id == name
+                               and isinstance(u.ctx, ast.Load)
+                               for u in ast.walk(tree)):
+                            return True
+            return False
+
+        if any(r in UNGUARDABLE for _, r in calls):
+            status_hits.append(f)                  # no guard can clear these
+        elif calls:
             # Guarded, decided on the AST: a runner that raises on non-zero by
             # itself, an explicit `check=True` keyword on some call, or a real
             # `.returncode` ATTRIBUTE ACCESS somewhere in the module.  The last
@@ -150,6 +188,8 @@ for f in files:
             if not guarded:
                 guarded = any(isinstance(n, ast.Attribute) and n.attr == "returncode"
                               for n in ast.walk(tree))
+            if not guarded and all(r == "getstatusoutput" for _, r in calls):
+                guarded = all(status_pair_is_read(n) for n, _ in calls)
             if not guarded:
                 status_hits.append(f)
 

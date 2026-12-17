@@ -98,11 +98,38 @@ agreement above measures.
 2. **Runner aliases resolved from the import statements**, so
    `import subprocess as sp; sp.run(...)` and `from subprocess import run; run(...)` are
    instances. `x.subprocess.run(...)` is kept from the candidate.
-3. **The guard decided on the AST, not on the file text**: a runner that raises on
+3. **`getoutput` and `getstatusoutput` added as runners**, which the first revision of
+   this change missed while the text scan it replaces caught them — see §2a. `getoutput`
+   is **unguardable**: the stdlib discards the status inside the call, so no guard token
+   anywhere in the module may clear it. `getstatusoutput` hands the status back as the
+   first element of a pair and is guarded exactly when that element is **read**.
+4. **The guard decided on the AST, not on the file text**: a runner that raises on
    non-zero by itself (`check_call`, `check_output`), an explicit `check=True` keyword on
    a call, or a real `.returncode` **attribute access**. A comment or a docstring
    containing the word no longer counts. This is the mirror of the repair arm (A) already
    carries, one layer down, and it is the half the candidate left behind.
+
+### 2a. An external reviewer caught a coverage regression in §2 — confirmed at source
+
+`chatgpt-codex-connector` filed it on PR `#485` against the first revision of this change,
+marked `P2`: a tracked script reading output through `subprocess.getoutput(...)` found no
+runner and was scored **clean**, where the text scan on `main` reports it. **Re-measured
+here rather than accepted**, and it is right — and it is wider than filed:
+
+| fixture | revision on `main` | first revision here | this revision |
+|---|---|---|---|
+| `subprocess.getoutput(...)` | `(B) 1`, `FAIL` | `(B) 0`, **`PASS`** | `(B) 1`, `FAIL` |
+| `st, out = getstatusoutput(...)`, `st` never read | `(B) 1`, `FAIL` | `(B) 0`, **`PASS`** | `(B) 1`, `FAIL` |
+| `st, out = getstatusoutput(...)`, `if st != 0: raise` | `(B) 1`, `FAIL` — **wrong** | `(B) 0`, `PASS` | `(B) 0`, `PASS` |
+
+The badge says `P2`; the substance is a **regression this diff introduced** — two shapes the
+unrepaired arm catches and the repaired one did not — so it was repaired rather than
+answered, and four arms and three mutations now hold it. The third row is the one place
+this revision is **better** than `main`: a correctly-checked `getstatusoutput` is a false
+positive of the text scan, and the status-pair guard does not inherit it.
+
+Population at `main` is unchanged by this addition: `(B)` is still **5**, same members, so
+this too is latent. `EVIDENCE CLASS: MEASURED`.
 
 **The exit rule changed, deliberately.** A `FAIL` stands on one instance found, so an
 incomplete `(B)` population cannot take it away; a `PASS` is a claim about **every** file,
@@ -111,8 +138,9 @@ so one undecided file takes it away entirely. Precedence is therefore
 
 ## 3. The arms, and why each sub-repair is load-bearing
 
-`claude_rev_portability_b_parse_state_arms.py`, log beside it. **12 of 12 arms PASS** on
-the proposed revision; **6 of 12 FAIL** on the candidate — the six SEMER's findings name.
+`claude_rev_portability_b_parse_state_arms.py`, log beside it. **16 of 16 arms PASS** on
+the proposed revision; **9 of 16 FAIL** on the candidate — the six SEMER's findings name and
+the three from §2a.
 Three gates run before any arm result may be read: the subject must parse and be
 readable, a plain unguarded runner must be **flagged** (otherwise every "not flagged" arm
 is vacuous and the run refuses with exit 2), and each sub-repair must be **mutation-tested**.
@@ -123,6 +151,9 @@ is vacuous and the run refuses with exit 2), and each sub-repair must be **mutat
 | revert alias resolution to `base.id == "subprocess"` | `alias_module` | red — **load-bearing** |
 | revert `from subprocess import run` resolution | `alias_from_import` | red — **load-bearing** |
 | revert the guard to the text test | `comment_guard`, `docstring_guard` | both red — **load-bearing** |
+| drop `getoutput`/`getstatusoutput` from the runner set | `getoutput`, `getstatusoutput_unchecked` | both red — **load-bearing** |
+| empty the unguardable set | `getoutput_with_returncode_elsewhere` | red — **load-bearing** |
+| revert the status-pair guard | `getstatusoutput_checked` | red — **load-bearing** |
 
 A mutation whose anchor text is absent, or that changes nothing, or whose result does not
 parse, is itself reported `UNVERIFIED` and refuses the run — because a green arm under an
@@ -154,7 +185,10 @@ being *acted on*; (ii) whether each of the five surviving `(B)` members is genui
 claimed; (iii) the arms log prints the interpreter version (`3.13.18`), so it will not
 reproduce byte-for-byte under another Python — declared here rather than left for the
 log-reproduction checker to report as an unexplained `DIFFERS`; (iv) both revisions are
-run on one machine and one interpreter.
+run on one machine and one interpreter; (v) the runner set is a **closed list of names** —
+a runner reached through a `getattr`, a dict or a partial is not seen, which is the same
+bounded shape `tools/check_probes_can_fail.py` declares about itself, and `getoutput` is
+the proof that an omission from that list is a real miss rather than a theoretical one.
 `EVIDENCE CLASS` — **MEASURED** for every count and every arm in this record;
 **BOUNDED_PROXY** for the `.returncode` guard; **UNAVAILABLE** for the genuineness of the
 five surviving members.

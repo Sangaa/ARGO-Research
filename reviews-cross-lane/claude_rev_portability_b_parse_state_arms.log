@@ -1,32 +1,39 @@
-subject    : claude_rev_certificate_portability.py  (212 lines)
+subject    : claude_rev_certificate_portability.py  (252 lines)
 python     : 3.13.18
 
 positive control: a plain unguarded runner IS flagged.
 
-arm                     repaired    candidate
----------------------------------------------
-plain_unguarded         PASS        PASS
-alias_module            PASS        FAIL
-alias_from_import       PASS        FAIL
-comment_guard           PASS        FAIL
-docstring_guard         PASS        FAIL
-guarded_returncode      PASS        PASS
-guarded_check_true      PASS        PASS
-guarded_check_output    PASS        PASS
-unused_import           PASS        PASS
-mock_target_string      PASS        PASS
-unparsed_first          PASS        FAIL
-unparsed_hidden         PASS        FAIL
+arm                                   repaired    candidate
+-----------------------------------------------------------
+plain_unguarded                       PASS        PASS
+alias_module                          PASS        FAIL
+alias_from_import                     PASS        FAIL
+comment_guard                         PASS        FAIL
+docstring_guard                       PASS        FAIL
+guarded_returncode                    PASS        PASS
+guarded_check_true                    PASS        PASS
+guarded_check_output                  PASS        PASS
+getoutput                             PASS        FAIL
+getoutput_with_returncode_elsewhere   PASS        FAIL
+getstatusoutput_unchecked             PASS        FAIL
+getstatusoutput_checked               PASS        PASS
+unused_import                         PASS        PASS
+mock_target_string                    PASS        PASS
+unparsed_first                        PASS        FAIL
+unparsed_hidden                       PASS        FAIL
 
 mutations (each reverts one sub-repair; the named arms MUST go red)
 ------------------------------------------------------------------
   revert_tree_reset          LOAD-BEARING  red: ['unparsed_first', 'unparsed_hidden']   still green: -
   revert_alias_resolution    LOAD-BEARING  red: ['alias_module']   still green: -
   revert_from_import_resolution LOAD-BEARING  red: ['alias_from_import']   still green: -
+  revert_getoutput_runners   LOAD-BEARING  red: ['getoutput', 'getstatusoutput_unchecked']   still green: -
+  revert_unguardable         LOAD-BEARING  red: ['getoutput_with_returncode_elsewhere']   still green: -
+  revert_status_pair_guard   LOAD-BEARING  red: ['getstatusoutput_checked']   still green: -
   revert_ast_guard           LOAD-BEARING  red: ['comment_guard', 'docstring_guard']   still green: -
 
-arms the repaired revision fixes relative to the candidate: 6 -> ['alias_module', 'alias_from_import', 'comment_guard', 'docstring_guard', 'unparsed_first', 'unparsed_hidden']
+arms the repaired revision fixes relative to the candidate: 9 -> ['alias_module', 'alias_from_import', 'comment_guard', 'docstring_guard', 'getoutput', 'getoutput_with_returncode_elsewhere', 'getstatusoutput_unchecked', 'unparsed_first', 'unparsed_hidden']
 
-ARMS=PASS (12 of 12)
+ARMS=PASS (16 of 16)
 MUTATIONS=LOAD_BEARING
 PORTABILITY_B_PARSE_STATE_ARMS=PASS
