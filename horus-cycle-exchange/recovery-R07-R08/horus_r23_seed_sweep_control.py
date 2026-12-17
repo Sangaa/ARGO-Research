@@ -40,8 +40,12 @@ place (True, float, None) passes A-M, X and Y, and False in any cell then yields
 line; adding every bool to the list still leaves any kind nobody listed (probe
 reviews-cross-lane/horus_probe_522_kinds.py). No list of kinds closes a list of kinds. So
 arm Z puts, in every cell, an instance of a class defined here (Low: compares below every
-cost). Only a guard that is an allow-list (type is int) can refuse a kind its author never
-saw. Y and Z are one loop with X over the cells. THOTH also measured that one S.main call
+cost). Z fails every deny-list measured here (V, D1, D2); it does not force an exact-int
+allow-list. Codex on #527 showed D3, a deny-list that also rejects any type whose module is
+not builtins, passes A-M, X, Y and Z without naming Low; re-measured: under D3 an unlisted
+builtin kind (0j, '7', b'7' at 239[0]) crashes with TypeError, rc 1, no claim line, where
+the real guard gives exit 2. No false claim line was found under D3; the gap is a crash in
+place of a refusal. Y and Z are one loop with X over the cells. THOTH also measured that one S.main call
 takes about 0.1 ms: the 17 s of a run is S.table(), so the "about 190 extra sweep runs"
 note above overstated the cost; X, Y and Z together add well under a second.
 """

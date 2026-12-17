@@ -7,5 +7,5 @@ guard D2 Y bad 0 of 570 (with claim 0) False bad 0 of 190 (with claim 0) Low bad
 Q2 Y passes on real guard and fails under V: True
 Q3 D1 passes R7 control and Y, not inert on False and Low: True
 Q4 D2 passes R7 control, Y and False, not inert on Low: True
-Q5 Z (Low in every cell) passes only the allow-list: True
+Q5 Z (Low in every cell) passes the real guard and fails V, D1, D2: True
 PROBE AS FROZEN

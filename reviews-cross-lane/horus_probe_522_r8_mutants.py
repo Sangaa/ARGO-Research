@@ -11,7 +11,7 @@ import contextlib, hashlib, io, sys
 from pathlib import Path
 SUBJ = Path(sys.argv[1]).resolve()
 PIN = {'horus_r23_seed_sweep.py': 'e836bb9d092f151f30876befbdc1a7ec5ce7fbbe',
-       'horus_r23_seed_sweep_control.py': 'c3d9c9c11029a98508b5f5bd8cb248957d41f1ec'}
+       'horus_r23_seed_sweep_control.py': '8b3ac114ea284ad734c1d25a13c6e6afaf5e70af'}
 def blob(p):
     d = p.read_bytes(); return hashlib.sha1(b'blob %d\0' % len(d) + d).hexdigest()
 for n, b in PIN.items():

@@ -16,8 +16,9 @@ Q3 Does adding Y only move the hole again, in the kind dimension? A deny-list gu
 Q4 A deny-list one kind longer (D2 = D1 + every bool) passes X, Y and a False arm, and is
    still not inert on a duck-typed value the guard's author could not have named.
 Q5 Remedy: arm Z puts, in every cell, a value of a class defined inside the control
-   (an object that compares below everything). Z passes on the real guard (an allow-list:
-   type is int) and fails under V, D1 and D2. Only an allow-list can pass Z.
+   (an object that compares below everything). Z passes on the real guard and fails under
+   V, D1 and D2. (Revision after Codex on #527: this shows Z fails these three deny-lists,
+   not that only an allow-list can pass Z; a deny-list on non-builtins modules passes Z.)
 Exit: 0 all as frozen; 1 any answer differs; 2 subject blob not as pinned.
 """
 import contextlib, hashlib, io, sys
@@ -114,7 +115,7 @@ print('Q3 D1 passes R7 control and Y, not inert on False and Low:', q3)
 q4 = ctl['D2'] == 0 and res['D2']['Y'] == (0, 0) and res['D2']['False'] == (0, 0) and res['D2']['Low'][1] > 0
 print('Q4 D2 passes R7 control, Y and False, not inert on Low:', q4)
 q5 = res['real']['Low'] == (0, 0) and all(res[g]['Low'][0] > 0 for g in MUT)
-print('Q5 Z (Low in every cell) passes only the allow-list:', q5)
+print('Q5 Z (Low in every cell) passes the real guard and fails V, D1, D2:', q5)
 ok = q1 and q2 and q3 and q4 and q5
 print('PROBE', 'AS FROZEN' if ok else 'DIFFERS')
 sys.exit(0 if ok else 1)
