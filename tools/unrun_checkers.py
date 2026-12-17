@@ -196,16 +196,23 @@ def run_scalars(text):
         i += 1
         if inline and inline[0] not in "|>":
             piece = [inline]
-            # A quoted scalar that does not close on this line folds onward.
-            if inline[0] in "'\"" and not (len(inline) > 1
-                                           and inline.endswith(inline[0])):
+            # A scalar folds across lines whether or not it is quoted. The
+            # quoted form was repaired at round two; an external reviewer then
+            # reproduced the PLAIN form at round eight, where `run: python3`
+            # with a more-indented continuation folds to one command and only
+            # the first word was recorded -- another invented orphan. A quoted
+            # scalar additionally stops at its closing quote.
+            closing = inline[0] if inline[0] in "'\"" else None
+            if closing and len(inline) > 1 and inline.endswith(closing):
+                closing = "DONE"
+            if closing != "DONE":
                 while i < len(lines):
                     nxt = lines[i]
                     if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
                         break
                     piece.append(nxt)
                     i += 1
-                    if piece[-1].rstrip().endswith(inline[0]):
+                    if closing and piece[-1].rstrip().endswith(closing):
                         break
             found.append(" ".join(p.strip() for p in piece))
             continue
@@ -223,8 +230,8 @@ def run_scalars(text):
     return "\n".join(found)
 
 
-def tracked_py(root):
-    """The repository's tracked `.py` files, or None if Git cannot say.
+def tracked_files(root, pattern):
+    """The repository's tracked files matching `pattern`, or None if Git cannot say.
 
     This tool's reference population is the TRACKED tree, because that is what
     another checkout of the same commit would see. Walking the directory counts
@@ -234,7 +241,7 @@ def tracked_py(root):
     repository orphan.
     """
     try:
-        proc = subprocess.run(["git", "-C", root, "ls-files", "-z", "*.py"],
+        proc = subprocess.run(["git", "-C", root, "ls-files", "-z", pattern],
                               capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.SubprocessError):
         return None
@@ -264,7 +271,7 @@ def main(argv):
     # nothing could reference, so a local experiment manufactured an orphan and
     # two identical tracked trees disagreed. One source, or the two populations
     # are not comparable.
-    tracked = tracked_py(root)
+    tracked = tracked_files(root, "*.py")
     if tracked is None:
         return refuse("Git could not list the tracked files under %s, so "
                       "neither population could be formed. This tool measures "
@@ -286,14 +293,28 @@ def main(argv):
     wf_dir = os.path.join(root, WORKFLOW_DIR)
     if not os.path.isdir(wf_dir):
         return refuse("No %s directory, so no step could be read." % WORKFLOW_DIR)
-    wf_files = sorted(f for f in os.listdir(wf_dir)
-                      if f.endswith(".yml") or f.endswith(".yaml"))
+    # From the INDEX, for the same reason as both Python populations: an
+    # untracked workflow could otherwise wire a checker for one checkout only,
+    # which an external reviewer reproduced on 2026-12-17 as a hidden orphan.
+    wf_tracked = []
+    for pattern in ("*.yml", "*.yaml"):
+        found_wf = tracked_files(root, os.path.join(WORKFLOW_DIR, pattern))
+        if found_wf is None:
+            return refuse("Git could not list the tracked workflows under %s."
+                          % root)
+        wf_tracked.extend(found_wf)
+    wf_files = sorted(set(wf_tracked))
     if not wf_files:
-        return refuse("%s holds no .yml/.yaml file." % WORKFLOW_DIR)
+        return refuse("%s holds no tracked .yml/.yaml file." % WORKFLOW_DIR)
     run_text = []
     for f in wf_files:
+        path = os.path.join(root, f)
+        if not os.path.isfile(path):
+            return refuse("Git lists workflow %s as tracked but it is not on "
+                          "disk, so the steps it names could not be read. An "
+                          "incomplete checkout manufactures orphans." % f)
         try:
-            text = read(os.path.join(wf_dir, f))
+            text = read(path)
         except (OSError, UnicodeDecodeError) as exc:
             return refuse("Workflow %s could not be read: %s" % (f, exc))
         run_text.append(run_scalars(text))

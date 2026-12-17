@@ -372,6 +372,41 @@ def main():
         results.append(arm("F23 an untracked candidate is not a candidate",
                            0, ["RESULT=CLEAN", "1 candidate"], rc, out))
 
+
+    print("\n-- arms for the eighth round: the index rule, on two more surfaces")
+
+    with tempfile.TemporaryDirectory() as td:
+        # An untracked workflow must not wire a checker for one checkout only.
+        extra_wf = (head + "      - name: y\n"
+                    "        run: python3 tools/beta_arms.py\n")
+        root = build(td, tools=two,
+                     untracked=((".github/workflows/scratch.yml", extra_wf),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F24 MUST FAIL: an untracked workflow is not wiring",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A tracked workflow missing from disk is a refusal, not an orphan --
+        # the same rule as a missing tracked .py, on the workflow surface.
+        extra_wf = (head + "      - name: y\n"
+                    "        run: python3 tools/beta_arms.py\n")
+        root = build(td, tools=two,
+                     extra=((".github/workflows/second.yml", extra_wf),),
+                     delete_after=(".github/workflows/second.yml",))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R10 a tracked workflow absent from disk: refuse",
+                           2, ["RESULT=UNVERIFIED", "not on disk"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # A PLAIN scalar folds too. The quoted form was fixed at round two and
+        # this one invented an orphan for six more rounds.
+        wf = (head + "      - name: suite\n        run: python3\n"
+              "          tools/alpha_validate.py\n")
+        root = build(td, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F25 a folded PLAIN scalar is read whole",
+                           0, ["RESULT=CLEAN"], rc, out))
+
     print("\n-- the declared limitation, pinned so nobody rediscovers it -----")
 
     with tempfile.TemporaryDirectory() as td:
@@ -459,7 +494,7 @@ def main():
     # means that exact reproduction is dead rather than merely absent.
     extra_guards = [
         ("G4 the tracked-inventory guard removed",
-         ("    tracked = tracked_py(root)",
+         ('    tracked = tracked_files(root, "*.py")',
           "    tracked = [os.path.relpath(os.path.join(d, f), root)\n"
          "               for d, _, fs in os.walk(root) for f in fs\n"
          "               if f.endswith('.py')]"),
@@ -509,15 +544,10 @@ def main():
                       '; import subprocess; '
                       'subprocess.run(["python3", "tools/beta_arms.py"])\n'),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
-                ("G9 the folded-quoted-scalar guard removed",
-         ('            if inline[0] in "\'\\"" and not (len(inline) > 1',
-          '            if False and (len(inline) > 1'),
-         dict(workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
-                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
-                        "    steps:\n      - name: suite\n"
-                        '        run: "python3\n'
-                        '          tools/alpha_validate.py"\n')),
-         1, ["RESULT=ORPHANED (1 of 1)"], 0, ["RESULT=CLEAN"]),
+                # G9 is RETIRED, superseded rather than kept green. It reverted the
+        # quoted-scalar folding condition, and round eight merged quoted and
+        # plain folding into one guard because the plain form had been
+        # inventing orphans all along. G15 reverts what replaced it.
         ("G10 the filename-boundary guard removed",
          [('        in_ci = bool(name.search(joined))',
            '        in_ci = c in joined'),
@@ -544,6 +574,28 @@ def main():
           '                        if f.endswith(".py") and CHECKER_NAME.search(f))'),
          dict(untracked=(("tools/scratch_arms.py", CHECKER_BODY),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
+        ("G14 workflows taken from the directory, not the index",
+         ('    wf_files = sorted(set(wf_tracked))',
+          '    wf_files = sorted(\n'
+          '        os.path.join(WORKFLOW_DIR, f) for f in os.listdir(wf_dir)\n'
+          '        if f.endswith(".yml") or f.endswith(".yaml"))'),
+         dict(tools=(("alpha_validate.py", CHECKER_BODY),
+                     ("beta_arms.py", CHECKER_BODY)),
+              untracked=((".github/workflows/scratch.yml",
+                          "name: tests\non:\n  push:\n    branches: [main]\n"
+                          "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                          "    steps:\n      - name: y\n"
+                          "        run: python3 tools/beta_arms.py\n"),)),
+         0, ["RESULT=CLEAN"], 1, ["RESULT=ORPHANED (1 of 2)"]),
+        ("G15 the plain-scalar folding guard removed",
+         ('            closing = inline[0] if inline[0] in "\'\\"" else None',
+          '            closing = inline[0] if inline[0] in "\'\\"" else "DONE"'),
+         dict(workflow=("name: tests\non:\n  push:\n    branches: [main]\n"
+                        "jobs:\n  tests:\n    runs-on: ubuntu-latest\n"
+                        "    steps:\n      - name: suite\n"
+                        "        run: python3\n"
+                        "          tools/alpha_validate.py\n")),
+         1, ["RESULT=ORPHANED (1 of 1)"], 0, ["RESULT=CLEAN"]),
     ]
     for label, edits, kwargs, mrc, min_, rrc, rin in extra_guards:
         if isinstance(edits, tuple) and isinstance(edits[0], str):
@@ -597,7 +649,7 @@ def main():
         return 1
     print("RESULT=DISCRIMINATING on all %d arms." % len(results))
     print("SCOPE: these pin the checker's one finding class, its "
-          "prose-is-not-reachability rule, its nine refusals and ten of its "
+          "prose-is-not-reachability rule, its ten refusals and eleven of its "
           "guards, on constructed fixtures. They are NOT a claim "
           "about any real repository tree, nor that reachability by name implies "
           "a step actually executes the checker.")

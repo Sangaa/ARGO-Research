@@ -36,6 +36,11 @@ AS PREDICTED F15 a folded quoted scalar is read whole               rc=0
 AS PREDICTED F16 MUST FAIL: a suffix collision is not a reference   rc=1
 AS PREDICTED F23 an untracked candidate is not a candidate          rc=0
 
+-- arms for the eighth round: the index rule, on two more surfaces
+AS PREDICTED F24 MUST FAIL: an untracked workflow is not wiring     rc=1
+AS PREDICTED R10 a tracked workflow absent from disk: refuse        rc=2
+AS PREDICTED F25 a folded PLAIN scalar is read whole                rc=0
+
 -- the declared limitation, pinned so nobody rediscovers it -----
 AS PREDICTED F20 DECLARED: a comment-only mention reads as wired    rc=0
 AS PREDICTED F21 MUST FAIL: a step name is still not wiring         rc=1
@@ -52,17 +57,19 @@ AS PREDICTED G6 the missing-tracked-file refusal removed            rc=1
 AS PREDICTED G6 -> reverted, the defect is dead                     rc=2
 AS PREDICTED G7 the byte-offset guard removed, all three places     rc=1
 AS PREDICTED G7 -> reverted, the defect is dead                     rc=0
-AS PREDICTED G9 the folded-quoted-scalar guard removed              rc=1
-AS PREDICTED G9 -> reverted, the defect is dead                     rc=0
 AS PREDICTED G10 the filename-boundary guard removed                rc=0
 AS PREDICTED G10 -> reverted, the defect is dead                    rc=1
 AS PREDICTED G13 candidates taken from the directory, not the index rc=1
 AS PREDICTED G13 -> reverted, the defect is dead                    rc=0
+AS PREDICTED G14 workflows taken from the directory, not the index  rc=0
+AS PREDICTED G14 -> reverted, the defect is dead                    rc=1
+AS PREDICTED G15 the plain-scalar folding guard removed             rc=1
+AS PREDICTED G15 -> reverted, the defect is dead                    rc=0
 AS PREDICTED G1 the empty-step refusal removed                      rc=1
 AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
 AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
 AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
 
-arms: 49 | as predicted: 49 | not as predicted: 0
-RESULT=DISCRIMINATING on all 49 arms.
-SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its nine refusals and ten of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
+arms: 54 | as predicted: 54 | not as predicted: 0
+RESULT=DISCRIMINATING on all 54 arms.
+SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its ten refusals and eleven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
