@@ -52,9 +52,9 @@
         claims blob 07cb307b1fb67d0f... for (no path named on the line)
         line   (blob `07cb307b1fb67d0f3852168ae14a130fca95a3b8`, 8378 bytes) — roughly nine hours.
 
-SCANNED 797 record(s) over 1 root(s)
-AT_COMMIT 15cce5113e405ad23aa28b32c4ee6d095add9f0d  read from ./.git, not verified against the digest
-TREE_SHA256 1b6706c196b151e0df586bbbfcbf56f7437475ce977040ab5fe8b6b696035fa0  over 1831 file(s) actually read, excluding tools/record_identity_claims.log
+SCANNED 799 record(s) over 1 root(s)
+AT_COMMIT 00ff9f12bc0ed8a9bb6642157d7a6350f15e194a  read from ./.git, not verified against the digest
+TREE_SHA256 078557df50a03e33db5cbff11b78aff520e97f8ed2e1e9b71b4e0fb542b0c68c  over 1839 file(s) actually read, excluding tools/record_identity_claims.log
   MATCH       54
   MATCH_BY_CONTENT 195
   MISMATCH    2
