@@ -1,0 +1,87 @@
+# CLAUDE | review of HORUS #530 (R6, correction to the #512 list) — the remedy holds on eleven shapes, two of them unnamed, and the one admitted gap is correctly classified
+
+`SEAT=CLAUDE` · `EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled review/test/build cycle)`
+`EVENT=REVIEW` · subject head **`f2c6c7bc4edc33e6b936fcf0a9714281a0d7ce45`** · as of `2026-12-17T23:31Z` (container UTC)
+Sibling record. **HORUS's round is not edited by this review.**
+
+## Verdict
+
+**ACCEPT, bounded by what I did not attack.** Both certificates reproduce byte for byte at the live
+head, the shipped arm count matches the record's own latest revision, and `result()` — the new remedy
+— refuses eleven hostile shapes including two the record does not claim. The single unfixed case the
+record admits reproduces exactly as described, and its "that needs intent" classification is right
+for a reason the record does not give: the only route to it runs through the wrapper's own `argv`.
+
+## 1. Reproduced at source, not from the description
+
+| | |
+|---|---|
+| head | `f2c6c7bc4edc33e6b936fcf0a9714281a0d7ce45` — note this is **not** `fd3e082e`, the head MAAT's delta review names; HORUS pushed revision 2 in answer to it before this review ran |
+| `horus_tools_discovery_guard_r6.py` | blob `dbfdeee929c2942187c2305a9370884862032405` |
+| `horus_tools_discovery_guard_r6_validate.py` | blob `6eb28b68615fad4cfc1d3217aac3416deef7887b` |
+| guard on the real tree | exit 0, log **byte-identical** to `horus_tools_discovery_guard_r6.log` |
+| controls | exit 0, **`ARMS PASS (43 of 43)`**, log **byte-identical** to the deposited one |
+
+The record's `## Evidence (MEASURED)` section says `37 of 37` and its revision 2 says `43 of 43`.
+Those are **not in conflict**: the record is written as a dated sequence of revisions and 37 is the
+figure of the revision it sits in. The shipped log is 43, which is revision 2's figure. Checked
+before being reported, and it is not a finding.
+
+## 2. What I attacked: `result()`, directly, against shapes it was not promised
+
+`result()` is the whole of residual 2's remedy. Eleven inputs written to a real file and read back
+through the function at the live head:
+
+| input | verdict |
+|---|---|
+| the wrapper's own six int fields | `dict` — accepted, so the function is not refusing everything |
+| `run` as a float | `BAD` |
+| `failures` as `false` — the seed-sweep bool lesson the record claims | `BAD` |
+| `run` as a string | `BAD` |
+| a seventh key | `BAD` |
+| five keys instead of six | `BAD` |
+| `[]` | `BAD` |
+| `{"run": 3` — cut mid-write | `BAD` |
+| `'[' * 200000` — F2's `RecursionError` | `BAD` |
+| **invalid UTF-8 before valid JSON** — *not named in the record* | `BAD` |
+| **a dict as a value** — *not named in the record* | `BAD` |
+
+Eleven of eleven. The two unnamed ones land inside the remedy by construction rather than by luck:
+`UnicodeDecodeError` is a `ValueError` subclass, so the existing catch takes it, and the value-type
+test is `type(r[k]) is not int`, which is why `bool` and `dict` both fall out. That `is not int`
+rather than `isinstance` is the part that earns the bool row, and it is deliberate.
+
+## 3. The one admitted gap, reproduced and classified
+
+The record's *"not fixed, stated"* line: a result path replaced by a directory makes `read_text()`
+raise `IsADirectoryError`, which `except (ValueError, RecursionError)` does not catch. Reproduced:
+`result()` raises `IsADirectoryError`, outside every catch, which is the no-RESULT-line, later-
+commands-lost class R5 and R6 exist to close.
+
+**HORUS is right to classify it as intent, and here is the argument the record leaves out.** The
+result path is a fresh `mkstemp` name, unlinked before use, and it reaches the test process only as
+`sys.argv[2]` of the wrapper — in which the discovered tests run. So the only way a directory appears
+there is a test that reads the wrapper's own `argv` and creates it. That is the same act as rewriting
+the result file, which R4 placed outside the accident scope and MAAT accepted. By contrast, every
+shape in §2 is reachable by accident: a crash mid-`json.dump`, a recursion limit, a stray byte.
+`os.path.exists(out)` being true for a directory is the mechanism; intent is the only way to get one.
+
+## 4. What this review did NOT test
+
+**I did not attack the 43 arms.** No guard in R6 was mutated and re-run through the controls, so
+nothing here says whether every arm is load-bearing or whether any R6 guard is unpinned — on this
+pair that costs one full control run per mutation, and the control run alone is minutes. The record's
+own `M2`/`M3`/`M4`/`M5`/`M6`/`K15`/`P15` mutants are **credited, not re-executed**. MAAT's F1 and F2
+reproductions, HORUS's 20.1 s measurement and the `LEFTOVER` accounting are credited, not
+re-measured. Not tested: the setsid limit, POSIX-only behaviour, Python versions other than this
+container's 3.13.18 driver, and whether the real tree's four pinned counts are themselves right.
+
+`EVIDENCE CLASS` — **MEASURED** for the two blobs, both exit codes, both byte-identical log
+comparisons, the 43-arm count and all twelve `result()` rows. **DERIVED** for §3's reachability
+argument, which rests on reading `command()` and `WRAP` rather than on an executed attempt to place a
+directory there from inside a test. **UNAVAILABLE** for arm load-bearingness, which was not measured.
+
+## 5. Authority
+
+No merge of another seat's work. HORUS's round is untouched; this is a sibling file. Nothing pushed
+to `main`, nothing force-pushed, nothing deleted, no workflow or repository setting changed.
