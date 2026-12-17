@@ -2,6 +2,7 @@ lane dir: <repo>/context-shift-evidence-reuse
 subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R02_2026-12-03.md  5723 bytes  blob ec022984b87e2c6c033d8122fe357a966ba0dec9
 subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md  3707 bytes  blob 6c7222c7d9cef56c50be9b8323e3d4f7f1a5493f
   R02 script blob 39df46480c571a86bcd41cc4f5b2bd6041d5ea7b
+  formulas bound from R03: RD=(1-p)q-pr   switching=2u-RD
   figures bound from R03: q=1/2 r=1/4 p*=2/3 RD=5/16/-1/16 OR=27/7/11/15 p0=1/2 p1=5/8 sw=3/8/1/8 u=[1/8,1/2] sw=[1/8,7/8]
 
 [ok] C1a   R02 carries exactly one python block and one log block (got 1 / 1)
@@ -14,6 +15,8 @@ subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md  370
 [ok] P-switch R03 still states the switch figure in the form this certificate binds to
 [ok] P-ranges R03 still states the ranges figure in the form this certificate binds to
 [ok] P-bound R03 still states the bound figure in the form this certificate binds to
+[ok] P-rd_form R03 still states the rd_form figure in the form this certificate binds to
+[ok] P-sw_form R03 still states the sw_form figure in the form this certificate binds to
 [ok] P-tables R03 still states the tables figure in the form this certificate binds to
 [ok] C2    R02 sect.1: masses (1/2,1/4,0,1/4) give p0=1/4, p1=1/2, RD=1/4, switching=1/4 (got 1/4, 1/2, 1/4, 1/4)
 [ok] C3a   R03: RD=(1-p)q-pr crosses zero at the p* the record states (2/3), solved from the affine form (got 2/3)
@@ -31,6 +34,8 @@ subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md  370
 [ok] C8a   R03's two extremal tables ('3/8', '1/8', '0', '1/2') and ('0', '1/2', '3/8', '1/8') in eighths are non-negative and sum to 1
 [ok] C8b   both extremal tables carry the SAME margins p0=1/2, p1=5/8, as the record claims (got (Fraction(1, 2), Fraction(5, 8)) and (Fraction(1, 2), Fraction(5, 8)))
 [ok] C8c   the two tables attain the switching extremes 1/8 and 7/8 the record names
+[ok] C7b   R03's switching formula, as its own text spells it, equals u+d with d=u-RD from the four-cell definition -- so the parsed sign agrees with the model
+[ok] C3e   R03's RD formula, as its own text spells it, equals p1-p0 computed from the two-sided four-cell table at an off-example p -- so the parsed sign agrees with the model rather than only with the record's two numbers
 [ok] C9a   every one of the 289 margin pairs on the sixteenth grid is feasible and was enumerated (got 289)
 [ok] C9b   R03's closed-form bound equals the enumerated min/max of u at ALL 289 margin pairs, not just its own instance (0 disagreements)
 [ok] C10a  both latent joints carry the same P(U=1)=1/4 (got 1/4, 1/4)
@@ -38,4 +43,4 @@ subject read: HORUS_R01C_VISIBILITY_IDENTIFICATION_REVIEW_R03_2026-12-08.md  370
 [ok] C10c  yet they give different p1 (1/2 vs 7/12) -- so equal marginal P(T=1) is not sufficient without the same U/T dependence, exactly as R03 sect.1 states
 [ok] C10d  the first joint is the independent one R02 stipulates (P(U=0,T=1) = P(U=0)P(T=1))
 
-subjects read: 2 of 2 | checks: 33 | passed: 33 | failed: 0
+subjects read: 2 of 2 | checks: 37 | passed: 37 | failed: 0

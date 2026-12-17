@@ -22,6 +22,10 @@ A8b second table (3,1,0,4) -> (4,0,1,3)        want rc=1 / red C8b
                                                -> AS PREDICTED     (rc=1, red: C8b)
 A9  q 1/2 -> 1/3, nothing else                 want rc=1 / red C3a
                                                -> AS PREDICTED     (rc=1, red: C3a;C3c;C4a)
+A16 R03's RD formula - -> +                    want rc=1 / red C3a
+                                               -> AS PREDICTED     (rc=1, red: C3a;C3b;C3c;C3d;C3e;C4a)
+A17 R03's switching formula - -> +             want rc=1 / red C7
+                                               -> AS PREDICTED     (rc=1, red: C7;C7b)
 A10 the bound sentence deleted                 want rc=2 / red P-bound
                                                -> AS PREDICTED     (rc=2, red: P-bound)
 A11 R03 removed from the tree                  want rc=2 / all green
@@ -35,4 +39,4 @@ A14 INERT: prose reworded in R03 sect.3        want rc=0 / all green
 A15 INERT: R02 disposition prose reworded      want rc=0 / all green
                                                -> AS PREDICTED     (rc=0, no red checks)
 
-arms: 16 | as predicted: 16 | not as predicted: 0
+arms: 18 | as predicted: 18 | not as predicted: 0

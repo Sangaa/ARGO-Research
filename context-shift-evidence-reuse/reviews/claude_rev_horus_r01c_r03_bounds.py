@@ -131,6 +131,8 @@ PAT = {
     "switch":  r"p0=([0-9/]+),p1=([0-9/]+) have switching ([0-9/]+) and ([0-9/]+)",
     "ranges":  r"u ranges from ([0-9/]+) to ([0-9/]+) and switching from ([0-9/]+) to ([0-9/]+)",
     "bound":   r"max\(0,RD\)<=u<=min\(1-p0,p1\)",
+    "rd_form": r"RD=\(1-p\)q([-+])pr",
+    "sw_form": r"switching=2u([-+])RD",
     "tables":  r"order 00,01,10,11\): \(([0-9, ]+)\) and \(([0-9, ]+)\)",
 }
 P = {}
@@ -160,6 +162,10 @@ P0_REC, P1_REC, SWA_REC, SWB_REC = (fr(P["switch"][0]), fr(P["switch"][1]),
                                     fr(P["switch"][2]), fr(P["switch"][3]))
 U_LO_REC, U_HI_REC, SW_LO_REC, SW_HI_REC = (fr(P["ranges"][0]), fr(P["ranges"][1]),
                                             fr(P["ranges"][2]), fr(P["ranges"][3]))
+RD_SIGN = P["rd_form"][0]
+SW_SIGN = P["sw_form"][0]
+print("  formulas bound from R03: RD=(1-p)q%spr   switching=2u%sRD"
+      % (RD_SIGN, SW_SIGN))
 print("  figures bound from R03: q=%s r=%s p*=%s RD=%s/%s OR=%s/%s "
       "p0=%s p1=%s sw=%s/%s u=[%s,%s] sw=[%s,%s]"
       % (Q_REC, R_REC, PSTAR_REC, RD_A_REC, RD_B_REC, OR_A_REC, OR_B_REC,
@@ -169,6 +175,13 @@ print("  figures bound from R03: q=%s r=%s p*=%s RD=%s/%s OR=%s/%s "
 # --------------------------------------------------------------------------
 # helpers -- first-principles, independent of the records' own functions
 # --------------------------------------------------------------------------
+def switching_of(u, rd):
+    """2u +/- RD, with the operator taken from R03's own formula string, so a
+    sign error in the record becomes a sign error here and stops agreeing with
+    the numbers it is checked against."""
+    return 2 * u + (rd if SW_SIGN == "+" else -rd)
+
+
 def margins(w):
     """w = (w00, w01, w10, w11) in (Y0,Y1) order -> (p0, p1, RD, switching)."""
     assert sum(w) == 1
@@ -211,7 +224,11 @@ q, r = Q_REC, R_REC
 
 
 def rd_of(p):
-    return (1 - p) * q - p * r
+    """The operator comes from R03's own formula string, so a sign error in the
+    record is a sign error here, and the numbers it is checked against stop
+    agreeing. Evaluating my own formula against the record's numbers certifies
+    my formula -- which is what an external reviewer caught on #461."""
+    return (1 - p) * q + (p * r if RD_SIGN == "+" else -(p * r))
 
 
 # RD(p) is affine in p: solve RD(p)=0 from two evaluations, not from q/(q+r).
@@ -274,7 +291,7 @@ if US:
     ck("C6c", (max(F(0), RD), min(1 - P0, P1)) == (u_lo, u_hi),
        "R03's closed form max(0,RD) <= u <= min(1-p0,p1) reproduces the "
        "enumerated endpoints exactly at this instance")
-    sws = sorted(2 * u - RD for u in US)
+    sws = sorted(switching_of(u, RD) for u in US)
     ck("C7", (sws[0], sws[-1]) == (SW_LO_REC, SW_HI_REC),
        "R03: switching = 2u-RD ranges from %s to %s (got %s to %s)"
        % (SW_LO_REC, SW_HI_REC, sws[0], sws[-1]))
@@ -297,6 +314,16 @@ ck("C8b", margins(ext_lo)[:2] == margins(ext_hi)[:2] == (P0, P1),
 ck("C8c", margins(ext_lo)[3] == SW_LO_REC and margins(ext_hi)[3] == SW_HI_REC,
    "the two tables attain the switching extremes %s and %s the record names"
    % (SW_LO_REC, SW_HI_REC))
+
+ck("C7b", bool(US) and all(switching_of(u, RD) == u + (u - RD) for u in US),
+   "R03's switching formula, as its own text spells it, equals u+d with d=u-RD "
+   "from the four-cell definition -- so the parsed sign agrees with the model")
+_probe_p = F(1, 3)
+ck("C3e", rd_of(_probe_p) == margins(((1 - _probe_p) * (1 - q), (1 - _probe_p) * q,
+                                      _probe_p * r, _probe_p * (1 - r)))[2],
+   "R03's RD formula, as its own text spells it, equals p1-p0 computed from the "
+   "two-sided four-cell table at an off-example p -- so the parsed sign agrees "
+   "with the model rather than only with the record's two numbers")
 
 # --------------------------------------------------------------------------
 # C9 -- the closed form is checked as a FORMULA, over a grid of margins,
