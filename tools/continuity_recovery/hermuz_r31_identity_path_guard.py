@@ -3,10 +3,27 @@
 Local POSIX, stable trusted directory entries and regular database files only.
 No protection against concurrent renaming, sidecar replacement, bind mounts,
 other entrypoints, or rollback of both stores. Refuse hard-linked DB files.
+
+Successor after reviews of #419 (THOTH 7805788191, HORUS #495), 2026-12-17:
+- Exclusion is keyed on the canonical PRIMARY, not only the witness. The
+  archived request lock is `witness + '.request.lock'`, so one primary paired
+  with two witness files (a copy/restore) admitted two callers at once. An
+  outer `primary + '.primary.lock'` now serializes every caller of a primary.
+- Scope: one witness per primary. A second witness whose anchor disagrees with
+  the primary is not repaired; it returns UNKNOWN and writes nothing.
+- Stores are checked read-only for the expected tables before any call, so a
+  swapped or foreign database returns INVALID_STORE instead of raising; any
+  other sqlite3 error during the request is reported as UNKNOWN.
 """
+import fcntl
 import os
+import sqlite3
 import stat
+from contextlib import closing
 from hermuz_r31_identity import request as identity_request
+
+PRIMARY_TABLES = {'events'}
+WITNESS_TABLES = {'anchor', 'intent'}
 
 
 def canonical_store(path):
@@ -17,12 +34,26 @@ def canonical_store(path):
     return resolved, (info.st_dev, info.st_ino)
 
 
+def has_tables(path, required):
+    uri = 'file:' + path + '?mode=ro'
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    return required <= names
+
+
 def request(p, w, request_id, payload, crash=None):
     try:
         primary, p_identity = canonical_store(p)
         witness, w_identity = canonical_store(w)
         if p_identity == w_identity:
             return 'INVALID_STORE'
-    except (OSError, TypeError, ValueError):
+        if not has_tables(primary, PRIMARY_TABLES) or not has_tables(witness, WITNESS_TABLES):
+            return 'INVALID_STORE'
+    except (OSError, TypeError, ValueError, sqlite3.Error):
         return 'INVALID_STORE'
-    return identity_request(primary, witness, request_id, payload, crash)
+    with open(primary + '.primary.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            return identity_request(primary, witness, request_id, payload, crash)
+        except sqlite3.Error:
+            return 'UNKNOWN'

@@ -60,4 +60,70 @@ class CanonicalStore(unittest.TestCase):
         self.assertEqual(self.rows(),[['x','y']])
         self.assertTrue(audit(self.p,self.w))
 
-if __name__=='__main__': unittest.main(verbosity=2)
+
+
+
+class PrimaryKeyedExclusion(unittest.TestCase):
+    """THOTH 7805788191 finding 1 / HORUS #495: two witnesses for one primary."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root = Path(t.name)
+        self.p, self.w1, self.w2 = (str(self.root/n) for n in ('p', 'w1', 'w2'))
+        setup(self.p, self.w1)
+        with open(self.w1, 'rb') as a, open(self.w2, 'wb') as b:
+            b.write(a.read())
+
+    def rows(self):
+        with closing(sqlite3.connect(self.p)) as d:
+            return [json.loads(x[0]) for x in d.execute('SELECT event FROM events ORDER BY n')]
+
+    def test_never_two_callers_inside_for_one_primary(self):
+        import hermuz_r31_identity as ident
+        orig, inside, peak, guard = ident.index, [0], [0], threading.Lock()
+        def slow_index(p):
+            with guard:
+                inside[0] += 1; peak[0] = max(peak[0], inside[0])
+            threading.Event().wait(0.3)
+            try:
+                return orig(p)
+            finally:
+                with guard:
+                    inside[0] -= 1
+        ident.index = slow_index
+        self.addCleanup(setattr, ident, 'index', orig)
+        barrier = threading.Barrier(2)
+        def worker(w):
+            barrier.wait(timeout=5)
+            return m.request(self.p, w, 'same', 'payload')
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(worker, (self.w1, self.w2)))
+        self.assertEqual(peak[0], 1)
+        self.assertEqual(results.count('APPLIED'), 1)
+        self.assertTrue(set(results) <= {'APPLIED', 'UNKNOWN'})
+        self.assertEqual(self.rows(), [['same', 'payload']])
+
+    def test_second_witness_fails_closed_without_writes(self):
+        self.assertEqual(m.request(self.p, self.w1, 'a', 'x'), 'APPLIED')
+        self.assertEqual(m.request(self.p, self.w2, 'b', 'y'), 'UNKNOWN')
+        self.assertEqual(self.rows(), [['a', 'x']])
+        self.assertTrue(audit(self.p, self.w1))
+
+
+class StatusNotException(unittest.TestCase):
+    """THOTH 7805788191 finding 2: swapped or foreign stores return a status."""
+    def test_swapped_and_foreign_stores(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        root = Path(t.name); p, w, f = str(root/'p'), str(root/'w'), str(root/'f')
+        setup(p, w)
+        with closing(sqlite3.connect(f)) as d, d:
+            d.execute('CREATE TABLE other(x)')
+        open(str(root/'empty'), 'wb').close()
+        for a, b in ((w, p), (f, w), (p, f), (str(root/'empty'), w)):
+            with self.subTest(a=a, b=b):
+                self.assertEqual(m.request(a, b, 'x', 'y'), 'INVALID_STORE')
+        self.assertFalse(Path(p + '.lock').exists())
+        self.assertEqual(m.request(p, w, 'x', 'y'), 'APPLIED')
+
+
+if __name__ == '__main__': unittest.main(verbosity=2)
