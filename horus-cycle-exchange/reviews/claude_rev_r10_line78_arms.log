@@ -1,0 +1,23 @@
+subject blob ce527db0888569b4166c2aeb37d451a6b750b506 == pinned
+subject line 78: check((key,'release-v1') not in scoped,'scoped cache aliases contracts')
+
+== arms ==
+  A    exit=0   
+  B    exit=1   RuntimeError: comparison mismatch
+  C    exit=0   
+  C2   exit=1   RuntimeError: comparison mismatch
+  D    exit=1   RuntimeError: scoped cache aliases contracts
+  D2   exit=1   RuntimeError: scoped cache aliases contracts
+
+== verdicts ==
+  PASS  A: unmutated probe passes   [exit 0]
+  PASS  D: the fixture mutation DOES fire line 78 — the arms are not inert   [exit 1]
+  PASS  D2: the prior review's arm C4d does fire line 78, as its table says   [RuntimeError: scoped cache aliases contracts]
+  PASS  D2: and C4d rewrites the certificate's own literal, not the system under test   [scoped={(key,'stock-v1'):cache[key]}]
+  PASS  B: the aliasing defect is caught by something   [exit 1]
+  PASS  B: and it is NOT line 78 that catches it   [RuntimeError: comparison mismatch]
+  PASS  C: deleting line 78 changes neither exit nor output of the clean run
+  PASS  C2: deleting line 78 changes nothing about catching the aliasing defect either
+
+FAILS 0
+CONCLUSION: line 78 is reachable and evaluated (D), but no mutation of the system it names can falsify it (B, C, C2); its subject is a one-element literal the probe builds itself.
