@@ -1,0 +1,8 @@
+test_alias_race (test_hermuz_r31_identity_path_guard.CanonicalStore.test_alias_race) ... ok
+test_canonical_identity (test_hermuz_r31_identity_path_guard.CanonicalStore.test_canonical_identity) ... ok
+test_refuse_ambiguous_or_missing_stores (test_hermuz_r31_identity_path_guard.CanonicalStore.test_refuse_ambiguous_or_missing_stores) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.061s
+
+OK
