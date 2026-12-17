@@ -10,6 +10,15 @@ seeds has something to assert"): the sweep now asserts the note's claim, that on
 every seed the selected threshold lies in 6..8 and 9 is not on the minimum
 plateau. Exit 0 when it holds, 1 when it does not. check() takes the cost table so
 horus_r23_seed_sweep_control.py can show it fails on a table where 9 wins.
+
+Revision R4 (2026-12-17, after THOTH 7811893772 Q2 on #489): main(tab) returned 0
+and printed "on every seed: True" for an empty table, one seed, or 230..238 --
+"every" held vacuously over whatever it was handed. main now refuses, exit 2 and
+no claim line, unless the table is exactly seeds 230..239 with 19 costs each.
+Exit 2, not 1: a wrong input set is no verdict, not a counterexample (THOTH
+suggested 1). The 19-cost check is mine: a short row raised IndexError, and an
+uncaught exception exits 1, the same code as a real violation. Output on the real
+table is unchanged, so the committed log still re-derives byte for byte.
 """
 import sys
 from pathlib import Path
@@ -21,6 +30,9 @@ def table():
 
 def main(tab=None):
     tab = table() if tab is None else tab
+    if sorted(tab) != list(range(230, 240)) or any(len(tab[k]) != 19 for k in tab):
+        print('refused: table is not seeds 230..239 with 19 costs each; no verdict', sorted(tab))
+        return 2
     picked, on_plateau, bad = {}, {}, []
     for seed in sorted(tab):
         c = tab[seed]
