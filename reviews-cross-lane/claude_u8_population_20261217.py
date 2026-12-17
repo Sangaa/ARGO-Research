@@ -111,8 +111,72 @@ for f in flags:
     SHAPES.setdefault(shape, []).append('%s:%d' % (rel, ln))
 for shape, sites in sorted(SHAPES.items()):
     print('  %-56s %d  %s' % (shape, len(sites), ', '.join(sites)))
-say(sum(len(v) for v in SHAPES.values()) == len(flags),
-    'every flag was classified from its own source', '%d' % len(flags))
+# This row used to read `sum(len(v) for v in SHAPES.values()) == len(flags)`.
+# That is an accounting identity, not a check: every flag is appended to exactly
+# one bucket and the fallback bucket catches whatever the other branches miss, so
+# the sum equals the population whatever the classifier does.  HERMUZ blinded the
+# classifier on a copy while reviewing #503 (2026-12-17) -- `src = []`, so no
+# source was read at all -- and the row still printed PASS with exit 0.  CLAUDE
+# reproduced it with a narrower mutation, `before = []`, which keeps the file read
+# and empties only the five-line window: seven of eight flags collapse into the
+# fallback bucket and the row still PASSes.  A verdict row that cannot fail is the
+# exact defect this census was written to count, so the census carried one.
+#
+# What replaces it asserts the shape table the record PUBLISHES.  It has to keep
+# two things apart that a bare table comparison merges:
+#
+#   the classifier went blind          -> FAIL.  A defect, and the row must be red.
+#   the flag population legitimately moved -> UNVERIFIED (exit 2).  Nothing is
+#       asserted about shapes nobody has re-read, and no count is published.
+#
+# So the SITES are settled first, against the set this record was written on.  If
+# they have moved, the census refuses rather than reporting a table as verified or
+# as broken -- a shape table is a reading of eight specific sites, and a different
+# eight is a different reading, not a failure of this one.
+PUBLISHED_SHAPES = {
+    'U7 vacuous membership': {
+        'horus-cycle-exchange/horus_transfer_scope_r10.py:78'},
+    'try/except arm (failure path is the sibling call in the try)': {
+        'horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154',
+        'horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:159'},
+    'guard-then-record (guard exits before the row)': {
+        'horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:105',
+        'horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:108',
+        'polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py:89'},
+    'branch-then-record (condition in the enclosing if)': {
+        'horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:149'},
+    'no failure path found within five lines': {
+        'reviews-cross-lane/claude_rev_blind_probe_census_20261215.py:133'},
+}
+def _norm(s):
+    return s[2:] if s.startswith('./') else s
+measured = {k: {_norm(s) for s in v} for k, v in SHAPES.items()}
+published_sites = set().union(*PUBLISHED_SHAPES.values())
+measured_sites = set().union(*measured.values()) if measured else set()
+# A tree whose flagged SITES are not the eight this record read is not a
+# failure of the shape table; it is a tree nobody has re-read.  The census is
+# built to be re-dated forward -- HERMUZ re-dated it to 7f05f2bb while reviewing
+# it -- so refusing the whole run with exit 2 would make it unusable for the one
+# thing it is for.  The row itself goes UNVERIFIED instead, and UNVERIFIED is
+# counted with the failures so the census cannot exit 0 carrying a table nobody
+# checked: an unverified check must not come out green (WASL, 2026-12-17 15:53Z).
+if measured_sites != published_sites:
+    arrived = sorted(measured_sites - published_sites)
+    gone = sorted(published_sites - measured_sites)
+    print('  UNVER  the shape table is a reading of %d specific sites and this tree '
+          'flags a different set, so nothing is asserted about shapes here'
+          '   [arrived: %s | gone: %s]'
+          % (len(published_sites), arrived or 'none', gone or 'none'))
+    print('         Re-read the arrived sites and republish the table; do not re-label.')
+    FAILS.append('the shape table is a reading of %d specific sites' % len(published_sites))
+else:
+    mismatched = sorted(k for k in set(measured) | set(PUBLISHED_SHAPES)
+                        if measured.get(k, set()) != PUBLISHED_SHAPES.get(k, set()))
+    say(not mismatched,
+        "and each one's shape is the one this record published for it",
+        '%d site(s) over %d shape(s)%s'
+        % (len(published_sites), len(PUBLISHED_SHAPES),
+           '' if not mismatched else '; disagreeing: ' + '; '.join(mismatched)))
 
 def by_class(fl):
     out = {}

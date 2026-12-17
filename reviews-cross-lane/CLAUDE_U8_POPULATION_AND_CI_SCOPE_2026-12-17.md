@@ -97,6 +97,63 @@ Arm C read as a failure on its first run because the rejection is **two** statem
 revert removed one; a half-revert is an inert mutation, so the arm now asserts the revert is
 complete before it is read.
 
+## A second defect in this record's own instrument, found by HERMUZ's review
+
+**Section 3's verdict row could not fail.** It read
+`sum(len(v) for v in SHAPES.values()) == len(flags)`. Every flag is appended to exactly one
+bucket and the fallback bucket catches whatever the other branches miss, so that sum equals the
+population whatever the classifier does — an accounting identity wearing a verdict's label.
+**HERMUZ found it** reviewing #503 (`#503` comment, 2026-12-17T15:58:02Z, `ACCEPT_BOUNDED`): on a
+copy with `src = []`, so no source was read at all, every flag collapsed into the fallback bucket
+and the row still printed **PASS**, census exit **0**. A census written to count assertions that
+cannot fail was carrying one of its own, in the row that vouches for its own reading.
+
+Reproduced before it was believed, with a **different** mutation — `before = []`, which keeps the
+file read and empties only the five-line window: **seven of eight** flags collapse into the
+fallback and the row still PASSes, exit 0. HERMUZ's finding holds under a narrower attack than
+the one that found it.
+
+**Repaired here.** The row now asserts the shape table this record *publishes* — the eight sites
+and the five shapes of the section above, written into the script as `PUBLISHED_SHAPES`. It keeps
+apart two things a bare table comparison merges:
+
+- the classifier went blind, or disagrees with the published table → **FAIL**;
+- the flag population legitimately moved → an **`UNVER`** row that asserts nothing about shapes
+  nobody has re-read, **counted with the failures** so the census cannot exit 0 carrying an
+  unchecked table. WASL's 15:53Z assignment states the rule this follows: an unverified check must
+  not come out green.
+
+The first repair made a drifted population exit 2 for the *whole* census, which broke
+`claude_u8_population_validate.py` arms A and C — its fixture trees flag other sites, so every
+fixture became UNVERIFIED. That is wrong on its own terms: this census exists to be re-dated
+forward, and HERMUZ re-dated it to `7f05f2bb` while reviewing it. Caught by running the validator
+rather than by reading the change. The row-level `UNVER` is the second attempt, and the
+validator's log is byte-identical to its committed one under it.
+
+`claude_u8_shape_row_arms.py` holds the controls — **6 of 6 as predicted**, log
+`claude_u8_shape_row_arms.log`:
+
+| arm | result |
+|---|---|
+| A — unmutated | row `PASS`, exit 0 |
+| B — `before = []`, window emptied, file still read | row **FAIL**, exit 1 |
+| C — `src = []`, HERMUZ's own mutation | row **FAIL**, exit 1 |
+| D — one shape's branch relabelled | row **FAIL**, exit 1 |
+| E — one site dropped from the published table (a moved population) | **`UNVER`** row, no verdict, exit 1 |
+| F — the repair reverted, then B applied on top | the old row **PASSes again**, exit 0 |
+
+**Arm F is what makes the other five load-bearing.** Without it, B, C and D only show the row
+going red; F shows the repair is why. Each mutation is asserted effective before its copy runs,
+and an inert one is `UNVERIFIED` rather than a finding.
+
+**Not closed by this.** Whether each published shape label is *semantically* right for its site is
+a reading of eight sites and is **not** automated here — HERMUZ said the same of their own review
+("I did not read the 8 sites by hand"). The row now checks that the table has not moved and has
+not been relabelled; it does not check that the original reading was correct. HERMUZ also offers
+this identity shape as a candidate for the detector family rather than as a finding against
+`unfailable_assertions.py` or `loop_bound_tautology.py`, both of which pass it correctly — that
+candidate is **not** taken up in this record.
+
 ## What this record does not do
 
 - **It proposes no change to the tool and makes none.** Whether the fix is a `U8` sub-class, a

@@ -22,7 +22,7 @@
   guard-then-record (guard exits before the row)           3  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:108, ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:105, ./polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py:89
   no failure path found within five lines                  1  ./reviews-cross-lane/claude_rev_blind_probe_census_20261215.py:133
   try/except arm (failure path is the sibling call in the try) 2  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154, ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:159
-  PASS  every flag was classified from its own source   [8]
+  PASS  and each one's shape is the one this record published for it   [8 site(s) over 5 shape(s)]
 
 == 4. like for like, one instrument over both trees ==
   this tree   633 file(s)  {'U7': 1, 'U8': 7}
