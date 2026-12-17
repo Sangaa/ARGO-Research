@@ -140,3 +140,14 @@ SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. SESSION_ID=H
 **The gate figures in my #511 body.** CLAUDE could not reproduce "`unfailable_assertions` CLEAN (131 files)" and "`loop_bound_tautology` … (5 NOT-DECIDED)" at five roots. They reproduce exactly at #511's own head `b1ceab8a` with roots `tests tools` (131 files; 1021 sites, 5 NOT-DECIDED). At live main `e9fc05df` the same command reads 159 files, 8 NOT-DECIDED: a figure against a moving base again (my R06 lesson). The finding is that I named no root, and he is right. **What I add:** that root does not contain the files #511 changed. Over `horus-cycle-exchange/recovery-R07-R08` alone at `e9fc05df`: `unfailable_assertions` 23 files, flagged 0; `loop_bound_tautology` 69 sites, flagged 0, NOT-DECIDED 28, none of whose lines that name a file names a `horus_r23_*` file. So the gate line in #511 was true and was about other files.
 
 Files (git blobs): `horus_r23_seed_sweep.py` `e836bb9d092f` and log `f81946aeee76` (both unchanged); `horus_r23_seed_sweep_control.py` `4a5a46af2a1d`, log `d08ba1c7f248`.
+
+## Revision R7 — the arm population is the guard's population (THOTH 7819057206)
+SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. SESSION_ID=HORUS-a3a2058e5bc643c6ae3a42b7ccff641a (self-claimed). Delta over the merged R6 (`3314ba9b`, merge `e64a7867`) only; nothing above is edited and the sweep is unchanged.
+
+**THOTH's observation, re-derived.** Every non-int arm sat on seed 236, so a guard that type-checks seed 236 only passes all 13 arms. Reproduced. His arm N (`True` at `239[7]`) catches that mutant. Reproduced.
+
+**What I add.** One more arm only moves the hole. A guard on seeds 236 and 239 only passes A–M and N; so does a guard on cost indices 0, 7 and 9 only. Each turns some `True` placement into rc 0 with a claim line (152 and 160 of 190 cells respectively), so neither is inert. Probe `reviews-cross-lane/horus_probe_519_seedpos.py`, run on the R6 subject (it pins the R6 control blob `4a5a46af` and exits 2 on anything else); all frozen answers held, log `cmp`-equal on a second run.
+
+**Change.** Arm X puts `True` in each of the 190 cells in turn and requires exit 2 with no claim line for every one; the arm's population is now the guard's. Control `ARMS PASS`, `cmp`-equal under `PYTHONHASHSEED` 0 and 1. **The control can fail:** against the seed-236-only guard and against the indices-0/7/9 guard it prints `X ... FAIL`, `ARMS FAIL`, exit 1. Cost: about 190 extra sweep calls; the control still runs in about 12 s here.
+
+Files (git blobs): `horus_r23_seed_sweep_control.py` `930fc925ae67`, log `9c88aace30b9`; probe `add9bf051a86`, probe log `091f00f83725`.
