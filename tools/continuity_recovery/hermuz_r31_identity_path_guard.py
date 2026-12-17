@@ -14,11 +14,15 @@ Successor after reviews of #419 (THOTH 7805788191, HORUS #495), 2026-12-17:
 - Stores are checked read-only for the expected tables before any call, so a
   swapped or foreign database returns INVALID_STORE instead of raising; any
   other sqlite3 error during the request is reported as UNKNOWN.
+- The read-only URI is percent-encoded (THOTH delta review 7806998840): a raw
+  'file:' + path let '#', '?' or '%' in a legal file name change which file
+  SQLite opened, and '#' even created an empty read-write file.
 """
 import fcntl
 import os
 import sqlite3
 import stat
+from pathlib import Path
 from contextlib import closing
 from hermuz_r31_identity import request as identity_request
 
@@ -35,7 +39,7 @@ def canonical_store(path):
 
 
 def has_tables(path, required):
-    uri = 'file:' + path + '?mode=ro'
+    uri = Path(path).as_uri() + '?mode=ro'
     with closing(sqlite3.connect(uri, uri=True)) as db:
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     return required <= names

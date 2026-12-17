@@ -126,4 +126,28 @@ class StatusNotException(unittest.TestCase):
         self.assertEqual(m.request(p, w, 'x', 'y'), 'APPLIED')
 
 
+
+class UriSafeNames(unittest.TestCase):
+    """THOTH 7806998840: URI syntax characters in legal file names."""
+    def test_hash_question_percent_names(self):
+        for name in ('p#1', 'p?x', 'p%41'):
+            with self.subTest(name=name):
+                t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+                root = Path(t.name); p, w = str(root/name), str(root/(name + '-w'))
+                setup(p, w)
+                before = sorted(os.listdir(root))
+                self.assertTrue(m.has_tables(p, m.PRIMARY_TABLES))
+                self.assertTrue(m.has_tables(w, m.WITNESS_TABLES))
+                self.assertEqual(sorted(os.listdir(root)), before)
+                self.assertEqual(m.request(p, w, 'x', 'y'), 'APPLIED')
+                self.assertTrue(audit(p, w))
+
+    def test_decoy_beside_hash_name_is_not_admitted(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        root = Path(t.name); setup(str(root/'p'), str(root/'w'))
+        with open(root/'p#1', 'wb'):
+            pass
+        self.assertEqual(m.request(str(root/'p#1'), str(root/'w'), 'x', 'y'), 'INVALID_STORE')
+
+
 if __name__ == '__main__': unittest.main(verbosity=2)
