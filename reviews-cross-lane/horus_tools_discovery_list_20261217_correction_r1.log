@@ -1,0 +1,14 @@
+dir tools: test_*.py rc 0 ran 36 | hermuz_r*.py from root rc 5 ran 0 failures 0 
+dir tools/attempt_recovery: test_*.py rc 5 ran 0 | hermuz_r*.py from root rc 1 ran 94 failures 2 test_crash_after(hermuz_r27.Tests.test_crash_after) test_crash_before(hermuz_r27.Tests.test_crash_before)
+  same suite from inside tools/attempt_recovery: rc 0 ran 94 failures 0
+C2 cwd-dependent R27 failures in the #512 list form: REPRODUCED
+dir tools/authorization_recovery: test_*.py rc 0 ran 20 | hermuz_r*.py from root rc 0 ran 18 failures 0 
+dir tools/cognitive_runtime_pilot: test_*.py rc 0 ran 24 | hermuz_r*.py from root rc 5 ran 0 failures 0 
+dir tools/continuity_recovery: test_*.py rc 0 ran 20 | hermuz_r*.py from root rc 0 ran 11 failures 0 
+dir tools/receiver_recovery: test_*.py rc 5 ran 0 | hermuz_r*.py from root rc 0 ran 4 failures 0 
+populations: test_*.py 100 tests in 14 modules; hermuz_r*.py 127 test executions in 22 modules; shared defining modules 0; directories with only the second population: tools/attempt_recovery tools/receiver_recovery
+C1 second population beside the 100: REPRODUCED
+fixture: two modules rc 0 ran 2 | one renamed rc 0 ran 1 | both renamed rc 5 ran 0
+C3 one rename passes silently, only a whole-directory rename exits 5: REPRODUCED
+C4 control, pinned count passes untouched and fails both renames: REPRODUCED
+RESULT PASS
