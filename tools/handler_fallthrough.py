@@ -312,6 +312,17 @@ def _load_line(root, name):
     return best
 
 
+def _terminating_stmt(s):
+    """An `Expr` call to a known exiter, or a bare `raise`: nothing follows it."""
+    if isinstance(s, ast.Raise):
+        return True
+    if isinstance(s, ast.Expr):
+        nm = _call_name(s.value)
+        return nm is not None and (nm in EXITERS
+                                   or (nm[0] == '' and nm[1] in BARE_EXITERS))
+    return False
+
+
 def _first_live_read(stmts, name):
     """Line where `name` is first read while the `try`'s binding still stands.
 
@@ -349,6 +360,13 @@ def _first_live_read(stmts, name):
             found = _load_line(s, name)
             if found is not None:
                 return found
+        if _terminating_stmt(s):
+            # `sys.exit(2)` in the continuation makes every later read
+            # unreachable; its own arguments were already scanned above.
+            # Measured FALSE POSITIVE of this tool's fourth revision, reported by
+            # an external reviewer on PR #474 and reproduced before it was
+            # accepted, 2026-12-17.
+            return None
     return None
 
 
@@ -374,18 +392,35 @@ def _is_generator(fn):
     return False
 
 
-def _contains_return(fn):
-    """A `return` on any path of this function, nested definitions excluded."""
-    stack = list(fn.body)
+def _returns_to_caller(fn):
+    """Can this function hand control BACK to its caller?
+
+    'yes' / 'no' / 'undecided'. A `return` whose expression is itself a
+    terminating call never reaches the caller, because Python evaluates the
+    expression first: `return sys.exit(2)` raises SystemExit. Treating every
+    `return` as a hand-back was a measured FALSE POSITIVE of this tool's fourth
+    revision, reported by an external reviewer on PR #474 and reproduced before
+    it was accepted, 2026-12-17.
+    """
+    stack, verdict = list(fn.body), 'no'
     while stack:
         n = stack.pop()
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
         if isinstance(n, ast.Return):
-            return True
+            if n.value is None:
+                return 'yes'
+            name = _call_name(n.value)
+            if name is not None and (name in EXITERS
+                                     or (name[0] == '' and name[1] in BARE_EXITERS)):
+                pass                            # evaluated first; never returns
+            elif isinstance(n.value, ast.Call):
+                verdict = 'undecided'           # an unresolved call may exit
+            else:
+                return 'yes'
         for child in ast.iter_child_nodes(n):
             stack.append(child)
-    return False
+    return verdict
 
 
 def _has_break(loop):
@@ -466,8 +501,12 @@ class Terminates:
         # exits: `if not fatal: return` followed by `sys.exit(2)` returns to its
         # caller whenever `fatal` is false. Reported by an external reviewer on
         # PR #474 and reproduced before it was accepted, 2026-12-17.
-        if _contains_return(fn):
+        back = _returns_to_caller(fn)
+        if back == 'yes':
             self.memo[key] = FALLS
+            return self.memo[key]
+        if back == 'undecided':
+            self.memo[key] = UNDECIDED
             return self.memo[key]
         self.memo[key] = self.block(fn.body, stack + (fname,), ret_leaves=False)
         return self.memo[key]
@@ -488,6 +527,11 @@ class Terminates:
         if isinstance(s, ast.Raise):
             return LEAVES
         if isinstance(s, (ast.Return, ast.Continue, ast.Break)):
+            if isinstance(s, ast.Return) and s.value is not None:
+                # `return sys.exit(2)` evaluates the exit first, so it leaves
+                # even when a plain `return` would hand control back.
+                if self._exits_via_call(s.value, stack) == LEAVES:
+                    return LEAVES
             return LEAVES if ret_leaves else FALLS
         if isinstance(s, ast.Expr):
             return self._exits_via_call(s.value, stack)

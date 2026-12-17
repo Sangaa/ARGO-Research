@@ -301,6 +301,30 @@ def go(p):
             raise RuntimeError('no fallback')
     return tree
 ''', None),
+    # Fourth review round on PR #474, 2026-12-17. Two findings, both FALSE
+    # flags -- the silence class is now declared scope, so what remains is this
+    # direction. Each reproduced before it was accepted.
+    ('safe_return_of_exit_call.py', '''
+import sys
+def refuse():
+    return sys.exit(2)
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refuse()
+    return tree
+''', None),
+    ('safe_exit_in_continuation.py', '''
+import sys
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        pass
+    sys.exit(2)
+    return tree
+''', None),
     ('safe_comprehension_target_only.py', '''
 import ast
 def go(p, keys):
