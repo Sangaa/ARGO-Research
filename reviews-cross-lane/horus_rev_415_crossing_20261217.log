@@ -1,0 +1,7 @@
+X1 old head (the one I reviewed) raises on some tags       ok   579 of 1505
+X2 new head never raises                                   ok   
+X3 equal to archived R11 wherever it returns               ok   equal 926 differ 0
+X4 every refused tag leaves the ledger empty               ok   
+X5 correct tag RESERVED then REPLAY                        ok   ['RESERVED', 'REPLAY']
+X6 shaped_tag == #405 rule on every tag                    ok   
+RESULT PASS, 0 failed
