@@ -65,8 +65,11 @@ def run(cwd, *args):
 def main() -> int:
     bad = []
 
+    ran = []
+
     def check(label, got, want):
         ok = got == want
+        ran.append(label)
         print('  %s %-56s %s' % ('ok  ' if ok else 'FAIL', label, got))
         if not ok:
             bad.append('%s: got %r wanted %r' % (label, got, want))
@@ -140,7 +143,120 @@ def main() -> int:
     check('a repository with no origin/main: exit', rc, 2)
     check('  ... and says UNVERIFIED', 'UNVERIFIED' in out, True)
 
-    total = 20
+
+    # ------------------------------------------------------------------
+    # A verdict needs something to have been read. Each case below is a
+    # population that gives the tool nothing, or gives it less than it
+    # appears to; before 2026-12-16 every one of them answered CLEAR / 0.
+    # ------------------------------------------------------------------
+    print('\na population that gave it nothing is not a clear result')
+
+    # 1. a clone that was only ever given one branch. The remote HAS others;
+    #    this clone cannot see them, and the ref count alone cannot say so.
+    src = build({'branch_file': 'a.py', 'main_file': 'a.py'})
+    up = git(src, 'remote', 'get-url', 'origin').strip()
+    narrow = pathlib.Path(tempfile.mkdtemp()) / 'narrow'
+    git(narrow.parent, 'clone', '-q', '--single-branch', '-b', 'main', up, str(narrow))
+    rc, out = run(narrow, '--hours=0')
+    check('a single-branch clone cannot report an absence: exit', rc, 2)
+    check('  ... and names the refspec as the reason',
+          'fetch refspec' in out and 'UNVERIFIED' in out, True)
+
+    # 2. a shallow clone. Its refspec IS a wildcard, so arm 1 would pass it;
+    #    this is the arm that caught the case the review actually reported.
+    #    The remote must hold no OTHER branch, or the scan has something to
+    #    compare and never reaches the empty-population path at all -- the
+    #    first version of this arm made exactly that mistake and was recorded
+    #    as a bad fixture rather than as a missing guard.
+    shsrc = build({'branch_file': 'a.py'})
+    git(shsrc, 'push', '-q', 'origin', '--delete', 'feature')
+    shup = git(shsrc, 'remote', 'get-url', 'origin').strip()
+    shallow = pathlib.Path(tempfile.mkdtemp()) / 'shallow'
+    #    `--depth` is IGNORED for a plain local path -- git says so on stderr
+    #    and clones in full -- so the URL must be file://. The second bad
+    #    fixture for this one arm; both are recorded rather than tidied away.
+    git(shallow.parent, 'clone', '-q', '--depth', '1', '--no-single-branch',
+        '-b', 'main', 'file://' + shup, str(shallow))
+    rc, out = run(shallow, '--hours=0')
+    check('a shallow clone cannot report an absence: exit', rc, 2)
+    check('  ... and names shallowness as the reason', 'shallow' in out, True)
+
+    # 3. the over-refusal control. A remote that genuinely holds one branch,
+    #    fetched with a wildcard into a full clone, must still answer CLEAR.
+    #    An earlier version of this repair read the ref count alone and failed
+    #    exactly here, which is how the blunt discriminator was found.
+    #    (Also covered above by 'with no branches left at all'.)
+    solo = build({'branch_file': 'a.py'})
+    git(solo, 'push', '-q', 'origin', '--delete', 'feature')
+    git(solo, 'fetch', '-q', 'origin', '--prune')
+    rc, out = run(solo, '--hours=0')
+    check('a remote that really has one branch still answers: exit', rc, 0)
+    check('  ... and says CLEAR', 'PARALLEL_SURFACE=CLEAR' in out, True)
+
+    # 4. a ref nobody can compare. It must leave the denominator rather than
+    #    be counted into a clear one.
+    orph = build({'branch_file': 'a.py'})
+    git(orph, 'checkout', '-q', '--orphan', 'stranger')
+    git(orph, 'rm', '-q', '-rf', '.')
+    (orph / 'z.py').write_text('z\n')
+    git(orph, 'add', '-A')
+    git(orph, 'commit', '-q', '-m', 'unrelated history')
+    git(orph, 'push', '-q', 'origin', 'stranger')
+    git(orph, 'checkout', '-q', 'main')
+    git(orph, 'fetch', '-q', 'origin')
+    rc, out = run(orph, '--hours=0')
+    check('an unreadable ref is not counted into a clear verdict: exit', rc, 2)
+    check('  ... the verdict is UNVERIFIED',
+          'PARALLEL_SURFACE=UNVERIFIED' in out, True)
+    check('  ... and the denominator counts only what was examined',
+          'of 1 examined branch(es)' in out, True)
+    check('  ... and the unreadable ref is named',
+          'origin/stranger' in out, True)
+
+    # 5. a collision found is real whoever else could not be read, so an
+    #    unreadable sibling must NOT soften BUSY into a refusal.
+    both = build({'branch_file': 'a.py', 'main_file': 'a.py'})
+    git(both, 'checkout', '-q', '--orphan', 'stranger')
+    git(both, 'rm', '-q', '-rf', '.')
+    (both / 'z.py').write_text('z\n')
+    git(both, 'add', '-A')
+    git(both, 'commit', '-q', '-m', 'unrelated history')
+    git(both, 'push', '-q', 'origin', 'stranger')
+    git(both, 'checkout', '-q', 'main')
+    git(both, 'fetch', '-q', 'origin')
+    rc, out = run(both, '--hours=0')
+    check('a real collision still exits 1 beside an unreadable ref', rc, 1)
+    check('  ... and the verdict stays BUSY',
+          'PARALLEL_SURFACE=BUSY' in out, True)
+
+    # 5b. the same rule in the before-you-start mode, which reads the same
+    #     branches and used to print "nobody else has touched it  ok" over a
+    #     branch it could not read.
+    #     'b.py' will not do: the fixture's base commit created it, so it
+    #     is recent on main and the path reads BUSY for an honest reason.
+    rc, out = run(both, '--files', 'untouched.py')
+    check('--files over an unreadable branch does not say ok: exit', rc, 2)
+    check('  ... the verdict is UNVERIFIED',
+          'PARALLEL_SURFACE=UNVERIFIED' in out, True)
+    check('  ... and it does not claim nobody has touched it',
+          'nobody else has touched it recently  ok' in out, False)
+
+    # 6. git short-names refs/remotes/origin/HEAD as plain 'origin', so the
+    #    skip entry 'origin/HEAD' never matched and the alias was scanned as a
+    #    branch -- which is what made an empty clone read '0 of 1 branch(es)'.
+    alias = build({'branch_file': 'a.py'})
+    git(alias, 'push', '-q', 'origin', '--delete', 'feature')
+    git(alias, 'fetch', '-q', 'origin', '--prune')
+    git(alias, 'symbolic-ref', 'refs/remotes/origin/HEAD',
+        'refs/remotes/origin/main')
+    rc, out = run(alias, '--hours=0')
+    check('the origin/HEAD alias is not scanned as a branch',
+          'of 1 branch(es)' not in out and 'of 1 examined' not in out, True)
+
+    # Derived from the checks this run actually made. A constant typed here
+    # against today's table is not a control: it passes identically whether it
+    # was derived or guessed, right up until the table moves.
+    total = len(ran)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
     print('SCOPE: that the tool separates a shared file from an unshared one on')
     print('  these fixtures, honours its recency window, and refuses bad input.')

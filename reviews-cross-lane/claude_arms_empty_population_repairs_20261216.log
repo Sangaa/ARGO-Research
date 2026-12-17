@@ -1,0 +1,27 @@
+python 3.13.18
+tools under test: tools
+
+[PASS] baseline self_observation_validate.py       exit 0
+[PASS] baseline parallel_surface_validate.py       exit 0
+
+[PASS] an empty record list is described as rows refused as unreadable VALIDATOR GOES RED (exit=1)
+[PASS] a wholly unreadable file is passed again                       VALIDATOR GOES RED (exit=1)
+[PASS] the denominator counts what was offered, not what was weighed  VALIDATOR GOES RED (exit=1)
+[PASS] the origin/HEAD alias is scanned as a branch again             VALIDATOR GOES RED (exit=1)
+[PASS] a clone that cannot see branches reports their absence again   VALIDATOR GOES RED (exit=1)
+[PASS] an unreadable ref is counted into a clear verdict again        VALIDATOR GOES RED (exit=1)
+[PASS] the branch scan exits 0 over an unreadable population again    VALIDATOR GOES RED (exit=1)
+[PASS] --files drops an unreadable branch silently again              VALIDATOR GOES RED (exit=1)
+[PASS] --files calls an unreadable branch "nobody has touched it" again VALIDATOR GOES RED (exit=1)
+
+REVERT_ARMS 9 of 9 repairs are guarded by a validator that fails without them
+
+the total a validator declares must equal the rows it printed
+[PASS] self_observation_validate.py                   declared 32, printed 32
+[PASS] parallel_surface_validate.py                   declared 37, printed 37
+[PASS] a typed total with the table moved: validator exit 0, declared 32, printed 33
+       the validator stays green and this external check does not; that asymmetry IS the finding, not a failure of either
+
+EXTERNAL_TOTAL_CHECK PASS
+SCOPE: that each listed change is load-bearing in its validator. NOT that
+  the repairs are complete, and not a claim about any guard not listed here.

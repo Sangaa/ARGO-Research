@@ -8,10 +8,38 @@ read as a subject.
 
     python3 -I tools/self_observation_validate.py
 """
+import io
 import pathlib
 import subprocess
 import sys
 import tempfile
+
+
+class _CountingOut(io.TextIOBase):
+    """Tee stdout and count the result rows that actually printed.
+
+    The total used to be typed as an arithmetic expression ending in a bare
+    constant. A constant typed against today's table is not a control: it
+    passes identically whether it was derived or guessed, and goes silently
+    wrong the moment a case is added -- which is how it went wrong here, on
+    the same day the house wrote that rule down. This counts instead.
+    """
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.rows = 0
+        self._buf = ''
+
+    def write(self, text):
+        self._buf += text
+        while '\n' in self._buf:
+            line, self._buf = self._buf.split('\n', 1)
+            if line[:6] in ('  ok  ', '  FAIL'):
+                self.rows += 1
+        return self.inner.write(text)
+
+    def flush(self):
+        return self.inner.flush()
 
 TOOL = pathlib.Path(__file__).resolve().parent / 'self_observation.py'
 sys.path.insert(0, str(TOOL.parent))
@@ -66,6 +94,8 @@ REFUSALS = [
 
 def main() -> int:
     bad = []
+    counted = _CountingOut(sys.stdout)
+    sys.stdout = counted
 
     print('classify -- one row per branch')
     for label, kw, want in CASES:
@@ -185,6 +215,57 @@ def main() -> int:
         if not ok:
             bad.append(label)
 
+    # A verdict needs something to have been weighed. Before 2026-12-16 each
+    # case below answered PASS / 0 -- a clean result over a population that
+    # gave the tool nothing. The two older siblings in this directory already
+    # answer an empty root UNVERIFIED / 2; this brings the newest into line.
+    print('\na population that gave it nothing is not a clean result')
+    (d / 'empty.json').write_text('[]', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'empty.json')],
+                       capture_output=True, text=True, timeout=120)
+    # Exit 2 alone is subsumed by the no-record-weighed guard below, so the
+    # message is asserted too: an empty file must not be described as rows
+    # that were refused as unreadable. Measured, after an arm of mine found
+    # the exit code identical with the early return taken out.
+    ok = (r.returncode == 2 and 'UNVERIFIED' in r.stdout
+          and 'held no record' in r.stdout
+          and 'refused as unreadable' not in r.stdout)
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'an empty record list is refused, and said to be empty',
+                                  r.returncode))
+    if not ok:
+        bad.append('empty record list passed or mis-described')
+
+    (d / 'unreadable.json').write_text('[1, 2, 3]', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(TOOL),
+                        str(d / 'unreadable.json'), 'runtime'],
+                       capture_output=True, text=True, timeout=120)
+    ok = (r.returncode == 2
+          and 'SELF_OBSERVATION=UNVERIFIED' in r.stdout
+          and r.stdout.count('UNVERIFIED: a record must be a mapping') == 3)
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'every row refused is refused overall too',
+                                  r.returncode))
+    if not ok:
+        bad.append('wholly unreadable file passed')
+
+    # A partial refusal must still reach a verdict, over the honest
+    # denominator, and must say how much it could not read. Refusing here too
+    # would be the opposite error: a real overclaim going unreported.
+    (d / 'mixed.json').write_text(
+        '[{"outcome":"X","evidence_id":"runtime-pre-dispatch:pay",'
+        '"authoritative":true}, 7]', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'mixed.json'),
+                        'runtime'], capture_output=True, text=True, timeout=120)
+    ok = (r.returncode == 1
+          and 'of 1 weighed record(s)' in r.stdout
+          and '1 refused as unreadable' in r.stdout)
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'a partial refusal still reports, over what it weighed',
+                                  r.returncode))
+    if not ok:
+        bad.append('partial refusal mis-reported')
+
     # And a file of real rows must come back FAIL with an exact exit code.
     (d / 'rows.json').write_text(
         '[{"outcome":"X","evidence_id":"runtime-pre-dispatch:pay",'
@@ -198,7 +279,12 @@ def main() -> int:
     if not ok:
         bad.append('overclaiming row not reported')
 
-    total = (len(CASES) + len(REFUSALS) + len(pairs) + len(rows) + len(cli) + 9)
+    sys.stdout = counted.inner
+    total = counted.rows
+    if total < len(CASES) + len(REFUSALS):
+        print('  FAIL fewer rows were counted than the tables hold')
+        bad.append('row counter is not tracking the cases')
+        total = len(CASES) + len(REFUSALS)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
     print('SCOPE: that the tool separates these provenance cases on these')
     print('  fixtures and refuses the malformed ones. NOT that a named observer')

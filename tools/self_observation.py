@@ -213,18 +213,43 @@ def main(argv) -> int:
         return 2
     rows = data if isinstance(data, list) else [data]
     asserted_by = argv[2] if len(argv) > 2 else 'unknown-component'
+
+    # A verdict needs something to have been weighed. An empty file and a file
+    # of records this tool could not read are both populations that gave it
+    # nothing, and PASS over nothing is the defect the older siblings in this
+    # directory already answer with UNVERIFIED/2.
+    if not rows:
+        print('UNVERIFIED: %s held no record, so no provenance was weighed. '
+              'This is not a clean result.' % argv[1])
+        return 2
+
     over = 0
+    weighed = 0
+    refused = 0
     for i, row in enumerate(rows):
         try:
             got = audit(row, asserted_by)
         except ProvenanceError as exc:
             print('  [%d] UNVERIFIED: %s' % (i, exc))
+            refused += 1
             continue
+        weighed += 1
         flag = 'OVERCLAIM' if got['overclaimed'] else 'ok       '
         over += int(got['overclaimed'])
         print('  [%d] %s supported=%-14s %s' % (i, flag, got['supported'], got['why']))
-    print('\nSELF_OBSERVATION=%s (%d of %d record(s) claim more than their '
-          'provenance carries)' % ('FAIL' if over else 'PASS', over, len(rows)))
+
+    if not weighed:
+        print('\nSELF_OBSERVATION=UNVERIFIED (all %d record(s) were refused as '
+              'unreadable, so no provenance was weighed. This is not a clean '
+              'result.)' % refused)
+        return 2
+
+    # The denominator is what was WEIGHED, not what was offered; a refusal is
+    # reported beside it rather than folded into it.
+    print('\nSELF_OBSERVATION=%s (%d of %d weighed record(s) claim more than '
+          'their provenance carries%s)'
+          % ('FAIL' if over else 'PASS', over, weighed,
+             '; %d refused as unreadable' % refused if refused else ''))
     return 1 if over else 0
 
 
