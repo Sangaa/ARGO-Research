@@ -25,6 +25,12 @@ it reaches any other -- including the harmless-looking ones.
       falling back to a content lookup. Reverse the order and W10 goes green
       while a stale pin is called a match, which is the only direction of
       error that matters here.
+  W13 the printed tree identity        -> identical on a re-run
+  W14 the same, from an absolute root  -> identical, so a reader can recompute it
+  W15 one file added to the tree       -> identity changes
+      W13-W15 are why a stored log can be replayed at all: print a constant, or
+      print an argument, and W15 goes green while the log claims a tree it
+      never read.
   W11 a claim about a `.log` subject   -> findable, never a mismatch
       From a real defect in this tool: the content index was built from a
       list of eight suffixes, `.log` not among them, and a record naming its
@@ -175,6 +181,35 @@ def main():
                  'MISMATCH=%s (exactly 1 expected): a tool that reads nothing '
                  'reports nothing, and that looks like finding nothing wrong'
                  % count(out, 'MISMATCH')))
+
+    # W13-W15 -- the printed tree identity must be derived from what was read.
+    # A log that states a population without the tree it came from is the defect
+    # this tool exists to find, and the first version of this tool printed its
+    # counts with no identity in them at all.
+    def digest(out):
+        for line in out.splitlines():
+            if line.startswith('TREE_SHA256 '):
+                return line.split()[1]
+        return None
+
+    base = Path(tempfile.mkdtemp()) / 'tree'
+    base.mkdir(parents=True)
+    (base / 'subject.py').write_bytes(BODY)
+    (base / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out_a = run([base])
+    d_a = digest(out_a)
+    rc, out_b = run([base])
+    arms.append(('W13 identity is stable across runs', d_a is not None and d_a == digest(out_b),
+                 rc, (d_a or 'ABSENT')[:16]))
+
+    rc, out_c = run([base.resolve()])
+    arms.append(('W14 identity does not depend on the path given',
+                 d_a == digest(out_c), rc, 'same digest from an absolute root'))
+
+    (base / 'unrelated.txt').write_bytes(b'one more file the run reads\n')
+    rc, out_d = run([base])
+    arms.append(('W15 identity moves when the tree moves', digest(out_d) not in (None, d_a),
+                 rc, 'was %s now %s' % ((d_a or '?')[:8], (digest(out_d) or 'ABSENT')[:8])))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
