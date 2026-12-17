@@ -1,9 +1,9 @@
-== checker: /tmp/claude-0/-home-claude/0929b518-2e42-50c8-839c-1e76d10e55d2/scratchpad/probes/checker_main.py
+== checker: checker_main_ref.py blob 46bbf1d4bd37f83a8dc55dd2ed53936010b8ce87
    W1 `- run: echo hi` + sibling name:          rc=0  RESULT=CLEAN over the 1 candidate(s) scanned.
    W2 `- run: |` block + sibling name:          rc=0  RESULT=CLEAN over the 1 candidate(s) scanned.
    W3 `- name:` first, then run:                rc=1  RESULT=ORPHANED (1 of 1)
    W4 plain fold `run: python3` + continuation  rc=0  RESULT=CLEAN over the 1 candidate(s) scanned.
-== checker: tools/unrun_checkers.py
+== checker: unrun_checkers.py blob 5294ca619cdd6bcd34a772d17bd02ef2e44b3296
    W1 `- run: echo hi` + sibling name:          rc=1  RESULT=ORPHANED (1 of 1)
    W2 `- run: |` block + sibling name:          rc=1  RESULT=ORPHANED (1 of 1)
    W3 `- name:` first, then run:                rc=1  RESULT=ORPHANED (1 of 1)

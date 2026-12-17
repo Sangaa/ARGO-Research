@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Reproduce SEMER's W1-W4 (Research #492 follow-up) against any unrun_checkers.py copy.
-Usage: python3 -I w_fixtures.py <checker.py> [<checker.py> ...]"""
+
+Each checker is identified by its Git blob hash, so the table below is bound to
+the exact bytes measured rather than to a path on one machine. To compare the
+repaired copy against the one on main:
+
+    git show origin/main:tools/unrun_checkers.py > /tmp/checker_main.py
+    python3 -I reviews-cross-lane/claude_rev_492_run_key_column_20261217.py \
+        /tmp/checker_main.py tools/unrun_checkers.py
+
+W1 and W2 hide an orphan before the repair and report it after; W3 and W4 must
+not move -- W4 is #492's own result.
+"""
 import os, subprocess, sys, tempfile
 
 CAND = "#!/usr/bin/env python3\nimport sys\nassert 1 + 1 == 2\nsys.exit(0)\n"
@@ -69,7 +80,9 @@ def build(td, wf):
     return root
 
 for checker in sys.argv[1:]:
-    print("== checker:", checker)
+    blob = subprocess.run(["git", "hash-object", checker],
+                          capture_output=True, text=True).stdout.strip()
+    print("== checker:", os.path.basename(checker), "blob", blob or "UNKNOWN")
     for label, wf in W.items():
         with tempfile.TemporaryDirectory() as td:
             root = build(td, wf)
