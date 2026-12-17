@@ -1,0 +1,12 @@
+
+[ok] T1_pristine                          expected: exit 0 and =PASS                                               measured: rc=0 GOLD_R06_R08_TIMING=PASS (13 rows, 0 not as expected)
+[ok] T2_absent_record_is_not_a_pass       expected: exit 2 and =UNVERIFIED (unreadable)                            measured: rc=2 GOLD_R06_R08_TIMING=UNVERIFIED (record unreadable: <tmp>/nothing.md)
+[ok] T3_off_pin_record_is_not_a_pass      expected: exit 2 and =UNVERIFIED (not the pinned blob)                   measured: rc=2 GOLD_R06_R08_TIMING=UNVERIFIED (record is not the pinned blob: gold-market/R06/R06_2026-11-29_TIMING_REVIEW_CORRECTIONS.md is 2e0f6df0f44ab84cf3b275aa47898e1caaeaab46 not 9de636af2ef4123d16f430f5a156e4a403c151de)
+[ok] T4_no_argv_outside_the_repo          expected: exit 2 and =UNVERIFIED                                         measured: rc=2 GOLD_R06_R08_TIMING=UNVERIFIED (record unreadable: <tmp> <tmp>)
+[ok] T5_label_time_is_used_not_typed      expected: exit 1 and =FAIL (one second added to the label time)          measured: rc=1 GOLD_R06_R08_TIMING=FAIL (8) (13 rows, 8 not as expected)
+[ok] T6_the_finding_is_scored             expected: exit 1 and =FAIL (demanding the opposite of the measured inward cut) measured: rc=1 GOLD_R06_R08_TIMING=FAIL (1) (13 rows, 1 not as expected)
+[ok] T7_calendar_arithmetic_is_computed   expected: exit 1 and =FAIL (demanding a two-day gap across 2026-02-28)   measured: rc=1 GOLD_R06_R08_TIMING=FAIL (1) (13 rows, 1 not as expected)
+[ok] T8_record_text_is_read               expected: exit 1 and =FAIL (demanding R06 not carry the figure it carries) measured: rc=1 GOLD_R06_R08_TIMING=FAIL (1) (13 rows, 1 not as expected)
+[ok] T9_runs_from_any_cwd                 expected: exit 0 and =PASS from /                                        measured: rc=0 GOLD_R06_R08_TIMING=PASS (13 rows, 0 not as expected)
+
+GOLD_R06_R08_VALIDATE=PASS (9 arms, 0 not as expected), discriminating: True

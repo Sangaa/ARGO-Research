@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "instances": 162720,
+  "capacityCases": 964710,
+  "adjacentCapacityComparisons": 801990,
+  "monotoneCoordinateChecks": 9489420,
+  "basicR07": [
+    [
+      1,
+      11,
+      12
+    ],
+    [
+      1,
+      2,
+      11
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3
+    ]
+  ],
+  "scope": "R07 exact model: fixed service/channel order, arbitrary arrivals, positive durations, unit slots, zero transfer"
+}

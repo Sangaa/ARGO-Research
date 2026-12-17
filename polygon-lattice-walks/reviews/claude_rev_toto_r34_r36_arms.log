@@ -1,0 +1,10 @@
+baseline: 16 ok / 0 FAIL
+A1 R34 threshold route off by one                    -> FIRED           (14 ok / 2 FAIL, hit R34/C1)
+A2 R34 posterior route swaps the two branches        -> FIRED           (14 ok / 2 FAIL, hit R34/C2)
+A2b R34 preparation probability route drops the false-positive mass -> FIRED           (15 ok / 1 FAIL, hit R34/C2)
+A3 R35 left-hand miss form uses d+1                  -> FIRED           (13 ok / 3 FAIL, hit R35/C5)
+A4 R36 renewal solver drops the initial wait         -> FIRED           (13 ok / 3 FAIL, hit R36/C8)
+A5 R36 closed form transcription perturbed           -> FIRED           (14 ok / 2 FAIL, hit R36/C8)
+A6 R36 mechanical gaps replaced by clustered gaps    -> FIRED           (14 ok / 2 FAIL, hit R36/C10)
+
+all 7 arms fired

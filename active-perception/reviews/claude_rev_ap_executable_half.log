@@ -1,0 +1,83 @@
+# CLAUDE review: the executable half of active-perception
+ROOT: resolved from __file__ (active-perception present: True)
+PYTHON: 3.13.18
+
+C1. HORUS XOR recovery -- declared identity against the bytes on disk
+  [ok]   HORUS_XOR_20261211.py: README SHA256 matches the bytes
+  [ok]   HORUS_XOR_20261211.py: that SHA256 is the one the README prints
+  [ok]   HORUS_XOR_20261211.py: manifest git_blob_sha1 matches -- 0bcec8ce700e
+  [ok]   HORUS_XOR_20261211.py: manifest byte count matches -- 849 B
+  [ok]   HORUS_XOR_20261211.txt: README SHA256 matches the bytes
+  [ok]   HORUS_XOR_20261211.txt: that SHA256 is the one the README prints
+  [ok]   HORUS_XOR_20261211.txt: manifest git_blob_sha1 matches -- 0cd04cfa71cd
+  [ok]   HORUS_XOR_20261211.txt: manifest byte count matches -- 923 B
+
+C2. HORUS XOR recovery -- the committed stdout, re-run here
+  [ok]   exit 0 -- exit 0
+  [ok]   stderr empty -- ''
+  [ok]   stdout byte-identical to the committed .txt -- 923 B on Python 3.13.18, record states 3.13.5
+
+C3. V(S) recomputed by a different algorithm (exhaustive decision rules)
+  [ok]   XOR: all four V values agree with the record -- 1/2 1/2 1/2 1
+  [ok]   FIRST: all four V values agree with the record -- 1/2 1 1/2 1
+  [ok]   XOR: neither singleton moves V off 1/2
+  [ok]   XOR: the pair reaches V = 1
+  [ok]   the model's 18 observation groups are all balanced or singletons, so the record's 'majority label count' is not exercised by its own model -- 18 groups, max==min in 18
+
+C4. net optima -- including the two figures the subject prints but never asserts
+  [ok]   XOR c=1/10: best net equals max(0, 1/2-2c) -- 3/10
+  [ok]   XOR c=1/4: best net equals max(0, 1/2-2c) -- 0
+  [ok]   XOR c=3/10: best net equals max(0, 1/2-2c) -- 0
+  [ok]   XOR: the closed form holds for 101 further exact costs 0..1/2
+  [ok]   XOR c=1/4 ties STOP
+  [ok]   XOR c=3/10 leaves STOP strictly best
+  [ok]   FIRST c=1/10: first coordinate alone nets 2/5 -- 2/5
+  [ok]   FIRST c=1/10: the pair nets 3/10, so buying both is not universal
+  [ok]   FIRST: second coordinate alone adds nothing
+
+C5. sufficiency-interface-r01 -- committed log body against a fresh run
+  [ok]   exit 0 -- exit 0
+  [ok]   the log's three stderr lines are each accounted for
+  [ok]   log body (minus the interleaved stderr) is byte-identical to fresh stdout -- 5127 B
+  [ok]   54 ok rows, as the log records
+  [ok]   RESULT=PASS
+
+C6. paired-decision-sufficiency-r01 -- both committed logs
+  [ok]   probe.py exit 0 and stderr empty
+  [ok]   probe.log STDOUT body is byte-identical to a fresh run -- 1762 B
+  [ok]   test_retrieval_value.py exit 0
+  [ok]   test_retrieval_value.log is byte-identical (no header to strip)
+
+C7. the pins those logs carry, against this tree
+  [ok]   the selector.py blob the sufficiency log pins is still the tracked blob
+
+C8. finite-info-game-r01 -- the ten certificates re-verified
+  [ok]   verify_examples.py exit 0 -- VERIFIED 10 examples; 40 policy nodes
+  [ok]   ten examples verified
+  [ok]   every row reports a baselines block was checked
+  [ok]   verify_need_sentinel_resolved_r01.py exit 0 from the repository root -- exit 0
+
+ C9. state_projection_expiry_r03.log -- three declared commands, exits included
+  [ok]   the log declares three commands -- 3
+  [ok]   block 1: exit 1 as declared -- exit 1
+  [ok]   block 1: stdout reproduces byte for byte -- 1004 B
+  [ok]   block 2: exit 0 as declared -- exit 0
+  [ok]   block 2: stdout reproduces byte for byte -- 267 B
+  [ok]   block 3: exit 0 as declared -- exit 0
+  [ok]   block 3: stdout reproduces byte for byte -- 250 B
+
+M. mutation arms -- each in its own throwaway copy, nothing in the tree
+  [ok]   M1 XOR: V denominator 4 -> 8 in value() -- exit 1
+  [ok]   M2 XOR: target a^b -> a&b -- exit 1
+  [ok]   M3 XOR: drop |S| from the net (len(m)*c -> c) -- exit 1
+  [ok]   M4 coverage: FIRST's net is printed, never asserted -- exit 0, output changed: True
+  [ok]   M5 sufficiency: break one gate check in sufficiency.py -- exit 1
+  [ok]   M6 paired-decision: robust_value_of_pairing == 1 -> == 2 in probe.py -- exit 1
+  [ok]   M7 examples.json: one wrong certificate value -- exit 2
+  [ok]   M8 the probe instrument flags a planted blind probe -- exit 1
+
+checks ok: 54   failed: 0
+RESULT=PASS
+SCOPE: the 13 tracked Python files and 5 committed outputs under
+  active-perception/. Says nothing about the lane's ~110 prose records,
+  about novelty, or about whether the toy models describe anything real.

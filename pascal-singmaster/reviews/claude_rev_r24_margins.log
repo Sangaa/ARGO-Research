@@ -1,0 +1,32 @@
+# CLAUDE independent review probe for SINGMASTER R24 (TOTO)
+# python 3.13.18
+# SINGMASTER_UNIFORM_QUADRATIC_BOUND_FROZEN_V3_2026-11-26.md blob 1daaa1c45ad9023cf08e86ab5e8339b5c2ef8eaf
+# SINGMASTER_R24_TIGHTER_BOUND_2026-11-27.md blob 95dadd09374a81d9efed196669da3f95a4f735ab
+# singmaster_r24_bound.py blob 997bfc67f54c05945ea6dd78e410becc64ca9a82
+[ok]   v3.table_row_present `d^2 x^4 / 2` from `z^2/2`
+[ok]   v3.table_row_present `s^2 d x^4` from `z^3/3`
+[ok]   v3.table_row_present `s d^2 x^5` from `z^3/3`
+[ok]   v3.table_row_present `d^3 x^6 / 3` from `z^3/3`
+[ok]   v3.table_row_present `sum_{m>=4} z^m/m`
+[ok]   v3.table_row_present `sum_{m>=2} r^m/m`
+[ok]   v3.table_sums_to_9_4 9/4
+[ok]   v3.table_total_states_9_4_and_old_3 
+[ok]   v3.s_i_definition_present max |s_i| = (t-1)/2 < t/2, so the s^2 d row is strict
+[ok]   derive.normalized_error_constant 54
+[ok]   derive.v3_old_constant_was_72 
+[ok]   range.lower_endpoint_negative worst at t=1999: -0.9651555600621845
+[ok]   range.upper_endpoint_positive worst at t=1999: 0.9829333333712972
+[ok]   range.W0_branch_positive worst at t=5: 0.004265908282971916 over 666 admissible t
+[ok]   knife_edge.coarse_margin_at_t5_is_zero 0
+[ok]   knife_edge.t5_strict_without_remainder_strictness Q=2813/2 > 5625/4, margin 12/2813
+[ok]   knife_edge.threshold_never_an_admissible_Q C*t^2 is an integer for even t and has denominator 4 for odd t
+[ok]   cert.reproduces exit=0
+[ok]   cert.mutation.threshold_225_4_to_225_5 exit=1 AssertionError
+[ok]   cert.mutation.table_sum_9_4_to_5_2 exit=1 AssertionError
+[ok]   cert.mutation.W0_coefficient_1_25 exit=1 AssertionError
+[ok]   cert.endpoint_copy_of_constant_is_unconstrained 55 passes; exit=0
+[ok]   cert.endpoint_slack_measured endpoint margins accept any constant up to 3107, i.e. 57.5x the true 54
+[ok]   cert.both_copies_mutated_is_caught exit=1 AssertionError
+[ok]   record.states_the_constant_in_prose 
+[ok]   cert.blind_to_the_record_prose record constant changed, certificate still exits 0
+# failed checks: 0

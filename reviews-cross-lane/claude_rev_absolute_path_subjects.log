@@ -1,0 +1,47 @@
+pristine  tree : HEAD 3972b17edcb333f71119797f5dc4f59a448e8f34
+divergent tree : HEAD 7fca6a563ce914dd8edee52c24dc60111162ed86
+absent    path : asserted not to exist
+repository     : argo-research
+tracked .py    : 499
+(A) population : 9 of 499 (derived here, not typed)
+
+========================================================================
+PER FILE
+========================================================================
+  [SILENT_DIFFERENT_ANSWER]
+      horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py
+      stdout differs (618B vs 608B), exit 0, D's HEAD absent; absent arm: exit 1 + traceback
+  [REFUSED_ON_DIVERGENT]
+      matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
+      D exit 1; absent arm: exit 1 + traceback
+  [PIN_READ_FROM_SUBJECT_TREE]
+      reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
+      identical stdout at both trees; the revision it checks against is read out of the handed tree, not written in the source; absent arm: exit 1 + traceback
+  [SAME_ANSWER_PINNED]
+      reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
+      identical stdout at both trees; resolves a revision pinned in its own source; absent arm: exit 1 + traceback
+  [SAME_ANSWER_PINNED]
+      reviews-cross-lane/claude_rev_warrants_r02_probe.py
+      identical stdout at both trees; resolves a revision pinned in its own source; absent arm: exit 1 + traceback
+  [NAMES_THE_HEAD_IT_READ]
+      reviews-cross-lane/claude_rev_warrants_r02_validate.py
+      stdout differs and carries D's HEAD; absent arm: exit 1 + traceback
+  [NAMES_THE_HEAD_IT_READ]
+      reviews-cross-lane/claude_rev_warrants_r03_probe.py
+      stdout differs and carries D's HEAD; absent arm: exit 1 + traceback
+  [SAME_ANSWER_PINNED]
+      reviews-cross-lane/claude_rev_warrants_r04_probe.py
+      identical stdout at both trees; resolves a revision pinned in its own source; absent arm: exit 1 + traceback
+  [SILENT_DIFFERENT_ANSWER]
+      reviews-cross-lane/claude_self_corrections_probe.py
+      stdout differs (3529B vs 3529B), exit 0, D's HEAD absent; absent arm: exit 1 + traceback
+
+========================================================================
+  NAMES_THE_HEAD_IT_READ   2
+  PIN_READ_FROM_SUBJECT_TREE 1
+  REFUSED_ON_DIVERGENT     1
+  SAME_ANSWER_PINNED       3
+  SILENT_DIFFERENT_ANSWER  2
+
+[FAIL] 2 file(s) answer differently at a divergent tree with nothing in the output to tell the trees apart: ['horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py', 'reviews-cross-lane/claude_self_corrections_probe.py']
+ABSOLUTE_PATH_SUBJECTS=DEFECT

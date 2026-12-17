@@ -1,0 +1,68 @@
+{
+  "cycle_id": "synthetic-example-1",
+  "inventory_complete": true,
+  "inventory_evidence": {
+    "origin": "synthetic_fixture",
+    "ref": "inventory-1"
+  },
+  "history_complete": true,
+  "history_evidence": {
+    "origin": "synthetic_fixture",
+    "ref": "history-1"
+  },
+  "prior_attempts": [],
+  "tasks": [
+    {
+      "id": "A",
+      "state": "READY",
+      "condition": "head-1",
+      "methods": [
+        "git",
+        "api"
+      ],
+      "evidence": {
+        "origin": "synthetic_fixture",
+        "ref": "task-a"
+      }
+    },
+    {
+      "id": "B",
+      "state": "READY",
+      "condition": "head-2",
+      "methods": [
+        "api"
+      ],
+      "evidence": {
+        "origin": "synthetic_fixture",
+        "ref": "task-b"
+      }
+    }
+  ],
+  "events": [
+    {
+      "seq": 0,
+      "kind": "attempt",
+      "id": "a1",
+      "task": "A",
+      "condition": "head-1",
+      "method": "git"
+    },
+    {
+      "seq": 1,
+      "kind": "outcome",
+      "attempt": "a1",
+      "result": "BLOCKED",
+      "evidence": {
+        "origin": "synthetic_fixture",
+        "ref": "failure-a1"
+      },
+      "owner": "integrator",
+      "resume_when": "git access restored"
+    },
+    {
+      "seq": 2,
+      "kind": "report",
+      "completed_attempts": []
+    }
+  ]
+}

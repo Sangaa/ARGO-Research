@@ -1,0 +1,22 @@
+{
+  "subject": "../R17/probe.py",
+  "command": ["python3", "-I", "-B", "{subject}"],
+  "timeout": 900,
+  "arms": [
+    {"label": "C1 the phi^2 edge admitted: 3B>=A becomes 3B>A",
+     "old": "if not A or B<0 or 3*B>=A:continue",
+     "new": "if not A or B<0 or 3*B>A:continue"},
+    {"label": "C2 residue degree at p = 4 mod 5 wrong: f becomes 4 instead of 2",
+     "old": "f=1 if p%5==1 or p==5 else 2 if p%5==4 else 4",
+     "new": "f=1 if p%5==1 or p==5 else 4 if p%5==4 else 4"},
+    {"label": "C3 unit-group order wrong: h starts at 5 instead of 10",
+     "old": "h=10;p=2", "new": "h=5;p=2"},
+    {"label": "C4 ideal count off by one in the exponent: comb(e//f+g-1,g-1) -> comb(e//f+g,g-1)",
+     "old": "h*=comb(e//f+g-1,g-1)", "new": "h*=comb(e//f+g,g-1)"},
+    {"label": "C5 the rho coordinate map perturbed in one place",
+     "old": "return a+d,b-a+d,c-b+d,2*d-c", "new": "return a+d,b-a+d,c-b+d,2*d-c+1"},
+    {"label": "C6 pentagon collision normalisation displaced by one power of five",
+     "old": "cp=Fraction(sum(v*v for v in p.values()),5**(2*n))",
+     "new": "cp=Fraction(sum(v*v for v in p.values()),5**(2*n+1))"}
+  ]
+}

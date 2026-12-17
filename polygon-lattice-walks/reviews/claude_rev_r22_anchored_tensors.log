@@ -1,0 +1,17 @@
+  crosschecks total=252 non-vacuous(compared two objects)=40 conflicts=0
+  r=1: distinct distance signatures=45/84  distinct coordinate laws=45/84
+  r=2: distinct distance signatures=83/84  distinct coordinate laws=83/84
+  r=3: distinct distance signatures=84/84  distinct coordinate laws=84/84
+  [ok] R22 orbit count via Burnside (probe: canonical-rep enumeration): got=84 want=84
+  [ok] R22 crosscheck count == orbits x orders(1,2,3): got=252 want=252
+  [ok] R22 orbit representatives enumerated: got=84 want=84
+  [ok] R22 crosscheck total: got=252 want=252
+  [ok] R22 crosschecks that genuinely compared two objects: got=40 want=40
+  [ok] R22 crosscheck conflicts: got=0 want=0
+  [ok] R22 witness mass vectors: got=((7, 3, 3, 3), (5, 5, 5, 1)) want=((7, 3, 3, 3), (5, 5, 5, 1))
+  [ok] R22 witness equal total mass: got=(16, 16) want=(16, 16)
+  [ok] R22 witness T1 equal: got=True want=True
+  [ok] R22 witness T2 equal: got=True want=True
+  [ok] R22 witness T3 differs: got=True want=True
+  [ok] R22 control: identical masses must not differ at T3: got=False want=False
+R22 independent: 12 ok / 0 FAIL

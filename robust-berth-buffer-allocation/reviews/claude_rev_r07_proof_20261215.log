@@ -1,0 +1,38 @@
+Independent check of the R07 capacity-monotonicity PROPOSITION.
+
+======================================================================
+1. The recurrence matches an independently written simulator
+======================================================================
+  PASS  recurrence and simulator agree on 54832 instance/capacity cases   [0 mismatch(es)]
+
+======================================================================
+2. Monotonicity in K at sizes the published sweep did not reach
+======================================================================
+  PASS  n=5: no violation over 40000 random unsorted instances, K=0..6
+  PASS  n=6: no violation over 40000 random unsorted instances, K=0..7
+  PASS  n=7: no violation over 40000 random unsorted instances, K=0..8
+
+======================================================================
+3. The invariant the induction leans on: E is increasing in its index
+======================================================================
+  PASS  E_j < E_{j+1} strictly, in every instance enumerated   [the proof calls this strict; it is]
+
+======================================================================
+4. Does the result survive the OPPOSITE tie convention?
+======================================================================
+    The document assumes an entry frees its space before a simultaneous
+    blocked release. Under the opposite convention a release waits one
+    unit. The proposition is not claimed there -- this asks anyway.
+  PASS  monotonicity also holds under the opposite convention, over 74752 instances   [this is a finding either way]
+
+======================================================================
+5. Mutation controls: can this check report a violation at all?
+======================================================================
+  PASS  a one-space-too-generous recurrence is detected as non-monotone in 639 of 4000 probes   [a check that cannot report a violation proves nothing]
+
+======================================================================
+  RESULT=PASS
+
+  The proposition survived every attempt here to refute it, at sizes beyond the
+  published sweep and with deliberately unsorted arrivals. That is corroboration;
+  the induction is what carries 'for all N', and this does not replace it.

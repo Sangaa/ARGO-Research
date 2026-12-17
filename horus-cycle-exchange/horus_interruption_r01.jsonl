@@ -1,0 +1,8 @@
+{"kernel_files": 12, "library_files": 4, "pins_matched": 3, "stage": "install"}
+{"effect_rows": 1, "intent": true, "receipt": false, "recorder_exit": -9, "stage": "interrupted"}
+{"exit": 1, "independent": ["B"], "next": null, "stage": "resume_unresolved", "status": "INDEPENDENT_CANDIDATES_IDENTIFIED"}
+{"exit": 1, "stage": "receipt_review", "status": "ATTEMPT_EFFECT_UNRESOLVED"}
+{"effect_sha256": "d7d0c7b6f98bf68289112254a80a0bd995bdb79cc445786a4b8ef8d63c2cf138", "exit": 0, "next": "B", "prior_attempts": 1, "receipt_still_missing": true, "stage": "resume_reconciled", "status": "CONTINUE_ELIGIBLE_WORK"}
+{"baseline_next": "A", "baseline_rows": 2, "causal_scope": "matched constructed stale ledger only", "recovered_rows": 1, "stage": "stale_input_control"}
+{"A_rows": 1, "B_rows": 1, "automatic_dispatch": false, "stage": "operator_effect"}
+{"real_chat_restart": false, "scientific_learning_claim": false, "separate_processes": true, "stage": "PASS"}

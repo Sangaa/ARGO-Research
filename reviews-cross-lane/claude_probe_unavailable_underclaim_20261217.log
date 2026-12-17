@@ -1,0 +1,29 @@
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_363_CLOSURE_CAPTURE_2026-12-15.md:132  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_414_RECEIPT_INTEGRATION_2026-12-16.md:76  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_414_RECEIPT_INTEGRATION_2026-12-16.md:206  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_BLIND_PROBE_CENSUS_2026-12-15.md:50  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_BLIND_PROBE_CENSUS_2026-12-15.md:95  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_CEA_R03_2026-11-29.md:69  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md:24  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_CENSUS_DEPTH2_2026-11-29.md:77  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_CTXSHIFT_R03_PREREG_2026-11-29.md:82  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_CTXSHIFT_R03_PREREG_2026-11-29.md:94  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:12  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:25  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:48  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:192  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_NOTEBOOK_R03_2026-11-29.md:92  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_NOTEBOOK_R04_R10_2026-12-03.md:215  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_R01C_JOINT_2026-11-29.md:89  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_S3_PROTOCOL_2026-11-29.md:77  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/CLAUDE_REV_S3_PROTOCOL_2026-11-29.md:86  paragraph says UNAVAILABLE and names no 40-hex object.
+NOT-DECIDED reviews-cross-lane/README.md:6  paragraph says UNAVAILABLE and names no 40-hex object.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_422_MANIFEST_GUARD_2026-12-16.md:124  50af0d1d4f09 is a commit, read as measurement scope, not as the object called unavailable.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_422_MANIFEST_GUARD_2026-12-16.md:124  b73a4253ecf4 is a commit, read as measurement scope, not as the object called unavailable.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_422_MANIFEST_GUARD_2026-12-16.md:124  f8a59200ecbe is a commit, read as measurement scope, not as the object called unavailable.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_ANCHORS_2026-12-16.md:35  199ddc05e943 is a commit, read as measurement scope, not as the object called unavailable.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:216  57c18a9dc60f is a commit, read as measurement scope, not as the object called unavailable.
+SCOPE-NOT-SUBJECT reviews-cross-lane/CLAUDE_REV_HORUS_425_CALLER_TABLE_2026-12-17.md:216  b905cdaa4ce2 is a commit, read as measurement scope, not as the object called unavailable.
+
+SCANNED 50 file(s) in 1 root(s); 26 UNAVAILABLE-claim(s) over 6 object(s); flagged 0; consistent 0; scope-not-subject 6; NOT-DECIDED 20
+RESULT=CLEAN over the UNAVAILABLE-claims that named an object. NOT-DECIDED paragraphs are not a pass. This bounds under-claimed Git objects and nothing else -- not paths, not external artifacts, and not whether an object existed when the record was written.

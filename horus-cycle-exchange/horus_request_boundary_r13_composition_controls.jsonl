@@ -1,0 +1,8 @@
+{"arm": "clean", "changed_cases": [], "error": null, "exit": 0, "stdout_lines": 12, "stdout_matches_archive": true, "version": "original"}
+{"arm": "limit_before_filter", "changed_cases": ["exclude"], "error": null, "exit": 0, "stdout_lines": 12, "stdout_matches_archive": false, "version": "original"}
+{"arm": "no_limit", "changed_cases": ["retrieve", "assess", "exclude", "misrouted_translation", "lost_exclusion"], "error": null, "exit": 0, "stdout_lines": 12, "stdout_matches_archive": false, "version": "original"}
+{"arm": "reverse_order", "changed_cases": ["retrieve", "assess", "exclude", "misrouted_translation", "lost_exclusion"], "error": null, "exit": 0, "stdout_lines": 12, "stdout_matches_archive": false, "version": "original"}
+{"arm": "clean", "changed_cases": [], "error": null, "exit": 0, "stdout_lines": 12, "stdout_matches_archive": true, "version": "fixed"}
+{"arm": "limit_before_filter", "changed_cases": [], "error": "RuntimeError: candidate composition mismatch: exclude", "exit": 1, "stdout_lines": 5, "stdout_matches_archive": false, "version": "fixed"}
+{"arm": "no_limit", "changed_cases": [], "error": "RuntimeError: candidate composition mismatch: retrieve", "exit": 1, "stdout_lines": 0, "stdout_matches_archive": false, "version": "fixed"}
+{"arm": "reverse_order", "changed_cases": [], "error": "RuntimeError: candidate composition mismatch: retrieve", "exit": 1, "stdout_lines": 0, "stdout_matches_archive": false, "version": "fixed"}

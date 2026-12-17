@@ -1,0 +1,16 @@
+
+[ok] A0_unmutated                       expected: exit 0, empty stderr, 14 real child runs                   measured: rc=0 stderr_bytes=0 child_runs=14
+[ok] M1_drop_bytes_check                expected: arm fires on a refused-to-refuse guard: substituted fixture bytes are no longer refused measured: mutated=True rc=1 RuntimeError_in_stderr=True
+[ok] M2_drop_reference_check            expected: arm fires on a refused-to-refuse guard: a changed expected verdict is no longer refused measured: mutated=True rc=1 RuntimeError_in_stderr=True
+[ok] M3_drop_key_check                  expected: arm fires on a refused-to-refuse guard: a foreign scoped key is no longer refused measured: mutated=True rc=1 RuntimeError_in_stderr=True
+[ok] M4_execute_supplied_not_frozen     expected: NO arm fires: the guard refuses every differing schedule first measured: mutated=True rc=0 stderr_bytes=0
+[ok] M4_quiet_because_unreachable       expected: IDENTITY 8 True -- all 8 executed objects are the frozen ones measured: IDENTITY 8 True rc=0
+[ok] C1_false_pass_reached_the_child    expected: the substituted bytes are the child input and are still observed PASS measured: runs=1 observed=['PASS'] expected=['PASS']
+[ok] C2_checker_is_syntactic_by_design  expected: raise SystemExit(7) -> PROBES_CAN_FAIL=PASS at rc 0        measured: rc=0 verdict='PROBES_CAN_FAIL=PASS'
+[ok] C3_classify_ignores_other_stdout   expected: noise+verdict accepted as PASS; trailing space and FAIL (0) refused measured: noise='PASS' trailing_space=None fail_zero=None
+
+RECEIPT_BRIDGE_ARMS=PASS (9 rows, 0 not as expected)
+SCOPE: whether #422's frozen-manifest guard can fail, measured by mutating
+  the guard until each half of its stated claim should fire. Not a claim
+  about hostile runtimes, authenticated manifests, timeout recovery, or
+  anything #422 itself declines to claim.

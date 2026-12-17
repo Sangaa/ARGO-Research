@@ -1,0 +1,78 @@
+[ok]   B1 Z^4 return count: TOTO's multinomial == pair-split identity, n=1..30
+[ok]   B2 A-walk return: kernel-sum of Z^4 counts == 2D DP, n in {1,2,3,5,10,14} | n=1:True; n=2:True; n=3:True; n=5:True; n=10:True; n=14:True
+[ok]   B2b Z^4 endpoint count: pairing {a,c}/{b,d} == pairing {a,b}/{c,d}, M=12
+
+B3  n   n^2*C_B*pi^2/2   n*(dev)   n*C_A*5pi   n*(dev)
+    5   0.912170721      0.43915   0.964107487 0.17946
+    10  0.952674960      0.47325   0.975268900 0.24731
+    20  0.975642982      0.48714   0.987555406 0.24889
+    40  0.987658336      0.49367   0.993763691 0.24945
+[ok]   B3 C_B ~ 2/(pi^2 n^2): |n^2 C_B pi^2/2 - 1| <= 0.6/n for n=5,10,20,40
+[ok]   B3 C_A ~ 1/(5 pi n): |n C_A 5pi - 1| <= 0.6/n for n=5,10,20,40
+[ok]   C1 exhaustive minima (pop=625632) reproduce TOTO's, n=1..18, reverse loop order + integer-floor comparison | mismatch: []
+[ok]   C1b enumerated population equals TOTO's 625632 | pop=625632
+[ok]   C2 Pell-orbit route (norm reps in [-4,4]^4, pushed by powers of sqrt2-1) recovers the exhaustive minimum at every n=1..18 | recovered 18/18; differs at []
+
+C3  n  min(A,B)        delta^2*2n^2 >= 1 ?   delta^2*n^2 < 6+4sqrt2 ?
+    1  (2,-1)         True                  True
+    2  (6,-4)         True                  True
+    3  (10,-7)        True                  True
+    4  (10,-7)        True                  True
+    5  (34,-24)       True                  True
+    6  (34,-24)       True                  True
+    7  (58,-41)       True                  True
+    8  (58,-41)       True                  True
+    9  (58,-41)       True                  True
+    10 (58,-41)       True                  True
+    11 (58,-41)       True                  True
+    12 (198,-140)     True                  True
+    13 (198,-140)     True                  True
+    14 (198,-140)     True                  True
+    15 (198,-140)     True                  True
+    16 (198,-140)     True                  True
+    17 (338,-239)     True                  True
+    18 (338,-239)     True                  True
+[ok]   C3 lower bound delta_n >= 1/(sqrt2 n) holds at all 18 exhaustive minima
+[ok]   C3 upper bound delta_n < (2+sqrt2)/n holds at all 18 exhaustive minima
+[ok]   C3b plateau transitions are exactly {1,2,3,5,7,12,17} as R10's margin states | found [1, 2, 3, 5, 7, 12, 17]
+D   n  pop(r=1)  TOTO pop   2n*C_r/r^2 for r=1/8,1/4,1/2,1
+    1  9         9          16.00000000 4.00000000 1.00000000 0.75000000
+    2  17        17         10.50000000 2.62500000 0.65625000 0.82031250
+    3  33        33         7.50000000 1.87500000 0.60058594 0.83679199
+    5  81        81         4.73201752 1.18801117 0.68753242 0.84758073
+    10 321       321        2.47106956 0.79876527 0.84785666 0.86745476
+    20 1273      1273       1.26565608 0.93946767 0.91691827 0.91550213
+    40 5017      5017       0.67717959 1.12931567 0.97209502 0.96052449
+[ok]   D1 independent candidate sweep + alternate pairing reproduces R11's disk populations at n=1,2,3,5,10,20,40 | pops [(1, 9), (2, 17), (3, 33), (5, 81), (10, 321), (20, 1273), (40, 5017)]
+[ok]   D1b exact collision probability C_0 matches R11 at n=1,2,3
+[ok]   D2 at r=1 the two-integer window {x,x+1} loses nothing either: R11's third column is redundancy, not a requirement (see F1 for why) | lost at n=[]
+[ok]   D2b at R12's radius r=1/sqrt(n) (<1 for n>=2) the two-integer window loses nothing -- R12's narrower sweep is sound | losses []
+[ok]   E1 exactly 8 lattice vectors have |z|^2 = 2-sqrt2, searched over [-6,6]^4 (TOTO searched [-1,1]^4) | found 8: [(-1, 0, 0, -1), (-1, 1, 0, 0)]...
+[ok]   E2 exponent q*|z'|^2/2 is exactly 1 in Z[sqrt2] (product = 2 + 0*sqrt2) | product = 2 + 0*sqrt2
+[ok]   E2b jump equals 8/e | 2.9430355294
+[ok]   E3 thresholds n_j^- agree between TOTO's halved-isqrt and an independent 30-digit scaled floor, j=1..6 | [(1, 9, 9), (2, 57, 57), (3, 337, 337), (4, 1969, 1969), (5, 11481, 11481), (6, 66921, 66921)]
+
+E4  j   n-    n+    R(n-)        R(n+)        R(n-)-R(n+)   8/e        gap
+    1   9     10    3.9329546357 1.2929871098 2.6399675259  2.94303553 0.303068
+    2   57    58    4.1808989576 1.2875632961 2.8933356614  2.94303553 0.049700
+    3   337   338   4.2214483581 1.2869311942 2.9345171638  2.94303553 0.008518
+[ok]   E4 measured R(n_j^-) - R(n_j^+) reaches 8/e within 0.01 at j=3 (the probe prints neither side's difference)
+[ok]   F1 no even-parity point of the closed unit disk falls outside the window {x,x+1}x{y,y+1}: R12's narrower sweep is sufficient even at r=1, and R11's third column is harmless redundancy, not a requirement | witnesses []
+[ok]   F1b the point the window would miss, (-1,0,0,0), is exactly one of the odd-parity unit-disk points that E excludes
+[ok]   F2 Diophantine enumeration reproduces TOTO's disk populations at all six tested n (full (b,d) sweep replaced by admissible s=b-d, t=b+d) | {9: 25, 10: 25, 57: 161, 58: 185, 337: 1009, 338: 1081}
+
+F3  j=4 crossing (floating log-gamma arithmetic, not exact integers)
+    n=1969  candidates=5841  R(n)=4.2284221996
+    n=1970  candidates=6057  R(n)=1.2868467111
+    R(1969)-R(1970) = 2.9415754885   8/e = 2.9430355294   gap = 0.00146004
+[ok]   F3 the fourth crossing, which TOTO did not test, closes on 8/e to within 0.002 (j=3 was within 0.0086) | gap 0.00146004
+[ok]   F3b R(1969) is closer to R12's R_- proxy 4.2298650236 than R(337) was | |R(1969)-R_-| = 0.00144282 vs 0.00841667 at j=3
+[ok]   G1 R10's column headed 'witness_k' holds the exhaustive minimiser, not the Pell witness: the two differ at every n = 1..18 | n=1: minimiser (-1, 0, 0, -1) vs witness (1, 0, 1, 0)
+[ok]   G2 no minimiser belongs to the witness family (a,2b,a,0) -- R10's margin is right and the header is what misleads | minimisers [(-1, 0, 0, -1), (-1, 0, 1, -2), (-2, 1, 1, -2)]...
+[ok]   G3 the distinct minima have field norms alternating 2,4,2,4,2,4,2 | norms [2, 4, 2, 4, 2, 4, 2]
+[ok]   G4 each minimum is the one two places before it multiplied by (sqrt2-1)^2: two interleaved Pell orbits | minima [(2, -1), (6, -4), (10, -7), (34, -24), (58, -41), (198, -140), (338, -239)]
+[ok]   Z1 rate test ACCEPTS the true constant 2/pi^2
+[ok]   Z2 rate test REJECTS 1/pi^2 (wrong by a factor of two)
+[ok]   Z3 rate test REJECTS 2.1/pi^2 (wrong by five percent)
+
+FAILED: none

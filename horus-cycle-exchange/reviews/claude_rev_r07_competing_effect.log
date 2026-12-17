@@ -1,0 +1,36 @@
+== 1. artifact identity, re-measured from the files themselves ==
+[PASS] blob HORUS_R03_COMPETING_EFFECT_R07_20261215.md -- 5ec200a12f4b528cabf523ed9f8bc4cace4918b9
+[PASS] blob horus_race_r07.jsonl -- 03eb9a9d980774fb6ffc9f5ace79ff3b3e06ae87
+[PASS] blob horus_race_r07.py -- d77a8e3298a80714cbdc06a45d130893d2e4669c
+[PASS] source sha256
+[PASS] output sha256
+
+== 2. the kernel actually under test ==
+[PASS] installed guard blob == R03 capsule guard -- 7686fd36758a25d71e15087767b90e1ad92ff419
+[PASS] kernel has the 12 extracted members -- 12 members
+
+== 3. reproduction ==
+[PASS] A0 harness exit 0
+[PASS] A0 output byte-identical to deposited JSONL
+
+== 4. negative controls R07 does not carry: these MUST fire ==
+[PASS] A1 worker overwrites instead of exclusive-create :: anchor unique before mutation -- count=1
+[PASS] A1 worker overwrites instead of exclusive-create -- exit=1 :: RuntimeError: worker:
+[PASS] A2 disposition taken from exit code, not readback :: anchor unique before mutation -- count=1
+[PASS] A2 disposition taken from exit code, not readback -- exit=1 :: RuntimeError: wrong observed state
+[PASS] A3 WAITING task loses owner and resumption condition :: anchor unique before mutation -- count=1
+[PASS] A3 WAITING task loses owner and resumption condition -- exit=1 :: RuntimeError: unexpected guard decision
+[PASS] A6 worker source differs from the harness constant :: anchor unique before mutation -- count=1
+[PASS] A6 worker source differs from the harness constant -- exit=1 :: RuntimeError: unexpected overwrite
+
+== 5. is the guard assertion vacuous? controls MUST fire ==
+[PASS] A4c stub with wrong status -- exit=1
+[PASS] A4d stub offering a retry -- exit=1
+
+== 6. measured gaps: these stay GREEN, which is the finding ==
+[PASS] A4b a 40-byte guard ignoring its argument still yields PASS -- exit=0 -- harness binds the guard by two output fields at one input, not by identity
+[PASS] A5 effect changed after readback :: anchor unique before mutation -- count=1
+[PASS] A5 post-readback change leaves the run green -- exit=0 -- ledger condition hash is the pre-change one; guard receives an opaque ref, never a path
+
+== result ==
+All checks as expected. Scope: one lane, one harness, one kernel, local POSIX only.

@@ -1,0 +1,22 @@
+  probe                                 score  top card
+  ------------------------------------------------------------------------
+  retrieval (the intended use)         1.0800  scheduled-chat-session-without-work-evidence
+  translate it                         1.0800  scheduled-chat-session-without-work-evidence
+  format it                            1.0800  scheduled-chat-session-without-work-evidence
+  count its letters                    1.0800  scheduled-chat-session-without-work-evidence
+  explicitly exclude the card          1.0800  scheduled-chat-session-without-work-evidence
+  ask for the opposite                 1.0800  scheduled-chat-session-without-work-evidence
+  ask whether it applies               1.0800  scheduled-chat-session-without-work-evidence
+
+  PASS  6 request(s) that are not retrieval return the same card at the SAME score   [the matcher reads subject, not intent -- HORUS's finding, reproduced]
+  PASS  the card is returned on 5 of 5 requests that do not want it   [including one that excludes it in words]
+
+==============================================================================
+  RESULT=PASS
+
+  Exit 0 means the probes behaved as designed to expose the limit, NOT that
+  retrieval was correct. SCOPE: one card, one matcher, seven hand-written probes
+  chosen to be adversarial. This bounds nothing about the Library and is not a
+  neutral evaluation; it shows that a lexical tag match cannot distinguish a
+  request to USE experience from a request to translate, reformat, count or
+  exclude the same words.

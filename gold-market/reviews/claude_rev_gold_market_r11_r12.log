@@ -1,0 +1,112 @@
+==============================================================================
+PART 1 -- R11's DECODE, RE-DERIVED BY INTEGER ARITHMETIC
+==============================================================================
+  id                  2126107277409255552
+  (id >> 22) + epoch  1795738450754
+  exact integer path  2026-11-27T00:14:10.754+00:00
+  subject's float path 2026-11-27T00:14:10.754+00:00
+  the two paths agree on this input: True
+  So the float conversion is not lossy HERE. That is measured, not
+  assumed, and it is a property of this input, not of the method.
+  label-arrival lag   52845246/60000 min
+  R11 publishes 880.7541 min; exact equality: True
+  R11 reproduces. Nothing in this probe reopens it.
+
+==============================================================================
+PART 2 -- R12's PERCENTAGES, RE-DERIVED FROM ITS DEFINITIONS
+==============================================================================
+  one digit wrong                variants=170    pass=124    72.9%  (record 72.9%: True)
+  two adjacent digits swapped    variants=14     pass=8      57.1%  (record 57.1%: True)
+  two digits wrong               variants=13689  pass=7187   52.5%  (record 52.5%: True)
+  all three families             variants=13873  pass=7319   52.8%  (record 52.8%: True)
+
+==============================================================================
+PART 3 -- TWO QUESTIONS R12'S CONCLUSION LINE MERGES
+==============================================================================
+  'depends on'  = a wrong digit here moves the recovered instant at all.
+  'escapes'     = it moves the instant AND passes all three gates, so
+                  nothing in the repository would notice.
+
+  pos   digit  depends   rejected   worst ESCAPING shift
+  --------------------------------------------------------------------------
+  0     2      True      8/8        -
+  1     1      True      9/9        -
+  2     2      True      9/9        -
+  3     6      True      9/9        -
+  4     1      True      7/9        13.25 h
+  5     0      True      0/9        5.96 h
+  6     7      True      4/9        11.92 min
+  7     2      True      0/9        2.78 min
+  8     7      True      0/9        16.689 s
+  9     7      True      0/9        1.669 s
+  10    4      True      0/9        0.119 s
+  11    0      True      0/9        0.021 s
+  12    9      True      0/9        0.002 s
+  13    2      False     0/9        -
+  14    5      False     0/9        -
+  15    5      False     0/9        -
+  16    5      False     0/9        -
+  17    5      False     0/9        -
+  18    2      False     0/9        -
+  --------------------------------------------------------------------------
+  instant DEPENDS on positions : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] (13 of 19)
+  an error ESCAPES at positions: [4, 5, 6, 7, 8, 9, 10, 11, 12] (9 of 19)
+  the escaping set is contiguous: True
+
+  R12's certificate prints 'depends ONLY on digits 4..12'. Measured, that is the
+  ESCAPING set. Positions 0-3 do move the instant -- by years -- and are
+  excluded because the gates reject every wrong digit there, which is the
+  opposite of the reason the sentence gives. The count is right; the
+  word 'depends' is not, and a reader who takes it literally concludes
+  that the leading digits do not matter, which is backwards.
+
+==============================================================================
+PART 4 -- WHAT THE RECOMMENDATION ACTUALLY BUYS
+==============================================================================
+  For a set of positions confirmed by eye, the worst time error still
+  reachable by ONE wrong digit elsewhere that passes all three gates:
+
+   confirm (5, 6, 7)          worst residual  47683.716 s = 13.25 h  from position 4 <- R12's recommendation
+   confirm (4, 5, 6)          worst residual    166.893 s =  0.05 h  from position 7
+   confirm (4, 5, 6, 7)       worst residual     16.689 s =  0.00 h  from position 8
+   confirm (4, 5, 6, 7, 8)    worst residual      1.669 s =  0.00 h  from position 9
+
+  R12 names positions (5, 6, 7) and quotes a residual under 17 s.
+  Measured, confirming those three leaves 47683.716 s = 13.25 h, from position
+  4, whose worst escaping error is the LARGEST of the nine.
+  The 17-second figure is the residual after confirming (4, 5, 6, 7): 16.689 s.
+  So the quoted residual is correct for a FOUR-position set and the
+  instruction names THREE. The arithmetic is right; the list is short by
+  its worst member. Acting on the record as written confirms three digits
+  and believes the instant is good to seconds when it is good to hours.
+
+  R12's certificate does not make this claim. Its stdout prints the
+  per-position table and stops. The instruction appears only in the
+  markdown record and is carried into the lane README and the
+  RESEARCH_STATUS_BOARD, and no assertion anywhere can go red on it.
+
+==============================================================================
+ARMS -- each is the negation of a claim above; a FALSE here is a FAIL
+==============================================================================
+   arm 1  PASS  confirming (5, 6, 7) leaves more than 17 s
+   arm 2  PASS  confirming (4, 5, 6, 7) leaves at most 17 s
+   arm 3  PASS  the position R12 omits is the worst escaping position of all
+   arm 4  PASS  the escaping set is a strict subset of the depends-on set
+
+==============================================================================
+EVIDENCE CLASS
+==============================================================================
+  MEASURED: the decode, the exact lag, the three pass rates, the
+    per-position depends/escapes/rejected table, and every residual in
+    PART 4 -- exhaustive over the three perturbation families R12
+    enumerates, by exact integer arithmetic.
+  DERIVED: reading the decoded integer AS a creation timestamp, which
+    rests on the platform's documented id convention. Unchanged from R11.
+  NOT ESTABLISHED: that the id is mistranscribed; that these families
+    exhaust transcription error (a dropped or inserted digit is outside
+    both records and this probe); anything about any market.
+  LIMITATION: residuals in PART 4 bound ONE wrong digit outside the
+    confirmed set. Two simultaneous errors outside it are measured in
+    PART 2 as a pass RATE and are not priced here as a time error.
+
+PROBE=PASS

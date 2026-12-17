@@ -1,0 +1,93 @@
+R16 Gaussian envelope — a self-contained check. Standard library only.
+
+    python3 r16_envelope_check.py        ~10 seconds, exit 0 on success
+
+No repository, no dependencies, no data files. Everything it claims, it
+computes here, from integer walk counts.
+
+========================================================================
+0. The step set
+========================================================================
+  PASS  the twelve units are distinct
+  PASS  the step set is closed under negation  <-- this is why p_n(0) never vanishes
+  PASS  zeta^4 = zeta^2 - 1 is the reduction used
+
+========================================================================
+1. R16's indexing:  p_n(0) is the 2n-STEP return probability
+========================================================================
+        n=1  (2n= 2 steps)   p_n(0) = 0.0833333333
+        n=2  (2n= 4 steps)   p_n(0) = 0.0190972222
+        n=3  (2n= 6 steps)   p_n(0) = 0.0077562371
+        n=4  (2n= 8 steps)   p_n(0) = 0.0042929734
+        n=5  (2n=10 steps)   p_n(0) = 0.0027710435
+        n=6  (2n=12 steps)   p_n(0) = 0.0019476476
+  PASS  p_n(0) > 0 for every n tested, so p_n(k)/p_n(0) is well defined
+  PASS  12 two-step returns, one per unit -- so p_n(0) > 0 for ALL n, not just those tested
+
+========================================================================
+2. The objection's indexing:  m counts SINGLE steps
+========================================================================
+        m=1   p_m(0) = 0  = 0.00000000    <-- zero, quotient undefined
+        m=2   p_m(0) = 1/12  = 0.08333333
+        m=3   p_m(0) = 1/72  = 0.01388889
+        m=4   p_m(0) = 11/576  = 0.01909722
+        m=5   p_m(0) = 5/576  = 0.00868056
+        m=6   p_m(0) = 965/124416  = 0.00775624
+  PASS  the objection is correct, and bites only at m=1, in an indexing R16 does not use
+
+========================================================================
+3. The step R16 cites rather than derives:  sup_k p_n(k) <= K n^-2
+========================================================================
+        n    sup_k p_n(k)      sup * n^2     argmax at origin?
+        1    0.0833333333    0.083333      yes
+        2    0.0190972222    0.076389      yes
+        3    0.0077562371    0.069806      yes
+        4    0.0042929734    0.068688      yes
+        5    0.0027710435    0.069276      yes
+        6    0.0019476476    0.070115      yes
+        7    0.0014460066    0.070854      yes
+        8    0.0011164388    0.071452      yes
+        9    0.0008880486    0.071932      yes
+       10    0.0007232196    0.072322      yes
+       11    0.0006003653    0.072644      yes
+       12    0.0005063516    0.072915      yes
+
+        3/(4*pi^2) = 0.07599089   <-- the local-limit constant
+  PASS  sup_k p_n(k) * n^2 stays bounded across every n computed   [EVIDENCE ONLY -- twelve values cannot bound all n]
+
+========================================================================
+4. The bound actually at issue:  p_n(k)/p_n(0) <= K exp(-c ||k||^2 / n)
+========================================================================
+   Section 3 measures sup_k p_n(k). That is a UNIFORM bound with no spatial
+   decay, and it does NOT imply the relative Gaussian envelope. Measured here
+   instead: the largest c for which the envelope holds at K=1 at EVERY lattice
+   point, and the radius where it binds.
+
+    n    c_critical    binds at r/sqrt(n)    furthest point reached
+    2      0.34914            3.46                4.00
+    3      0.39191            4.24                4.90
+    4      0.42417            4.90                5.66
+    5      0.44632            5.69                6.32
+    6      0.45689            3.46                6.93
+    7      0.46322            3.74                7.48
+    8      0.46792            3.50                8.00
+    9      0.47159            3.30                8.49
+   10      0.47448            3.58                8.94
+   11      0.47684            3.41                9.38
+   12      0.47882            3.27                9.80
+  PASS  c_critical rises monotonically and stays below 1/2, the constant the covariance I_4/2 predicts
+  PASS  the envelope holds at K=1, c=1/4 at every point computed   [EVIDENCE ONLY -- eleven values of n]
+
+   The binding radius sits near r/sqrt(n) = 3.3, far inside the furthest
+   point reached. The extreme edge is NOT where this is tight: the walk's
+   step hull forces faster-than-Gaussian decay out there. So the large-
+   deviation regime is not the obstruction for this walk; the moderate zone is.
+
+========================================================================
+  RESULT=PASS
+
+  Established: the quotient is well defined, and the objection does not apply
+  to R16's indexing. Corroborated, not proved: the envelope itself, at K=1 and
+  c=1/4, at every lattice point for n up to 12, with the binding radius in the
+  moderate zone rather than at the edge. Open, and ours: a derivation. Nothing
+  here shows the result false, and nothing here completes it.

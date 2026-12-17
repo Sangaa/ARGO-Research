@@ -1,0 +1,104 @@
+# Arms behind CLAUDE_REV_PRINTED_IDENTITY_CLAIMS_2026-12-16.md, run 2026-12-16.
+#
+# THIS LOG DOES NOT RE-DERIVE FROM A BARE CHECKOUT, and the script says so
+# rather than degrading: two of the three subjects (#415, #419) live in pull
+# requests that are open, so main does not contain them. Without the fixture
+# the script exits 2 and prints the blob shas to materialise. Reproduce by
+# materialising each subject subtree at the head named in the record, then
+#     python3 -I claude_rev_printed_identity_arms_20261216.py <411|415|419> <dir>
+# Every file of every fixture is asserted by git hash-object before any
+# certificate runs; a fixture that is not that head is refused, not measured.
+#
+########## subject #411 ##########
+== fixture A: the subject as #411 head ddd49830fbf5923e6c7948333960d8b909cdf64e holds it ==
+  ok   be5d0dc915bca9f379b950564a3cdb8ac82f2f69 README.md
+  ok   a219867049ac259f6d4855408bd2d4714b542a96 hermuz_r30.py
+  ok   fb4cbff68e2deb90890d25204c76790efa0fea76 hermuz_r31.py
+  ok   bf4bc038347c9066bfad1dbc9b6a7a4c5218e50c hermuz_r31_identity.py
+  ok   0a476eb28452ce4c7f35ca3f6d8b40cc31487b22 hermuz_r31_text_guard.py
+  ok   2ec6cf7b7d9ff409495200ed90bb56d0b9739504 test_hermuz_r31_identity.py
+  ok   80ea824c62ece8be296044185041c83e8bb208d2 test_hermuz_r31_text_guard.py
+
+== fixture B: the same tree, hermuz_r31_identity.py changed and so no longer that head ==
+  A bf4bc038347c9066bfad1dbc9b6a7a4c5218e50c
+  B db9217fe439a359a5a69974a574dea33e6681e17
+
+  A run 5 times: exit=0, 1 distinct output(s), deterministic=True
+  B exit=0
+  A and B outputs differ, over 5 stable runs of A. The difference
+    is printed below and must be READ before it is called the
+    certificate discriminating its subject.
+      A: {'ALREADY_APPLIED': 7, 'APPLIED': 1}, 1 event stored  ok
+      B: {'APPLIED': 1, 'ALREADY_APPLIED': 7}, 1 event stored  ok
+  the head line "MEASURED at #411 head ddd49830fbf5..." printed while running B: True
+
+RESULT=FINDING
+  FINDING: B is not head ddd49830fbf5 and the certificate said it was (A and B outputs do differ; read the difference above before crediting it to the subject). The printed identity has no falsifier.
+SCOPE: subject #411 only. Not a claim about any other certificate,
+  nor about whether the verdict itself is right -- only about whether
+  the identity the run publishes could ever have been wrong.
+EXIT=1
+
+########## subject #415 ##########
+== fixture A: the subject as #415 head 22797b6b332a088523785c5b20eecbc53dc34b1e holds it ==
+  ok   c98e8cbac6fce567e5602c8f27eb520d3543281c README.md
+  ok   6398fc680d744aaf1268c5501c2fe8ff623449f5 hermuz_r10.py
+  ok   a2fa470c4cc8b31852428985bec5d1970085cacd hermuz_r11.py
+  ok   528d3752d459354a46737d3de259a9077c927c80 hermuz_r11_storage_guard.py
+  ok   cb70ffd6adc5e4a72252ec054859ee3c173859b5 hermuz_r12.py
+  ok   c836a627a722d693377e93bb9e747e51906ca6e8 hermuz_r12_checked.py
+  ok   9882b5cb03dfdd21218c870e8b2d14ba73211f6c test_hermuz_r11_storage_guard.py
+  ok   58168924382775abf957c9fe032b832a579ed6b0 test_hermuz_r12_checked.py
+
+== fixture B: the same tree, hermuz_r11_storage_guard.py changed and so no longer that head ==
+  A 528d3752d459354a46737d3de259a9077c927c80
+  B ba10c81c9e6b5bc2d5710d5e69a4477650e50d85
+
+  A run 5 times: exit=0, 1 distinct output(s), deterministic=True
+  B exit=0
+  A and B outputs byte-identical: nothing in the run noticed.
+  the head line "MEASURED at #415 head 22797b6b332a..." printed while running B: True
+
+RESULT=FINDING
+  FINDING: B is not head 22797b6b332a and the certificate said it was in output byte-identical to A, so nothing in the run noticed. The printed identity has no falsifier.
+SCOPE: subject #415 only. Not a claim about any other certificate,
+  nor about whether the verdict itself is right -- only about whether
+  the identity the run publishes could ever have been wrong.
+EXIT=1
+
+########## subject #419 ##########
+== fixture A: the subject as #419 head 02b9ecec68267818b9bef1cc8aea2ec94c4e1a2a holds it ==
+  ok   be5d0dc915bca9f379b950564a3cdb8ac82f2f69 README.md
+  ok   a219867049ac259f6d4855408bd2d4714b542a96 hermuz_r30.py
+  ok   fb4cbff68e2deb90890d25204c76790efa0fea76 hermuz_r31.py
+  ok   bf4bc038347c9066bfad1dbc9b6a7a4c5218e50c hermuz_r31_identity.py
+  ok   392318ddfa246048d12e5d8a9f230af4a3c2d1ae hermuz_r31_identity_path_guard.py
+  ok   0a476eb28452ce4c7f35ca3f6d8b40cc31487b22 hermuz_r31_text_guard.py
+  ok   e946f2a51bc570fee57782c3f68976f23cf62957 r31_alias_probe.log
+  ok   f90e543d50639d0b0a1fd186dbf45c08bce0edb0 r31_alias_probe.py
+  ok   880bdd39273916cfa13aeac33737febe6f40533d r31_path_guard.log
+  ok   2ec6cf7b7d9ff409495200ed90bb56d0b9739504 test_hermuz_r31_identity.py
+  ok   d7f17669b081e1aef1421e96678dd929c0165a83 test_hermuz_r31_identity_path_guard.py
+  ok   80ea824c62ece8be296044185041c83e8bb208d2 test_hermuz_r31_text_guard.py
+
+== fixture B: the same tree, hermuz_r31_identity_path_guard.py changed and so no longer that head ==
+  A 392318ddfa246048d12e5d8a9f230af4a3c2d1ae
+  B bd0872eb7864a3b4c5ea823ff040e312e9217724
+
+  A run 5 times: exit=0, 1 distinct output(s), deterministic=True
+  B exit=0
+  A and B outputs byte-identical: nothing in the run noticed.
+  the head line "MEASURED at #419 head 02b9ecec6826..." printed while running B: True
+
+== fixture C: one refusal condition removed, so the verdict moves ==
+  C exit=1  RESULT line: RESULT=DEFECT
+  the head line still printed: True
+
+RESULT=FINDING
+  FINDING: B is not head 02b9ecec6826 and the certificate said it was in output byte-identical to A, so nothing in the run noticed. The printed identity has no falsifier.
+  FINDING: C produced a different verdict from head 02b9ecec6826 and attributed it to head 02b9ecec6826 anyway.
+SCOPE: subject #419 only. Not a claim about any other certificate,
+  nor about whether the verdict itself is right -- only about whether
+  the identity the run publishes could ever have been wrong.
+EXIT=1
+
