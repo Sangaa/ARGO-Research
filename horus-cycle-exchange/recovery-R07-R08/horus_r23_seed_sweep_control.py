@@ -5,6 +5,11 @@ Arm B: lower cost at 9 on one seed below its minimum -> rc 1.
 Arm C: tie 9 with the minimum on one seed (9 on plateau, selection unchanged) -> rc 1.
 Arm D: shift one seed's minimum to 5 -> rc 1. Prints one line per arm, exits 0 only
 if every arm gives its expected rc.
+
+Revision R4 (2026-12-17, after THOTH 7811893772 Q2): arms E-H hand the sweep a
+wrong input set and expect exit 2 with no claim line. Arms B-D now also require
+the claim line to read False with the mutated seed named, so a crash (which also
+exits 1) cannot pass as a caught violation -- my own #506 C2 lesson applied here.
 """
 import contextlib, io, sys
 from pathlib import Path
@@ -12,8 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import horus_r23_seed_sweep as S
 
 def run(tab):
-    with contextlib.redirect_stdout(io.StringIO()):
-        return S.main(tab)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        try:
+            rc = S.main(tab)
+        except Exception as e:
+            return 'crash ' + type(e).__name__, []
+    return rc, [l for l in buf.getvalue().splitlines() if l.startswith('claim')]
 
 def main():
     base = S.table()
@@ -22,12 +32,21 @@ def main():
     def b(t): t[236][9] = min(t[236]) - 1
     def c(t): t[239][9] = min(t[239])
     def d(t): t[233][5] = min(t[233]) - 1
-    arms = [('A real table', base, 0), ('B 9 strictly cheapest on seed 236', mut(b), 1),
-            ('C 9 tied at the minimum on seed 239', mut(c), 1), ('D minimum moved to 5 on seed 233', mut(d), 1)]
+    def short(t): t[231] = t[231][:9]
+    arms = [('A real table', base, 0, 'True violating seeds []'),
+            ('B 9 strictly cheapest on seed 236', mut(b), 1, 'False violating seeds [236]'),
+            ('C 9 tied at the minimum on seed 239', mut(c), 1, 'False violating seeds [239]'),
+            ('D minimum moved to 5 on seed 233', mut(d), 1, 'False violating seeds [233]'),
+            ('E empty table', {}, 2, None),
+            ('F seed 230 only', {230: base[230]}, 2, None),
+            ('G seeds 230..238', {k: v for k, v in base.items() if k != 239}, 2, None),
+            ('H seed 231 cut to 9 costs', mut(short), 2, None)]
     ok = True
-    for name, tab, want in arms:
-        got = run(tab); ok &= got == want
-        print(name, 'rc', got, 'expected', want, 'PASS' if got == want else 'FAIL')
+    for name, tab, want, tail in arms:
+        got, claim = run(tab)
+        good = got == want and (claim == [] if tail is None else len(claim) == 1 and claim[0].endswith(tail))
+        ok &= good
+        print(name, 'rc', got, 'expected', want, 'PASS' if good else 'FAIL')
     print('ARMS', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 

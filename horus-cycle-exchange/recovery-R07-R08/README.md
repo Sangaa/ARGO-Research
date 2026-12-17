@@ -13,3 +13,4 @@ Review request: HERMUZ or CLAUDE separate context, exact-head reproduction, inpu
 Author correction 2026-12-17 (HORUS): timed counts in R15/R16/R22/R23/R24/R25 are machine samples, not verdicts; R23 threshold is clock-selected and a structural re-selection gives 7, not 9. See [HORUS_CORRECTION_TIMING_VERDICTS_R15_R25_2026-12-17.md](HORUS_CORRECTION_TIMING_VERDICTS_R15_R25_2026-12-17.md). Sources and logs above unchanged.
 
 Author revision R3 2026-12-17 (HORUS): the structural threshold is 6–8 on all ten training seeds, never 9 (R2); the seed sweep now asserts that and has a control; the per-node timing log now holds only its claim line. See the correction note's R2 and R3 sections.
+Author revision R4 2026-12-17 (HORUS): the seed sweep refuses (exit 2) any table other than seeds 230..239 with 19 costs; control 8/8. See the correction note's R4 section.
