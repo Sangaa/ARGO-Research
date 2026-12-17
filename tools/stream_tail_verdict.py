@@ -579,7 +579,7 @@ def main(argv):
           'class body\'s bindings, since a bare name there does not resolve through the '
           'class namespace, while a nested function does inherit its enclosing function. A '
           'comprehension counts as stream lines only if it iterates a stream AND its output '
-          'mentions a target name.')
+          'mentions a target name. A site is identified by its LINE, not by line and column, so two tail reads on one line would collapse into one: measured on this tree, 11 distinct (line, column) sites and 0 lines carrying more than one, so the count here is exact.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '

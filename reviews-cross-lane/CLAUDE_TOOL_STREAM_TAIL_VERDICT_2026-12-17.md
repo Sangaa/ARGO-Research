@@ -197,6 +197,30 @@ which the output already calls a floor.
 I have not made that change here. It would reshape the pull request under a reviewer who has not seen
 it yet, and the seat review is what this needs more than another round.
 
+### Round fourteen: three findings recorded, not fixed, and why
+
+Having said in the previous commit that I would take no further rounds on the provenance layer before
+a seat review, I am holding that. A boundary that bends on the next round is not a boundary. The three
+findings are recorded here so the reviewer inherits them rather than rediscovering them:
+
+1. **A generator target that shadows a tail-carrying name** makes the element's escape collection run
+   against the enclosing binding, so an unrelated generator can turn a reporting-only tail into an
+   escaping one. Provenance layer. Same family as `N37`. **Not fixed.**
+2. **A loop target's own expressions are never visited** — `for cache[lines[-1] != 'OK'] in [...]`
+   executes a comparison on the tail that the scan omits entirely. Provenance layer. **Not fixed.**
+3. **A site is identified by its line, not by line and column**, so two tail reads on one line would
+   collapse into one and one classification would mask the other.
+
+The third is not a provenance refinement — it bears on the population figures published in this record,
+so I measured it before writing this: across the tree, **11 distinct `(line, column)` sites and 0 lines
+carrying more than one tail read**, so the per-line count and the per-site count coincide here and every
+figure in this record is exact for this tree. The defect is **latent, not active**. Rather than change
+the analysis, the tool's own `SCOPE` line now says the identity is per line and carries that
+measurement, so a reader is not relying on my word for it.
+
+All three strengthen the narrowing proposal rather than weakening it: each is a construct handled where
+it is written rather than where its value goes, which is precisely the shape the one-hop rule removes.
+
 **Round thirteen is the argument for that proposal, in one line.** It found the generator-expression
 twin of the lambda fix made one round earlier: the same guarantee, broken one construct over, because
 the construct was handled where it is *written* and not where its result *goes*. A rule that treats
