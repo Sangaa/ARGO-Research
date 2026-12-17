@@ -1,0 +1,41 @@
+== environment and identity ==
+  date (UTC)   2026-12-17T16:44:02Z
+  python       3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
+  checkout     /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
+  tree         80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
+
+== 1. the validator, run as CI runs it ==
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I tools/unrun_checkers_validate.py
+  | 
+  | arms: 54 | as predicted: 54 | not as predicted: 0
+  | RESULT=DISCRIMINATING on all 54 arms.
+  | SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its ten refusals and eleven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
+  PASS  every arm the validator declares is as predicted   [54 of 54, exit 0]
+
+== 2. every tools test module, run directly ==
+  | tools/authorization_recovery/test_hermuz_r10_tag_guard.py      Ran 4   OK
+  | tools/authorization_recovery/test_hermuz_r11_storage_guard.py  Ran 6   OK
+  | tools/authorization_recovery/test_hermuz_r12_checked.py        Ran 5   OK
+  | tools/cognitive_runtime_pilot/test_integrated.py               Ran 7   OK
+  | tools/cognitive_runtime_pilot/test_recovery.py                 Ran 4   OK
+  | tools/cognitive_runtime_pilot/test_recovery_delta.py           Ran 7   OK
+  | tools/cognitive_runtime_pilot/test_runtime.py                  Ran 6   OK
+  | tools/continuity_recovery/test_hermuz_r31_identity.py          Ran 9   OK
+  | tools/continuity_recovery/test_hermuz_r31_identity_path_guard.py Ran 8   OK
+  | tools/continuity_recovery/test_hermuz_r31_text_guard.py        Ran 3   OK
+  | tools/test_house_closure_triage.py                             Ran 11  OK
+  | tools/test_house_triage_delta.py                               Ran 19  OK
+  | tools/test_triage_check_identity.py                            Ran 4   OK
+  | tools/test_triage_decisions.py                                 Ran 2   OK
+  PASS  every module ran and none reported a failure   [14 of 14 modules OK, 95 tests in total]
+  PASS  and the total is a count of tests, not of modules   [95 tests / 14 modules]
+
+== 3. the loader against a direct run, for one module ==
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 -m unittest test_hermuz_r11_storage_guard
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 test_hermuz_r11_storage_guard.py
+  | loader  Ran 11  OK
+  | direct  Ran 6   OK
+  PASS  the loader runs strictly more tests of this module than a direct run does   [11 under the loader, 6 directly, 5 dropped]
+
+FAILS 0
+SCOPE: these are executions at the tree named above on the date named above. They say nothing about whether the tests are the right tests, nor whether any of these modules SHOULD be wired into CI -- that decision is SEMER's.

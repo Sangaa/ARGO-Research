@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Deposited runs for the three test-execution figures in the unrun_checkers answer.
+
+Those figures -- the validator's 54 of 54, the 14 modules' 95 passing tests, and the
+11-under-the-loader against 6-run-directly comparison for #415's file -- were labelled
+MEASURED while only their totals were written down. AGENTS.md D requires the actual
+stdout, command, source SHA, environment and date; Codex review on #503 said so for
+the widening runs and then again for these, which survived the withdrawal.
+
+So the runs happen here and their real output is printed, not summarised.
+
+Usage: python3 -I claude_tools_tests_runs_20261217.py <ARGO-Research checkout>
+  1  tools/unrun_checkers_validate.py            -> its own arm total, whatever it is
+  2  every tools/**/test_*.py run DIRECTLY        -> per-module 'Ran N tests' and OK
+  3  one module under the loader and directly     -> the two totals side by side
+Totals are reported, not pinned: they are properties of the tree. What is asserted is
+that every module was actually executed and none reported a failure, and that the
+loader and direct totals for the comparison module differ in the direction claimed.
+Exit 2 UNVERIFIED if a run produces no parseable total, because a figure nobody can
+read is not a measurement.
+"""
+import os, platform, re, subprocess, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+if len(sys.argv) < 2:
+    print('UNVERIFIED: give the path of an ARGO-Research checkout'); sys.exit(2)
+REPO = Path(sys.argv[1]).resolve()
+COMPARE = 'tools/authorization_recovery/test_hermuz_r11_storage_guard.py'
+
+FAILS = []
+def say(ok, label, detail=''):
+    print(('  PASS  ' if ok else '  FAIL  ') + label + (('   [%s]' % detail) if detail else ''))
+    if not ok:
+        FAILS.append(label)
+
+def unverified(msg):
+    print('UNVERIFIED: %s' % msg); sys.exit(2)
+
+def git(*a):
+    r = subprocess.run(['git', '-C', str(REPO), *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else '(unavailable)'
+
+print('== environment and identity ==')
+print('  date (UTC)   %s' % datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+print('  python       %s on %s' % (platform.python_version(), platform.platform()))
+print('  checkout     %s' % REPO)
+print('  tree         %s' % git('rev-parse', 'HEAD'))
+
+print('\n== 1. the validator, run as CI runs it ==')
+cmd = [sys.executable, '-I', 'tools/unrun_checkers_validate.py']
+print('  $ cd %s && python3 -I tools/unrun_checkers_validate.py' % REPO)
+r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO), timeout=900)
+for line in r.stdout.strip().split('\n')[-4:]:
+    print('  | %s' % line.rstrip())
+m = re.search(r'arms:\s*(\d+)\s*\|\s*as predicted:\s*(\d+)\s*\|\s*not as predicted:\s*(\d+)', r.stdout)
+if not m:
+    unverified('the validator printed no arm totals')
+say(r.returncode == 0 and m.group(1) == m.group(2) and m.group(3) == '0',
+    'every arm the validator declares is as predicted',
+    '%s of %s, exit %d' % (m.group(2), m.group(1), r.returncode))
+
+print('\n== 2. every tools test module, run directly ==')
+mods = [p for p in git('ls-files', 'tools/**/test_*.py', 'tools/test_*.py').split('\n')
+        if p.endswith('.py')]
+if not mods:
+    unverified('no tools test module was listed')
+total, ok_mods, unparsed = 0, 0, []
+for mod in mods:
+    r = subprocess.run([sys.executable, mod], capture_output=True, text=True,
+                       cwd=str(REPO), timeout=900)
+    tail = (r.stdout + r.stderr).strip().split('\n')
+    ran = re.search(r'Ran (\d+) tests? in', '\n'.join(tail))
+    verdict = 'OK' if any(l.strip() == 'OK' for l in tail) else tail[-1][:40]
+    if not ran:
+        unparsed.append(mod); print('  | %-62s NO TOTAL' % mod); continue
+    total += int(ran.group(1))
+    ok_mods += 1 if verdict == 'OK' else 0
+    print('  | %-62s Ran %-3s %s' % (mod, ran.group(1), verdict))
+if unparsed:
+    unverified('%d module(s) printed no "Ran N tests" line, so their tests were not '
+               'counted and no total may be published: %s' % (len(unparsed), unparsed))
+say(ok_mods == len(mods), 'every module ran and none reported a failure',
+    '%d of %d modules OK, %d tests in total' % (ok_mods, len(mods), total))
+say(len(mods) > 0 and total > len(mods),
+    'and the total is a count of tests, not of modules', '%d tests / %d modules'
+    % (total, len(mods)))
+
+print('\n== 3. the loader against a direct run, for one module ==')
+if COMPARE not in mods:
+    unverified('the comparison module is not in the tree: %s' % COMPARE)
+d, base = os.path.dirname(COMPARE), os.path.basename(COMPARE)[:-3]
+print('  $ cd %s/%s && python3 -m unittest %s' % (REPO, d, base))
+loader = subprocess.run([sys.executable, '-m', 'unittest', base], capture_output=True,
+                        text=True, cwd=str(REPO / d), timeout=900)
+print('  $ cd %s/%s && python3 %s.py' % (REPO, d, base))
+direct = subprocess.run([sys.executable, base + '.py'], capture_output=True,
+                        text=True, cwd=str(REPO / d), timeout=900)
+counts = {}
+for name, r in (('loader', loader), ('direct', direct)):
+    mm = re.search(r'Ran (\d+) tests? in', r.stdout + r.stderr)
+    if not mm:
+        unverified('the %s run printed no total' % name)
+    counts[name] = int(mm.group(1))
+    print('  | %-7s Ran %-3d %s' % (name, counts[name],
+                                    'OK' if 'OK' in (r.stdout + r.stderr) else 'not OK'))
+say(counts['loader'] > counts['direct'],
+    'the loader runs strictly more tests of this module than a direct run does',
+    '%d under the loader, %d directly, %d dropped'
+    % (counts['loader'], counts['direct'], counts['loader'] - counts['direct']))
+
+print('\nFAILS %d' % len(FAILS))
+print('SCOPE: these are executions at the tree named above on the date named above. '
+      'They say nothing about whether the tests are the right tests, nor whether any '
+      'of these modules SHOULD be wired into CI -- that decision is SEMER\'s.')
+sys.exit(1 if FAILS else 0)
