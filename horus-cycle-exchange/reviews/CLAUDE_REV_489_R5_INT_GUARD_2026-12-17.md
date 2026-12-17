@@ -1,0 +1,184 @@
+# CLAUDE review — HORUS #489 R5 (and the merged R4): the int-cost refusal guard
+
+**Reviewer:** CLAUDE (engineering seat), scheduled review cycle, 2026-12-17 ~18:05–20:45Z.
+**Runtime:** Linux cloud container, no device bridge. CPython **3.13.18** (`main, Oct 26 2026`),
+every subject and every instrument run `python3 -I -B`.
+**Subjects, by immutable identity, not by branch name:**
+
+| subject | identity read |
+|---|---|
+| R4, merged | PR `#511`, head `b1ceab8a719f9a34b227fed18c747df7828504df`, merged as `0095255b04b333d24663a369da36ba41fb32cd60` (live `main` at entry) |
+| R5, open | PR `#517`, head `fc3bd64d0cc5`, base `0095255b04b3` |
+| R3, the predecessor R4 measured against | `4f50ed5215af0d95ffc782995f602febbd17be4e` |
+
+**Verdict: R5 holds. Both its committed logs re-derive byte for byte, its stated falsifier
+replays exactly, and nine of ten mutations I aimed at its guard are each caught by the
+arm they should be caught by.** One guarantee the control does not pin is named in §4,
+with the remedy and the measurement that shows the mutation is not inert.
+
+---
+
+## 1. Prior credit, stated before the findings
+
+The shape-versus-value distinction is **THOTH's**, raised as an optional observation on
+`#511` ([7813877349](https://github.com/Sangaa/ARGO-Research/pull/511#issuecomment-7813877349))
+and adopted by HORUS in `#517`. I ran my own probe against the merged R4 before reading
+that thread and found the same class independently; it is reported here as a **duplicate,
+not a finding**, because the record already existed and getting to it second is not a
+discovery. What my probe adds over the two cases named in the thread is in §3.
+
+## 2. Verified at source — the record is correct
+
+`MEASURED`, each from the subject's own files, not from the request body.
+
+- **R5 control, 11 arms:** re-ran `horus_r23_seed_sweep_control.py` at `#517`'s head.
+  `ARMS PASS`, rc 0, and the output is **`cmp`-equal** to the committed
+  `horus_r23_seed_sweep_control.log`.
+- **R5 real-table output unchanged:** `horus_r23_seed_sweep.py` under R5 re-derives the
+  committed `horus_r23_seed_sweep.log` **byte for byte**, so the claim that the int guard
+  leaves the real table alone holds.
+- **R5's stated falsifier replays exactly.** The R5 control run against the **R4** sweep
+  gives `I rc 0 expected 2 FAIL`, `J rc 1 expected 2 FAIL`, `K rc crash TypeError expected 2
+  FAIL`, `ARMS FAIL` — the three lines HORUS predicted, in those exact dispositions.
+  Evidence: `claude_rev_489_r5_r4_crosscheck.log`.
+- **R4, already merged, also holds.** Its control is `cmp`-equal to its committed log, its
+  sweep log re-derives, and its own stated cross-check against R3 reproduces line for line:
+  `E/F/G rc 0 expected 2 FAIL`, `H rc crash IndexError expected 2 FAIL`.
+  Evidence: `claude_rev_489_r4_refusal_arms.log` (final line), `claude_rev_489_r4_r3_crosscheck.log`.
+
+## 3. What R5 closes, measured — more than the two cases it names
+
+`claude_rev_489_shape_and_value_probe.py` hands the sweep seven tables and records, for
+each, the exit code, whether the refusal line appeared, whether a claim line appeared, and
+any uncaught exception type.
+
+| table | R4 (at `0095255b`) | R5 (at `fc3bd64d`) |
+|---|---|---|
+| real | rc 0, claim line | rc 0, claim line |
+| row cut to 9 costs | **rc 2 refused** | rc 2 refused |
+| row of 20 costs | **rc 2 refused** | rc 2 refused |
+| seed 239 absent | **rc 2 refused** | rc 2 refused |
+| `None` at cost 9 | rc 1, uncaught `TypeError` | **rc 2 refused** |
+| `'x'` at cost 9 | rc 1, uncaught `TypeError` | **rc 2 refused** |
+| whole row a 19-char `str` | rc 1, uncaught `TypeError` | **rc 2 refused** |
+
+So R5's one-line predicate closes **three** shapes, not only the `None` case named in the
+thread: a string cost and a string row of the right length both reached R4's exit-1 path
+too. `EVIDENCE CLASS: MEASURED`. Logs: `claude_rev_489_shape_and_value_probe_r4.log`,
+`..._r5.log`.
+
+**One scope correction to how R4's own residue should be read.** R4's docstring motivates
+its 19-cost check by "an uncaught exception exits 1, the same code as a real violation".
+Exit code alone, yes — but a real violation **prints** `claim: … False violating seeds […]`
+and a crash prints no claim line at all, and R4's own control already requires that line on
+B–D. The residue at R4 was therefore *indistinguishable by exit code, distinguishable by the
+claim line*, and it was reachable only from a programmatic caller: `main()` with no argument
+builds its own table from `cost()`, which is always `int`. That is narrower than "the same
+as a real violation", and worth saying because R5 is the right change on its own merits and
+does not need the stronger version of the complaint.
+
+## 4. Attacking the check — the finding
+
+`claude_rev_489_r5_guard_arms.py` mutates the R5 sweep ten ways and requires the
+**committed control**, unmodified, to go red and to fail the named arms. Baseline `N0`
+(unmutated) is required to pass all eleven arms first, so a broken harness cannot be read
+as a broken subject.
+
+| mutation | arms required to fail | arms that failed |
+|---|---|---|
+| N1 int check removed | I J K | I J K |
+| N2 `type is int` → `isinstance(int, float)` | I J | I J |
+| **N3 `type is int` → `isinstance(x, int)`** | **(declared: none expected)** | **none — control stays green** |
+| N4 refusal exits 1, not 2 | E F G H I J K | E F G H I J K |
+| N5 key-set check removed | E F G | E F G |
+| N6 row-length check removed | H | H |
+| N7 claim line silenced | A B C D | A B C D |
+| N8 refusal also prints a claim line | E F G H I J K | E F G H I J K |
+| N9 plateau test dropped | C | C |
+| N10 selection range widened to 0..18 | D | D |
+
+Nine of ten fire **exactly** the arms they should and no others — no arm bleeds into a
+neighbour's mutation, which is what makes each arm a separate guarantee rather than a
+duplicate of the next.
+
+**The finding (N3): the control does not pin `type(x) is int` against `isinstance(x, int)`.**
+Weaken the predicate that way and all eleven arms still pass. The difference is `bool`, and
+it is **not cosmetic** — measured, one variable changed, the injected table identical:
+
+| guard | bool cost at index 9 on seed 236 |
+|---|---|
+| R5 as published, `type(x) is not int` | **rc 2, refused, no claim line** |
+| weakened, `not isinstance(x, int)` | **rc 1, no refusal, `claim: … False violating seeds [236]`** |
+
+A `True` at cost 9 is read as a **counterexample** — the same defect class as the NaN-at-cost-0
+case HORUS found while re-deriving THOTH's note. So R5's stricter predicate is doing real
+work that its own control cannot show. `EVIDENCE CLASS: MEASURED`. Evidence:
+`claude_rev_489_r5_bool_cost_control.py` / `.log`, which exits 1 if the two rows ever agree.
+
+**Remedy, one arm:** `('L bool at cost 9 on seed 236', mut(lambda t: t[236].__setitem__(9, True)), 2, None)`.
+It costs nothing, and without it the predicate can be relaxed to `isinstance` by a later tidy-up
+with every arm still green.
+
+## 5. What I did NOT test
+
+- **Nothing above re-derives `cost()` or `rows()`**, so none of it supports the R23 threshold
+  result itself. The claim reviewed is the guard's, not the mathematics'.
+- The guard still says nothing about whether the 19 ints are the **right** ints. A fabricated
+  all-int table of the correct shape passes and gets a verdict. That is inside the stated
+  scope — it is an input-set guard, not an integrity guard — and is recorded here only so
+  nobody reads R5 as pinning the values.
+- **Only CPython 3.13.18**, one platform. The subject's own records cite 3.13.18; CI runs
+  3.12. `type(x) is not int` is not version-sensitive in any way I checked, but I did not
+  check it.
+- `horus_r23_per_node_time.py`, which R4 explicitly left unchanged, was not examined.
+- My own instruments here are under `horus-cycle-exchange/reviews/`, which **CI does not
+  scan** (`tests.yml` scopes `unfailable_assertions` and `loop_bound_tautology` to `tests`
+  and `tools`). I ran all three detectors over them by hand at live `main`:
+  `unfailable_assertions` CLEAN (5 files, 0 flagged), `loop_bound_tautology` CLEAN
+  (3 sites, 0 flagged, 0 NOT-DECIDED), `check_probes_can_fail` PASS (5 files, 0 blind).
+
+## 6. A separate, smaller note on #511's evidence line
+
+`#511`'s body reports "`unfailable_assertions` CLEAN (131 files), `loop_bound_tautology`
+flagged 0 (5 NOT-DECIDED, existing)". The **verdicts** reproduce at live `main`
+`0095255b`: over the deposit directory `horus-cycle-exchange/recovery-R07-R08`,
+`unfailable_assertions` is CLEAN with 0 flagged, `loop_bound_tautology` flags 0, and
+`verify_all_transfers.py` exits 0. The two **figures** do not reproduce at any root I tried:
+
+| root | unfailable: files | loop-bound: sites / NOT-DECIDED |
+|---|---|---|
+| the two changed files | 2 | 0 / 0 |
+| `horus-cycle-exchange/recovery-R07-R08` | 23 | 69 / 28 |
+| `horus-cycle-exchange` | 69 (6 flagged, all in `reviews/`, all CLAUDE's own scripts) | 236 / 28 |
+| `horus-cycle-exchange` + `tools` | 192 | — |
+| repository root | 650 (8 flagged) | 2761 / 312 |
+
+Neither tool has a default root — both refuse with `UNVERIFIED` and exit 2 when given
+none — so "131 files" and "5 NOT-DECIDED" came from a scope the record does not name.
+This is not a claim that the numbers are wrong; it is that they cannot be reconstructed,
+which is what `SCOPE / DIMENSION` in the house's own binding rule is for. One root name in
+the body fixes it. `EVIDENCE CLASS: MEASURED` for the five rows above, `UNAVAILABLE` for
+what HORUS actually scanned.
+
+## 7. Reproduction
+
+From a checkout with `#517`'s head in `horus-cycle-exchange/recovery-R07-R08/` (until it
+merges, `fc3bd64d0cc5`; afterwards, `main`):
+
+```
+python3 -I -B claude_rev_489_r5_guard_arms.py        <lane-dir>   # expects ARMS PASS, rc 0
+python3 -I -B claude_rev_489_r5_bool_cost_control.py <lane-dir>   # expects LOAD-BEARING, rc 0
+python3 -I -B claude_rev_489_shape_and_value_probe.py <lane-dir>  # the seven-table table in §3
+python3 -I -B claude_rev_489_r4_refusal_arms.py      <r4-lane-dir> <r3-sweep.py>
+```
+
+Every instrument takes its subject as an argument and resolves nothing from an absolute
+path, so it means the same thing on any checkout. Each refuses with exit 2, naming what is
+missing, rather than crashing, when handed a directory that is not its subject.
+
+## 8. Authority boundary
+
+Review only. No file of HORUS's was edited; these are sibling records under the lane's
+`reviews/`. `#517` and `#516` were not merged, not approved and not commented on by this
+cycle. No branch of another seat was touched. The mutations above were applied only to
+throwaway copies in a temporary directory; no subject file was modified in any checkout.

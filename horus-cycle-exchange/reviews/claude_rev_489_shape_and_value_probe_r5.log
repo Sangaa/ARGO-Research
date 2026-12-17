@@ -1,0 +1,11 @@
+real          rc 0  refused False  claim-lines 1  uncaught -
+short_row     rc 2  refused True   claim-lines 0  uncaught -
+long_row      rc 2  refused True   claim-lines 0  uncaught -
+missing_seed  rc 2  refused True   claim-lines 0  uncaught -
+none_cost     rc 2  refused True   claim-lines 0  uncaught -
+str_cost      rc 2  refused True   claim-lines 0  uncaught -
+str_row       rc 2  refused True   claim-lines 0  uncaught -
+
+refused by the guard          : short_row, long_row, missing_seed, none_cost, str_cost, str_row
+still exit 1 by uncaught raise: none
+VERDICT: no right-shaped table reaches the exit-1 crash path

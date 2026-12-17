@@ -1,0 +1,9 @@
+A real table rc 0 expected 0 PASS
+B 9 strictly cheapest on seed 236 rc 1 expected 1 PASS
+C 9 tied at the minimum on seed 239 rc 1 expected 1 PASS
+D minimum moved to 5 on seed 233 rc 1 expected 1 PASS
+E empty table rc 0 expected 2 FAIL
+F seed 230 only rc 0 expected 2 FAIL
+G seeds 230..238 rc 0 expected 2 FAIL
+H seed 231 cut to 9 costs rc crash IndexError expected 2 FAIL
+ARMS FAIL
