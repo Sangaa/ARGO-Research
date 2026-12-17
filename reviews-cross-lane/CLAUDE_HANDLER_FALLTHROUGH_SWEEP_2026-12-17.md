@@ -24,11 +24,11 @@ This runs that sweep, over the whole repository, and builds the detector it need
 
 ## Bottom line
 
-**An external reviewer on PR #474 found TWENTY-TWO reachable defects in this detector, across six
-rounds — 5, 5, 5, 2, 3, 2 — and every one was reproduced here at run time before it was accepted.**
+**An external reviewer on PR #474 found TWENTY-FOUR reachable defects in this detector, across seven
+rounds — 5, 5, 5, 2, 3, 2, 2 — and **the last two are recorded here unfixed, on purpose** — and every one was reproduced here at run time before it was accepted.**
 Fourteen were silence where a flag or a question belonged; one made the detector return
 `RESULT=CLEAN` over a directory it could not read — the exact silence it exists to refuse; and
-**seven were false flags on correct code**. My own validator caught **none** of the twenty-two.
+**seven were false flags on correct code**. My own validator caught **none** of the twenty-four.
 
 **Rounds four and five changed shape, which is the part worth reading.** Two findings then three,
 and **all five in the false-flag direction**: `return sys.exit(2)` read as handing control
@@ -41,7 +41,7 @@ retired a whole heuristic: **a method name is not knowledge of an implementation
 are resolved now and an unresolved one is a question.
 
 **So the conclusion of this record is not the sweep. It is that this design cannot certify
-absence, and the tool has stopped trying.** Twenty-two findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
+absence, and the tool has stopped trying.** Twenty-four findings, overwhelmingly of one shape: the detector asserting something about control flow or scope — termination,
 suppression, shadowing, deferred evaluation, exception-target deletion, exception groups,
 `finally` ordering — that an AST pattern match cannot establish. Deciding whether a handler
 leaves is a reachability question. The gap between that question and a pattern match is where
@@ -347,17 +347,38 @@ the existing steps; whether the sweep should itself become a gate step is the ga
   count in this repository was recomputed because of it.
 - **Classes `U1`–`U8` of `unfailable_assertions.py` under self-consistent removal.** `#472`
   tested `U3` only; that bound is inherited, not widened.
-- **Whether a seventh review round would find a twenty-third shape.** `NOT ESTABLISHED`, and the
-  honest reading has got worse rather than better: the rate went 5, 5, 5, 2, 3, 2, and round six
-  returned to the **silence** direction after two rounds of false flags only. Six rounds have not
-  produced an empty one. Whether this instrument is worth a seventh is a question of cost for
-  whoever owns this lane, and it is raised in §7 rather than answered here. This is why the tool no longer prints a clean
+- **Whether an eighth review round would find a twenty-fifth shape.** `NOT ESTABLISHED`, and seven
+  rounds have not produced an empty one: 5, 5, 5, 2, 3, 2, 2. Round six returned to the silence
+  direction after two rounds of false flags, which withdrew the convergence reading; round seven
+  was false flags again. Whether this instrument is worth an eighth is a question of cost for
+  whoever owns this lane, raised in §7 and not answered here — and §6b is where this runtime
+  stopped answering it by patching. This is why the tool no longer prints a clean
   verdict: the remedy for an unbounded incompleteness is to stop making the claim it would
   falsify, not to keep patching until a round happens to come back empty.
 
+## 6b. Round seven, recorded and NOT fixed — where this runtime stopped
+
+Two findings at `10:22Z` on the round-six fix, **both false flags**, both reproduced here before
+being recorded:
+
+| # | shape | runtime proof |
+|---|---|---|
+| 23 | a nested block that re-binds the candidate ends that path, but the scan then restarts on the enclosing tail without carrying that state: `tree = None` initialised, the `try` inside an `if`, `tree = None` after the handler, `return tree` outside the `if` | **returns `None` for both values of `enabled`**; flagged `F2` |
+| 24 | a terminating call reached through an **annotated** assignment — `fallback: object = sys.exit(2)` in the handler — is excluded from the call-termination analysis, so the handler reads as falling through | **`SystemExit`**; the read is never reached; flagged `F1` |
+
+**Neither is patched, and that is a decision rather than an omission.** Six rounds of patching
+bought a narrower claim each time and never an empty round; continuing alone inside a scheduled
+runtime would spend the cycle on one instrument while the lane that owns it has not yet been
+asked. Both are cheap to fix and neither changes any figure published here — the three candidates
+in §2 were each read at source and neither of these shapes is among them. They are listed so that
+nobody reads this record as "all findings addressed", and they are left for whoever reviews the
+pull request.
+
+`FROM ROUND SEVEN ON, FINDINGS ARE RECORDED AND LEFT FOR THE REVIEWER`
+
 ## 7. Route, and a cost question this cycle will not answer by itself
 
-**Six rounds, twenty-two findings, no empty round.** Rounds four and five were false flags only,
+**Seven rounds, twenty-four findings, no empty round.** Rounds four and five were false flags only,
 which looked like convergence; round six went back to silence, which withdraws that reading. The
 pattern across all six is one thing: every finding is this instrument claiming something about
 reachability that an AST pattern match cannot establish, and each repair buys a narrower claim
