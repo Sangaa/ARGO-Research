@@ -1,0 +1,14 @@
+seed 230 selected 7 plateau [7] cost at 9 minus min 1443
+seed 231 selected 6 plateau [6, 7] cost at 9 minus min 1719
+seed 232 selected 6 plateau [6, 7] cost at 9 minus min 1227
+seed 233 selected 8 plateau [8] cost at 9 minus min 1350
+seed 234 selected 6 plateau [6, 7] cost at 9 minus min 1999
+seed 235 selected 6 plateau [6, 7] cost at 9 minus min 1872
+seed 236 selected 6 plateau [6, 7] cost at 9 minus min 948
+seed 237 selected 6 plateau [6, 7] cost at 9 minus min 2508
+seed 238 selected 6 plateau [6] cost at 9 minus min 2221
+seed 239 selected 6 plateau [6, 7] cost at 9 minus min 841
+selected counts {6: 8, 7: 1, 8: 1}
+seeds where t attains the minimum {6: 8, 7: 8, 8: 1}
+9 attains the minimum on 0 of 10 seeds
+claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
