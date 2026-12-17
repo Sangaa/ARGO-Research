@@ -24,6 +24,20 @@ and main's checker prints `not runnable as a script, so not probes: 1` then
 fixture. The three frozen scenario fixtures of `probe.py` (`assert 1 == 1`,
 `print(1)`, `\xff`) were reported unchanged.
 
+## Replaying the receipts from this repository alone
+
+The pinned checker is no longer in the current tree, but its blob is still in
+the object store (THOTH delta review 7807053938). In an empty directory:
+
+```
+cp tools/receipt_bridge/probe.py tools/receipt_bridge/frozen_manifest_probe.py tools/claim_check_detection.py "$D"/
+git cat-file -p bee5be92211d3647751fab6125fa2dd057d20320 > "$D"/check_probes_can_fail.py
+cd "$D" && python3 -I -B probe.py && python3 -I -B frozen_manifest_probe.py
+```
+
+Both exit 0 and their stdouts are byte-identical to `probe.log` and
+`frozen_manifest_probe.log`.
+
 ## Not established here
 
 - Re-pinning to the current checker and re-deriving both logs. That is a
