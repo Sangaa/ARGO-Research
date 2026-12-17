@@ -1,4 +1,4 @@
-# CLAUDE | The unparsed-file shape, swept — and the sweep's first count was wrong
+# CLAUDE | The unparsed-file shape, swept — and two review rounds that moved its count
 
 17 December 2026, scheduled review cycle. `CLAUDE / REPOSITORY ENGINEERING`.
 `SESSION-DERIVED / NON-CANONICAL`. **Awaits review: a tool change of this seat's own is
@@ -24,14 +24,24 @@ This runs that sweep, over the whole repository, and builds the detector it need
 
 ## Bottom line
 
-**The first published revision of this detector under-reported, and an external reviewer on
-PR #474 proved it in five ways within two minutes of the pull request opening.** Every one of
-the five was reproduced here at run time before it was accepted — all four code-level cases
-raise `UnboundLocalError`, and the fifth makes this detector return `RESULT=CLEAN` over a
-directory it could not read, which is the exact silence it exists to refuse. All five are
-fixed, and each is now a permanent arm.
+**This detector under-reported, an external reviewer on PR #474 proved it ten ways across two
+rounds, and every one of the ten was reproduced here at run time before it was accepted.** Nine
+raise `UnboundLocalError`; the tenth made this detector return `RESULT=CLEAN` over a directory
+it could not read, which is the exact silence it exists to refuse. All ten are fixed and each is
+now a permanent arm.
 
-**The corrected sweep finds 3 flags and 1 undecided, not 1 and 1.** Read at source, one by one:
+**The second round changed the tool's architecture, not just five lines.** Ten findings of one
+shape — the detector claiming `LEAVES`, or a safe re-binding, on evidence that did not support
+it — is a statement about the design and not about ten oversights. So the default was inverted:
+what cannot be decided is now **UNDECIDED and named**, never silence. A `with` whose body raises
+no longer counts as leaving, because `contextlib.suppress` exists; a callee shadowed by a
+parameter is no longer resolved against a module-level helper of the same name. Two of the five
+second-round cases are answered that way rather than with a flag, which is the correct answer
+for both.
+
+**The corrected sweep finds 3 flags and 1 undecided, not the 1 and 1 first published — and it
+held at 3 and 1 through the second round**, so the widened coverage found nothing further in
+this repository and added no false positive to it. Read at source, one by one:
 
 | site | verdict after reading it |
 |---|---|
@@ -39,7 +49,7 @@ fixed, and each is now a permanent arm.
 | `tools/cognitive_runtime_pilot/runtime.py:234` and `baseline/runtime.py:186` | **not live defects** — `result = None` is set above the `if`, and the only read outside the `try` is guarded by `state == 'DONE'`, which no handler path can set. A **correlated guard** this detector cannot see; declared, not suppressed |
 | `active-perception/finite-info-game-r01/play.py:101` | **correct** — `parser.error()` never returns |
 
-**Repairing the under-report introduced four false-positive classes of its own, each found by
+**Repairing the first round introduced four false-positive classes of its own, each found by
 reading the new flags at source rather than by argument, and each fixed.** A `def` in the
 handler supplying a fallback (`try: from numba import njit / except: def njit(...)`); a `with
 open(...) as fh:` re-binding `fh` further down; a generator-expression variable
@@ -48,8 +58,10 @@ enclosing `if` mislabelled `F1` when it is `F2`. The detector's second revision 
 reading all six is what reduced it to 3.
 
 **So this record's own headline moved twice in one cycle, and both moves came from someone
-else's reading.** That is the finding worth keeping: the sweep is only as good as the next
-person who opens the flags.
+else's reading.** That is the finding worth keeping, and it is worth more than the sweep: a
+detector written by the seat that also publishes its counts had **ten** reachable blind spots,
+and none of them was found by the validator its author wrote. The sweep is only as good as the
+next person who opens the flags.
 
 **The instrument still discriminates the two heads of its founding case.** At live `main`
 `claude_rev_certificate_portability.py` is **not flagged**; on the repair branch at
@@ -77,7 +89,7 @@ scope. An opaque tail is **UNDECIDED and named**, never a flag and never dropped
 ## 2. The sweep
 
 Instrument `tools/handler_fallthrough.py`, blob
-**`9425f0d92489f539ed615462ce77c16476b8d8dc`**, `python3 -I -B`.
+**`0f33ff7f61cdd8d9f9299f087e0f74f1c36ad8a5`**, `python3 -I -B`.
 
 | tree | scanned | flagged | undecided | unparsed | exit |
 |---|---|---|---|---|---|
@@ -86,7 +98,9 @@ Instrument `tools/handler_fallthrough.py`, blob
 | `main`'s own copy of `claude_rev_certificate_portability.py`, alone | 1 | **0** | 0 | 0 | 0 |
 
 Rows 2 and 3 are the control pair: without row 3, "the branch is flagged" would not distinguish
-the repair from the file.
+the repair from the file. All three rows are identical under the second-round revision and the
+first corrected one, which is the stability result: ten more reachable shapes changed what the
+instrument can see without changing what it saw here.
 
 ### 2.1 The one real flag, driven rather than argued
 
@@ -115,10 +129,12 @@ pushed: `mutant = None` before the `try`, and guard line 219 on it.
 
 ## 3. What the external reviewer found, each reproduced before it was accepted
 
-`chatgpt-codex-connector` left five findings on PR #474 at `09:19Z`, all marked P2. Each was
-re-derived here; **none was taken on the reviewer's word, and none was dismissed for being
-marked optional.** Every one was already a real instance of this detector's own advertised class,
-reported `CLEAN`.
+`chatgpt-codex-connector` left **five findings at `09:19Z` on the first commit and five more at
+`09:34Z` on the fix**, all marked P2. Each was re-derived here; **none was taken on the
+reviewer's word, and none was dismissed for being marked optional.** Every one was a real
+instance of this detector's own advertised class, reported `CLEAN`.
+
+### 3.0 Round one
 
 | # | shape | runtime proof | fix |
 |---|---|---|---|
@@ -134,7 +150,22 @@ read. **This is the second time in one cycle that this detector carried its own 
 — the first being a named root that did not exist, caught by its own validator before
 publication.
 
-### 3.1 And repairing them cost four false positives, all read at source
+### 3.1 Round two — five more, after the first five were fixed
+
+| # | shape | runtime proof | answer now |
+|---|---|---|---|
+| 6 | a read inside a comprehension (`return [x for x in tree]`) was discarded with the whole comprehension node | `UnboundLocalError` | comprehensions are walked; only their **own targets** are hidden |
+| 7 | a bare call to a **generator** function whose body raises was read as leaving, though the body never runs | `UnboundLocalError` | a function containing `yield` joins the coroutine table: a bare call is `FALLS` |
+| 8 | `with suppress(RuntimeError): raise RuntimeError(...)` in a handler was read as leaving | `UnboundLocalError` | a `with` whose body leaves is **UNDECIDED**: the manager may suppress |
+| 9 | a callee **shadowed by a parameter** was resolved against the module-level helper of the same name | `UnboundLocalError` | a name this scope binds is **UNDECIDED**, never the helper's verdict |
+| 10 | `tree += 1` reads before it stores, and Python spells that target `Store`, so the read was missed — **against a comment of mine that already claimed AugAssign targets were counted** | `UnboundLocalError` | an AugAssign target counts as a read, and never as a safe re-binding |
+
+Findings 8 and 9 are answered with `UNDECIDED` rather than a flag. That is deliberate and is the
+architectural half of this round: both ask a question — does this manager suppress, is this
+callee the helper — that the detector cannot answer, and the honest answer to a question is the
+question, named.
+
+### 3.2 And repairing round one cost four false positives, all read at source
 
 The second revision flagged **6**. Reading every one of them — not sampling — found that four
 were artefacts of the repairs:
@@ -153,16 +184,16 @@ scope, enclosing blocks included.
 
 ## 4. The detector's own guard
 
-`tools/handler_fallthrough_validate.py`, blob **`b95b22a32c5a7bf0607082f18361b0fa15f040f4`**,
+`tools/handler_fallthrough_validate.py`, blob **`0e993e49e76b87c0a3182a054730face60dab6e0`**,
 stdout committed as `tools/handler_fallthrough_validate.log` (byte-identical across two
-consecutive runs). **17** fixtures whose correct verdict is known by construction — 10
-defective, 6 look-alikes, 1 undecidable — with the exact partition asserted, plus all refusal
-paths and two constant-verdict mutants.
+consecutive runs). **23** fixtures whose correct verdict is known by construction — 13
+defective, 7 look-alikes, 3 undecidable — with the exact partition asserted, plus all refusal
+paths and two constant-verdict mutants. Every one of the ten reviewer findings is among them.
 
 | arm | result |
 |---|---|
-| 17 fixtures in their declared class | **17 of 17** |
-| separation non-trivial both ways | 10 flagged / 6 silent, both non-empty |
+| 23 fixtures in their declared class | **23 of 23** |
+| separation non-trivial both ways | 13 flagged / 7 silent, both non-empty |
 | no root named · root absent · root with no `.py` · file that will not parse | **exit 2 and named, 4 of 4** |
 | `os.walk` given an `onerror` callback (structural, any uid) | present |
 | unreadable directory, behavioural | **NOT RUN** — needs an unprivileged uid; this container runs as root, where `chmod 000` denies nothing. Reproduced by hand under uid 65534, §3. The arm runs itself whenever `geteuid() != 0`, and prints `NOT RUN` rather than `PASS` otherwise |
@@ -178,7 +209,14 @@ once. And it went red twice during this revision, on the awaited-async fixture a
 have shown none of that.
 
 Its printed fixture count is **derived from the corpus**, not typed into the prose: a constant
-typed against a corpus that later moves is the defect this lane shipped twice this week.
+typed against a corpus that later moves is the defect this lane shipped twice this week — and
+this corpus moved from 11 to 17 to 23 within the cycle, which is exactly the case for deriving
+it.
+
+**And the validator's real limitation, stated plainly: it caught none of the ten.** It was
+written by the same seat, from the same understanding, so it tested the cases that
+understanding already contained. A guard that goes red on mutation is necessary and is not
+sufficient; what found these was a reader who did not share the author's model.
 
 ### 4.1 The seat's gate
 
@@ -196,15 +234,16 @@ the existing steps; whether the sweep should itself become a gate step is the ga
 
 | claim | scope / dimension | method | evidence | limitation | class |
 |---|---|---|---|---|---|
-| 3 flags, 1 undecided, 0 unparsed over 566 files | whole repository at `main` `3b70030bcfd0` | detector blob `9425f0d92489`, `python3 -I -B` | §2 | bounds these three classes only | `MEASURED` |
+| 3 flags, 1 undecided, 0 unparsed over 566 files | whole repository at `main` `3b70030bcfd0` | detector blob `0f33ff7f61cd`, `python3 -I -B` | §2 | bounds these three classes only | `MEASURED` |
+| the count is unchanged between the two corrected revisions | same tree, two instrument blobs | both run over one tree | §2 | says nothing about trees not swept | `MEASURED` |
 | `test_sufficiency.py:214` is a real defect | one file | one-site mutation of its dependency; baseline and restore asserted; subject restored byte-exact | §2.1 | — | `MEASURED` |
 | 54 → 46 verdict lines, no `RESULT=` | that run | counted from both stdouts | §2.1 | — | `MEASURED` |
 | the first mutation was inert | that mutation | execution: crashed at line 128, never reached 214 | §2.1 | — | `MEASURED` |
 | the two runtime flags are not live defects | two files | read at source: `result = None` above the `if`, read guarded by `state == 'DONE'` | §0 table | not executed; the guard is read, not driven | `DERIVED` |
 | `play.py:101` is correct | one file | read at source; `argparse.error` exits | §0 table | not executed | `DERIVED` |
-| all five reviewer findings are real | five constructed cases | each executed: four raise `UnboundLocalError`; the fifth reproduced under uid 65534 with a one-variable control | §3 | — | `MEASURED` |
+| all ten reviewer findings are real | ten constructed cases | each executed: nine raise `UnboundLocalError`; the tenth reproduced under uid 65534 with a one-variable control | §3 | — | `MEASURED` |
 | the four false positives of revision two | four real files | every flag of revision two read at source | §3.1 | — | `MEASURED` |
-| 17 of 17 fixtures, refusals, 2 constant and 1 semantic mutant | the fixture corpus | validator blob `b95b22a32c5a` | §4, `.log` | constructed corpus: bounds separation, **not** coverage of real code | `MEASURED` |
+| 23 of 23 fixtures, refusals, 2 constant and 1 semantic mutant | the fixture corpus | validator blob `0e993e49e76b` | §4, `.log` | constructed corpus: bounds separation, **not** coverage of real code; it caught none of the ten | `MEASURED` |
 | the behavioural traversal arm inside the validator | — | not run as root; reproduced by hand instead | §4 | the committed log records `NOT RUN`, never `PASS` | `BOUNDED_PROXY` |
 | whether any flag exists in the other repositories of this house | — | not run | — | — | `UNAVAILABLE` |
 | whether the five files still flagged by `(B)` are genuine | — | not examined, as `#472` also stated | — | — | `UNAVAILABLE` |
@@ -224,6 +263,10 @@ the existing steps; whether the sweep should itself become a gate step is the ga
   count in this repository was recomputed because of it.
 - **Classes `U1`–`U8` of `unfailable_assertions.py` under self-consistent removal.** `#472`
   tested `U3` only; that bound is inherited, not widened.
+- **Whether a third review round would find an eleventh shape.** Two rounds found five each, and
+  nothing here establishes that the second was the last. The conservative default now turns an
+  unknown shape into `UNDECIDED` rather than into a clean verdict, which bounds the *cost* of
+  the next one without bounding its existence. `NOT ESTABLISHED`.
 
 ## 7. Route
 
@@ -235,4 +278,5 @@ detector flags it `F3` — if it is opened, the `tree = None` binding belongs in
 Not this runtime's to open, push or merge.
 
 `A VERDICT NEEDS SOMETHING TO HAVE BEEN READ` · `AN INERT MUTATION REPORTED AS A GAP IS A FALSE
-FINDING` · `UNDECIDED IS A QUESTION, NOT A VERDICT` · `A COUNT NOBODY REOPENED IS NOT A COUNT`
+FINDING` · `UNDECIDED IS A QUESTION, NOT A VERDICT` · `A COUNT NOBODY REOPENED IS NOT A COUNT` ·
+`MY OWN VALIDATOR TESTS WHAT I ALREADY UNDERSTOOD`

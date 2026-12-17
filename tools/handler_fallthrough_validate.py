@@ -197,6 +197,69 @@ def go(p, recover):
             tree = None
     return tree
 ''', 'F1'),
+    # Second review round on PR #474, 2026-12-17. Five more under-reports, each
+    # reproduced at run time (all five raise UnboundLocalError) before it was
+    # accepted. Two are answered with UNDECIDED rather than a flag, which is the
+    # conservative default this round established: what cannot be decided is a
+    # named question, never silence.
+    ('r474b_comprehension_read.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        pass
+    return [x for x in tree]
+''', 'F1'),
+    ('r474b_generator_helper.py', '''
+def refuse():
+    raise RuntimeError('stop')
+    yield
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refuse()
+    return tree
+''', 'F1'),
+    ('r474b_augmented_assign_read.py', '''
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        pass
+    tree += 1
+    return tree
+''', 'F1'),
+    ('r474b_suppressing_context.py', '''
+from contextlib import suppress
+def go(p):
+    try:
+        tree = int(p)
+    except ValueError:
+        with suppress(RuntimeError):
+            raise RuntimeError('stop')
+    return tree
+''', 'U?'),
+    ('r474b_shadowed_helper.py', '''
+import sys
+def refuse():
+    sys.exit(2)
+def go(refuse, p):
+    try:
+        tree = int(p)
+    except ValueError:
+        refuse()
+    return tree
+''', 'U?'),
+    ('safe_comprehension_target_only.py', '''
+import ast
+def go(p, keys):
+    try:
+        k = ast.parse(open(p).read())
+    except SyntaxError:
+        print('nope')
+    return [claim[k] for k in keys for claim in keys]
+''', None),
     ('safe_awaited_async_raise.py', '''
 import asyncio
 async def refuse():

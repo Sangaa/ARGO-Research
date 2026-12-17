@@ -87,21 +87,37 @@ def _call_name(node):
 COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
-def _outside_comprehensions(root):
-    """Nodes of `root`, skipping comprehension bodies -- their own scope.
+def _comprehension_locals(node):
+    """Names a comprehension binds in its own scope."""
+    out = set()
+    for gen in node.generators:
+        for n in ast.walk(gen.target):
+            if isinstance(n, ast.Name):
+                out.add(n.id)
+    return out
+
+
+def _outside_comprehensions(root, _loads=False):
+    """Nodes of `root`, with comprehension-LOCAL bindings excluded.
 
     `witness.assess(repo, *(claim[k] for k in keys))` binds `k` only inside the
-    generator expression, so a later `for k in keys` elsewhere is unrelated.
-    Measured false positive of this tool's own second revision, found by reading
-    its flags at source, 2026-12-17.
+    generator expression, so a later `for k in keys` elsewhere is unrelated --
+    a measured false positive of this tool's second revision. But skipping the
+    whole comprehension node loses the reads it makes of ENCLOSING names, and
+    `return [x for x in tree]` is an ordinary instance of this defect class:
+    reported by an external reviewer on PR #474 and reproduced before it was
+    accepted. So the node is walked, and only its own targets are hidden.
     """
-    stack, out = [root], []
+    stack, out, hidden = [(root, frozenset())], [], None
     while stack:
-        n = stack.pop()
-        if isinstance(n, COMPREHENSIONS):
-            continue
+        n, shadowed = stack.pop()
+        if isinstance(n, ast.Name) and n.id in shadowed:
+            continue                            # the comprehension's own target
         out.append(n)
-        stack.extend(ast.iter_child_nodes(n))
+        if isinstance(n, COMPREHENSIONS):
+            shadowed = shadowed | _comprehension_locals(n)
+        for child in ast.iter_child_nodes(n):
+            stack.append((child, shadowed))
     return out
 
 
@@ -137,9 +153,11 @@ def _definitely_binds(s, name):
     if not isinstance(s, DEFINITE_BIND):
         return False
     targets = []
+    if isinstance(s, ast.AugAssign):
+        return False                            # reads before it stores
     if isinstance(s, ast.Assign):
         targets = list(s.targets)
-    elif isinstance(s, (ast.AnnAssign, ast.AugAssign)):
+    elif isinstance(s, ast.AnnAssign):
         targets = [s.target]
     elif isinstance(s, (ast.For, ast.AsyncFor)):
         targets = [s.target]
@@ -227,9 +245,22 @@ def _nested_blocks(s):
 
 
 def _load_line(root, name):
-    """Lowest line where `name` is READ in this subtree, comprehensions aside."""
+    """Lowest line where `name` is READ in this subtree.
+
+    `tree += 1` reads the old value and Python spells that target `Store`, so a
+    ctx test alone misses it. Reported by an external reviewer on PR #474 and
+    reproduced before it was accepted, 2026-12-17 -- against a comment of mine
+    that already claimed an AugAssign target was counted.
+    """
     best = None
-    for n in _outside_comprehensions(root):
+    nodes = _outside_comprehensions(root)
+    for n in nodes:
+        if isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name) \
+                and n.target.id == name:
+            ln = getattr(n, 'lineno', None)
+            if ln is not None and (best is None or ln < best):
+                best = ln
+    for n in nodes:
         if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load):
             ln = getattr(n, 'lineno', None)
             if ln is not None and (best is None or ln < best):
@@ -286,6 +317,19 @@ def _read_names(stmts):
     return out
 
 
+def _is_generator(fn):
+    """A `yield` belonging to this function, nested definitions excluded."""
+    stack = list(fn.body)
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(n, (ast.Yield, ast.YieldFrom)):
+            return True
+        stack.extend(ast.iter_child_nodes(n))
+    return False
+
+
 def _contains_return(fn):
     """A `return` on any path of this function, nested definitions excluded."""
     stack = list(fn.body)
@@ -314,6 +358,14 @@ class Terminates:
     def __init__(self, tree):
         self.funcs, self.coroutines, self.async_funcs = {}, set(), {}
         for n in ast.walk(tree):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) \
+                    and _is_generator(n):
+                # Calling a generator function only BUILDS a generator; its body
+                # never runs, so a `raise` inside it leaves nothing. Reported by
+                # an external reviewer on PR #474 and reproduced before it was
+                # accepted, 2026-12-17.
+                self.coroutines.add(n.name)
+                continue
             if isinstance(n, ast.AsyncFunctionDef):
                 self.async_funcs.setdefault(n.name, n)
                 # Calling an async def without awaiting it only CREATES a
@@ -324,6 +376,7 @@ class Terminates:
             elif isinstance(n, ast.FunctionDef):
                 self.funcs.setdefault(n.name, n)
         self.memo = {}
+        self.shadow = frozenset()
 
     def _exits_via_call(self, node, stack):
         if isinstance(node, ast.Await):
@@ -337,6 +390,11 @@ class Terminates:
             return UNDECIDED
         if name in EXITERS or (name[0] == '' and name[1] in BARE_EXITERS):
             return LEAVES
+        if name[0] == '' and name[1] in self.shadow:
+            # A parameter or local of the same name is not the module-level
+            # helper. Reported by an external reviewer on PR #474 and
+            # reproduced before it was accepted, 2026-12-17.
+            return UNDECIDED
         if name[0] == '' and name[1] in self.coroutines:
             return FALLS                        # a coroutine object, not a run
         if name[0] == '' and name[1] in self.funcs:
@@ -398,7 +456,12 @@ class Terminates:
                 return UNDECIDED
             return FALLS
         if isinstance(s, (ast.With, ast.AsyncWith)):
-            return self.block(s.body, stack, ret_leaves)
+            # `with suppress(RuntimeError): raise RuntimeError(...)` consumes the
+            # exception and falls through, so a body that leaves does NOT make
+            # the `with` leave. Reported by an external reviewer on PR #474 and
+            # reproduced before it was accepted, 2026-12-17.
+            inner = self.block(s.body, stack, ret_leaves)
+            return UNDECIDED if inner == LEAVES else inner
         if isinstance(s, (ast.For, ast.AsyncFor)):
             # A loop over a finite iterable ends and control continues. Even if
             # its body leaves on every iteration, an empty iterable falls
@@ -459,6 +522,18 @@ def scan_tree(tree):
     term = Terminates(tree)
     out, undecided = [], []
     for scope, body in _scopes(tree):
+        # Names this scope binds itself shadow any module-level helper of the
+        # same name, so the helper's verdict must not be applied inside it.
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            a = scope.args
+            term.shadow = frozenset(
+                _bound_names(body)
+                | {x.arg for x in list(a.posonlyargs) + list(a.args)
+                   + list(a.kwonlyargs)}
+                | ({a.vararg.arg} if a.vararg else set())
+                | ({a.kwarg.arg} if a.kwarg else set()))
+        else:
+            term.shadow = frozenset()
         for blk, depth, tail in _blocks(body):
             for i, s in enumerate(blk):
                 if not isinstance(s, ast.Try):
