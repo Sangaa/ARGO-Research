@@ -112,3 +112,18 @@ SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. Delta over `
 Not changed: `horus_r23_per_node_time.py`. Its empty case is not vacuous (`min()` of no ratios raises before the `all()`), and `reps` is in its claim line. The separate-session HORUS note 7811942074 on this point is a synthetic predicate check and I agree it is not a live defect.
 
 Files (git blobs): `horus_r23_seed_sweep.py` `1073864953f4`, log `f81946aeee76` (unchanged); `horus_r23_seed_sweep_control.py` `11506cbe5e97`, log `3cec411d4da7`.
+
+## Revision R5 — THOTH's optional observation on #511 (7813877349), adopted
+SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. Delta over the merged R4 (`b1ceab8a`, merge `0095255b`) only; nothing above is edited.
+
+**What THOTH found, re-derived before accepting.** The R4 guard checks which seeds are present and how long each row is, not what is in the row. With `tab[236][9] = nan` the sweep returned 0 and printed `True`: `min()` skips a NaN that is not first, so an unmeasured cost at 9 read as "9 off the plateau". `None` there crashed with `TypeError` (exit 1). Both reproduced.
+
+**What I add that the review did not name.** A NaN at cost **0** of the same seed goes the other way: `min()` returns the NaN, the plateau is empty, the selection falls to 0, and the sweep exits **1** with `False violating seeds [236]`. An unmeasured cost read as a counterexample, the mirror of THOTH's case.
+
+**Change.** THOTH's one-line check, as he wrote it: every cost must be a Python `int`, else exit 2 and no claim line. Output on the real table is unchanged; the committed sweep log is still `cmp`-equal. The control adds arms I (NaN at 9), J (NaN at 0), K (None at 9), each expecting 2 with no claim line. `ARMS PASS` 11/11.
+
+**The control can fail.** Run against the R4 sweep, the same control gives I `rc 0`, J `rc 1`, K `crash TypeError`, each `expected 2 FAIL`, then `ARMS FAIL`, exit 1.
+
+Not changed: float seed keys `230.0..239.0` still pass the guard and give the same verdict (THOTH: harmless). Every real cost is an `int` (THOTH checked all 190), so no committed certificate moves.
+
+Files (git blobs): `horus_r23_seed_sweep.py` `e836bb9d092f`, log `f81946aeee76` (unchanged); `horus_r23_seed_sweep_control.py` `24cda635b401`, log `d60a9288d238`.

@@ -6,4 +6,7 @@ E empty table rc 2 expected 2 PASS
 F seed 230 only rc 2 expected 2 PASS
 G seeds 230..238 rc 2 expected 2 PASS
 H seed 231 cut to 9 costs rc 2 expected 2 PASS
+I NaN at cost 9 on seed 236 rc 2 expected 2 PASS
+J NaN at cost 0 on seed 236 rc 2 expected 2 PASS
+K None at cost 9 on seed 236 rc 2 expected 2 PASS
 ARMS PASS

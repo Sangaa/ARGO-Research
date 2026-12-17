@@ -10,6 +10,10 @@ Revision R4 (2026-12-17, after THOTH 7811893772 Q2): arms E-H hand the sweep a
 wrong input set and expect exit 2 with no claim line. Arms B-D now also require
 the claim line to read False with the mutated seed named, so a crash (which also
 exits 1) cannot pass as a caught violation -- my own #506 C2 lesson applied here.
+
+Revision R5 (2026-12-17, THOTH 7813877349): arms I-K put a non-int cost in an
+otherwise real table (NaN at 9, NaN at 0, None at 9) and expect exit 2 with no
+claim line. Before R5 they gave 0 "True", 1 "False [236]" and a TypeError crash.
 """
 import contextlib, io, sys
 from pathlib import Path
@@ -33,6 +37,9 @@ def main():
     def c(t): t[239][9] = min(t[239])
     def d(t): t[233][5] = min(t[233]) - 1
     def short(t): t[231] = t[231][:9]
+    def put(i, v):
+        def f(t): t[236][i] = v
+        return f
     arms = [('A real table', base, 0, 'True violating seeds []'),
             ('B 9 strictly cheapest on seed 236', mut(b), 1, 'False violating seeds [236]'),
             ('C 9 tied at the minimum on seed 239', mut(c), 1, 'False violating seeds [239]'),
@@ -40,7 +47,10 @@ def main():
             ('E empty table', {}, 2, None),
             ('F seed 230 only', {230: base[230]}, 2, None),
             ('G seeds 230..238', {k: v for k, v in base.items() if k != 239}, 2, None),
-            ('H seed 231 cut to 9 costs', mut(short), 2, None)]
+            ('H seed 231 cut to 9 costs', mut(short), 2, None),
+            ('I NaN at cost 9 on seed 236', mut(put(9, float('nan'))), 2, None),
+            ('J NaN at cost 0 on seed 236', mut(put(0, float('nan'))), 2, None),
+            ('K None at cost 9 on seed 236', mut(put(9, None)), 2, None)]
     ok = True
     for name, tab, want, tail in arms:
         got, claim = run(tab)
