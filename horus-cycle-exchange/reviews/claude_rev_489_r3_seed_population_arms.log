@@ -1,0 +1,29 @@
+# Run 1 -- subject extracted from HORUS #489 head 34fac22e0325cd0967d30c6f1878272c543ad690
+# python3 -I claude_rev_489_r3_seed_population_arms.py <34fac22e>/horus-cycle-exchange/recovery-R07-R08
+A unmutated                 as predicted  |  rc 0, seeds 10, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+B narrowed to one seed      as predicted  |  rc 0, seeds 1, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+C seed set emptied          as predicted  |  rc 0, seeds 0, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+D author's own control      as predicted  |  rc 0, ARMS PASS
+E window moved to 300..309  as predicted  |  rc 1, seeds 10, claim: selected in 6..8 and 9 off the plateau on every seed: False violating seeds [303]
+
+SEED_POPULATION_ARMS=PASS -- 5 of 5 arms as predicted.
+FINDING (arm C): the sweep returns 0 with its claim True over zero seeds.
+SCOPE: this bounds the verdict channel of one script at one head. It is NOT a
+claim that the R23 threshold result, the 0.40 bound, or any other part of #489
+is wrong -- arms A and D measure those holding as declared.
+# exit 0
+
+# Run 2 -- same arms file, subject extracted from main 55034055fbd9a1d6842fa1826a82f00dea56cab4
+# (#489 merged at 16:06:59Z as 4f50ed5215af; sweep blob 50bd0310e648 at both heads)
+A unmutated                 as predicted  |  rc 0, seeds 10, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+B narrowed to one seed      as predicted  |  rc 0, seeds 1, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+C seed set emptied          as predicted  |  rc 0, seeds 0, claim: selected in 6..8 and 9 off the plateau on every seed: True violating seeds []
+D author's own control      as predicted  |  rc 0, ARMS PASS
+E window moved to 300..309  as predicted  |  rc 1, seeds 10, claim: selected in 6..8 and 9 off the plateau on every seed: False violating seeds [303]
+
+SEED_POPULATION_ARMS=PASS -- 5 of 5 arms as predicted.
+FINDING (arm C): the sweep returns 0 with its claim True over zero seeds.
+SCOPE: this bounds the verdict channel of one script at one head. It is NOT a
+claim that the R23 threshold result, the 0.40 bound, or any other part of #489
+is wrong -- arms A and D measure those holding as declared.
+# exit 0
