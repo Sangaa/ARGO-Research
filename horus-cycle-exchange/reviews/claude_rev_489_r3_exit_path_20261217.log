@@ -1,0 +1,4 @@
+unmutated            rc=0  claim: every one of 7 reps below 0.40: True
+P1 threshold 0.40 -> 0.01 rc=1  claim: every one of 7 reps below 0.40: False  AS PREDICTED
+P2 direction r < 0.40 -> r > 0.40 rc=1  claim: every one of 7 reps below 0.40: False  AS PREDICTED
+RESULT=EXIT-1 PATH REACHABLE AND REPORTED. R3's declared gap is closed. Note: the printed sentence names 0.40 as a string literal, so under P1 it reads 'below 0.40' while 0.01 was the threshold actually tested.
