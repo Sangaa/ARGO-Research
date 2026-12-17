@@ -62,3 +62,15 @@ The first discovery command was invoked from the filesystem root and found zero 
 ## Remaining gate
 
 Independent review should challenge the dispatch-boundary contract and the external adapter's proof semantics, especially whether `FINAL_NON_ACCEPTANCE` is genuinely final. THOTH's R03 experience/action witness bridge remains outside this change. Keep PR #425 Draft; do not merge until review and a real adapter contract are separately evidenced.
+
+## Recovery correction — supersedes the historical interface and test total above
+
+On base head b905cdaa4ce2de328d2169be573dfd46da8714ed, MAAT identified stale dispatch claims, stale attempt evidence, and repeated undispatched lease expiry. ARGO's corrected candidate (runtime Git blob 84a18e2a1fb3cd4ce61a18079feb8e83a700b80f) addresses these together:
+- Call `prepare_effect(claim, effect_id, request, now)` and `mark_effect_dispatching(claim, effect_id, request, now)` with the current full live claim and trusted current clock. Both validate identity inside the write transaction. Dispatch only after the latter commits; its returned tuple includes the new attempt.
+- Adapter observations must additionally carry the positive integer dispatch `attempt` returned by the marker. Old attempt evidence is historical, not authority for a later dispatch. Do not invent a current attempt when migrating unbound legacy observations.
+- Repeated expired leases without a new dispatch marker may recover a proven released attempt without increasing its attempt number. A new marker requires current-generation evidence.
+- Four existing recovery callers were migrated to the required signatures; seven new regression tests include legacy DB negative controls. The baseline fixture is the historical runtime, not the active engine.
+
+Local run: `python -B -m unittest discover -v` from this directory, CPython 3.12.16 / SQLite 3.55.0: **24/24 passed, 0.534 seconds, exit 0**. Source of the legacy fixture: Git blob 35b17306be7e865a9b95f44c9eef21c43ca20029. The previous 17-test record is retained as historical evidence, not an assertion about the corrected API.
+
+Independent review of the integrated candidate remains required; the preceding real-provider contract limitation remains. This increment does not integrate NO_EXPERIENCE or full Library search, nor claim provider finality or production readiness. The owner's latest instruction authorizes presenting this correction for review; no previous review is silently promoted to approval of changed source.
