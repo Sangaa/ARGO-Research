@@ -95,12 +95,34 @@ FIX = {
    "the repair the sweep's docstring already names -- correct"),
 }
 
+# The sweep's own exit codes, read from it rather than assumed: 0 when it
+# matched nothing, 1 when it flagged something, 2 when it refuses (no argument,
+# a path that is not there). Anything else, including a traceback, means it did
+# not run, and an absent `F1`/`F2`/`F3` line would then be read as "clean" --
+# the exact defect (B) of claude_rev_certificate_portability.py refuses, which
+# flagged THIS file at main 00ff9f12bc0e on the first run of the arm repaired
+# in the same cycle. A failed command must never be scored as data.
+RAN = {0, 1}
+
+class SweepDidNotRun(Exception):
+    pass
+
 def sweep(tool, src):
     d = tempfile.mkdtemp(prefix="hf_arm_")
     try:
         p = pathlib.Path(d, "subject.py"); p.write_text(src, encoding="utf-8")
         r = subprocess.run([sys.executable, "-I", str(tool), str(p)],
                            capture_output=True, text=True)
+        if r.returncode not in RAN:
+            raise SweepDidNotRun(
+                f"exit {r.returncode} (expected one of {sorted(RAN)}): "
+                f"{(r.stderr or r.stdout).strip().splitlines()[-1:] or ['no output']}")
+        # Status alone is not enough: a process can exit 0 having printed
+        # nothing. Require the sweep's own completion line, so "no F-line"
+        # means "it looked and found none", never "it never looked".
+        if not re.search(r"^RESULT=", r.stdout, re.M):
+            raise SweepDidNotRun(
+                f"exit {r.returncode} but no RESULT= line, so nothing was read")
         m = re.search(r"^(F[123])\s", r.stdout, re.M)
         return (m.group(1) if m else None), r
     finally:
@@ -115,7 +137,10 @@ def main():
     print(f"subject: {os.path.basename(tool)}")
     print()
 
-    cls, r = sweep(tool, LOOP_UNSAFE)
+    try:
+        cls, r = sweep(tool, LOOP_UNSAFE)
+    except SweepDidNotRun as e:
+        print(f"UNVERIFIED: the subject did not run: {e}"); sys.exit(2)
     if cls is None:
         print("UNVERIFIED: the positive fixture (the shape that shipped) was not "
               "flagged; every 'not flagged' arm below would be vacuous.")
@@ -126,20 +151,26 @@ def main():
     hdr = f"{'fixture':<22}{'flagged as':<13}{'should be':<12}{'arm'}"
     print(hdr); print("-" * len(hdr))
     ok = {}
-    for name, (src, want, _why) in FIX.items():
-        cls, _ = sweep(tool, src)
-        ok[name] = (cls is not None) == want
-        print(f"{name:<22}{str(cls or '-'):<13}"
-              f"{('flag' if want else 'clean'):<12}{'PASS' if ok[name] else 'FAIL'}")
+    try:
+        for name, (src, want, _why) in FIX.items():
+            cls, _ = sweep(tool, src)
+            ok[name] = (cls is not None) == want
+            print(f"{name:<22}{str(cls or '-'):<13}"
+                  f"{('flag' if want else 'clean'):<12}{'PASS' if ok[name] else 'FAIL'}")
+    except SweepDidNotRun as e:
+        print(f"UNVERIFIED: the subject did not run: {e}"); sys.exit(2)
     print()
     for name, (_s, _w, why) in FIX.items():
         print(f"  {name:<22} {why}")
     print()
 
     # The finding, stated as the one variable that separates the two.
-    inside, _ = sweep(tool, LOOP_PRETRY_INSIDE)
-    outside, _ = sweep(tool, LOOP_PRETRY_OUTSIDE)
-    unsafe, _  = sweep(tool, LOOP_UNSAFE)
+    try:
+        inside, _ = sweep(tool, LOOP_PRETRY_INSIDE)
+        outside, _ = sweep(tool, LOOP_PRETRY_OUTSIDE)
+        unsafe, _  = sweep(tool, LOOP_UNSAFE)
+    except SweepDidNotRun as e:
+        print(f"UNVERIFIED: the subject did not run: {e}"); sys.exit(2)
     print("one-variable comparison -- WHERE the pre-try binding sits, nothing else:")
     print(f"  bound outside the loop (a real defect) : {outside}")
     print(f"  bound inside  the loop (correct)       : {inside}")
