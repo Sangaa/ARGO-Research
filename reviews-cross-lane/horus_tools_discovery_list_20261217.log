@@ -1,0 +1,22 @@
+module tools/test_house_closure_triage.py direct rc 0 ran 11 | loader rc 0 ran 11 | OK | note: direct under -I rc 1 ran None
+module tools/test_house_triage_delta.py direct rc 0 ran 19 | loader rc 0 ran 19 | OK | note: direct under -I rc 1 ran None
+module tools/test_triage_check_identity.py direct rc 0 ran 4 | loader rc 0 ran 4 | OK | note: direct under -I rc 1 ran None
+module tools/test_triage_decisions.py direct rc 0 ran 2 | loader rc 0 ran 2 | OK | note: direct under -I rc 1 ran None
+dir tools command: python3 -m unittest discover -s tools -t tools -p "test_*.py" -> rc 0 ran 36 (sum of modules 36) OK
+module tools/authorization_recovery/test_hermuz_r10_tag_guard.py direct rc 0 ran 4 | loader rc 0 ran 4 | OK | note: direct under -I rc 1 ran None
+module tools/authorization_recovery/test_hermuz_r11_storage_guard.py direct rc 0 ran 11 | loader rc 0 ran 11 | OK | note: direct under -I rc 1 ran None
+module tools/authorization_recovery/test_hermuz_r12_checked.py direct rc 0 ran 5 | loader rc 0 ran 5 | OK | note: direct under -I rc 1 ran None
+dir tools/authorization_recovery command: python3 -m unittest discover -s tools/authorization_recovery -t tools/authorization_recovery -p "test_*.py" -> rc 0 ran 20 (sum of modules 20) OK
+module tools/cognitive_runtime_pilot/test_integrated.py direct rc 0 ran 7 | loader rc 0 ran 7 | OK | note: direct under -I rc 1 ran None
+module tools/cognitive_runtime_pilot/test_recovery.py direct rc 0 ran 4 | loader rc 0 ran 4 | OK | note: direct under -I rc 1 ran None
+module tools/cognitive_runtime_pilot/test_recovery_delta.py direct rc 0 ran 7 | loader rc 0 ran 7 | OK | note: direct under -I rc 1 ran None
+module tools/cognitive_runtime_pilot/test_runtime.py direct rc 0 ran 6 | loader rc 0 ran 6 | OK | note: direct under -I rc 1 ran None
+dir tools/cognitive_runtime_pilot command: python3 -m unittest discover -s tools/cognitive_runtime_pilot -t tools/cognitive_runtime_pilot -p "test_*.py" -> rc 0 ran 24 (sum of modules 24) OK
+module tools/continuity_recovery/test_hermuz_r31_identity.py direct rc 0 ran 9 | loader rc 0 ran 9 | OK | note: direct under -I rc 1 ran None
+module tools/continuity_recovery/test_hermuz_r31_identity_path_guard.py direct rc 0 ran 8 | loader rc 0 ran 8 | OK | note: direct under -I rc 1 ran None
+module tools/continuity_recovery/test_hermuz_r31_text_guard.py direct rc 0 ran 3 | loader rc 0 ran 3 | OK | note: direct under -I rc 1 ran None
+dir tools/continuity_recovery command: python3 -m unittest discover -s tools/continuity_recovery -t tools/continuity_recovery -p "test_*.py" -> rc 0 ran 20 (sum of modules 20) OK
+one command at tools/ -> rc 0 ran 36 of 100: DOES NOT reach the subdirectories; use the per-directory list
+note: modules whose direct run fails under -I: 14 of 14 (the loader is unaffected)
+modules 14 directories 4 tests 100
+RESULT PASS

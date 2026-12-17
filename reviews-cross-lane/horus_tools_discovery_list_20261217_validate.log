@@ -1,0 +1,6 @@
+A pre-#505 R11 file rc 1 expected 1 PASS
+B same directory at HEAD rc 0 expected 0 PASS
+C failing test rc 1 expected 1 PASS
+D no candidates rc 2 expected 2 PASS
+E no tools/ rc 2 expected 2 PASS
+ARMS PASS
