@@ -11,9 +11,11 @@ RESULT=UNVERIFIED -- no root given.
 [ok  ] W10 stale pin, old bytes survive elsewhere                exit=1  MATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
 [ok  ] W11 identity of a .log subject is findable                exit=1  MISMATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
 [ok  ] W12 a claim in a .md is read at all, not silently skipped exit=1  MISMATCH=1 (exactly 1 expected): a tool that reads nothing reports nothing, and that looks like finding nothing wrong
-[ok  ] W13 identity is stable across runs                        exit=0  a8f22a02f85a9996
+[ok  ] W13 identity is stable across runs                        exit=0  b4ce272e7fa3a68e
 [ok  ] W14 identity does not depend on the path given            exit=0  same digest from an absolute root
-[ok  ] W15 identity moves when the tree moves                    exit=0  was a8f22a02 now 5ef11e44
+[ok  ] W15 identity moves when the tree moves                    exit=0  was b4ce272e now bc2f866c
+[ok  ] W16 identity survives storing the run output              exit=0  excluded=b4ce272e twice-stored=b4ce272e; unexcluded differs=True
+[ok  ] W17 two roots, same relative path, contents swapped       exit=1  verdict moved=True digest moved=True
 
-ARMS 15  FIRED 15  INERT 0
-RESULT=DISCRIMINATING on all 15 arms.
+ARMS 17  FIRED 17  INERT 0
+RESULT=DISCRIMINATING on all 17 arms.
