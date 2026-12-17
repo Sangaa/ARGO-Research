@@ -348,10 +348,19 @@ class Scan(ast.NodeVisitor):
         tn = self.text_names
         # Read the right-hand side's provenance BEFORE clearing the targets, so that
         # `x = x` and aliases behave.
-        comp = (isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp))
-                and any(is_stream_split(g.iter, tn)
-                        or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)
-                        for g in src.generators))
+        # A comprehension yields stream lines only if it iterates a stream AND its
+        # output actually comes from that iteration: `['OK' for line in <stream>]` is a
+        # list of constants, and calling its last element a stream tail invented a
+        # decision about a constant (arm N30). The elt must mention a target name.
+        comp = False
+        if isinstance(src, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
+            over_stream = any(is_stream_split(g.iter, tn)
+                              or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)
+                              for g in src.generators)
+            targets = {n for g in src.generators for n in self._stored(g.target)}
+            from_iteration = any(isinstance(sub, ast.Name) and sub.id in targets
+                                 for sub in ast.walk(src.elt))
+            comp = over_stream and from_iteration
         split = is_stream_split(src, tn)
         sites = self._tail_lines(src) | self._carried(src)
         plain = isinstance(src, ast.Name)
@@ -481,7 +490,9 @@ def main(argv):
           'comprehension target only inside it, since Python scopes it there), so such a name '
           'yields a missed site, never an invented decision. A method does not inherit its '
           'class body\'s bindings, since a bare name there does not resolve through the '
-          'class namespace, while a nested function does inherit its enclosing function.')
+          'class namespace, while a nested function does inherit its enclosing function. A '
+          'comprehension counts as stream lines only if it iterates a stream AND its output '
+          'mentions a target name.')
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '

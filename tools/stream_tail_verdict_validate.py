@@ -3,10 +3,10 @@
 Control arms for tools/stream_tail_verdict.py.
 
 A gate step that cannot fail is the defect this repository writes validators to
-find, so this file does two things. First it runs twenty-nine arms, each
+find, so this file does two things. First it runs thirty-one arms, each
 a fresh one-file git repository with one shape in it, and requires an exit code AND
-a named line. Then it MUTATES the subject sixteen times, removing one guarantee each
-time, and requires the arms resting on that guarantee to go RED. If they stay
+a named line. Then it MUTATES the subject seventeen times, removing one guarantee
+each time, and requires the arms resting on that guarantee to go RED. If they stay
 green, those arms are decoration, and this file says so and exits 1.
 
 Two arms are false-positive controls bought from the repository itself: N3
@@ -262,6 +262,23 @@ def outer():
             raise SystemExit(1)
     inner()
 """
+# The constant-output comprehension plus an independent real site, so the arm tests the
+# CLASSIFICATION rather than the empty-population refusal.
+COMP_CONST_OUT = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+fixed = ['OK' for line in p.stderr.splitlines()]
+if fixed[-1] != 'OK':
+    raise SystemExit(1)
+q = subprocess.run(['true'], capture_output=True, text=True)
+other = q.stdout.splitlines()
+print(other[-1] if other else '')
+"""
+COMP_REAL_OUT = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = [line.strip() for line in p.stderr.splitlines()]
+if lines[-1] != 'OK':
+    raise SystemExit(1)
+"""
 BROKEN = "def f(:\n    pass\n"
 
 ARMS = [
@@ -339,6 +356,13 @@ ARMS = [
      'RESULT=NONE_DECIDE'),
     ('N29 a nested function does inherit the enclosing function', {'a.py': CLOSURE}, 1,
      'DECIDES ON STREAM TAIL  a.py:6'),
+    # N30/N31, the third deliberate pair: iterating a stream is not enough, the output
+    # has to come from the iteration. A list of constants is not a list of stream lines.
+    ('N30 a comprehension with a constant output is not stream lines',
+     {'a.py': COMP_CONST_OUT}, 0,
+     'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report'),
+    ('N31 a comprehension whose output uses the target still is', {'a.py': COMP_REAL_OUT}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -379,6 +403,10 @@ MUTATIONS = [
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      '        self.generic_visit(node)\n\n    visit_YieldFrom = visit_Yield',
      ('N16',)),
+    ('a comprehension output is not checked',
+     '            comp = over_stream and from_iteration\n',
+     '            comp = over_stream\n',
+     ('N30',)),
     ('a method inherits its class body bindings',
      '        if self._class_entry and self._class_entry[-1] is not None:\n'
      '            self._restore(self._class_entry[-1])\n',
@@ -386,10 +414,10 @@ MUTATIONS = [
      '            self._restore(self._class_entry[-1])\n',
      ('N28',)),
     ('a comprehension over a tracked line list loses it',
-     '                and any(is_stream_split(g.iter, tn)\n'
-     '                        or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)\n'
-     '                        for g in src.generators))',
-     '                and any(is_stream_split(g.iter, tn) for g in src.generators))',
+     '            over_stream = any(is_stream_split(g.iter, tn)\n'
+     '                              or (isinstance(g.iter, ast.Name) and g.iter.id in self.line_names)\n'
+     '                              for g in src.generators)\n',
+     '            over_stream = any(is_stream_split(g.iter, tn) for g in src.generators)\n',
      ('N25',)),
     ('a comprehension discards an enclosing walrus binding',
      '        self._restore(saved)\n'

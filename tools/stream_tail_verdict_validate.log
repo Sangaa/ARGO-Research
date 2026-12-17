@@ -26,6 +26,8 @@ ARM N26 a walrus inside a comprehension binds in the enclosing scope: rc 1 expec
 ARM N27 a subscript target writes nothing the clearing rule should touch: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N28 a method does not inherit the class body bindings: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
 ARM N29 a nested function does inherit the enclosing function: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:6' found -> PASS
+ARM N30 a comprehension with a constant output is not stream lines: rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
+ARM N31 a comprehension whose output uses the target still is: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
@@ -34,6 +36,7 @@ MUTATION rebinding keeps the old provenance -> ARM N13: rc 1 (wanted 0), red, as
 MUTATION only the first tail in an expression counts -> ARM N14: rc 1 (wanted 1), red, as it must be
 MUTATION an alias carries nothing -> ARM N15: rc 0 (wanted 1), red, as it must be
 MUTATION a yielded tail does not escape -> ARM N16: rc 0 (wanted 1), red, as it must be
+MUTATION a comprehension output is not checked -> ARM N30: rc 1 (wanted 0), red, as it must be
 MUTATION a method inherits its class body bindings -> ARM N28: rc 1 (wanted 0), red, as it must be
 MUTATION a comprehension over a tracked line list loses it -> ARM N25: rc 0 (wanted 1), red, as it must be
 MUTATION a comprehension discards an enclosing walrus binding -> ARM N26: rc 0 (wanted 1), red, as it must be
@@ -45,4 +48,4 @@ MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (29 of 29)
+ARMS PASS (31 of 31)
