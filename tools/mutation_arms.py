@@ -132,7 +132,9 @@ the arms the reviewer thought of. Without `expect`, CRASHED rests on finding an
 uncaught traceback on stderr, so a guard raising its own exception type is read
 as a crash: that error UNDER-claims and never turns a crash into a refusal.
 Declaring `expect` removes the guess for that arm -- but a witness that merely
-APPEARS is not the guard printing it: where the subject also ends in an uncaught
+APPEARS is not the guard printing it. An arm whose own replacement text contains
+the witness, and a witness already present on the untreated subject, are both
+refused for that reason, and where the subject also ends in an uncaught
 traceback the arm is CRASHED, because the text can be a substring of the crash.
 An exit in the 128+N band without a witness is UNRESOLVED_EXIT, which
 UNDER-claims a guard that deliberately exits in that band; that direction is
@@ -422,7 +424,30 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err,
                           % signame}
     witness = arm.get('expect')
     if witness is not None:
-        seen = witness.encode() in out or witness.encode() in err
+        wb = witness.encode()
+        # Two ways a declared witness proves nothing, both found by this lane's
+        # own probe on 2026-12-17 and both reproduced on live main before this
+        # repair. The witness mechanism was added the day before to stop a
+        # nonzero exit being read as a guard; these are the same mistake one
+        # level in -- a witness APPEARING is not the guard printing it.
+        #
+        # A: the arm's own replacement text contains the witness, so the
+        #    mutation prints it and reads as FIRES with no guard anywhere.
+        if wb in arm['new'].encode():
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the arm writes its own declared witness %r into the '
+                              'subject, so the text proves the mutation ran, not '
+                              'that a guard refused' % witness}
+        # B: the witness is already there on the UNTREATED subject, so its
+        #    presence says nothing about this arm at all.
+        if wb in baseline_out or wb in baseline_err:
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the declared witness %r is already present without '
+                              'any mutation, so its appearance is not evidence of '
+                              'this arm reaching a guard' % witness}
+        seen = wb in out or wb in err
         if rc != 0 and seen and crash:
             # The witness TEXT appearing is not the guard printing it. Reported
             # 2026-12-16 and reproduced: a mutation raising

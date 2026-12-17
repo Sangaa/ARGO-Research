@@ -153,12 +153,56 @@ case('a deliberate exit of 143 is equally unresolved', GUARDED,
        'new': '    raise SystemExit(143)'}],
      2, '128+15')
 
+# Two more ways a declared witness proves nothing, found by this lane's own
+# probe on 2026-12-17, both reproduced on live main before the repair. Same
+# mistake as the one below, one level in.
+case('an arm that writes its own declared witness', GUARDED,
+     [{'label': 'the mutation prints the witness itself',
+       'old': '    values = [double(n) for n in (1, 2, 3)]',
+       'new': '    import sys; sys.stderr.write("guard: double() is wrong\\n")\n'
+              '    raise SystemExit(1)',
+       'expect': 'guard: double() is wrong'}],
+     2, 'writes its own declared witness')
+
+# A witness already on the untreated subject says nothing about any arm.
+NOISY_SUBJECT = GUARDED.replace('    print("values=%s" % values)',
+                                '    print("guard: double() is wrong -- but this '
+                                'is the healthy run")\n    print("values=%s" % values)')
+
+case('a witness already present without any mutation', NOISY_SUBJECT,
+     [{'label': 'double() stops doubling', 'old': 'return n * 2', 'new': 'return n * 3',
+       'expect': 'guard: double() is wrong'}],
+     2, 'already present without any mutation')
+
 # The witness TEXT appearing is not the guard printing it: a crash whose message
 # contains the declared witness was scored FIRES before this repair.
-case('the witness inside a crash message is not the guard printing it', GUARDED,
-     [{'label': 'the crash message quotes the guard',
+# The arm's text must NOT contain the witness here, or the check above catches
+# it first and this stops testing the crash rule. The witness therefore reaches
+# the output through a name the subject already holds, so the mutation quotes
+# the guard's message without spelling it.
+NAMED_MSG_SUBJECT = '''MSG = "guard: double() is wrong"
+
+
+def double(n):
+    return n * 2
+
+
+def main():
+    values = [double(n) for n in (1, 2, 3)]
+    if values != [2, 4, 6]:
+        raise SystemExit("%s -- %r" % (MSG, values))
+    print("values=%s" % values)
+    return 0
+
+
+raise SystemExit(main())
+'''
+
+case('the witness inside a crash message is not the guard printing it',
+     NAMED_MSG_SUBJECT,
+     [{'label': 'the crash quotes the guard through a name, not a literal',
        'old': '    values = [double(n) for n in (1, 2, 3)]',
-       'new': '    raise ValueError("guard: double() is wrong -- a crash, really")',
+       'new': '    raise ValueError(MSG)',
        'expect': 'guard: double() is wrong'}],
      2, 'part of the crash rather than a guard printing it')
 
