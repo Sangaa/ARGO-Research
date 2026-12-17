@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""An identity a prose record declares is a claim. Check it against the tree.
+
+WHY THIS EXISTS, measured rather than argued. `tools/printed_identity_claims.py`
+asks whether a SCRIPT prints an identifier it never checked. It resolves its
+roots with `p.suffix == '.py'`, so it reads no Markdown at all -- and Markdown is
+where this house actually deposits identity claims: a round record names the blob
+it was measured against, a README names the SHA-256 of the file beside it, a
+review names the head it read.
+
+On 2026-12-17 `tools/cognitive_runtime_pilot/README.md` arrived on `main` in the
+#425 merge declaring
+
+    Exact local SHA256:
+    - runtime.py: 8fb9e9d2...
+    - test_runtime.py: 207479a1...
+
+while `sha256sum` of the two files committed beside it in the same merge gives
+`7c6ee9fe...` and `3f636217...`. Both declared values are true of the FIRST
+revision of each file and were never updated across five later commits. The three
+gates this repository runs -- unfailable assertions, probes-can-fail, printed
+identity claims -- are all clean on that directory, correctly: none of them reads
+a `.md`.
+
+WHAT IT DOES. For each Markdown record, find declarations of the form
+
+    <path-ish token> : <64 hex>        a SHA-256 of file contents
+    ... Git blob <40 hex> ...          a Git blob name (sha1 of "blob <n>\\0"+bytes)
+
+resolve the named file against the record's own directory and the tree root, and
+compare. MATCH, MISMATCH, or UNRESOLVED when the named file is not in the tree.
+A claim naming a path this tree holds is compared against that path. Only a claim
+no path can be attached to falls back to a content lookup -- MATCH_BY_CONTENT when
+the value hashes some file in the tree -- because the other order would call a
+stale pin agreement whenever its old bytes survive somewhere else in the tree.
+Two further verdicts exist so the tool does not manufacture defects out of its own
+parsing: ELSEWHERE, when the line points at another repository or a `/blob/` URL,
+and AMBIGUOUS_LINE, when one line carries several identities and one path, so no
+value can be attached to it. Both are reported and neither is a mismatch.
+
+WHAT IT IS NOT, and this is the load-bearing limit. Whether a mismatch is a stale
+pin or an identity the record deliberately RETAINS as historical -- "the previous
+record is retained as historical evidence" is a real sentence in a real record
+here -- is semantic, and a parser cannot decide it. So MISMATCH over-states the
+live-defect population and is a list to read, never a verdict. The opposite
+error, calling a stale pin a match, is the one that would matter, and that is
+what the controls pin. It also cannot see a claim written in a form it does not
+match, so a CLEAN result bounds the two forms above and nothing else.
+
+    python3 -I record_identity_claims.py <root> [<root> ...]
+
+Exit 0 clean, 1 if any MISMATCH, 2 if nothing was read -- a verdict over no input
+is UNVERIFIED, not PASS.
+"""
+import hashlib, re, sys
+from pathlib import Path
+
+SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.(?:py|md|json|jsonl|txt|sh|yml|yaml))'
+                    r'\s*[:=]\s*`?([0-9a-f]{64})`?')
+BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
+NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.(?:py|md|json|jsonl|txt|sh|yml|yaml))')
+
+
+def sha256_of(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def blob_of(p):
+    data = p.read_bytes()
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def resolve(name, record, roots):
+    """The record's own directory first, then each root, then by basename."""
+    cands = [record.parent / name] + [r / name for r in roots]
+    for c in cands:
+        if c.is_file():
+            return c
+    base = Path(name).name
+    for r in roots:
+        hits = [q for q in r.rglob(base) if q.is_file()]
+        if len(hits) == 1:
+            return hits[0]
+    return None
+
+
+ELSEWHERE = re.compile(r'github\.com|ARGO-Library|ARGO-KOP|ARGO-Ziryab|/blob/')
+
+
+def claims_in(record, roots):
+    text = record.read_text(encoding='utf-8', errors='replace')
+    out = []
+    for line in text.splitlines():
+        for name, value in SHA256.findall(line):
+            out.append(('sha256', name, value, line.strip(), 1, bool(ELSEWHERE.search(line))))
+        blobs = BLOB.findall(line)
+        names = NEAR.findall(line)
+        on_line = len(blobs) + len(SHA256.findall(line)) + len(re.findall(r'\b[0-9a-f]{64}\b', line))
+        for value in blobs:
+            # One name is attached to a blob only when the line is unambiguous:
+            # one blob and one path. A line naming two blobs and one file -- real
+            # and common in this repository, e.g. "the installer blob X and the
+            # capsule blob Y" -- would otherwise manufacture a mismatch for
+            # whichever blob is not that file's. The first version of this tool
+            # did exactly that and reported 46 mismatches repository-wide, most
+            # of them its own artifact. Caught by reading the rows.
+            attach = names[0] if (on_line == 1 and len(set(names)) == 1) else None
+            out.append(('blob', attach, value, line.strip(), on_line,
+                        bool(ELSEWHERE.search(line))))
+    return out
+
+
+def main(argv):
+    roots, unverified, records = [], [], []
+    for a in argv:
+        p = Path(a)
+        if not p.exists():
+            unverified.append('named root does not exist: %s' % a)
+            continue
+        if p.is_file():
+            if p.suffix == '.md':
+                roots.append(p.parent)
+                records.append(p)
+            else:
+                unverified.append('named root is not a .md file: %s' % a)
+            continue
+        roots.append(p)
+        found = sorted(p.rglob('*.md'))
+        if not found:
+            unverified.append('named root contributed no .md file: %s' % a)
+        records.extend(found)
+
+    records = sorted(set(records))
+    if not records:
+        for u in unverified:
+            print('UNVERIFIED  %s' % u)
+        print('\nSCANNED 0 record(s)')
+        print('RESULT=UNVERIFIED -- nothing was read, so nothing is certified.')
+        return 2
+
+    # A blob name is content-addressed, so a claim that names no path can still
+    # be checked: look for the content in the tree. Built because the first run
+    # of this tool reported two UNRESOLVED rows whose blobs were both correct,
+    # and a checker that cannot say "correct" is not a reviewer.
+    # Every regular file, not a suffix list. The first version indexed eight
+    # suffixes and left out `.log`, so a record naming its own stdout blob --
+    # correctly -- was reported as a mismatch against the script beside it. An
+    # index that cannot see the file is indistinguishable from a file that
+    # disagrees, and the tool said the wrong one of the two.
+    index, sha_index = {}, {}
+    for r in roots:
+        for q in r.rglob('*'):
+            if q.is_file() and '.git' not in q.parts:
+                index.setdefault(blob_of(q), []).append(q)
+                sha_index.setdefault(sha256_of(q), []).append(q)
+
+    tally = {'MATCH': 0, 'MATCH_BY_CONTENT': 0, 'MISMATCH': 0, 'UNRESOLVED': 0,
+             'ELSEWHERE': 0, 'AMBIGUOUS_LINE': 0, 'MISATTRIBUTED_OR_STALE': 0}
+    rows = []
+    for rec in records:
+        for kind, name, value, line, n_on_line, elsewhere in claims_in(rec, roots):
+            # A claim that names a path this tree holds is compared against THAT
+            # path. Looking the value up by content first would be the dangerous
+            # direction: a stale pin whose old bytes survive elsewhere in the
+            # tree would be called agreement. Content is the FALLBACK, for a
+            # claim no path can be attached to.
+            hits0 = index.get(value, []) if kind == 'blob' else sha_index.get(value, [])
+            target = resolve(name, rec, roots) if name else None
+            if target is not None:
+                got = sha256_of(target) if kind == 'sha256' else blob_of(target)
+                if got == value:
+                    tally['MATCH'] += 1
+                    rows.append(('MATCH', rec, name, kind, value, line, got))
+                elif hits0:
+                    # The named path disagrees, but the claimed bytes ARE in this
+                    # tree under another path. Two readings stay open and a parser
+                    # cannot choose: the line attached the wrong filename to the
+                    # identity, or the pin is stale and its old bytes survive
+                    # elsewhere. Reported as its own class, never as agreement.
+                    tally['MISATTRIBUTED_OR_STALE'] += 1
+                    rows.append(('MISATTRIBUTED_OR_STALE', rec, '%s (bytes found at %s)'
+                                 % (name, hits0[0]), kind, value, line, got))
+                else:
+                    tally['MISMATCH'] += 1
+                    rows.append(('MISMATCH', rec, name, kind, value, line, got))
+                continue
+            hits = index.get(value, []) if kind == 'blob' else sha_index.get(value, [])
+            if len(hits) >= 1:
+                tally['MATCH_BY_CONTENT'] += 1
+                rows.append(('MATCH_BY_CONTENT', rec, str(hits[0]), kind, value, line, value))
+                continue
+            if elsewhere:
+                # The line points at another repository or a /blob/ URL, so this
+                # tree is not the tree the claim is about.
+                tally['ELSEWHERE'] += 1
+                rows.append(('ELSEWHERE', rec, name or '(not named)', kind, value, line))
+                continue
+            if name is None:
+                tally['AMBIGUOUS_LINE' if n_on_line > 1 else 'UNRESOLVED'] += 1
+                rows.append(('AMBIGUOUS_LINE' if n_on_line > 1 else 'UNRESOLVED', rec,
+                             '(%d identities on one line)' % n_on_line if n_on_line > 1
+                             else '(no path named on the line)', kind, value, line))
+                continue
+            tally['UNRESOLVED'] += 1
+            rows.append(('UNRESOLVED', rec, name, kind, value, line))
+
+    for r in rows:
+        if r[0] == 'MATCH':
+            continue
+        if r[0] in ('MATCH_BY_CONTENT', 'ELSEWHERE', 'AMBIGUOUS_LINE'):
+            continue
+        if r[0] == 'MISATTRIBUTED_OR_STALE':
+            print('[MISATTRIBUTED_OR_STALE] %s' % r[1])
+            print('        claims %s %s for %s' % (r[3], r[4][:16] + '...', r[2]))
+            print('        line   %s' % r[5][:120])
+            continue
+        print('[%s] %s' % (r[0], r[1]))
+        print('        claims %s %s for %s' % (r[3], r[4][:16] + '...', r[2]))
+        if r[0] == 'MISMATCH':
+            print('        tree   %s %s' % (r[3], r[6][:16] + '...'))
+        print('        line   %s' % r[5][:120])
+
+    print()
+    print('SCANNED %d record(s) over %d root(s)' % (len(records), len(roots)))
+    for k in ('MATCH', 'MATCH_BY_CONTENT', 'MISMATCH', 'MISATTRIBUTED_OR_STALE',
+              'UNRESOLVED', 'ELSEWHERE', 'AMBIGUOUS_LINE'):
+        print('  %-11s %d' % (k, tally[k]))
+    for u in unverified:
+        print('  UNVERIFIED  %s' % u)
+    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']
+    claims = sum(tally.values())
+    if tally['MISMATCH']:
+        print('\nRESULT=MISMATCH -- read every row. The named subject disagrees and the '
+              'claimed bytes are nowhere in this tree. Even so, a mismatch may be an '
+              'identity the record deliberately retains as historical, which is semantic '
+              'and not decided here, so this count over-states live stale pins.')
+        return 1
+    if tally['MISATTRIBUTED_OR_STALE']:
+        print('\nRESULT=NEEDS_READING -- no strong mismatch, but %d claim(s) disagree with '
+              'the path named beside them while their bytes sit elsewhere in the tree.'
+              % tally['MISATTRIBUTED_OR_STALE'])
+        return 1
+    if claims == 0:
+        print('\nRESULT=NO_CLAIMS -- the records read declare no identity in either form '
+              'this reads. That is a statement about the records, not a pass.')
+        return 0
+    if checked == 0:
+        # Every claim named a subject this tree does not hold. A verdict over
+        # nothing that could be checked is UNVERIFIED, not CLEAN -- the rule the
+        # first version of this file broke, caught by its own W5 arm.
+        print('\nRESULT=UNVERIFIED -- %d claim(s) found and none could be checked: every '
+              'named subject is absent from the tree given.' % claims)
+        return 2
+    if tally['UNRESOLVED']:
+        print('\nRESULT=CLEAN_WITH_UNCHECKED -- %d claim(s) agree with the tree and %d '
+              'name a subject this tree does not hold, so those are unchecked, not clean.'
+              % (checked, tally['UNRESOLVED']))
+        return 0
+    print('\nRESULT=CLEAN over the two declaration forms this reads '
+          '(`<file>: <sha256>` and `blob <sha1>`), and nothing else.')
+    return 0
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        print(__doc__.strip().splitlines()[-4])
+        print('RESULT=UNVERIFIED -- no root given.')
+        sys.exit(2)
+    sys.exit(main(sys.argv[1:]))

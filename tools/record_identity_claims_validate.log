@@ -1,0 +1,15 @@
+[ok  ] W1 no argument                             exit=2  .py <root> [<root> ...]
+RESULT=UNVERIFIED -- no root given.
+[ok  ] W2 root with no .md                        exit=2  names the root
+[ok  ] W3 true sha256 claim                       exit=0  MATCH=1
+[ok  ] W4 one hex digit changed                   exit=1  MISMATCH=1
+[ok  ] W5 only claim is unresolvable              exit=2  UNRESOLVED=1 MISMATCH=0
+[ok  ] W8 one checkable, one not                  exit=0  MATCH=1 UNRESOLVED=1
+[ok  ] W9 records declaring no identity           exit=0  no claim is not a pass
+[ok  ] W6 true blob, no path on the line          exit=0  MATCH_BY_CONTENT=1
+[ok  ] W7 blob one digit off                      exit=2  MATCH_BY_CONTENT=0 UNRESOLVED=1
+[ok  ] W10 stale pin, old bytes survive elsewhere exit=1  MATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
+[ok  ] W11 identity of a .log subject is findable exit=1  MISMATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
+
+ARMS 11  FIRED 11  INERT 0
+RESULT=DISCRIMINATING on all 11 arms.
