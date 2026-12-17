@@ -1,0 +1,28 @@
+subject: handler_fallthrough.py
+
+positive control: the shape that shipped IS flagged (F3).
+
+fixture               flagged as   should be   arm
+--------------------------------------------------
+loop_unsafe           F3           flag        PASS
+loop_pretry_outside   F3           flag        PASS
+func_unsafe           F1           flag        PASS
+loop_pretry_inside    F3           clean       FAIL
+func_pretry           F2           clean       FAIL
+loop_handler_binds    -            clean       PASS
+
+  loop_unsafe            no binding anywhere: the shape that shipped
+  loop_pretry_outside    bound ONCE outside the loop, so iteration 2 reads iteration 1's AST
+  func_unsafe            no binding anywhere, no loop
+  loop_pretry_inside     rebound to the sentinel on EVERY iteration before the try -- correct
+  func_pretry            rebound to the sentinel before the try -- correct
+  loop_handler_binds     the repair the sweep's docstring already names -- correct
+
+one-variable comparison -- WHERE the pre-try binding sits, nothing else:
+  bound outside the loop (a real defect) : F3
+  bound inside  the loop (correct)       : F3
+  not bound at all      (a real defect)  : F3
+  separates the correct shape from the defect: False
+
+ARMS=FAIL (4 of 6)
+PRETRY_RESET_SEPARATED=NO
