@@ -45,14 +45,17 @@ class Delta(unittest.TestCase):
     def first_release(self,dispatched):
         claim=self.r.claim('worker',100,ttl=5)
         self.r.prepare_effect(claim,EFFECT,REQ,101)
+        first_dispatch=None
         if dispatched:
-            self.assertEqual(self.r.mark_effect_dispatching(claim,EFFECT,REQ,102)[2],1)
+            first_dispatch=self.r.mark_effect_dispatching(claim,EFFECT,REQ,102)
+            self.assertEqual(first_dispatch[2],1)
         self.expire(106)
-        obs=observation(1,'NOT_APPLIED_FINAL','final-1') if dispatched else None
+        obs=observation(first_dispatch[2],'NOT_APPLIED_FINAL','final-1') if dispatched else None
         self.assertEqual(self.r.reconcile_effect(EFFECT,obs),'READY')
         before=snapshot(self.r)
         self.assertEqual(self.r.reconcile_effect(EFFECT,obs),'READY')
         self.assertEqual(snapshot(self.r),before)
+        return first_dispatch
     def test_lease_fence_full_identity_two_connections(self):
         a=self.r
         b=Runtime(self.path)
@@ -79,25 +82,26 @@ class Delta(unittest.TestCase):
         self.assertEqual(b.inspect_effect(EFFECT)['phase'],'DISPATCHING')
         self.assertEqual(sum(e[2]=='EFFECT_DISPATCHING' for e in snapshot(b)[1]),1)
     def test_stale_generation_no_third_attempt_until_fresh_release(self):
-        self.first_release(True)
+        first_dispatch=self.first_release(True)
         claim=self.r.claim('worker',107,ttl=5)
         self.r.prepare_effect(claim,EFFECT,REQ,108)
-        self.assertEqual(self.r.mark_effect_dispatching(claim,EFFECT,REQ,108)[2],2)
+        second_dispatch=self.r.mark_effect_dispatching(claim,EFFECT,REQ,108)
+        self.assertEqual(second_dispatch[2],2)
         self.reopen()
         self.expire(113)
-        unknown=observation(2,'UNKNOWN','unknown-2')
+        unknown=observation(second_dispatch[2],'UNKNOWN','unknown-2')
         self.assertEqual(self.r.reconcile_effect(EFFECT,unknown),'RECONCILE')
         before=snapshot(self.r)
         self.assertEqual(self.r.reconcile_effect(EFFECT,unknown),'RECONCILE')
         self.assertEqual(snapshot(self.r),before)
-        self.reject(self.r.reconcile_effect,EFFECT,observation(1,'NOT_APPLIED_FINAL','final-1'),match='stale dispatch observation')
-        self.reject(self.r.reconcile_effect,EFFECT,observation(2,'NOT_APPLIED_FINAL','final-1'),match='observation evidence identity conflict')
+        self.reject(self.r.reconcile_effect,EFFECT,observation(first_dispatch[2],'NOT_APPLIED_FINAL','final-1'),match='stale dispatch observation')
+        self.reject(self.r.reconcile_effect,EFFECT,observation(second_dispatch[2],'NOT_APPLIED_FINAL','final-1'),match='observation evidence identity conflict')
         self.reject(self.r.reconcile_effect,EFFECT,observation(True,'NOT_APPLIED_FINAL','bool-attempt'),match='positive integer')
         self.assertIsNone(self.r.claim('worker',114))
         self.reopen()
         self.assertEqual(self.r.status(TASK),'RECONCILE')
         self.assertEqual(self.r.inspect_effect(EFFECT)['attempt'],2)
-        fresh=observation(2,'NOT_APPLIED_FINAL','final-2')
+        fresh=observation(second_dispatch[2],'NOT_APPLIED_FINAL','final-2')
         self.assertEqual(self.r.reconcile_effect(EFFECT,fresh),'READY')
         self.reopen()
         before=snapshot(self.r)
@@ -136,7 +140,8 @@ class Delta(unittest.TestCase):
         claim=self.r.claim('worker',107,ttl=5)
         self.r.prepare_effect(claim,EFFECT,REQ,108)
         expected=2 if dispatched else 1
-        self.assertEqual(self.r.mark_effect_dispatching(claim,EFFECT,REQ,108)[2],expected)
+        dispatch=self.r.mark_effect_dispatching(claim,EFFECT,REQ,108)
+        self.assertEqual(dispatch[2],expected)
         self.reopen()
         self.expire(113)
         self.reject(self.r.reconcile_effect,EFFECT,None,match='authoritative adapter observation required')
@@ -147,7 +152,7 @@ class Delta(unittest.TestCase):
         self.assertEqual(self.r.status(TASK),'RECONCILE')
         # Changed observation schema should not break the current-generation
         # positive receipt path (synthetic, no provider execution).
-        applied=observation(expected,'APPLIED','applied-current')
+        applied=observation(dispatch[2],'APPLIED','applied-current')
         self.assertEqual(self.r.reconcile_effect(EFFECT,applied),'DONE')
         self.reopen()
         before=snapshot(self.r)

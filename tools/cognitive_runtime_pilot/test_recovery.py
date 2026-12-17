@@ -16,22 +16,22 @@ class EffectRecoveryTests(unittest.TestCase):
         digest=self.r.prepare_effect(claim,effect_id,request,now)
         dispatch=self.r.mark_effect_dispatching(claim,effect_id,request,now)
         return claim,digest,dispatch
-    def observe(self,effect_id,digest,outcome,proof,evidence):
+    def observe(self,effect_id,digest,attempt,outcome,proof,evidence):
         return {'effect_id':effect_id,'request_sha256':digest,'outcome':outcome,
-                'proof_type':proof,'evidence_id':evidence,'authoritative':True,'attempt':1}
+                'proof_type':proof,'evidence_id':evidence,'authoritative':True,'attempt':attempt}
     def test_crash_after_remote_effect_positive_observation_completes_once(self):
         claim,digest,dispatch=self.seed_dispatching('task-applied','fx-001',{'amount':17,'currency':'USD'})
         self.assertEqual(dispatch,('fx-001',digest,1))
         with self.assertRaisesRegex(ValueError,'effect task must close through reconcile_effect'):
             self.r.complete(claim,{'exit':0,'stdout':'{}','stderr':''},101)
         # Isolated fake external system records the effect, then the worker dies before complete().
-        remote={'fx-001':{'request_sha256':digest,'receipt_id':'remote-receipt-9'}}
+        remote={'fx-001':{'request_sha256':dispatch[1],'attempt':dispatch[2],'receipt_id':'remote-receipt-9'}}
         self.r.close(); self.r=Runtime(self.path)
         self.assertIsNone(self.r.claim('builder',106))
         self.assertEqual(self.r.status('task-applied'),'RECONCILE')
         inspected=self.r.inspect_effect('fx-001')
         self.assertEqual((inspected['effect_id'],inspected['request_sha256'],inspected['phase'],inspected['attempt']),('fx-001',digest,'DISPATCHING',1))
-        observation=self.observe('fx-001',digest,'APPLIED','EFFECT_RECEIPT',remote['fx-001']['receipt_id'])
+        observation=self.observe('fx-001',remote['fx-001']['request_sha256'],remote['fx-001']['attempt'],'APPLIED','EFFECT_RECEIPT',remote['fx-001']['receipt_id'])
         self.assertEqual(self.r.reconcile_effect('fx-001',observation),'DONE')
         self.assertEqual(self.r.reconcile_effect('fx-001',observation),'DONE')
         self.assertEqual(self.r.status('task-applied'),'DONE')
@@ -56,10 +56,10 @@ class EffectRecoveryTests(unittest.TestCase):
         self.assertEqual(self.r.mark_effect_dispatching(retry,'fx-prepared',{'file':'report.csv'},107),('fx-prepared',digest,1))
 
     def test_retry_allowed_only_after_final_non_acceptance_proof(self):
-        claim,digest,_=self.seed_dispatching('task-not-sent','fx-002',{'document':'D-2'})
+        claim,digest,dispatch=self.seed_dispatching('task-not-sent','fx-002',{'document':'D-2'})
         self.r.close(); self.r=Runtime(self.path)
         self.assertIsNone(self.r.claim('builder',106))
-        observation=self.observe('fx-002',digest,'NOT_APPLIED_FINAL','FINAL_NON_ACCEPTANCE','provider-final-lookup-2')
+        observation=self.observe('fx-002',digest,dispatch[2],'NOT_APPLIED_FINAL','FINAL_NON_ACCEPTANCE','provider-final-lookup-2')
         self.assertEqual(self.r.reconcile_effect('fx-002',observation),'READY')
         new_claim=self.r.claim('builder',107)
         self.assertIsNotNone(new_claim)
@@ -68,17 +68,17 @@ class EffectRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'effect identity/request conflict'):
             self.r.prepare_effect(new_claim,'fx-002',{'document':'D-CHANGED'},107)
     def test_unknown_or_mismatched_observation_never_releases_task(self):
-        _,digest,_=self.seed_dispatching('task-unknown','fx-003',{'key':'v'})
+        _,digest,dispatch=self.seed_dispatching('task-unknown','fx-003',{'key':'v'})
         self.r.close(); self.r=Runtime(self.path)
         self.assertIsNone(self.r.claim('builder',106))
-        mismatch=self.observe('fx-003',('0'*64),'APPLIED','EFFECT_RECEIPT','receipt-x')
+        mismatch=self.observe('fx-003',('0'*64),dispatch[2],'APPLIED','EFFECT_RECEIPT','receipt-x')
         with self.assertRaisesRegex(ValueError,'identity/request digest mismatch'):
             self.r.reconcile_effect('fx-003',mismatch)
-        unknown=self.observe('fx-003',digest,'UNKNOWN','INDETERMINATE_QUERY','lookup-unknown-3')
+        unknown=self.observe('fx-003',digest,dispatch[2],'UNKNOWN','INDETERMINATE_QUERY','lookup-unknown-3')
         self.assertEqual(self.r.reconcile_effect('fx-003',unknown),'RECONCILE')
         self.assertEqual(self.r.status('task-unknown'),'RECONCILE')
         self.assertIsNone(self.r.claim('builder',107))
-        non_authoritative=self.observe('fx-003',digest,'NOT_APPLIED_FINAL','FINAL_NON_ACCEPTANCE','untrusted')
+        non_authoritative=self.observe('fx-003',digest,dispatch[2],'NOT_APPLIED_FINAL','FINAL_NON_ACCEPTANCE','untrusted')
         non_authoritative['authoritative']=1
         with self.assertRaisesRegex(ValueError,'authoritative observation required'):
             self.r.reconcile_effect('fx-003',non_authoritative)
