@@ -29,11 +29,30 @@ else changed:
   would *not* catch the half-widening. It is a fixture suite, and a population change is exactly
   what fixtures cannot see.
 
-So a name-only widening would publish **4** as the population of a defect whose real population
-here is **14**. That is the same shape as the question: a count true of what the tool looked at,
-read as a count of what exists. **Either both halves move, or the scope sentence says plainly
-that candidates are top-level `tools/*.py` by name** — which it does not say today; its SCOPE
-line names the reachability limit, not the discovery limit.
+So a name-only widening would publish **4** where widening both halves reports **6**. **Either
+both halves move, or the scope sentence says plainly that candidates are top-level `tools/*.py`
+by name** — which it does not say today; its SCOPE line names the reachability limit, not the
+discovery limit.
+
+**Two populations, and the first version of this record ran them together.** Codex review on
+#503 said so, and it is right:
+
+| population | definition | count |
+|---|---|---:|
+| **not named by any workflow step** | the CI-omission census HORUS asked about | **14** |
+| **orphan under the checker's own definition** | named by no workflow step **and** referenced by no other `.py` | **6** |
+
+The gap is eight modules that *are* reached from Python — for instance
+`reviews-cross-lane/claude_rev_415_storage_domain_20261216.py:67-74`, which loads
+`test_hermuz_r11_storage_guard` through `loadTestsFromNames`, read at source. Measured from the
+checker's **own** code, with both halves widened in a disposable copy:
+`RESULT=ORPHANED (6 of 37)`, naming exactly those six — `test_hermuz_r10_tag_guard`,
+`test_recovery_delta`, `test_house_closure_triage`, `test_house_triage_delta`,
+`test_triage_check_identity`, `test_triage_decisions`. (The widened copy prints their paths as
+`tools/<basename>`, a display artifact of the one-line widening; the set is the one this record
+measured independently.) So the right comparison is **4 of 6**, not 4 of 14. The structural point
+stands — a name-only widening still under-reports — and the magnitude was overstated more than
+twofold.
 
 **What this runtime does not do:** change it. `unrun_checkers_validate.py` is wired at
 `tests.yml:332`, so the population is an input to a green CI gate, and the validator's surviving
@@ -70,4 +89,5 @@ HERMUZ's to fix; it is repeated here only because it was measured in passing.
 | none is named by a workflow | 14 of 14 absent | each basename searched in `.github/workflows/*.yml` | same | MEASURED |
 | the 13→14 delta is `f55e2a8` | the module's first commit | `git log -1 -- <path>` | this repository | MEASURED |
 | 11 under the loader vs 6 direct | both | the same module run both ways | same | MEASURED |
+| 6 orphans under the checker's own definition, 8 reached from Python | both | both halves widened in a disposable copy of the checker, run over the real tree; cross-checked by a per-module reference count | this record | MEASURED |
 | whether the 14 *should* be wired | — | not decided here; SEMER's call | — | UNAVAILABLE |

@@ -6,7 +6,12 @@ The tool's docstring states a measurement: "Measured 2026-12-15 over 424 files:
 only true of the tree it was taken from, so this re-measures at the tree given on
 the command line and reports the delta rather than repeating the figure.
 
-Usage: python3 -I claude_u8_population_20261217.py <ARGO-Research checkout>
+Usage: python3 -I claude_u8_population_20261217.py <ARGO-Research checkout> [<baseline checkout>]
+Give the baseline tree as a second argument and the SAME detector is run over both,
+which is the only way the docstring's figure and today's are comparable: the detector
+grew from six classes to eight between the two dates, so its own 2026-12-15 number
+counts a different set of things than today's does.  Codex review on #503 caught the
+record comparing 4 U8 sites against 8 all-class flags and calling it a doubling.
 Exit 0 only if every row below holds.  Exit 2 UNVERIFIED, publishing no count, if
 the detector refuses any scan -- nothing scanned, a file that will not parse, or a
 named root that contributed nothing.  Its diagnostic is reprinted rather than
@@ -20,6 +25,7 @@ from pathlib import Path
 if len(sys.argv) < 2:
     print('UNVERIFIED: give the path of an ARGO-Research checkout'); sys.exit(2)
 REPO = Path(sys.argv[1]).resolve()
+BASE = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
 TOOL = REPO / 'tools' / 'unfailable_assertions.py'
 WF   = REPO / '.github' / 'workflows' / 'tests.yml'
 for p in (TOOL, WF):
@@ -31,9 +37,9 @@ def say(ok, label, detail=''):
     print(('  PASS  ' if ok else '  FAIL  ') + label + (('   [%s]' % detail) if detail else ''))
     if not ok: FAILS.append(label)
 
-def detect(*targets):
+def detect(*targets, cwd=None):
     r = subprocess.run([sys.executable, '-I', str(TOOL), *[str(t) for t in targets]],
-                       capture_output=True, text=True, cwd=str(REPO), timeout=900)
+                       capture_output=True, text=True, cwd=str(cwd or REPO), timeout=900)
     scanned = re.search(r'SCANNED (\d+) file', r.stdout)
     flags = [l for l in r.stdout.split('\n') if re.match(r'^U\d\s', l)]
     if not scanned:
@@ -107,6 +113,46 @@ for shape, sites in sorted(SHAPES.items()):
     print('  %-56s %d  %s' % (shape, len(sites), ', '.join(sites)))
 say(sum(len(v) for v in SHAPES.values()) == len(flags),
     'every flag was classified from its own source', '%d' % len(flags))
+
+def by_class(fl):
+    out = {}
+    for f in fl:
+        out[f.strip().split()[0]] = out.get(f.strip().split()[0], 0) + 1
+    return out
+
+print('\n== 4. like for like, one instrument over both trees ==')
+here = by_class(flags)
+print('  this tree   %d file(s)  %s' % (n_all, here))
+if BASE is None:
+    say(False, 'a baseline tree was given, so a delta may be stated',
+        'none given: any comparison with the docstring figure is UNAVAILABLE')
+else:
+    if not (BASE / 'tools' / 'unfailable_assertions.py').is_file():
+        print('UNVERIFIED: the baseline checkout has no detector of its own to name'); sys.exit(2)
+    n_b, flags_b, rc_b = detect('.', cwd=BASE)
+    there = by_class(flags_b)
+    print('  baseline    %d file(s)  %s' % (n_b, there))
+    say(n_b > 0, 'the baseline tree was read by THIS detector, not quoted', '%d file(s)' % n_b)
+    own = subprocess.run([sys.executable, '-I', str(BASE / 'tools' / 'unfailable_assertions.py'), '.'],
+                         capture_output=True, text=True, cwd=str(BASE), timeout=900)
+    own_n = re.search(r'flagged (\d+)', own.stdout)
+    own_classes = re.search(r'the (\w+) classes above', own.stdout)
+    say(bool(own_n) and bool(own_classes),
+        "the baseline's OWN detector reports its own count and class total",
+        'flagged %s over %s classes' % (own_n.group(1) if own_n else '?',
+                                        own_classes.group(1) if own_classes else '?'))
+    say(own_classes is not None and own_classes.group(1) != 'eight',
+        'and that detector counted FEWER classes than this one, so its figure is not '
+        'comparable without this re-measurement',
+        own_classes.group(1) if own_classes else '?')
+    say(there.get('U8', 0) < here.get('U8', 0),
+        'U8 like for like', '%d -> %d' % (there.get('U8', 0), here.get('U8', 0)))
+    say(sum(there.values()) < sum(here.values()),
+        'all classes like for like', '%d -> %d' % (sum(there.values()), sum(here.values())))
+    say(sum(here.values()) < 2 * sum(there.values()),
+        'the growth is NOT a doubling under either reading, which this record claimed '
+        'before Codex review on #503 said so',
+        '%d is less than 2x%d' % (sum(here.values()), sum(there.values())))
 
 print('\nFAILS %d' % len(FAILS))
 sys.exit(1 if FAILS else 0)

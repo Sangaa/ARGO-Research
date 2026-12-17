@@ -8,18 +8,33 @@ Tool under measurement: `tools/unfailable_assertions.py`. **No file is edited by
 ## Bottom line
 
 `unfailable_assertions.py`'s own docstring carries a measurement: *"Measured 2026-12-15 over 424
-files: 4 such call sites, all in review certificates, none in the CI scope."* Re-measured two
-days later over **633** files: **8 flags**, still **all** in review certificates, still **none**
-in the CI scope — because `tests.yml` invokes the detector as
+files: 4 such call sites, all in review certificates, none in the CI scope."* **That figure is
+not comparable to today's without re-measuring, and the first version of this record compared
+them anyway.** The detector of 2026-12-15 counted **six** classes; today's counts eight, and the
+docstring's sentence sits inside the `U8` block, so its 4 is a `U8` figure.
+
+Re-measured properly — **today's detector run over both trees**, the baseline being `481a4738`,
+the commit that deposited that sentence:
+
+| | baseline `481a4738`, 424 files | `main` `80baf400`, 633 files |
+|---|---:|---:|
+| `U8` | **4** | **7** |
+| `U7` | 1 | 1 |
+| all classes | **5** | **8** |
+
+So `U8` went **4 → 7** and the whole population **5 → 8**. **Not a doubling**, which is what the
+first version of this record claimed; Codex review on #503 said so and the re-measurement
+confirms it. What survives unchanged is the part that matters: still **all** in review
+certificates, still **none** in the CI scope, because `tests.yml` invokes the detector as
 
 ```yaml
 run: python3 tools/unfailable_assertions.py tests tools
 ```
 
 and **every one of the 8 lies outside `tests/` and `tools/`**. The CI scope is **157** files and
-**0** flags, so CI is green on this detector and has been throughout. The population the tool
-was written to find has doubled in the one place the tool is never pointed at: the certificates
-this seat writes to review other seats' work.
+**0** flags, so CI is green on this detector and has been throughout. The population the tool was
+written to find grows in the one place the tool is never pointed at: the certificates this seat
+writes to review other seats' work.
 
 That is the finding. It is about **where the detector is aimed**, not about whether it works.
 
@@ -101,12 +116,14 @@ complete before it is read.
 | claim | measured | method | evidence | class |
 |---|---|---|---|---|
 | 8 flags over 633 files at `80baf400` | both | `unfailable_assertions.py .` from a clean worktree of live `main` | `claude_u8_population_20261217.log` | MEASURED |
+| the baseline is 5 flags (4 `U8`) over 424 files | both | **today's** detector run over `481a4738`, the commit that deposited the docstring figure | same log, section 4 | MEASURED |
+| the 2026-12-15 detector counted six classes, not eight | the class word in its own RESULT line | that tree's own detector, run from that tree | same log | MEASURED |
 | CI's scope is `tests tools`, 157 files, 0 flags | all three | the single `run:` line read from `tests.yml`, then the detector re-run on that scope | same log | MEASURED |
 | all 8 lie outside that scope | 8 of 8 | path prefix of each flag line | same log | MEASURED |
 | the shape of each flag | 5 shapes over 8 sites | five lines above each site read from the file itself, not from the flag text | same log | DERIVED — a five-line window is a heuristic; the sites are named so a reader can disagree |
 | the census refuses a tree it cannot read whole | 6 of 6 arms | an unparseable file planted in a disposable fixture; the status rejection then removed in full | `claude_u8_population_validate.log` | MEASURED |
 | the try/except shape tests the property two ways | 5 of 5 arms | one-variable mutation of a fixture subject, plus a must-flag and a must-not-flag control | `claude_u8_tryexcept_arms.log` | MEASURED on the fixture; BOUNDED_PROXY for the two real sites |
-| "4 on 2026-12-15 over 424 files" | not re-measured | quoted from the tool's docstring at `76d499edec6e`; the 2026-12-15 tree was not checked out | the docstring | UNAVAILABLE as a re-measurement — the delta's direction rests on the author's own figure |
+| the growth is not a doubling | 5 → 8, and 8 < 2×5 | the comparison above, asserted in the certificate rather than left to the reader | same log | MEASURED |
 
 Handoff: the **tool's reviewer** — this awaits review and merges nothing. The scope question is
 the one worth a decision; the rest is a dated count.

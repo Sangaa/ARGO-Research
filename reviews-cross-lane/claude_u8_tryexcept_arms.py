@@ -24,6 +24,9 @@ are not exercised here.
 
 ARMS
   A  the fixture, subject raising          -> fixture exit 0; detector MUST flag the row
+     Every arm also requires the detector to have RUN: status 2 anywhere, or a status
+     that disagrees with the presence of a U8 line, is UNVERIFIED exit 2 and no verdict
+     is printed. Without that, arm C passes when the detector merely refused.
   B  the subject stops raising             -> fixture MUST exit nonzero and print FAIL
   C  the row rewritten to carry a condition -> detector MUST NOT flag; fixture still exit 0
   D  a genuinely unfailable row            -> detector MUST flag (the detector is not mute)
@@ -83,34 +86,60 @@ def say(ok, label, detail=''):
     if not ok: FAILS.append(label)
 
 def write_run(src, label):
+    """Runs the fixture and the detector over it.
+
+    The detector exits 0 CLEAN, 1 FLAGGED, or 2 UNVERIFIED. An absence of `U8`
+    in its output means 'not flagged' ONLY if it exited 0; on a refusal it means
+    'not measured', and reading the two as the same turns arm C -- a must-NOT-flag
+    control -- into a row that passes when nothing was checked. Found in this file
+    by Codex review on #503, reproduced before being believed with a detector stub
+    that refuses arm C's fixture alone: every verdict passed and this script exited
+    0 while printing `detector_exit=2`. So the status is returned and every verdict
+    requires it."""
     d = Path(tempfile.mkdtemp()); p = d / 'fixture_probe.py'
     p.write_text(src, encoding='utf-8')
     run = subprocess.run([sys.executable, '-I', str(p)], capture_output=True, text=True, timeout=60)
     det = subprocess.run([sys.executable, '-I', str(TOOL), str(p)], capture_output=True, text=True, timeout=60)
     shutil.rmtree(d, ignore_errors=True)
+    if det.returncode not in (0, 1):
+        print('UNVERIFIED: arm %s -- the detector exited %d over the fixture, so nothing '
+              'about flagging was measured. Its own words:' % (label, det.returncode))
+        for line in (det.stdout.strip().split('\n') + det.stderr.strip().split('\n')):
+            if line.strip():
+                print('    %s' % line.rstrip())
+        sys.exit(2)
     flagged = 'U8' in det.stdout
+    if flagged != (det.returncode == 1):
+        print('UNVERIFIED: arm %s -- the detector exited %d but %s a U8 line, so its status '
+              'and its output disagree' % (label, det.returncode,
+                                           'printed' if flagged else 'printed no'))
+        sys.exit(2)
     print('  %-3s fixture_exit=%d detector_exit=%d flagged=%s'
           % (label, run.returncode, det.returncode, flagged))
-    return run.returncode, run.stdout, flagged
+    return run.returncode, run.stdout, flagged, det.returncode
 
-a_rc, a_out, a_flag = write_run(FIXTURE % RAISING, 'A')
-b_rc, b_out, b_flag = write_run(FIXTURE % PERMISSIVE, 'B')
+a_rc, a_out, a_flag, a_det = write_run(FIXTURE % RAISING, 'A')
+b_rc, b_out, b_flag, b_det = write_run(FIXTURE % PERMISSIVE, 'B')
 c_src = (FIXTURE % RAISING).replace(TRY_BLOCK, WITH_CONDITION)
 if TRY_BLOCK not in (FIXTURE % RAISING):
     print('UNVERIFIED: the try block was not found in the fixture'); sys.exit(2)
-c_rc, c_out, c_flag = write_run(c_src, 'C')
+c_rc, c_out, c_flag, c_det = write_run(c_src, 'C')
 d_src = (FIXTURE % RAISING).replace(TRY_BLOCK, "    ck(True, 'subject rejects a negative input')")
-d_rc, d_out, d_flag = write_run(d_src, 'D')
+d_rc, d_out, d_flag, d_det = write_run(d_src, 'D')
 
 print('\n== verdicts ==')
-say(a_rc == 0 and a_flag, 'A: the two-way test passes and U8 flags its success row')
+say(a_rc == 0 and a_flag and a_det == 1,
+    'A: the two-way test passes and U8 flags its success row', 'detector exit 1')
 say(b_rc != 0 and '  FAIL  subject accepted a negative input' in b_out,
     'B: and a regression in the subject DOES print a FAIL — the test is not unfailable',
     'exit %d' % b_rc)
-say(c_rc == 0 and not c_flag,
-    'C: rewritten to carry the condition, the same test is not flagged')
-say(d_rc == 0 and d_flag,
-    'D: a row with no failure path anywhere is flagged too — the detector is not mute here')
+say(c_rc == 0 and not c_flag and c_det == 0,
+    'C: rewritten to carry the condition, the same test is not flagged — and the '
+    'detector exited 0 CLEAN, so this is not-flagged rather than not-measured',
+    'detector exit %d' % c_det)
+say(d_rc == 0 and d_flag and d_det == 1,
+    'D: a row with no failure path anywhere is flagged too — the detector is not mute here',
+    'detector exit 1')
 say(a_flag and d_flag and not c_flag,
     'A vs C vs D: U8 separates "condition passed to the verdict" from "constant-true row", '
     'but not "no failure path" from "failure path in the sibling call"')

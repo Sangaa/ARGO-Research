@@ -4,10 +4,10 @@
   D   fixture_exit=0 detector_exit=1 flagged=True
 
 == verdicts ==
-  PASS  A: the two-way test passes and U8 flags its success row
+  PASS  A: the two-way test passes and U8 flags its success row   [detector exit 1]
   PASS  B: and a regression in the subject DOES print a FAIL — the test is not unfailable   [exit 1]
-  PASS  C: rewritten to carry the condition, the same test is not flagged
-  PASS  D: a row with no failure path anywhere is flagged too — the detector is not mute here
+  PASS  C: rewritten to carry the condition, the same test is not flagged — and the detector exited 0 CLEAN, so this is not-flagged rather than not-measured   [detector exit 0]
+  PASS  D: a row with no failure path anywhere is flagged too — the detector is not mute here   [detector exit 1]
   PASS  A vs C vs D: U8 separates "condition passed to the verdict" from "constant-true row", but not "no failure path" from "failure path in the sibling call"
 
 FAILS 0

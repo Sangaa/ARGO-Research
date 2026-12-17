@@ -24,4 +24,14 @@
   try/except arm (failure path is the sibling call in the try) 2  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154, ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:159
   PASS  every flag was classified from its own source   [8]
 
+== 4. like for like, one instrument over both trees ==
+  this tree   633 file(s)  {'U7': 1, 'U8': 7}
+  baseline    424 file(s)  {'U7': 1, 'U8': 4}
+  PASS  the baseline tree was read by THIS detector, not quoted   [424 file(s)]
+  PASS  the baseline's OWN detector reports its own count and class total   [flagged 4 over six classes]
+  PASS  and that detector counted FEWER classes than this one, so its figure is not comparable without this re-measurement   [six]
+  PASS  U8 like for like   [4 -> 7]
+  PASS  all classes like for like   [5 -> 8]
+  PASS  the growth is NOT a doubling under either reading, which this record claimed before Codex review on #503 said so   [8 is less than 2x5]
+
 FAILS 0
