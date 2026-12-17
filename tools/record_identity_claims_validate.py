@@ -157,6 +157,25 @@ def main():
                  % (count(out, 'MISMATCH'), count(out, 'MATCH_BY_CONTENT'),
                     count(out, 'MISATTRIBUTED_OR_STALE'))))
 
+    # W12. The whole reason this tool exists is that it reads Markdown where
+    # the other gates read only .py. Nothing above would notice if it stopped:
+    # found by mutation-testing this validator on 2026-12-17 -- forcing the
+    # suffix test to reject every file left it fully green, because every arm
+    # checks WHICH verdict a claim got and none checks that a claim was SEEN at
+    # all. A tool that reads nothing reports nothing, and reporting nothing
+    # looks exactly like reporting no problem.
+    # The subject must be named by the name the record uses, or the claim is
+    # UNRESOLVED and this arm would pass on the wrong reason -- which is what a
+    # looser first version of it did, counting the word "claim" anywhere in the
+    # output, including in the tool's own scope note.
+    d = tree('subject.py: `%s`\n' % ('0' * 64), with_subject=True)
+    rc, out = run([d])
+    arms.append(('W12 a claim in a .md is read at all, not silently skipped',
+                 count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                 'MISMATCH=%s (exactly 1 expected): a tool that reads nothing '
+                 'reports nothing, and that looks like finding nothing wrong'
+                 % count(out, 'MISMATCH')))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
