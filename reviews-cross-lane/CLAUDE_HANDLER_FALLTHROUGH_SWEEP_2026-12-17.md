@@ -36,7 +36,8 @@ nothing but this file*, so a record updated inside the pull request it describes
 current count of its own reviews. Twice this cycle the count went stale between writing it and
 reading it back. The live list is the pull request's own review thread; what is fixed here is the
 state at this commit. **Findings 1–22 are fixed and each is an arm. Findings 23–26 are reproduced
-and recorded unfixed, on purpose (§6b).**
+and recorded unfixed, on purpose (§6b); 27–29 arrived after the last push and before the merge,
+and are recorded in §6c.**
 
 `A RECORD INSIDE THE PULL REQUEST IT DESCRIBES CANNOT COUNT ITS OWN REVIEWS`
 
@@ -400,6 +401,36 @@ arrives twice under two names.
 `FROM ROUND SEVEN ON, FINDINGS ARE RECORDED AND LEFT FOR THE REVIEWER`
 
 `FIXING THE SYMPTOM'S SITE IS NOT FIXING THE OMISSION`
+
+## 6c. Round nine — three more, verified after the merge, recorded here because nowhere else on `main` holds them
+
+**This section exists because the pull request was merged while a review round was in flight, and
+the record's pointer to "the pull request's own review thread" now points at a closed thread.**
+`#474` merged at `2026-12-17T10:44:16Z`. Round nine landed at `10:40:13Z`, four minutes earlier,
+after the last push — so findings 27-29 were verified but never written into the file that went to
+`main`. A reader of `main` taking §0's tally at face value would have missed them, which is the
+same silence about uncovered input that this whole record is about. All three were reproduced at
+run time before being written down.
+
+| # | shape | runtime proof |
+|---|---|---|
+| 27 | a helper replaced by a **decorator** — `@replace` returning a no-op wrapper over a `refuse()` whose original body raises — is judged by the body the decorator discarded | `UnboundLocalError`; reported as silence |
+| 28 | `for tree in []: pass` treated as a definite binding, though an empty iterable binds the target **never** | `UnboundLocalError`; reported as silence |
+| 29 | a `try` directly in a **class body** is skipped entirely: `_blocks()` excludes class definitions and `_scopes()` never yields their bodies, yet a class body **executes at definition** — unlike the deferred function bodies finding 14 made it exclude | `NameError` at class creation; reported as silence |
+
+**Finding 29 is the third instance of one omission**, after `except*`/`TryStar` (13) and
+`match`/`case` (26): the enumeration of what counts as a block has been repaired three times at
+the site that failed and never once as the question *which node types does it miss*. Finding 27 is
+the second instance of another: like the method-name table (18), it trusts a definition that the
+runtime has replaced.
+
+**Running total as of this commit: 29 findings over nine rounds — 5, 5, 5, 2, 3, 2, 2, 2, 3 — and
+no empty round.** Findings 1-22 are fixed and pinned by arms; **23-29 are reproduced and recorded
+unfixed**, and they are now unfixed *on `main`*, inside a directory `tests.yml` scans. Nothing
+here changes the three candidates in §2, each of which was read at source; none of these shapes is
+among them.
+
+`THE MERGE DID NOT CLOSE THE ROUNDS`
 
 ## 7. Route, and a cost question this cycle will not answer by itself
 
