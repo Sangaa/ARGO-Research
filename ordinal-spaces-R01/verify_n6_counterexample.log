@@ -1,0 +1,58 @@
+1. the distance matrix
+    ['0', '51/50', '107/100', '27/25', '111/100', '1']
+    ['51/50', '0', '57/50', '28/25', '26/25', '11/10']
+    ['107/100', '57/50', '0', '53/50', '21/20', '101/100']
+    ['27/25', '28/25', '53/50', '0', '109/100', '113/100']
+    ['111/100', '26/25', '21/20', '109/100', '0', '103/100']
+    ['1', '11/10', '101/100', '113/100', '103/100', '0']
+
+2. axioms, checked directly
+   symmetric: True
+   delta(x,y)=0 iff x=y: True
+   positive off-diagonal: True
+   triangle inequality on all 120 ordered triples: True
+   all 15 pairwise distances distinct: True
+
+3. balls, built from Definition 3.1
+   centre 0: |Sp(c)| = 6
+   centre 1: |Sp(c)| = 6
+   centre 2: |Sp(c)| = 6
+   centre 3: |Sp(c)| = 6
+   centre 4: |Sp(c)| = 6
+   centre 5: |Sp(c)| = 6
+
+4. RESULT: 30 distinct balls
+   [0]   from centres [0]
+   [1]   from centres [1]
+   [2]   from centres [2]
+   [3]   from centres [3]
+   [4]   from centres [4]
+   [5]   from centres [5]
+   [0, 1]   from centres [1]
+   [0, 5]   from centres [0, 5]
+   [2, 3]   from centres [3]
+   [2, 5]   from centres [2]
+   [4, 5]   from centres [4]
+   [0, 1, 4]   from centres [1]
+   [0, 1, 5]   from centres [0]
+   [0, 2, 3]   from centres [3]
+   [0, 2, 5]   from centres [5]
+   [1, 4, 5]   from centres [4]
+   [2, 4, 5]   from centres [2]
+   [0, 1, 2, 5]   from centres [0]
+   [0, 1, 4, 5]   from centres [1]
+   [0, 2, 3, 4]   from centres [3]
+   [0, 2, 4, 5]   from centres [5]
+   [1, 2, 4, 5]   from centres [4]
+   [2, 3, 4, 5]   from centres [2]
+   [0, 1, 2, 3, 4]   from centres [3]
+   [0, 1, 2, 3, 5]   from centres [0]
+   [0, 1, 2, 4, 5]   from centres [5]
+   [0, 1, 3, 4, 5]   from centres [1]
+   [0, 2, 3, 4, 5]   from centres [2]
+   [1, 2, 3, 4, 5]   from centres [4]
+   [0, 1, 2, 3, 4, 5]   from centres [0, 1, 2, 3, 4, 5]
+
+Keller-Petrov Conjecture 6.1 says the maximum for n=6 is 29.
+This explicit ordinal space has 30.
+REFUTES_AT_N6

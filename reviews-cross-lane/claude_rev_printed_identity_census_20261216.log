@@ -1,0 +1,596 @@
+# Census behind CLAUDE_REV_PRINTED_IDENTITY_CLAIMS_2026-12-16.md.
+#
+# Produced by tools/printed_identity_claims.py, which is NOT on main: it awaits
+# review on branch claude/printed-identity-claims-20261216. Run from a PRISTINE
+# clone of main 59099df2b461210c17085ca540b81a236ea35ddf (git status empty,
+# 1641 tracked paths), with the tool itself kept OUTSIDE the tree, because this
+# cycle's own new files would otherwise be counted in the population they report
+# on. That mistake was made once here and the count read 499 instead of 498.
+#
+#     python3 -I <path to the tool, outside this tree> reviews-cross-lane
+#     python3 -I <path to the tool, outside this tree> .
+#
+########## reviews-cross-lane ##########
+NO_ID                    reviews-cross-lane/claude_answer_r12_gate_circularity.py
+NO_ID                    reviews-cross-lane/claude_answer_s3_power_vs_reachability.py
+PRINTED_WITH_DIGEST      reviews-cross-lane/claude_break_425_effect_proof_20261216.py printed=b905cdaa4ce2
+NO_ID                    reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py documented=d708e0d912e6
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_363_closure_capture.py documented=3a0649823b64,bb29bb857715,f69a5df0dae5
+PRINTED_WITH_DIGEST      reviews-cross-lane/claude_rev_405_tag_guard_20261216.py printed=37ed275e2e0b
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_411_identity_20261216.py printed=ddd49830fbf5
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_414_receipt_integration_20261216.py documented=7f1e01b3f795
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_414_source_binding_20261216.py documented=4d039bed6f97,b281edfc5d89,ba235cdce9d7,dc5c60cc0870
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_415_storage_domain_20261216.py printed=22797b6b332a
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_419_store_identity_20261216.py printed=02b9ecec6826
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_422_receipt_bridge_20261216.py documented=76edb7703fd3,8ea470e1dd00,b73a4253ecf4,bee5be92211d
+NO_ID                    reviews-cross-lane/claude_rev_422_receipt_bridge_20261216_validate.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_425_dispatch_boundary_coverage_20261216.py documented=35b17306be7e,6a7cf74706bf,9f89eeb660f7,b905cdaa4ce2
+NO_ID                    reviews-cross-lane/claude_rev_blind_probe_census_20261215.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r02_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r02_probe2.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r03_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_certificate_portability.py
+NO_ID                    reviews-cross-lane/claude_rev_ctxshift_r02_crosswalk.py
+NO_ID                    reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py documented=27fa23ce8a1c,503c3425ddeb,6d2e8c9b8a45,7473324f59e8
+NO_ID                    reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_maat_provenance_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_notebook_r03_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_notebook_r04_r10_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_r01c_joint_probe.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_r12_cutoff_precision.py documented=0d3af3b44050,416906f7bfa6,7cbf6cf19471
+NO_ID                    reviews-cross-lane/claude_rev_r12_digit_gate_bound.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_fixed_margin_floor.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_power_floor.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_protocol_probe.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_s3_size_not_power.py documented=f4ff629294ca
+NO_ID                    reviews-cross-lane/claude_rev_s3_switching_width.py
+NO_ID                    reviews-cross-lane/claude_rev_thoth_taxonomy_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_thoth_vision_selection_probe.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r02_probe.py documented=58a2b05ac2df
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r02_validate.py documented=58a2b05ac2df
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r03_probe.py documented=4af56e377c51
+NO_ID                    reviews-cross-lane/claude_rev_warrants_r03_stdout_mechanism.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r04_probe.py documented=5f0df0da4363
+NO_ID                    reviews-cross-lane/claude_self_corrections_probe.py
+
+SCANNED 43 file(s) over 1 root(s)
+  PRINTED_UNCHECKED        3
+  PRINTED_PROVENANCE_ONLY  0
+  PRINTED_WITH_DIGEST      2
+  DOCUMENTED_UNCHECKED     4
+  DOCUMENTED_WITH_DIGEST   9
+  NO_ID                    25
+
+RESULT=DEFECT
+  3 file(s) print a 40-hex identity, resolve a subject from
+  outside themselves, and compute no digest of it, so the identity
+  they publish has no path by which it can be wrong.
+PROXY: PRINTED_WITH_DIGEST means a digest is computed somewhere in
+  the file. It is NOT a claim that the digest is compared against the
+  printed identifier, nor that the comparison gates the verdict.
+PROXY: PRINTED_PROVENANCE_ONLY means no subject-resolving token was
+  found, so the printed identity describes where the file came from
+  rather than what the run read. Read the file before trusting that.
+EXIT=1
+
+########## the whole repository ##########
+NO_ID                    active-perception/finite-info-game-r01/generate_examples.py
+NO_ID                    active-perception/finite-info-game-r01/horus-xor-recovery-20261213/HORUS_XOR_20261211.py
+NO_ID                    active-perception/finite-info-game-r01/need_sentinel_resolved_r01.py
+NO_ID                    active-perception/finite-info-game-r01/play.py
+NO_ID                    active-perception/finite-info-game-r01/solver.py
+NO_ID                    active-perception/finite-info-game-r01/verify_examples.py
+NO_ID                    active-perception/finite-info-game-r01/verify_need_sentinel_resolved_r01.py
+NO_ID                    active-perception/guard-portfolio-r01/portfolio.py
+NO_ID                    active-perception/paired-decision-sufficiency-r01/probe.py
+NO_ID                    active-perception/paired-decision-sufficiency-r01/selector.py
+NO_ID                    active-perception/paired-decision-sufficiency-r01/test_retrieval_value.py
+DOCUMENTED_WITH_DIGEST   active-perception/reviews/claude_rev_ap_executable_half.py documented=d1ab59e0fe73
+NO_ID                    active-perception/sufficiency-interface-r01/sufficiency.py
+NO_ID                    active-perception/sufficiency-interface-r01/test_sufficiency.py
+NO_ID                    adaptive-diagnostics/F00_DIAGNOSTIC_STATIONS/adaptive_information_gain.py
+NO_ID                    adaptive-diagnostics/F00_DIAGNOSTIC_STATIONS/diagnostic_station_search.py
+NO_ID                    adaptive-diagnostics/F00_DIAGNOSTIC_STATIONS/unknown_fault_pressure.py
+NO_ID                    adaptive-diagnostics/F04_NOISY_MULTI_FAULT_DIAGNOSIS/multi_fault_masking.py
+NO_ID                    adaptive-diagnostics/F04_NOISY_MULTI_FAULT_DIAGNOSIS/noisy_bayesian_diagnosis.py
+NO_ID                    adaptive-diagnostics/F05_EVIDENCE_NATIVE_LOG/hash_chain_attack.py
+NO_ID                    adaptive-diagnostics/F06_AMBIGUOUS_SUCCESS_IDEMPOTENCY/ambiguous_success_simulator.py
+NO_ID                    adaptive-diagnostics/F07_BOUNDED_SELF_REPAIR/bounded_repair_policy.py
+NO_ID                    adaptive-diagnostics/F08_LONGITUDINAL_PATTERN_DIAGNOSIS/pattern_confounding.py
+NO_ID                    adaptive-diagnostics/F09_MINIMUM_DIAGNOSTIC_HISTORY/minimum_history.py
+NO_ID                    adaptive-diagnostics/F10_ADAPTIVE_EVIDENCE_RETENTION/adaptive_retention.py
+NO_ID                    adaptive-diagnostics/F11_INTEGRATED_DIAGNOSTIC_RECOVERY_CANDIDATE/integrated_recovery_loop.py
+NO_ID                    adaptive-diagnostics/F12_EVIDENCE_PRIVACY_MINIMIZATION/evidence_minimizer.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r13.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r14.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r15.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r16.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r17.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r18.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r19.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r20.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r21.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r22.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r23.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r24.py
+NO_ID                    adaptive-diagnostics/retry-gate-20261213/thoth_r24_bounded.py
+NO_ID                    check_index_coverage.py
+DOCUMENTED_WITH_DIGEST   check_index_coverage_validate.py documented=6f7c7cadde9a,f9464b2a467f
+DOCUMENTED_WITH_DIGEST   check_index_coverage_validate_arms.py documented=45a717c5d6ab,6f7c7cadde9a,f9464b2a467f
+NO_ID                    check_series_continuity.py
+NO_ID                    cross-lane-claim-evidence-audit/hermuz-finite-verifier-recovery/audit_v2.py
+NO_ID                    cross-lane-claim-evidence-audit/hermuz-finite-verifier-recovery/audit_v3.py
+DOCUMENTED_UNCHECKED     cross-lane-evidence-warrants/argo_evidence_scope_guard_r01.py documented=bc63cdabcb51,bedf685fb63b,fbc6edf3107d
+NO_ID                    exactly-once-effect-R01/census_fourth_class.py
+NO_ID                    failure-request-observation/R03_HETEROGENEOUS_CAPTURE_CERTIFICATE.py
+NO_ID                    failure-request-observation/reviews/claude_rev_capture_bound_extend.py
+NO_ID                    gold-market/R02/r02_verifier_r02a.py
+NO_ID                    gold-market/R05/r05_information_timing_feasibility.py
+NO_ID                    gold-market/R07/r07_challenge_r06.py
+NO_ID                    gold-market/R09/r09_event_identity_and_sample.py
+NO_ID                    gold-market/R11/r11_snowflake_timestamp.py
+NO_ID                    gold-market/R12/r12_gate_discriminating_power.py
+NO_ID                    gold-market/archive/r02b/r02_verifier.py
+NO_ID                    gold-market/archive/r02c/r02_verifier.py
+NO_ID                    gold-market/archive/r02d/r02_verifier.py
+NO_ID                    gold-market/archive/r02e/r02_verifier.py
+NO_ID                    gold-market/archive/r02f/r02_verifier.py
+NO_ID                    gold-market/archive/r02g/r02_verifier.py
+NO_ID                    gold-market/archive/r02h/r02_verifier.py
+NO_ID                    gold-market/reviews/claude_rev_gold_market_r11_r12.py
+DOCUMENTED_WITH_DIGEST   gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216.py documented=d4c1d008afd2
+DOCUMENTED_WITH_DIGEST   gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py documented=d4c1d008afd2
+DOCUMENTED_WITH_DIGEST   gold-market/reviews/claude_rev_gold_r03_r04_r10.py documented=1e484eb47ea7,35f276b7428e,6a0817b71b54
+DOCUMENTED_WITH_DIGEST   gold-market/reviews/claude_rev_gold_r06_r08_timing_20261216.py documented=9de636af2ef4,a32c98bbfa66
+NO_ID                    gold-market/reviews/claude_rev_gold_r06_r08_timing_20261216_validate.py
+NO_ID                    gold-market/verify_archive.py
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_carried_history_r05.py documented=054de5e0c0bc,10e9fb589e51,25a64edf7d9d,5897244356be
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_checkpoint_fork_r03.py documented=03a92ebd8c4b,dba3aad42455,f09678c6d9c2
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_checkpoint_freshness_r02.py documented=03a92ebd8c4b,dba3aad42455,f09678c6d9c2
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_effect_validity_r08.py documented=054de5e0c0bc,10e9fb589e51,25a64edf7d9d,5897244356be
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_handoff_r04.py documented=03a92ebd8c4b,dba3aad42455,f09678c6d9c2
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_interruption_r01.py documented=03a92ebd8c4b,06dfbe38f4be,15362a18da2c,2333cacc0916
+NO_ID                    horus-cycle-exchange/horus_race_r07.py
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_request_boundary_r13.py documented=15362a18da2c,6aa4603cfb5f,e7514c4617d4
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_retrieval_r11.py documented=15362a18da2c,6aa4603cfb5f,89229d257b53,e7514c4617d4
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_retry_condition_r06.py documented=03a92ebd8c4b,dba3aad42455,f09678c6d9c2
+NO_ID                    horus-cycle-exchange/horus_semantic_input_r09.py
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/horus_tag_retrieval_r12.py documented=15362a18da2c,6aa4603cfb5f,e7514c4617d4
+NO_ID                    horus-cycle-exchange/horus_transfer_r10.py
+NO_ID                    horus-cycle-exchange/horus_transfer_scope_r10.py
+NO_ID                    horus-cycle-exchange/r14-metric-checks/r14_rank.py
+NO_ID                    horus-cycle-exchange/r14-metric-checks/r14_score.py
+NO_ID                    horus-cycle-exchange/r14-metric-checks/test_r14_rank.py
+NO_ID                    horus-cycle-exchange/r14-metric-checks/test_r14_score.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r07.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r08.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r09.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r10.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r11.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r12.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r13.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r14.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r15.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r16.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r17.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r18.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r19.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r20.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r21.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r22.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r23.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r24.py
+NO_ID                    horus-cycle-exchange/recovery-R07-R08/horus_r25.py
+NO_ID                    horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_mutations.py documented=03a92ebd8c4b,15362a18da2c,f09678c6d9c2
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_probe.py documented=03a92ebd8c4b,15362a18da2c,3d01de45766d,53a9f70b3b62
+NO_ID                    horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py
+NO_ID                    horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08_arms.py
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r03_authority_arms.py documented=03a92ebd8c4b,53a9f70b3b62,545cdc4fec8c,5af7cea3fb82
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r06_multicause.py documented=03a92ebd8c4b,dba3aad42455,f09678c6d9c2
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r07_competing_effect.py documented=03a92ebd8c4b,03eb9a9d9807,5ec200a12f4b,7686fd36758a
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r08_effect_validity.py documented=03a92ebd8c4b,21c165471d34,309c0f7e3270,42020abf0c6e
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r08_pin_control.py documented=03a92ebd8c4b,21c165471d34,42020abf0c6e,98d989978aba
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r09_semantic_input.py documented=5260b7a2aab0,bc65da529a4d
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r10_transfer_boundary.py documented=705aabdb4e5c,815c02ce9730
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r10_transfer_scope.py documented=156431f1ed1e,a99a06280276,ce527db08885,f747617e64f1
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r11_retrieval_language.py documented=15362a18da2c,2328735b738a,6aa4603cfb5f,89229d257b53
+DOCUMENTED_UNCHECKED     horus-cycle-exchange/reviews/claude_rev_r12_holdout_20261215.py documented=6aa4603cfb5f
+DOCUMENTED_UNCHECKED     horus-cycle-exchange/reviews/claude_rev_r12_intent_20261215.py documented=6aa4603cfb5f
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py documented=15362a18da2c,7bf1d8f41cf1,bbb3b87b7ec4,bf774aeeb984
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r12_tag_retrieval.py documented=15362a18da2c,bbb3b87b7ec4,bf774aeeb984
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r13_composition_20261215.py documented=15362a18da2c,2c6197fda0a7,373e0b1de1f2,d76131a85c6c
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r13_request_boundary_20261215.py documented=15362a18da2c,2c6197fda0a7
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_rev_r14_metric_controls_20261216.py documented=6538d79a7aac,72609afb2cf3,7fe5b047487b,9ee2b8199973
+DOCUMENTED_WITH_DIGEST   horus-cycle-exchange/reviews/claude_tag_schema_experiment_20261215.py documented=15362a18da2c,6aa4603cfb5f,89229d257b53
+NO_ID                    in-work-experience-evidence-capture/THOTH_R03_SCORER_PROBE.py
+NO_ID                    in-work-experience-evidence-capture/THOTH_R04_APPLICABILITY_AUTHORITY_PROBE.py
+NO_ID                    in-work-experience-evidence-capture/THOTH_R05_IMBALANCE_WARRANT_PROBE.py
+NO_ID                    in-work-experience-evidence-capture/THOTH_R06_PAIRED_DESIGN_PROBE.py
+NO_ID                    in-work-experience-evidence-capture/THOTH_R09_DIAGNOSTIC_PROFILE_PROBE.py
+NO_ID                    information-need-price-feedback/R49/probe.py
+NO_ID                    information-need-price-feedback/R50/probe.py
+NO_ID                    information-need-price-feedback/R51/probe.py
+NO_ID                    information-need-price-feedback/claude_delay_optimum_probe.py
+NO_ID                    matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_bell_inverse_r02.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_bell_pascal_r01.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_octagon_r06.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_pascal_ternary_r03.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_regular_octagon_r06.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_square_geometry_r04.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/argo_square_singmaster_sparse_r05.py
+NO_ID                    pascal-singmaster/argo-geometry/R01/cyclic_8_19_check.py
+NO_ID                    pascal-singmaster/argo-geometry/R02/probe.py
+NO_ID                    pascal-singmaster/census-R01/census_ext.py
+NO_ID                    pascal-singmaster/census-R01/census_fast.py
+NO_ID                    pascal-singmaster/census-R01/probe.py
+NO_ID                    pascal-singmaster/hex_lattice_R10/census.py
+NO_ID                    pascal-singmaster/hex_lattice_R10/classes.py
+NO_ID                    pascal-singmaster/hex_lattice_R10/extra.py
+NO_ID                    pascal-singmaster/hex_lattice_R10/hex.py
+DOCUMENTED_UNCHECKED     pascal-singmaster/reviews/claude_rev_245_octagon_tail_verifier.py documented=0ef206e7004d
+NO_ID                    pascal-singmaster/reviews/claude_rev_247_exact_d_bound.py
+PRINTED_PROVENANCE_ONLY  pascal-singmaster/reviews/claude_rev_247_r02_head.py printed=1daaa1c45ad9,307f43bb9699
+NO_ID                    pascal-singmaster/reviews/claude_rev_r24_margins.py
+NO_ID                    pascal-singmaster/reviews/claude_rev_toto_sparks_r01_r08.py
+NO_ID                    pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+NO_ID                    pascal-singmaster/tools/claude_r17_detector_control.py
+NO_ID                    pascal-singmaster/tools/claude_r17_range_audit.py
+NO_ID                    pascal-singmaster/tools/claude_r24_pell_reformulation.py
+NO_ID                    pascal-singmaster/tools/claude_r25_equivalence_counterexample.py
+NO_ID                    pascal-singmaster/tools/claude_rev_thoth_r18_scope.py
+NO_ID                    pascal-singmaster/tools/eisenstein_369_r01.py
+NO_ID                    pascal-singmaster/tools/horus_r23_residue_class_bound.py
+NO_ID                    pascal-singmaster/tools/lit02_bound_vs_literature.py
+NO_ID                    pascal-singmaster/tools/rev02_toto_r09_r11_link.py
+NO_ID                    pascal-singmaster/tools/review_r01_dimension_claim.py
+NO_ID                    pascal-singmaster/tools/review_r01_octagon_corollary.py
+NO_ID                    pascal-singmaster/tools/review_r01_tolerance_knob.py
+NO_ID                    pascal-singmaster/tools/s10_identifiability.py
+NO_ID                    pascal-singmaster/tools/singmaster_curve_genus.py
+NO_ID                    pascal-singmaster/tools/singmaster_r14_series.py
+NO_ID                    pascal-singmaster/tools/singmaster_r16_leading_coefficient.py
+NO_ID                    pascal-singmaster/tools/singmaster_r17_scan.py
+NO_ID                    pascal-singmaster/tools/singmaster_r18_shift.py
+NO_ID                    pascal-singmaster/tools/singmaster_r19_root_bound.py
+NO_ID                    pascal-singmaster/tools/singmaster_r21_j1_layer.py
+NO_ID                    pascal-singmaster/tools/singmaster_r23_review.py
+NO_ID                    pascal-singmaster/tools/singmaster_r24_bound.py
+NO_ID                    pascal-singmaster/tools/spectral_s01_exclusion_power.py
+NO_ID                    pascal-singmaster/tools/spectral_s01_identities.py
+NO_ID                    pascal-singmaster/tools/spectral_s01_prune_cost.py
+NO_ID                    pascal-singmaster/tools/spectral_s02_exclusion_measured.py
+NO_ID                    pascal-singmaster/tools/spectral_s02_generative_corrected.py
+NO_ID                    pascal-singmaster/tools/spectral_s02_generative_first_attempt.py
+NO_ID                    pascal-singmaster/tools/spectral_s02_walsh_krawtchouk_peeling.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_a.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_b.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_c.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_cumulants.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_e.py
+NO_ID                    pascal-singmaster/tools/spectral_s03_f.py
+NO_ID                    pascal-singmaster/tools/spectral_s04_gaussian_routes.py
+NO_ID                    pascal-singmaster/tools/spectral_s04_one_law_one_number.py
+NO_ID                    pascal-singmaster/tools/spectral_s05_eisenstein.py
+NO_ID                    pascal-singmaster/tools/spectral_s05_modulus_threshold.py
+NO_ID                    pascal-singmaster/tools/spectral_s05_two_axes.py
+NO_ID                    pascal-singmaster/tools/spectral_s06_classification.py
+NO_ID                    pascal-singmaster/tools/spectral_s06_r33_check.py
+NO_ID                    pascal-singmaster/tools/spectral_s06_r34_crosscheck.py
+NO_ID                    pascal-singmaster/tools/spectral_s07_a.py
+NO_ID                    pascal-singmaster/tools/spectral_s07_b.py
+NO_ID                    pascal-singmaster/tools/spectral_s07_c.py
+NO_ID                    pascal-singmaster/tools/spectral_s07_d.py
+NO_ID                    pascal-singmaster/tools/spectral_s08_a.py
+NO_ID                    pascal-singmaster/tools/spectral_s08_b.py
+NO_ID                    pascal-singmaster/tools/spectral_s08_c.py
+NO_ID                    pascal-singmaster/tools/thoth_r18_extension_21_40.py
+NO_ID                    pascal-singmaster/toto-sparks/R01/toto_moment_probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R02/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R03/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R04/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R05/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R06/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R07/probe.py
+NO_ID                    pascal-singmaster/toto-sparks/R08/probe.py
+NO_ID                    polygon-lattice-walks/R09/probe.py
+NO_ID                    polygon-lattice-walks/R10/probe.py
+NO_ID                    polygon-lattice-walks/R11/probe.py
+NO_ID                    polygon-lattice-walks/R12/probe.py
+NO_ID                    polygon-lattice-walks/R13/probe.py
+NO_ID                    polygon-lattice-walks/R14/probe.py
+NO_ID                    polygon-lattice-walks/R15/probe.py
+NO_ID                    polygon-lattice-walks/R16/local-limit-transfer/exact-q-sqrt3/probe.py
+NO_ID                    polygon-lattice-walks/R16/local-limit-transfer/probe.py
+NO_ID                    polygon-lattice-walks/R16/probe.py
+NO_ID                    polygon-lattice-walks/R16/transfer-review-packet/norm_identity_probe.py
+NO_ID                    polygon-lattice-walks/R16/transfer-review-packet/probe.py
+NO_ID                    polygon-lattice-walks/R17/probe.py
+DOCUMENTED_UNCHECKED     polygon-lattice-walks/R18/minimal-period-current-main/alternate_grid_probe.py documented=4ba4161b4c34,e6254eac4e08
+NO_ID                    polygon-lattice-walks/R18/minimal-period-current-main/compare_claude_tail_budget.py
+DOCUMENTED_UNCHECKED     polygon-lattice-walks/R18/minimal-period-current-main/probe.py documented=4ba4161b4c34,ddd013cf62f2
+NO_ID                    polygon-lattice-walks/R18/probe.py
+NO_ID                    polygon-lattice-walks/R19/finite-sample-power/initial_failed_probe.py
+NO_ID                    polygon-lattice-walks/R19/finite-sample-power/probe.py
+PRINTED_PROVENANCE_ONLY  polygon-lattice-walks/R19/gaussian-moment-gap-20261202-r01/probe.py printed=6775c3aa9b42,e6254eac4e08
+PRINTED_PROVENANCE_ONLY  polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/initial_failure.py printed=6775c3aa9b42,ddd013cf62f2
+PRINTED_PROVENANCE_ONLY  polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/initial_mutation_control.py printed=6775c3aa9b42,ddd013cf62f2
+NO_ID                    polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/mutation_gate_regression.py
+PRINTED_PROVENANCE_ONLY  polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py printed=6775c3aa9b42,e6254eac4e08
+PRINTED_PROVENANCE_ONLY  polygon-lattice-walks/R19/order-cost-grid-20261202-r01/probe.py printed=6775c3aa9b42,e6254eac4e08
+NO_ID                    polygon-lattice-walks/R19/population-effect-size-audit/initial_failed_probe.py
+NO_ID                    polygon-lattice-walks/R19/population-effect-size-audit/probe.py
+NO_ID                    polygon-lattice-walks/R19/probe.py
+NO_ID                    polygon-lattice-walks/R20/probe.py
+NO_ID                    polygon-lattice-walks/R21/probe.py
+NO_ID                    polygon-lattice-walks/R22/probe.py
+NO_ID                    polygon-lattice-walks/R23/probe.py
+NO_ID                    polygon-lattice-walks/R24/probe.py
+NO_ID                    polygon-lattice-walks/R25/probe.py
+NO_ID                    polygon-lattice-walks/R26/probe.py
+NO_ID                    polygon-lattice-walks/R27/probe.py
+NO_ID                    polygon-lattice-walks/R28/probe.py
+NO_ID                    polygon-lattice-walks/R29/probe.py
+NO_ID                    polygon-lattice-walks/R30/probe.py
+NO_ID                    polygon-lattice-walks/R31/probe.py
+NO_ID                    polygon-lattice-walks/R32/probe.py
+NO_ID                    polygon-lattice-walks/R33/probe.py
+NO_ID                    polygon-lattice-walks/R34/probe.py
+NO_ID                    polygon-lattice-walks/R35/probe.py
+NO_ID                    polygon-lattice-walks/R36/probe.py
+NO_ID                    polygon-lattice-walks/R37/probe.py
+NO_ID                    polygon-lattice-walks/R38/probe.py
+NO_ID                    polygon-lattice-walks/R39/probe.py
+NO_ID                    polygon-lattice-walks/R40/probe.py
+NO_ID                    polygon-lattice-walks/R41/probe.py
+NO_ID                    polygon-lattice-walks/R42/probe.py
+NO_ID                    polygon-lattice-walks/R43/probe.py
+NO_ID                    polygon-lattice-walks/R44/failed_probe.py
+NO_ID                    polygon-lattice-walks/R44/probe.py
+NO_ID                    polygon-lattice-walks/R45/probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_r13_required_bound_20261214.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_pr102_exact_boundary.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r16_llt_inputs_exact.py
+DOCUMENTED_UNCHECKED     polygon-lattice-walks/reviews/claude_rev_r18_c1_enclosure_independent.py documented=4ba4161b4c34,d9d7376ea890
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r18_iv_precision_arm.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r19_m5_size_ladder.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r19_planned_n_resolution.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r19_power_effect_sizes.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r19_power_size_study.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r20_r21_mathematics.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r22_anchored_tensors.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r22_homometric_witness.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r22_r25_mutations.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r23_anchor_conditioning.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r24_information_budget.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r25_finite_k_scope.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r25_selection_objectives.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r26_pool_and_regime.py
+DOCUMENTED_WITH_DIGEST   polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py documented=31b4191995c4,9211ae07d873
+DOCUMENTED_WITH_DIGEST   polygon-lattice-walks/reviews/claude_rev_r28_r29_barrier.py documented=2d0e0618398f,3318257fc1aa,38641d8e88d5,4696db61595a
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r32_r33_scaffold_schedule.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r37_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r38_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r39_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r40_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r41_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r42_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r43_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r44_independent_check.py
+DOCUMENTED_UNCHECKED     polygon-lattice-walks/reviews/claude_rev_r44_probe.py documented=00ec665a94b7,ca6e9c6f1457
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_r45_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_lane_failpath.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_lane_log_and_blind_census.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r09_r12_mutations.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r09_r12_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r14_r15_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r17_probe.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r30_r31_arms.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r30_r31_independent.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r34_r36_arms.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r34_r36_independent.py
+NO_ID                    polygon-lattice-walks/reviews/claude_rev_toto_r34_r36_mutations.py
+NO_ID                    polygon-lattice-walks/reviews/claude_verify_r18_negation_shift.py
+NO_ID                    polygon-lattice-walks/reviews/horus_r18_c1_margin_decimal_check.py
+NO_ID                    polygon-lattice-walks/reviews/horus_r19_m5_planned_n_2026-12-02.py
+NO_ID                    polygon-lattice-walks/reviews/horus_replay_hermuz_r18_c1_mpfi.py
+NO_ID                    polygon-lattice-walks/reviews/semer_r45_threshold_recheck.py
+NO_ID                    reviews-cross-lane/claude_answer_r12_gate_circularity.py
+NO_ID                    reviews-cross-lane/claude_answer_s3_power_vs_reachability.py
+PRINTED_WITH_DIGEST      reviews-cross-lane/claude_break_425_effect_proof_20261216.py printed=b905cdaa4ce2
+NO_ID                    reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py documented=d708e0d912e6
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_363_closure_capture.py documented=3a0649823b64,bb29bb857715,f69a5df0dae5
+PRINTED_WITH_DIGEST      reviews-cross-lane/claude_rev_405_tag_guard_20261216.py printed=37ed275e2e0b
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_411_identity_20261216.py printed=ddd49830fbf5
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_414_receipt_integration_20261216.py documented=7f1e01b3f795
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_414_source_binding_20261216.py documented=4d039bed6f97,b281edfc5d89,ba235cdce9d7,dc5c60cc0870
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_415_storage_domain_20261216.py printed=22797b6b332a
+PRINTED_UNCHECKED        reviews-cross-lane/claude_rev_419_store_identity_20261216.py printed=02b9ecec6826
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_422_receipt_bridge_20261216.py documented=76edb7703fd3,8ea470e1dd00,b73a4253ecf4,bee5be92211d
+NO_ID                    reviews-cross-lane/claude_rev_422_receipt_bridge_20261216_validate.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_425_dispatch_boundary_coverage_20261216.py documented=35b17306be7e,6a7cf74706bf,9f89eeb660f7,b905cdaa4ce2
+NO_ID                    reviews-cross-lane/claude_rev_blind_probe_census_20261215.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r02_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r02_probe2.py
+NO_ID                    reviews-cross-lane/claude_rev_cea_r03_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_certificate_portability.py
+NO_ID                    reviews-cross-lane/claude_rev_ctxshift_r02_crosswalk.py
+NO_ID                    reviews-cross-lane/claude_rev_ctxshift_r02_probe.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py documented=27fa23ce8a1c,503c3425ddeb,6d2e8c9b8a45,7473324f59e8
+NO_ID                    reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_maat_provenance_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_notebook_r03_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_notebook_r04_r10_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_r01c_joint_probe.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_r12_cutoff_precision.py documented=0d3af3b44050,416906f7bfa6,7cbf6cf19471
+NO_ID                    reviews-cross-lane/claude_rev_r12_digit_gate_bound.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_fixed_margin_floor.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_power_floor.py
+NO_ID                    reviews-cross-lane/claude_rev_s3_protocol_probe.py
+DOCUMENTED_UNCHECKED     reviews-cross-lane/claude_rev_s3_size_not_power.py documented=f4ff629294ca
+NO_ID                    reviews-cross-lane/claude_rev_s3_switching_width.py
+NO_ID                    reviews-cross-lane/claude_rev_thoth_taxonomy_probe.py
+NO_ID                    reviews-cross-lane/claude_rev_thoth_vision_selection_probe.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r02_probe.py documented=58a2b05ac2df
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r02_validate.py documented=58a2b05ac2df
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r03_probe.py documented=4af56e377c51
+NO_ID                    reviews-cross-lane/claude_rev_warrants_r03_stdout_mechanism.py
+DOCUMENTED_WITH_DIGEST   reviews-cross-lane/claude_rev_warrants_r04_probe.py documented=5f0df0da4363
+NO_ID                    reviews-cross-lane/claude_self_corrections_probe.py
+NO_ID                    robust-berth-buffer-allocation/R01/probe.py
+NO_ID                    robust-berth-buffer-allocation/R02/probe.py
+NO_ID                    robust-berth-buffer-allocation/R03/probe.py
+NO_ID                    robust-berth-buffer-allocation/R04/probe.py
+NO_ID                    robust-berth-buffer-allocation/R05/failed-attempt-01.py
+NO_ID                    robust-berth-buffer-allocation/R05/probe.py
+NO_ID                    robust-berth-buffer-allocation/R06/probe.py
+NO_ID                    robust-berth-buffer-allocation/R07/hermuz-2026-11-30-certificate/check.py
+NO_ID                    robust-berth-buffer-allocation/R07/hermuz-2026-11-30-certificate/model.py
+NO_ID                    robust-berth-buffer-allocation/R07/probe.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_hermuz_r07_triangulate.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_hermuz_r07_triangulate_validate.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_r07_probe.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_r07_proof_20261215.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_extend.py
+NO_ID                    robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_horus_probe_copy.py
+NO_ID                    rr-z-destructive-sensing/code/h309_robustness_sweep.py
+NO_ID                    rr-z-destructive-sensing/code/rr_external_record_multistep_sanity.py
+NO_ID                    rr-z-destructive-sensing/code/rr_pure_task_terminal_sanity.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_asymmetric_h2_g_metric.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_beta_discount_vaccine_witness.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_decay_vaccine_witness.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_h_ge3_dmax_harness.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_joint_g_noise_v_partial_map.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_long_tail_asym_k300_counting.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_long_tail_counting_k1500.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_record_noise_vaccine_witness.py
+NO_ID                    rr-z-destructive-sensing/code/rr_z_symmetry_interpolation_pt.py
+NO_ID                    temporary-resource-augmentation/R02_probe.py
+NO_ID                    temporary-resource-augmentation/probe.py
+NO_ID                    tests/claim_check_detection_r18_demo.py
+DOCUMENTED_WITH_DIGEST   tests/claim_check_detection_r18_published.py documented=291dd8ac1850
+NO_ID                    tests/test_absence_claim.py
+NO_ID                    tests/test_check_series_continuity.py
+NO_ID                    tests/test_claim_check.py
+NO_ID                    tests/test_claim_check_detection.py
+NO_ID                    tests/test_finite_info_game.py
+NO_ID                    tests/test_guard_portfolio_parity.py
+NO_ID                    tests/test_merge_execution_witness.py
+NO_ID                    tests/test_need_sentinel_history.py
+NO_ID                    tests/test_need_sentinel_resolved_state.py
+NO_ID                    tests/test_paired_binary_bounds.py
+NO_ID                    tests/test_pell_search.py
+NO_ID                    tests/test_recovery_missing_task_R01.py
+NO_ID                    tests/test_review_scope_delta.py
+NO_ID                    tests/test_session_capability_probe.py
+NO_ID                    tests/test_session_checkpoint_resume.py
+NO_ID                    tests/test_session_checkpoint_store.py
+NO_ID                    tests/test_session_command_receipt.py
+NO_ID                    tests/test_session_continuity_integration.py
+NO_ID                    tests/test_session_cycle_guard.py
+NO_ID                    tests/test_session_decision.py
+NO_ID                    tests/test_session_decision_exit_mapping.py
+NO_ID                    tests/test_session_decision_recovery.py
+NO_ID                    tests/test_session_experience_applicability.py
+DOCUMENTED_WITH_DIGEST   tests/test_session_kernel_capsule.py documented=e22008ec0c43
+DOCUMENTED_WITH_DIGEST   tests/test_session_portable_integration.py documented=06dfbe38f4be,2333cacc0916,504ad3c6c4b4,50929d51c097
+DOCUMENTED_WITH_DIGEST   tests/test_session_portable_pilot.py documented=ab7358cf558d
+DOCUMENTED_WITH_DIGEST   tests/test_session_portable_r03.py documented=06dfbe38f4be,15362a18da2c,2333cacc0916,dba3aad42455
+NO_ID                    tests/test_session_receipt_decision.py
+NO_ID                    tests/test_session_recovery_route.py
+NO_ID                    tests/test_state_projection_audit.py
+NO_ID                    tests/test_unfailable_assertions.py
+NO_ID                    tests/test_verify_all_transfers_line_endings.py
+NO_ID                    tests/test_verify_all_transfers_retraction_guard.py
+NO_ID                    tools/absence_claim.py
+NO_ID                    tools/authorization_recovery/hermuz_r10.py
+NO_ID                    tools/authorization_recovery/hermuz_r11.py
+NO_ID                    tools/authorization_recovery/hermuz_r12.py
+NO_ID                    tools/authorization_recovery/hermuz_r12_checked.py
+NO_ID                    tools/authorization_recovery/test_hermuz_r12_checked.py
+NO_ID                    tools/check_isolated_reproducibility.py
+NO_ID                    tools/check_isolated_reproducibility_validate.py
+NO_ID                    tools/check_logs_reproduce.py
+NO_ID                    tools/check_logs_reproduce_validate.py
+NO_ID                    tools/check_mutation_arms_validate.py
+NO_ID                    tools/check_probes_can_fail.py
+NO_ID                    tools/check_probes_can_fail_validate.py
+NO_ID                    tools/check_unfailable_validate.py
+NO_ID                    tools/claim_check.py
+NO_ID                    tools/claim_check_detection.py
+NO_ID                    tools/continuity_recovery/hermuz_r30.py
+NO_ID                    tools/continuity_recovery/hermuz_r31.py
+NO_ID                    tools/continuity_recovery/hermuz_r31_identity.py
+NO_ID                    tools/continuity_recovery/hermuz_r31_text_guard.py
+NO_ID                    tools/continuity_recovery/test_hermuz_r31_identity.py
+NO_ID                    tools/continuity_recovery/test_hermuz_r31_text_guard.py
+NO_ID                    tools/house_closure_triage.py
+NO_ID                    tools/house_triage_delta.py
+NO_ID                    tools/independence.py
+NO_ID                    tools/independence_validate.py
+NO_ID                    tools/install_session_kernel.py
+NO_ID                    tools/loop_bound_tautology.py
+NO_ID                    tools/loop_bound_tautology_validate.py
+NO_ID                    tools/merge_execution_witness.py
+NO_ID                    tools/mutation_arms.py
+NO_ID                    tools/need_sentinel/experiment.py
+NO_ID                    tools/need_sentinel/history_gate.py
+NO_ID                    tools/need_sentinel/query_choice_r01.py
+NO_ID                    tools/paired_binary_bounds.py
+NO_ID                    tools/parallel_surface.py
+NO_ID                    tools/parallel_surface_validate.py
+NO_ID                    tools/pell_search.py
+NO_ID                    tools/rebuild_pinned_package.py
+NO_ID                    tools/receiver_recovery/hermuz_r13.py
+NO_ID                    tools/review_scope_delta.py
+DOCUMENTED_WITH_DIGEST   tools/run_portable_session_pilot.py documented=06dfbe38f4be,15362a18da2c,2333cacc0916,ab7358cf558d
+NO_ID                    tools/self_observation.py
+DOCUMENTED_WITH_DIGEST   tools/self_observation_demo_425.py documented=b905cdaa4ce2
+NO_ID                    tools/self_observation_validate.py
+NO_ID                    tools/session_capability_probe.py
+NO_ID                    tools/session_checkpoint_resume.py
+NO_ID                    tools/session_checkpoint_store.py
+NO_ID                    tools/session_command_receipt.py
+NO_ID                    tools/session_cycle_guard.py
+NO_ID                    tools/session_decision.py
+NO_ID                    tools/session_experience_applicability.py
+NO_ID                    tools/session_receipt_review.py
+NO_ID                    tools/session_recovery_route.py
+NO_ID                    tools/short_circuit_guards.py
+NO_ID                    tools/short_circuit_guards_validate.py
+NO_ID                    tools/state_projection_audit.py
+NO_ID                    tools/test_house_closure_triage.py
+NO_ID                    tools/test_house_triage_delta.py
+NO_ID                    tools/test_triage_check_identity.py
+NO_ID                    tools/test_triage_decisions.py
+NO_ID                    tools/unfailable_assertions.py
+NO_ID                    verify_all_transfers.py
+NO_ID                    voynich-geometric-patterns/recheck_reported_transcriptions.py
+NO_ID                    voynich-geometry/reproduce_transcribed_summary.py
+DOCUMENTED_UNCHECKED     تدبرات/archive/legacy-2026-09-to-10/TadabburTools/tadabbur_branch_check.py documented=41121c8eeae8
+NO_ID                    تدبرات/verify_transfer.py
+
+SCANNED 498 file(s) over 1 root(s)
+  PRINTED_UNCHECKED        3
+  PRINTED_PROVENANCE_ONLY  6
+  PRINTED_WITH_DIGEST      2
+  DOCUMENTED_UNCHECKED     13
+  DOCUMENTED_WITH_DIGEST   52
+  NO_ID                    422
+
+RESULT=DEFECT
+  3 file(s) print a 40-hex identity, resolve a subject from
+  outside themselves, and compute no digest of it, so the identity
+  they publish has no path by which it can be wrong.
+PROXY: PRINTED_WITH_DIGEST means a digest is computed somewhere in
+  the file. It is NOT a claim that the digest is compared against the
+  printed identifier, nor that the comparison gates the verdict.
+PROXY: PRINTED_PROVENANCE_ONLY means no subject-resolving token was
+  found, so the printed identity describes where the file came from
+  rather than what the run read. Read the file before trusting that.
+EXIT=1

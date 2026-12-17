@@ -1,0 +1,8 @@
+Arms for the derived class count in check_unfailable_validate.py
+
+A1 CONTROL unmutated detector                    AS PREDICTED     (rc=0 state=OK)
+A2 a ninth emitted class, RESULT word untouched  AS PREDICTED     (rc=1 red=True emits 9 class codes but its RESULT line claims 8)
+A3 ninth class WITH the RESULT word updated      AS PREDICTED     (rc=0 state=OK)
+A4 unreadable/empty detector                     AS PREDICTED     (rc=1)
+
+arms: 4 | as predicted: 4 | not as predicted: 0

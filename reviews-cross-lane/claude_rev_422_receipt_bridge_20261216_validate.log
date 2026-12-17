@@ -1,0 +1,11 @@
+
+[ok] V1_pristine                      expected: exit 0 and =PASS                           measured: rc=0 RECEIPT_BRIDGE_ARMS=PASS (9 rows, 0 not as expected)
+[ok] V2_no_input_is_not_a_pass        expected: exit 2 and =UNVERIFIED (unreadable)        measured: rc=2 RECEIPT_BRIDGE_ARMS=UNVERIFIED (unreadable under argv dir <tmp>/empty: check_probes_can_fail.py,claim_check_detection.py,frozen_manifest_probe.py,probe.py)
+[ok] V3_no_argv_outside_a_repo        expected: exit 2 and =UNVERIFIED (unreadable)        measured: rc=2 RECEIPT_BRIDGE_ARMS=UNVERIFIED (unreadable under repository root <tmp>: check_probes_can_fail.py,claim_check_detection.py,frozen_manifest_probe.py,probe.py)
+[ok] V4_pin_drift_is_not_a_pass       expected: exit 2 and =UNVERIFIED (pinned blob mismatch) measured: rc=2 RECEIPT_BRIDGE_ARMS=UNVERIFIED (pinned blob mismatch under argv dir <tmp>/tampered: {"check_probes_can_fail.py": "64f432c943c425635b90306cd10b7c064d45a336"})
+[ok] V5_inert_mutation_goes_red       expected: exit 1 and =FAIL                           measured: rc=1 RECEIPT_BRIDGE_ARMS=FAIL (1) (9 rows, 1 not as expected)
+[ok] V6_quiet_row_is_scored           expected: exit 1 and =FAIL                           measured: rc=1 RECEIPT_BRIDGE_ARMS=FAIL (1) (9 rows, 1 not as expected)
+[ok] V7_child_run_count_is_measured   expected: exit 1 and =FAIL                           measured: rc=1 RECEIPT_BRIDGE_ARMS=FAIL (1) (9 rows, 1 not as expected)
+[ok] V8_runs_from_any_cwd             expected: exit 0 and =PASS from /                    measured: rc=0 RECEIPT_BRIDGE_ARMS=PASS (9 rows, 0 not as expected)
+
+REV_422_VALIDATE=PASS (8 arms, 0 not as expected), discriminating: True

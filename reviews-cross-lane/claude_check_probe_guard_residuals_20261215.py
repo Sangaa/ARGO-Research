@@ -31,6 +31,41 @@ GUARD = ROOT / 'tools' / 'check_probes_can_fail.py'
 GUARD_VALIDATE = ROOT / 'tools' / 'check_probes_can_fail_validate.py'
 DETECTOR = ROOT / 'tools' / 'unfailable_assertions.py'
 DETECTOR_VALIDATE = ROOT / 'tools' / 'check_unfailable_validate.py'
+def _subject_tables(path):
+    """Row counts read from the SUBJECT'S OWN source by parsing it (`C109`: parse,
+    never scan), instead of a constant typed against the table as it stood on the
+    day this file was written. On 2026-12-15 `CASES` held 9 entries and the total
+    was 15; by 2026-12-16T05:06Z it held 29 and the total was 35, and every
+    certificate carrying the literal went red while the subject stayed green.
+
+    Returns (n_cases, n_unverified, n_horus, expected_fail_names).
+
+    THOTH's review of #421 asked for row IDENTITIES rather than a count, because a
+    count-against-count comparison passes when one expected row fails to mismatch and
+    an unexpected one does instead. The names come from the same table as the counts.
+    """
+    import ast
+    found = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Dict)):
+            found.setdefault(node.targets[0].id, node.value)
+
+    def n(name):
+        d = found.get(name)
+        return 0 if d is None else len(d.keys)
+
+    names = []
+    cases = found.get("CASES")
+    if cases is not None:
+        for key, value in zip(cases.keys, cases.values):
+            if (isinstance(value, ast.Tuple) and len(value.elts) == 2
+                    and isinstance(value.elts[1], ast.Constant) and value.elts[1].value is False
+                    and isinstance(key, ast.Constant) and isinstance(key.value, str)):
+                names.append(key.value)
+    return n("CASES"), n("UNVERIFIED_CASES"), n("horus"), tuple(names)
+
 
 GOOD = 'import sys\nok = (1 + 1 == 2)\nprint("[PASS]" if ok else "[FAIL]")\nif not ok:\n    sys.exit(1)\n'
 BLIND = 'print("[PASS] nothing can make this fail")\n'
@@ -156,8 +191,29 @@ def r5_guard_validator_load_bearing(tmp):
     check('R5 the validator goes RED on the mutant -- the repair is load-bearing',
           rc == 1 and 'discriminating: False' in out, '%s exit=%s' % (rows, rc))
     mismatched = [l.strip() for l in out.splitlines() if 'expected 1' in l]
-    check('R5 it fails on exactly the three expected-FAIL rows', len(mismatched) == 3,
-          '%d rows: %s' % (len(mismatched), ' | '.join(mismatched)))
+    _, _, _, expected_names = _subject_tables(GUARD_VALIDATE)
+    if not check('R5 the subject\'s CASES table yields at least one expected-FAIL row',
+                 bool(expected_names),
+                 'a comparison against an empty set is not a pass; derived %d'
+                 % len(expected_names)):
+        return
+    # Identities, not a count. A count-against-count comparison is satisfied when one
+    # expected row fails to mismatch and an unexpected one does instead, which is the
+    # substitution THOTH's review of #421 asked to close.
+    hit = sorted(n for n in expected_names if any(n in m for m in mismatched))
+    extra = [m for m in mismatched if not any(n in m for n in expected_names)]
+    check('R5 it fails on exactly the expected-FAIL rows of the subject\'s own table',
+          hit == sorted(expected_names) and not extra and len(mismatched) == len(expected_names),
+          '%d mismatched rows against %d derived names; matched %d, unaccounted %d%s'
+          % (len(mismatched), len(expected_names), len(hit), len(extra),
+             ('; unaccounted: ' + ' | '.join(extra)) if extra else ''))
+    # The match is by substring, so it is only unambiguous while no derived name
+    # contains another; said as a premise and checked rather than assumed.
+    amb = sorted({'%s in %s' % (a, b) for a in expected_names for b in expected_names
+                  if a != b and a in b})
+    check('R5 the substring match over the derived names is unambiguous', not amb,
+          '%d derived names, %d contained in another%s'
+          % (len(expected_names), len(amb), (': ' + '; '.join(amb)) if amb else ''))
 
 
 def r6_detector_validator_load_bearing(tmp):

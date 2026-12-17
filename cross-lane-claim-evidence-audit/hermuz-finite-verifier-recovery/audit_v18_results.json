@@ -1,0 +1,32 @@
+{
+  "source_sha256": "1137564026dee7f5a4683be85bd22fb2988e01976e9ce725c76803f79275100d",
+  "v17_sha256": "18737035c6e52fb608a8b8927bb71a723936c215abd2867ed1854675473cae05",
+  "coarse": [
+    0,
+    2,
+    156,
+    3,
+    1,
+    1
+  ],
+  "fine": [
+    1,
+    3,
+    171,
+    3,
+    1,
+    1
+  ],
+  "contract_cases": 285,
+  "graph_checks": 16384,
+  "impact": [
+    "hits",
+    "interpretation",
+    "matrix",
+    "observer",
+    "plans",
+    "reference_check",
+    "summary"
+  ],
+  "limits": "manual dependency graph; missing edges can hide impact; message change not necessarily contract violation"
+}

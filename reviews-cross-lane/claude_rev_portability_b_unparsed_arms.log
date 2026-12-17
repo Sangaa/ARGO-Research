@@ -1,0 +1,14 @@
+instrument at main     : ed080965232a86e1c4f87559476f0ff33dbc2cbe  (pin asserted)
+instrument repaired    : d9c560ca97cc7e82a624f8fcb9ba796930b37583  (pin asserted)
+
+  unparsed_first         main: (B)=1                repaired: crashes (NameError)   OK
+      repaired arm reaches `if tree is not None` with tree unbound -> NameError
+  unparsed_after_clean   main: (B)=1                repaired: (B)=0                 OK
+      repaired arm judges an unparsed file by the previous file's AST -> real instance hidden
+  genuine_parseable      main: (B)=1                repaired: (B)=1                 OK
+      both arms flag a real unguarded call -- the repair is not broadly blind
+  vocabulary_shapes      main: (B)=3                repaired: (B)=0                 OK
+      unused import, token-list element and patch target are vocabulary, not instances
+
+PORTABILITY_UNPARSED_ARMS=PASS
+SCOPE: arm (B)'s treatment of a file that does not parse, and the membership change the repair claims, with the population held constant inside each fixture repository. NOT a claim about arm (A), nor about the five files that remain flagged.

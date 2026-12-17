@@ -1,0 +1,72 @@
+{
+ "subject": "horus-cycle-exchange/r14-metric-checks/r14_score.py",
+ "command": [
+  "python3",
+  "-I",
+  "-B",
+  "-c",
+  "import sys,os,runpy;d=os.path.dirname(os.path.abspath(sys.argv[1]));sys.path.insert(0,d);os.chdir(d);runpy.run_path(os.path.join(d,'test_r14_score.py'))",
+  "{subject}"
+ ],
+ "timeout": 300,
+ "arms": [
+  {
+   "label": "RECORD S1 precision_returned empty-guard",
+   "old": "precision_returned=ratio(tp, returned)",
+   "new": "precision_returned=ratio(tp, returned) if returned else \"1\"",
+   "expect": "metric mismatch: empty"
+  },
+  {
+   "label": "RECORD S2 mean_recall definition",
+   "old": "mean_recall=str(recall/positives) if positives else None",
+   "new": "mean_recall=ratio(hits, positives)",
+   "expect": "metric mismatch: selective"
+  },
+  {
+   "label": "RECORD S3 negative abstention counter",
+   "old": "correct_empty += not got",
+   "new": "correct_empty += 1",
+   "expect": "metric mismatch: broad"
+  },
+  {
+   "label": "NEW C3 k-validity guard deleted",
+   "old": "if type(k) is not int or k < 1:",
+   "new": "if False:"
+  },
+  {
+   "label": "NEW C4 card-id guard deleted",
+   "old": "if any(not isinstance(x, str) or not x for x in relevant + got):",
+   "new": "if False:"
+  },
+  {
+   "label": "NEW C5 list-type guard deleted",
+   "old": "if not isinstance(relevant, list) or not isinstance(got, list):",
+   "new": "if False:"
+  },
+  {
+   "label": "NEW C6 duplicate-in-labels half deleted",
+   "old": "if len(set(relevant)) != len(relevant) or len(set(got)) != len(got) or len(got) > k:",
+   "new": "if len(set(got)) != len(got) or len(got) > k:"
+  },
+  {
+   "label": "NEW C1 reported cases field",
+   "old": "cases=len(labels)",
+   "new": "cases=0"
+  },
+  {
+   "label": "NEW C2 reported returned field",
+   "old": "irrelevant=returned-tp, returned=returned",
+   "new": "irrelevant=returned-tp, returned=0"
+  },
+  {
+   "label": "NEW C9 reported negatives field",
+   "old": "positives=positives, negatives=negatives",
+   "new": "positives=positives, negatives=0"
+  },
+  {
+   "label": "NEW C10 reported positives field",
+   "old": "positives=positives, negatives=negatives",
+   "new": "positives=0, negatives=negatives"
+  }
+ ]
+}

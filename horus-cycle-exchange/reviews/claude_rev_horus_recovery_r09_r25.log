@@ -1,0 +1,125 @@
+== stage 0: the identifiers the batch declares, resolved ==
+README.md              2 of 2 named files carry an id the note states
+RECOVERY-R09-R11.md    6 of 6 named files carry an id the note states
+RECOVERY-R12-R14.md    6 of 6 named files carry an id the note states
+RECOVERY-R15-R25.md    22 of 22 named files carry an id the note states
+declared identifiers resolved: 36 of 36
+
+== stage 1: run each round twice here; classify every recorded number ==
+R9   numbers=2    stable=2    machine-bound=0   nondeterministic=0    byte-equal to committed
+R10  numbers=18   stable=15   machine-bound=0   nondeterministic=3    diverges from committed
+R11  numbers=2    stable=2    machine-bound=0   nondeterministic=0    byte-equal to committed
+R12  numbers=2    stable=2    machine-bound=0   nondeterministic=0    byte-equal to committed
+R13  numbers=6    stable=6    machine-bound=0   nondeterministic=0    byte-equal to committed
+R14  numbers=5    stable=5    machine-bound=0   nondeterministic=0    byte-equal to committed
+R15  numbers=27   stable=20   machine-bound=1   nondeterministic=6    diverges from committed
+R16  numbers=23   stable=15   machine-bound=0   nondeterministic=8    diverges from committed
+R17  numbers=26   stable=18   machine-bound=0   nondeterministic=8    diverges from committed
+R18  numbers=5    stable=5    machine-bound=0   nondeterministic=0    byte-equal to committed
+R19  numbers=4    stable=4    machine-bound=0   nondeterministic=0    byte-equal to committed
+R20  numbers=6    stable=4    machine-bound=0   nondeterministic=2    diverges from committed
+R21  numbers=16   stable=10   machine-bound=0   nondeterministic=6    diverges from committed
+R22  numbers=24   stable=13   machine-bound=2   nondeterministic=9    diverges from committed
+R23  numbers=15   stable=4    machine-bound=1   nondeterministic=10   diverges from committed
+R24  numbers=22   stable=13   machine-bound=0   nondeterministic=9    diverges from committed
+R25  numbers=27   stable=10   machine-bound=2   nondeterministic=15   diverges from committed
+committed results re-deriving byte for byte: 7 of 17
+rounds with at least one nondeterministic number: 10
+
+== stage 2: every number that moved, with both fresh values ==
+(this certificate's own committed log therefore cannot re-derive either: the values below are one run's. Named here rather than left for a census to find. The verdict line does re-derive.)
+R10:
+   token 6   NONDETERMINISTIC   committed=0.0514                 here=0.0416                 then=0.0396
+   token 11  NONDETERMINISTIC   committed=0.2435                 here=0.2229                 then=0.2124
+   token 16  NONDETERMINISTIC   committed=1.005                  here=0.8989                 then=0.8908
+R15:
+   token 5   NONDETERMINISTIC   committed=0.002221               here=0.002609               then=0.00249
+   token 6   NONDETERMINISTIC   committed=0.486169               here=0.40725                then=0.397913
+   token 14  NONDETERMINISTIC   committed=0.021395               here=0.021909               then=0.02215
+   token 15  NONDETERMINISTIC   committed=1.592928               here=1.215254               then=1.237469
+   token 23  NONDETERMINISTIC   committed=0.266687               here=0.247897               then=0.257687
+   token 24  NONDETERMINISTIC   committed=2.95415                here=2.193555               then=2.094948
+   token 26  MACHINE-BOUND      committed=1                      here=2                      then=2
+R16:
+   token 3   NONDETERMINISTIC   committed=0.0024045170000022154  here=0.002278493001085735   then=0.0023162610013969243
+   token 4   NONDETERMINISTIC   committed=0.0012144970000065314  here=0.0013363470006879652  then=0.001377115002469509
+   token 5   NONDETERMINISTIC   committed=14                     here=14                     then=12
+   token 10  NONDETERMINISTIC   committed=0.02040436299995463    here=0.021098884000366525   then=0.021395853000740317
+   token 11  NONDETERMINISTIC   committed=0.0027100060000151416  here=0.0032216509998761467  then=0.0032106859998748405
+   token 12  NONDETERMINISTIC   committed=19                     here=19                     then=18
+   token 17  NONDETERMINISTIC   committed=0.24019409400001734    here=0.2403591520005648     then=0.2428022979997877
+   token 18  NONDETERMINISTIC   committed=0.005140108999967197   here=0.005004708001251856   then=0.005052223999427952
+R17:
+   token 2   NONDETERMINISTIC   committed=0.415718               here=0.257468               then=0.250092
+   token 5   NONDETERMINISTIC   committed=0.069422               here=0.050019               then=0.047896
+   token 8   NONDETERMINISTIC   committed=0.110433               here=0.07012                then=0.068413
+   token 11  NONDETERMINISTIC   committed=0.046212               here=0.032862               then=0.029963
+   token 14  NONDETERMINISTIC   committed=0.41124                here=0.262444               then=0.257778
+   token 17  NONDETERMINISTIC   committed=0.028113               here=0.018445               then=0.017422
+   token 20  NONDETERMINISTIC   committed=0.180672               here=0.112981               then=0.11027
+   token 23  NONDETERMINISTIC   committed=0.026494               here=0.020142               then=0.018553
+R20:
+   token 4   NONDETERMINISTIC   committed=0.01063555900003621    here=0.012450537999939115   then=0.01244774299675555
+   token 5   NONDETERMINISTIC   committed=0.1210996329999432     here=0.06204775400055951    then=0.06283991300551861
+R21:
+   token 2   NONDETERMINISTIC   committed=0.023876692999948546   here=0.028813508001348964   then=0.028428907999568764
+   token 3   NONDETERMINISTIC   committed=0.19991198400006738    here=0.18162707099918407    then=0.18257976899712958
+   token 4   NONDETERMINISTIC   committed=0.01754107300004648    here=0.020082814005490945   then=0.020107591002215486
+   token 10  NONDETERMINISTIC   committed=0.3595139340000344     here=0.4054967809984191     then=0.40890060099945913
+   token 11  NONDETERMINISTIC   committed=0.0558325630001093     here=0.06684378800127888    then=0.0709897509991606
+   token 12  NONDETERMINISTIC   committed=0.0051704659999813884  here=0.005069486999218498   then=0.006386969998857239
+R22:
+   token 1   NONDETERMINISTIC   committed=3.977                  here=1.316                  then=1.366
+   token 2   NONDETERMINISTIC   committed=0.143                  here=0.118                  then=0.122
+   token 7   NONDETERMINISTIC   committed=2.641                  here=1.436                  then=1.4
+   token 8   NONDETERMINISTIC   committed=0.188                  here=0.192                  then=0.193
+   token 11  MACHINE-BOUND      committed=11                     here=12                     then=12
+   token 13  NONDETERMINISTIC   committed=1.04                   here=1.005                  then=1.113
+   token 14  NONDETERMINISTIC   committed=1.559                  here=0.39                   then=0.388
+   token 17  MACHINE-BOUND      committed=8                      here=12                     then=12
+   token 19  NONDETERMINISTIC   committed=1.119                  here=0.397                  then=0.398
+   token 20  NONDETERMINISTIC   committed=0.53                   here=0.368                  then=0.329
+   token 23  NONDETERMINISTIC   committed=6                      here=5                      then=6
+R23:
+   token 3   NONDETERMINISTIC   committed=22694417               here=23511965               then=23988298
+   token 4   NONDETERMINISTIC   committed=34851186               here=34233756               then=35830122
+   token 5   NONDETERMINISTIC   committed=7001931                here=7110615                then=7209319
+   token 6   NONDETERMINISTIC   committed=6838630                here=6945002                then=7079631
+   token 7   NONDETERMINISTIC   committed=31                     here=30                     then=32
+   token 8   NONDETERMINISTIC   committed=24452092               here=25598280               then=26709545
+   token 9   NONDETERMINISTIC   committed=72490993               here=73209257               then=77655599
+   token 10  NONDETERMINISTIC   committed=8539072                here=8930931                then=9355267
+   token 11  NONDETERMINISTIC   committed=8450119                here=8826807                then=9267410
+   token 12  MACHINE-BOUND      committed=33                     here=32                     then=32
+   token 13  NONDETERMINISTIC   committed=595746                 here=597026                 then=575153
+R24:
+   token 2   NONDETERMINISTIC   committed=731283                 here=999738                 then=995883
+   token 3   NONDETERMINISTIC   committed=640655                 here=795433                 then=793659
+   token 4   NONDETERMINISTIC   committed=1052131                here=1374996                then=1350163
+   token 9   NONDETERMINISTIC   committed=3048526                here=3898377                then=3822412
+   token 10  NONDETERMINISTIC   committed=1538700                here=2018672                then=2007627
+   token 11  NONDETERMINISTIC   committed=2685608                here=3453476                then=3369209
+   token 16  NONDETERMINISTIC   committed=16785025               here=20624712               then=20530127
+   token 17  NONDETERMINISTIC   committed=2473497                here=3070796                then=3045291
+   token 18  NONDETERMINISTIC   committed=5074794                here=5963095                then=5908808
+R25:
+   token 2   NONDETERMINISTIC   committed=1422451                here=1986872                then=1851407
+   token 3   NONDETERMINISTIC   committed=1470024                here=2039178                then=1959073
+   token 4   NONDETERMINISTIC   committed=1749096                here=2384604                then=2188465
+   token 5   MACHINE-BOUND      committed=12                     here=15                     then=15
+   token 6   NONDETERMINISTIC   committed=24                     here=21                     then=20
+   token 7   NONDETERMINISTIC   committed=0                      here=0                      then=1
+   token 11  NONDETERMINISTIC   committed=7789294                here=10626705               then=9602245
+   token 12  NONDETERMINISTIC   committed=4183412                here=5523849                then=5306842
+   token 13  NONDETERMINISTIC   committed=5090770                here=7141541                then=6504583
+   token 14  MACHINE-BOUND      committed=7                      here=5                      then=5
+   token 15  NONDETERMINISTIC   committed=28                     here=28                     then=30
+   token 16  NONDETERMINISTIC   committed=1                      here=3                      then=1
+   token 20  NONDETERMINISTIC   committed=35658594               here=43397964               then=43333459
+   token 21  NONDETERMINISTIC   committed=8813023                here=11306260               then=11267182
+   token 22  NONDETERMINISTIC   committed=17892100               here=22187481               then=22189922
+   token 24  NONDETERMINISTIC   committed=32                     here=32                     then=33
+   token 25  NONDETERMINISTIC   committed=1                      here=1                      then=0
+
+RESULT=FLAGGED (10 finding(s): rounds whose recorded numbers cannot re-derive anywhere, plus any unresolved identifier)
+SCOPE: this classifies NUMBERS by position across three outputs. Whether a moving number is a stopwatch reading or a verdict derived from one is read off its label, not measured here.

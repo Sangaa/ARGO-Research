@@ -1,0 +1,26 @@
+{
+  "source_v5_sha256": "44d5540bc25c643d119986a1c42178640f267229c008151a9fbc2b43314e5983",
+  "crosschecks": 504,
+  "greedy_cost": 2,
+  "optimal_cost": 1,
+  "shared_branch_local_cost": 4,
+  "shared_global_cost": 3,
+  "growth": [
+    {
+      "guards": 16,
+      "cost": 8,
+      "seconds": 0.001616830000017444
+    },
+    {
+      "guards": 64,
+      "cost": 32,
+      "seconds": 0.002863904000008688
+    },
+    {
+      "guards": 256,
+      "cost": 128,
+      "seconds": 0.005099353999980849
+    }
+  ],
+  "scope": "synthetic monotone fixed-state binary MILP; solver optimal status, not independently certified for large instances; no general polynomial guarantee"
+}

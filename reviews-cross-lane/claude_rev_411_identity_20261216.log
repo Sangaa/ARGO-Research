@@ -1,0 +1,38 @@
+1) the four situations the entrypoint claims to separate
+   a new request                  APPLIED            ok
+   the same request again         ALREADY_APPLIED    ok
+   same identity, other content   CONFLICT           ok
+   other identity, same content   APPLIED            ok
+
+2) the reply is lost AFTER the append; a retry must not repeat it
+   first call exited 76, 1 event stored, retry says ALREADY_APPLIED, 1 event after
+   ok -- the effect was not repeated
+
+3) malformed input must be refused with nothing written
+   lone surrogate identity    INVALID_REQUEST    ok
+   lone surrogate content     INVALID_REQUEST    ok
+   empty identity             INVALID_REQUEST    ok
+   identity not a string      INVALID_REQUEST    ok
+   content not a string       INVALID_REQUEST    ok
+   nothing written by any of the five  ok
+
+4) eight concurrent callers, one identity
+   {'ALREADY_APPLIED': 7, 'APPLIED': 1}, 1 event stored  ok
+
+5) declared limits, confirmed rather than assumed
+   a foreign event in the store -> UNKNOWN, then UNKNOWN
+      fails closed, but PERMANENTLY: the name UNKNOWN invites a retry
+      and no retry through this entrypoint can clear it.
+   identity by literal text: NFC -> APPLIED, NFD -> APPLIED, 2 events for one
+      human identity. The house must FIX how operation identities are
+      produced; this entrypoint cannot infer it.
+   the lock is keyed on the witness path while the dedup reads the log
+      path, so exclusion holds only for callers passing the SAME
+      witness. That is a precondition the docstring does not state.
+
+RESULT=ACCEPT_IN_SCOPE
+MEASURED at #411 head ddd49830fbf5923e6c7948333960d8b909cdf64e, by
+  running the entrypoint and reading the store directly after each
+  case. NOT a claim about loads above eight callers, about stores
+  shared with a direct archive writer, or about external effects,
+  which this entrypoint does not reach.
