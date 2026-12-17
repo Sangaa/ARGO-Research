@@ -1,0 +1,14 @@
+subjects: polygon-lattice-walks/R37/TOTO_RESEARCH_SPARKS_R37.md , polygon-lattice-walks/R37/probe.log
+C1  log totals re-derived twice      6561 cases / 120285 comparisons / 3360 windows
+C2  two routes agree, gain exact     46656 (p,s,n) states / 139968 gain points, disjoint grid
+C3  all-prefix optimality (disjoint) 5103 prefixes / 61236 allocations compared
+C4  zero-sensitivity classes admitted 3072 prefixes, floor >= unobservable mass
+C5  every tie-break branch optimal   35 reachable states, 18 tied steps
+C6  balanced == true minimum         260 (K,s,n) points, K<=6, n<=12
+C7  repeated-method form and limit   144 (K,p,s,n) points
+C8  expected-audit identity exact    28 (K,s) points, K<=8
+C9  published figures exact          3 decimals + 5 exact rows re-derived
+C10 naive-independence contrast      equal at n=1, strictly optimistic for n=2..24
+C11 the round's grid as models       27 weightings -> 25 priors, 729 designs -> 675
+C12 s=1 optimum not unique           144 optimal allocations; unique only at n==K, measured over K=3,4 and n=1..8
+RESULT=HOLDS over the twelve checks above, and nothing else.

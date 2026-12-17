@@ -1,0 +1,93 @@
+1. IDENTITY of the seven subject files, blob computed here
+  ok   self_observation.py                      bdd5a4c83cac2a0467f0732bd339ddfc1fe23d59
+  ok   self_observation_validate.py             ebe3e80930898bd796f1dfbb7acfcd83604c5f32
+  ok   self_observation_demo_425.py             ec8b41ae154af46f92051c08506267aceb2f1c32
+  ok   independence.py                          96dda1c241ec4de0127ddd20afe10fb8e066175e
+  ok   independence_validate.py                 9c553ccad59807bcdfdf965bc48a07faf99491f6
+  ok   parallel_surface.py                      e90d3e91139ae385aa20a14d7ba48feba3b4cfb4
+  ok   parallel_surface_validate.py             5e993c4ae3aafc7fc0c435e8dd8f8e31edb631ea
+
+2a. BASELINE at the blobs above: each validator green on its own exit
+  ok   self_observation_validate.py       exit 0 and "discriminating: True" (0, True)
+  ok   independence_validate.py           exit 0 and "discriminating: True" (0, True)
+  ok   parallel_surface_validate.py       exit 0 and "discriminating: True" (0, True)
+  ok   self_observation_demo_425.py       exit 0                      0
+
+2b. MUTATION ARMS: 12 guards, each must turn its validator red
+    (red by a FAIL row, never by a traceback -- a non-zero exit is
+     not a guard firing)
+  ok   a self-observation is no longer downgraded                 FAIL row True
+  ok   an observer naming no evidence keeps its declared class    FAIL row True
+  ok   permit reads the DECLARED field instead of the class       FAIL row True
+  ok   the CLI stops refusing a file it cannot read               FAIL row True
+  ok   the observer may be the subject                            FAIL row True
+  ok   an unanswered dimension becomes a pass                     FAIL row True
+  ok   every risk tier accepts the weakest class                  FAIL row True
+  ok   unproven becomes a verdict about the subject               FAIL row True
+  ok   a collision is the UNION of the two file sets              FAIL row True
+  ok   the recency window is ignored                              FAIL row True
+  ok   --files with no path at all is accepted                    FAIL row True
+  ok   a missing origin/main is tolerated                         FAIL row True
+
+2c. COVERAGE PROBES: the same empty population, repaired instead of
+    broken. A validator that stays green does not assert the current
+    behaviour either way; one that goes red was holding it on purpose.
+  ok   self_observation: empty population made UNVERIFIED/2 instead of PASS/0 unasserted
+  ok     ... and the mutation is not inert: the tool now exits        2
+  ok   parallel_surface: no visible branch made UNVERIFIED/2 instead of CLEAR/0 asserted
+  ok     ... and the mutation is not inert: the tool now exits        2
+
+3. FINDING 1 -- self_observation.py returns PASS over a population
+   that contributed nothing.
+  ok   an empty record list: exit                                     0
+  ok     ... and the verdict it prints                                True
+  ok   every row refused as unreadable: exit                          0
+  ok     ... 3 rows reported UNVERIFIED                               3
+  ok     ... and the verdict is still                                 True
+   controls -- that the PASS above is the tool, not the harness:
+  ok   one overclaiming row: exit                                     1
+  ok     ... says FAIL                                                True
+  ok   a file that will not parse: exit                               2
+  ok     ... so the UNVERIFIED/2 path exists and is used              True
+   the same question put to its two older siblings:
+  ok   unfailable_assertions.py           on an empty root: exit      2
+  ok     ... and says UNVERIFIED                                      True
+  ok   loop_bound_tautology.py            on an empty root: exit      2
+  ok     ... and says UNVERIFIED                                      True
+
+4. FINDING 2 -- parallel_surface.py cannot tell "nobody is working
+   here" from "I could not see who is".
+  ok   both clones are at the same origin/main commit                 True
+  ok   the full clone: exit                                           1
+  ok     ... says BUSY                                                True
+  ok     ... and names the shared file                                True
+  ok   the single-branch clone of the SAME remote: exit               0
+  ok     ... says CLEAR                                               True
+  ok     ... with no UNVERIFIED line anywhere                         False
+   control -- the code did not change, the visibility did:
+  ok   the same clone once the branch is fetched: exit                1
+  ok     ... now says BUSY                                            True
+   and a ref it cannot measure at all is counted into a CLEAR:
+  ok   one ref, unmeasurable: it is reported UNVERIFIED               True
+  ok     ... and the verdict over it is                               True
+  ok     ... exit                                                     0
+
+5. FINDING 3 -- the skip of 'origin/HEAD' never matches, because
+   git renders that ref's short name as 'origin'.
+  ok   the ref exists and is short-named                              ['origin']
+  ok   'origin' is scanned as if it were a branch                     True
+  ok   'origin/HEAD' -- the name the skip set holds -- never appears  False
+  ok   the skip itself works for origin/main                          False
+  ok   so the denominator counts it: 2 refs become                    True
+
+REVIEW_CERTIFICATE=PASS (0 failed check(s))
+
+SCOPE. Measured: the seven blobs, that each validator is green at
+  those blobs, that twelve named guards each turn their validator
+  red by a FAIL row, which two coverage probes locate, and the
+  three findings with their controls. NOT measured: that the
+  validators cover EVERY guard -- twelve were tried and twelve
+  fired, which bounds nothing about a thirteenth; that any claim a
+  record makes is TRUE, which is outside all three tools by their
+  own scope notes; and nothing about any tool in this repository
+  other than the seven named.

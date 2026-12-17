@@ -1,0 +1,29 @@
+CLAUDE falsifier arms | TOTO R49/R50/R51
+
+-- Part A: do the rounds' own probes catch a wrong claim?
+ R49
+  [OK] A1 recurrence sign flipped: exit=1 guard_fired=True predicted=True
+         the cycle assertions are real and bite
+  [OK] A2 stability interval widened to alpha<2: exit=0 guard_fired=False predicted=False
+         probe prints jury_stable=True for alpha=5/4 and still exits 0: the column is restated, not tested
+  [OK] A3 deadbeat predicate inverted: exit=0 guard_fired=False predicted=False
+         no assertion covers the printed deadbeat claim
+ R50
+  [OK] B1 one side of the identity moved: exit=1 guard_fired=True predicted=True
+         the identity assertion bites when the two sides disagree
+  [OK] B2 both sides moved to a consistent but wrong threshold: exit=0 guard_fired=False predicted=False
+         exit 0 while printing wrong critical gains: the probe checks an identity between two expressions, never the threshold. The record declares this limit; the certificate beside this file supplies the missing channel
+ R51
+  [OK] C1 model B disclosure inverted: exit=1 guard_fired=True predicted=True
+         the equivalence assertion bites when B's mechanism changes
+  [OK] C2 both responses forced constant: exit=0 guard_fired=False predicted=False
+         exit 0 while the printed observations show disclosure changing nothing and the printed ATE_A is still 1: the interventional half shares no state with the observational half
+
+-- Part B: can this review's own certificate go red?
+  [OK] D0 untouched copy stays green: exit=0 predicted=0
+  [OK] D1 subject removed -> UNVERIFIED, never PASS: exit=2 predicted=2
+  [OK] D2 one committed log byte changed -> red: exit=1 predicted=1
+  [OK] D3 stability predicate loosened -> controls catch it: exit=1 predicted=1
+
+SUMMARY disagreements=0
+Every arm behaved as predicted. 4 of the 7 subject arms left the probe green (A2, A3, B2, C2); each is recorded in the review, and B2 is a limit the record itself declares.

@@ -1,0 +1,10 @@
+trials: 28000 random orders, n = 3..9
+  (a) nearest-neighbour map: longest cycle seen = 2, violations = 0
+  (b) farthest map:          longest cycle seen = 2, violations = 0
+  (c) odd n: trials 16000, times the farthest map was injective = 0
+
+  both maps show only 2-cycles and no fixed point
+  the farthest map was never injective for odd n, as the parity argument requires
+
+so: at least one size-2 collision always; plus one size-(n-1) collision when n is odd
+=> M(n) <= n^2 - n   (n>=3),   and   M(n) <= n^2 - n - 1   (odd n >= 5)

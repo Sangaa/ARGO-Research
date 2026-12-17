@@ -29,6 +29,21 @@ EXITS_2 = "print('alpha')\nimport sys\nsys.exit(2)\n"
 SILENT = "pass\n"
 HANGS = "import time\ntime.sleep(30)\nprint('alpha')\n"
 WRITES = "import pathlib\nprint('alpha')\nprint('beta')\npathlib.Path('side_effect.txt').write_text('x')\n"
+# A certificate of the kind this repository actually ships: it REQUIRES a root in argv
+# and refuses with a non-zero exit when given none, because a verdict over nothing read
+# is not a pass. Before the argument channel existed, this arrived as a bare "exited 2".
+NEEDS_ARG = ("import sys\n"
+             "if len(sys.argv) < 2:\n"
+             "    sys.stderr.write('usage: p.py REPO_ROOT\\n')\n"
+             "    sys.exit(2)\n"
+             "print('alpha')\nprint('beta')\n")
+# Runs clean with no argument and breaks if one is forced on it: the regression guard
+# for the two-stage design.
+BREAKS_ON_ARG = ("import sys\n"
+                 "if len(sys.argv) > 1:\n"
+                 "    sys.exit(3)\n"
+                 "print('alpha')\nprint('beta')\n")
+ALWAYS_FAILS = "import sys\nsys.stderr.write('broken\\n')\nsys.exit(4)\n"
 
 CASES = [
     # name, {relpath: content}, roots, extra args, expect_exit, expect_verdict_word
@@ -55,6 +70,23 @@ CASES = [
      {"a/p.py": WRITES, "a/p.log": LOG_OK}, ["a"], [], 2, "UNVERIFIED"),
     ("--no-tree-check keeps the same verdict but drops the tree claim",
      {"a/p.py": PRINTS_OK, "a/p.log": LOG_OK}, ["a"], ["--no-tree-check"], 0, "REPRODUCES"),
+    # --- the argument channel (ARGO-Research #426 reported this tool blind to these) ---
+    ("a probe that requires an argument, with none offered, is UNVERIFIED and SAYS it cannot tell",
+     {"a/p.py": NEEDS_ARG, "a/p.log": LOG_OK}, ["a"], [], 2, "none was offered"),
+    ("the same probe, given the argument, is measured and reproduces",
+     {"a/p.py": NEEDS_ARG, "a/p.log": LOG_OK}, ["a"], ["--probe-arg", "ROOT"], 0, "REPRODUCES"),
+    ("and the verdict names the invocation it compared, never leaving it unidentified",
+     {"a/p.py": NEEDS_ARG, "a/p.log": LOG_OK}, ["a"], ["--probe-arg", "ROOT"], 0,
+     "measured with 1 argument(s)"),
+    ("an argument is NOT forced on a probe that already ran with none",
+     {"a/p.py": BREAKS_ON_ARG, "a/p.log": LOG_OK}, ["a"], ["--probe-arg", "ROOT"], 0,
+     "REPRODUCES"),
+    ("a probe that fails with the argument too is not called an argument refusal",
+     {"a/p.py": ALWAYS_FAILS, "a/p.log": LOG_OK}, ["a"], ["--probe-arg", "ROOT"], 2,
+     "not an argument refusal"),
+    ("a required argument that does not help still cannot pass",
+     {"a/p.py": ALWAYS_FAILS, "a/p.log": LOG_OK}, ["a"], ["--probe-arg", "ROOT"], 2,
+     "UNVERIFIED"),
 ]
 
 rows, failed = [], 0

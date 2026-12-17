@@ -105,6 +105,14 @@ the copy.
                        declared witness, because a signal can arrive after the
                        witness was printed and the kill is still not the guard.
 
+UNATTRIBUTED comes from a MEASUREMENT rather than an inference: before any arm
+runs, the untreated subject is broken with a missing import, the control is
+checked for having failed that way and still compiling, and the failure's
+signature is recorded. An arm whose failure is indistinguishable from it is not
+credited to a guard. For a subject that is not Python the control cannot be
+calibrated, so the screen reports itself unavailable instead of guessing, and
+such a subject gets no attribution screen at all.
+
 An arm may declare `expect`, the text its guard prints when it refuses. Where it
 is given, a nonzero exit counts as FIRES only if that witness appears, so the
 verdict no longer rests on reading stderr: a guard raising an exception type of
@@ -124,7 +132,9 @@ the arms the reviewer thought of. Without `expect`, CRASHED rests on finding an
 uncaught traceback on stderr, so a guard raising its own exception type is read
 as a crash: that error UNDER-claims and never turns a crash into a refusal.
 Declaring `expect` removes the guess for that arm -- but a witness that merely
-APPEARS is not the guard printing it: where the subject also ends in an uncaught
+APPEARS is not the guard printing it. An arm whose own replacement text contains
+the witness, and a witness already present on the untreated subject, are both
+refused for that reason, and where the subject also ends in an uncaught
 traceback the arm is CRASHED, because the text can be a substring of the crash.
 An exit in the 128+N band without a witness is UNRESOLVED_EXIT, which
 UNDER-claims a guard that deliberately exits in that band; that direction is
@@ -150,6 +160,7 @@ NOT_RUNNABLE = 'NOT_RUNNABLE'
 CRASHED = 'CRASHED'
 KILLED = 'KILLED'
 UNRESOLVED_EXIT = 'UNRESOLVED_EXIT'
+UNATTRIBUTED = 'UNATTRIBUTED'
 
 
 class Unverified(Exception):
@@ -220,6 +231,103 @@ def _uncaught_exception(err):
     return None
 
 
+SABOTAGE = ('import this_module_does_not_exist_'
+            '0f3a9c1b  # mutation_arms sabotage control\n')
+
+
+def _compiles(path, text):
+    """Does this text compile as the subject's language?"""
+    if path.suffix != '.py':
+        return True
+    try:
+        compile(text, str(path), 'exec')
+    except Exception:
+        return False
+    return True
+
+
+def _signature(rc, out, err):
+    """How a failure LOOKS, coarsely: exit code, empty-or-not output, and the
+    exception it ended on. Compared against the sabotage control's signature.
+    `out` is bytes here, which is why this is a port rather than a copy: on the
+    branch it came from, output was text and the emptiness test read `== ''`.
+    """
+    return (rc, out == b'', _uncaught_exception(err))
+
+
+def _sabotage_insert_at(text, suffix):
+    """Line to prepend the sabotage import at.
+
+    A plain import placed above a module docstring or a `from __future__` import
+    is a SYNTAX error, not the runtime import break this control is calibrating
+    -- THOTH, reviewing #379. So it goes after both.
+    """
+    if suffix != '.py':
+        return 0
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return 0
+    line = 0
+    for node in tree.body:
+        is_doc = (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                  and isinstance(node.value.value, str))
+        is_future = isinstance(node, ast.ImportFrom) and node.module == '__future__'
+        if is_doc or is_future:
+            line = max(line, getattr(node, 'end_lineno', node.lineno))
+        else:
+            break
+    return line
+
+
+def _sabotage_signature(subject, command, timeout):
+    """Break the UNTREATED subject in a way no guard of its own could be credited
+    with catching, and record how that failure looks.
+
+    This is the part of the family that MEASURES instead of guessing. Everything
+    else here reads stderr and infers; this one establishes empirically what a
+    failure that is not the guard looks like for this subject, under this
+    command, and then refuses to credit any arm whose failure looks the same.
+
+    Returns None -- the screen is unavailable and the tool says so rather than
+    assuming -- unless the control did all three things it was supposed to do:
+    fail, still COMPILE, and fail with the import error it was built to provoke.
+    A control that failed for some other reason calibrated the wrong thing, and
+    a signature taken from it would mislabel every arm compared against it.
+    """
+    text = subject.read_text(encoding='utf-8')
+    lines = text.splitlines(keepends=True)
+    at = _sabotage_insert_at(text, subject.suffix)
+    sabotaged = ''.join(lines[:at]) + SABOTAGE + ''.join(lines[at:])
+    tmp, copy = _copy_subject_dir(subject)
+    try:
+        copy.write_text(sabotaged, encoding='utf-8')
+        rc, out, err = _run(command, copy, timeout)
+    except Unverified:
+        return None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # Belt and braces, and provably so: the screen below runs only when an arm
+    # exited nonzero, and _signature carries rc as its first element, so a
+    # signature taken with rc == 0 could never match any arm anyway. Kept as a
+    # statement of what a control must do, not as a load-bearing guard -- which
+    # is why removing it leaves this file's validator fully green, measured
+    # 2026-12-17.
+    if rc == 0:
+        return None
+    # These next two are the control checking ITSELF, and on the fixtures in
+    # check_mutation_arms_validate.py neither is individually load-bearing:
+    # removing either leaves the validator green, because every fixture whose
+    # control misbehaves has the OTHER check catching it first. They are kept as
+    # defence in depth rather than dropped, and this is said here rather than
+    # left for someone to discover by deleting one.
+    if not _compiles(subject, sabotaged):
+        return None
+    if _uncaught_exception(err) not in ('ModuleNotFoundError', 'ImportError'):
+        return None
+    return _signature(rc, out, err)
+
+
 def _baseline(subject, command, timeout):
     """Run the untreated subject twice. Both the pass and the reproducibility of
     its output are preconditions, not findings."""
@@ -242,7 +350,8 @@ def _baseline(subject, command, timeout):
     return outs[0], errs[0]
 
 
-def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
+def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err,
+               sabotage_sig=None):
     label = arm.get('label') or '<unlabelled>'
     for key in ('old', 'new'):
         if not isinstance(arm.get(key), str) or (key == 'old' and not arm['old']):
@@ -265,7 +374,14 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
         # duplicate argument name all pass ast.parse and fail at compile, so a
         # mutation producing any of them was run, crashed, and was scored as a
         # result. compile() raises SyntaxError for both stages.
-        compile(mutated_text, '<mutation>', 'exec')
+        # `_compiles` and not a bare compile(): it checks the suffix first.
+        # Found by the #379 reconciliation on 2026-12-17 -- the version merged
+        # here in #409 compiled EVERY subject as Python, so a shell script was
+        # always "unable to compile" and no arm against one could ever run. The
+        # branch being merged had that right and this file did not; merging the
+        # two instead of choosing a side is what surfaced it.
+        if not _compiles(subject, mutated_text):
+            raise SyntaxError('does not compile as %s' % (subject.suffix or 'this language'))
     except (SyntaxError, ValueError) as exc:
         return {'label': label, 'verdict': NOT_RUNNABLE, 'exit': None,
                 'output_changed': None, 'stderr_changed': None,
@@ -308,7 +424,30 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
                           % signame}
     witness = arm.get('expect')
     if witness is not None:
-        seen = witness.encode() in out or witness.encode() in err
+        wb = witness.encode()
+        # Two ways a declared witness proves nothing, both found by this lane's
+        # own probe on 2026-12-17 and both reproduced on live main before this
+        # repair. The witness mechanism was added the day before to stop a
+        # nonzero exit being read as a guard; these are the same mistake one
+        # level in -- a witness APPEARING is not the guard printing it.
+        #
+        # A: the arm's own replacement text contains the witness, so the
+        #    mutation prints it and reads as FIRES with no guard anywhere.
+        if wb in arm['new'].encode():
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the arm writes its own declared witness %r into the '
+                              'subject, so the text proves the mutation ran, not '
+                              'that a guard refused' % witness}
+        # B: the witness is already there on the UNTREATED subject, so its
+        #    presence says nothing about this arm at all.
+        if wb in baseline_out or wb in baseline_err:
+            return {'label': label, 'verdict': CRASHED, 'exit': rc,
+                    'output_changed': out_changed, 'stderr_changed': err_changed,
+                    'detail': 'the declared witness %r is already present without '
+                              'any mutation, so its appearance is not evidence of '
+                              'this arm reaching a guard' % witness}
+        seen = wb in out or wb in err
         if rc != 0 and seen and crash:
             # The witness TEXT appearing is not the guard printing it. Reported
             # 2026-12-16 and reproduced: a mutation raising
@@ -352,6 +491,22 @@ def _drive_arm(subject, command, timeout, arm, baseline_out, baseline_err):
                           'choose deliberately; the exit code cannot tell a guard '
                           'from a kill here, so declare the guard\'s witness with '
                           '"expect" to resolve this arm' % (rc, rc - 128, rc - 128)}
+    # MEASURED, not inferred. The sabotage control broke this same subject in a
+    # way no guard of its own could be credited with catching, and recorded how
+    # that failure looked. An arm whose failure looks identical cannot be told
+    # from it, so it is not credited to a guard. Ported from #379, where THOTH
+    # reviewed it five times and HERMUZ added a control; it sat open while this
+    # file was rebuilt four times without it.
+    #
+    # It is checked AFTER the declared witness, because a witness that was
+    # actually printed attributes the refusal to the guard regardless of what
+    # the exit code and streams look like.
+    if rc != 0 and sabotage_sig is not None and _signature(rc, out, err) == sabotage_sig:
+        return {'label': label, 'verdict': UNATTRIBUTED, 'exit': rc,
+                'output_changed': out_changed, 'stderr_changed': err_changed,
+                'detail': 'this failure is indistinguishable from the sabotage '
+                          'control, which no guard of the subject could have '
+                          'caught, so it is not evidence of a guard'}
     if rc != 0 and crash:
         # SEMER, 2026-12-16: "do not count a program exception as a valid
         # refusal from the guard". Reproduced -- a mutation that made the
@@ -398,10 +553,14 @@ def evaluate(spec_path):
         raise Unverified('timeout must be a positive integer')
 
     baseline_out, baseline_err = _baseline(subject, command, timeout)
+    # Calibrate the screen once, on the untreated subject, before any arm
+    # runs. None means the control did not behave as a control must, and
+    # the screen is then simply unavailable -- stated, never assumed.
+    sabotage_sig = _sabotage_signature(subject, command, timeout)
     results = [_drive_arm(subject, command, timeout, arm, baseline_out,
-                          baseline_err) for arm in arms]
+                          baseline_err, sabotage_sig) for arm in arms]
     counts = {FIRES: 0, NO_CHANGE: 0, UNGUARDED: 0, NOT_RUNNABLE: 0,
-              CRASHED: 0, KILLED: 0, UNRESOLVED_EXIT: 0}
+              CRASHED: 0, KILLED: 0, UNRESOLVED_EXIT: 0, UNATTRIBUTED: 0}
     for row in results:
         counts[row['verdict']] += 1
     if counts[FIRES] == 0 and counts[UNGUARDED] == 0:
@@ -424,6 +583,16 @@ def evaluate(spec_path):
         # refusing. Added with the CRASHED verdict on 2026-12-16 after SEMER's
         # review, and caught the same hour by this tool's own control, which is
         # how the NOT_RUNNABLE message was caught before it.
+        if counts[UNATTRIBUTED] == len(results):
+            raise Unverified('all %d arm(s) failed in a way indistinguishable '
+                             'from the sabotage control, which no guard of the '
+                             'subject could have caught, so this arm set '
+                             'demonstrates no guard' % len(results))
+        if counts[UNATTRIBUTED]:
+            raise Unverified('%d of %d arm(s) failed indistinguishably from the '
+                             'sabotage control and the rest showed no guard '
+                             'refusing, so this arm set has no demonstrated '
+                             'power' % (counts[UNATTRIBUTED], len(results)))
         if counts[UNRESOLVED_EXIT] == len(results):
             why = '; '.join(sorted({r['detail'] for r in results
                                     if r.get('detail')}))
@@ -497,6 +666,9 @@ def main(argv=None):
               '%d not runnable, %d crashed, %d killed, over %d arm(s)'
               % (c[FIRES], c[NO_CHANGE], c[UNGUARDED], c[NOT_RUNNABLE],
                  c[CRASHED], c[KILLED], len(report['arms'])))
+        if c[UNATTRIBUTED]:
+            print('  %d arm(s) indistinguishable from the sabotage control'
+                  % c[UNATTRIBUTED])
         if c[UNRESOLVED_EXIT]:
             print('  %d arm(s) on an exit code that cannot be told from a relayed '
                   'signal' % c[UNRESOLVED_EXIT])

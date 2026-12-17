@@ -1,0 +1,15 @@
+PINS 3/3 exact at #414 head b281edfc5d89abf79b20f5083babff4e3910d999
+BASELINE pins-relaxed: exit=0 stdout_identical_to_committed_log=True
+ARM bound: consumed source   mutation=bound_rereads    exit=1 fired=YES
+ARM old: consumed source     mutation=old_binds        exit=1 fired=YES
+ARM old: interleaving        mutation=no_trace         exit=1 fired=YES
+ARM old: replacement effect  mutation=no_replacement   exit=1 fired=YES
+ARM old: output              mutation=subject_output   exit=1 fired=YES
+ARM old: refusal             mutation=refusal_exit     exit=1 fired=YES
+ARM old: refusal reason      mutation=refusal_reason   exit=1 fired=YES
+REVERT: exit=0 green_again=True
+
+ARMS 7/7 fired under a non-inert mutation with a green baseline and a green revert.
+SCOPE: this bounds whether HORUS's seven assertions discriminate. It does NOT measure natural-race prevalence, sandbox safety, authenticated provenance, or anything about the live filesystem path.
+LIMIT: in the replay AS COMMITTED the `output` arm is unreachable -- any change to the pinned inputs trips an identity pin first (exit 2, loud). It is confirmed load-bearing only with the pins relaxed, and is redundant belt-and-braces rather than a gap.
+RESULT=ARMS_DISCRIMINATE

@@ -72,6 +72,31 @@ UNVERIFIED_CASES = {
     "broken_syntax.py":   "def f(:\n",
 }
 
+# A library module is not a probe that cannot fail; it is not a probe. Found
+# 2026-12-16 by pointing this tool at `tools/` recursively: both files it
+# flagged there -- `session_experience_applicability.py` and
+# `continuity_recovery/hermuz_r31_text_guard.py` -- are single-function modules
+# with no entry point, so there is no exit status for them to have. Counting
+# them invites bolting an exit onto a library to quiet a gate.
+#
+# The last two rows are the controls that make the split mean something. Without
+# them the rule would read "anything with no failing exit is excused", which is
+# the whole defect back again: `guarded_no_exit.py` has an entry point and no
+# failing path, and `runs_on_import.py` has no guard but does its work at import
+# time. BOTH are real blind probes and both must still FAIL.
+#
+# value: (source, expect_module) -- expect_module True means PASS + listed as
+# not runnable, False means FAIL as an ordinary blind probe.
+MODULE_CASES = {
+    "pure_module.py":      ("def assess(x):\n    return {'ok': x}\n", True),
+    "module_imports.py":   ("import os\n\n\ndef where():\n    return os.getcwd()\n", True),
+    "module_const.py":     ("LIMIT = 3\n\n\ndef under(n):\n    return n < LIMIT\n", True),
+    "module_class.py":     ("class Guard:\n    def check(self):\n        return True\n", True),
+    "guarded_no_exit.py":  ("def main():\n    print('measured')\n\n\n"
+                            "if __name__ == '__main__':\n    main()\n", False),
+    "runs_on_import.py":   ("def work():\n    print('measured')\n\n\nwork()\n", False),
+}
+
 
 def _every_declared_case_ran(executed_keys) -> int:
     """Compare the case keys WRITTEN in this file with the keys that actually RAN.
@@ -161,6 +186,28 @@ def main() -> int:
               f"exit {r.returncode}, expected 2 + UNVERIFIED")
         if not ok:
             bad.append(label)
+    for name, (src, expect_module) in MODULE_CASES.items():
+        ran.append(name)
+        d = pathlib.Path(tempfile.mkdtemp())
+        (d / name).write_text(src, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(CHECK), str(d / name)],
+                           capture_output=True, text=True, timeout=120)
+        if expect_module:
+            # PASS, and the file must be NAMED as not runnable -- a silent drop
+            # would be this tool's own defect one level up.
+            ok = (r.returncode == 0 and "PROBES_CAN_FAIL=PASS" in r.stdout
+                  and "not runnable as a script" in r.stdout and name in r.stdout
+                  and "with NO path to a failing exit: 0" in r.stdout)
+            want = "0 + PASS + listed as not runnable"
+        else:
+            ok = (r.returncode == 1 and "PROBES_CAN_FAIL=FAIL" in r.stdout
+                  and "not runnable as a script" not in r.stdout)
+            want = "1 + FAIL + NOT excused"
+        print(f"  {'ok  ' if ok else 'FAIL'} {name:<20} "
+              f"exit {r.returncode}, expected {want}")
+        if not ok:
+            bad.append(name)
+
     # mixed input, which TOTO named as the outstanding gap in #325
     d = pathlib.Path(tempfile.mkdtemp())
     (d / "fine.py").write_text("assert 1 == 1\n", encoding="utf-8")
@@ -193,7 +240,8 @@ def main() -> int:
         if not ok:
             bad.append(label)
 
-    total = len(CASES) + len(UNVERIFIED_CASES) + 1 + len(horus)
+    total = (len(CASES) + len(UNVERIFIED_CASES) + len(MODULE_CASES)
+             + 1 + len(horus))
     unrun = _every_declared_case_ran(ran)
     if unrun:
         bad.append("%d declared case(s) did not run" % unrun)

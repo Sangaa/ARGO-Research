@@ -1,0 +1,48 @@
+1) the record reproduces before anything is attacked
+   the author's suite             rc=0, 0 failing  ok
+   the committed alias-probe log  rc=0, re-run equals the committed bytes  ok
+
+2) delete one refusal condition, re-run the author's own suite
+   A1  the file carries one directory entry       rc=1  fires: test_refuse_ambiguous_or_missing_stores
+   A2  the path is a regular file                 rc=0  STAYS GREEN
+   A3  the path resolves strictly                 rc=0  STAYS GREEN
+   A4  primary and witness are different inodes   rc=1  fires: test_refuse_ambiguous_or_missing_stores
+   A5  the pair is canonicalised at all           rc=1  fires: test_alias_race, test_refuse_ambiguous_or_missing_stores, test_canonical_identity
+
+3) for the arms that stayed green: silent suite, or inert edit?
+   shipped                        {"dangling": "FileNotFoundError", "fifo": "ValueError", "fifo_nlink": 1, "missing": "FileNotFoundError", "symlink_loop": "OSError", "under_a_non_directory": "NotADirectoryError"}
+   A2 removed                     {"fifo": ["ValueError", "ACCEPTED"]}
+      -> the condition DOES decide an input, so the green above is the suite having no case for it, not an inert edit.
+   A3 removed                     no input among 5 shapes answers differently
+      -> redundant given the os.stat that follows it; not a gap in the suite. 5 shapes probed, not an exhaustive set.
+
+4) what the six refused pairs actually separate
+   {
+      "no hard link anywhere": {
+         "the canonical pair": "APPLIED",
+         "the canonical pair via alias": "APPLIED"
+      },
+      "with_the_hard_link": {
+         "a directory": "INVALID_STORE",
+         "hard": "INVALID_STORE",
+         "missing": "INVALID_STORE",
+         "the canonical pair": "INVALID_STORE",
+         "the canonical pair via alias": "INVALID_STORE",
+         "witness aliases the primary": "INVALID_STORE"
+      }
+   }
+   -> two of the six are the CANONICAL pair. They are refused only while
+      a hard link to the witness exists somewhere in the tree, and they
+      are APPLIED in a tree where none was ever made. So the six pairs
+      exercise four conditions, not six, and the nlink refusal is not
+      scoped to the aliased call: it closes the entrypoint to every
+      caller for as long as the extra directory entry exists.
+
+RESULT=ACCEPT_IN_SCOPE
+MEASURED at #419 head 02b9ecec68267818b9bef1cc8aea2ec94c4e1a2a, by
+  re-running the author's suite and alias probe from a copy of the
+  tree, then deleting one refusal condition per arm and re-running
+  that same suite. NOT a claim about concurrent rename, sidecar
+  replacement, bind mounts, non-POSIX stores, writers that bypass
+  this entrypoint, or any load above the eight callers the suite
+  starts -- all of which the round itself excludes.

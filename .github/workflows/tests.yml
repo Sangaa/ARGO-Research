@@ -215,6 +215,128 @@ jobs:
       - name: the log-reproduction checker must itself discriminate
         run: python3 tools/check_logs_reproduce_validate.py
 
+      # Companion to the step above, added 2026-12-17. `check_logs_reproduce.py`
+      # states its own limit in its own docstring: it "cannot say WHY a log
+      # diverged -- a version line, a tie, a clock, a path, or a real regression
+      # all arrive here as DIFFERS". That is true of every cause on the list but
+      # one, and a second run of the subject settles that one. Reviewing HORUS's
+      # recovery batch R09-R25, ten of seventeen committed results files did not
+      # re-derive; run twice they differ from EACH OTHER, seconds apart, on one
+      # machine -- so those files cannot re-derive anywhere and no environment
+      # match recovers them. Read as DIFFERS they look like stale records
+      # awaiting repair, and five of them carry integer win counts.
+      #
+      # Only the VALIDATOR runs here, for the same reason as the step above: the
+      # checker needs an explicit scope, refuses to invent one, and cannot be
+      # green repository-wide today. Its first run against a real batch found a
+      # defect in itself -- `-I` on the subject does not prepend the script's
+      # directory to sys.path, so 15 of 17 pairs were reported as "exits 1/1",
+      # a checker blaming the subject for its own runner flag. Arm A9 of the
+      # validator pins that fix and goes red if `-I` returns.
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
+      # Fifth member of the family, added 2026-12-16. The four above each catch
+      # one shape of proxy accepted for the thing itself. This one catches the
+      # shape they share: a record whose PROVENANCE cannot carry the authority
+      # it claims. It came from #425, where the runtime wrote an observation
+      # about itself marked authoritative and the decision layer then treated
+      # it exactly like a real external adapter's finding.
+      #
+      # Only the validator runs here. The checker needs a file of records and
+      # has no repository-wide sweep to perform; it joins lane by lane, like
+      # the others, as records start carrying an observer.
+      - name: the provenance rule must itself discriminate
+        run: python3 tools/self_observation_validate.py
+
+      # The retrofit it was written for, kept runnable so the claim in the
+      # review cannot quietly stop being true.
+      - name: the #425 provenance retrofit still shows a difference
+        run: python3 tools/self_observation_demo_425.py
+
+      # Sixth member, added the same day, from the external reviewer's attack
+      # on the fifth. His finding: a rule that forbids self-observation outright
+      # can be worse than the problem -- it discards valid evidence, turns
+      # "cannot prove healthy" into "proved unhealthy", and can be defeated by
+      # renaming a component "Independent Monitor". Independence is answered on
+      # five dimensions here instead of asserted by a name, and an unanswered
+      # dimension lowers rather than passes.
+      - name: independence must be tested, not named
+        run: python3 tools/independence_validate.py
+
+      # Not a member of the evidence family: a coordination tool, added the
+      # same day from a measured instance. This seat rebuilt, in four merged
+      # requests, work sitting in its own open branch #379 -- already reviewed
+      # five times. The session was fine and the work was not poor; the seat
+      # chose a task without looking at what it had recorded, and a written
+      # rule saying to look did not stop it. The signal was one git command
+      # away. Only the validator runs here, on a repository it builds itself;
+      # a repository-wide scan is a thing a person runs before starting, not a
+      # gate.
+      - name: the parallel-surface check must itself discriminate
+        run: python3 tools/parallel_surface_validate.py
+
+      # Five tools merged on 2026-12-16 and 2026-12-17 and none of them ran
+      # anywhere. A tool that exists and never runs is the same as no tool,
+      # which is the lesson written into parallel_surface.py the day before:
+      # an unread warning is the same as no warning.
+      #
+      # Only the VALIDATORS are wired. The repository-wide sweeps are not, on
+      # purpose: record_identity_claims is red on main right now --
+      # tools/cognitive_runtime_pilot/README.md pins SHA-256 values that are
+      # the first revision of two files changed five times since -- and making
+      # that a gate would block every other seat over a record whose author has
+      # not yet decided whether to re-run and re-pin or to mark the revision it
+      # describes. That decision is theirs, so the sweep stays a thing a person
+      # runs until it is made.
+      - name: the printed-identity checker must itself discriminate
+        run: python3 tools/printed_identity_claims_validate.py
+
+      - name: the record-identity checker must itself discriminate
+        run: python3 tools/record_identity_claims_validate.py
+
+      - name: the vacuous-count gate must itself discriminate
+        run: python3 tools/vacuous_count_comparison_validate.py
+
+      - name: the handler-fallthrough sweep must itself discriminate
+        run: python3 tools/handler_fallthrough_validate.py
+
+      - name: the provenance-declaration census must itself discriminate
+        run: python3 tools/review_provenance_declared_validate.py
+
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
+      - name: the table-growth arm must itself discriminate
+        run: python3 tools/table_growth_arm_validate.py
+
+      # These two were never named here at all. They were being run only by a
+      # local loop over tools/*_validate.py, and reports of "the full gate" in
+      # this seat's own commit messages meant that loop, not this workflow --
+      # which is a provenance error of exactly the kind these tools check, made
+      # by the seat that wrote them. Found 2026-12-17 by counting what the
+      # workflow actually names against what is on disk.
+      - name: the isolated-reproducibility checker must itself discriminate
+        run: python3 tools/check_isolated_reproducibility_validate.py
+
+      - name: the short-circuit guard checker must itself discriminate
+        run: python3 tools/short_circuit_guards_validate.py
+
+      # Three checkers that work and that nothing in this repository ran, found
+      # by tools/unrun_checkers.py -- itself written after seven validators were
+      # caught unwired earlier the same day. Recording an orphan and leaving it
+      # orphaned would have repeated the defect, so they are wired here.
+      # unrun_checkers_validate was orphaned only because its own request was
+      # still open when the census ran; the other two had been so for days.
+      - name: the unrun-checker census must itself discriminate
+        run: python3 tools/unrun_checkers_validate.py
+
+      - name: the unfailable-detector scope arms must hold
+        run: python3 tools/check_unfailable_validate_scope_arm.py
+
+      - name: the provenance-declaration arms must hold
+        run: python3 tools/review_provenance_declared_arms.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on

@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Can record_identity_claims.py be wrong in the direction that matters?
+
+A checker that calls a stale pin a match is worse than no checker, so every arm
+here is built so the tool MUST reach a particular verdict, and the arm fails if
+it reaches any other -- including the harmless-looking ones.
+
+  W1  no argument                      -> exit 2, UNVERIFIED
+  W2  a root holding no .md            -> exit 2, and it says which root
+  W3  a record whose sha256 is TRUE    -> exit 0, MATCH 1
+  W4  the same record, one hex digit
+      changed                          -> exit 1, MISMATCH 1
+      W3 and W4 are the discrimination pair: a tool that passes W3 and not W4
+      is not reading the file, it is reading the sentence.
+  W5  a record whose ONLY claim names a
+      file not in the tree             -> exit 2, UNVERIFIED
+      An absent subject must not be reported as agreement, and a verdict over
+      nothing that could be checked is not a pass. The first version of this
+      file printed CLEAN here; W5 is why it does not.
+  W8  one checkable claim and one not  -> exit 0, CLEAN_WITH_UNCHECKED
+  W9  records declaring no identity    -> exit 0, NO_CLAIMS, not CLEAN
+  W10 a stale pin whose old bytes
+      survive elsewhere in the tree    -> never agreement
+      This is the arm that justifies comparing against the NAMED path before
+      falling back to a content lookup. Reverse the order and W10 goes green
+      while a stale pin is called a match, which is the only direction of
+      error that matters here.
+  W13 the printed tree identity        -> identical on a re-run
+  W14 the same, from an absolute root  -> identical, so a reader can recompute it
+  W15 one file added to the tree       -> identity changes
+      W13-W15 are why a stored log can be replayed at all: print a constant, or
+      print an argument, and W15 goes green while the log claims a tree it
+      never read.
+  W20 AT_COMMIT                        -> a loose ref, a packed ref, and
+                                          ABSENT when there is no .git, which
+                                          is the half that matters: a guessed
+                                          commit is worse than none
+  W18 a subject resolved from OUTSIDE
+      the roots, then changed           -> identity changes with the verdict
+  W19 --exclude on a hidden path
+      (`.run.log`)                      -> excluded as written, round-trips
+  W16 the run's own output stored in
+      the tree, with --exclude         -> identity unchanged; and WITHOUT the
+                                          exclusion it must differ, or the
+                                          exclusion is doing nothing
+  W17 two roots sharing a relative
+      path, contents swapped           -> identity changes with the verdict
+      W16 and W17 are both from the Codex review of #479, both reproduced at
+      `1dcf4747` before they were fixed, and both are cases where the digest
+      agreed while the tree or the verdict did not.
+  W11 a claim about a `.log` subject   -> findable, never a mismatch
+      From a real defect in this tool: the content index was built from a
+      list of eight suffixes, `.log` not among them, and a record naming its
+      own stdout blob correctly was reported as disagreeing with the script
+      beside it.
+  W6  a TRUE blob claim with no path
+      on the line                      -> MATCH_BY_CONTENT 1
+  W7  the same blob, one digit changed -> UNRESOLVED 1, MATCH_BY_CONTENT 0
+      The content lookup must not fall back to "near enough".
+
+    python3 -I record_identity_claims_validate.py
+"""
+import hashlib, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TOOL = HERE / 'record_identity_claims.py'
+BODY = b"print('subject')\n"
+SHA = hashlib.sha256(BODY).hexdigest()
+BLOB = hashlib.sha1(b'blob %d\0' % len(BODY) + BODY).hexdigest()
+
+
+def tree(record_text, with_subject=True):
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    if with_subject:
+        (d / 'subject.py').write_bytes(BODY)
+    (d / 'RECORD.md').write_text(record_text, encoding='utf-8')
+    return d
+
+
+def run(args):
+    p = subprocess.run([sys.executable, '-I', str(TOOL)] + [str(a) for a in args],
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def count(out, label):
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == label:
+            return int(parts[1])
+    return None
+
+
+def main():
+    arms = []
+
+    rc, out = run([])
+    arms.append(('W1 no argument', rc == 2 and 'UNVERIFIED' in out, rc, out[-60:].strip()))
+
+    empty = Path(tempfile.mkdtemp()) / 'empty'
+    empty.mkdir(parents=True)
+    rc, out = run([empty])
+    arms.append(('W2 root with no .md', rc == 2 and 'contributed no .md file' in out, rc, 'names the root'))
+
+    t = tree('subject.py: %s\n' % SHA)
+    rc, out = run([t])
+    arms.append(('W3 true sha256 claim', rc == 0 and count(out, 'MATCH') == 1, rc,
+                 'MATCH=%s' % count(out, 'MATCH')))
+
+    bad = SHA[:-1] + ('0' if SHA[-1] != '0' else '1')
+    t = tree('subject.py: %s\n' % bad)
+    rc, out = run([t])
+    arms.append(('W4 one hex digit changed', rc == 1 and count(out, 'MISMATCH') == 1, rc,
+                 'MISMATCH=%s' % count(out, 'MISMATCH')))
+
+    t = tree('absent_file.py: %s\n' % SHA, with_subject=False)
+    rc, out = run([t])
+    arms.append(('W5 only claim is unresolvable',
+                 rc == 2 and 'RESULT=UNVERIFIED' in out and count(out, 'MISMATCH') == 0,
+                 rc, 'UNRESOLVED=%s MISMATCH=%s' % (count(out, 'UNRESOLVED'), count(out, 'MISMATCH'))))
+
+    import hashlib as _h
+    other = _h.sha256(b'bytes no file in this tree holds\n').hexdigest()
+    d = tree('subject.py: %s\nabsent_file.py: %s\n' % (SHA, other))
+    rc, out = run([d])
+    arms.append(('W8 one checkable, one not', rc == 0 and 'CLEAN_WITH_UNCHECKED' in out, rc,
+                 'MATCH=%s UNRESOLVED=%s' % (count(out, 'MATCH'), count(out, 'UNRESOLVED'))))
+
+    d = tree('no identity is declared here at all\n')
+    rc, out = run([d])
+    arms.append(('W9 records declaring no identity', rc == 0 and 'RESULT=NO_CLAIMS' in out, rc,
+                 'no claim is not a pass'))
+
+    t = tree('Measured against Git blob %s for the increment.\n' % BLOB)
+    rc, out = run([t])
+    arms.append(('W6 true blob, no path on the line', count(out, 'MATCH_BY_CONTENT') == 1, rc,
+                 'MATCH_BY_CONTENT=%s' % count(out, 'MATCH_BY_CONTENT')))
+
+    badblob = BLOB[:-1] + ('0' if BLOB[-1] != '0' else '1')
+    t = tree('Measured against Git blob %s for the increment.\n' % badblob)
+    rc, out = run([t])
+    arms.append(('W7 blob one digit off',
+                 count(out, 'MATCH_BY_CONTENT') == 0 and count(out, 'UNRESOLVED') == 1, rc,
+                 'MATCH_BY_CONTENT=%s UNRESOLVED=%s'
+                 % (count(out, 'MATCH_BY_CONTENT'), count(out, 'UNRESOLVED'))))
+
+    # W10 -- the arm that justifies comparing against the NAMED path first. A
+    # stale pin whose old bytes survive elsewhere in the tree must not be
+    # reported as agreement.
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    (d / 'subject.py').write_bytes(b"print('moved on')\n")
+    (d / 'archive_copy.py').write_bytes(BODY)
+    (d / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out = run([d])
+    arms.append(('W10 stale pin, old bytes survive elsewhere',
+                 rc == 1 and count(out, 'MATCH') == 0 and count(out, 'MATCH_BY_CONTENT') == 0
+                 and count(out, 'MISATTRIBUTED_OR_STALE') == 1,
+                 rc, 'MATCH=%s MATCH_BY_CONTENT=%s MISATTRIBUTED_OR_STALE=%s'
+                 % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'),
+                    count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    # W11 -- the content index must cover every file, not a suffix list. A record
+    # naming its own stdout blob is correct, and an index blind to `.log` reports
+    # it as a mismatch against the script beside it.
+    d = Path(tempfile.mkdtemp()) / 'tree'
+    d.mkdir(parents=True)
+    (d / 'probe.py').write_bytes(b"print('p')\n")
+    (d / 'probe.log').write_bytes(BODY)
+    (d / 'RECORD.md').write_text(
+        'Ran `probe.py`; stdout Git blob `%s` matches the committed log.\n' % BLOB,
+        encoding='utf-8')
+    rc, out = run([d])
+    arms.append(('W11 identity of a .log subject is findable',
+                 count(out, 'MISMATCH') == 0 and
+                 (count(out, 'MATCH_BY_CONTENT') == 1 or count(out, 'MISATTRIBUTED_OR_STALE') == 1),
+                 rc, 'MISMATCH=%s MATCH_BY_CONTENT=%s MISATTRIBUTED_OR_STALE=%s'
+                 % (count(out, 'MISMATCH'), count(out, 'MATCH_BY_CONTENT'),
+                    count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    # W12. The whole reason this tool exists is that it reads Markdown where
+    # the other gates read only .py. Nothing above would notice if it stopped:
+    # found by mutation-testing this validator on 2026-12-17 -- forcing the
+    # suffix test to reject every file left it fully green, because every arm
+    # checks WHICH verdict a claim got and none checks that a claim was SEEN at
+    # all. A tool that reads nothing reports nothing, and reporting nothing
+    # looks exactly like reporting no problem.
+    # The subject must be named by the name the record uses, or the claim is
+    # UNRESOLVED and this arm would pass on the wrong reason -- which is what a
+    # looser first version of it did, counting the word "claim" anywhere in the
+    # output, including in the tool's own scope note.
+    d = tree('subject.py: `%s`\n' % ('0' * 64), with_subject=True)
+    rc, out = run([d])
+    arms.append(('W12 a claim in a .md is read at all, not silently skipped',
+                 count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                 'MISMATCH=%s (exactly 1 expected): a tool that reads nothing '
+                 'reports nothing, and that looks like finding nothing wrong'
+                 % count(out, 'MISMATCH')))
+
+    # W13-W15 -- the printed tree identity must be derived from what was read.
+    # A log that states a population without the tree it came from is the defect
+    # this tool exists to find, and the first version of this tool printed its
+    # counts with no identity in them at all.
+    def digest(out):
+        for line in out.splitlines():
+            if line.startswith('TREE_SHA256 '):
+                return line.split()[1]
+        return None
+
+    base = Path(tempfile.mkdtemp()) / 'tree'
+    base.mkdir(parents=True)
+    (base / 'subject.py').write_bytes(BODY)
+    (base / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out_a = run([base])
+    d_a = digest(out_a)
+    rc, out_b = run([base])
+    arms.append(('W13 identity is stable across runs', d_a is not None and d_a == digest(out_b),
+                 rc, (d_a or 'ABSENT')[:16]))
+
+    # W14 originally re-ran the SAME root through `base.resolve()`. `base` comes
+    # from `tempfile.mkdtemp()` and is already absolute, so `resolve()` returned
+    # an identical path and the arm repeated W13: with the identity switched to
+    # absolute paths it still passed. Found in review of #479 and verified here.
+    # The control has to be a genuinely different checkout location.
+    elsewhere = Path(tempfile.mkdtemp()) / 'a' / 'different' / 'place'
+    elsewhere.parent.mkdir(parents=True)
+    shutil.copytree(base, elsewhere)
+    rc, out_c = run([elsewhere])
+    arms.append(('W14 identity does not depend on where the tree lives',
+                 d_a is not None and d_a == digest(out_c), rc,
+                 'same digest from a different parent directory'))
+
+    (base / 'unrelated.txt').write_bytes(b'one more file the run reads\n')
+    rc, out_d = run([base])
+    arms.append(('W15 identity moves when the tree moves', digest(out_d) not in (None, d_a),
+                 rc, 'was %s now %s' % ((d_a or '?')[:8], (digest(out_d) or 'ABSENT')[:8])))
+
+    # W16 -- the published identity must survive storing this run's own output
+    # inside the tree it scans. Found by Codex review of #479 and reproduced
+    # before it was fixed: at commit 1dcf4747 the committed log stated
+    # ca71829d... and replaying that exact checkout stated 64a16c45...
+    base = Path(tempfile.mkdtemp()) / 'tree'
+    base.mkdir(parents=True)
+    (base / 'subject.py').write_bytes(BODY)
+    (base / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    (base / 'run.log').write_bytes(b'')
+    rc, out = run(['--exclude', 'run.log', base])
+    first = digest(out)
+    (base / 'run.log').write_text(out, encoding='utf-8')
+    rc, out2 = run(['--exclude', 'run.log', base])
+    without = digest(run([base])[1])
+    (base / 'run.log').write_text(out2, encoding='utf-8')
+    rc, out3 = run(['--exclude', 'run.log', base])
+    arms.append(('W16 identity survives storing the run output',
+                 first is not None and first == digest(out2) == digest(out3)
+                 and without != first,
+                 rc, 'excluded=%s twice-stored=%s; unexcluded differs=%s'
+                 % ((first or '?')[:8], (digest(out3) or '?')[:8], without != first)))
+
+    # W17 -- two roots holding the same relative path must not collapse. Also
+    # from the #479 review: without the argument ordinal, swapping the two
+    # subjects left the digest unchanged while the verdict moved CLEAN ->
+    # NEEDS_READING.
+    two = Path(tempfile.mkdtemp())
+    (two / 'a').mkdir(); (two / 'b').mkdir()
+    (two / 'a' / 'subject.py').write_bytes(BODY)
+    (two / 'b' / 'subject.py').write_bytes(b"print('other')\n")
+    (two / 'a' / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    rc, out_before = run([two / 'a', two / 'b'])
+    (two / 'a' / 'subject.py').write_bytes(b"print('other')\n")
+    (two / 'b' / 'subject.py').write_bytes(BODY)
+    rc, out_after = run([two / 'a', two / 'b'])
+    moved = 'RESULT=CLEAN' in out_before and 'NEEDS_READING' in out_after
+    arms.append(('W17 two roots, same relative path, contents swapped',
+                 moved and digest(out_before) != digest(out_after), rc,
+                 'verdict moved=%s digest moved=%s'
+                 % (moved, digest(out_before) != digest(out_after))))
+
+    # W18 -- a subject the verdict read from OUTSIDE the roots is an input to
+    # the counts and must be inside the identity. Found in review of #479:
+    # changing such a subject flipped CLEAN to MISMATCH with the digest
+    # byte-identical.
+    out_root = Path(tempfile.mkdtemp())
+    (out_root / 'records').mkdir()
+    (out_root / 'subject.py').write_bytes(BODY)
+    (out_root / 'records' / 'RECORD.md').write_text('../subject.py: %s\n' % SHA,
+                                                    encoding='utf-8')
+    rc, before = run([out_root / 'records'])
+    (out_root / 'subject.py').write_bytes(b"print('changed outside the root')\n")
+    rc, after = run([out_root / 'records'])
+    arms.append(('W18 a subject outside the roots is in the identity',
+                 'RESULT=CLEAN' in before and 'MISMATCH' in after
+                 and digest(before) not in (None,) and digest(before) != digest(after),
+                 rc, 'verdict moved=%s digest moved=%s'
+                 % ('RESULT=CLEAN' in before and 'MISMATCH' in after,
+                    digest(before) != digest(after))))
+
+    # W19 -- the exclusion must take the path as written. `lstrip('./')` strips
+    # any leading '.' or '/', so `--exclude .run.log` excluded `run.log`, left
+    # the real output file in the digest and printed the wrong exclusion. Found
+    # in review of #482.
+    hid = Path(tempfile.mkdtemp()) / 'tree'
+    hid.mkdir(parents=True)
+    (hid / 'subject.py').write_bytes(BODY)
+    (hid / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    (hid / '.run.log').write_bytes(b'')
+    rc, h1 = run(['--exclude', '.run.log', hid])
+    (hid / '.run.log').write_text(h1, encoding='utf-8')
+    rc, h2 = run(['--exclude', '.run.log', hid])
+    arms.append(('W19 a hidden output path is excluded as written',
+                 digest(h1) is not None and digest(h1) == digest(h2)
+                 and 'excluding .run.log' in h2,
+                 rc, 'round-trips=%s names it correctly=%s'
+                 % (digest(h1) == digest(h2), 'excluding .run.log' in h2)))
+
+    # W20 -- the commit the sweep was taken at, read from the tree, never
+    # invented. Built by hand rather than with `git init` so the arm tests the
+    # parser and needs no git on the machine. Three ways it must behave: a loose
+    # ref, a packed ref, and no .git at all -- where the line must be ABSENT, not
+    # guessed.
+    sha = 'a' * 39 + 'b'
+    packed_sha = 'c' * 39 + 'd'
+
+    def git_tree(mode):
+        g = Path(tempfile.mkdtemp()) / 'tree'
+        (g / '.git' / 'refs' / 'heads').mkdir(parents=True)
+        (g / 'subject.py').write_bytes(BODY)
+        (g / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+        (g / '.git' / 'HEAD').write_text('ref: refs/heads/main\n', encoding='utf-8')
+        if mode == 'loose':
+            (g / '.git' / 'refs' / 'heads' / 'main').write_text(sha + '\n', encoding='utf-8')
+        elif mode == 'packed':
+            (g / '.git' / 'packed-refs').write_text(
+                '# pack-refs with: peeled fully-peeled sorted \n%s refs/heads/main\n'
+                % packed_sha, encoding='utf-8')
+        return g
+
+    def at_commit(out):
+        for line in out.splitlines():
+            if line.startswith('AT_COMMIT '):
+                return line.split()[1]
+        return None
+
+    loose = at_commit(run([git_tree('loose')])[1])
+    packed = at_commit(run([git_tree('packed')])[1])
+    plain = Path(tempfile.mkdtemp()) / 'tree'
+    plain.mkdir(parents=True)
+    (plain / 'subject.py').write_bytes(BODY)
+    (plain / 'RECORD.md').write_text('subject.py: %s\n' % SHA, encoding='utf-8')
+    none_at = at_commit(run([plain])[1])
+    arms.append(('W20 the commit is read from .git, or absent',
+                 loose == sha and packed == packed_sha and none_at is None, 0,
+                 'loose=%s packed=%s without-git=%s'
+                 % (loose == sha, packed == packed_sha, none_at is None)))
+
+    width = max(len(a[0]) for a in arms)
+    inert = 0
+    for name, ok, rc, detail in arms:
+        if not ok:
+            inert += 1
+        print('[%s] %-*s exit=%s  %s' % ('ok  ' if ok else 'FAIL', width, name, rc, detail))
+    print()
+    print('ARMS %d  FIRED %d  INERT %d' % (len(arms), len(arms) - inert, inert))
+    if inert:
+        print('RESULT=NOT_LOAD_BEARING -- the checker is not evidence until every arm fires.')
+        return 1
+    print('RESULT=DISCRIMINATING on all %d arms.' % len(arms))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

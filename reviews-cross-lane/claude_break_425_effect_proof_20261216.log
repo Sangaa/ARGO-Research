@@ -1,0 +1,26 @@
+1) a caller that dispatches before marking DISPATCHING, then dies
+   reconcile said NOT_APPLIED_FINAL, task went to READY, effect applied 2 time(s)
+   DUPLICATE EXTERNAL EFFECT
+
+2) what that record claims about its own authority
+   outcome='NOT_APPLIED_FINAL' proof_type='PERSISTED_PRE_DISPATCH_MARKER' authoritative=True
+   MARKED AUTHORITATIVE though nothing was observed
+
+3) does the distinct proof_type change the outcome?
+   self-issued marker -> READY | real adapter proof -> READY
+   IDENTICAL: the proof_type is recorded but decides nothing
+
+4) a plain task whose lease expires: every way out, tried
+   claim again      no
+   reconcile_effect no
+   re-enqueue       no
+   STUCK: no path out of RECONCILE
+
+RESULT=FINDINGS: pre-dispatch marker permits a duplicate external effect; a self-issued record is marked authoritative; proof_type is recorded but does not affect the decision; a plain task is stuck in RECONCILE with no exit
+MEASURED by running the runtime from #425 head
+  b905cdaa4ce2de328d2169be573dfd46da8714ed. Finding 1 violates the
+  protocol the comment states, deliberately: the point is that the
+  runtime cannot enforce it and records the assumption as evidence.
+SCOPE: four attempts on one file. NOT a full review of #425, nothing
+  about concurrency under real parallelism, and no claim that these
+  are the only false passes in it.

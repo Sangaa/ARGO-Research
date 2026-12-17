@@ -57,6 +57,45 @@ def _zero_literal(node, allow_none: bool = True) -> bool:
     return isinstance(v, int) and v == 0
 
 
+def runnable_as_script(tree: ast.AST) -> bool:
+    """Whether running this file as a script would execute anything at all.
+
+    The question above is about a SCRIPT: a probe that runs, measures, and tells
+    its caller. A library module answers it vacuously -- it has no exit because
+    it is never entered, and calling it a blind probe is a category error, not a
+    finding. Both files this tool flagged inside `tools/` on 2026-12-16 were of
+    that kind: `session_experience_applicability.py` is one `assess()` function
+    and `continuity_recovery/hermuz_r31_text_guard.py` is one `operate()`
+    wrapper. Neither has an entry point; neither can be run; both were reported
+    as probes that cannot fail.
+
+    That matters beyond tidiness. The census of 2026-12-16 named widening the CI
+    paths as the next step, and these two sit under a path due to be widened. A
+    gate going red over them invites the "repair" of bolting an exit onto a
+    library, which is worse than the complaint.
+
+    True when there is a `__main__` guard, or when module level does anything
+    beyond imports, definitions, docstrings and plain assignment -- because then
+    importing it runs the work, and the file IS a probe however it is spelled.
+
+    LIMIT, stated rather than papered over: a file can leave the blind list by
+    losing its entry point. That is visible -- such files are listed and counted
+    below, never dropped -- and CI could not have run them either.
+    """
+    inert = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef,
+             ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Pass)
+    for st in tree.body:
+        if isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant):
+            continue                         # docstring or a bare literal
+        if isinstance(st, ast.If):
+            t = ast.dump(st.test)
+            if "__name__" in t and "__main__" in t:
+                return True                  # an entry point: it is a script
+        if not isinstance(st, inert):
+            return True                      # import-time work: it runs
+    return False
+
+
 def can_fail(tree: ast.AST) -> bool:
     """Whether a failing exit path EXISTS anywhere in the file.
 
@@ -157,7 +196,7 @@ def main(argv) -> int:
         files |= got
     files = sorted(files)
 
-    blind, unreadable = [], []
+    blind, modules, unreadable = [], [], []
     for f in files:
         try:
             # UnicodeDecodeError is a ValueError, not an OSError, so an
@@ -168,7 +207,9 @@ def main(argv) -> int:
             unreadable.append(f)
             continue
         if not can_fail(tree):
-            blind.append(f)
+            # A module with no entry point is not a probe that cannot fail; it
+            # is not a probe. Separated, never dropped.
+            (blind if runnable_as_script(tree) else modules).append(f)
 
     print(f"scanned {len(files)} python files"
           + (f", {len(unreadable)} unreadable" if unreadable else ""))
@@ -181,6 +222,15 @@ def main(argv) -> int:
         print("  Each of these reports the same thing to its caller whatever it")
         print("  measures. Add an accumulator and exit non-zero when a check of")
         print("  its own fails; a deliberate-failure control is better still.")
+    if modules:
+        print()
+        print(f"not runnable as a script, so not probes: {len(modules)}")
+        for f in modules:
+            print(f"   {f}")
+        print("  No entry point and nothing runs on import, so there is no exit")
+        print("  status to have. These are NOT counted above and do NOT fail this")
+        print("  check. Do not add an exit to a library to quiet a gate; test it")
+        print("  from a caller that can fail instead.")
     # A verdict needs something to have been read. Reporting PASS over nothing,
     # or over a file that would not parse, is this tool's own defect wearing the
     # shape it was written to find -- and it shipped that way for two weeks.
@@ -214,6 +264,10 @@ def main(argv) -> int:
     print("  blind population and a nonzero result is a list to read, never a")
     print("  proof. The opposite error -- calling a blind probe healthy -- is")
     print("  the one that would matter, and is what every control here pins.")
+    print("  A file with no entry point is reported separately and not counted:")
+    print("  it is not a probe, so 'cannot fail' says nothing about it. A file")
+    print("  can therefore leave the count by losing its entry point -- which is")
+    print("  listed, and which CI could not have run either.")
     return 1 if blind else 0
 
 

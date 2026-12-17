@@ -1,0 +1,13 @@
+subjects pinned; guard blob 392318ddfa246048d12e5d8a9f230af4a3c2d1ae
+C1 guard: alias caller blocked while first holds the lock      ok   
+C1 guard: APPLIED + ALREADY_APPLIED, one row                   ok   [('A', 'APPLIED'), ('B', 'ALREADY_APPLIED')] rows=1
+C2 archived: alias caller NOT blocked (control)                ok   
+C2 archived: two APPLIED, two rows (defect reproduced)         ok   [('A', 'APPLIED'), ('B', 'APPLIED')] rows=2
+C3 hard-linked witness refused, no row                         ok   
+C4 primary == witness refused                                  ok   
+C5 copied witness: no duplicate row (data safe)                ok   rows=1
+C5 FINDING outcomes: ['APPLIED', 'EXCEPTION:IntegrityError']; stranded intent on loser=[1], on winner=[0]
+C5 the losing caller is either UNKNOWN or an escaped exception ok   ['EXCEPTION:IntegrityError']
+C5 FINDING retry of r1 through the losing witness: ALREADY_APPLIED; rows=1
+C5 retry through the loser does not apply r1 twice             ok   ALREADY_APPLIED
+RESULT PASS, 0 failed

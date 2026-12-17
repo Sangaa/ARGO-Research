@@ -1,0 +1,17 @@
+{"declared_equivalent": false, "differs_on_wide_space": 57, "first_rejecting_case": "substitution", "first_wide_difference": "", "mutant": "erase_missing", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 116, "first_rejecting_case": "substitution", "first_wide_difference": "C", "mutant": "erase_unexpected", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 61, "first_rejecting_case": "multiplicity", "first_wide_difference": "CC", "mutant": "collapse_counts", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 119, "first_rejecting_case": "substitution", "first_wide_difference": "", "mutant": "swap_diffs", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 62, "first_rejecting_case": "extra", "first_wide_difference": "AAB", "mutant": "ok_from_missing_only", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 3, "first_rejecting_case": "missing", "first_wide_difference": "", "mutant": "ok_from_unexpected_only", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 7, "first_rejecting_case": "substitution", "first_wide_difference": "AA", "mutant": "ok_from_length", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 20, "first_rejecting_case": null, "first_wide_difference": "AAB", "mutant": "ok_from_set_equality", "rejected_by_eight_cases": false}
+{"declared_equivalent": false, "differs_on_wide_space": 2, "first_rejecting_case": "exact", "first_wide_difference": "AB", "mutant": "ok_always_false", "rejected_by_eight_cases": true}
+{"declared_equivalent": false, "differs_on_wide_space": 62, "first_rejecting_case": "extra", "first_wide_difference": "AAB", "mutant": "ok_subset", "rejected_by_eight_cases": true}
+{"declared_equivalent": true, "differs_on_wide_space": 0, "first_rejecting_case": null, "first_wide_difference": null, "mutant": "collapse_missing_counts", "rejected_by_eight_cases": false}
+{"declared_equivalent": true, "differs_on_wide_space": 0, "first_rejecting_case": null, "first_wide_difference": null, "mutant": "reorder_required", "rejected_by_eight_cases": false}
+{"declared_equivalent": true, "differs_on_wide_space": 0, "first_rejecting_case": null, "first_wide_difference": null, "mutant": "ok_via_counters", "rejected_by_eight_cases": false}
+{"declared_equivalent": true, "differs_on_wide_space": 0, "first_rejecting_case": null, "first_wide_difference": null, "mutant": "missing_via_items", "rejected_by_eight_cases": false}
+{"archived_gate_says": {"missing": {}, "ok": false, "unexpected": {"A": 1}}, "extra_case": "AAB", "mutant": "ok_from_set_equality", "mutant_says": {"missing": {}, "ok": true, "unexpected": {"A": 1}}, "rejected_by_extra_case": true}
+{"declared_mutants": 14, "escaped": ["ok_from_set_equality"], "escaped_eight_but_differ": 1, "real_mutants": 10, "rejected_by_eight": 9, "wide_space_size": 121}
+COVERAGE=PARTIAL: the eight cases reject 9 of 10 declared mutants; 1 escape

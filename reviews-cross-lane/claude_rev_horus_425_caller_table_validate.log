@@ -1,0 +1,15 @@
+[PASS] V0  unmutated tree is green           rc=0
+[PASS] V1  C1 blob identity             C1 reported FAIL | appended, 5779 -> 5800 bytes
+[PASS] V2  missing input -> rc2         rc=2, expected 2 | removed
+[PASS] V3  unparseable -> rc2           rc=2, expected 2 | appended, 5687 -> 5695 bytes
+[PASS] V4  C2 sole consumer             C2 reported FAIL | appended, 2121 -> 2173 bytes
+[PASS] V5  C3 census                    C3 reported FAIL | mutated 5779 -> 5754 bytes
+[PASS] V6  C4 line anchors              C4 reported FAIL | mutated 5779 -> 5811 bytes
+[PASS] V7  C5 baseline suite green      C5 reported FAIL | mutated 13943 -> 13910 bytes
+[PASS] V8  C7 schema set equality       C7 reported FAIL | mutated 13943 -> 13954 bytes
+[PASS] V9  C6 baseline arity            C6 reported FAIL | mutated 13943 -> 13951 bytes
+[PASS] V11 C9 documentation rows        C9 reported FAIL | mutated 5854 -> 5857 bytes
+[PASS] V12 C10 SEMER intake figures     C10 reported FAIL | appended, 13943 -> 13952 bytes
+[PASS] V10 C8 compatible rows           C8 reported FAIL | mutated 5779 -> 5777 bytes
+
+13 of 13 arms fired

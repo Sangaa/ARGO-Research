@@ -1,0 +1,12 @@
+
+[ok] V1_pristine                          expected: exit 0 and =PASS                                     measured: rc=0 GOLD_R02_GUARD_COVERAGE=PASS (21 rows, 0 not as expected)
+[ok] V2_absent_subject_is_not_a_pass      expected: exit 2 and =UNVERIFIED (unreadable)                  measured: rc=2 GOLD_R02_GUARD_COVERAGE=UNVERIFIED (subject unreadable: <tmp>/nothing.py)
+[ok] V3_off_pin_subject_is_not_a_pass     expected: exit 2 and =UNVERIFIED (not the pinned blob)         measured: rc=2 GOLD_R02_GUARD_COVERAGE=UNVERIFIED (subject blob c06df581eeec40b555970b508ce8581ac86640de is not the pinned d4c1d008afd2486c6c2259d485873090d118c68d)
+[ok] V4_no_argv_outside_the_repo          expected: exit 2 and =UNVERIFIED                               measured: rc=2 GOLD_R02_GUARD_COVERAGE=UNVERIFIED (subject unreadable: <tmp>)
+[ok] V5_inert_record_mutation_goes_red    expected: exit 1, never =PASS (a record mutation weakened to a no-op) measured: rc=1 GOLD_R02_GUARD_COVERAGE=FAIL (1) (21 rows, 1 not as expected)
+[ok] V6_positive_control_is_scored        expected: exit 1, never =PASS (demanding that a must-be-red change be green) measured: rc=1 GOLD_R02_GUARD_COVERAGE=FAIL (1) (21 rows, 1 not as expected)
+[ok] V7_negative_control_is_scored        expected: exit 1, never =PASS (demanding that a comment-only change be red) measured: rc=1 GOLD_R02_GUARD_COVERAGE=FAIL (1) (21 rows, 1 not as expected)
+[ok] V8_site_count_is_measured            expected: exit 1, never =PASS (a typed site count that does not match the subject) measured: rc=1 GOLD_R02_GUARD_COVERAGE=FAIL (1) (21 rows, 1 not as expected)
+[ok] V9_runs_from_any_cwd                 expected: exit 0 and =PASS from /                              measured: rc=0 GOLD_R02_GUARD_COVERAGE=PASS (21 rows, 0 not as expected)
+
+GOLD_R02_VALIDATE=PASS (9 arms, 0 not as expected), discriminating: True
