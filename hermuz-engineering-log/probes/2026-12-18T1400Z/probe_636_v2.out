@@ -1,0 +1,13 @@
+clean r02 GREEN
+skip ONE in r02                    RED   BELOW FLOOR,SKIPPED TESTS ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE in r05                    RED   BELOW FLOOR,SKIPPED TESTS ['test_child_policy.py::test_child_requires_fresh_decision']
+skip ONE in refusal                RED   BELOW FLOOR,SKIPPED TESTS ['test_unsupported_refusal.py::test_archived_run_raises_and_leaves_task_running']
+skip ONE in delta                  RED   BELOW FLOOR,SKIPPED TESTS ['test_receipt_contract.py::test_pinned_pair_keeps_its_label']
+r02 +1 passing, skip ONE (WASL)    RED   SKIPPED TESTS ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+WASL case, skip check removed      GREEN OK ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE, skip check removed       RED   BELOW FLOOR ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE, subtraction removed      RED   SKIPPED TESTS ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE, both removed (pair)      GREEN OK ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+RESULT=AS_EXPECTED
+Guarantee only, skip check removed     RED FAILED (failures=1, errors=1)
+Guarantee only, subtraction removed    RED FAILED (failures=2)
