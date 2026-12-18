@@ -1,0 +1,19 @@
+A1 validator covering both parts -> EVERY_PART_COVERED, 0      as predicted
+A2 validator covering one part -> UNCOVERED_PARTS, 1, part named as predicted
+A3 no subject -> 2 UNVERIFIED                                  as predicted
+A4 no --validator -> 2 UNVERIFIED                              as predicted
+A5 subject does not parse -> 2 UNVERIFIED, named               as predicted
+A6 no and/or guard -> 2, never PASS over zero parts            as predicted
+A7 validator red at baseline -> 2, not a coverage verdict      as predicted
+A8 subject already modified in its checkout -> 2, refuses to rewrite as predicted
+A9 mutant without the baseline check reopens A7 (load-bearing) as predicted
+A10 mutant without the bytecode purge misreports A2 (load-bearing) as predicted
+A11 MAAT F1: precedence kept, untested `c` reported UNCOVERED  as predicted
+A12 MAAT F2: duplicate guard text measured, not skipped        as predicted
+A13 MAAT F2: a skipped part never reads as a pass              as predicted
+A14 validator timeout -> 2 UNVERIFIED, not a traceback         as predicted
+A15 --only-line restricts to one guard                         as predicted
+A16 mutant without the F1 repair reopens A11 (load-bearing)    as predicted
+A17 mutant without the F2 verdict rule lets a skipped part pass (load-bearing) as predicted
+ARMS PASS 17/17
+house validate on candidate rc=0

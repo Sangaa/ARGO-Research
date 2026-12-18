@@ -1,0 +1,5 @@
+revert_branch    LOAD_BEARING | rc 1, red ['W35'], expected ['W35']
+revert_checked   LOAD_BEARING | rc 1, red ['W32', 'W33'], expected ['W32', 'W33']
+revert_tilde     LOAD_BEARING | rc 1, red ['W33'], expected ['W33']
+restored         GREEN_AGAIN | rc 0
+RESULT EVERY_HALF_GUARDED

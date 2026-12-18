@@ -58,5 +58,17 @@ rc, st, rep = m2.engine(R, L, tamper=True)
 ok = rep.get('kernel_refused') is False
 print('mutant kernel accepting a tampered receipt -> kernel_refused False:', ok); bad += [] if ok else ['mut-kernel']
 
+# 4. CLAUDE #586 IMPROVE: with a stage-C defect, the Library-revision control
+#    must say STOPPED EARLIER at C, not NOT CAUGHT.
+import io, contextlib
+m3 = load(src.replace("and out.get('unverified_completion_attempts') == ['a1'],",
+                      "and out.get('unverified_completion_attempts') == ['NEVER'],"), 'mut_stage_c')
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    m3.main(['--research', str(R), '--library', str(L), '--controls'])
+line = [l for l in buf.getvalue().splitlines() if 'nonexistent Library revision' in l]
+ok = bool(line) and 'STOPPED EARLIER at C' in line[0]
+print('stage-C defect -> Library control reads STOPPED EARLIER at C:', ok); bad += [] if ok else ['stopped-earlier']
+
 print('RESULT=%s' % ('DISCRIMINATING' if not bad else 'NOT_DISCRIMINATING ' + ','.join(bad)))
 sys.exit(1 if bad else 0)

@@ -1,0 +1,12 @@
+GREEN session_decision: 25 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_cycle_guard: 43 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_checkpoint_store: 12 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_checkpoint_resume: 17 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_command_receipt: 33 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_receipt_review: 10 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_recovery_route: 21 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_capability_probe: 11 operands re-wrapped, AST identical, suite rc=0 
+GREEN session_experience_applicability: 15 operands re-wrapped, AST identical, suite rc=0 
+GREEN install_session_kernel: 11 operands re-wrapped, AST identical, suite rc=0 
+GREEN run_portable_session_pilot: 19 operands re-wrapped, AST identical, suite rc=0 
+RESULT neutral-rewrite red subjects=0

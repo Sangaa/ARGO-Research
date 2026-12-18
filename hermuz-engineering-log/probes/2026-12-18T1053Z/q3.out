@@ -1,0 +1,12 @@
+### session_cycle_guard:103
+covered    tools/session_cycle_guard.py:103 key in used  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:103 event["id"] in ids
+RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.
+SCOPE: coverage of a guard's parts BY THIS VALIDATOR, measured by removing each operand on its own. Green after a removal means the validator does not test that part, not that the part is unnecessary.
+rc=1
+### session_recovery_route:88
+covered    tools/session_recovery_route.py:88 tid in quarantine  (validator exit 1)
+UNCOVERED  tools/session_recovery_route.py:88 row["state"] != "READY"
+RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.
+SCOPE: coverage of a guard's parts BY THIS VALIDATOR, measured by removing each operand on its own. Green after a removal means the validator does not test that part, not that the part is unnecessary.
+rc=1
