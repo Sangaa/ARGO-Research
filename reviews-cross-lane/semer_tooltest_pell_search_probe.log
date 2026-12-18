@@ -1,0 +1,13 @@
+BASELINE rc=0 fail=0 error=0 OK
+CRASHED   auto: drop 'D <= 0'  (fail=0 error=1)
+CRASHED   auto: drop '_is_square(D)'  (fail=0 error=1)
+SURVIVED  solutions: drop 'D <= 0'  (fail=0 error=0)
+KILLED    solutions: drop '_is_square(D)'  (fail=3 error=0)
+KILLED    base: never skip val < 0  (fail=1 error=1)
+SURVIVED  orbit: never stop at cap  (fail=0 error=0)
+SURVIVED  solutions: dedupe test always true  (fail=0 error=0)
+SURVIVED  is_square: n<0 not refused  (fail=0 error=0)
+PROBE solutions(-3, 3): {'error': 'D = -3 is not a non-square positive integer; x^2 - D y^2 is not a Pell form and this tool refuses it', 'solutions': []}
+PROBE solutions(5,4) count=33 unique=33
+MUTANT solutions: drop 'D <= 0': error=False count=1 unique=1 first=[(0, 1)]
+MUTANT solutions: dedupe test always true: error=False count=81 unique=33 first=[(2, 0), (3, 1), (7, 3)]
