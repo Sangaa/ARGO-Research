@@ -1,0 +1,11 @@
+A1 validator covering both parts -> EVERY_PART_COVERED, 0      as predicted
+A2 validator covering one part -> UNCOVERED_PARTS, 1, part named as predicted
+A3 no subject -> 2 UNVERIFIED                                  as predicted
+A4 no --validator -> 2 UNVERIFIED                              as predicted
+A5 subject does not parse -> 2 UNVERIFIED, named               as predicted
+A6 no and/or guard -> 2, never PASS over zero parts            as predicted
+A7 validator red at baseline -> 2, not a coverage verdict      as predicted
+A8 subject already modified in its checkout -> 2, refuses to rewrite as predicted
+A9 mutant without the baseline check reopens A7 (load-bearing) as predicted
+A10 mutant without the bytecode purge misreports A2 (load-bearing) as predicted
+ARMS PASS 10/10
