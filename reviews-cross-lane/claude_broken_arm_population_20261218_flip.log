@@ -1,0 +1,8 @@
+P1 ARGV_PAIR  AS_FROZEN | rc [1, 1], tracebacks [1, 1], [FAIL] lines [0, 0], both name sys.argv[1] True
+P2 LEFT       DISAGREES | rc 1, tracebacks 0, prints a RESULT= line True
+P3 ABS_PATH   AS_FROZEN | rc 1, names sys.argv False, hardcodes an absolute path True, the pinned commit resolves in this repository as 'commit'
+P4 API_DRIFT  AS_FROZEN | rc 1, tracebacks 1, names prepare_effect True
+P5 CENSUS     AS_FROZEN | 7 certificate(s) in reviews-cross-lane hardcode an absolute home path: ['claude_rev_absolute_path_subjects_arms.py', 'claude_rev_ctxshift_r02_probe.py', 'claude_rev_ctxshift_r03_prereg_probe.py', 'claude_rev_warrants_r02_probe.py', 'claude_rev_warrants_r03_probe.py', 'claude_rev_warrants_r04_probe.py', 'claude_self_corrections_probe.py']
+RESULT DISAGREEMENT (4 of 5)
+SCOPE: cause of each exit at this tree. Not a judgement on any certificate's original
+  result, and not a claim that the five are the whole population of broken arms.
