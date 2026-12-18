@@ -343,6 +343,12 @@ jobs:
       - name: the uncovered-guard prober must itself discriminate
         run: python3 tools/uncovered_guards_validate.py
 
+      # Merged in #525 and orphaned on arrival: tools/unrun_checkers.py went red
+      # on main within hours of the previous wiring pass, which is the census
+      # earning its place rather than the wiring being a one-off chore.
+      - name: the stream-tail verdict checker must itself discriminate
+        run: python3 tools/stream_tail_verdict_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
