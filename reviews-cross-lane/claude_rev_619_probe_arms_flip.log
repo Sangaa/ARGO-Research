@@ -1,0 +1,5 @@
+A1 INERT     DISAGREES | rc 2, says 'UNVERIFIED: mutant M47b changes nothing'
+A2 NOCOMPILE AS_FROZEN | rc 2, says 'UNVERIFIED: mutant M47b does not compile: invalid syntax'
+A3 RED_REASON AS_FROZEN | rc 1, M57/OLD AS_FROZEN, green-expecting arms DISAGREES 8 of 8
+A4 FLOOR     AS_FROZEN | rc 1, green-expecting arms AS_FROZEN 8 of 8, old suite ran [2] not 101
+RESULT DISAGREEMENT (3 of 4)
