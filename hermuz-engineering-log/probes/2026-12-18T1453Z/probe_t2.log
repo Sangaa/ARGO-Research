@@ -1,0 +1,10 @@
+  survivor_T2_removed    run_engine.py            rc 1  ENGINE=RUNS but controls not discriminating: decision names another task
+  survivor_T2_removed    run_engine_validate.py   rc 1  RESULT=NOT_DISCRIMINATING t2-control-isolates,t2-guard-not-found
+survivor_T2_removed -> CI step RED (caught)
+  control_not_wired      run_engine.py            rc 1  ENGINE=RUNS but controls not discriminating: decision names another task
+  control_not_wired      run_engine_validate.py   rc 1  RESULT=NOT_DISCRIMINATING t2-control-isolates
+control_not_wired -> CI step RED (caught)
+  control_not_listed     run_engine.py            rc 0  ENGINE=RUNS
+  control_not_listed     run_engine_validate.py   rc 1  RESULT=NOT_DISCRIMINATING t2-arm-cannot-fail
+control_not_listed -> CI step RED (caught)
+PROBE=ALL_CAUGHT

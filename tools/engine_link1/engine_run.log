@@ -1,12 +1,12 @@
 {
- "library_revision": "6c477fe0d320cf912c1105ed2447eff88eaf2358",
+ "library_revision": "e7fa43d02b0d695b5b6dda6d29723451336efaf0",
  "python": "3.13.18",
- "research_head": "a1e34e1bf0d33a0c14954a9c7c0376afd73a09cb",
+ "research_head": "219a75888e6cfa12323ffeacb2a38ec081e03aa6",
  "stages": {
   "A": {
    "exit": 0,
    "ok": true,
-   "receipt_sha256": "54abd523134e9b97442b0fd4dcddb98e71390c02d55357356b8152d459d1f3a3",
+   "receipt_sha256": "59ed1f3f5c7c3b90657abbaa1a40c5b146388fd80a24cb31c4461192c9de3807",
    "status": "LOCAL_RECEIPT_BYTES_MATCH"
   },
   "B": {
@@ -26,7 +26,7 @@
    "exit": 0,
    "needs_reconciliation": false,
    "next": {
-    "condition": "a1e34e1bf0d33a0c14954a9c7c0376afd73a09cb",
+    "condition": "219a75888e6cfa12323ffeacb2a38ec081e03aa6",
     "method": "python",
     "task": "T2"
    },
@@ -52,4 +52,5 @@ CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT
 CONTROL one flipped observation        -> rc 1 stage B CAUGHT
 CONTROL one observation missing        -> rc 1 stage B CAUGHT
 CONTROL receipted command fails        -> rc 1 stage A CAUGHT
+CONTROL decision names another task    -> rc 1 stage C CAUGHT
 ENGINE=RUNS
