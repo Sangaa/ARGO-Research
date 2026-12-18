@@ -68,6 +68,7 @@ TOOL = HERE / 'record_identity_claims.py'
 BODY = b"print('subject')\n"
 SHA = hashlib.sha256(BODY).hexdigest()
 BLOB = hashlib.sha1(b'blob %d\0' % len(BODY) + BODY).hexdigest()
+BODY_BLOB = BLOB
 ROWS = b'{"row": 1}\n'
 ROWS_BLOB = hashlib.sha1(b'blob %d\0' % len(ROWS) + ROWS).hexdigest()
 
@@ -380,6 +381,22 @@ def main():
                  count(out, 'MATCH') == 1 and count(out, 'MISATTRIBUTED_OR_STALE') == 0, rc,
                  'MATCH=%s MISATTRIBUTED_OR_STALE=%s'
                  % (count(out, 'MATCH'), count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    # W22 -- MAAT's review of #582 (Research #582, 2026-12-18). W21's boundary
+    # refused a following word character only, so `notes.md.bak` pinned at the blob
+    # of the `notes.md` beside it still resolved to that neighbour and printed
+    # MATCH with exit 0: a CLEAN verdict naming a file the record did not pin,
+    # which is the false-clean direction. Unrepaired this arm reports MATCH=1;
+    # repaired, no path is certified and the claim falls to MATCH_BY_CONTENT.
+    t = tree('Measured against notes.md.bak at Git blob `%s`.\n' % BODY_BLOB,
+             with_subject=False)
+    (t / 'notes.md').write_bytes(BODY)
+    (t / 'notes.md.bak').write_bytes(b'a different backup\n')
+    rc, out = run([t])
+    arms.append(('W22 a .bak neighbour is not certified as the named .md',
+                 count(out, 'MATCH') == 0 and count(out, 'MATCH_BY_CONTENT') == 1, rc,
+                 'MATCH=%s MATCH_BY_CONTENT=%s'
+                 % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'))))
 
     width = max(len(a[0]) for a in arms)
     inert = 0

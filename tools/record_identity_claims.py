@@ -77,10 +77,22 @@ from pathlib import Path
 # measured in this tree). In NEAR that name is then attached to a blob claim, and a
 # true pin on a `.jsonl` file whose directory also holds a `.json` file is printed
 # as MISATTRIBUTED_OR_STALE -- the tool's own truncation, charged to the record.
-# The boundary refuses a following word character only: a trailing `.` or `-`, as in
-# a sentence ending or `rows.json-old`, still ends a name, which is a limit, not an
-# oversight. An extension outside the list is not matched at all, as before.
-EXT = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)(?![A-Za-z0-9_])'
+# CORRECTION, 2026-12-18, MAAT's review of #582: the first repair refused a following
+# word character only, and the sentence here called a trailing `.` or `-` "a limit, not
+# an oversight" without saying what the limit DID. Measured on her fixtures at main
+# `1718379c` and again at `bab54618`: a record reading "notes.md.bak at Git blob X",
+# where X is the blob of the `notes.md` beside it and the .bak file holds different
+# bytes, gave MATCH, exit 0, RESULT=CLEAN -- a clean verdict naming a file the record
+# did not pin, which is the false-clean direction and the worse one. Same for
+# `rows.json-old`. The boundary now also refuses `.` or `-` followed by a word
+# character, so such a name yields no attachment and the claim falls to
+# MATCH_BY_CONTENT: the bytes are somewhere in the tree, and no path is certified.
+# Whether it should instead be MISMATCH is MAAT's item 1a, still open and not decided
+# here. A trailing `.` at the end of a sentence, as in "see rows.json.", is still read,
+# and `mod.py.md` is still read whole. An extension outside the list is not matched at
+# all, as before.
+EXT = (r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
+       r'(?![A-Za-z0-9_]|[.\-][A-Za-z0-9_])')
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
                     r'\s*[:=]\s*`?([0-9a-f]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
