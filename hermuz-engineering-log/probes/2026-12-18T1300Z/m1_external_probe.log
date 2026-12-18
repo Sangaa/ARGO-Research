@@ -1,0 +1,3 @@
+UNMUTATED: (0, 'RESULT=DISCRIMINATING', False)
+M1: (1, 'RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal,main-arm-guard-not-found', False)
+PROBE PASS
