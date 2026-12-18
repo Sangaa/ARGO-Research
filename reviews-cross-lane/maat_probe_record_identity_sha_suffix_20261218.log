@@ -1,0 +1,25 @@
+--- on main f453e45c / a8d12248 (tools/record_identity_claims.py):
+notes.md.bak   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md.orig  rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md.old   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md~      rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md.1     rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md-old   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+RESULT FALSE_PASS_FOUND 5
+--- on #623 head 34a26664:
+notes.md.bak   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md.orig  rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md.old   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md~      rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md.1     rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+notes.md-old   rc=0 RESULT=CLEAN over the declar unread=0 FALSE_PASS
+RESULT FALSE_PASS_FOUND 6
+--- control (MAAT, not a patch to anyone's file): #623 head with ONLY the path test inside unread_hex_lines loosened to the extension without the backup-suffix lookahead. record_identity_claims_validate.py on that control: ARMS 35 FIRED 35 (DISCRIMINATING); the 600 probe: NO_FALSE_PASS 0.
+notes.md.bak   rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md.orig  rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md.old   rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md~      rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md.1     rc=0 RESULT=CLEAN over the declar unread=1 ok
+notes.md-old   rc=0 RESULT=CLEAN over the declar unread=1 ok
+RESULT NO_FALSE_PASS 0
+--- NOTE: loosening NEAR itself (used for name attachment too) breaks W22/W32/W33 -- not a valid fix.
