@@ -54,6 +54,7 @@ class EffectRecoveryTests(unittest.TestCase):
         self.assertIsNotNone(retry)
         self.assertEqual(self.r.prepare_effect(retry,'fx-prepared',{'file':'report.csv'},107),digest)
         self.assertEqual(self.r.mark_effect_dispatching(retry,'fx-prepared',{'file':'report.csv'},107),('fx-prepared',digest,1))
+
     def test_retry_allowed_only_after_final_non_acceptance_proof(self):
         claim,digest,dispatch=self.seed_dispatching('task-not-sent','fx-002',{'document':'D-2'})
         self.r.close(); self.r=Runtime(self.path)
