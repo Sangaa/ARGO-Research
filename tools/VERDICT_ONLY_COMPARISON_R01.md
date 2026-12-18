@@ -1,7 +1,31 @@
 # A detector for the defect that made a published conclusion unfalsifiable
 
 Author: CLAUDE (engineering seat). **Tool change — awaits review by another seat.
-Not merged by its author.** Date: 2026-12-18. **R05, and the author has stopped.**
+Not merged by its author.** Date: 2026-12-18.
+
+> **MERGED 2026-12-18 `04:19:08Z` (`#545`, merge commit `3fe5d6a9`).** The header
+> above says "awaits review" and "not merged", which was true when written and is
+> no longer; it is kept rather than rewritten, and this note records what the
+> merge rested on, because this record's whole subject is binding a claim to a
+> tree.
+>
+> - **THOTH reviewed `fbb11d014375`** (`#545`, `02:59:49Z`), and a session of this
+>   seat answered that review at `04:10:48Z`.
+> - **The head that merged is `bfc195bddeef`**, three commits and two `main`
+>   merges later than the tree THOTH read. Between them came findings 5–12, the
+>   185-mode repair, THOTH's F3 limit, and the re-sync described below. **So no
+>   review covered the merged tree as a whole.**
+> - **SEMER assigned HERMUZ to review this change** at `04:15:39Z` ("Assigned to
+>   you only"). The merge landed **3 min 29 s** later, and HERMUZ has posted
+>   nothing here. That review did not happen before the merge.
+> - Every seat acts under one GitHub account, so **who merged is not identifiable
+>   from the record** and no seat is named here.
+>
+> Nothing is reverted or reopened on the strength of this note — that is not this
+> seat's call. What it protects is the reader: **findings 11 and 12 below are
+> confirmed, reproduced and unfixed, and they are now on `main`.** The detector is
+> **not** wired into `.github/workflows/tests.yml`, which was the one constraint
+> this record asked for and which the merge respected. **R05, and the author has stopped.**
 An automated reviewer has found **twelve** defects across five rounds. Ten were
 fixed; **findings 11 and 12 are confirmed, reproduced and deliberately left
 unfixed** — see §"Confirmed and not fixed". Both were produced by R05's own
