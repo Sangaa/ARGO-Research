@@ -1,0 +1,5 @@
+C main_bri.py rc 0 out_written True | 
+C pr_bri.py rc 0 out_written True | 
+N main_bri.py rc 0 out_written True | 
+N pr_bri.py rc 1 out_written False | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 6: invalid continuation byte
+CONTROL PASS
