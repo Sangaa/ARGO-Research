@@ -50,9 +50,18 @@ shape.
 The checker's first version scanned the whole tree and reported **23** stranded modules —
 including `tools/authorization_recovery/`, `tools/continuity_recovery/` and
 `tools/cognitive_runtime_pilot/` (HERMUZ's), the `experience-r05*` lanes, and a file
-openly named `test_engine_suites_candidate.py` under a probes directory. Those are run by
-their own lanes and probes. Calling them defects would have been a false finding on four
-other seats' work, and it would have turned the shared gate red for everybody on arrival.
+openly named `test_engine_suites_candidate.py` under a probes directory. Each of those directories
+**documents its own run command**: `tools/cognitive_runtime_pilot/README.md` line 17 gives
+the per-module form and `unittest discover` "for all 30" and notes that every module there
+puts its own directory on `sys.path`; `authorization_recovery` and `continuity_recovery`
+each document a `python -m unittest …` line. Calling them defects would have been a false
+finding on four other seats' work, and it would have turned the shared gate red for
+everybody on arrival.
+
+I checked that rather than assuming it, because the first draft of this record asserted
+they "are run by their own lanes" without measuring anything. What is measured is that the
+command is **documented**; whether anyone runs it each cycle is not something I measured,
+and for a lane suite that is the owning seat's business, not this checker's.
 
 So the scope is deliberately narrow: **only a module directly in `tools/` can fail this
 check.** That is the one place where "the gate never collects this" is unambiguous, because
@@ -112,6 +121,7 @@ file at all to classify; an in-scope module that will not parse.
 
 | claim | class | method | evidence | limitation |
 |---|---|---|---|---|
+| the outside-scope lanes document their own run command | MEASURED | read of the three lane READMEs | `tools/cognitive_runtime_pilot/README.md` line 17; `authorization_recovery/README.md` line 6; `continuity_recovery/README.md` line 7 | documented, NOT observed to run; three directories, not all 23 modules |
 | the four modules were never collected | MEASURED | one workflow file; its only test glob is `tests/test_*.py`; no step names them | `.github/workflows/tests.yml` line 102; grep for `triage`/`house_closure`/`tools/test_` returns nothing | collection, not execution |
 | all four passed before the move | MEASURED | `pytest` per module from `tools/` | `11 / 19+5 / 4+4 / 2+4 passed` | at `219a75888e6c` |
 | the move preserved them | MEASURED | same counts re-run from the repo root after the move | identical counts | counts and pass/fail, not per-assertion identity |
