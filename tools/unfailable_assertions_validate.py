@@ -48,8 +48,15 @@ def classes_in(mod, src: str) -> set:
         p.write_text(src, encoding='utf-8')
         try:
             found = mod.scan_file(p)
-        except Exception:
-            return {'<raised>'}
+        except Exception as exc:
+            # HORUS, 2026-12-18 (#640, card a-crashed-mutant-is-not-a-caught-
+            # mutation-20261218): this used to return {'<raised>'}, and every
+            # must-fail arm then asked `U6 not in {...}` and printed PASS. A
+            # mutant that raises before any class logic runs -- for a reason
+            # with nothing to do with the guard -- gave the same three PASSes.
+            # The arms proved the mutant broke, not that the guard carries the
+            # class. An exception is now its own answer and never an absence.
+            return {'<raised:%s>' % type(exc).__name__}
     out = set()
     for row in found:
         for field in (row if isinstance(row, (tuple, list)) else [row]):
@@ -176,39 +183,105 @@ def must_fail(rows) -> None:
     print()
     print('MUST-FAIL ARMS  (each deletes a guard; a green here is the defect)')
     src = TOOL.read_text(encoding='utf-8')
+    # Each mutant disables the guard's BODY and keeps the function, so the
+    # module still imports and still runs: the class must then stop firing
+    # with NO exception. Renaming the def (the first version) only proved the
+    # module broke. HORUS measured the correct form and the neutral return
+    # value for each -- fold -> its missing sentinel, _membership_fixed_false
+    # -> None, verdict_helpers -> an empty set.
     cases = [
         ('M1 U6 constant folding -> U6 must stop firing',
-         'def fold(', 'def _fold_disabled(', 'U6', 'assert not False\n'),
+         'def fold(', 'U6', 'assert not False\n'),
         ('M2 U7 fixed-container test -> U7 must stop firing',
-         'def _membership_fixed_false(', 'def _mff_disabled(', 'U7',
+         'def _membership_fixed_false(', 'U7',
          'scoped = {("k", "stock-v1"): 1}\nassert ("k", "release-v1") not in scoped\n'),
         ('M3 U8 verdict-helper discovery -> U8 must stop firing',
-         'def verdict_helpers(', 'def _vh_disabled(', 'U8', CASES[7][1]),
+         'def verdict_helpers(', 'U8', CASES[7][1]),
     ]
-    for label, needle, repl, cls, probe in cases:
-        if src.count(needle) != 1:
-            print('  %-54s SKIP (anchor x%d)' % (label, src.count(needle)))
+    for label, anchor, cls, probe in cases:
+        if src.count(anchor) != 1:
+            print('  %-54s SKIP (anchor x%d)' % (label, src.count(anchor)))
+            rows.append(False)
+            continue
+        mutated = _body_disabled(src, anchor)
+        if mutated is None:
+            print('  %-54s SKIP (could not disable the body)' % label)
             rows.append(False)
             continue
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / 'ufa_mut.py'
-            p.write_text(src.replace(needle, repl))
+            p.write_text(mutated)
             try:
-                m = load(p, 'ufa_mut')
+                m = load(p, 'ufa_mut_%s' % cls)
             except Exception as e:
-                # Renaming a definition the module calls elsewhere makes it
-                # unimportable, which is itself proof the definition is
-                # load-bearing -- but it is weaker proof than a changed
-                # verdict, so it is recorded as what it is.
-                print('  %-54s PASS  [load-bearing: mutant will not import]' % label)
-                rows.append(True)
+                # A mutant that will not import teaches nothing about the
+                # guard, so this is a FAIL of the arm, not a pass of it.
+                print('  %-54s FAIL  [mutant will not import: %s]' % (label, e))
+                rows.append(False)
                 continue
             got = classes_in(m, probe)
-        broke = cls not in got
+        crashed = any(g.startswith('<raised') for g in got)
+        broke = (cls not in got) and not crashed
         rows.append(broke)
         print('  %-54s %s  (mutant saw %s)'
-              % (label, 'PASS  [load-bearing]' if broke
-                 else 'FAIL  [removing it changed nothing]', sorted(got) or '-'))
+              % (label,
+                 'PASS  [load-bearing]' if broke
+                 else ('FAIL  [mutant crashed, nothing learned]' if crashed
+                       else 'FAIL  [removing it changed nothing]'),
+                 sorted(got) or '-'))
+
+    # The control HORUS asked for: an unrelated crash must NOT read as PASS.
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / 'ufa_crash.py'
+        p.write_text(src.replace('def scan_file(path):',
+                                 'def scan_file(path):\n    raise RuntimeError('
+                                 '"unrelated, nothing to do with any guard")',
+                                 1))
+        ok = False
+        try:
+            m = load(p, 'ufa_crash')
+            got = classes_in(m, 'assert not False\n')
+            ok = any(g.startswith('<raised') for g in got) and 'U6' not in got
+        except Exception:
+            got = {'<import-failed>'}
+        # The arm must be able to tell this apart from a disabled guard.
+        verdict = ok and True
+        rows.append(verdict)
+        print('  %-54s %s  (saw %s)'
+              % ('M4 an UNRELATED crash must not read as a caught mutation',
+                 'PASS  [crash is distinguishable]' if verdict
+                 else 'FAIL  [a crash is indistinguishable from a gap]',
+                 sorted(got) or '-'))
+
+
+def _body_disabled(src: str, anchor: str):
+    """Replace one function's body with `return` of its neutral value.
+
+    The function keeps its name and signature, so every caller still resolves
+    and the module still imports; only what it reports is gone. That is what
+    makes the arm a statement about the guard rather than about the module.
+    """
+    neutral = {'def fold(': '_MISSING',
+               'def _membership_fixed_false(': 'None',
+               'def verdict_helpers(': 'set()'}.get(anchor)
+    if neutral is None:
+        return None
+    lines = src.split('\n')
+    for i, line in enumerate(lines):
+        if not line.startswith(anchor):
+            continue
+        # find the end of the signature, then the end of the body by indent
+        j = i
+        while j < len(lines) and not lines[j].rstrip().endswith(':'):
+            j += 1
+        k = j + 1
+        while k < len(lines) and (not lines[k].strip()
+                                  or lines[k].startswith((' ', '\t'))):
+            k += 1
+        if neutral == '_MISSING' and '_MISSING' not in src:
+            return None
+        return '\n'.join(lines[:j + 1] + ['    return %s' % neutral] + lines[k:])
+    return None
 
 
 def main() -> int:
