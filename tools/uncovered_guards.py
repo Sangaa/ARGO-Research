@@ -33,12 +33,20 @@ trusting a green validator, never a verdict. The opposite error -- calling an
 uncovered guard covered -- would be the dangerous one, and cannot happen here:
 a validator that goes red went red.
 
-KNOWN OF ITSELF. Three of this file's own guards -- the bytecode clear, the
-`-B` on the validator run, and the import check -- are not covered by its
-validator, and the reason is in the validator's output. They repair an
-order-dependence that no fixture small enough to build here can exhibit. The
-tool reports of itself exactly what it reports of others, which is the only
-honest way to ship it.
+KNOWN OF ITSELF, as measured rather than as remembered. An earlier version of
+this paragraph said "three of this file's own guards" and named the bytecode
+clear and the `-B` among them. Two of those three are not conditions at all, so
+this tool cannot see them and never could: naming them here described an
+intention, not a measurement. Run on itself at live main on 2026-12-17 it
+reports SEVEN uncovered of twelve probed, plus four never probed at all --
+lines 157, 169, 182, 201, 233, 252 and 254 (HERMUZ, ARGO-Research
+#501/7817255843, reproduced by CLAUDE). Of those, 157 and 182 are the import
+check declared below; 252 was a real hole and is pinned by an arm as of this
+revision; 169 is real and unpinned, since no fixture here feeds an unparseable
+tool; 233 is very likely unreachable, because an empty pair set exits 2 anyway;
+201 and 254 are a timeout branch and a print. The lesson is this file's own:
+a paragraph that states a count has to be re-measured, or it becomes a claim
+about the author's memory.
 
     python3 -I tools/uncovered_guards.py tools/self_observation.py
     python3 -I tools/uncovered_guards.py tools          # every pair, bounded
@@ -47,6 +55,7 @@ import ast
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,6 +67,8 @@ SKIP = re.compile(r'\b(argv|__main__|is_file|is_dir|exists|read_text|suffix\s*(=
                   r'|encoding|OSError|KeyboardInterrupt)\b')
 
 MAX_GUARDS = 12          # per tool, newest-first by line; bounds a sweep
+                         # Raise it with --max-guards; a bound left in place
+                         # is reported as PARTIAL, never as a clean NONE.
 RUN_TIMEOUT = 900
 
 
@@ -143,6 +154,7 @@ def _usable(path, text):
     except (SyntaxError, ValueError):
         return False, 'does not compile'
     original = path.read_text(encoding='utf-8')
+    _PENDING[str(path)] = original
     try:
         path.write_text(text, encoding='utf-8')
         r = subprocess.run([sys.executable, '-I', '-c',
@@ -161,7 +173,166 @@ def _usable(path, text):
     except subprocess.TimeoutExpired:
         return False, 'import timed out'
     finally:
+        _restore(path, original)
+
+
+# The signals this file catches, resolved once at import so that _restore's
+# first real statement is the block itself: every name lookup and set build
+# done inside _restore would widen the window _restore exists to close.
+_CATCHABLE = tuple(s for s in (getattr(signal, n, None)
+                               for n in ('SIGTERM', 'SIGINT', 'SIGHUP'))
+                   if s is not None)
+
+# Every in-place mutation of a TRACKED file registers its original text here
+# before the file is touched, and clears it when the original is back on disk.
+# The interrupt handler flushes whatever is left. THREE measured windows need
+# that, not one:
+#
+#   * between the restore write's truncate and its write -- HERMUZ measured a
+#     zero-byte tracked subject on 5 of 300 single-SIGTERM runs at c2c3f656
+#     (#521/7823900727), and CLAUDE reproduced it deterministically on all
+#     three caught signals;
+#   * before the restore write starts at all -- the subject is left carrying
+#     the WEAKENED guard, which is not zero bytes and is just as wrong;
+#   * in the few bytecodes between entering the `finally` and the mask going
+#     up -- the same weakened-file outcome, and the one a mask ALONE cannot
+#     reach. Measured by injecting from inside pthread_sigmask itself:
+#     masked-but-unflushed left ALTERED(81 bytes) on SIGTERM and on SIGINT.
+#
+# The flush covers all three because it does not depend on where the signal
+# landed -- and that is also why the mask below is DEFENCE IN DEPTH and not a
+# guard this pair can pin. Measured, not assumed: with the flush in place and
+# the mask deleted, every injection arm that can still run stays green, and
+# narrowing _CATCHABLE to ('SIGTERM',) leaves the validator at 47/47. The mask
+# is kept because it keeps the ordinary case from needing file I/O inside a
+# signal handler at all, which is the fragile part of the flush; it is named
+# here as unpinned rather than left to be discovered, which is the whole point
+# of this file.
+_PENDING: dict = {}
+
+
+def _restore(path, original):
+    """Put `original` back with the caught signals held off, then forget it."""
+    block = getattr(signal, 'pthread_sigmask', None)
+    if block is None:            # Windows has no sigmask; degrade, do not fail
         path.write_text(original, encoding='utf-8')
+        _PENDING.pop(str(path), None)
+        return
+    old = block(signal.SIG_BLOCK, _CATCHABLE)
+    try:
+        path.write_text(original, encoding='utf-8')
+        _PENDING.pop(str(path), None)
+    finally:
+        # A signal that arrived while blocked is delivered here -- after the
+        # original is back on disk.
+        block(signal.SIG_SETMASK, old)
+
+
+def install_interrupt_restore():
+    """Make a termination signal unwind, so every `finally` here still runs.
+
+    This file mutates a TRACKED tool file in place and restores it in a
+    `finally`. Python's default SIGTERM does not run one: it ends the process.
+    HERMUZ measured the consequence on a fixture (#501/7817255843) and CLAUDE
+    reproduced it on a tracked file -- `timeout -s TERM` during a sweep left
+    `tools/independence.py` carrying ` and False` on 3 of 3 runs, a different
+    guard each time, and the next validator run in that tree would have read the
+    weakened file as the original. It then happened unplanned, to the session
+    writing this comment: a two-minute harness timeout killed a full sweep and
+    left `tools/parallel_surface.py` mutated in a tracked tree.
+
+    Converting the signal into SystemExit unwinds the stack, so the restore
+    runs. SIGKILL cannot be caught and is NOT covered -- after one, the tree can
+    still hold a weakened guard, and `git status` is the only check. Nothing
+    here announces the subject before touching it, so there is no trace to read
+    afterwards either: that is the residual risk, stated rather than closed.
+
+    CORRECTED 2026-12-18. An earlier version of this docstring said a signal
+    inside the restore write could not be pinned by this pair, and left it to
+    the handler repair. That was wrong, and HERMUZ's review of #521
+    (7823900727) showed why: fault injection pins it deterministically. ONE
+    SIGTERM -- not two -- landing between `write_text`'s truncate and its write
+    left the tracked subject ZERO BYTES, with the validator 36/36 green in that
+    state. Both restores now go through `_restore` above and through the pending
+    registry.
+
+    CORRECTED AGAIN, same day, HERMUZ's `N1` on #521 (7826353371). The sentence
+    here used to read "through the MASKED `_restore` ... and three injection arms
+    fire if EITHER is removed", which credited the mask with closing that window
+    and contradicted the measurement standing twenty lines above this function,
+    where the mask is called DEFENCE IN DEPTH and unpinnable by this pair. The
+    registry and its flush are what keep the subject intact; re-measured here
+    with the mask deleted (`block = None`), `mid` and `pre` still inject and the
+    subject is still INTACT on SIGTERM and on SIGINT -- 4 of 4 runs. What the
+    three `premask` arms pin is that the restore has already happened BEFORE the
+    mask goes up, which is a real guarantee about the flush and not about the
+    mask: with the mask gone those arms report `injected=0` and go red because
+    their injection hook IS the `pthread_sigmask` call, not because anything was
+    damaged. No arm is added for the mask, because no interleaving was found in
+    which the mask alone saves the subject, and an arm asserting one would be a
+    guarantee this file cannot keep.
+
+    Still NOT covered: SIGKILL, which no handler can see, and which can still
+    leave the subject zero bytes or weakened. `git status` is the only check
+    after one. Nothing here announces the subject before touching it, so there
+    is no trace to read afterwards either: that is the residual risk, stated
+    rather than closed.
+    """
+    caught = []
+
+    def handler(signum, _frame):
+        # A SECOND signal arriving while the first is unwinding can land between
+        # `write_text`'s truncate and its write, and leave the tracked subject
+        # ZERO BYTES. HERMUZ measured 4 of 80 double-SIGTERM runs on the head of
+        # #501 (review 7820679268 is on #525; this one is #521/7819085980) and
+        # CLAUDE reproduced 1 of 40 at f57b162b before this change. Deafening the
+        # caught signals before unwinding makes the restore uninterruptible by
+        # them, so only the first signal is honoured.
+        #
+        # The cost, stated rather than hidden: between this line and process
+        # exit, SIGTERM/SIGINT/SIGHUP no longer stop the process -- a second
+        # Ctrl-C will not work, and only SIGKILL will. The window is one
+        # `write_text` of a small file. A mutated or truncated TRACKED file
+        # outlives the session; an uninterruptible millisecond does not.
+        for sig in caught:
+            try:
+                signal.signal(sig, signal.SIG_IGN)
+            except (ValueError, OSError):
+                pass
+        # Whatever is still registered is a tracked file that is mutated on
+        # disk right now. Put it back here, where the signal cannot be anywhere
+        # else: the caught signals are SIG_IGN above, so this write cannot be
+        # re-entered by them. The `finally` below then writes the original a
+        # SECOND time, unconditionally -- `_restore` does not read `_PENDING`
+        # -- and that second write is LOAD-BEARING, not redundant. When the
+        # signal landed after a mutation write's `f.write()` had returned, the
+        # mutated text is still in that handle's buffer with nothing on disk;
+        # the restore here goes through a NEW handle, and raising SystemExit
+        # then unwinds and closes the OLD one, which flushes the mutation at
+        # offset 0 over the original this loop just put back. Only the
+        # unconditional write in the `finally` repairs that. Make either
+        # `finally` conditional on `_PENDING` -- which is what the earlier
+        # wording here claimed already happens -- and the subject is left
+        # carrying the WEAKENED guard: HERMUZ measured it at both sites
+        # (#521/7825120409), and arm `post` in the validator pins each site
+        # separately so the claim in this comment cannot rot again.
+        for _p, _original in list(_PENDING.items()):
+            try:
+                _restore(pathlib.Path(_p), _original)
+            except OSError:      # nothing better is available from a handler
+                pass
+        raise SystemExit(128 + signum)
+
+    for name in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        sig = getattr(signal, name, None)
+        if sig is None:
+            continue
+        try:
+            signal.signal(sig, handler)
+        except (ValueError, OSError):   # not the main thread, or no such signal
+            pass
+        else:
+            caught.append(sig)
 
 
 def probe_tool(tool, validator, max_guards=MAX_GUARDS):
@@ -183,6 +354,7 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
             rows.append(dict(g, verdict='NOT_TESTABLE', detail=why))
             continue
         original = tool.read_text(encoding='utf-8')
+        _PENDING[str(tool)] = original
         try:
             tool.write_text(text, encoding='utf-8')
             # Clear bytecode before every run, and run with -B so this run
@@ -197,7 +369,7 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
         except subprocess.TimeoutExpired:
             rc = None
         finally:
-            tool.write_text(original, encoding='utf-8')
+            _restore(tool, original)
         if rc is None:
             rows.append(dict(g, verdict='NOT_TESTABLE', detail='validator timed out'))
         else:
@@ -208,11 +380,24 @@ def probe_tool(tool, validator, max_guards=MAX_GUARDS):
 
 
 def main(argv) -> int:
-    if len(argv) < 2:
-        print('UNVERIFIED: usage: %s <tool.py | directory>'
+    install_interrupt_restore()
+    args, max_guards = list(argv[1:]), MAX_GUARDS
+    for i, a in enumerate(list(args)):
+        if a == '--max-guards' or a.startswith('--max-guards='):
+            raw = a.split('=', 1)[1] if '=' in a else (
+                args[i + 1] if i + 1 < len(args) else '')
+            if not raw.isdigit() or int(raw) < 1:
+                print('UNVERIFIED: --max-guards needs a positive integer, got %r'
+                      % raw)
+                return 2
+            max_guards = int(raw)
+            args = [x for x in args if x != a and x != raw]
+            break
+    if not args:
+        print('UNVERIFIED: usage: %s [--max-guards N] <tool.py | directory>'
               % pathlib.Path(argv[0]).name)
         return 2
-    target = pathlib.Path(argv[1])
+    target = pathlib.Path(args[0])
     if not target.exists():
         print('UNVERIFIED: %s does not exist' % target)
         return 2
@@ -235,8 +420,9 @@ def main(argv) -> int:
         return 2
 
     uncovered, errors, tested, skipped_rows = [], [], 0, 0
+    bound_skipped = 0
     for tool, validator in pairs:
-        res = probe_tool(tool, validator)
+        res = probe_tool(tool, validator, max_guards)
         print('\n%s' % tool.name)
         if 'error' in res:
             print('   UNVERIFIED %s' % res['error'])
@@ -252,15 +438,26 @@ def main(argv) -> int:
             elif r['verdict'] == 'NOT_TESTABLE':
                 skipped_rows += 1
         if res['skipped']:
-            print('   (%d further guard(s) not probed: bounded at %d per tool)'
-                  % (res['skipped'], MAX_GUARDS))
+            bound_skipped += res['skipped']
+            print('   (%d further guard(s) not probed: bounded at %d per tool;'
+                  ' raise it with --max-guards)' % (res['skipped'], max_guards))
 
     # A run that could not probe anything is not a clean run. The first
     # version of this summary said NONE over twelve NOT_TESTABLE rows, which
     # is the defect this file exists to find, printed by this file.
+    # And a run that probed only SOME of the candidates is not a clean run
+    # either. The bound is deterministic -- highest line numbers first -- so the
+    # guards it drops are always the same ones, and before this revision they
+    # were dropped into a NONE with exit 0. HERMUZ measured what that hides
+    # (#501/7817255843): across the 17 pairs under tools/, 273 of 475 candidate
+    # guards are never probed, and a 13-guard fixture whose ONE unreached guard
+    # is genuinely uncovered reported NONE, exit 0. Reproduced by CLAUDE, same
+    # three figures. PARTIAL is not FOUND -- nothing was proven about the guards
+    # that were skipped, which is the point: nothing was LOOKED at either.
     really_probed = tested - skipped_rows
     verdict = ('FOUND' if uncovered else
-               'UNVERIFIED' if really_probed == 0 else 'NONE')
+               'UNVERIFIED' if really_probed == 0 else
+               'PARTIAL' if bound_skipped else 'NONE')
     print('\nUNCOVERED_GUARDS=%s (%d uncovered of %d actually probed; '
           '%d not testable, across %d pair(s)%s)'
           % (verdict, len(uncovered), really_probed, skipped_rows, len(pairs),
@@ -268,6 +465,12 @@ def main(argv) -> int:
     if really_probed == 0:
         print('  NOTHING WAS PROBED. This is not a pass: every candidate guard')
         print('  was refused before the validator ran. Read the skipped rows.')
+    elif verdict == 'PARTIAL':
+        print('  %d candidate guard(s) were NEVER PROBED, so this is not a clean'
+              % bound_skipped)
+        print('  run: no uncovered guard was found among the ones that were')
+        print('  reached, and nothing at all is claimed about the rest. Raise')
+        print('  the bound with --max-guards to turn this into a real answer.')
     for name, line, text in uncovered:
         print('  %s:%d  %s' % (name, line, text[:66]))
     print('SCOPE: single-line conditions that look like judgement, weakened one')
@@ -285,7 +488,7 @@ def main(argv) -> int:
     print('  is what this file\'s own first run produced before the filter.')
     if uncovered:
         return 1
-    return 2 if (errors or really_probed == 0) else 0
+    return 2 if (errors or really_probed == 0 or bound_skipped) else 0
 
 
 if __name__ == '__main__':

@@ -1,0 +1,13 @@
+revision   signal   where    probe output
+head       SIGTERM  mid      injected=1 size_at_inject=0 exit=SystemExit(143) subject=INTACT
+head       SIGINT   mid      injected=1 size_at_inject=0 exit=SystemExit(130) subject=INTACT
+head       SIGTERM  pre      injected=1 size_at_inject=81 exit=SystemExit(143) subject=INTACT
+head       SIGINT   pre      injected=1 size_at_inject=81 exit=SystemExit(130) subject=INTACT
+head       SIGTERM  premask  injected=1 size_at_inject=81 exit=SystemExit(143) subject=INTACT
+head       SIGINT   premask  injected=1 size_at_inject=81 exit=SystemExit(130) subject=INTACT
+M_NOMASK   SIGTERM  mid      injected=1 size_at_inject=0 exit=SystemExit(143) subject=INTACT
+M_NOMASK   SIGINT   mid      injected=1 size_at_inject=0 exit=SystemExit(130) subject=INTACT
+M_NOMASK   SIGTERM  pre      injected=1 size_at_inject=81 exit=SystemExit(143) subject=INTACT
+M_NOMASK   SIGINT   pre      injected=1 size_at_inject=81 exit=SystemExit(130) subject=INTACT
+M_NOMASK   SIGTERM  premask  injected=0 size_at_inject=n/a exit=returned subject=INTACT
+M_NOMASK   SIGINT   premask  injected=0 size_at_inject=n/a exit=returned subject=INTACT
