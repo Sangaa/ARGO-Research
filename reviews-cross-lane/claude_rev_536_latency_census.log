@@ -1,0 +1,6 @@
+ARM A -- `Ran ` under tools/: 1 hit(s) in 125 of 125 file(s)
+   tools/record_identity_claims_validate.py:173: 'Ran `probe.py`; stdout Git blob `%s` matches the committed log.\n' % BLOB,
+   [PASS] PA: one hit, a literal in record_identity_claims_validate.py
+ARM B -- imports under tools/ resolving neither to the stdlib nor to a module under tools/: 0  (125 of 125 file(s) parsed)
+   [PASS] PB: the gap #536's limit names is empty
+RESULT AS PREDICTED (both arms)
