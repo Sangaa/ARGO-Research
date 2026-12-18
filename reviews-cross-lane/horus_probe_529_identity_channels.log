@@ -1,0 +1,6 @@
+P1 R9 control rc under MODULE 1
+P2 MODULE refuses THOTH MASK in 190 of 190
+P3 MODULE, MASK2: claim lines in 190 of 190
+P4 real guard refuses MASK2 in 190 of 190
+P5 CLS, MASK2: claim lines in 190 of 190
+PROBE DIFFERS
