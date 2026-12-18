@@ -1,0 +1,5 @@
+A0 ALL_THREE AS_FROZEN | kept 3 of 3 test(s), survivors none, expected none
+A14 HOLD_M14 AS_FROZEN | kept 2 of 3 test(s), survivors ['M14'], expected ['M14']
+A16 HOLD_M16 AS_FROZEN | kept 2 of 3 test(s), survivors ['M16'], expected ['M16']
+A21 HOLD_M21 AS_FROZEN | kept 2 of 3 test(s), survivors ['M21'], expected ['M21']
+RESULT ALL_AS_FROZEN (4 of 4)
