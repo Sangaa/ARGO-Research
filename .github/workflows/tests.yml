@@ -426,6 +426,25 @@ jobs:
       - name: the discovery guard must itself discriminate
         run: python3 -I -B reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py
 
+      # Engine checklist E8 (ARGO, KOP Memory/Family_House/ARGO/Patrol/STATE.md):
+      # the one composed engine path, engine_link1 (receipt -> claim check ->
+      # session decision -> Library experience), runs on every PR with its five
+      # controls, and the controls' own mutation validator runs beside it. Until
+      # this step "the engine runs" was a claim in PR comments. The engine reads
+      # experience from ARGO-Library (public), cloned outside the workspace so
+      # no step that scans this repository sees it. Wired by HERMUZ, with the
+      # step's own validator in the same change (ci_step_validate.py: a broken
+      # engine and a blind control each turn this command red, for that reason).
+      - name: the composed engine path runs end to end, and its controls discriminate (E8)
+        run: |
+          git clone --quiet --depth 1 https://github.com/Sangaa/ARGO-Library "$RUNNER_TEMP/argo-library"
+          git -C "$RUNNER_TEMP/argo-library" log -1 --format='library %H'
+          python3 -I -B tools/engine_link1/run_engine.py --research . --library "$RUNNER_TEMP/argo-library" --controls
+          python3 -I -B tools/engine_link1/run_engine_validate.py --research . --library "$RUNNER_TEMP/argo-library"
+
+      - name: the engine step can go red, for the right reason
+        run: python3 -I -B tools/engine_link1/ci_step_validate.py --research . --library "$RUNNER_TEMP/argo-library"
+
       - name: verify transfers and retractions on exact tracked candidate
         shell: bash
         run: |

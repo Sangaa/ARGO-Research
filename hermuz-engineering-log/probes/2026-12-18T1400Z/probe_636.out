@@ -1,0 +1,11 @@
+clean r02 GREEN
+skip ONE in r02                    RED   "%s: only %d tests ran, floor is %d\n%s" % (name, ran, floor, tail)) ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE in r02, no subtraction    GREEN OK ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+skip ONE in r05                    RED   "%s: only %d tests ran, floor is %d\n%s" % (name, ran, floor, tail)) ['test_child_policy.py::test_child_requires_fresh_decision']
+skip ONE in r05, no subtraction    GREEN OK ['test_child_policy.py::test_child_requires_fresh_decision']
+skip ONE in refusal                RED   "%s: only %d tests ran, floor is %d\n%s" % (name, ran, floor, tail)) ['test_unsupported_refusal.py::test_archived_run_raises_and_leaves_task_running']
+skip ONE in refusal, no subtraction GREEN OK ['test_unsupported_refusal.py::test_archived_run_raises_and_leaves_task_running']
+skip ONE in delta                  RED   "%s: only %d tests ran, floor is %d\n%s" % (name, ran, floor, tail)) ['test_receipt_contract.py::test_pinned_pair_keeps_its_label']
+skip ONE in delta, no subtraction  GREEN OK ['test_receipt_contract.py::test_pinned_pair_keeps_its_label']
+r02 +1 passing, skip ONE (WASL)    GREEN OK ['test_clock_guard.py::test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing']
+RESULT=AS_EXPECTED

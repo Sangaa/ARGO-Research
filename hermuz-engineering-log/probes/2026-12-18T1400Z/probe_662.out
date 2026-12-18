@@ -1,0 +1,7 @@
+clean: 0 ['RESULT=CLEAN over the 34 candidate(s) scanned.']
+B boundary (tools/ prefix) removed         validator rc=1 CAUGHT by NOT AS PREDICTED F32 a lane review certificate is NOT a candidate       rc=1 missing='RESU | real tree: ['RESULT=ORPHANED (47 of 91)']
+D depth reverted to exactly one level      validator rc=1 CAUGHT by NOT AS PREDICTED F30 a checker one level down IS a candidate            rc=0 missing='2 ca | real tree: ['RESULT=CLEAN over the 33 candidate(s) scanned.']
+D2 depth count guard removed               validator rc=1 CAUGHT by NOT AS PREDICTED G13 candidates taken from the directory, not the index anchor absent from | real tree: ['RESULT=CLEAN over the 34 candidate(s) scanned.']
+C basename-clash refusal disabled          validator rc=1 CAUGHT by NOT AS PREDICTED R11 two candidates share a basename: refuse            rc=1 missing='RESU | real tree: ['RESULT=CLEAN over the 34 candidate(s) scanned.']
+S self-exclusion back to tools/<name>      validator rc=1 CAUGHT by NOT AS PREDICTED F33 MUST FAIL: a checker naming itself is still an orphan rc=0 missing='R | real tree: ['RESULT=CLEAN over the 34 candidate(s) scanned.']
+P orphan printed at tools/<name>           validator rc=1 CAUGHT by NOT AS PREDICTED F31 MUST FAIL: an orphan one level down is found       rc=1 missing='tool | real tree: ['RESULT=CLEAN over the 34 candidate(s) scanned.']
