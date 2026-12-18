@@ -398,6 +398,74 @@ def main():
                  'MATCH=%s MATCH_BY_CONTENT=%s'
                  % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'))))
 
+    # W23-W28 -- MAAT's R2 record-forms test (2026-12-18). A wrong pin written
+    # in any shape but `path: <sha256>` was read by nothing: five decorated
+    # shapes all returned NO_CLAIMS exit 0, and a tree holding a correct
+    # ordinary pin beside a wrong decorated one returned CLEAN. Each shape here
+    # carries the SAME wrong value, so an arm that stops firing means the shape
+    # went unread again.
+    WRONG = '0' * 64
+    for tag, line in (
+            ('W23 a path in backticks', 'Pinned: `a.py`: %s\n'),
+            ('W24 a path in bold', 'Pinned: **a.py**: %s\n'),
+            ('W25 a local Markdown link', 'Pinned: [a.py](a.py): %s\n'),
+            ('W26 a link, then the words SHA-256',
+             'The exact source is [a.py](a.py), SHA-256 `%s`.\n'),
+            ('W27 a table row', '| a.py | %s |\n')):
+        t = tree(line % WRONG, with_subject=False)
+        (t / 'a.py').write_bytes(b'print(1)\n')
+        rc, out = run([t])
+        arms.append((tag + ' is read', count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                     'MISMATCH=%s' % count(out, 'MISMATCH')))
+
+    # W28 -- the mixed tree MAAT measured as CLEAN: a correct ordinary pin
+    # beside a wrong decorated one. The wrong one must not be hidden by the
+    # right one.
+    import hashlib as _h
+    good = b'print(2)\n'
+    t = tree('- b.py: %s\n- `a.py`: %s\n'
+             % (_h.sha256(good).hexdigest(), WRONG), with_subject=False)
+    (t / 'a.py').write_bytes(b'print(1)\n')
+    (t / 'b.py').write_bytes(good)
+    rc, out = run([t])
+    arms.append(('W28 a wrong decorated pin beside a right plain one',
+                 count(out, 'MISMATCH') == 1 and count(out, 'MATCH') == 1 and rc == 1,
+                 rc, 'MISMATCH=%s MATCH=%s'
+                 % (count(out, 'MISMATCH'), count(out, 'MATCH'))))
+
+    # W29-W30 -- the two FALSE POSITIVES the paired form produced on its first
+    # version, both measured on live main and both fixed by requiring that
+    # nothing but a separator stand between the name and the value. A line that
+    # MENTIONS a name and a value is not a line that PAIRS them.
+    t = tree('Checked by [the harness](h.py). Original ZIP SHA256 %s.\n' % WRONG,
+             with_subject=False)
+    (t / 'h.py').write_bytes(b'print(1)\n')
+    rc, out = run([t])
+    arms.append(('W29 a hash of a DIFFERENT artifact is not the named file\'s',
+                 count(out, 'MISMATCH') == 0, rc,
+                 'MISMATCH=%s (must be 0)' % count(out, 'MISMATCH')))
+
+    t = tree('Run `p.py --mutate` and the output is kept in `m.log` '
+             '(SHA-256 `%s`).\n' % WRONG, with_subject=False)
+    (t / 'p.py').write_bytes(b'print(1)\n')
+    rc, out = run([t])
+    arms.append(('W30 a value belonging to a file of an unread extension',
+                 count(out, 'MISMATCH') == 0
+                 and count(out, 'MISATTRIBUTED_OR_STALE') == 0, rc,
+                 'MISMATCH=%s MISATTRIBUTED=%s (both must be 0)'
+                 % (count(out, 'MISMATCH'), count(out, 'MISATTRIBUTED_OR_STALE'))))
+
+    # W31 -- a pin at a named commit is a claim about another tree, not this
+    # one. MAAT flagged ARGO's /blob/ form as belonging in ELSEWHERE.
+    t = tree('- [a.py at abc](https://github.com/x/y/blob/abc/a.py): %s\n' % WRONG,
+             with_subject=False)
+    (t / 'a.py').write_bytes(b'print(1)\n')
+    rc, out = run([t])
+    arms.append(('W31 a /blob/ pin at a commit is ELSEWHERE, not MISMATCH',
+                 count(out, 'ELSEWHERE') == 1 and count(out, 'MISMATCH') == 0, rc,
+                 'ELSEWHERE=%s MISMATCH=%s'
+                 % (count(out, 'ELSEWHERE'), count(out, 'MISMATCH'))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:

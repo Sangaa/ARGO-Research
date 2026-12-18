@@ -109,7 +109,19 @@ def blob_of(p):
 
 
 def resolve(name, record, roots):
-    """The record's own directory first, then each root, then by basename."""
+    """The record's own directory first, then each root, then by basename.
+
+    A name that is itself an external reference is NOT resolved locally. After
+    Markdown links began reducing to their target, `[a.py at abc](https://
+    github.com/.../blob/abc/a.py)` yields the URL as the name, and the basename
+    fallback below would find the local `a.py` and compare a pin about commit
+    `abc` against the working tree -- reporting MISMATCH for a historical pin
+    that is correct about the commit it names. MAAT flagged that form as
+    belonging in ELSEWHERE (R2 record forms, 2026-12-18) and she is right: a
+    pin at a named commit is a claim about another tree.
+    """
+    if ELSEWHERE.search(name):
+        return None
     cands = [record.parent / name] + [r / name for r in roots]
     for c in cands:
         if c.is_file():
@@ -124,8 +136,142 @@ def resolve(name, record, roots):
 
 ELSEWHERE = re.compile(r'github\.com|ARGO-Library|ARGO-KOP|ARGO-Ziryab|/blob/')
 
+# MAAT measured, 2026-12-18 (R2 record forms), that a wrong pin written in any
+# shape but `path: <sha256>` was read by nothing: a path in backticks, a path
+# in bold, a local Markdown link, a link followed by "SHA-256 <hex>", and a
+# table row all returned NO_CLAIMS rc=0, and a tree holding a correct ordinary
+# pin beside a wrong decorated one returned CLEAN. The limit was declared --
+# the CLEAN line said "over the two declaration forms" -- but it was far wider
+# than it read.
+#
+# Two changes close it. First, Markdown decoration is removed before matching,
+# so the path in `- **a.py**: <hex>` is the same token as in `- a.py: <hex>`.
+# A link becomes its TARGET, not its text, so ARGO's `/blob/` form resolves to
+# a URL and is classified ELSEWHERE -- which is what it should have been all
+# along -- rather than silently dropped.
+LINK = re.compile(r'\[([^\]]*)\]\(([^)\s]+)[^)]*\)')
+
+
+def undecorate(line):
+    """A line with Markdown emphasis removed and links reduced to their target.
+
+    Only decoration is removed. Nothing is added, no token is split or joined,
+    and the result is used for MATCHING ONLY -- every row still reports the
+    line as the author wrote it, because a reader has to find it in the file.
+    """
+    out = LINK.sub(lambda m: m.group(2), line)
+    # Backticks and `**` only. The first version also stripped `_`, `__` and a
+    # single `*`, which are Markdown emphasis in prose and are ALSO inside most
+    # identifiers in this repository: it turned record_identity_claims.py into
+    # recordidentityclaims.py, and the repository tally moved from MATCH 62 to
+    # MATCH 8 because the names stopped resolving. Caught by reading that
+    # number rather than by a failing test. MAAT's list was backticks, `**` and
+    # links; the rest was mine and was wrong.
+    for mark in ('**', '`'):
+        out = out.replace(mark, '')
+    return out
+
+
+# Second, a form for a line that pairs ONE name with ONE value and nothing
+# else, whatever sits between them -- `|`, a comma, the words "SHA-256". The
+# unambiguity requirement is the same one BLOB already carries, and for the
+# same reason: a line naming two values and one file must not have a value
+# attached to it by guesswork. A line that pairs them is read; a line that
+# merely mentions both is not.
+HEX64 = re.compile(r'\b([0-9a-f]{64})\b')
+
+# Only these may stand between a name and the value claimed for it: separators,
+# and at most one word announcing a digest. Anything else is prose.
+BETWEEN = re.compile(r'^[\s:=|,.()\[\]<>\-\u2013\u2014]*'
+                     r'(?:(?:sha-?256|sha|hash|digest|checksum)'
+                     r'[\s:=|,.()\[\]\-]*)?$', re.I)
+
+
+def _paired(bare, name, value):
+    """True when the value sits beside the name, in either order."""
+    for first, second in ((name, value), (value, name)):
+        i = bare.find(first)
+        if i < 0:
+            continue
+        j = bare.find(second, i + len(first))
+        if j < 0:
+            continue
+        if BETWEEN.match(bare[i + len(first):j]):
+            return True
+    return False
+
+
+def unread_hex_lines(record):
+    """Lines carrying a path token and a 64-hex word that no form here reads.
+
+    Reported on every run, CLEAN included, because "no claim found" and "no
+    claim read" are different sentences and the first one used to be printed
+    for both.
+    """
+    text = record.read_text(encoding='utf-8', errors='replace')
+    n = 0
+    for line in text.splitlines():
+        if not (HEX64.search(line) and NEAR.search(line)):
+            continue
+        if not claims_on_line(line):
+            n += 1
+    return n
+
+
+def claims_on_line(line):
+    """Every claim this line declares, in the order the forms are tried."""
+    bare = undecorate(line)
+    far = bool(ELSEWHERE.search(line) or ELSEWHERE.search(bare))
+    out = []
+    seen = set()
+    for name, value in SHA256.findall(bare):
+        out.append(('sha256', name, value, line.strip(), 1, far))
+        seen.add((name, value))
+    blobs = BLOB.findall(bare)
+    names = NEAR.findall(bare)
+    hexes = HEX64.findall(bare)
+    on_line = len(blobs) + len(SHA256.findall(bare)) + len(hexes)
+    for value in blobs:
+        # One name is attached to a blob only when the line is unambiguous:
+        # one blob and one path. A line naming two blobs and one file -- real
+        # and common in this repository, e.g. "the installer blob X and the
+        # capsule blob Y" -- would otherwise manufacture a mismatch for
+        # whichever blob is not that file's. The first version of this tool
+        # did exactly that and reported 46 mismatches repository-wide, most
+        # of them its own artifact. Caught by reading the rows.
+        attach = names[0] if (on_line == 1 and len(set(names)) == 1) else None
+        out.append(('blob', attach, value, line.strip(), on_line, far))
+    # The paired form. MAAT's wording was "one name and one value on the line
+    # AND NOTHING ELSE", and the first version here implemented only the first
+    # half -- one name, one value, co-present -- which married a name to a
+    # value that was never its own. Two false positives, both measured:
+    #
+    #   "...[the executed harness](horus_interruption_r01.py). Original ZIP
+    #    SHA256 4d547fc0..."        -- the hex is the ZIP's, not the harness's
+    #   "...probe.py --mutate-... Output is preserved in `mutation.log`
+    #    (SHA-256 1b25f94b...)"     -- the hex is mutation.log's, and `.log`
+    #                                  is not in EXT, so only one name was seen
+    #
+    # So a pair is read only when NOTHING BUT A SEPARATOR stands between the
+    # name and the value: whitespace, punctuation, a table pipe, and at most a
+    # word that announces a digest. Prose between them means the line mentions
+    # both rather than pairing them, and a mention is not a declaration.
+    if len(set(names)) == 1 and len(set(hexes)) == 1 and not blobs:
+        pair = (names[0], hexes[0])
+        if pair not in seen and _paired(bare, pair[0], pair[1]):
+            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))
+    return out
+
 
 def claims_in(record, roots):
+    text = record.read_text(encoding='utf-8', errors='replace')
+    out = []
+    for line in text.splitlines():
+        out.extend(claims_on_line(line))
+    return out
+
+
+def _claims_in_unused(record, roots):
     text = record.read_text(encoding='utf-8', errors='replace')
     out = []
     for line in text.splitlines():
@@ -419,8 +565,19 @@ def main(argv):
               'name a subject this tree does not hold, so those are unchecked, not clean.'
               % (checked, tally['UNRESOLVED']))
         return 0
-    print('\nRESULT=CLEAN over the two declaration forms this reads '
-          '(`<file>: <sha256>` and `blob <sha1>`), and nothing else.')
+    # MAAT asked for this line, and she was right to: "no claim disagreed" and
+    # "no claim was read" used to print the same sentence. The count below is
+    # the size of the silence -- lines that name a file AND carry a 64-hex word
+    # that no form here reads -- so a reader can see how much a CLEAN covers.
+    unread = sum(unread_hex_lines(rec) for rec in records)
+    print('\nRESULT=CLEAN over the declaration forms this reads '
+          '(`<file>: <sha256>`, `blob <sha1>`, and a name paired with a value '
+          'across Markdown decoration), and nothing else.')
+    print('  %d further line(s) name a file and carry a 64-hex word that no '
+          'form here reads.' % unread)
+    if unread:
+        print('  Those are NOT counted clean: they are unread, which is a '
+              'different sentence, and this is how wide the silence is.')
     return 0
 
 
