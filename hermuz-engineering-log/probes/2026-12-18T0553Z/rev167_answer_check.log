@@ -1,0 +1,8 @@
+M0 main as is -> suite exit 0
+FAIL step: undecidable rebuild fails the job, nothing pushed  -- rc=0 pushed=None
+FAIL control UNDECIDED: control: refusal weakened to exit 0 passes the undecidable rebuild (anchor not found: 'echo "REFUSING: could not compare the rebuilt index with the')
+C1 refusal weakened to exit 0 -> suite exit 1
+FAIL step: undecidable rebuild fails the job, nothing pushed  -- rc=0 pushed={'source_commit': '3393ce3185ecb9caca4ff8a0f03a6c98bd5dcc3e', 'built_at': '2026-12-18T00:00:00Z', 'a': 2}
+FAIL control UNDECIDED: control: old condition discards the changed rebuild (bug reproduced) (anchor not found: 'elif [ "$status" -ne 1 ]')
+FAIL control UNDECIDED: control: refusal weakened to exit 0 passes the undecidable rebuild (anchor not found: 'echo "REFUSING: could not compare the rebuilt index with the')
+C2 elif block removed -> suite exit 1
