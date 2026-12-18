@@ -436,6 +436,33 @@ def main():
                            1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
 
     with tempfile.TemporaryDirectory() as td:
+        # F26/F27 exist because 54 of 54 arms stayed green across the repair of
+        # the run-key column (SEMER, 2026-12-17, reviewing #492): every earlier
+        # sibling-name arm writes `- name:` FIRST, so none of them ever placed a
+        # sibling key under a `- run:` that opened the step. A fixture suite
+        # cannot catch what no fixture has the shape of. Both arms are in the
+        # same family as F21 and both fail if the column is measured from the
+        # list dash again.
+        wf = (head + "      - run: python3 tools/alpha_validate.py\n"
+              "        name: TODO wire tools/beta_arms.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F26 MUST FAIL: sibling name under a `- run:` plain step",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # The block-scalar form of the same shape, wrong on main before the
+        # repair as well as after the fold round, so this arm is not a
+        # regression test for one round but for the column itself.
+        wf = (head + "      - run: |\n"
+              "          python3 tools/alpha_validate.py\n"
+              "        name: TODO wire tools/beta_arms.py\n")
+        root = build(td, tools=two, workflow=wf)
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F27 MUST FAIL: sibling name under a `- run: |` block",
+                           1, ["RESULT=ORPHANED (1 of 2)"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
         # No step may cut text, so a quoted `#` cannot manufacture an orphan.
         wf = (head + "      - name: suite\n        run: |\n"
               "          printf '%s' 'first\n"
