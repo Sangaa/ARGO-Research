@@ -1,0 +1,10 @@
+A0_suite_baseline: AS_FROZEN | observed: rc=0 ran=15 failing=[]
+A1_validator_as_merged: DIFFERS | observed: rc=1 receipt=SURVIVED intent=CAUGHT ctrl_crash_failed_suite=yes ctrl_site_failed_suite=yes verdict=NOT_DISCRIMINATING | frozen: rc=0 receipt=CAUGHT intent=CAUGHT ctrl_crash_failed_suite=yes ctrl_site_failed_suite=yes verdict=DISCRIMINATING
+M_R_receipt_part_removed: DIFFERS | observed: rc=0 failing=[] | frozen: rc=1 failing=[test_row_with_experience_receipt_stays_reconcile:FAIL]
+M_I_intent_part_removed: AS_FROZEN | observed: rc=1 failing=[test_row_with_effect_intent_stays_reconcile:FAIL]
+C_O_other_site_on_suite: AS_FROZEN | observed: rc=1 message_from_prepare_effect=yes site_pattern_matches=no
+X_S_site_loosened_to_message: AS_FROZEN | observed: rc=1 other_site=COUNTED verdict=NOT_DISCRIMINATING
+X_R_receipt_test_disabled: AS_FROZEN | observed: rc=1 receipt=SURVIVED intent=CAUGHT verdict=NOT_DISCRIMINATING
+X_I_intent_test_disabled: DIFFERS | observed: rc=1 receipt=SURVIVED intent=SURVIVED verdict=NOT_DISCRIMINATING | frozen: rc=1 receipt=CAUGHT intent=SURVIVED verdict=NOT_DISCRIMINATING
+X_C_validator_crashes: AS_FROZEN | observed: rc=1 verdict=NONE
+RESULT: 6/9 as frozen
