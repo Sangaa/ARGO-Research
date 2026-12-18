@@ -1,0 +1,6 @@
+C1 R18_LINES AS_FROZEN | rc 0, lines 25/25, differing ['Python', 'elapsed_seconds'], 23 remaining lines equal True
+C2 R18_WHOLE AS_FROZEN | whole-log comparison differs True
+C3 R16_PIN   DISAGREES | committed sha256 matches the correction True; README names 1 sha256 value(s), none of them the committed file True
+C4 R16_REPLAY AS_FROZEN | rc 0, output equals the log without its 3 header lines True
+C5 R16_MUTATE AS_FROZEN | rc 1
+RESULT DISAGREEMENT (4 of 5)
