@@ -372,6 +372,12 @@ jobs:
       - name: the verdict-only comparison checker must itself discriminate
         run: python3 tools/verdict_only_comparison_validate.py
 
+      # Triage for the 88 the first repository-wide sweep reported: it must
+      # keep telling a validator that objected from a validator that could
+      # not run. Both of its must-fail arms delete exactly that control.
+      - name: the uncovered-guard effect probe must itself discriminate
+        run: python3 tools/uncovered_guard_effect_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
