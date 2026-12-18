@@ -7,7 +7,7 @@ fixed; **findings 11 and 12 are confirmed, reproduced and deliberately left
 unfixed** — see §"Confirmed and not fixed". Both were produced by R05's own
 fixes, which is the plainest evidence for §"Why the author stops".
 Built against live `main`; the population below was swept on this branch, whose
-base is `main` `7ebf9670a32e`, over the **699** tracked `*.py` the branch holds. The committed
+base is `main` at this branch's latest merge, over the **699** tracked `*.py` the branch holds. The committed
 `tools/verdict_only_comparison.log` is that run.
 
 ## Why it exists
