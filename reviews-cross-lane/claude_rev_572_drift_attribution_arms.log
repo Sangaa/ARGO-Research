@@ -1,0 +1,10 @@
+PASS A1 the tool as it stands attributes a drifting subject to a condition
+PASS A2 control: the same subject with the drift frozen is INVARIANT
+PASS A3 the subject's stdout does not depend on PYTHONHASHSEED at a frozen counter
+PASS A4 re-reading the baseline after a variant difference reports NONDETERMINISTIC
+PASS A5 cwd       is still CONDITION_BOUND [CWD] under the repair
+PASS A5 hashseed  is still CONDITION_BOUND [HASHSEED] under the repair
+PASS A5 locale    is still CONDITION_BOUND [LOCALE] under the repair
+PASS A5 tz        is still CONDITION_BOUND [TZ] under the repair
+ARMS=PASS (0 failure(s))
+RESULT=ARMS_PASS
