@@ -1,0 +1,7 @@
+test_expired_failure_cannot_mutate (test_search_failure.SearchFailure.test_expired_failure_cannot_mutate) ... ok
+test_failure_durable (test_search_failure.SearchFailure.test_failure_durable) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.027s
+
+OK
