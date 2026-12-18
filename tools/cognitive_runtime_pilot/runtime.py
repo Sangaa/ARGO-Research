@@ -5,6 +5,17 @@ from pathlib import Path
 def encode(x): return json.dumps(x, sort_keys=True, separators=(',', ':'))
 def digest(x): return hashlib.sha256(x.encode()).hexdigest()
 
+def finite_clock(now):
+    """One clock rule for claim(), complete() and _effect_claim().
+
+    NaN compares false with everything, so a lease stamped with it is stored as
+    NULL and never expires; inf never expires either. bool is refused because
+    type(True) is bool, not int.
+    """
+    if type(now) not in (int,float) or not math.isfinite(now):
+        raise ValueError('finite current clock required')
+    return now
+
 class Runtime:
     def __init__(self, path):
         self.db=sqlite3.connect(path, isolation_level='IMMEDIATE', timeout=5)
@@ -35,9 +46,14 @@ class Runtime:
             self.event(id,'ENQUEUED',{})
 
     def claim(self,seat,now,ttl=30):
+        finite_clock(now)
+        if type(ttl) not in (int,float) or not math.isfinite(ttl) or ttl<=0:
+            raise ValueError('finite positive lease ttl required')
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
-            rows=self.db.execute("SELECT id FROM tasks WHERE state='RUNNING' AND deadline<=?",(now,)).fetchall()
+            # deadline IS NULL: a RUNNING lease written before the clock rule with a
+            # NaN clock (sqlite stores NaN as NULL) is expired, not immortal.
+            rows=self.db.execute("SELECT id FROM tasks WHERE state='RUNNING' AND (deadline IS NULL OR deadline<=?)",(now,)).fetchall()
             for (id,) in rows:
                 self.db.execute("UPDATE tasks SET state='RECONCILE',token=NULL,deadline=NULL WHERE id=?",(id,))
                 self.event(id,'LEASE_EXPIRED_RECONCILE',{})
@@ -55,8 +71,7 @@ class Runtime:
         now uses the same trusted clock domain as claim()/complete(); it must
         represent the current time, not the original claim time.
         """
-        if type(now) not in (int,float) or not math.isfinite(now):
-            raise ValueError('finite current clock required')
+        finite_clock(now)
         task_id,kind,payload,token=claim
         row=self.db.execute('SELECT state,token,deadline,kind,payload,evidence FROM tasks WHERE id=?',(task_id,)).fetchone()
         if not row or row[0]!='RUNNING' or row[1]!=token or row[2] is None or row[2]<=now:
@@ -210,13 +225,38 @@ class Runtime:
             self.event(task_id,'EFFECT_RECONCILED_'+target_phase,{'effect_id':effect_id,'request_sha256':request_sha256,'attempt':attempt,'evidence_id':observation['evidence_id'],'observation':observation})
             return target_state
 
+    def release_unprepared(self, task_id, now):
+        """K1 (HERMUZ, Research #577): a kill after claim() and before prepare_effect()
+        leaves an effect-protocol task in RECONCILE with no effect intent, and no API
+        could move it. Under the cooperative effect contract, no intent means no
+        dispatch marker, so nothing was dispatched: return it to READY.
+
+        Explicit by design. The lease sweep is NOT changed: a plain worker task in
+        RECONCILE may have had an unknown effect, and lease expiry alone must never
+        retry it. Only a caller that knows this task uses the effect protocol calls this.
+        """
+        finite_clock(now)
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            row=self.db.execute('SELECT state FROM tasks WHERE id=?',(task_id,)).fetchone()
+            if row is None:
+                raise ValueError('unknown task')
+            if row[0]!='RECONCILE':
+                raise ValueError('release_unprepared needs RECONCILE')
+            if self.db.execute('SELECT 1 FROM effect_intents WHERE task_id=?',(task_id,)).fetchone():
+                raise ValueError('effect intent exists; close it through reconcile_effect')
+            self.db.execute("UPDATE tasks SET state='READY',token=NULL,deadline=NULL WHERE id=? AND state='RECONCILE'",(task_id,))
+            self.event(task_id,'RELEASED_UNPREPARED',{'reason':'no effect intent under the cooperative effect protocol','at':now})
+            return 'READY'
+
     def complete(self,claim,receipt,now):
         id,kind,payload,token=claim
+        finite_clock(now)
         # Only the trusted local runner supplies this receipt in this prototype.
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
             row=self.db.execute('SELECT state,token,deadline,kind,payload FROM tasks WHERE id=?',(id,)).fetchone()
-            if not row or row[0]!='RUNNING' or row[1]!=token or row[2]<=now:
+            if not row or row[0]!='RUNNING' or row[1]!=token or row[2] is None or row[2]<=now:
                 raise ValueError('stale claim')
             if kind != row[3] or encode(payload) != row[4]:
                 raise ValueError('claim content mismatch')

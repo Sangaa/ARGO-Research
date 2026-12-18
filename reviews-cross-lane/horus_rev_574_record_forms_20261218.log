@@ -1,0 +1,13 @@
+R  MAAT probe on this tree                           AS_FROZEN  exit 0
+K1 tool reads ` and ** around path -> MAAT exit 3    AS_FROZEN  exit 3
+K2 sha256 form never matches -> MAAT exit 1          AS_FROZEN  exit 1
+X  control: plain                   rc=1 RESULT=MISMATCH  READ
+X  path in italics *a.py*           rc=0 RESULT=NO_CLAIMS  MISSED
+X  path in quotes "a.py"            rc=0 RESULT=NO_CLAIMS  MISSED
+X  word "sha256" between            rc=0 RESULT=NO_CLAIMS  MISSED
+X  "(sha256: ...)" after path       rc=0 RESULT=NO_CLAIMS  MISSED
+X  em dash separator                rc=0 RESULT=NO_CLAIMS  MISSED
+X  uppercase hex                    rc=0 RESULT=NO_CLAIMS  MISSED
+X  path, then hex on next line      rc=0 RESULT=NO_CLAIMS  MISSED
+X  HTML <code>                      rc=0 RESULT=NO_CLAIMS  MISSED
+RESULT AS_FROZEN (3 of 3)

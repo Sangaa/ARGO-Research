@@ -1,0 +1,46 @@
+covered    tools/session_cycle_guard.py:19 isinstance(value, str)  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:19 bool(value.strip())
+UNCOVERED  tools/session_cycle_guard.py:19 value == value.strip()
+covered    tools/session_cycle_guard.py:23 isinstance(value, list)  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:23 all(word(x) for x in value)
+UNCOVERED  tools/session_cycle_guard.py:23 len(set(value)) == len(value)
+UNCOVERED  tools/session_cycle_guard.py:28 isinstance(value, dict)
+covered    tools/session_cycle_guard.py:28 all(word(value.get(k)) for k in ("ref", "origin"))  (validator exit 1)
+covered    tools/session_cycle_guard.py:34 data.get("inventory_complete") is True  (validator exit 1)
+covered    tools/session_cycle_guard.py:34 receipt(data.get("inventory_evidence"))  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:42 word(tid)
+UNCOVERED  tools/session_cycle_guard.py:42 tid not in tasks
+UNCOVERED  tools/session_cycle_guard.py:42 word(row.get("condition"))
+UNCOVERED  tools/session_cycle_guard.py:51 word(row.get("resume_when"))
+UNCOVERED  tools/session_cycle_guard.py:51 word(row.get("owner"))
+covered    tools/session_cycle_guard.py:56 data.get("history_complete") is True  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:56 receipt(data.get("history_evidence"))
+UNCOVERED  tools/session_cycle_guard.py:60 isinstance(row, dict)
+UNCOVERED  tools/session_cycle_guard.py:60 all(word(row.get(k)) for k in                 ("id", "task", "method",
+UNCOVERED  tools/session_cycle_guard.py:60 receipt(row.get("evidence"))
+UNCOVERED  tools/session_cycle_guard.py:64 key not in used
+UNCOVERED  tools/session_cycle_guard.py:64 row["id"] not in ids
+UNCOVERED  tools/session_cycle_guard.py:84 isinstance(event, dict)
+UNCOVERED  tools/session_cycle_guard.py:84 type(event.get("seq")) is int
+UNCOVERED  tools/session_cycle_guard.py:84 event["seq"] == seq
+UNCOVERED  tools/session_cycle_guard.py:88 ended
+UNCOVERED  tools/session_cycle_guard.py:88 stopped
+UNCOVERED  tools/session_cycle_guard.py:92 event.get("reason") in ("OWNER_STOP", "SAFETY", "PLATFORM_LIMIT", "COS
+UNCOVERED  tools/session_cycle_guard.py:92 receipt(event.get("evidence"))
+covered    tools/session_cycle_guard.py:103 key in used  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:103 event["id"] in ids
+UNCOVERED  tools/session_cycle_guard.py:113 word(event.get("attempt"))
+UNCOVERED  tools/session_cycle_guard.py:113 receipt(event.get("evidence"))
+UNCOVERED  tools/session_cycle_guard.py:117 pending is None
+UNCOVERED  tools/session_cycle_guard.py:117 event["attempt"] != pending["id"]
+UNCOVERED  tools/session_cycle_guard.py:126 word(event.get("resume_when"))
+UNCOVERED  tools/session_cycle_guard.py:126 word(event.get("owner"))
+covered    tools/session_cycle_guard.py:152 t["state"] == "REOBSERVE"  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:152 t["state"] == "READY"
+covered    tools/session_cycle_guard.py:158 t["state"] == "REOBSERVE"  (validator exit 1)
+UNCOVERED  tools/session_cycle_guard.py:158 t["state"] == "READY" and not any(x["task"] == t["id"] for x in next_a
+UNCOVERED  tools/session_cycle_guard.py:159 t["state"] == "READY"
+UNCOVERED  tools/session_cycle_guard.py:159 not any(x["task"] == t["id"] for x in next_actions)
+RESULT=UNCOVERED_PARTS over 43 part(s) of 19 guard(s); 34 uncovered, 0 skipped.
+SCOPE: coverage of a guard's parts BY THIS VALIDATOR, measured by removing each operand on its own. Green after a removal means the validator does not test that part, not that the part is unnecessary.
+EXIT 1

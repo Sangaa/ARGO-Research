@@ -1,0 +1,11 @@
+workflow   .github/workflows/tests.yml read from base 90466b7cc15f
+candidate  merge-tree(base, head) head=d8dbf5768f08 commit=c6d5c516d4c1 tree=c093d21a99ed
+python     3.13.18 stands in for any setup-python step
+  #  base  cand  step
+  3     0     0  install the schema validator the card check requires 76eb55ae 
+  4     0     0  every live card is readable by the engine, and the engine runs 46cce52f 
+  5     0     0  the published index must be bound to committed inputs cae461a6 
+  6     0     0  run every suite, each status read on its own, no skips allowed 7aa93511 
+steps found 4, run 4, new failures 0, base not green 0, unsupported 0
+CI_PARITY=PARITY
+SCOPE: local run: steps only; uses: actions, if:, matrices and the remote runner are not reproduced. The required CI check on the exact head is still required.

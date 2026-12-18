@@ -97,7 +97,11 @@ def main(argv) -> int:
                               stdout=subprocess.PIPE, text=True) for _ in range(8)]
     seen = Counter(x.communicate()[0].strip() for x in procs)
     ok = seen.get('APPLIED') == 1 and events(p) == 1
-    print('   %s, %d event stored  %s' % (dict(seen), events(p),
+    # Counter keeps insertion order, and insertion order here follows which of the
+    # eight processes answered APPLIED, so the printed mapping reordered itself
+    # between runs (THOTH, Research #572). Sorted: the counts are the claim, the
+    # winner's index is not, and it cannot be reproduced in any case.
+    print('   %s, %d event stored  %s' % (dict(sorted(seen.items())), events(p),
                                           'ok' if ok else 'UNEXPECTED'))
     if not ok:
         bad.append('concurrency')

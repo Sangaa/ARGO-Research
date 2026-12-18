@@ -1,0 +1,12 @@
+ORIGINAL    AS_FROZEN | rc 0, failed []
+M39         AS_FROZEN | rc 1, failed ['test_line39_duplicate_card_row_is_refused_not_bound_twice', 'test_line39_row_from_another_revision_is_refused']
+M39/OLD     AS_FROZEN | old suite rc 0, ran 101, failed []
+M39a        AS_FROZEN | rc 1, failed ['test_line39_duplicate_card_row_is_refused_not_bound_twice']
+M39a/OLD    AS_FROZEN | old suite rc 0, ran 101, failed []
+M39b        AS_FROZEN | rc 1, failed ['test_line39_row_from_another_revision_is_refused']
+M39b/OLD    AS_FROZEN | old suite rc 0, ran 101, failed []
+M64F        AS_FROZEN | rc 1, failed ['test_line64_positive_decision_carries_mechanism_limits_and_action']
+M64F/OLD    AS_FROZEN | old suite rc 0, ran 101, failed []
+M64T        AS_FROZEN | rc 1, failed ['test_line64_rejection_carries_no_positive_fields_even_when_sent']
+M64T/OLD    AS_FROZEN | old suite rc 1, ran 101, failed ['test_explicit_rejection_nonblocking']
+RESULT ALL_AS_FROZEN (11 of 11)

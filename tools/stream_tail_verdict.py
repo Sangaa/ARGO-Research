@@ -123,6 +123,11 @@ class Scan(ast.NodeVisitor):
         self.line_names = {}     # name -> line, bound to the lines split from one
         self.tail_names = {}     # name -> the tail SITES it carries (a set of lines)
         self.tails = set()       # every tail site in the module
+        # AUDIT ONLY, read by nothing that decides: the (line, column) of every
+        # tail subscript this pass saw. The population above is keyed by LINE, so
+        # two reads on one line collapse into one entry; this set is what lets the
+        # run MEASURE that collapse instead of asserting it does not happen.
+        self.tail_sites = set()  # (lineno, col_offset) of every tail subscript
         self.deciding = set()    # sites that reach a decision in this frame
         self.escaping = set()    # sites returned out of the frame: not decidable here
         self._class_entry = []   # state as it was when each open class body began
@@ -344,8 +349,10 @@ class Scan(ast.NodeVisitor):
             base = sub.value
             if is_stream_split(base, self.text_names):
                 out.add(sub.lineno)
+                self.tail_sites.add((sub.lineno, sub.col_offset))
             elif isinstance(base, ast.Name) and base.id in self.line_names:
                 out.add(sub.lineno)
+                self.tail_sites.add((sub.lineno, sub.col_offset))
         return out
 
     def _carried(self, node, blocked=frozenset()):
@@ -589,6 +596,26 @@ class Scan(ast.NodeVisitor):
         self.generic_visit(node)
 
 
+def _collapse_sentence(total, pairs, collapsed):
+    """The line-vs-(line, column) reconciliation, MEASURED on the tree actually scanned.
+
+    This sentence used to be a literal reading "measured on this tree, 11 distinct
+    (line, column) sites and 0 lines carrying more than one, so the count here is
+    exact". It was measured once, on a tree with 11 sites, and then printed verbatim on
+    every run of every tree. HORUS read it on a tree of 13 (#549) and this seat read it
+    on a tree of 14; the word "measured" was doing work nothing in the run performed.
+    A verdict needs something to have been read, and so does a claim standing beside it.
+    """
+    if pairs == total and not collapsed:
+        return (' MEASURED on the tree just scanned, not asserted: %d distinct (line, column) '
+                'site(s) over %d distinct line(s), 0 lines carrying more than one, so the '
+                'count above is EXACT for this tree.' % (pairs, total))
+    where = ', '.join('%s:%d carries %d' % (rel, ln, n) for rel, ln, n in sorted(collapsed))
+    return (' MEASURED on the tree just scanned: %d distinct (line, column) site(s) over %d '
+            'distinct line(s) -- they DISAGREE, so the count above is a FLOOR and not exact '
+            'on this tree. Lines carrying more than one read: %s.' % (pairs, total, where))
+
+
 def main(argv):
     if len(argv) < 2:
         return refuse('no root given. usage: python3 -I tools/stream_tail_verdict.py <repo-root>')
@@ -602,6 +629,10 @@ def main(argv):
         return refuse('no tracked .py file under %s, so nothing was scanned' % root)
 
     deciding, escaping, reporting, read = [], [], [], 0
+    # The collapse audit, measured per module and summed, never asserted. `pairs` counts
+    # distinct (line, column) tail subscripts on the lines that entered the population;
+    # `collapsed` names every line that carries more than one of them.
+    pairs, collapsed = 0, []
     for f in files:
         rel = f.relative_to(root).as_posix()
         try:
@@ -617,6 +648,14 @@ def main(argv):
         read += 1
         s = Scan(rel)
         s.visit(tree)
+        per_line = {}
+        for ln, col in s.tail_sites:
+            if ln in s.tails:
+                per_line.setdefault(ln, set()).add(col)
+        pairs += sum(len(c) for c in per_line.values())
+        for ln in sorted(per_line):
+            if len(per_line[ln]) > 1:
+                collapsed.append((rel, ln, len(per_line[ln])))
         for line in sorted(s.tails):
             if line in s.deciding:
                 deciding.append((rel, line))
@@ -663,7 +702,8 @@ def main(argv):
           'class body\'s bindings, since a bare name there does not resolve through the '
           'class namespace, while a nested function does inherit its enclosing function. A '
           'comprehension counts as stream lines only if it iterates a stream AND its output '
-          'mentions a target name. A site is identified by its LINE, not by line and column, so two tail reads on one line would collapse into one: measured on this tree, 11 distinct (line, column) sites and 0 lines carrying more than one, so the count here is exact.')
+          'mentions a target name. A site is identified by its LINE, not by line and column, so two tail reads on one line '
+          'collapse into one entry.' + _collapse_sentence(total, pairs, collapsed))
     print('RESULT=%s' % ('DECIDERS_PRESENT' if deciding else
                         'UNDECIDED_PRESENT' if escaping else 'NONE_DECIDE'))
     print('The decider count is a FLOOR, not a total: a tail returned or yielded to a '

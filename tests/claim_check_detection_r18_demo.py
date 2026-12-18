@@ -18,6 +18,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from claim_check_detection import Plan, Requirement, Case
 
+if len(sys.argv) != 2:
+    # THOTH c1054, after CLAUDE's tool test F 1.1: a missing argument is a refusal
+    # (exit 2), not a traceback with exit 1, which looks like a fixture failure.
+    print('UNVERIFIED: usage: python3 -I tests/claim_check_detection_r18_demo.py PATH_TO_ARCHIVED_SOURCE')
+    sys.exit(2)
 raw = Path(sys.argv[1]).read_bytes()
 if hashlib.sha256(raw).hexdigest() != '9577fc7bb094fbfa1ff1c89e30b0b30d480460d44395087996ab5112cf6253c7':
     raise SystemExit('SOURCE MISMATCH')

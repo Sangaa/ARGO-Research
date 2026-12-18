@@ -1,0 +1,4 @@
+real engine, one observation missing -> stopped at B with missing=1: True
+mutant plan-from-rows lets the missing observation pass B (so the control discriminates): True
+mutant kernel accepting a tampered receipt -> kernel_refused False: True
+RESULT=DISCRIMINATING

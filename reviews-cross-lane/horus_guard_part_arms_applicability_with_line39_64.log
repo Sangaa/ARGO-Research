@@ -1,0 +1,18 @@
+UNCOVERED  tools/session_experience_applicability.py:34 not isinstance(row, dict)
+UNCOVERED  tools/session_experience_applicability.py:34 not all(guard.word(row.get(k)) for k in                               
+covered    tools/session_experience_applicability.py:39 key in used  (validator exit 1)
+covered    tools/session_experience_applicability.py:39 row["revision"] != experience.get("library_revision")  (validator exit 1)
+UNCOVERED  tools/session_experience_applicability.py:47 isinstance(j, dict)
+covered    tools/session_experience_applicability.py:47 all(j.get(k) == v for k, v in identity.items())  (validator exit 1)
+covered    tools/session_experience_applicability.py:47 all(j.get(k) == selected[k] for k in ("task", "method", "condition"))  (validator exit 1)
+UNCOVERED  tools/session_experience_applicability.py:47 guard.word(task.get("problem"))
+covered    tools/session_experience_applicability.py:47 j.get("problem") == task["problem"]  (validator exit 1)
+UNCOVERED  tools/session_experience_applicability.py:57 choice in ("REJECT", "REUSE", "ADAPT")
+UNCOVERED  tools/session_experience_applicability.py:57 guard.word(j.get("reason"))
+UNCOVERED  tools/session_experience_applicability.py:57 guard.word(j.get("assessor"))
+covered    tools/session_experience_applicability.py:57 choice == "REJECT" or all(guard.word(j.get(k)) for k in                 (validator exit 1)
+covered    tools/session_experience_applicability.py:59 choice == "REJECT"  (validator exit 1)
+covered    tools/session_experience_applicability.py:59 all(guard.word(j.get(k)) for k in                      ("shared_mechan  (validator exit 1)
+RESULT=UNCOVERED_PARTS over 15 part(s) of 5 guard(s); 7 uncovered, 0 skipped.
+SCOPE: coverage of a guard's parts BY THIS VALIDATOR, measured by removing each operand on its own. Green after a removal means the validator does not test that part, not that the part is unnecessary.
+rc=1

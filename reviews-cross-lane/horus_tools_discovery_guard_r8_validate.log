@@ -1,0 +1,16 @@
+ARM CARRY R7 validator against R8: rc 1, ARMS FAIL M7 (51 of 52), failing arms: M7 -> PASS
+ARM X1 pytest-style function appended to a passing module (ARGO X1), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM X10 X1 fixture, merged R7: RESULT PASS, ARGO's finding: rc 0 expected 0, reason lines as required -> PASS
+ARM X2 new module, passing TestCase plus failing function (ARGO X2), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM X20 X2 fixture, merged R7: RESULT PASS: rc 0 expected 0, reason lines as required -> PASS
+ARM X2c X2 without the TestCase (ARGO control): EMPTY first, 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM C1 failing TestCase method in the X1 file (ARGO control), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM Y1 extra test is class TestY(object), 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM Y3 extra test is async def test_y, 3.12: rc 1 expected 1, reason lines as required -> PASS
+ARM Y2 a test* name imported, not defined: no false FAIL, 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM Y4 class TestMix(Base), Base a plain local class: the stated limit (a false PASS), 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM M8 X1 fixture, R8 with its UNCOLLECTED branch disabled: RESULT PASS, so X1 can fail: rc 0 expected 0, reason lines as required -> PASS
+ARM A untouched, 3.12: rc 0 expected 0, reason lines as required -> PASS
+ARM H untouched, 3.11: rc 0 expected 0, reason lines as required -> PASS
+ARM X1_11 X1 under 3.11: rc 1 expected 1, reason lines as required -> PASS
+ARMS PASS (15 of 15)

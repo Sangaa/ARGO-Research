@@ -1,4 +1,7 @@
 """Changed-path probes on the local candidate only; no real provider or worker."""
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent))  # runs under python3 -I
 import json, sqlite3, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch

@@ -1,0 +1,11 @@
+survivors 0453Z(main 7d919f9b)=28  now(main 75760bd7)=21
+NEWLY KILLED:
+   ('session_cycle_guard', 106, 'not any(key == (x["task"], x["condition"], x["method"]) for x in choices())') killers= ['test_session_receipt_decision.py']
+   ('session_decision', 120, 'checked["status"] in ("VIOLATION", "STOP_RECORDED")') killers= ['test_session_receipt_decision.py']
+   ('session_decision', 163, 'out.get("receipt_reconciliation")') killers= ['test_session_receipt_decision.py']
+   ('session_decision', 165, 'out["status"] != "RESOLVE_OUTCOME"') killers= ['test_session_receipt_decision.py']
+   ('session_receipt_review', 16, 'not isinstance(claims, dict)') killers= ['test_session_receipt_review.py']
+   ('session_receipt_review', 19, 'not set(claims) <= attempts.keys()') killers= ['test_session_receipt_review.py']
+   ('session_receipt_review', 34, 'path.is_symlink()') killers= ['test_session_receipt_review.py']
+NEW SURVIVORS: []
+mutant set changed: []

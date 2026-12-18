@@ -130,7 +130,12 @@ def main(argv):
     for lane, n in lanes.most_common():
         print('   %-36s %3d' % (lane, n))
     own = [f for v in blind.values() for f in v if 'claude_' in Path(f).name]
-    say(True, "of the blind files, this seat's own review scripts", '%d' % len(own))
+    # This was say(True, ...) -- a verdict row asserting a PASS over what is
+    # only a count, flagged U8 by unfailable_assertions on 2026-12-18 and the
+    # single flag over 308 files. Nothing here is being tested, so the repair
+    # is not to invent a condition for the verdict: it is to stop calling a
+    # datum a verdict. Printed as the number it is.
+    print("   of the blind files, this seat's own review scripts: %d" % len(own))
 
     print('== 3. driven arms ==')
     tmp = Path(tempfile.mkdtemp())

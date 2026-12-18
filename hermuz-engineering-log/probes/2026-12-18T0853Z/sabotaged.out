@@ -1,0 +1,61 @@
+ENGINE: ENGINE_RECOVERY_RUNTIME git-blob 669bb07ff026e61d8b3cf3c5227c27fe48e302b6
+NONE  house               lines=None engine=None      kernel=None                               DRIVER_FAILED
+K0    house               lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . recover crashed: ngine_recovery/interrupt_probe.py", line 150, in execute
+    r.prepare_effect(claim, EID, {"append": EID}, now + 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/sabotaged.py", line 103, in prepare_effect
+    raise RuntimeError("sabotage")
+RuntimeError: sabotage
+
+K1    house               lines=0 engine=RECONCILE kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=None
+        . no effect intent and RECONCILE: no API releases it
+K2    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K3    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K4    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K5    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K6    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K7    house               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K0    naive               lines=1 engine=ABSENT    kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K1    naive               lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K2    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K3    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K4    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K5    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K6    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K7    naive               lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K0    receipt_absence     lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . recover crashed: ngine_recovery/interrupt_probe.py", line 150, in execute
+    r.prepare_effect(claim, EID, {"append": EID}, now + 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/sabotaged.py", line 103, in prepare_effect
+    raise RuntimeError("sabotage")
+RuntimeError: sabotage
+
+K1    receipt_absence     lines=0 engine=RECONCILE kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=None
+        . no effect intent and RECONCILE: no API releases it
+K2    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K3    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K4    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K5    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K6    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K7    receipt_absence     lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K0    skip_kernel_settle  lines=0 engine=ABSENT    kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K1    skip_kernel_settle  lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K2    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K3    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K4    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K5    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K6    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+K7    skip_kernel_settle  lines=None engine=None      kernel=None                               HALT_NOT_REACHED
+STOP GATE: clean run did not produce one effect -> UNVERIFIED

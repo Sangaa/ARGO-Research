@@ -1,0 +1,11 @@
+subject probe.py blob 8ea470e1dd00fbce27eff74f5ef27bd3cf480a01
+judge check_probes_can_fail.py blob bee5be92211d3647751fab6125fa2dd057d20320 (object store, git redirect variables dropped)
+ARM A0 unmutated probe: rc 0, stdout equals probe.log
+ARM Ma no stderr check: rc 1, KILLED, predicted KILLED -> AS PREDICTED
+ARM Mb first verdict line instead of exactly one: rc 1, KILLED, predicted KILLED -> AS PREDICTED
+ARM Mc PASS without rc 0: rc 0, SURVIVED, predicted SURVIVED -> AS PREDICTED (UNGUARDED part)
+ARM Md1 FAIL without rc 1: rc 1, KILLED, predicted KILLED -> AS PREDICTED
+ARM Md2 FAIL count may be 0: rc 0, SURVIVED, predicted SURVIVED -> AS PREDICTED (UNGUARDED part)
+ARM Me UNVERIFIED without rc 2: rc 0, SURVIVED, predicted SURVIVED -> AS PREDICTED (UNGUARDED part)
+UNGUARDED parts: Mc, Md2, Me
+RESULT AS PREDICTED

@@ -1,0 +1,18 @@
+ok   same              expected 0 got 0
+ok   broken            expected 1 got 1
+ok   weakened          expected 1 got 1
+ok   semantic          expected 0 got 0
+ok   semantic_nomerge  expected 1 got 1
+ok   base_red          expected 2 got 2
+ok   zero              expected 2 got 2
+ok   expr              expected 2 got 2
+ok   conflict          expected 2 got 2
+ok   checkout          expected 0 got 0
+BASE GREEN (10/10)
+M_head_workflow: red=['semantic_nomerge', 'weakened']
+M_no_merge: red=['semantic']
+M_ignore_exit: red=['broken', 'semantic_nomerge', 'weakened']
+M_zero_is_parity: red=['zero']
+M_base_red_ok: red=['base_red']
+MUTATIONS_CAUGHT=5/5
+CI_PARITY_CONTROLS=PASS

@@ -249,6 +249,35 @@ def main() -> int:
     if not ok:
         bad.append('wholly unreadable file passed')
 
+    # Two arms for MAAT's finding of 2026-12-18 (Research #561 tool test, routed
+    # to CLAUDE). The CLI used to invent the author 'unknown-component' when none
+    # was given, so a seat's report about itself was weighed against a placeholder
+    # and printed PASS with exit 0; and the observer/author comparison was
+    # case-sensitive, so observer MAAT against author `maat` was weighed as two
+    # separate parties. Both arms go red if either repair is reverted.
+    (d / 'selfreport.json').write_text(
+        '[{"observed_by":"MAAT","outcome":"the runtime recovered",'
+        '"authoritative":true,"evidence_id":"E1"}]', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'selfreport.json')],
+                       capture_output=True, text=True, timeout=120)
+    ok = (r.returncode == 2 and 'UNVERIFIED' in r.stdout
+          and 'unknown-component' not in r.stdout
+          and 'SELF_OBSERVATION=PASS' not in r.stdout)
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'a file with no author named is refused, not given one',
+                                  r.returncode))
+    if not ok:
+        bad.append('missing author answered with an invented one')
+
+    r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'selfreport.json'),
+                        'maat'], capture_output=True, text=True, timeout=120)
+    ok = r.returncode == 1 and 'SELF_REPORTED' in r.stdout
+    print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL',
+                                  'observer MAAT and author maat are one party, not two',
+                                  r.returncode))
+    if not ok:
+        bad.append('case difference hid a self-report')
+
     # A partial refusal must still reach a verdict, over the honest
     # denominator, and must say how much it could not read. Refusing here too
     # would be the opposite error: a real overclaim going unreported.

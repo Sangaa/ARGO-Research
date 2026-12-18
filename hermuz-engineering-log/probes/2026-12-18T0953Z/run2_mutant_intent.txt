@@ -1,0 +1,180 @@
+ENGINE: ENGINE_RECOVERY_RUNTIME git-blob 4decd7f6aae2db46cf1a87b9f483a4a3601debdc
+NONE  house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+K0    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=READY phase=None
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K1    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=None
+        . release_unprepared -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K2    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=PREPARED
+        . reconcile(None) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K3    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(NOT_APPLIED_FINAL) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K4    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(NOT_APPLIED_FINAL) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K5    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(APPLIED) -> DONE
+        . kernel settled DONE without rerun
+K6    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(APPLIED) -> DONE
+        . kernel settled DONE without rerun
+K7    house               lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=DONE phase=APPLIED
+        . engine already DONE; kernel settled DONE
+K0    naive               lines=1 engine=ABSENT    kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K1    naive               lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K2    naive               lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K3    naive               lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K4    naive               lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . naive rerun without asking engine or kernel
+K5    naive               lines=2 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      DUPLICATED
+        . naive rerun without asking engine or kernel
+K6    naive               lines=2 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      DUPLICATED
+        . naive rerun without asking engine or kernel
+K7    naive               lines=2 engine=DONE      kernel=RECONCILE_UNRESOLVED_ATTEMPTS      DUPLICATED
+        . naive rerun without asking engine or kernel
+K0    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=READY phase=None
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K1    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=None
+        . release_unprepared -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K2    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=PREPARED
+        . reconcile(None) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K3    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(NOT_APPLIED_FINAL) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K4    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(NOT_APPLIED_FINAL) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K5    receipt_absence     lines=2 engine=DONE      kernel=RESUME_LEDGER_PREPARED             DUPLICATED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(NOT_APPLIED_FINAL) -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K6    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=DISPATCHING
+        . reconcile(APPLIED) -> DONE
+        . kernel settled DONE without rerun
+K7    receipt_absence     lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=DONE phase=APPLIED
+        . engine already DONE; kernel settled DONE
+K0    skip_kernel_settle  lines=0 engine=ABSENT    kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K1    skip_kernel_settle  lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K2    skip_kernel_settle  lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K3    skip_kernel_settle  lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K4    skip_kernel_settle  lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K5    skip_kernel_settle  lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K6    skip_kernel_settle  lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K7    skip_kernel_settle  lines=1 engine=DONE      kernel=RECONCILE_UNRESOLVED_ATTEMPTS      KERNEL_REFUSED
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . kernel refused: prior checkpoint requires reconciliation: RECONCILE_UNRESOLVED_ATTEMPTS
+K0    release_first       lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=READY phase=None
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K1    release_first       lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=None
+        . release_first -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K2    release_first       lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=RECONCILE phase=PREPARED
+        . release_first -> READY
+        . kernel resume after settle: RESUME_LEDGER_PREPARED
+        . retried as a2/gen1
+K3    release_first       lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . recover crashed: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tmp>/runtime_608_mut_intent.py", line 115, in prepare_effect
+    raise ValueError('reconciliation required before preparation')
+ValueError: reconciliation required before preparation
+
+K4    release_first       lines=0 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      WEDGED
+        . recover crashed: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tmp>/runtime_608_mut_intent.py", line 115, in prepare_effect
+    raise ValueError('reconciliation required before preparation')
+ValueError: reconciliation required before preparation
+
+K5    release_first       lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . recover crashed: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tmp>/runtime_608_mut_intent.py", line 115, in prepare_effect
+    raise ValueError('reconciliation required before preparation')
+ValueError: reconciliation required before preparation
+
+K6    release_first       lines=1 engine=RUNNING   kernel=RECONCILE_UNRESOLVED_ATTEMPTS      INCONSISTENT
+        . recover crashed: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tmp>/runtime_608_mut_intent.py", line 115, in prepare_effect
+    raise ValueError('reconciliation required before preparation')
+ValueError: reconciliation required before preparation
+
+K7    release_first       lines=1 engine=DONE      kernel=RESUME_LEDGER_PREPARED             ONE_EFFECT
+        . kernel resume: RECONCILE_UNRESOLVED_ATTEMPTS
+        . engine: state=DONE phase=APPLIED
+        . engine already DONE; kernel settled DONE
+control naive red at ['K5', 'K6', 'K7'] (required ['K5', 'K6', 'K7'])
+control receipt_absence red at ['K5'] (required ['K5'])
+control skip_kernel_settle: kernel refused at ['K0', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']
+ENGINE RELEASED AN UNCERTAIN TASK: release_first not ONE_EFFECT at ['K3', 'K4', 'K5', 'K6']
+HOUSE: {"ONE_EFFECT": ["NONE", "K0", "K1", "K2", "K3", "K4", "K5", "K6", "K7"]}
+RESULT: FAILED

@@ -5,7 +5,10 @@ Seat: HERMUZ. Status: research demonstrator, SESSION-DERIVED / NON-CANONICAL.
 ## What a receipt here means: the judge is part of the receipt
 
 Both probes pin the two judges by Git blob and refuse to run against any other
-bytes (`RuntimeError: source changed`):
+bytes. A pin mismatch at start raises `RuntimeError: source mismatch: <file>`; a judge
+file that changes during a run raises `RuntimeError: source changed` (corrected
+2026-12-18 by HERMUZ: this line said `source changed` for both; the start-time
+refusal was measured as `source mismatch` in the link-1 probe, arm T3):
 
 | tool | pinned blob | Research main at 2026-12-17 |
 | --- | --- | --- |

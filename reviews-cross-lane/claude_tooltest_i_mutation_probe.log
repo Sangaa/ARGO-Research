@@ -1,0 +1,39 @@
+BASELINE tests/experience_transfer_check_R01.py -> exit=0
+[ALIVE] E01 source card blob/id binding not checked -- exit=0
+[ALIVE] E02 consuming artifact blob not checked -- exit=0
+[ALIVE] E03 git blob identity recomputation dropped -- exit=0
+[ALIVE] E04 unknown reuse stage accepted -- exit=0
+[ALIVE] E05 unknown outcome accepted -- exit=0
+[KILL ] E06 RETRIEVED may carry an artifact and an applied outcome -- exit=1
+[ALIVE] E07 consuming artifact record need not equal the claimed record -- exit=0
+[KILL ] E08 per-field artifact binding dropped -- exit=1
+[ALIVE] E09 result evidence may be the same artifact as the application -- exit=0
+[ALIVE] E10 INDEPENDENTLY_VALIDATED needs no review reference -- exit=0
+[KILL ] E11 tool emits an independent-validation pass -- exit=1
+[ALIVE] E12 result evidence need not be bound in the artifact -- exit=0
+[ALIVE] E13 reuse context (consumer/problem/limitations) not required -- exit=0
+[ALIVE] E14 result evidence blob not checked -- exit=0
+[ALIVE] E15 ls-tree may match more or fewer than one file -- exit=0
+[ALIVE] E16 application needs no changed action -- exit=0
+[KILL ] E17 UNVERIFIED exits 0 instead of 2 -- exit=1
+[ALIVE] E18 path traversal / absolute path accepted -- exit=0
+[ALIVE] E19 revision need not be a full commit OID -- exit=0
+[ALIVE] E20 tree entry mode/kind/name not checked -- exit=0
+
+applied=20 killed=4 survived=16 skipped=0
+  SURVIVOR E01 source card blob/id binding not checked
+  SURVIVOR E02 consuming artifact blob not checked
+  SURVIVOR E03 git blob identity recomputation dropped
+  SURVIVOR E04 unknown reuse stage accepted
+  SURVIVOR E05 unknown outcome accepted
+  SURVIVOR E07 consuming artifact record need not equal the claimed record
+  SURVIVOR E09 result evidence may be the same artifact as the application
+  SURVIVOR E10 INDEPENDENTLY_VALIDATED needs no review reference
+  SURVIVOR E12 result evidence need not be bound in the artifact
+  SURVIVOR E13 reuse context (consumer/problem/limitations) not required
+  SURVIVOR E14 result evidence blob not checked
+  SURVIVOR E15 ls-tree may match more or fewer than one file
+  SURVIVOR E16 application needs no changed action
+  SURVIVOR E18 path traversal / absolute path accepted
+  SURVIVOR E19 revision need not be a full commit OID
+  SURVIVOR E20 tree entry mode/kind/name not checked

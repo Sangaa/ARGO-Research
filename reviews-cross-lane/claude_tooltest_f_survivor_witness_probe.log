@@ -1,0 +1,33 @@
+========================================================================
+M16  guard: `if not regions: raise ValueError("no required regions")`
+  witness: a plan with no requirements and no cases, no observations
+  original : REJECTED_AT_PLAN(ValueError: no required regions)
+  mutated  : PASS_DECLARED_FIXTURES exit=0 regions=0
+========================================================================
+M21  guard: `case outside declared regions`
+  witness: three declared cases, one on a misspelt region 'sigg',
+           and that one is observed WRONG (expected True, observed False)
+  original : REJECTED_AT_PLAN(ValueError: case outside declared regions)
+  mutated  : PASS_DECLARED_FIXTURES exit=0 regions=1
+========================================================================
+M14  guard: duplicate requirement region
+  witness: region 'sig' required twice, once at +1/-1 and once at +5/-5
+  original : REJECTED_AT_PLAN(ValueError: empty or duplicate requirement region)
+  mutated  : UNSATISFIABLE_PLAN exit=1 regions=2
+========================================================================
+M08  condition: `not r.support_ok` inside the INCOMPLETE_FIXTURES test
+  claim under test: NO input distinguishes the two. Exhaustive bounded search.
+  inputs compared: 25992; disagreements: 0
+  -> NO WITNESS in this bounded space: the condition is redundant here, not a gap
+
+[ok  ] M16 empty plan rejected at construction: observed=True expected=True
+[ok  ] M16 mutant certifies the empty plan: observed=True expected=True
+[ok  ] M21 misspelt region rejected at construction: observed=True expected=True
+[ok  ] M21 mutant passes while a wrongly observed case vanishes: observed=True expected=True
+[ok  ] M14 duplicate region rejected at construction: observed=True expected=True
+[ok  ] M14 mutant certifies the duplicated plan: observed=True expected=True
+[ok  ] M08 has no witness in the bounded space: observed=True expected=True
+[ok  ] M08 bounded space was actually searched: observed=True expected=True
+
+SURVIVOR_WITNESSES=PASS (8/8)
+SCOPE: three guards present in the tool and unpinned by its shipped suite, plus one condition shown redundant over a bounded input space. Says nothing about guards not listed here.

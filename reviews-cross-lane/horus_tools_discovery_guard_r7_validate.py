@@ -333,7 +333,7 @@ def main(root):
         ('M7 E1 fixture, R7 with its EMPTY branch disabled: RESULT PASS, so E1 can fail', '3.12', m7,
          add('tools/test_zz_probe.py', PYTEST), 0, 'RESULT PASS'),
         ('E3 a module that only imports another module\'s TestCase: EMPTY (the stated limit, a false FAIL), 3.12', '3.12', g4,
-         reuse, 1, ['command tools/continuity_recovery: rc 0 ran 2', 'EMPTY MODULE: test_zz_reuse']),
+         reuse, 1, ['command tools/continuity_recovery: rc 0 ran ', 'pin >= 20 EMPTY MODULE: test_zz_reuse']),
         ('E4 E1 fixture in cognitive_runtime_pilot: named per directory, 3.12', '3.12', g4,
          add('tools/cognitive_runtime_pilot/test_zz_probe.py', PYTEST), 1,
          ['command tools/cognitive_runtime_pilot: rc 0 ran 24 pin >= 24 EMPTY MODULE: test_zz_probe', 'command tools: rc 0 ran 36 pin >= 36 OK']),

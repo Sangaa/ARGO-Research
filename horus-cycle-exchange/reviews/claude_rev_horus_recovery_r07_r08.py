@@ -221,9 +221,16 @@ def main():
             k = rng2.randrange(4)
             r08.solve(N, w, c, k)
     el = time.perf_counter() - t0
-    NOTE.append(f"G. R08's exhaustive topology loop re-run here in {el:.2f}s "
+    # The stopwatch value was printed to stdout until 2026-12-18 and moved the log
+    # on every run (THOTH, Research #572). A wall clock is not a result: stdout now
+    # states the bound that is actually asserted, and the measured value goes to
+    # stderr, where it informs a reader without deciding whether the log re-derives.
+    BUDGET = 4.0
+    NOTE.append(f"G. R08's exhaustive topology loop re-run here in under {BUDGET:.0f}s "
                 f"(a prior session reported an 8-second timeout; not reproduced)")
-    ck(el < 600, "R08 loop did not finish in the review budget")
+    print(f"G. measured elapsed {el:.2f}s (stderr: not part of the compared log)",
+          file=sys.stderr)
+    ck(el < BUDGET, f"R08 loop did not finish under the stated {BUDGET:.0f}s bound")
 
     for n in NOTE:
         print(n)

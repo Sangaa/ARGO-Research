@@ -339,6 +339,15 @@ jobs:
       - name: the unfailable-detector scope arms must hold
         run: python3 tools/check_unfailable_validate_scope_arm.py
 
+      # The probe guard's zero-probe rule (2026-12-18, from THOTH's #422
+      # consumer-side finding) must stay held in BOTH directions: removing it
+      # turns four validator rows green-to-red, and writing it too wide -- firing
+      # on any module rather than on an empty probe population -- is caught by
+      # the two mixed-population rows. Without this step the validator proves
+      # only that the rule is satisfied today, not that it is load-bearing.
+      - name: the probe guard's zero-probe rule must be load-bearing
+        run: python3 tools/check_probes_can_fail_validate_vacuity_arm.py
+
       - name: the provenance-declaration arms must hold
         run: python3 tools/review_provenance_declared_arms.py
 
@@ -353,6 +362,45 @@ jobs:
       # earning its place rather than the wiring being a one-off chore.
       - name: the stream-tail verdict checker must itself discriminate
         run: python3 tools/stream_tail_verdict_validate.py
+
+      # Both arrived on main in the merges of 2026-12-18 and the census went
+      # red the same hour. Wired here so a checker that nothing runs cannot
+      # sit on main unnoticed: an unrun checker proves nothing.
+      - name: the negation-marker checker must itself discriminate
+        run: python3 tools/negation_substring_markers_validate.py
+
+      - name: the verdict-only comparison checker must itself discriminate
+        run: python3 tools/verdict_only_comparison_validate.py
+
+      # Triage for the 88 the first repository-wide sweep reported: it must
+      # keep telling a validator that objected from a validator that could
+      # not run. Both of its must-fail arms delete exactly that control.
+      - name: the uncovered-guard effect probe must itself discriminate
+        run: python3 tools/uncovered_guard_effect_validate.py
+
+      # Added after a guard reached live main pinned shut by an accident of
+      # tooling -- check_rerun_stability.py:206, `if (nondet) and False:` --
+      # and all twenty-three validators here stayed green over it. This is the
+      # one step in the gate that would have gone red.
+      - name: no guard in the repository may stand switched off
+        run: python3 tools/no_disabled_guards.py tools
+
+      - name: the disabled-guard detector must itself discriminate
+        run: python3 tools/no_disabled_guards_validate.py
+
+      # Arrived on main from another seat's merge and nothing ran it.
+      - name: the condition-attribution checker must itself discriminate
+        run: python3 tools/condition_attribution_validate.py
+
+      # Arrived with #588 and nothing ran it.
+      - name: the guard-part arms checker must itself discriminate
+        run: python3 tools/guard_part_arms_validate.py
+
+      # unfailable_assertions.py is named in 26 merged PRs and 27 review
+      # records -- the most leaned-on tool in the house -- and until
+      # 2026-12-18 nothing checked that it can do what it claims.
+      - name: the unfailable-assertion detector must itself discriminate
+        run: python3 tools/unfailable_assertions_validate.py
 
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source

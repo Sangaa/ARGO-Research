@@ -113,9 +113,23 @@ print()
 print("=" * 86)
 print(f"TOTAL FAILURES ACROSS ALL EXTENSIONS: {tot}")
 print("=" * 86)
+# Until 2026-12-18 `tot` was printed and branched on and the run exited 0
+# either way, so a counterexample would have been reported to a caller as
+# success. Found by tools/check_probes_can_fail.py over the review population
+# (#594). The count now reaches the exit code; the numbers above are unchanged.
+if tot:
+    print()
+    print(f"RESULT=COUNTEREXAMPLE -- {tot} failure(s) above. The formula does "
+          f"NOT survive every direction pushed here, so the scope wording must "
+          f"not be widened on this run.")
+    raise SystemExit(1)
 if tot == 0:
     print("No counterexample. The formula survives every direction I pushed it,")
     print("including non-monotone arrivals -- the case their stated scope permits")
     print("and their grid never tested. That is a strictly stronger empirical")
     print("footing than the record claims, and the claim's scope wording can now")
     print("match what has actually been checked.")
+
+print()
+print("RESULT=SURVIVES -- 0 failures across every extension swept here.")
+raise SystemExit(0)

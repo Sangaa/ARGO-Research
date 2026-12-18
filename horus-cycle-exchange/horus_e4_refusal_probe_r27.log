@@ -1,0 +1,8 @@
+baseline: rc=0 tests=7 non_ok={} -> AS_FROZEN
+archived_raise_restored: rc=1 tests=7 non_ok={'test_typed_terminal_refusal_no_search_no_worker_survives_reopen': 'ERROR'} -> AS_FROZEN
+enqueue_guard_removed: rc=1 tests=7 non_ok={'test_enqueue_refuses_before_any_write': 'FAIL'} -> AS_FROZEN
+boundary_check_removed: rc=1 tests=7 non_ok={'test_refusal_after_dispatch_boundary_is_refused': 'FAIL'} -> AS_FROZEN
+token_not_cleared: rc=1 tests=7 non_ok={'test_typed_terminal_refusal_no_search_no_worker_survives_reopen': 'FAIL'} -> AS_FROZEN
+both_lease_fences_removed: rc=1 tests=7 non_ok={'test_lease_expired_between_claim_and_refusal_is_stale_and_writes_nothing': 'FAIL', 'test_replaced_token_is_stale_and_writes_nothing': 'FAIL'} -> AS_FROZEN
+X_unrelated_crash_in_run: rc=1 tests=7 non_ok={'test_typed_terminal_refusal_no_search_no_worker_survives_reopen': 'ERROR'} -> AS_FROZEN
+RESULT ALL_AS_FROZEN

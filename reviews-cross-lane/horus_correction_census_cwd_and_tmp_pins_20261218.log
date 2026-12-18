@@ -1,0 +1,11 @@
+C1 AS_FROZEN | rc 0, scanned>0 True
+C2 AS_FROZEN | rc 0, stdout identical to C1 True
+C3 AS_FROZEN | rc 2
+M1 AS_FROZEN | rc 0, scanned 0 True
+P1 AS_FROZEN | rc 0, stdout == probe.log[3:] True
+P2 AS_FROZEN | rc 1
+P3 AS_FROZEN | rc 0, == POST-GATE body True, first 4 == first section True
+M2 AS_FROZEN | rc 0, stdout differs from log True
+NOTE polygon-lattice-walks/R16/local-limit-transfer/probe.py: record pin 1fb9f80d42e4... is not the committed 318aedb70495...; the committed bytes reproduce the recorded stdout (P1/P3).
+NOTE polygon-lattice-walks/reviews/horus_r19_m5_planned_n_2026-12-02.py: record pin 802ef866a4f6... is not the committed ab45ce9fd28f...; the committed bytes reproduce the recorded stdout (P1/P3).
+RESULT ALL_AS_FROZEN (8 of 8)

@@ -108,5 +108,40 @@ class ReceiptDecision(unittest.TestCase):
         self.assertEqual(self.decision()[1]["status"], "RESOLVE_OUTCOME")
 
 
+    # HERMUZ tool test C (Research #571): three guards in session_decision
+    # whose removal no test noticed. Each case holds every other input valid
+    # and pins the exact status, exit code and next_decision.
+    def blocked_single_method(self):
+        self.ledger["tasks"] = [{"id": "A", "state": "READY", "condition": "h1",
+                                 "methods": ["python"], "evidence": ev("A")}]
+        self.outcome("BLOCKED")
+
+    def test_unverified_receipt_with_no_next_action_is_not_end(self):
+        # guard at session_decision.py:163 (`if out.get("receipt_reconciliation")`)
+        self.blocked_single_method()
+        code, out = self.decision({"a1": "0" * 64})
+        self.assertEqual(out["receipt_reconciliation"], ["a1"])
+        self.assertEqual(out["next_decision"], "RECONCILE_COMMAND_RECEIPTS_AND_TASK_EFFECT")
+        self.assertEqual((code, out["next"]), (1, None))
+
+    def test_unverified_receipt_status_is_reconcile_not_end(self):
+        # guard at session_decision.py:165 (`if out["status"] != "RESOLVE_OUTCOME"`):
+        # next_decision alone is set above it, so the status is pinned on its own.
+        self.blocked_single_method()
+        code, out = self.decision({"a1": "0" * 64})
+        self.assertEqual(out["status"], "RECONCILE_COMMAND_RECEIPTS")
+        self.assertNotEqual(out["status"], "END_OR_WAIT_CONSISTENT")
+        self.assertEqual(code, 1)
+
+    def test_violation_is_not_masked_by_a_done_outcome(self):
+        # guard at session_decision.py:120 (early return on VIOLATION/STOP_RECORDED)
+        self.outcome("DONE")
+        self.ledger["events"].append({"seq": 2, "kind": "attempt", "id": "a9",
+                                      "task": "ZZZ", "condition": "h1", "method": "python"})
+        code, out = self.decision()
+        self.assertEqual((code, out["status"]), (1, "VIOLATION"))
+        self.assertEqual(out["completion_evidence"], [])
+        self.assertNotIn("unverified_completion_attempts", out)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,6 @@
+covered    fx/subject.py:2 user is not None  (validator exit 1)
+covered    fx/subject.py:2 token == "ok"  (validator exit 1)
+covered    fx/subject.py:2 len(user) < 9  (validator exit 1)
+RESULT=EVERY_PART_COVERED over 3 part(s) of 1 guard(s); 0 uncovered, 0 skipped.
+SCOPE: coverage of a guard's parts BY THIS VALIDATOR, measured by removing each operand on its own. Green after a removal means the validator does not test that part, not that the part is unnecessary.
+rc=0

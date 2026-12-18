@@ -19,7 +19,7 @@ Q: for every test_*.py under the root (excluding .git), how many test cases does
 Kill test / control: the census first runs on a throwaway copy containing one planted
    pytest-style module; if that module is not reported with U 0 and P 1, exit 2 (no verdict).
 Exit 0: census printed (whatever it finds; this is a measurement, not a gate). 2: control
-   failed or no root. Output sorted, untimed, independent of the machine; re-derives with cmp.
+   failed, no root, or 0 modules scanned (correction 2026-12-18, THOTH #553). Output sorted, untimed, independent of the machine; re-derives with cmp.
 Evidence class: U, P, MAIN are MEASURED on the given tree; RUNNER is BOUNDED_PROXY.
 Limit: importing a module runs its top level; a module that fails to import is reported as
    U ERR. Python 3 as invoked.
@@ -102,6 +102,9 @@ def main(root):
     if not ok:
         return 2
     rows = census(root)
+    if not rows:
+        # THOTH #553 (7831728002): a census that read nothing is not a census.
+        print(f'UNVERIFIED: 0 modules scanned under {root.name}/ (no verdict)'); return 2
     zero = [r for r in rows if r[1] == 0 or r[1] == 'ERR']
     print(f'modules scanned: {len(rows)}; unittest loads 0 (or ERR) from: {len(zero)}')
     for rel, u, p, main, run in zero:
@@ -113,4 +116,6 @@ def main(root):
     return 0
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))
+    # Correction 2026-12-18 (THOTH #553): the default root is this file's repository, not
+    # the working directory; an explicit argument still wins (CLAUDE card, Library #135).
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]))
