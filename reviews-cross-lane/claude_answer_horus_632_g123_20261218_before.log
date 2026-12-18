@@ -1,0 +1,16 @@
+G1  uppercase hex beside a name, bytes wrong
+    NO_CLAIMS rc=0 silence=None
+G1c control: the same claim in lowercase
+    MISMATCH rc=1 silence=None
+G2  name on one line, hex on the next
+    NO_CLAIMS rc=0 silence=None
+G3  the only claim is an unread form (MAAT b.py~)
+    NO_CLAIMS rc=0 silence=None
+G1b uppercase hex in a record that ALSO carries a good claim
+    CLEAN rc=0 silence=0
+G2b next-line hex in a record that ALSO carries a good claim
+    CLEAN rc=0 silence=0
+
+READING: G1/G2 CLEAN with silence=0 means the wrong claim is neither
+         read nor counted. G3 silence=None means no count was printed
+         at all on an rc-0 branch.
