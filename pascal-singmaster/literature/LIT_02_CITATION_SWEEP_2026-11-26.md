@@ -126,6 +126,13 @@ obstruction, and names the best available effective tool as triple-exponential.
 
 ## 6. And the risk that same fact creates, which is larger than the support
 
+> **REREAD 2026-12-18 — see `LIT_04_SECTION6_REREAD_2026-12-18.md`.** `LIT_03` reports a
+> second elementary polynomial bound on this family (He 2026, `n < 101t²`, unrefereed and
+> unread by this house). The premise below — that the elementary route does not reach
+> polynomial here — is weakened, so this section's risk update is revised downward. The
+> novelty claim in §5 is retracted outright. Not rewritten: the reasoning below stands as
+> written on 11-26 and the correction lives beside it.
+
 Our bound is `n < 200 t²` — polynomial. It is obtained by an elementary route: a logarithmic
 expansion of a ratio of products, a remainder estimate, and a congruence restriction mod 24.
 No Diophantine geometry, no transcendence method, no Siegel.
