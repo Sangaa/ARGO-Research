@@ -388,6 +388,10 @@ jobs:
       - name: the disabled-guard detector must itself discriminate
         run: python3 tools/no_disabled_guards_validate.py
 
+      # Arrived on main from another seat's merge and nothing ran it.
+      - name: the condition-attribution checker must itself discriminate
+        run: python3 tools/condition_attribution_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
