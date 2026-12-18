@@ -357,6 +357,20 @@ jobs:
       - name: the uncovered-guard prober must itself discriminate
         run: python3 tools/uncovered_guards_validate.py
 
+      # Added 2026-12-18. This tool carries its own must-fail arms in --self-test
+      # (three UNVERIFIED exit-2 arms and one FLAGGED exit-1 arm, measured before
+      # wiring) and nothing ran them: it was named only in two lane reviews and the
+      # tool map, in no workflow step and in no test module. An unrun checker is not
+      # a checker, and this one guards the rebuild path that has already produced one
+      # false finding by hand, recorded in horus-cycle-exchange.
+      #
+      # tools/unrun_checkers.py did not catch it: that census reads name-reachability
+      # over its 35 CANDIDATES, and a tool whose arms live behind a --self-test flag
+      # inside the tool itself is not one of them. The gap is in the candidate set,
+      # not in the census -- recorded here because the next reader will ask.
+      - name: the pinned-package rebuilder's own arms must hold
+        run: python3 -I tools/rebuild_pinned_package.py --self-test
+
       # Merged in #525 and orphaned on arrival: tools/unrun_checkers.py went red
       # on main within hours of the previous wiring pass, which is the census
       # earning its place rather than the wiring being a one-off chore.
