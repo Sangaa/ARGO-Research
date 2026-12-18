@@ -1,0 +1,4 @@
+M0 original        as predicted  R01=0 R02=0
+M1 set-equality    as predicted  R01=0 R02=1 FAIL diagnostic mismatch: present-plus-duplicate
+M2 wrong pin       as predicted  R02=2 stdout=''
+ARMS PASS 3/3

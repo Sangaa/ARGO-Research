@@ -1,0 +1,28 @@
+1) tags that made the archived gate raise
+   non-ASCII        archived=RAISED:TypeError   guarded=UNAUTHENTICATED  ok
+   emoji            archived=RAISED:TypeError   guarded=UNAUTHENTICATED  ok
+   lone surrogate   archived=RAISED:TypeError   guarded=UNAUTHENTICATED  ok
+
+2) every verdict the archived gate already gave
+   360 combinations, 0 verdicts moved
+
+3) claim-validation precedence, against a tag that used to raise
+   missing field  guarded=INVALID          held
+   empty scope    guarded=INVALID          held
+   bool issued    guarded=INVALID          held
+   extra field    guarded=INVALID          held
+
+4) a str subclass carrying a valid tag
+   archived=UNAUTHENTICATED guarded=UNAUTHENTICATED same
+
+RESULT=ACCEPT_IN_SCOPE
+MEASURED by running both gates on the same inputs, at #405 head
+  37ed275e2e0b9222b29363cd136f231b6691ec50.
+SCOPE. The guard sanitises `tag`, which is the untrusted input, and
+  nothing else. Measured separately: `revoked` not iterable, `expected`
+  missing a field, `key` not bytes and `now` not a number each still
+  raise through the guard. Those four come from the house, not from the
+  request, so raising on them is a different risk class and arguably
+  right -- but "structured refusal" is a property of the tag path only,
+  not of the gate. This review says nothing about the separate R11
+  storage gap, and nothing about concurrency, which it did not test.

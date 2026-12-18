@@ -1,0 +1,15 @@
+module                                                         in CI    loader direct structure
+tools/authorization_recovery/test_hermuz_r10_tag_guard.py      NO       4      4      ok
+tools/authorization_recovery/test_hermuz_r11_storage_guard.py  NO       11     6      main@81 before TagComposition
+tools/authorization_recovery/test_hermuz_r12_checked.py        NO       5      5      ok
+tools/cognitive_runtime_pilot/test_integrated.py               NO       7      7      ok
+tools/cognitive_runtime_pilot/test_recovery.py                 NO       4      4      ok
+tools/cognitive_runtime_pilot/test_recovery_delta.py           NO       7      7      ok
+tools/cognitive_runtime_pilot/test_runtime.py                  NO       6      6      ok
+tools/continuity_recovery/test_hermuz_r31_identity.py          NO       9      9      ok
+tools/continuity_recovery/test_hermuz_r31_text_guard.py        NO       3      3      ok
+tools/test_house_closure_triage.py                             NO       11     11     ok
+tools/test_house_triage_delta.py                               NO       19     19     ok
+tools/test_triage_check_identity.py                            NO       4      4      ok
+tools/test_triage_decisions.py                                 NO       2      2      ok
+modules 13, tests by loader 92, named in a workflow step 0, main-before-tests 1

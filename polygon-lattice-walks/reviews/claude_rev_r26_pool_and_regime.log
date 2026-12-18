@@ -1,0 +1,18 @@
+subject: /home/claude/argo-research/polygon-lattice-walks/R26
+python:  3.13.18
+
+[PASS] 1 R26 probe reproduces -- exit 0, stdout byte-identical=True, stderr 0 B, python 3.13.18
+[PASS] 2 quarter bound holds on pools of size 4-7 -- 16,000 pools over 35 half-integer points, exact; k=4:1734 suboptimal, k=5:2119 suboptimal, k=6:2512 suboptimal, k=7:2818 suboptimal; violations 0, g<d 0
+[PASS] 3 R26's chain 2R^2+Rd is attained, not slack -- 4 Pythagorean radii x 3 shrink factors, g^2 equals the exact construction value in all 12 (mismatches 0); slack falls monotonically toward 0 as the first choice tends to norm R (e.g. R=5: 31/4, 3199/40000, 319999/400000000)
+[PASS] 4 refined floor 1/(2u*) exceeds 1/4 for every tau>0 -- 8 rational tau; both Q[sqrt] identities exact and the strict inequality exact in 8/8; tau->0 sends u*->2 and the floor to exactly 1/4
+[PASS] 5 the 1/4 regime is tau->0, not a fixed trace -- exact boundary test, threshold between tau=18/100 and 19/100: 1/1000:int, 1/100:int, 1/10:int, 9/50:int, 19/100:bdry, 1/4:bdry, 1:bdry, 2:bdry
+[PASS] 6 minimality of the first choice is not load-bearing -- 29 points, every 3-subset x every first choice: 10962 cases, violations 0; plus 16000 pools of size 4-7 under a MAXIMAL-norm first choice, violations 0
+
+[PASS] 7 deliberate-failure controls fire -- radius claimed 4, candidates reach 4: 0; radius claimed 3, candidates reach 4: 33; radius claimed 2, candidates reach 4: 653; predicate on g=10,d=0,R=1: 1; Q[s] on a non-root: 1; absent subject: 1
+
+CHECKS FAILED: 0
+SCOPE: R26's two-choice bound, the pool generality its certificate
+  did not exercise, and the regime in which 1/4 is the infimum. The
+  equal-trace E/D/A equivalence and the PSD realisation argument are
+  read and found correct on inspection, not re-derived here. No
+  other R26 claim and no other round is tested.

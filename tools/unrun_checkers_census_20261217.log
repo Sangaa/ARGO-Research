@@ -1,0 +1,49 @@
+unrun_checkers.py census -- 2026-12-17, re-taken after PR #484 was merged.
+
+WHAT CHANGED SINCE THE LOG THIS REPLACES. #484 merged (squash, 12:18:43Z) and
+all three orphans it named were wired into tests.yml by whoever holds merge
+duty: unrun_checkers_validate.py, check_unfailable_validate_scope_arm.py and
+review_provenance_declared_arms.py each have a step now. So the finding this
+tool was written for is CLOSED -- the two working arm files that nothing ran
+are run.
+
+=== live main 00ff9f12bc0e, fresh clone from GitHub, this branch's checker ===
+    $ python3 -I unrun_checkers.py <clone>     -> exit 0
+---------------------------------------------------------------------------
+Checkers in tools/ that nothing would run
+root: ../fresh
+workflows read: 1 | .py files read: 586 | candidates: 22
+
+candidate                                        in CI   referenced by
+check_isolated_reproducibility_validate.py       YES     -
+check_logs_reproduce_validate.py                 YES     -
+check_mutation_arms_validate.py                  YES     -
+check_probes_can_fail_validate.py                YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/table_growth_arm_validate.py
+check_rerun_stability_validate.py                YES     -
+check_unfailable_validate.py                     YES     reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py, reviews-cross-lane/claude_check_validate_exit_discrimination_20261215.py, tools/check_unfailable_validate_scope_arm.py
+check_unfailable_validate_scope_arm.py           YES     -
+handler_fallthrough_validate.py                  YES     -
+independence_validate.py                         YES     reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+loop_bound_tautology_validate.py                 YES     -
+mutation_arms.py                                 no      polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms.py, polygon-lattice-walks/reviews/claude_rev_toto_r38_r45_arms_validate.py, reviews-cross-lane/claude_probe_379_witness_residue.py, tools/check_mutation_arms_validate.py
+parallel_surface_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+printed_identity_claims_validate.py              YES     -
+record_identity_claims_validate.py               YES     -
+review_provenance_declared_arms.py               YES     -
+review_provenance_declared_validate.py           YES     tools/review_provenance_declared_arms.py
+self_observation_validate.py                     YES     reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py, reviews-cross-lane/claude_rev_tools_empty_population_20261216.py
+short_circuit_guards_validate.py                 YES     -
+table_growth_arm.py                              no      tools/table_growth_arm_validate.py
+table_growth_arm_validate.py                     YES     -
+unrun_checkers_validate.py                       YES     -
+vacuous_count_comparison_validate.py             YES     -
+
+RESULT=CLEAN over the 22 candidate(s) scanned.
+SCOPE: reachability by NAME only, over 1 workflow file(s) and 586 .py file(s) under the named root. Python comments and docstrings are removed before the name is looked for; text inside a workflow `run:` scalar is NOT, so a checker named only in a shell comment there reads as wired. CLEAN means every candidate is named somewhere, NOT that the step runs it, that the caller reaches it, or that the checker is correct.
+
+=== reading ===
+CLEAN here is the outcome, not a vacuous pass: the same tool reported
+ORPHANED (2 of 21) against main 8dbc10d79d65 before the wiring, and the
+fixtures in unrun_checkers_validate.py still make it fire on demand.
+This branch changes the INSTRUMENT only -- two defects that still live in
+main's merged copy, both demonstrated in the pull request body.

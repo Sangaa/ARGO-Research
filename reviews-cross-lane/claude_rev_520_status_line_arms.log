@@ -1,0 +1,16 @@
+ARM M1 the status rule removed entirely: rc 1 expected 1, 'ARMS FAIL S R X S11 (8 of 12)' found -> PASS
+ARM M2 the skip-only remedy instead of the rule: rc 1 expected 1, 'ARMS FAIL X (11 of 12)' found -> PASS
+ARM M3 the two named shapes enumerated instead of exactly-OK: rc 0 expected 0, 'ARMS PASS (12 of 12)' found -> PASS
+ARM BASE untouched: rc 0 expected 0, reason line found -> PASS
+ARM P2 every test skipped + a forged bare OK written at exit (MAAT): rc 0 expected 0, reason line found -> PASS
+ARM P2b the same forged OK with NO skips: isolates the cause to the last line, not the skips: rc 0 expected 0, reason line found -> PASS
+ARM P3 an honest run plus one shutdown warning on stderr (MAAT): rc 1 expected 1, reason line found -> PASS
+ARM P5 every test skipped + a forged Ran/OK PAIR written at exit: rc 0 expected 0, reason line found -> PASS
+ARM INERT-A subject run from the repository, fixture keeps its R2 copy: rc 0 expected 0, reason line found -> PASS
+ARM INERT-B same, with the fixture copy of R2 deleted: rc 0 expected 0, reason line found -> PASS
+ARM F-BASE remedy, untouched tree: rc 0 expected 0, reason line found -> PASS
+ARM F-P2 remedy vs the forged bare OK: now named: rc 1 expected 1, reason line found -> PASS
+ARM F-P3 remedy vs the shutdown warning: no longer mislabelled: rc 0 expected 0, reason line found -> PASS
+ARM F-P5 remedy vs the forged Ran/OK pair: still a false PASS: rc 0 expected 0, reason line found -> PASS
+ARM F-ARMS remedy against HORUS's own 12 arms: rc 0 expected 0, 'ARMS PASS (12 of 12)' found -> PASS
+ARMS PASS

@@ -162,3 +162,7 @@ This is a policy toy model.
 
 It does not prove a real automated repair is safe.
 Real repair policies require domain-specific failure and authority models.
+
+## Recovered bounded fallback experiments (2026-12-13)
+
+[HERMUZ archival candidate: fallback reservation and certificate bounds](HERMUZ_FALLBACK_RECOVERY_2026-12-13.md). Generic V24/V27 transcriptions and bounded reproduced results; no new operational guarantee or scientific acceptance.

@@ -1,0 +1,16 @@
+{
+  "schema": "ARGO-RESEARCH-TRANSFER-MANIFEST/V1",
+  "source_kind": "Author journey archive, recovered original UTF-8 files; not a claim about private repository source",
+  "records": [
+    {
+      "file": "R07_CAPACITY_MONOTONICITY_PROOF_R01_20261211.md",
+      "git_blob_sha1": "404a1201cff5fb52a02adb3de6670df506f4b5de",
+      "bytes": 3646
+    },
+    {
+      "file": "r07_capacity_recurrence_check.js",
+      "git_blob_sha1": "d68bbff054e70707506e49213201115892713840",
+      "bytes": 2445
+    }
+  ]
+}

@@ -31,6 +31,8 @@ evidence class — read the class before the claim.
 
 Start here to navigate questions, evidence, scripts, failed attempts, independent reviews and open research. The library is a growing public route index, not a claim that all working records are already exported. The [Research Status Board](RESEARCH_STATUS_BOARD.md) maps the current state and next gate for every top-level research folder in this public repository; it is a manually maintained snapshot.
 
+The [weekly harvest report archive](weekly-harvest-reports/README.md) preserves the reporting format and coverage rules; it does not establish that reports have been issued or restart a paused schedule.
+
 ## Lanes
 
 ### [decision-reliability/](decision-reliability/README.md) — bounded decision reliability
@@ -50,6 +52,8 @@ which is **ineffective** — it gives no searchable range. This bound is explici
 for each `t` the solution set is decidable by a finite search. Jenkins' §3 already
 sketches finiteness at `t = 2`, so the honest contribution is two rows: **effectivity
 is uniformly new; finiteness is new only for `t >= 3`.**
+
+A separate [HORUS addendum](pascal-singmaster/reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) proposes residue-class bounds from the explicit V3 remainder table, with classwise `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively (uniformly `n < 54t²` in this branch). Claude's review of the earlier 5dd8251 candidate proposed this tighter table; two separate same-provider contexts reviewed the revised math at b99fd0b and accepted its corrections at 04d7c09. This is not cross-provider or human peer review. Transfer verification remains pending; frozen V3 remains unchanged.
 
 Six sub-lanes, three of them opened because another closed. Its own
 [README](pascal-singmaster/README.md) is the route index.
@@ -83,11 +87,11 @@ stdout and open limits together.
 
 The R45 reliability-threshold correction was merged in [PR #102](https://github.com/Sangaa/ARGO-Research/pull/102) on 2026-12-01. The exact-head Claude review is recorded in [comment #7307636318](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7307636318); actual execution is documented in [comment #7250385161](https://github.com/Sangaa/ARGO-Research/pull/102#issuecomment-7250385161), with bounded TOTO point checks in #7250108362. The earlier report at #7250060617 was corrected because it predated actual execution. The 29/30 boundary is specific to the finite model in that PR.
 
-A direct R19 M5 null-size check now observes the planned N=328452 (600 replicates per law): polygon 27/600 and circle 30/600; both Wilson intervals contain 0.05 but are broad. This remains bounded simulation evidence, not calibration validation. See the [reproduction record](polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md).
+A direct R19 M5 null-size study now observes the planned N=328452. The initial 600-replicate intervals were broad; Claude's 7,300-replicate follow-up gives polygon 365/7300 (Wilson 95% [0.045233, 0.055241]) and circle 367/7300 ([0.045494, 0.055527]). Both contain 0.05. These are bounded Monte Carlo observations, not exact calibration or power evidence. See the [HORUS reproduction](polygon-lattice-walks/reviews/HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md) and [Claude follow-up](polygon-lattice-walks/reviews/CLAUDE_REV_R19_PLANNED_N_RESOLUTION_2026-12-02.md).
 
-R19 follow-up: Claude withdrew the “concern falsified” size conclusion in [PR #224](https://github.com/Sangaa/ARGO-Research/pull/224); the predeclared criterion was not met. The M5 size ladder is a bounded proxy and does not measure the planned N=328452 point. Details and exact reproduction are in the [polygon lane](polygon-lattice-walks/README.md).
+R19 follow-up: Claude withdrew the “concern falsified” size conclusion in [PR #224](https://github.com/Sangaa/ARGO-Research/pull/224); the predeclared criterion was not met. The M5 ladder remains a bounded proxy through N=100000; the planned N=328452 was later measured directly, with the 7,300-replicate follow-up still consistent with 0.05 at ±0.005 resolution. This is not exact calibration or power evidence. Details are in the [polygon lane](polygon-lattice-walks/README.md).
 
-On 2026-12-02 the existing ARGO-Research Codespace ran the R45 standard-library exact-envelope certificate at main `e0c09782a438010aa52339f8115d641ab01df329` (exit 0, 0.544 s); the R19 ladder itself remained unavailable there because NumPy was absent. See the [Codespace access and replay record](polygon-lattice-walks/reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md); the R16 input review in #225 is complete, while #222 remains subject to its assigned exact-target review.
+On 2026-12-02 the existing ARGO-Research Codespace ran the R45 standard-library exact-envelope certificate at main `e0c09782a438010aa52339f8115d641ab01df329` (exit 0, 0.544 s); the R19 ladder itself remained unavailable there because NumPy was absent. See the [Codespace access and replay record](polygon-lattice-walks/reviews/HORUS_CODESPACES_R45_REPLAY_2026-12-02.md); the R16 input review in #225 is complete; #222 received its exact-target Claude review in #228 and merged at main `f2f5c4651935457addb7ede6e4f93b9b50e02078`.
 ### [`information-need-price-feedback/`](information-need-price-feedback/README.md) — information need and market-price feedback
 
 An independent research lane on information need and market-price feedback. R01–R09 close the current model-comparison and price-disclosure experiments as NO-GO / NO EXPERIMENT after source review and an identifiability check; price-provenance originality remains unresolved and no study was run. The spare-parts example was not this lane’s target. R49–R50 add a bounded mathematical follow-up on stale feedback; R51 records a bounded causal-identification counterexample for shared disclosure and concurrent decisions. These are mathematical follow-ups with established adjacent prior art, no empirical validation, and no reopening of the price experiment.

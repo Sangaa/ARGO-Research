@@ -1,0 +1,8 @@
+A0 must_pass             as predicted  exit=0 stdout_matches_deposited_log=True
+A0b mutant_caught        as predicted  exit=1 names_new_case=True
+A1 drop_ninth_case       as predicted  exit=0 new_case_named=False
+A5 count_is_a_literal    as predicted  exit=0 case_lines=8 tail='PASS 9/9 diagnostic fixtures'
+A2 verdict_unchecked     as predicted  exit=0 tail='PASS 9/9 diagnostic fixtures'
+A3 pin_guard_disabled    as predicted  disabled_exit=0 guarded_exit=2 guarded_stdout=''
+A4 ok_field_ignored      as predicted  exit=0 tail='PASS 9/9 diagnostic fixtures'
+R02_ARMS PASS 7/7

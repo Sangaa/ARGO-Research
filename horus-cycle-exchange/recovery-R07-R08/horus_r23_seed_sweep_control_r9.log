@@ -1,0 +1,5 @@
+R8 control rc 0 ['ARMS PASS'] PASS
+W kinds (21): bool bytearray bytes classmethod complex dict enumerate float frozenset list object property range reversed set slice staticmethod str tuple type zip
+W in every cell (3990 cases) expected 2, no claim line, each PASS
+U in every cell (190 cases) expected 2, no claim line, each PASS
+ARMS PASS

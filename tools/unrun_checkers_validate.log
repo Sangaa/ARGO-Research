@@ -1,0 +1,75 @@
+Controls and reverted guards for unrun_checkers.py
+
+-- fixture arms ------------------------------------------------
+AS PREDICTED F1 CONTROL: the one candidate is named in CI           rc=0
+AS PREDICTED F2 MUST FAIL: an orphan is planted                     rc=1
+AS PREDICTED F4 a file whose name marks nothing is no candidate     rc=2
+AS PREDICTED F5 MUST FAIL: named only in a docstring and comment    rc=1
+AS PREDICTED F6 an argument string IS reachability                  rc=0
+AS PREDICTED F7 an untokenisable file is kept, not emptied          rc=0
+
+-- refusal arms: a verdict needs something to have been read ----
+AS PREDICTED R1 no root given                                       rc=2
+AS PREDICTED R2 named root does not exist                           rc=2
+AS PREDICTED R3 no tools/ directory                                 rc=2
+AS PREDICTED R4 no .github/workflows directory                      rc=2
+AS PREDICTED R5 workflow directory holds no yml                     rc=2
+AS PREDICTED R6 a workflow that parses to no run: step              rc=2
+AS PREDICTED R7 a .py that will not decode                          rc=2
+
+-- arms for three findings an external reviewer reproduced ------
+AS PREDICTED F8 MUST FAIL: parenthesized docstring names the orphan rc=1
+AS PREDICTED F9 MUST FAIL: two adjacent string literals name the orphan rc=1
+AS PREDICTED F10 MUST FAIL: named only in a step name, not a command rc=1
+AS PREDICTED F10b and its `in CI` column says no                    rc=1
+AS PREDICTED F11 a block scalar IS read                             rc=0
+AS PREDICTED F12 MUST FAIL: an untracked file cannot hide it        rc=1
+AS PREDICTED R8 not a Git checkout: refuse, do not walk             rc=2
+
+-- arms for two findings on the repair itself -------------------
+AS PREDICTED R9 a tracked file absent from disk: refuse             rc=2
+AS PREDICTED F13 non-ASCII prose must not eat the call after it     rc=0
+AS PREDICTED F13b the same file in ASCII, as its control            rc=0
+
+-- arms for three findings in the third review round ------------
+AS PREDICTED F15 a folded quoted scalar is read whole               rc=0
+AS PREDICTED F16 MUST FAIL: a suffix collision is not a reference   rc=1
+AS PREDICTED F23 an untracked candidate is not a candidate          rc=0
+
+-- arms for the eighth round: the index rule, on two more surfaces
+AS PREDICTED F24 MUST FAIL: an untracked workflow is not wiring     rc=1
+AS PREDICTED R10 a tracked workflow absent from disk: refuse        rc=2
+AS PREDICTED F25 a folded PLAIN scalar is read whole                rc=0
+
+-- the declared limitation, pinned so nobody rediscovers it -----
+AS PREDICTED F20 DECLARED: a comment-only mention reads as wired    rc=0
+AS PREDICTED F21 MUST FAIL: a step name is still not wiring         rc=1
+AS PREDICTED F22 a quoted # can never invent an orphan              rc=0
+
+-- guard arms: revert one guard, the behaviour must change ------
+AS PREDICTED G3 the prose-stripping guard removed                   rc=0
+AS PREDICTED G3 -> reverted, the orphan is found again              rc=1
+AS PREDICTED G4 the tracked-inventory guard removed                 rc=0
+AS PREDICTED G4 -> reverted, the defect is dead                     rc=1
+AS PREDICTED G5 the run-scalar boundary guard removed               rc=1
+AS PREDICTED G5 -> reverted, the defect is dead                     rc=1
+AS PREDICTED G6 the missing-tracked-file refusal removed            rc=1
+AS PREDICTED G6 -> reverted, the defect is dead                     rc=2
+AS PREDICTED G7 the byte-offset guard removed, all three places     rc=1
+AS PREDICTED G7 -> reverted, the defect is dead                     rc=0
+AS PREDICTED G10 the filename-boundary guard removed                rc=0
+AS PREDICTED G10 -> reverted, the defect is dead                    rc=1
+AS PREDICTED G13 candidates taken from the directory, not the index rc=1
+AS PREDICTED G13 -> reverted, the defect is dead                    rc=0
+AS PREDICTED G14 workflows taken from the directory, not the index  rc=0
+AS PREDICTED G14 -> reverted, the defect is dead                    rc=1
+AS PREDICTED G15 the plain-scalar folding guard removed             rc=1
+AS PREDICTED G15 -> reverted, the defect is dead                    rc=0
+AS PREDICTED G1 the empty-step refusal removed                      rc=1
+AS PREDICTED G1 the empty-step refusal removed -> reverted, refuses again rc=2
+AS PREDICTED G2 the empty-candidate refusal removed                 rc=0
+AS PREDICTED G2 the empty-candidate refusal removed -> reverted, refuses again rc=2
+
+arms: 54 | as predicted: 54 | not as predicted: 0
+RESULT=DISCRIMINATING on all 54 arms.
+SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its ten refusals and eleven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.

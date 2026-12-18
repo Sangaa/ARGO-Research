@@ -1,0 +1,6 @@
+unmutated control: {'A': 0, 'B': 1, 'C': 1, 'D': 1} rc=0
+whole predicate removed      arms={'B': 0, 'C': 0, 'D': 0} expected={'B': 0, 'C': 0, 'D': 0} AS PREDICTED
+only the RANGE half kept     arms={'B': 1, 'C': 0, 'D': 1} expected={'B': 1, 'C': 0, 'D': 1} AS PREDICTED
+only the PLATEAU half kept   arms={'B': 1, 'C': 1, 'D': 0} expected={'B': 1, 'C': 1, 'D': 0} AS PREDICTED
+restored: {'A': 0, 'B': 1, 'C': 1, 'D': 1} rc=0
+RESULT=EACH HALF LOAD-BEARING: every arm that should fall silent does, and only that arm. Bounds this predicate's two conditions and nothing else.

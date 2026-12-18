@@ -1,0 +1,5 @@
+arm A: rc 0 (want 0), line 'RESULT PASS': OK
+arm B: rc 2 (want 2), line 'UNVERIFIED: subject missing or not at pinned blob': OK
+arm C: rc 1 (want 1), line 'RESULT FAIL C1': OK
+arm D: rc 2 (want 2), line 'UNVERIFIED: subject missing or not at pinned blob': OK
+ARMS 4 of 4 PASS

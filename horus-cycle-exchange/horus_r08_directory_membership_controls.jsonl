@@ -1,0 +1,5 @@
+{"exit": 0, "harness": "old", "kernel": "shadow", "last_error": null, "shadow_executed": false, "stdout_lines": 6, "stdout_matches_archive": true}
+{"exit": 0, "harness": "fixed", "kernel": "clean", "last_error": null, "shadow_executed": false, "stdout_lines": 6, "stdout_matches_archive": true}
+{"exit": 1, "harness": "fixed", "kernel": "shadow", "last_error": "RuntimeError: kernel directory membership mismatch: hashlib.py", "shadow_executed": false, "stdout_lines": 0, "stdout_matches_archive": false}
+{"exit": 1, "harness": "fixed", "kernel": "cache", "last_error": "RuntimeError: kernel directory membership mismatch: __pycache__", "shadow_executed": false, "stdout_lines": 0, "stdout_matches_archive": false}
+{"exit": 1, "harness": "fixed", "kernel": "extra-dir", "last_error": "RuntimeError: kernel directory membership mismatch: unexpected", "shadow_executed": false, "stdout_lines": 0, "stdout_matches_archive": false}

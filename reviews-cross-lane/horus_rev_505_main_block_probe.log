@@ -1,0 +1,12 @@
+S3 direct 11 0
+S4 loader 11 0
+C1 base direct 6 0
+C2 mutant direct 11 1
+S2 pure move PASS
+S3 direct 11 OK PASS
+S4 loader 11 OK PASS
+S5 nothing after guard PASS
+C1 base direct collects 6 PASS
+C2 mutant fails direct PASS
+C3 base has code after guard PASS
+VERDICT PASS

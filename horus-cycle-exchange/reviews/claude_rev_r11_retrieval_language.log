@@ -1,0 +1,13 @@
+[PASS] pinned_blobs_match_record                      5/5 blob ids equal the record's
+[PASS] harness_stdout_byte_identical                  exit 0, sha256 713a16910f68bd48
+[PASS] corpus_is_english_only_7_of_9                  7 of 9 cards carry zero Arabic characters; target carries 42 of 2552 bytes (1.6%)
+[PASS] arabic_mechanism_query_is_verbatim             8 of 8 Arabic query tokens occur verbatim in the card's own mechanisms field, against 4 of 6 for the English mechanism query
+[PASS] natural_english_without_shared_words_also_misses a natural ENGLISH sentence carrying none of the card's content words returns 3 hits, target absent -- so the failing variable is shared vocabulary, not register
+[PASS] colloquial_arabic_with_one_shared_word_hits    a colloquial Egyptian sentence sharing one card word returns the target at rank 1, score 6, matched ['البصمة', 'بصمة']
+[PASS] target_removed_count_is_at_the_reporting_cap   the row reads 'three other cards'; the engine actually matches 4 of the 8 remaining cards and the harness prints 3 because limit=3
+
+checks: 7 run, 0 failed
+SCOPE: that R11's own run reproduces exactly, and that its natural-Arabic row cannot
+  separate query register from corpus language on this corpus. NOT a claim that natural
+  Arabic retrieval works or fails in general, and NOT a relevance adjudication of any
+  returned card -- no arm here judges whether a hit was useful.

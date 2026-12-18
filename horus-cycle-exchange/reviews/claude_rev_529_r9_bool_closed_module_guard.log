@@ -1,0 +1,5 @@
+P1 R9 arm set (R8 + W + U) rc under D4 0 (0 = every arm passes; D4 escapes them)
+P2 D4, module-forged LowInt: claim lines in 190 of 190
+P3 real guard refuses the same value in 190 of 190
+P4 control, real guard: claim lines in 0 of 190
+PROBE AS PREDICTED

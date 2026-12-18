@@ -1,0 +1,40 @@
+R22  CONTROL unmutated copy in fixture                                            exit 0 + log byte-identical
+R22  unique-diameter guard: move a grid point outside the anchor diameter         FIRED (AssertionError)
+      target guard: assert max(dist)==36 / uniqueness
+R22  orbit-collision guard: bucket on the r=1 law, where orbits provably collide  FIRED (AssertionError)
+      target guard: assert sig not in buckets or buckets[sig]==can
+R22  weighted witness: make the two mass vectors identical                        FIRED (AssertionError)
+      target guard: assert wlaw(wa,3)!=wlaw(wb,3)
+R22  anchor-order averaging: drop the reversed anchor ordering                    FIRED (AssertionError)
+      target guard: crosscheck d<->l correspondence
+R22  INERT CONTROL: rename an unused helper (must NOT fire)                       NOT_FIRED (exit 0)
+      target guard: nothing -- helper is never called
+R23  CONTROL unmutated copy in fixture                                            exit 0 + log byte-identical
+R23  mirror construction: move P- off the reflection                              FIRED (AssertionError)
+      target guard: assert max|dp-dq| == h
+R23  scalene guard: make the anchor triangle isosceles                            FIRED (AssertionError)
+      target guard: assert len(set(signature(anchors)))==3
+R23  trilateration formula: drop the factor 2 in the x inverse                    FIRED (AssertionError)
+      target guard: assert locate(dp,...)==p
+R23  gain sharpness: feed the inverse the wrong anchor height                     FIRED (AssertionError)
+      target guard: assert |y-target|<=eta/hh and max(gains)==1/hh
+R24  CONTROL unmutated copy in fixture                                            exit 0 + log byte-identical
+R24  area identity: drop a term from the cross product                            FIRED (AssertionError)
+      target guard: assert n*D==sum(area2^2)
+R24  centering: divide by n-1 instead of n                                        FIRED (AssertionError)
+      target guard: assert s==(2,0,2h^2/3)
+R24  determinant sign: a*c+b*b                                                    FIRED (AssertionError)
+      target guard: assert 4*D<=T*T
+R24  shared-reading contrast: use e1 instead of e0 in the second contrast         FIRED (AssertionError)
+      target guard: assert cov==(1/2,1/4,1/2)
+R25  CONTROL unmutated copy in fixture                                            exit 0 + log byte-identical
+R25  baseline: drop the SPD baseline I from the greedy                            FIRED (AssertionError)
+      target guard: assert score(s)==4 / c[0]==0
+R25  greedy direction: minimise instead of maximise                               FIRED (AssertionError)
+      target guard: assert c[0]==0 and score(s)==4
+R25  PSD hypothesis: inject a non-PSD increment into the log-det family           FIRED (AssertionError)
+      target guard: assert det(x+Si)det(y)>=det(y+Si)det(x)
+R25  finite-k exponent: drop the (k-1)^k correction                               NOT_FIRED (exit 0)
+      target guard: the guarantee's own exponent
+
+arms=17 fired=15 did-not-fire=2

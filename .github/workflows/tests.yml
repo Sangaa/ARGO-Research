@@ -16,10 +16,24 @@
 # THREE RULES IT ENFORCES ON ITSELF, each from a defect this repository
 # actually produced:
 #
-#   1. Every module's exit status is read on its own line, directly, never
-#      through a pipe. Output is printed, then the status is checked
-#      separately. `set -o pipefail` is NOT the fix and is not relied on here;
-#      not piping is.
+#   1. Every module's exit status is captured directly, never through a pipe
+#      and never in a way an abort can skip. `set -o pipefail` is NOT the fix
+#      and is not relied on here.
+#
+#      This rule was wrong for two weeks and the correction is kept rather than
+#      tidied away. It originally read "the status is read on its own line,
+#      directly", which was true of the text and false of the execution: the
+#      step declares no shell, so Actions runs it as `bash -e`, a failing module
+#      aborted the loop before `status=$?` was ever reached, and the failure
+#      aggregation below -- the whole reason the loop collects instead of
+#      exiting -- was unreachable code. HORUS found it (#320). Measured, not
+#      argued: two modules exiting 3 and 5 under the same flags gave rc=3 with
+#      the second never run and "FAILED: ..." never printed; with
+#      `python3 "$m" || status=$?` they gave "FAILED: test_a.py:3 test_b.py:5".
+#
+#      The lesson is not "do not pipe". It is that a status must survive every
+#      way control can leave the command -- a pipe takes it, and an abort skips
+#      it. A rule written against one of those is not a rule against the other.
 #   2. If no test module is found, the gate FAILS. A gate that passes because
 #      it had nothing to run is the "probe that cannot exit non-zero" defect
 #      wearing a different hat, and a rename would otherwise make it vacuous
@@ -72,9 +86,14 @@ jobs:
         with:
           fetch-depth: 0          # rule 3: a complete repository, not a shallow one
 
+      # 3.11 is installed beside 3.12 only because the discovery-guard
+      # validator below runs its arms under both; the last version listed
+      # stays the default `python3`, so every other step is unchanged.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: |
+            3.11
+            3.12
 
       - name: run every test module, each status read on its own
         run: |
@@ -93,9 +112,9 @@ jobs:
           failed=()
           for m in "${modules[@]}"; do
             echo "::group::$m"
-            # rule 1: run it, THEN read the status. No pipe, no tail, no tee.
-            python3 "$m"
-            status=$?
+            # rule 1: capture the exit directly, even under bash -e. No pipe.
+            status=0
+            python3 "$m" || status=$?
             echo "::endgroup::"
             if [ "$status" -ne 0 ]; then
               echo "::error file=$m::exited $status"
@@ -115,6 +134,226 @@ jobs:
       - name: the probe guard must itself discriminate
         run: python3 tools/check_probes_can_fail_validate.py
 
+      # Second guard, added 2026-12-15 after an external reviewer found two
+      # assertions in a CLAUDE verification script that printed PASS whatever
+      # the computation said. `check_probes_can_fail.py` above asks whether a
+      # script has ANY path to a failing exit; it passed that script, correctly,
+      # because the script had asserts -- they just could not fail. The two
+      # questions are different and neither covers the other: the attack file
+      # written to size this one passes the step above and is flagged here.
+      #
+      # Scoped to tests/ and tools/ -- the code that decides whether a claim may
+      # be made. It is NOT yet repository-wide, and the reason is a correction
+      # worth keeping: an earlier version of this comment quoted "0 flags in
+      # 1,034 .py" from a sweep taken hours before #303-#319 merged. Re-run
+      # against current main, the same detector found two false positives of its
+      # own in files that sweep never saw. Both are now repaired and bound by
+      # controls, but a count is only true of the tree it was taken from, so
+      # none is quoted here. Widening follows the same one-at-a-time rule as the
+      # lane probes rather than arriving as a batch.
+      - name: no assertion in tests/ or tools/ may be unable to fail
+        run: python3 tools/unfailable_assertions.py tests tools
+
+      - name: the unfailable-assertion detector must itself discriminate
+        run: python3 tools/check_unfailable_validate.py
+
+      # Fourth member of the family, added 2026-12-16. The step above bounds six
+      # classes in which the CONDITION folds to a constant on its own. This one
+      # covers a seventh that none of the six can see, because its condition
+      # contains only variables and folds to nothing:
+      #
+      #     for r in range(1, 10):
+      #         assert a - y + r > a - y        # r >= 1 by the loop bound
+      #
+      # The comparison is real. It is still decided before it runs, by the
+      # `range()` the loop iterates. Found in the wild while reviewing TOTO R35,
+      # whose probe carries one such line -- 486 evaluations, no iteration able
+      # to falsify it -- which `unfailable_assertions.py` passes, correctly, and
+      # which is flagged here.
+      #
+      # Scoped to tests/ and tools/, the same scope as the step above and for the
+      # same reason. Measured CLEAN over that scope at the tree this was added
+      # on: 75 files, 764 assertion sites, 0 flagged, 5 NOT-DECIDED -- so it is
+      # green on arrival rather than red for reasons unrelated to the change
+      # under test. No count is quoted as current, because a count is only true
+      # of the tree it was taken from.
+      #
+      # It reports NOT-DECIDED for a site it cannot settle and says in its own
+      # clean line that those are not a pass. An undecided site is the reason
+      # this family exists; swallowing it would reproduce the defect.
+      - name: no assertion in tests/ or tools/ may be decided by its own loop bounds
+        run: python3 tools/loop_bound_tautology.py tests tools
+
+      - name: the loop-bound detector must itself discriminate
+        run: python3 tools/loop_bound_tautology_validate.py
+
+      # Third member of the same family, added 2026-12-15. The two steps above
+      # ask whether a script CAN fail and whether its assertions can; this one
+      # is about the arms a reviewer writes to attack a record. A mutation that
+      # cannot change any outcome, reported as a missing guard, is a false
+      # finding, and this seat published exactly that on 2026-12-15 -- so the
+      # driver classifies an arm by BOTH the exit and the output, and refuses
+      # (exit 2) rather than passing when no arm moved either. Only the
+      # validator runs here: the driver needs a per-review spec and has no
+      # repository-wide sweep to perform.
+      - name: the mutation-arm driver must itself discriminate
+        run: python3 tools/check_mutation_arms_validate.py
+
+      # Fourth member of the family, added 2026-12-16. The three above ask whether
+      # a script CAN fail, whether its assertions can, and whether a reviewer's
+      # mutation arms moved anything. This one is about the other half of a
+      # measured claim: the committed `.log` a record cites as its evidence.
+      # 204 tracked same-stem `.py`/`.log` pairs are on main and nothing re-ran
+      # any of them; reviewing TOTO's sparks rounds on 2026-12-16, two of eight
+      # did not reproduce, and neither divergence was visible by reading the file.
+      #
+      # As with the mutation-arm driver, only the VALIDATOR runs here. The driver
+      # needs an explicit per-lane scope and refuses to invent one, and a
+      # repository-wide sweep cannot be green today -- several probes still decide
+      # their verdict from an absolute path outside the repository (#203), which
+      # this tool correctly reports as UNVERIFIED/2 rather than passing. Wiring it
+      # repository-wide before that is repaired would make this gate red on
+      # arrival for reasons unrelated to the change under test, which is the one
+      # thing the comment at the top of this file says not to do. It joins lane by
+      # lane, like the lane probes, once a lane's logs reproduce or its records
+      # declare why they do not.
+      - name: the log-reproduction checker must itself discriminate
+        run: python3 tools/check_logs_reproduce_validate.py
+
+      # Companion to the step above, added 2026-12-17. `check_logs_reproduce.py`
+      # states its own limit in its own docstring: it "cannot say WHY a log
+      # diverged -- a version line, a tie, a clock, a path, or a real regression
+      # all arrive here as DIFFERS". That is true of every cause on the list but
+      # one, and a second run of the subject settles that one. Reviewing HORUS's
+      # recovery batch R09-R25, ten of seventeen committed results files did not
+      # re-derive; run twice they differ from EACH OTHER, seconds apart, on one
+      # machine -- so those files cannot re-derive anywhere and no environment
+      # match recovers them. Read as DIFFERS they look like stale records
+      # awaiting repair, and five of them carry integer win counts.
+      #
+      # Only the VALIDATOR runs here, for the same reason as the step above: the
+      # checker needs an explicit scope, refuses to invent one, and cannot be
+      # green repository-wide today. Its first run against a real batch found a
+      # defect in itself -- `-I` on the subject does not prepend the script's
+      # directory to sys.path, so 15 of 17 pairs were reported as "exits 1/1",
+      # a checker blaming the subject for its own runner flag. Arm A9 of the
+      # validator pins that fix and goes red if `-I` returns.
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
+      # Fifth member of the family, added 2026-12-16. The four above each catch
+      # one shape of proxy accepted for the thing itself. This one catches the
+      # shape they share: a record whose PROVENANCE cannot carry the authority
+      # it claims. It came from #425, where the runtime wrote an observation
+      # about itself marked authoritative and the decision layer then treated
+      # it exactly like a real external adapter's finding.
+      #
+      # Only the validator runs here. The checker needs a file of records and
+      # has no repository-wide sweep to perform; it joins lane by lane, like
+      # the others, as records start carrying an observer.
+      - name: the provenance rule must itself discriminate
+        run: python3 tools/self_observation_validate.py
+
+      # The retrofit it was written for, kept runnable so the claim in the
+      # review cannot quietly stop being true.
+      - name: the #425 provenance retrofit still shows a difference
+        run: python3 tools/self_observation_demo_425.py
+
+      # Sixth member, added the same day, from the external reviewer's attack
+      # on the fifth. His finding: a rule that forbids self-observation outright
+      # can be worse than the problem -- it discards valid evidence, turns
+      # "cannot prove healthy" into "proved unhealthy", and can be defeated by
+      # renaming a component "Independent Monitor". Independence is answered on
+      # five dimensions here instead of asserted by a name, and an unanswered
+      # dimension lowers rather than passes.
+      - name: independence must be tested, not named
+        run: python3 tools/independence_validate.py
+
+      # Not a member of the evidence family: a coordination tool, added the
+      # same day from a measured instance. This seat rebuilt, in four merged
+      # requests, work sitting in its own open branch #379 -- already reviewed
+      # five times. The session was fine and the work was not poor; the seat
+      # chose a task without looking at what it had recorded, and a written
+      # rule saying to look did not stop it. The signal was one git command
+      # away. Only the validator runs here, on a repository it builds itself;
+      # a repository-wide scan is a thing a person runs before starting, not a
+      # gate.
+      - name: the parallel-surface check must itself discriminate
+        run: python3 tools/parallel_surface_validate.py
+
+      # Five tools merged on 2026-12-16 and 2026-12-17 and none of them ran
+      # anywhere. A tool that exists and never runs is the same as no tool,
+      # which is the lesson written into parallel_surface.py the day before:
+      # an unread warning is the same as no warning.
+      #
+      # Only the VALIDATORS are wired. The repository-wide sweeps are not, on
+      # purpose: record_identity_claims is red on main right now --
+      # tools/cognitive_runtime_pilot/README.md pins SHA-256 values that are
+      # the first revision of two files changed five times since -- and making
+      # that a gate would block every other seat over a record whose author has
+      # not yet decided whether to re-run and re-pin or to mark the revision it
+      # describes. That decision is theirs, so the sweep stays a thing a person
+      # runs until it is made.
+      - name: the printed-identity checker must itself discriminate
+        run: python3 tools/printed_identity_claims_validate.py
+
+      - name: the record-identity checker must itself discriminate
+        run: python3 tools/record_identity_claims_validate.py
+
+      - name: the vacuous-count gate must itself discriminate
+        run: python3 tools/vacuous_count_comparison_validate.py
+
+      - name: the handler-fallthrough sweep must itself discriminate
+        run: python3 tools/handler_fallthrough_validate.py
+
+      - name: the provenance-declaration census must itself discriminate
+        run: python3 tools/review_provenance_declared_validate.py
+
+      - name: the rerun-stability checker must itself discriminate
+        run: python3 tools/check_rerun_stability_validate.py
+
+      - name: the table-growth arm must itself discriminate
+        run: python3 tools/table_growth_arm_validate.py
+
+      # These two were never named here at all. They were being run only by a
+      # local loop over tools/*_validate.py, and reports of "the full gate" in
+      # this seat's own commit messages meant that loop, not this workflow --
+      # which is a provenance error of exactly the kind these tools check, made
+      # by the seat that wrote them. Found 2026-12-17 by counting what the
+      # workflow actually names against what is on disk.
+      - name: the isolated-reproducibility checker must itself discriminate
+        run: python3 tools/check_isolated_reproducibility_validate.py
+
+      - name: the short-circuit guard checker must itself discriminate
+        run: python3 tools/short_circuit_guards_validate.py
+
+      # Three checkers that work and that nothing in this repository ran, found
+      # by tools/unrun_checkers.py -- itself written after seven validators were
+      # caught unwired earlier the same day. Recording an orphan and leaving it
+      # orphaned would have repeated the defect, so they are wired here.
+      # unrun_checkers_validate was orphaned only because its own request was
+      # still open when the census ran; the other two had been so for days.
+      - name: the unrun-checker census must itself discriminate
+        run: python3 tools/unrun_checkers_validate.py
+
+      - name: the unfailable-detector scope arms must hold
+        run: python3 tools/check_unfailable_validate_scope_arm.py
+
+      - name: the provenance-declaration arms must hold
+        run: python3 tools/review_provenance_declared_arms.py
+
+      # Only the validator. The sweep itself rewrites tool files in place while
+      # it runs, which is not something a shared gate should do -- it is a thing
+      # a person runs against one pair before trusting its green.
+      - name: the uncovered-guard prober must itself discriminate
+        run: python3 tools/uncovered_guards_validate.py
+
+      # Merged in #525 and orphaned on arrival: tools/unrun_checkers.py went red
+      # on main within hours of the previous wiring pass, which is the census
+      # earning its place rather than the wiring being a one-off chore.
+      - name: the stream-tail verdict checker must itself discriminate
+        run: python3 tools/stream_tail_verdict_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
@@ -124,6 +363,20 @@ jobs:
       # test.
       - name: the R18 cutoff chain still verifies against the archived source
         run: python3 pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+
+      # HORUS's discovery guard (R6, blob dbfdeee9): every test directory
+      # under tools/ is run by some command, and each command's EXECUTED
+      # count meets its pin -- skips and expected failures do not count.
+      # HORUS asked for R6 specifically, not R3 (#130/7827788986). Wired by
+      # SEMER with its validator in the same change, because a gate step that
+      # cannot fail is the defect this repository keeps finding. When a new
+      # test directory is added, this step fails until the pin list in
+      # horus_tools_discovery_guard_r2.py is updated -- that is the point.
+      - name: every tools/ test directory runs, and runs its pinned count
+        run: python3 -I -B reviews-cross-lane/horus_tools_discovery_guard_r6.py .
+
+      - name: the discovery guard must itself discriminate
+        run: python3 -I -B reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py
 
       - name: verify transfers and retractions on exact tracked candidate
         shell: bash

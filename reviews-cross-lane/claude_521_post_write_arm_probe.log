@@ -1,0 +1,19 @@
+P1 head: arm post at each site
+  ok   head, post @ _usable                                       INTACT   (wanted INTACT)
+  ok   head, post @ probe_tool                                    INTACT   (wanted INTACT)
+P2 both `finally`s conditional on _PENDING
+  ok   M_BOTH, post @ _usable                                     ALTERED  (wanted ALTERED)
+  ok   M_BOTH, post @ probe_tool                                  ALTERED  (wanted ALTERED)
+P3/P4 one site at a time -- each arm pins its own
+  ok   M_USABLE, post @ _usable                                   ALTERED  (wanted ALTERED)
+  ok   M_USABLE, post @ probe_tool                                INTACT   (wanted INTACT)
+  ok   M_PROBE, post @ _usable                                    INTACT   (wanted INTACT)
+  ok   M_PROBE, post @ probe_tool                                 ALTERED  (wanted ALTERED)
+P6 the three older arms under M_BOTH -- do they already catch it?
+  ok   M_BOTH, mid                                                INTACT   (wanted INTACT)
+  ok   M_BOTH, pre                                                INTACT   (wanted INTACT)
+  ok   M_BOTH, premask                                            INTACT   (wanted INTACT)
+
+11 of 11 as predicted
+POST_ARM_LOAD_BEARING=PASS
+Read this way: arm post is red under the mutant at each site it names, green at the site it does not, and the mid/pre/premask arms stay green under the same mutant -- so post is not redundant with them.

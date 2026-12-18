@@ -1,0 +1,5 @@
+C1 unmutated R4 over the hard-exit fixture: rc 1 expected 1 | command tools/authorization_recovery: rc 0 ran 0 pin >= 20 NO RESULT | PASS
+C2 NO-RESULT branch softened to OK, same fixture: rc 0 expected 0 | command tools/authorization_recovery: rc 0 ran 0 pin >= 20 OK | PASS
+C3 merged validator against that softened guard: rc 0 expected 0 | ARMS PASS (18 of 18) | PASS
+X  HORUS's documented must-fail control: rc 1 expected 1 | ARMS FAIL S P2 P5 R X P2_11 (12 of 18) | PASS
+RESULT the NO RESULT branch is load-bearing and no arm pins it

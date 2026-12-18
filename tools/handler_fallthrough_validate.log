@@ -1,0 +1,62 @@
+== 1. every fixture lands in the class it was built for ==
+  PASS  fixture f1_unbound.py   [expected F1, got F1]
+  PASS  fixture f1_helper_returns.py   [expected F1, got F1]
+  PASS  fixture f2_stale.py   [expected F2, got F2]
+  PASS  fixture f3_loop_carried.py   [expected F3, got F3]
+  PASS  fixture f3_for_tail.py   [expected F3, got F3]
+  PASS  fixture undecided_opaque_call.py   [expected U?, got U?]
+  PASS  fixture safe_continue.py   [expected silence, got silence]
+  PASS  fixture safe_binds_none.py   [expected silence, got silence]
+  PASS  fixture safe_helper_exits.py   [expected silence, got silence]
+  PASS  fixture safe_else_clause.py   [expected silence, got silence]
+  PASS  fixture r474_conditional_rebind.py   [expected F1, got F1]
+  PASS  fixture r474_helper_returns_early.py   [expected F1, got F1]
+  PASS  fixture r474_read_in_enclosing_block.py   [expected F1, got F1]
+  PASS  fixture r474_bare_async_call.py   [expected F1, got F1]
+  PASS  fixture r474_conditional_handler_bind.py   [expected F1, got F1]
+  PASS  fixture r474b_comprehension_read.py   [expected F1, got F1]
+  PASS  fixture r474b_generator_helper.py   [expected F1, got F1]
+  PASS  fixture r474b_augmented_assign_read.py   [expected F1, got F1]
+  PASS  fixture r474b_suppressing_context.py   [expected U?, got U?]
+  PASS  fixture r474b_shadowed_helper.py   [expected U?, got U?]
+  PASS  fixture r474c_exception_target_cleared.py   [expected F1, got F1]
+  PASS  fixture r474c_finally_reads.py   [expected F1, got F1]
+  PASS  fixture r474c_except_star.py   [expected F1, got F1]
+  PASS  fixture safe_deferred_nested_def.py   [expected silence, got silence]
+  PASS  fixture safe_for_else_raises.py   [expected silence, got silence]
+  PASS  fixture safe_return_of_exit_call.py   [expected silence, got silence]
+  PASS  fixture safe_exit_in_continuation.py   [expected silence, got silence]
+  PASS  fixture r474e_unresolved_method_receiver.py   [expected U?, got U?]
+  PASS  fixture r474e_finally_overrides_return.py   [expected U?, got U?]
+  PASS  fixture safe_exhaustive_branches_bind.py   [expected silence, got silence]
+  PASS  fixture r474e_resolved_container_receiver.py   [expected F3, got F3]
+  PASS  fixture r474f_bare_annotation.py   [expected F1, got F1]
+  PASS  fixture r474f_break_then_read_after_loop.py   [expected F3, got F3]
+  PASS  fixture r474f_continue_then_read_after_loop.py   [expected F3, got F3]
+  PASS  fixture safe_comprehension_target_only.py   [expected silence, got silence]
+  PASS  fixture safe_awaited_async_raise.py   [expected silence, got silence]
+  PASS  fixture safe_rebound_target.py   [expected silence, got silence]
+  PASS  a corpus containing real instances exits 1   [exit 1]
+
+== 2. the separation is non-trivial in both directions ==
+  PASS  every defective fixture flagged, and only those   [20 of 20]
+  PASS  every look-alike left silent   [12 of 12]
+  PASS  both sides of the partition are non-empty, so it discriminates
+
+== 3. refusals: a verdict needs something to have been read ==
+  PASS  a root with no Python file is UNVERIFIED, not CLEAN   [exit 2]
+  PASS  no argument at all is UNVERIFIED, not a crash   [exit 2]
+  PASS  a named root that does not exist is UNVERIFIED and is named   [exit 2]
+  PASS  a file that will not parse is UNVERIFIED, never CLEAN -- the rule this detector exists to enforce, applied to itself   [exit 2]
+
+== 3a. a directory that could not be read is UNVERIFIED, never CLEAN ==
+  PASS  os.walk is given an onerror callback, so a traversal failure is not discarded (structural; holds at any uid)
+  NOT RUN  the behavioural traversal arm needs an unprivileged uid; running as root, chmod 000 does not deny this process. Reproduced by hand under uid 65534 and recorded in CLAUDE_HANDLER_FALLTHROUGH_SWEEP_2026-12-17.md.
+
+== 4. must fail: a detector forced to a constant verdict is caught ==
+  PASS  a detector that flags everything fails arm 1 of this file   [37 flagged, 20 expected]
+  PASS  a detector that flags nothing fails arm 1 of this file   [0 flagged, 20 expected]
+
+HANDLER_FALLTHROUGH_VALIDATE=PASS
+  fixtures 37; defective 20; look-alikes 12; constant-verdict mutants caught 2 of 2
+SCOPE: this bounds the separation of the 37 constructed fixtures above and the detector's refusal paths. A count typed into prose goes stale the moment the corpus moves, so this one is derived. It does not vouch for any count taken over real code; each such flag must still be read at source.

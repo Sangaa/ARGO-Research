@@ -1,0 +1,79 @@
+subject pinned: both blobs match the record's SHA256
+
+[BASE ] unmutated: exit=0 totals={'False': {'cases': 12, 'false_replay': 6, 'conflicts': 0}, 'True': {'cases': 12, 'false_replay': 0, 'conflicts': 6}}
+
+[FIRED] A1 strict comparison deleted (always REPLAY on existing row)
+        exit=1 surfaced_at=runner line 21 AssertionError
+[FIRED] A2 payload comparison dropped (CONFLICT whenever strict)
+        exit=1 surfaced_at=runner line 21 AssertionError
+[FIRED] A3 replay overwrites the committed payload
+        exit=1 surfaced_at=runner line 22 AssertionError
+[FIRED] A4 pre-commit abort removed
+        exit=1 surfaced_at=runner line 19 AssertionError
+[FIRED] A5 per-case oracle removed, totals assertion kept, worker = A1
+        exit=1 surfaced_at=runner line 29 AssertionError
+[FIRED] A6 totals assertion removed, per-case oracle kept, worker = A1
+        exit=1 surfaced_at=runner line 21 AssertionError
+[SILENT] A7 totals assertion removed, worker unmutated (must stay SILENT)
+        exit=0 surfaced_at=- 
+
+[
+ {
+  "arm": "A1 strict comparison deleted (always REPLAY on existing row)",
+  "expect": "per-case oracle, strict & a!=b",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 21",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A2 payload comparison dropped (CONFLICT whenever strict)",
+  "expect": "per-case oracle, strict & a==b",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 21",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A3 replay overwrites the committed payload",
+  "expect": "rows==[(1,a)]",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 22",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A4 pre-commit abort removed",
+  "expect": "first[0] exit-code oracle",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 19",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A5 per-case oracle removed, totals assertion kept, worker = A1",
+  "expect": "totals assertion (line 33) fires alone",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 29",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A6 totals assertion removed, per-case oracle kept, worker = A1",
+  "expect": "per-case oracle still fires without the totals line",
+  "exit": 1,
+  "fired": true,
+  "site": "runner line 21",
+  "kind": "AssertionError"
+ },
+ {
+  "arm": "A7 totals assertion removed, worker unmutated (must stay SILENT)",
+  "expect": "no failure: totals line is not load-bearing here",
+  "exit": 0,
+  "fired": false,
+  "site": "",
+  "kind": ""
+ }
+]
+
+ARMS: 6 of 7 fired

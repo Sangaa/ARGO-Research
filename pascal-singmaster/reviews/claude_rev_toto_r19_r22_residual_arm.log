@@ -1,0 +1,30 @@
+A. R20's figures, asserted rather than printed
+   polynomials        : 118
+   exact inequalities : 7061
+   max m_j            : 3599/3600 at t=60, W=1, j=1
+   max m_j, j >= 2    : 3562243/6912000 at t=60, W=1, j=2
+   room at j >= 2     : factor 1.940
+   argmax m_j     != 1: 6 of 118
+   argmax m_j^(1/j)!=1: 88 of 118   <- no committed instrument computes this
+
+B. R21's residual, and the exclusion that produces it
+   max over the uncovered set : 15/64 at t=2, W=-3, j=2
+   room for a crude bound     : factor 4.267
+   triples the predicate EXCLUDES : 128 of 7061
+   predicate population check     : 128 expected from its own definition
+
+C. R22: TOTO's general-W m_2 at the lower endpoint, t = 2..21
+   endpoints compared : 20
+   mismatches         : 0
+   her reduction  L^2 - 326L + 369 < 0  at the four bracket widths
+     L =   3 ->    -600  < 0 ok
+     L =   8 ->   -2175  < 0 ok
+     L =  11 ->   -3096  < 0 ok
+     L =  24 ->   -6879  < 0 ok
+   and (t-1)P(t,L) < 48 L t^4 for t = 2..4000 at those four widths
+     L =   3 -> worst ratio 0.239540 at t = 3
+     L =   8 -> worst ratio 0.140788 at t = 2
+     L =  11 -> worst ratio 0.128314 at t = 2
+     L =  24 -> worst ratio 0.121582 at t = 2
+
+ALL CHECKS PASSED -- R19/R20/R21/R22 figures hold as recorded.

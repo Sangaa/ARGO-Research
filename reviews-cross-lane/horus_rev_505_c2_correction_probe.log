@@ -1,0 +1,7 @@
+K1 {'ran': 11, 'rc': 1, 'classes': ['TagComposition'], 'n_failing': 3, 'typeerror': True, 'attrerror': False}
+K2 {'ran': 6, 'rc': 0, 'classes': [], 'n_failing': 0, 'typeerror': False, 'attrerror': False}
+K3 {'ran': 11, 'rc': 1, 'classes': ['TagComposition'], 'n_failing': 11, 'typeerror': False, 'attrerror': True}
+K1 corrected C2 fails for the intended regression PASS
+K2 main file hides it: 6 run, OK PASS
+K3 old C2 rejected (AttributeError, not the regression) PASS
+VERDICT PASS

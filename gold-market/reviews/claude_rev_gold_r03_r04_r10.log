@@ -1,0 +1,28 @@
+read 6 input(s) from the lane
+
+[ OK ] C1a: copied_source_blobs 30 + verbatim_issue_records 27 = 57, and the manifest lists 57 artifact(s)
+[ OK ] C1b: verbatim_issue_records 27 = source_issue_comment_count 26 + the issue body
+[ OK ] C1c: archived_verifier_snapshots 7, and 7 archive/r02*/r02_verifier.py on disk
+[ OK ] C2a: M1 weights identical in R03's markdown and its JSON, 4 features: DXY=0.3, ETF=0.15, MOM=0.2, REAL=0.35
+[ OK ] C2b: M1 weights sum to 1
+[ OK ] C2c: M2-SHADOW weights identical in R03's section-4 table and its JSON, 5 features
+[ OK ] C2d: M2-SHADOW weights sum to 1
+[ OK ] C2e: the section-4 delta column sums to 0 to within 1e-9 (binary residue 2.8e-17), so the reweighting conserves mass
+[ OK ] C3a: R04 M3-SHADOW weights sum to 100 percent over 7 feature(s)
+[ OK ] C3b: R04 says the remaining features inherit M2, and 4 of the 5 inherited WEIGHTS in fact move (DXY, MOM, REAL, RISK_VIX); only ETF is carried unchanged -- the inheritance is of definitions, not of weights
+[ OK ] C4: the R02h verifier blob R03 names resolves inside this lane, at archive/r02h/r02_verifier.py
+[ OK ] C5: 2 of 2 commit id(s) in R03's baseline line appear nowhere in the lane manifest, so a reader of this repository cannot resolve them here (they are real in Sangaa/ARGO-KOP, which the manifest names as source_repository but never ties to these two ids)
+
+[ OK ] C6-base: untreated verify_archive.py exits 0 -- verified_artifacts=57 | copied_source_blobs=30 | verbatim_issue_records=27
+[ OK ] C6/A1: A1 population emptied -> exit 0, SILENT (expected SILENT); last line: verbatim_issue_records=27
+[ OK ] C6/A2: A2 population narrowed, R03/R04 rows dropped -> exit 0, SILENT (expected SILENT); last line: verbatim_issue_records=27
+[ OK ] C6/A3: A3 blob comparison inverted -> exit 1, FIRES (expected FIRES); last line: BLOB_MISMATCH: R02/R02_2026-11-22_PROSPECTIVE_MODEL_REGISTER.md
+[ OK ] C6/A4: A4 digest prefix corrupted -> exit 1, FIRES (expected FIRES); last line: BLOB_MISMATCH: R02/R02_2026-11-22_PROSPECTIVE_MODEL_REGISTER.md
+
+GOLD_R03_R04_R10=PASS
+SCOPE: R03's and R04's internal arithmetic, their cross-artifact agreement, the lane
+  manifest's own population control, and what verify_archive.py does and does not catch.
+  NOT in scope and NOT established here: any external source. R03's and R04's URLs and
+  R10's three fact-check pages were not fetched -- this runtime's network policy refused
+  the one attempt (fullfact.org, connect_rejected 403), so every claim resting on an
+  outside page is UNAVAILABLE to this certificate, which is weaker than unverified.

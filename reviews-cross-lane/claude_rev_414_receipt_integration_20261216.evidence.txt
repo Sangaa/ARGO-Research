@@ -1,0 +1,25 @@
+Run of claude_rev_414_receipt_integration_20261216.py against ARGO-Research #414
+branch horus/receipt-integration-archive-20261216, head 7f1e01b3f795a1480091ba4af65d3749886d5395
+fresh clone, 2026-12-16T06:17:29Z, Linux, python 3.13.18, stdlib only
+command: python3 -I claude_rev_414_receipt_integration_20261216.py tools/horus_receipt_integration
+
+subject resolved to: <clone>/tools/horus_receipt_integration
+python: 3.13.18
+
+[ok  ] C0 control: certificate can see a broken subject: integrated_probe with its HMAC comparison removed exits 1, AssertionError present=True; expected nonzero + present
+[ok  ] 1a declared digests found in the manifest: 8 name/sha256 pairs parsed from ARCHIVE_MANIFEST.md, expected 8 (5 probes + 3 logs)
+[ok  ] 1b every declared digest matches the file: 8 of 8 exact
+[ok  ] 2a all five probes exit 0: exit codes {'identity_probe.py': 0, 'identity_receipt_probe.py': 0, 'receipt_challenge.py': 0, 'receipt_consume.py': 0, 'integrated_probe.py': 0}
+[ok  ] 2b each probe's own tail reports every check passing: {'identity_probe.py': '6/6', 'identity_receipt_probe.py': '6/6', 'receipt_challenge.py': '7/7', 'receipt_consume.py': '7/7', 'integrated_probe.py': '7/7'}
+[ok  ] 2c the manifest's assertion arithmetic holds: four standalone reruns sum to 26 (manifest says 6+6+7+7=26); integrated reports 7 (manifest and README say 7); all five 33
+[ok  ] 2d the three committed logs reproduce byte for byte: 3 of 3 byte-identical; sizes [169, 160, 162] bytes
+[ok  ] 3a integrated 'tamper' presents two rows, not the three the prose states: the AST of the 'tamper' case holds 2 row(s); the prose claims 'three rows'=True. Where those disagree the record under-states its own result; this row pins the artifact, and the finding is stated in the review record, so a later correction of the prose does not turn this red
+[ok  ] 3b the HMAC is the only predicate refusing the tamper rows: refusing predicates ['HMAC']; passing ['identity multiset', 'cycle binding', 'rc gate', 'source gate']
+[ok  ] 4a no deposited identity fixture separates multiset from set equality: 0 of 6 deposited observations separate the two; the added ('A', 'A', 'B') does (Counter=False, set=True)
+[ok  ] 4b the rc gate is sound and simply unexercised: a validly signed row carrying rc=7 is refused with the gate (False) and accepted without it (True); no deposited case in integrated or challenge carries a nonzero rc
+[ok  ] 4c the source gate is sound and simply unexercised: a validly signed row carrying a wrong source digest is refused with the gate and accepted without it (True); no deposited case in integrated or challenge carries a wrong source
+[ok  ] 4d the 'failed' fixture confounds rc with source; an added row isolates rc: deposited 'failed' with the rc gate removed is still refused (False) because its source digest moved too; the added right-source rc=7 row is refused with the gate and accepted without it
+
+13 of 13 rows ok
+SCOPE: this bounds identity, reproduction, the stated tamper limit and fixture coverage for the eight files named in ARCHIVE_MANIFEST.md, and nothing else. It makes no claim about crash durability, a real signer, or production use.
+RESULT=REVIEWED, NO CORRECTION OWED ON THESE ROWS

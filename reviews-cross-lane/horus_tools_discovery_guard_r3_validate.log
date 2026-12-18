@@ -1,0 +1,13 @@
+ARM A untouched, 3.12: rc 0 expected 0, reason line found -> PASS
+ARM S every TestCase in authorization_recovery skipped (CLAUDE #518 s2), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM S0 same fixture, merged R2 guard: passes, which is the finding: rc 0 expected 0, reason line found -> PASS
+ARM R one test skips at runtime, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM X a failing test marked expectedFailure, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM X0 same fixture, merged R2 guard: passes (second shape, mine): rc 0 expected 0, reason line found -> PASS
+ARM B new directory tools/new_lane, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM D one module renamed out of the pattern, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM F a failing test, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM G no tools/ (no verdict), 3.12: rc 2 expected 2, reason line found -> PASS
+ARM H untouched under 3.11: rc 0 expected 0, reason line found -> PASS
+ARM S11 every TestCase skipped, under 3.11: rc 1 expected 1, reason line found -> PASS
+ARMS PASS (12 of 12)

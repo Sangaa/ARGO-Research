@@ -4,20 +4,53 @@ from house_triage_delta import compare
 def snap(**kw):
     # `origin` added 2026-12-14: an observation now declares how it was obtained.
     # The fixture says "read" because that is what it models -- a real reading.
-    # Every assertion below is unchanged; only the fixture gained the field.
-    r = dict(url="https://example.invalid/pr/1", head="h", base="b", target="main", checks=["SUCCESS"], next_actions=["SYNC_TARGET_AND_REVALIDATE"], origin="read")
+    r = dict(url="https://example.invalid/pr/1", head="a"*40, base="b"*40, target="main", checks=["SUCCESS"], next_actions=["SYNC_TARGET_AND_REVALIDATE"], origin="read")
     r.update(kw)
     return {"observations":[r]}
 
 class DeltaTests(unittest.TestCase):
+    def test_unresolved_base_cannot_support_unchanged(self):
+        missing = snap()
+        del missing["observations"][0]["base"]
+        for bad in [missing] + [snap(base=b) for b in
+                                (None, "", "main", "abc1234", "g"*40, [], {})]:
+            for before, after, sides in ((bad, bad, ["before", "after"]),
+                                         (bad, snap(), ["before"]),
+                                         (snap(), bad, ["after"])):
+                result = compare(before, after)
+                row = result["observations"][0]
+                self.assertEqual(row["status"], "MALFORMED_IDENTIFIER_NOT_COMPARED")
+                self.assertEqual(row["malformed"], sides)
+                self.assertEqual(result["malformed_observations"], 1)
+
+    def test_resolved_base_move(self):
+        row = compare(snap(), snap(base="c"*40))["observations"][0]
+        self.assertEqual(row["status"], "CHANGED_REVALIDATE")
+        self.assertEqual(row["changed_fields"], ["base"])
+
+    def test_unresolved_heads(self):
+        for head in ("main", "refs/heads/topic", "abc1234", "a"*39, "g"*40):
+            with self.subTest(head=head):
+                bad = snap(head=head, origin="api")
+                row = compare(bad, bad)["observations"][0]
+                self.assertEqual(row["status"], "MALFORMED_IDENTIFIER_NOT_COMPARED")
+                self.assertEqual(row["malformed"], ["before", "after"])
+                self.assertEqual(compare(snap(), bad)["observations"][0]["malformed"], ["after"])
+
+    def test_non_string_origin(self):
+        for origin in ([], {}):
+            row = compare(snap(), snap(origin=origin))["observations"][0]
+            self.assertEqual(row["status"], "PROVENANCE_NOT_READ")
+            self.assertEqual(row["provenance_not_read"], ["after"])
+
     def test_unchanged(self):
         self.assertEqual(compare(snap(),snap())["observations"][0]["status"],"UNCHANGED_NO_REPEAT_OF_SAME_CHECK")
     def test_new_head(self):
-        r=compare(snap(),snap(head="new"))["observations"][0]
+        r=compare(snap(),snap(head="c"*40))["observations"][0]
         self.assertEqual(r["changed_fields"],["head"])
         self.assertEqual(r["authority"],"NONE")
     def test_base_change(self):
-        self.assertEqual(compare(snap(),snap(base="new"))["observations"][0]["changed_fields"],["base"])
+        self.assertEqual(compare(snap(),snap(base="d"*40))["observations"][0]["changed_fields"],["base"])
     def test_check_change(self):
         self.assertEqual(compare(snap(),snap(checks=["FAILURE"]))["observations"][0]["changed_fields"],["checks"])
     def test_absence(self):
@@ -60,7 +93,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_a_real_change_is_still_reported_as_changed(self):
         """Provenance must not mask a difference that is actually there."""
-        r = compare(snap(origin="recalled"), snap(head="new", origin="recalled"))["observations"][0]
+        r = compare(snap(origin="recalled"), snap(head="c"*40, origin="recalled"))["observations"][0]
         self.assertEqual(r["status"], "CHANGED_REVALIDATE")
         self.assertEqual(r["changed_fields"], ["head"])
 

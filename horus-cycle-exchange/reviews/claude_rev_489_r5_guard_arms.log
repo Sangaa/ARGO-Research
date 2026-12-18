@@ -1,0 +1,12 @@
+N0  unmutated subject       control rc 0 arms ABCDEFGHIJKLMXYZ PASS
+N1  int check removed -> control rc 1 required-FAIL IJKLMXYZ all-FAIL IJKLMXYZ silent - unrequested - PASS
+N2  int -> int|float -> control rc 1 required-FAIL IJLMXY all-FAIL IJLMXY silent - unrequested - PASS
+N3  int -> isinstance(int) -> control rc 1 required-FAIL LMX all-FAIL LMX silent - unrequested - PASS
+N4  refusal exits 1 not 2 -> control rc 1 required-FAIL EFGHIJKLMXYZ all-FAIL EFGHIJKLMXYZ silent - unrequested - PASS
+N5  key-set check removed -> control rc 1 required-FAIL EFG all-FAIL EFG silent - unrequested - PASS
+N6  row-length check removed -> control rc 1 required-FAIL H all-FAIL H silent - unrequested - PASS
+N7  claim line silenced -> control rc 1 required-FAIL ABCD all-FAIL ABCD silent - unrequested - PASS
+N8  refusal prints a claim -> control rc 1 required-FAIL EFGHIJKLMXYZ all-FAIL EFGHIJKLMXYZ silent - unrequested - PASS
+N9  plateau test dropped -> control rc 1 required-FAIL C all-FAIL C silent - unrequested - PASS
+N10 selection range widened -> control rc 1 required-FAIL D all-FAIL D silent - unrequested - PASS
+ARMS PASS

@@ -1,0 +1,12 @@
+subject: polygon-lattice-walks/R37/probe.py
+A0 baseline                          exit 0, stdout identical to polygon-lattice-walks/R37/probe.log (357 B)
+A1 greedy choice       exit 1 at line 27  assert g<=miss(p,s,b)   [AssertionError]
+A2 gain exponent       exit 1 at line 27  assert g<=miss(p,s,b)   [AssertionError]
+A3 closed form         exit 1 at line 40  assert miss([F(1,k)]*k,[s]*k,a)==(1-s)**q*(1-F   [AssertionError]
+A4 cycle balance       exit 1 at line 38  assert sorted(a)==[q]*(k-r)+[q+1]*r   [AssertionError]
+A5 floor control       exit 1 at line 48  assert miss([F(1,2)]*2,[F(4,5),F(4,5)],[100,10   [AssertionError]
+A6 miss definition     exit 1 at line 27  assert g<=miss(p,s,b)   [AssertionError]
+tree check: 0 path(s) under polygon-lattice-walks/R37 changed by these arms
+
+6 of 6 arms fired, 0 inert-or-gap, 0 not one-site
+RESULT=ALL GUARDS LOAD-BEARING over the six arms above, and nothing else.

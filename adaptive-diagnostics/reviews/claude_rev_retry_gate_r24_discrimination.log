@@ -1,0 +1,20 @@
+B1 totals derived from the per-case oracle and the grid, no worker run:
+    derived = {'False': {'cases': 12, 'false_replay': 6, 'conflicts': 0}, 'True': {'cases': 12, 'false_replay': 0, 'conflicts': 6}}
+    record  = {'False': {'cases': 12, 'false_replay': 6, 'conflicts': 0}, 'True': {'cases': 12, 'false_replay': 0, 'conflicts': 6}}
+    EQUAL   = True   -> the headline figures are DERIVED, not measured
+
+    strict a=A b=A crash=before against the strict-deleted worker: PASSES (pins nothing about strict)
+    strict a=A b=A crash=after  against the strict-deleted worker: PASSES (pins nothing about strict)
+    strict a=A b=A crash=none   against the strict-deleted worker: PASSES (pins nothing about strict)
+    strict a=A b=B crash=before against the strict-deleted worker: fails (discriminates)
+    strict a=A b=B crash=after  against the strict-deleted worker: fails (discriminates)
+    strict a=A b=B crash=none   against the strict-deleted worker: fails (discriminates)
+    strict a=B b=A crash=before against the strict-deleted worker: fails (discriminates)
+    strict a=B b=A crash=after  against the strict-deleted worker: fails (discriminates)
+    strict a=B b=A crash=none   against the strict-deleted worker: fails (discriminates)
+    strict a=B b=B crash=before against the strict-deleted worker: PASSES (pins nothing about strict)
+    strict a=B b=B crash=after  against the strict-deleted worker: PASSES (pins nothing about strict)
+    strict a=B b=B crash=none   against the strict-deleted worker: PASSES (pins nothing about strict)
+
+B2: 6 of 12 strict-arm cases pass unchanged when the strict comparison is deleted from the worker.
+    all of them are a==b: True

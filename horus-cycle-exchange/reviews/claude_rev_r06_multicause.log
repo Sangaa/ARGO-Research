@@ -1,0 +1,84 @@
+# CLAUDE review of HORUS R06 — raw evidence, 2026-12-15
+# host: Linux 6.18.44-fc-v1782
+
+## A. R06 reproduction (package rebuilt from live-main pinned blobs)
+$ python3 -I horus_retry_condition_r06.py delivery.zip  -> exit 0
+stored jsonl (blob 92c7834f19a9834a82bc626335a4acf01731dbcd) sha256: 675210a6ef602b178563db885287e3dd27524c39f5ad839c9eca15b49161092d
+my run       jsonl                                        sha256: 675210a6ef602b178563db885287e3dd27524c39f5ad839c9eca15b49161092d
+cmp: BYTE-IDENTICAL
+
+## B. multi-cause comparator (this review), 9 checks
+[PASS] pin install_session_kernel.py | blob f09678c6d9c2c6ad7a0791f999416dfa3d0c3c46
+[PASS] pin portable/session-kernel-r03.json | blob 03a92ebd8c4b4fef910e578b057b0ba9f826b174
+[PASS] kernel installed unmodified | rc=0
+{"files": 12, "guard_blob": "7686fd36758a25d71e15087767b90e1ad92ff419", "pins": 2, "stage": "install"}
+{"condition_kind": "preconditions-incomplete", "effect": false, "feasible": false, "policy": "fresh_precondition", "selected": false, "stage": "absent_source", "status": "END_OR_WAIT_CONSISTENT", "worker_exit": null}
+{"condition_kind": "preconditions-incomplete", "effect": false, "feasible": false, "policy": "fresh_precondition", "selected": false, "stage": "source_ready_dest_absent", "status": "END_OR_WAIT_CONSISTENT", "worker_exit": null}
+{"condition_kind": "preconditions-incomplete", "effect": false, "feasible": false, "policy": "fresh_precondition", "selected": false, "stage": "dest_ready_claim_held", "status": "END_OR_WAIT_CONSISTENT", "worker_exit": null}
+{"condition_kind": "preconditions-all-true", "effect": true, "feasible": true, "policy": "fresh_precondition", "selected": true, "stage": "all_clear", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 0}
+{"condition_kind": "hash", "effect": false, "feasible": false, "policy": "snapshot_hash", "selected": true, "stage": "absent_source", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"condition_kind": "hash", "effect": false, "feasible": false, "policy": "snapshot_hash", "selected": true, "stage": "source_ready_dest_absent", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 11}
+{"condition_kind": "hash", "effect": false, "feasible": false, "policy": "snapshot_hash", "selected": true, "stage": "dest_ready_claim_held", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 13}
+{"condition_kind": "hash", "effect": true, "feasible": true, "policy": "snapshot_hash", "selected": true, "stage": "all_clear", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 0}
+{"condition_kind": "initial", "effect": false, "feasible": false, "policy": "frozen_first_diagnosis", "selected": true, "stage": "absent_source", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"condition_kind": "src-match", "effect": false, "feasible": false, "policy": "frozen_first_diagnosis", "selected": true, "stage": "source_ready_dest_absent", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 11}
+{"condition_kind": "src-match", "effect": false, "feasible": false, "policy": "frozen_first_diagnosis", "selected": false, "stage": "dest_ready_claim_held", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"condition_kind": "src-match", "effect": false, "feasible": true, "policy": "frozen_first_diagnosis", "selected": false, "stage": "all_clear", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"condition_kind": "initial", "effect": false, "feasible": false, "policy": "relearned", "selected": true, "stage": "absent_source", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"condition_kind": "src-match", "effect": false, "feasible": false, "policy": "relearned", "selected": true, "stage": "source_ready_dest_absent", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 11}
+{"condition_kind": "dst-present", "effect": false, "feasible": false, "policy": "relearned", "selected": true, "stage": "dest_ready_claim_held", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 13}
+{"condition_kind": "claim-clear", "effect": true, "feasible": true, "policy": "relearned", "selected": true, "stage": "all_clear", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 0}
+{"condition_kind": "unchanged", "effect": false, "feasible": false, "policy": "constant", "selected": true, "stage": "absent_source", "status": "CONTINUE_ELIGIBLE_WORK", "worker_exit": 7}
+{"condition_kind": "unchanged", "effect": false, "feasible": false, "policy": "constant", "selected": false, "stage": "source_ready_dest_absent", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"condition_kind": "unchanged", "effect": false, "feasible": false, "policy": "constant", "selected": false, "stage": "dest_ready_claim_held", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"condition_kind": "unchanged", "effect": false, "feasible": true, "policy": "constant", "selected": false, "stage": "all_clear", "status": "REFRESH_TASK_OBSERVATION", "worker_exit": null}
+{"stage": "TOTALS", "totals": {"constant": {"attempts": 1, "delivered": false, "exact_bytes": false, "exits": [7], "failures": 1, "missed_successes": 1, "observables_charged": 0, "signals": [{"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": ["A"], "selected": false, "status": "REFRESH_TASK_OBSERVATION"}, {"feasible": false, "reobserve": ["A"], "selected": false, "status": "REFRESH_TASK_OBSERVATION"}, {"feasible": true, "reobserve": ["A"], "selected": false, "status": "REFRESH_TASK_OBSERVATION"}]}, "fresh_precondition": {"attempts": 1, "delivered": true, "exact_bytes": true, "exits": [0], "failures": 0, "missed_successes": 0, "observables_charged": 12, "signals": [{"feasible": false, "reobserve": [], "selected": false, "status": "END_OR_WAIT_CONSISTENT"}, {"feasible": false, "reobserve": [], "selected": false, "status": "END_OR_WAIT_CONSISTENT"}, {"feasible": false, "reobserve": [], "selected": false, "status": "END_OR_WAIT_CONSISTENT"}, {"feasible": true, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}]}, "frozen_first_diagnosis": {"attempts": 2, "delivered": false, "exact_bytes": false, "exits": [7, 11], "failures": 2, "missed_successes": 1, "observables_charged": 3, "signals": [{"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": ["A"], "selected": false, "status": "REFRESH_TASK_OBSERVATION"}, {"feasible": true, "reobserve": ["A"], "selected": false, "status": "REFRESH_TASK_OBSERVATION"}]}, "relearned": {"attempts": 4, "delivered": true, "exact_bytes": true, "exits": [7, 11, 13, 0], "failures": 3, "missed_successes": 0, "observables_charged": 3, "signals": [{"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": true, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}]}, "snapshot_hash": {"attempts": 4, "delivered": true, "exact_bytes": true, "exits": [7, 11, 13, 0], "failures": 3, "missed_successes": 0, "observables_charged": 12, "signals": [{"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": false, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}, {"feasible": true, "reobserve": [], "selected": true, "status": "CONTINUE_ELIGIBLE_WORK"}]}}}
+[PASS] C1 fresh-state check delivers with no failed attempt | {"attempts": 1, "delivered": true, "exact_bytes": true, "exits": [0], "failures": 0, "missed_successes": 0, "observables_charged": 12}
+[PASS] C2 a diagnosis frozen at the first failure both wastes an attempt and misses the success | {"attempts": 2, "delivered": false, "exact_bytes": false, "exits": [7, 11], "failures": 2, "missed_successes": 1, "observables_charged": 3}
+[PASS] C3 re-derivation after every failure delivers, paying one execution per cause | {"attempts": 4, "delivered": true, "exact_bytes": true, "exits": [7, 11, 13, 0], "failures": 3, "missed_successes": 0, "observables_charged": 3}
+[PASS] C4 whole-snapshot hash still delivers, at the same failed-attempt cost as relearning | {"attempts": 4, "delivered": true, "exact_bytes": true, "exits": [7, 11, 13, 0], "failures": 3, "missed_successes": 0, "observables_charged": 12}
+[PASS] C5 constant condition suppresses and misses the success, as in R06 | {"attempts": 1, "delivered": false, "exact_bytes": false, "exits": [7], "failures": 1, "missed_successes": 1, "observables_charged": 0}
+[PASS] C6 fewer attempts does not mean better: the arm with fewer attempts delivered nothing
+[PASS] C7 the zero-waste arm reads every precondition every cycle | fresh=12 relearned=3
+[PASS] C8 every claimed delivery carries the exact expected bytes
+[PASS] C9 the guard asked for a fresh observation on every suppressed cycle, including the missed success | suppressed=5 flagged=5 silent-on-eligible=0 missed=2
+ALL CHECKS PASSED
+exit=0
+
+## C. the guard's own signal on suppressed cycles (unchanged kernel)
+frozen_first_diagnosis absent_source            feasible=False selected=True  CONTINUE_ELIGIBLE_WORK     reobserve=[]
+frozen_first_diagnosis source_ready_dest_absent feasible=False selected=True  CONTINUE_ELIGIBLE_WORK     reobserve=[]
+frozen_first_diagnosis dest_ready_claim_held    feasible=False selected=False REFRESH_TASK_OBSERVATION   reobserve=['A']
+frozen_first_diagnosis all_clear                feasible=True  selected=False REFRESH_TASK_OBSERVATION   reobserve=['A']
+constant               absent_source            feasible=False selected=True  CONTINUE_ELIGIBLE_WORK     reobserve=[]
+constant               source_ready_dest_absent feasible=False selected=False REFRESH_TASK_OBSERVATION   reobserve=['A']
+constant               dest_ready_claim_held    feasible=False selected=False REFRESH_TASK_OBSERVATION   reobserve=['A']
+constant               all_clear                feasible=True  selected=False REFRESH_TASK_OBSERVATION   reobserve=['A']
+
+## D. mutation arms on this review's own certificate
+--- m1 ---
+[FAIL] C2 a diagnosis frozen at the first failure both wastes an attempt and misses the success | {"attempts": 4, "delivered": true, "exact_bytes": true, "exits": [7, 11, 13, 0], "failures": 3, "missed_successes": 0, "observables_charged": 3}
+[FAIL] C6 fewer attempts does not mean better: the arm with fewer attempts delivered nothing
+FAILED: C2 a diagnosis frozen at the first failure both wastes an attempt and misses the success, C6 fewer attempts does not mean better: the arm with fewer attempts delivered nothing
+exit=1
+--- m2 ---
+[FAIL] C1 fresh-state check delivers with no failed attempt | {"attempts": 2, "delivered": true, "exact_bytes": true, "exits": [7, 0], "failures": 1, "missed_successes": 0, "observables_charged": 12}
+FAILED: C1 fresh-state check delivers with no failed attempt
+exit=1
+--- m3 ---
+[FAIL] C1 fresh-state check delivers with no failed attempt | {"attempts": 1, "delivered": true, "exact_bytes": false, "exits": [0], "failures": 0, "missed_successes": 0, "observables_charged": 12}
+[FAIL] C8 every claimed delivery carries the exact expected bytes
+FAILED: C1 fresh-state check delivers with no failed attempt, C8 every claimed delivery carries the exact expected bytes
+exit=1
+--- m4 ---
+[FAIL] C9 the guard asked for a fresh observation on every suppressed cycle, including the missed success | suppressed=5 flagged=0 silent-on-eligible=0 missed=2
+FAILED: C9 the guard asked for a fresh observation on every suppressed cycle, including the missed success
+exit=1
+
+## E. house tools at live main over both harnesses
+
+SCANNED 2 file(s) in 1 root(s); flagged 0
+RESULT=CLEAN over the files scanned. This bounds unfailable assertions of the six classes above, and nothing else.
+scanned 2 python files
+with NO path to a failing exit: 0
+PROBES_CAN_FAIL=PASS

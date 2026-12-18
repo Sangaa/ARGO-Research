@@ -1,0 +1,7 @@
+R6 blob dbfdeee9
+P1 main rc 1 R3 ['DECIDES ON STREAM TAIL:43'] R6 sites 0 OK
+P2 control rc 2 mutant rc 1 mutant DECIDES True DIFFERS
+P3 printed "11 distinct": True population 13 OK
+P4 reported lines 13 subscript[-1] per line [1, 2] DIFFERS
+    reviews-cross-lane/claude_rev_520_r3_tail_probe.py:98 2
+PROBE DIFFERS

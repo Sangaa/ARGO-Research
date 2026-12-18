@@ -1,0 +1,24 @@
+subject: polygon-lattice-walks/reviews/claude_rev_toto_r37_independent.py
+B0 baseline                exit 0, RESULT=HOLDS, 14 lines
+B1 route B broken          exit 1 at C2          [AssertionError: gain identity]
+B1b route A broken         exit 1 at C2          [AssertionError: the two routes to M disa]
+B2 closed form             exit 1 at C6          [AssertionError: closed form misses the b]
+B3 typed count             exit 1 at C1          [AssertionError: closed form and enumerat]
+B4 minimisation            exit 1 at C3          [AssertionError: greedy prefix is not the]
+B5 allocation space        exit 1 at C1          [AssertionError: closed form and enumerat]
+B5b restricted search      exit 1 at C3          [AssertionError: greedy prefix is not the]
+B6 audit identity          exit 1 at C8          [AssertionError: expected-audit identity ]
+B7 gain identity           exit 1 at C2          [AssertionError: gain identity]
+B12 floor definition       exit 1 at C4          [AssertionError: permanent mass not retai]
+B13 tie frontier           exit 1 at C5          [AssertionError: a lawful tie-break left ]
+B14 repeated form          exit 1 at C7          [AssertionError: repeated-method form]
+B15 naive exponent         exit 1 at C9          [AssertionError: figure 0.0000365616 != e]
+B16 marginal miss          exit 1 at C10         [AssertionError: marginal miss]
+B10 prior census           exit 1 at C11         [AssertionError: grid census]
+B11 uniqueness horizon     exit 1 at C12         [AssertionError: optimum is unique at n=3]
+B8 subject taken away      exit 2 at UNVERIFIED  [refused]
+B9 figures corrupted       exit 2 at UNVERIFIED  [refused]
+tree check: 0 path(s) changed under polygon-lattice-walks
+
+18 of 18 arms fired, 0 inert-or-self-comparing, 0 mis-bound
+RESULT=EVERY CHECK DISCRIMINATES over the 18 arms above, and nothing else.

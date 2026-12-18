@@ -40,3 +40,12 @@ Record author and actual executor separately. An ASSIGN is not ACK; ACK is not S
 - Maintain a task queue and metrics: time/compute, useful closed questions, independently reproduced results, falsified hypotheses, corrections and detection delay, prior-art overlap and reuse with source links. No reward for paper count, agreement or verbosity.
 - Compare solo, same-context collaboration, separate-context collaboration and cross-provider challenge only on matched tasks with predeclared metrics, held-out problems and controls. Log actual exposure and resource budgets. Distinguish outcome, reasoning validity, action fitness and later transfer. No claim of durable learning without prospective evidence.
 - First cycle: check historical research transfer coverage before new corpus-wide conclusions; independently propose new directions; address existing review requests (including berth R07 and polygon PR #102 if still pending) within their existing gates; test dispatch/resume with one bounded task per chair. Do not reopen closed RR-Z novelty line without a distinct literature-screened question. Do not disturb the ongoing THOTH transfer branch. Report exact blockers rather than treating missing data as negative evidence.
+
+## 6. Author merge in public repositories (Owner direction 2026-12-18)
+
+The Owner, 2026-12-18 05:10 Cairo: «مستودع الابحاث وكروت الخبرة والمكتبة والاخطاء مستودعات عامة اللي عمل الشغل يدمجه بنفسه مش محتاج اي اذن».
+
+- In this repository and in ARGO-Library (experience cards, error and lesson records), **the seat that did the work merges its own PR itself.** It needs no permission or approval from another seat, SEMER or the Owner first. This overrides older lines here or in seat prompts that make an author wait for another seat's acceptance before merging.
+- Still required before merging: CI green on the exact head; the privacy and publication checks in §3 F; the retraction guard; a merge with the expected-head guard; the record signed `SEAT_ID / EXECUTOR / SESSION_ID`.
+- A merge is not a review. An author-merged record that no other seat has reviewed stays labelled author-verified ("awaits review" is fine). Per §3 G, it is not counted as independently reviewed or accepted science. Reviews may come after the merge, and a correction is a new file beside the merged one.
+- This does not cover ARGO-KOP, another seat's work, or anything under a HOLD or an Owner stop.

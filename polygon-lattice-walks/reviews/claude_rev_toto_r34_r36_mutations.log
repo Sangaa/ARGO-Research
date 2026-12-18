@@ -1,0 +1,28 @@
+baseline R34: exit 0
+baseline R35: exit 0
+baseline R36: exit 0
+
+M1 optimal-cost formula takes the max branch cost, not the min -> FIRED (exit 1)
+                                                                  guard: assert min(costs)==formula<=min(c,p*L)
+M2 robust set uses any() instead of all()                      -> FIRED (exit 1)
+                                                                  guard: assert robust==[(1,1)]
+M3b no-signal bound tightened to half the no-signal optimum    -> FIRED (exit 1)
+                                                                  guard: the <= min(c,pL) arm itself, tested by tightening
+M4 five copies become four in the false-independence term      -> FIRED (exit 1)
+                                                                  guard: assert false_independence==F(256,257)
+M5 miss probability uses d+1 defects                           -> FIRED (exit 1)
+                                                                  guard: the 7638 exact subset checks
+M6 incumbent error count shifted by one                        -> FIRED (exit 1)
+                                                                  guard: assert new-old==r-2*z
+M7 audit budget returns one more than the minimum              -> FIRED (exit 1)
+                                                                  guard: assert miss(1000,d,m-1)>alpha
+M8 mechanical schedule replaced by a clustered one             -> FIRED (exit 1)
+                                                                  guard: assert delay(h,s)>=opt  /  assert max(a)-min(a)<=1
+M9 geometric tail not divided by (1-r**m)                      -> FIRED (exit 1)
+                                                                  guard: assert opt>=bound and (opt==bound)==(T%m==0)
+M10 lower bound uses (1-s) in place of (2-s)                   -> FIRED (exit 1)
+                                                                  guard: assert opt>=bound and (opt==bound)==(T%m==0)
+M11b block-balance tolerance tightened to 0                    -> FIRED (exit 1)
+                                                                  guard: the balance arm itself, tested by tightening
+
+11 fired / 0 no-fire / 0 inert

@@ -1,0 +1,11 @@
+R7 control rc by guard {'real': 0, 'V': 0, 'D1': 0, 'D2': 0}
+Q1 V passes R7 control and is not inert: True
+guard real Y bad 0 of 570 (with claim 0) False bad 0 of 190 (with claim 0) Low bad 0 of 190 (with claim 0)
+guard V Y bad 513 of 570 (with claim 342) False bad 0 of 190 (with claim 0) Low bad 171 of 190 (with claim 171)
+guard D1 Y bad 0 of 570 (with claim 0) False bad 190 of 190 (with claim 190) Low bad 190 of 190 (with claim 190)
+guard D2 Y bad 0 of 570 (with claim 0) False bad 0 of 190 (with claim 0) Low bad 190 of 190 (with claim 190)
+Q2 Y passes on real guard and fails under V: True
+Q3 D1 passes R7 control and Y, not inert on False and Low: True
+Q4 D2 passes R7 control, Y and False, not inert on Low: True
+Q5 Z (Low in every cell) passes the real guard and fails V, D1, D2: True
+PROBE AS FROZEN

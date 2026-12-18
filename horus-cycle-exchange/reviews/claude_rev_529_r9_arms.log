@@ -1,0 +1,14 @@
+[baseline] real guard, arms R8+W+U -> rc 0 PASS | expected 0
+[D3] live? str-cost admitted=True  int-subclass admitted=False
+   arms R8+W+U     rc 1   W in every cell (3990 cases) expected 2, no claim line, each FAIL | U in every cell (190 cases) expected 2, no claim line, each PASS | ARMS FAIL
+   arms R8+W       rc 1   W in every cell (3990 cases) expected 2, no claim line, each FAIL | ARMS FAIL
+   arms R8+U       rc 0   U in every cell (190 cases) expected 2, no claim line, each PASS | ARMS PASS
+[ISNB] live? str-cost admitted=False  int-subclass admitted=True
+   arms R8+W+U     rc 1   W in every cell (3990 cases) expected 2, no claim line, each PASS | U in every cell (190 cases) expected 2, no claim line, each FAIL | ARMS FAIL
+   arms R8+W       rc 0   W in every cell (3990 cases) expected 2, no claim line, each PASS | ARMS PASS
+   arms R8+U       rc 1   U in every cell (190 cases) expected 2, no claim line, each FAIL | ARMS FAIL
+[D4] live? str-cost admitted=False  int-subclass admitted=False
+   -> mutation INERT; no arm result read for D4
+
+READ THIS WAY: for a mutant, rc 1 = some arm fired (the guard is caught);
+rc 0 = every arm in that subset passed (the guard escapes that subset).

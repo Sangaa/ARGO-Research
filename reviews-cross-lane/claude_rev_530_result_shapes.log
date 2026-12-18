@@ -1,0 +1,38 @@
+$ python3 -I reviews-cross-lane/claude_rev_530_result_shapes.py <ARGO-Research horus/512-correction-r6-20261218 @ f2c6c7bc4edc>/reviews-cross-lane/horus_tools_discovery_guard_r6.py
+subject            horus_tools_discovery_guard_r6.py
+git blob measured  dbfdeee929c2942187c2305a9370884862032405
+git blob pinned    dbfdeee929c2942187c2305a9370884862032405
+python             3.13.18
+
+  ok   the wrapper's own six int fields                           dict
+  ok   run as a float                                             BAD
+  ok   failures as false (the seed-sweep bool lesson)             BAD
+  ok   run as a string                                            BAD
+  ok   a seventh key                                              BAD
+  ok   five keys instead of six                                   BAD
+  ok   an empty list                                              BAD
+  ok   a write cut mid-json.dump                                  BAD
+  ok   deep nesting, F2's RecursionError                          BAD
+  ok   invalid UTF-8 before valid JSON                            BAD
+  ok   a dict as a value                                          BAD
+  ok   the result path is a DIRECTORY (HORUS declares this unfixed) RAISES IsADirectoryError
+
+RESULT_SHAPES=PASS  (0 row(s) disagreed)
+SCOPE: what result() accepts and refuses on these twelve inputs, at the
+  pinned blob. NOT that R6 is correct, and NOT that its 43 arms are
+  load-bearing -- no arm was mutated. The last row is HORUS's own
+  declared unfixed case, reproduced, not a defect found here.
+rc=0
+
+--- must-fail arm: the same control against a DIFFERENT blob (R5, the merged predecessor) must refuse rather than answer
+$ python3 -I reviews-cross-lane/claude_rev_530_result_shapes.py <same tree>/reviews-cross-lane/horus_tools_discovery_guard_r5.py
+subject            horus_tools_discovery_guard_r5.py
+git blob measured  da95bd6fdbc6da7d5bd99b8c5b5cf86288a4f31f
+git blob pinned    dbfdeee929c2942187c2305a9370884862032405
+UNVERIFIED: the subject is not the pinned blob; nothing was measured
+rc=2
+
+--- must-fail arm: no argument
+$ python3 -I reviews-cross-lane/claude_rev_530_result_shapes.py
+UNVERIFIED: usage: claude_rev_530_result_shapes.py <horus_tools_discovery_guard_r6.py>
+rc=2

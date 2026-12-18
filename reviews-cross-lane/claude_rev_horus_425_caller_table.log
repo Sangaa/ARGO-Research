@@ -1,0 +1,80 @@
+[PASS] C1  blob R02_EFFECT_RECONCILIATION.md                                  got='9f89eeb660f7704f12fa5133b5209c060926996b' want='9f89eeb660f7704f12fa5133b5209c060926996b'
+[PASS] C1  blob R02_INTEGRATION_CANDIDATE.md                                  got='39ab6c251f2c7cc6ae3d46ee1e5d431d48fe7c94' want='39ab6c251f2c7cc6ae3d46ee1e5d431d48fe7c94'
+[PASS] C1  blob README.md                                                     got='921067c70b65dfedf0cd97d14f05e13dc3cc3eb0' want='921067c70b65dfedf0cd97d14f05e13dc3cc3eb0'
+[PASS] C1  blob runtime.py                                                    got='35b17306be7e865a9b95f44c9eef21c43ca20029' want='35b17306be7e865a9b95f44c9eef21c43ca20029'
+[PASS] C1  blob test_integrated.py                                            got='916130881626650119bb40187a3f45abeacdfe98' want='916130881626650119bb40187a3f45abeacdfe98'
+[PASS] C1  blob test_recovery.py                                              got='6a7cf74706bfd2ce2120f902e33c66a30d5e9d45' want='6a7cf74706bfd2ce2120f902e33c66a30d5e9d45'
+[PASS] C1  blob test_runtime.py                                               got='e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2' want='e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2'
+[PASS] C2  sole in-directory consumer                                         got=['test_recovery.py'] want=['test_recovery.py']
+[PASS] C2  no direct API call in runtime.py                                   got=0 want=0
+[PASS] C2  no direct API call in test_integrated.py                           got=0 want=0
+[PASS] C2  no direct API call in test_runtime.py                              got=0 want=0
+[PASS] C2  grep would over-count runtime.py                                   got=5 want=5
+[PASS] C2  grep would over-count test_recovery.py                             got=1 want=1
+[PASS] C3  prepare/mark/reconcile call count                                  got=16 want=16
+[PASS] C3  inspect_effect call count                                          got=2 want=2
+[PASS] C3  prepare_effect lines                                               got=[16, 44, 55, 66, 69] want=[16, 44, 55, 66, 69]
+[PASS] C3  mark_effect_dispatching lines                                      got=[17, 56, 67] want=[17, 56, 67]
+[PASS] C3  reconcile_effect lines                                             got=[35, 36, 50, 51, 63, 76, 78, 84] want=[35, 36, 50, 51, 63, 76, 78, 84]
+[PASS] C3  inspect_effect lines                                               got=[32, 48] want=[32, 48]
+[PASS] C3  adapt + compatible = census                                        got=16 want=16
+[PASS] C3  arity + schema = adapt                                             got=14 want=14
+[PASS] C4  seed_dispatching def span                                          got=(13, 18) want=(13, 18)
+[PASS] C4  observe def span                                                   got=(19, 21) want=(19, 21)
+[PASS] C4  seed_dispatching call sites                                        got=(23, 59, 71) want=(23, 59, 71)
+[PASS] C4  observe call sites                                                 got=(34, 62, 74, 77, 81) want=(34, 62, 74, 77, 81)
+[PASS] C4  seed_dispatching claim at L15                                      got=True want=True
+[PASS] C4  pre_dispatch claim at L43                                          got=True want=True
+[PASS] C4  L74 is the digest-mismatch fixture                                 got=True want=True
+[PASS] C4  L77 is the UNKNOWN fixture                                         got=True want=True
+[PASS] C4  L81/82 is the non-authoritative fixture                            got=True want=True
+[PASS] C4  L28 is the fake provider receipt                                   got=True want=True
+[PASS] C4  dispatch bound at L23, discarded at L59 and L71                    got=(True, True, True) want=(True, True, True)
+[PASS] C4  compatible_inspect: L32 is inspect_effect                          got='inspect_effect' want='inspect_effect'
+[PASS] C4  compatible_inspect: L48 is inspect_effect                          got='inspect_effect' want='inspect_effect'
+[PASS] C4  compatible_none: L50 is reconcile_effect                           got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  compatible_none: L51 is reconcile_effect                           got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  final_evidence: L63 is reconcile_effect                            got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  final_nonacceptance: L66 is prepare_effect                         got='prepare_effect' want='prepare_effect'
+[PASS] C4  final_nonacceptance: L67 is mark_effect_dispatching                got='mark_effect_dispatching' want='mark_effect_dispatching'
+[PASS] C4  final_nonacceptance: L69 is prepare_effect                         got='prepare_effect' want='prepare_effect'
+[PASS] C4  observe_helper: L35 is reconcile_effect                            got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  observe_helper: L36 is reconcile_effect                            got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  pre_dispatch: L44 is prepare_effect                                got='prepare_effect' want='prepare_effect'
+[PASS] C4  retry: L55 is prepare_effect                                       got='prepare_effect' want='prepare_effect'
+[PASS] C4  retry: L56 is mark_effect_dispatching                              got='mark_effect_dispatching' want='mark_effect_dispatching'
+[PASS] C4  seed_dispatching: L16 is prepare_effect                            got='prepare_effect' want='prepare_effect'
+[PASS] C4  seed_dispatching: L17 is mark_effect_dispatching                   got='mark_effect_dispatching' want='mark_effect_dispatching'
+[PASS] C4  unknown_mismatch: L76 is reconcile_effect                          got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  unknown_mismatch: L78 is reconcile_effect                          got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  unknown_mismatch: L84 is reconcile_effect                          got='reconcile_effect' want='reconcile_effect'
+[PASS] C4  retry span L53-56 holds exactly its cited calls                    got=[55, 56] want=[55, 56]
+[PASS] C4  final_nonacceptance span L64-69 holds exactly its cited calls      got=[66, 67, 69] want=[66, 67, 69]
+[PASS] C4  pre_dispatch span L42-44 holds exactly its cited calls             got=[44] want=[44]
+[PASS] C4  final_evidence span L59-63 holds exactly its cited calls           got=[63] want=[63]
+[PASS] C4  unknown_mismatch span L71-84 holds exactly its cited calls         got=[76, 78, 84] want=[76, 78, 84]
+[PASS] C5  live suite exit against baseline runtime                           got=0 want=0
+[PASS] C5  live suite ran 4 tests, OK                                         got=(True, True) want=(True, True)
+[PASS] C6  baseline mark_effect_dispatching is the old contract               got=('self', 'task_id') want=('self', 'task_id')
+[PASS] C6  baseline prepare_effect is the old contract                        got=('self', 'task_id', 'effect_id', 'request') want=('self', 'task_id', 'effect_id', 'request')
+[PASS] C6  old prepare/mark calls that cannot bind the declared contract      got=8 want=8
+[PASS] C6  their lines                                                        got=[16, 17, 44, 55, 56, 66, 67, 69] want=[16, 17, 44, 55, 56, 66, 67, 69]
+[PASS] C7  baseline guard is set equality, not a subset test                  got=(True, True) want=(True, True)
+[PASS] C7  helper builds six keys                                             got=['authoritative', 'effect_id', 'evidence_id', 'outcome', 'proof_type', 'request_sha256'] want=['authoritative', 'effect_id', 'evidence_id', 'outcome', 'proof_type', 'request_sha256']
+[PASS] C7  declared contract requires a seventh                               got=['attempt'] want=['attempt']
+[PASS] C7  six-key reconcile calls the declared schema rejects                got=6 want=6
+[PASS] C7  their lines                                                        got=[35, 36, 63, 76, 78, 84] want=[35, 36, 63, 76, 78, 84]
+[PASS] C7  baseline rejects a seven-key observation at the schema guard       got='invalid observation schema' want='invalid observation schema'
+[PASS] C7  baseline accepts the six-key shape past the schema guard           got='unknown effect_id' want='unknown effect_id'
+[PASS] C8  the compatible reconcile calls pass None                           got=[50, 51] want=[50, 51]
+[PASS] C8  inspect_effect arity unchanged by the declared contract            got=[1] want=[1]
+[PASS] C9  R02_EFFECT_RECONCILIATION L17-20 document the four old signatures  got=['prepare_effect', 'mark_effect_dispatching', 'reconcile_effect', 'inspect_effect'] want=['prepare_effect', 'mark_effect_dispatching', 'reconcile_effect', 'inspect_effect']
+[PASS] C9  L17-20 carry the OLD arity, so they are what must change           got=(True, True) want=(True, True)
+[PASS] C9  L57 is the caller-must-commit-DISPATCHING rule                     got=True want=True
+[PASS] C9  README.md names no affected API                                    got=0 want=0
+[PASS] C9  R02_INTEGRATION_CANDIDATE.md names no affected API                 got=0 want=0
+[PASS] C10 baseline runtime byte count (SEMER intake)                         got=13943 want=13943
+[PASS] C10 baseline runtime SHA256 (SEMER intake)                             got='c9419762f11463c406f08792e89131b7a5438d59d872f48836aff59fbebb537a' want='c9419762f11463c406f08792e89131b7a5438d59d872f48836aff59fbebb537a'
+
+77 of 77 checks passed
+HORUS TABLE ROWS CONFIRMED: 9 OF 9

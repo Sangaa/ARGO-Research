@@ -1,0 +1,38 @@
+{
+ "subject": "horus-cycle-exchange/horus_request_boundary_r13.py",
+ "command": [
+  "python3",
+  "-I",
+  "-B",
+  "{subject}",
+  "/tmp/argo-r13-pkg.zip"
+ ],
+ "timeout": 300,
+ "arms": [
+  {
+   "label": "limit_before_filter: filter after the slice",
+   "old": "[k for k in lookup(query) if k not in excluded][:3]",
+   "new": "[k for k in lookup(query)[:3] if k not in excluded]"
+  },
+  {
+   "label": "no_limit: drop the three-candidate limit",
+   "old": "[k for k in lookup(query) if k not in excluded][:3]",
+   "new": "[k for k in lookup(query) if k not in excluded]"
+  },
+  {
+   "label": "reverse_order: reverse the selected three",
+   "old": "[k for k in lookup(query) if k not in excluded][:3]",
+   "new": "[k for k in lookup(query) if k not in excluded][:3][::-1]"
+  },
+  {
+   "label": "limit_two: return two candidates, not three",
+   "old": "[k for k in lookup(query) if k not in excluded][:3]",
+   "new": "[k for k in lookup(query) if k not in excluded][:2]"
+  },
+  {
+   "label": "sorted_order: sort the selected three",
+   "old": "[k for k in lookup(query) if k not in excluded][:3]",
+   "new": "sorted([k for k in lookup(query) if k not in excluded][:3])"
+  }
+ ]
+}

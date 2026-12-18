@@ -1,0 +1,1629 @@
+{
+  "prior_sha256": "a7c1895324ec33f31a1c68d0cbd124557a5a13c06fffdf7a9a95a9cd35faacde",
+  "target_sha256": "ebb6d86cf855b58e358ab2085aac208e024bd37d66bfeacf77cb5e28bab2e1a7",
+  "controls": "baseline, deliberate hang, exception, exact-width mutant passed",
+  "rows": [
+    {
+      "mutant": 0,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "timeout",
+        null
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  ",
+          "a ",
+          "b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a",
+          "  ",
+          "b ",
+          "c"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "timeout",
+        null
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "b ",
+          "c ",
+          "d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d",
+          " e"
+        ]
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 0,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 1,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 2,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 3,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 4,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 0,
+      "reference": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a ",
+          "bb ",
+          "ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 24,
+      "reference": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a bb ccc"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 48,
+      "reference": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef",
+          " gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 72,
+      "reference": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdef ",
+          "gh"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 96,
+      "reference": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c",
+          " d"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 120,
+      "reference": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a-b-c d"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 144,
+      "reference": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a",
+          " b",
+          "  "
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 168,
+      "reference": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "  a b  "
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 192,
+      "reference": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  ",
+          "b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 216,
+      "reference": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a  b c"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 240,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 264,
+      "reference": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "abcdefgh"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 288,
+      "reference": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b",
+          " c ",
+          "d e"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 312,
+      "reference": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ],
+      "result": [
+        "ok",
+        [
+          "a b c d ",
+          "e"
+        ]
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 336,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    },
+    {
+      "mutant": 5,
+      "case": 360,
+      "reference": [
+        "ok",
+        []
+      ],
+      "result": [
+        "ok",
+        []
+      ]
+    }
+  ],
+  "scope": "diagnostic sample only; timeout is not proof of nontermination"
+}

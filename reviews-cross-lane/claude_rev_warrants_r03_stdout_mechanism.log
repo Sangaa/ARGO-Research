@@ -1,0 +1,14 @@
+subject: reviews-cross-lane/claude_rev_warrants_r03_probe.py   SNAP: 4af56e377c51
+ok   C1 the helper returns stdout with no returncode test and no check=  stderr is captured and discarded
+ok   C2 the snapshot object is absent from this clone, so the path is reachable  git cat-file -e 4af56e377c51 -> absent
+ok   C3 rev-parse exits non-zero and still echoes the rev to stdout  exit 128; stdout starts with SNAP; stderr carries the fatal: yes
+ok   C4 the helper yields a string whose first 12 chars are SNAP's, not a blob  actual[:12]=4af56e377c51 and the full string is the rev, not a 40-hex id (len 62)
+ok   C5 at the printed width of 12 the echo is indistinguishable from a blob id  which is why the output reads as a measurement
+ok   C6 all lanes yield one identical 'actual', which no real drift would do  30 lanes -> 1 distinct value(s): ['4af56e377c51']
+ok   C7 the probe exits 0 while reporting mismatches it did not measure  exit 0, 22 MISMATCH line(s)
+ok   C8 testing the exit status alone separates absent-object from mismatch  None for the unresolvable rev, a real id for HEAD
+
+checks run: 8; failed: 0
+RESULT=PASS. The mechanism is established on this clone. It does NOT establish
+  anything against the published verdict of that review, whose log was written
+  where the snapshot object was present.

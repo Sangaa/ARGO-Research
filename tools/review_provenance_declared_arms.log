@@ -1,0 +1,16 @@
+RED        M1  field shape becomes a bare token search          rc=1 arms=A5,A12,A13
+RED        M2  a value need not contain an alphanumeric         rc=1 arms=A12
+RED        M3  a population of only indexes stops refusing      rc=1 arms=A9
+RED        M4  an unreadable file is swallowed                  rc=1 arms=A8
+RED        M5  a root that contributed no .md stops refusing    rc=1 arms=A7
+RED        M6  UNKNOWN counts as a concrete identifier          rc=1 arms=A2,A7,A10,A11,A12,A14
+RED        M7  README stops being an index                      rc=1 arms=A9,A10
+RED        M8  flagged records still exit 0                     rc=1 arms=A4,A5,A13
+RED        M9  no root given silently becomes the working directory rc=1 arms=A6
+RED        M10 a named root that does not exist stops refusing  rc=1 arms=A14
+
+RESULT=ALL_LOAD_BEARING
+SCOPE: 10 guard(s) of this checker, reverted one at a time against
+  its own validator. NOT a claim that the checker has no other
+  guard, nor that its vocabulary covers every way a record may
+  declare provenance.

@@ -1,0 +1,7 @@
+TREE=a36d9406ef0028bd9608f780af0e79380f481e73
+FILES=52
+SHORT_DIRECT_RUN=0  (0 < collected(direct) < collected(loader))
+NO_DIRECT_ENTRYPOINT=0  (collected(direct)==0, loader>0)
+ERRORS=0
+TOTAL_COLLECTED_LOADER=471
+RESULT=CLEAN over the 52 file(s) scanned. This bounds direct-run collection against loader collection, and nothing else -- not whether a test is run by CI, and not whether the tests are adequate.

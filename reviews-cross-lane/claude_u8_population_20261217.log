@@ -1,0 +1,37 @@
+== 1. the whole tree, against the docstring's 2026-12-15 figure ==
+  PASS  files scanned over the whole tree   [633]
+  flags: 8
+    U7  ./horus-cycle-exchange/horus_transfer_scope_r10.py:78  membership is already decided where the container was built (1 element(s), none can equal the subject): cannot fail
+    U8  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154  constant-true verdict to 'ck', whose first parameter 'cond' is the condition: the row cannot fail
+    U8  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:159  constant-true verdict to 'ck', whose first parameter 'cond' is the condition: the row cannot fail
+    U8  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:108  constant-true verdict to 'say', whose first parameter 'ok' is the condition: the row cannot fail
+    U8  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:105  constant-true verdict to 'say', whose first parameter 'ok' is the condition: the row cannot fail
+    U8  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:149  constant-true verdict to 'say', whose first parameter 'ok' is the condition: the row cannot fail
+    U8  ./polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py:89  constant-true verdict to 'say', whose first parameter 'ok' is the condition: the row cannot fail
+    U8  ./reviews-cross-lane/claude_rev_blind_probe_census_20261215.py:133  constant-true verdict to 'say', whose first parameter 'ok' is the condition: the row cannot fail
+
+== 2. where CI looks ==
+  PASS  tests.yml invokes the detector exactly once   [run: python3 tools/unfailable_assertions.py tests tools]
+  PASS  and it scopes it to tests and tools   [python3 tools/unfailable_assertions.py tests tools]
+  PASS  the CI scope is clean, so CI is green on this detector   [157 file(s), 0 flag(s)]
+  PASS  and every flag in the repository lies outside that scope   [8 of 8]
+
+== 3. shape of each flag, from its own source ==
+  U7 vacuous membership                                    1  ./horus-cycle-exchange/horus_transfer_scope_r10.py:78
+  branch-then-record (condition in the enclosing if)       1  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:149
+  guard-then-record (guard exits before the row)           3  ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:108, ./horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py:105, ./polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py:89
+  no failure path found within five lines                  1  ./reviews-cross-lane/claude_rev_blind_probe_census_20261215.py:133
+  try/except arm (failure path is the sibling call in the try) 2  ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:154, ./horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py:159
+  PASS  and each one's shape is the one this record published for it   [8 site(s) over 5 shape(s)]
+
+== 4. like for like, one instrument over both trees ==
+  this tree   633 file(s)  {'U7': 1, 'U8': 7}
+  baseline    424 file(s)  {'U7': 1, 'U8': 4}
+  PASS  the baseline tree was read by THIS detector, not quoted   [424 file(s)]
+  PASS  the baseline's OWN detector reports its own count and class total   [flagged 4 over six classes]
+  PASS  and that detector counted FEWER classes than this one, so its figure is not comparable without this re-measurement   [six]
+  PASS  U8 like for like   [4 -> 7]
+  PASS  all classes like for like   [5 -> 8]
+  PASS  the growth is NOT a doubling under either reading, which this record claimed before Codex review on #503 said so   [8 is less than 2x5]
+
+FAILS 0

@@ -1,0 +1,81 @@
+Baseline -- every gated script at the committed bytes
+   audit_construction.py              exit 0   green
+   audit_exhaustive_families.py       exit 0   green
+   audit_mechanism.py                 exit 0   green
+   audit_proof_step.py                exit 0   green
+   audit_tiebreak_lemma.py            exit 0   green
+   audit_tiebreak_odd.py              exit 0   green
+   controls_exhaustive.py             exit 0   green
+   crosscheck_second_witness.py       exit 0   green
+   upper_bound_lemmas.py              exit 0   green
+   verify_n6_counterexample.py        exit 0   green
+   all green: True
+
+Arms -- break the gate's own condition; expect non-zero exit AND a moved line
+   script                             exit  witness gone  verdict
+   verify_n6_counterexample.py           1          True  FIRES
+   controls_exhaustive.py                1          True  FIRES
+   controls_exhaustive.py                1          True  FIRES
+   crosscheck_second_witness.py          1          True  FIRES
+   upper_bound_lemmas.py                 1          True  FIRES
+   upper_bound_lemmas.py                 1          True  FIRES
+   audit_construction.py                 1          True  FIRES
+   audit_exhaustive_families.py          1          True  FIRES
+   audit_mechanism.py                    1          True  FIRES
+   audit_proof_step.py                   1          True  FIRES
+   audit_tiebreak_lemma.py               1          True  FIRES
+   audit_tiebreak_odd.py                 0         False  GAP: output moved, exit stayed 0
+
+What each arm aimed at
+   verify_n6_counterexample.py
+      gate: the committed matrix yields more than 29 balls
+      -> FIRES
+   controls_exhaustive.py
+      gate: the method agrees with A263511 exhaustively at n = 2..5
+      -> FIRES
+   controls_exhaustive.py
+      gate: and EXCEEDS the conjecture at n = 6 -- the opposite-direction condition
+      -> FIRES
+   crosscheck_second_witness.py
+      gate: the blind agent's configurations recount to its claimed totals
+      -> FIRES
+   upper_bound_lemmas.py
+      gate: the nearest-neighbour map has no cycle of length >= 3
+      -> FIRES
+   upper_bound_lemmas.py
+      gate: the farthest map is never injective for odd n
+      -> FIRES
+   audit_construction.py
+      gate: the construction's ball count equals the closed form at every size
+      -> FIRES
+   audit_exhaustive_families.py
+      gate: the three families partition the expanded space's balls
+      -> FIRES
+   audit_mechanism.py
+      gate: the per-round gain is exactly 4n+2
+      -> FIRES
+   audit_proof_step.py
+      gate: the proof step's lower bound on the gain holds at every audited size
+      -> FIRES
+   audit_tiebreak_lemma.py
+      gate: refining a tie never DECREASES the ball count (exhaustive pass, n=3,4)
+      -> FIRES
+   audit_tiebreak_odd.py
+      gate: for odd n the forced size-2 collision comes from the NEAREST map
+      -> GAP: output moved, exit stayed 0
+
+13. The proposed repair, tested in both directions
+   repair applied, committed behaviour unchanged : exit 0 (still green)
+   repair applied + nearest->farthest mutation    : exit 1 (goes RED -- the repair is load-bearing)
+
+========================================================================
+applied arms: 12 of 12   fired: 11   gaps: 1   inert: 0   not applied: 0
+GAPS -- a guard that should have gone red and did not:
+   audit_tiebreak_odd.py: for odd n the forced size-2 collision comes from the NEAREST map
+proposed repair load-bearing: True
+RESULT=FAIL  see the gap and/or the repair result above
+SCOPE: one mutation per gate; the evidence is the exit code plus one named
+  output line. This bounds whether these twelve conditions are watched. It
+  does not enumerate every condition in the lane, and an INERT verdict is
+  a statement about this file's mutation, not about the subject's guard.
+========================================================================
