@@ -304,7 +304,22 @@ def claims_on_line(line):
         pair = (names[0], hexes[0])
         if pair not in seen and _paired(bare, pair[0], pair[1]):
             out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))
-    return out
+    # Every value leaves lowercased, because the two things it is about to be compared
+    # against are lowercase: `got`, a hexdigest from hashlib, and the content indexes,
+    # keyed by hexdigest. #649 widened the three patterns to [0-9a-fA-F] so an uppercase
+    # pin is READ -- HORUS's G1 -- and wrote this very normalisation, but put it in
+    # `_claims_in_unused`, which nothing calls. The live path is claims_in ->
+    # claims_on_line, so on main a record pinning the RIGHT hash in uppercase was read
+    # and then charged with disagreeing: MISMATCH rc 1 on a correct record, the
+    # false-alarm direction. Measured, right pin and wrong pin side by side.
+    #
+    # Nothing caught it because every arm aimed at G1 -- HORUS's own, and #649's W38 --
+    # used an uppercase hash of WRONG bytes, where reading-without-normalising and
+    # reading-and-normalising agree. Reading a claim and comparing it are two steps, and
+    # a fixture that is wrong in both cannot tell them apart. W42 below is the right-pin
+    # arm that can.
+    return [(kind, name, value.lower(), ln, n, far)
+            for kind, name, value, ln, n, far in out]
 
 
 def claims_in(record, roots):

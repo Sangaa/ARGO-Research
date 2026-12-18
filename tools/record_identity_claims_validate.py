@@ -572,6 +572,32 @@ def main():
                  'NO_CLAIMS=%s further=%s (must print the count, not nothing)'
                  % ('RESULT=NO_CLAIMS' in out, further(out))))
 
+    # W42-W43 -- the other half of G1, which #649 read but did not compare.
+    #
+    # #649 widened the patterns so an uppercase pin is READ, and wrote the matching
+    # normalisation into `_claims_in_unused`, a function nothing calls. On the live path a
+    # record pinning the RIGHT hash in uppercase was therefore read and then charged with
+    # disagreeing -- MISMATCH rc 1 on a correct record. Both forms were affected.
+    #
+    # It went unseen because every G1 arm, HORUS's and #649's W38 alike, pinned an
+    # uppercase hash of WRONG bytes. On a wrong pin, reading-without-normalising and
+    # reading-and-normalising give the same answer, so such a fixture cannot separate the
+    # two steps. These two can: they are the same claim as W38 with the bytes made RIGHT,
+    # and nothing else changed.
+    t = tree('- subject.py: %s\n' % hashlib.sha256(BODY).hexdigest().upper())
+    rc, out = run([t])
+    arms.append(('W42 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB.upper())
+    rc, out = run([t])
+    arms.append(('W43 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:

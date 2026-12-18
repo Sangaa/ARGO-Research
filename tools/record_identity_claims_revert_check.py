@@ -45,6 +45,15 @@ def _root():
 
 ROOT = _root()
 REVERTS = {
+    # The normalisation #649 wrote into dead code, here on the live path. Reverting it
+    # leaves the patterns wide (the claim is still READ) and the comparison case-blind,
+    # which is exactly the state main was in: W42/W43 red, W38 still green.
+    # The literal below carries the line ABOVE it, because `_claims_in_unused` ends with
+    # a byte-identical return and a two-match literal is refused (it was, first run).
+    'revert_value_lower_live': ("            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n",
+                                "            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n"
+                                "    return out  # revert probe\n",
+                                ['W42', 'W43']),
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
                        ['W32', 'W33']),
@@ -62,9 +71,15 @@ REVERTS = {
                       ['W35']),
     # The fourth edit, added after MAAT found that #623 hid a line it did not fix:
     # the silence counter back on NEAR, whose boundary it has no business carrying.
-    'revert_silence_gate': ("        if not (HEX64.search(line) and MENTION.search(line)):\n",
-                            "        if not (HEX64.search(line) and NEAR.search(line)):\n",
-                            ['W36', 'W37']),
+    # Repointed again: #649's G2 turned the single `if not (...)` gate into an if/elif
+    # over the previous line, so the old literal stopped existing and this check REFUSED.
+    'revert_silence_gate': ("        if HEX64.search(line) and MENTION.search(line):\n",
+                            "        if HEX64.search(line) and NEAR.search(line):\n",
+                            # Also W40, taken from the run rather than predicted: #649's G3
+                            # arm names `subject.py~`, so this gate decides whether that
+                            # line is counted at all. The pair that was listed here was
+                            # written before that arm existed.
+                            ['W36', 'W37', 'W40']),
 }
 src = (ROOT / TOOL).read_text(encoding='utf-8')
 bad = 0
