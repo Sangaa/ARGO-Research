@@ -1,0 +1,9 @@
+ORIGINAL    AS_FROZEN | rc 0, failed []
+REACH       AS_FROZEN | original rc 1 VIOLATION; M117b rc 0 CYCLE_END_CONSISTENT recorded {'a': 'DONE'}
+M117        AS_FROZEN | rc 1, failed ['test_line117_outcome_for_another_attempt_does_not_close_the_pending_one', 'test_line117_outcome_with_no_pending_attempt_is_a_violation_not_a_crash']
+M117/OLD    AS_FROZEN | old suite rc 0, ran 101, failed []
+M117a       AS_FROZEN | rc 1, failed ['test_line117_outcome_with_no_pending_attempt_is_a_violation_not_a_crash']
+M117a/OLD   AS_FROZEN | old suite rc 0, ran 101, failed []
+M117b       AS_FROZEN | rc 1, failed ['test_line117_outcome_for_another_attempt_does_not_close_the_pending_one']
+M117b/OLD   AS_FROZEN | old suite rc 0, ran 101, failed []
+RESULT ALL_AS_FROZEN (8 of 8)
