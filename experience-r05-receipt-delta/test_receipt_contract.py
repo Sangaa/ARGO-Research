@@ -1,0 +1,62 @@
+"""Receipt-contract delta tests (THOTH findings 1 and 2 on Research #532 head 557aa1b3).
+
+SEAT_ID=ARGO, EXECUTOR=Claude Opus 5.5 (Claude Code cloud). Runs inside a copy of experience-r05/
+with this delta's library_search_receipt.py laid over it.
+"""
+import json, shutil, tempfile, unittest
+from pathlib import Path
+import library_search_receipt as L
+
+HIT = 'a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201'
+OTHER = 'handoff-readback-is-not-behavioral-transfer-20261128'
+QUERY = 'truthiness coercion guard'
+
+class Contract(unittest.TestCase):
+    def setUp(self):
+        self.saved = dict(L.CARD_BLOBS)
+        self.addCleanup(lambda: (L.CARD_BLOBS.clear(), L.CARD_BLOBS.update(self.saved)))
+
+    def test_pinned_pair_keeps_its_label(self):
+        r = L.search_receipt(QUERY, HIT)
+        self.assertEqual(r['corpus_scope'], 'TWO_PINNED_PUBLIC_CARDS')
+        self.assertEqual(len(r['corpus_manifest']), 2)
+        self.assertEqual(r['decision'], 'FOUND')
+        self.assertEqual(r['returned_count'], len(r['results']))
+        self.assertEqual(r['eligible_returned'],
+                         sum(1 for x in r['results'] if x['status'] == 'VERIFIED_BOUNDED'))
+
+    def test_swapped_corpus_is_labelled_by_what_was_loaded(self):
+        # Finding 1: a caller widens CARD_BLOBS (as THOTH's live-corpus probe did).
+        tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(L.SOURCE, tmp / 'src')
+        card = json.loads((tmp / 'src/cards' / (OTHER + '.json')).read_bytes())
+        card['id'] = 'argo-delta-third-card-20261218'
+        raw = json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n'
+        (tmp / 'src/cards' / (card['id'] + '.json')).write_bytes(raw)
+        L.CARD_BLOBS[card['id']] = L.git_blob(raw)
+        r = L.search_receipt(QUERY, HIT, source=tmp / 'src')
+        self.assertEqual(len(r['corpus_manifest']), 3)
+        self.assertEqual(r['corpus_scope'], 'LIBRARY_CARDS:3')
+
+    def test_named_card_absent_is_not_nothing_found(self):
+        # Finding 2: named card missing while eligible cards came back.
+        r = L.search_receipt(QUERY + ' handoff readback', 'argo-delta-card-that-does-not-exist')
+        self.assertEqual(r['decision'], 'NO_EXPERIENCE')          # engine semantics unchanged
+        self.assertEqual(r['reason'], 'SELECTED_CARD_NOT_RETRIEVED')
+        self.assertGreater(r['eligible_returned'], 0)
+        self.assertEqual(r['returned_count'], len(r['results']))
+
+    def test_no_candidates_reports_zero(self):
+        r = L.search_receipt('zzqqxxnomatchtoken', HIT)
+        self.assertEqual(r['reason'], 'NO_CANDIDATES')
+        self.assertEqual((r['returned_count'], r['eligible_returned']), (0, 0))
+
+    def test_label_cannot_claim_the_pair_for_a_different_manifest(self):
+        self.assertEqual(L.corpus_scope_of({'cards/x.json': {'git_blob': 'ab'}}), 'LIBRARY_CARDS:1')
+        pinned = {'cards/'+c+'.json': {'git_blob': b} for c, b in L.PINNED_PAIR}
+        self.assertEqual(L.corpus_scope_of(pinned), 'TWO_PINNED_PUBLIC_CARDS')
+        wrong_blob = dict(pinned); k = sorted(wrong_blob)[0]; wrong_blob[k] = {'git_blob': '0'*40}
+        self.assertEqual(L.corpus_scope_of(wrong_blob), 'LIBRARY_CARDS:2')
+
+if __name__ == '__main__':
+    unittest.main()
