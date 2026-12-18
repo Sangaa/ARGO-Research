@@ -119,9 +119,37 @@ right to ask for the binding to be made explicit.
 | `reviews-cross-lane/horus_tools_discovery_guard_r6.py` | **exit 0**, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6.log` (`cmp`, no difference) |
 | `reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py` | **exit 0**, `ARMS PASS (43 of 43)`, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6_validate.log` |
 
-So the two figures hold unchanged at the head that merged: revision 3 changed the
-needle matching without moving the arm count or either log. The verdict stands as
-written, now bound to `b49e2b14` as well as to `f2c6c7bc`.
+**Each run above matches its own head's committed log. That is not the same as the
+logs being identical across the two heads, and the sentence that first stood here
+said the wrong one.** It read "revision 3 moved neither the arm count nor either
+log", which is false for the validator log. Measured:
+
+| across `f2c6c7bc` → `b49e2b14` | delta |
+|---|---|
+| `horus_tools_discovery_guard_r6.log` | **unchanged** (empty diff) |
+| `horus_tools_discovery_guard_r6_validate.log` | **+1 line, 0 removed** |
+| `ARMS PASS (43 of 43)` | **unchanged**, present at both heads |
+| `horus_tools_discovery_guard_r6_validate.py` | +41 / −3 |
+
+The added line is revision 3's new control:
+
+```
+MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7
+```
+
+So what holds is the narrower and more useful statement: **at each head the
+scripts reproduce that head's committed logs byte for byte, and the arm count is
+43 at both.** The validator's output did change, by exactly that control line,
+and it is worth recording rather than glossing: revision 3's whole-line matcher
+is right on 7 of 7 rows where the substring rule it replaced was right on 5 of 7.
+That is the measurement behind the nit this review raised on line 19, and it says
+the revision improved the guard rather than merely relocating it.
+
+The verdict stands as written, now bound to `b49e2b14` as well as to
+`f2c6c7bc` — on per-head reproduction, not on cross-head identity.
+
+**Raised by an automated reviewer on `#541`, and correct.** The claim it caught
+was the one kind this record exists to get right.
 
 `EVIDENCE CLASS: MEASURED.` **What was measured:** both exit codes and both
 byte-level log comparisons at `b49e2b14`. **Method:** fresh clone at that commit,
