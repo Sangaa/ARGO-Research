@@ -70,10 +70,21 @@ is UNVERIFIED, not PASS.
 import hashlib, re, sys
 from pathlib import Path
 
-SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.(?:py|md|json|jsonl|txt|sh|yml|yaml))'
+# One extension list, longest alternative first, and a right-hand boundary. Until
+# 2026-12-18 both patterns ended at the extension, so `data/rows.jsonl` was read as
+# `data/rows.json`, `notes.mdx` as `notes.md`, `run.pyc` as `run.py` and
+# `script.shell` as `script.sh` (MAAT, Research #561 tool test, routed to CLAUDE;
+# measured in this tree). In NEAR that name is then attached to a blob claim, and a
+# true pin on a `.jsonl` file whose directory also holds a `.json` file is printed
+# as MISATTRIBUTED_OR_STALE -- the tool's own truncation, charged to the record.
+# The boundary refuses a following word character only: a trailing `.` or `-`, as in
+# a sentence ending or `rows.json-old`, still ends a name, which is a limit, not an
+# oversight. An extension outside the list is not matched at all, as before.
+EXT = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)(?![A-Za-z0-9_])'
+SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
                     r'\s*[:=]\s*`?([0-9a-f]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
-NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.(?:py|md|json|jsonl|txt|sh|yml|yaml))')
+NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
 
 
 def sha256_of(p):

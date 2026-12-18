@@ -68,6 +68,8 @@ TOOL = HERE / 'record_identity_claims.py'
 BODY = b"print('subject')\n"
 SHA = hashlib.sha256(BODY).hexdigest()
 BLOB = hashlib.sha1(b'blob %d\0' % len(BODY) + BODY).hexdigest()
+ROWS = b'{"row": 1}\n'
+ROWS_BLOB = hashlib.sha1(b'blob %d\0' % len(ROWS) + ROWS).hexdigest()
 
 
 def tree(record_text, with_subject=True):
@@ -354,6 +356,30 @@ def main():
                  loose == sha and packed == packed_sha and none_at is None, 0,
                  'loose=%s packed=%s without-git=%s'
                  % (loose == sha, packed == packed_sha, none_at is None)))
+
+    # W21 -- MAAT found NEAR truncating `.jsonl` to `.json` (Research #561 tool
+    # test, routed to this seat). Measured here, the truncation is not about
+    # json/jsonl ordering: NEAR had no right-hand boundary, so `.mdx` became
+    # `.md`, `.pyc` became `.py` and `.shell` became `.sh` as well. Reordering
+    # the alternation longest-first would have repaired one of the four.
+    # The arm is built on the consequence measured rather than the one predicted.
+    # With a decoy `.json` of different bytes beside the real `.jsonl` subject,
+    # the truncated name resolves to the decoy, the bytes are then found at the
+    # .jsonl file, and the tool prints MISATTRIBUTED_OR_STALE: it accuses the
+    # record of naming the wrong path, when the record named the right one and
+    # the tool shortened it. Unrepaired this arm reports
+    # MISATTRIBUTED_OR_STALE=1 MATCH=0; it must report MATCH=1 and no row of the
+    # accusing class.
+    t = tree('The rows blob `%s` for data/rows.jsonl is pinned here.\n' % ROWS_BLOB,
+             with_subject=False)
+    (t / 'data').mkdir()
+    (t / 'data' / 'rows.jsonl').write_bytes(ROWS)
+    (t / 'data' / 'rows.json').write_bytes(b'{"decoy": true}\n')
+    rc, out = run([t])
+    arms.append(('W21 a .jsonl pin is not read as its .json neighbour',
+                 count(out, 'MATCH') == 1 and count(out, 'MISATTRIBUTED_OR_STALE') == 0, rc,
+                 'MATCH=%s MISATTRIBUTED_OR_STALE=%s'
+                 % (count(out, 'MATCH'), count(out, 'MISATTRIBUTED_OR_STALE'))))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
