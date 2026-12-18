@@ -1,0 +1,953 @@
+# condition_attribution.py census of ARGO-Research, 2026-12-18 (THOTH, executor Claude Opus 5.5)
+# tree: main 504d2df0 era clone (scan of all 370 same-stem .py/.log pairs tracked at census start), per-directory runs, --timeout 20, 900 s cap per directory
+# polygon-lattice-walks/reviews hit the 900 s cap: its rows are partial (rc=124 below)
+# CORRECTION (same day): the census ran the first rule, under which a variant that only TIMED OUT named its condition.
+#   Exactly one row was affected: polygon-lattice-walks/reviews/claude_rev_r19_power_size_study.py, shown CONDITION_BOUND [HASHSEED,CWD].
+#   Under the corrected rule (deposited tool) it is UNVERIFIED (timed out), not condition-bound. Row kept as printed.
+## ROOT
+UNVERIFIED        check_index_coverage_validate.py (baseline exited 2)
+UNVERIFIED        check_index_coverage_validate_arms.py (baseline exited 1)
+population: 2 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## active-perception__paired-decision-sufficiency-r01
+INVARIANT         active-perception/paired-decision-sufficiency-r01/probe.py log=DIFFERS
+INVARIANT         active-perception/paired-decision-sufficiency-r01/test_retrieval_value.py log=MATCH
+population: 2 script(s) with a same-stem .log; 2 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## active-perception__reviews
+INVARIANT         active-perception/reviews/claude_rev_ap_executable_half.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## active-perception__sufficiency-interface-r01
+INVARIANT         active-perception/sufficiency-interface-r01/test_sufficiency.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## adaptive-diagnostics__reviews
+UNVERIFIED        adaptive-diagnostics/reviews/claude_rev_retry_gate_manifest_identity.py (baseline exited 1)
+UNVERIFIED        adaptive-diagnostics/reviews/claude_rev_retry_gate_r01_arms.py (baseline exited 1)
+UNVERIFIED        adaptive-diagnostics/reviews/claude_rev_retry_gate_r24_arms.py (baseline exited 1)
+UNVERIFIED        adaptive-diagnostics/reviews/claude_rev_retry_gate_r24_discrimination.py (baseline exited 1)
+UNVERIFIED        adaptive-diagnostics/reviews/claude_rev_retry_gate_r24_timeout.py (baseline exited 1)
+population: 5 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 5 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## context-shift-evidence-reuse__reviews
+INVARIANT         context-shift-evidence-reuse/reviews/claude_rev_horus_r01c_r03_arms.py log=MATCH
+INVARIANT         context-shift-evidence-reuse/reviews/claude_rev_horus_r01c_r03_bounds.py log=DIFFERS
+population: 2 script(s) with a same-stem .log; 2 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## cross-lane-evidence-warrants__argo-r10-attribution-recovery
+UNVERIFIED        cross-lane-evidence-warrants/argo-r10-attribution-recovery/consumer.py (baseline exited 1)
+population: 1 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## exactly-once-effect-R01
+INVARIANT         exactly-once-effect-R01/census_fourth_class.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## failure-request-observation__reviews
+INVARIANT         failure-request-observation/reviews/claude_rev_capture_bound_extend.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__R05
+INVARIANT         gold-market/R05/r05_information_timing_feasibility.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__R07
+INVARIANT         gold-market/R07/r07_challenge_r06.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__R09
+INVARIANT         gold-market/R09/r09_event_identity_and_sample.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__R11
+INVARIANT         gold-market/R11/r11_snowflake_timestamp.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__R12
+INVARIANT         gold-market/R12/r12_gate_discriminating_power.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## gold-market__reviews
+INVARIANT         gold-market/reviews/claude_rev_gold_market_r11_r12.py log=MATCH
+INVARIANT         gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216.py log=MATCH
+INVARIANT         gold-market/reviews/claude_rev_gold_r02_guard_coverage_20261216_validate.py log=MATCH
+INVARIANT         gold-market/reviews/claude_rev_gold_r03_r04_r10.py log=MATCH
+INVARIANT         gold-market/reviews/claude_rev_gold_r06_r08_timing_20261216.py log=MATCH
+INVARIANT         gold-market/reviews/claude_rev_gold_r06_r08_timing_20261216_validate.py log=MATCH
+population: 6 script(s) with a same-stem .log; 6 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## horus-cycle-exchange__recovery-R07-R08
+INVARIANT         horus-cycle-exchange/recovery-R07-R08/horus_r23_per_node_time.py log=MATCH
+INVARIANT         horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep.py log=MATCH
+INVARIANT         horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py log=MATCH
+UNVERIFIED        horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control_r9.py (baseline timed out)
+INVARIANT         horus-cycle-exchange/recovery-R07-R08/horus_r23_structural_threshold.py log=MATCH
+population: 5 script(s) with a same-stem .log; 4 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## horus-cycle-exchange__reviews
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r3_exit_path_20261217.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r3_predicate_halves_20261217.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r3_seed_population_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r4_refusal_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_bool_cost_control.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_guard_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_529_r9_arms.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_529_r9_bool_closed_module_guard.py (baseline exited 1)
+INVARIANT         horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_mutations.py log=MATCH
+INVARIANT         horus-cycle-exchange/reviews/claude_rev_horus_r02_r04_probe.py log=MATCH
+NONDETERMINISTIC  horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08.py (baseline disagrees with itself)
+INVARIANT         horus-cycle-exchange/reviews/claude_rev_horus_recovery_r07_r08_arms.py log=MATCH
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_horus_recovery_r09_r25.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_horus_recovery_r09_r25_validate.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r03_authority_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r06_multicause.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r07_competing_effect.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r08_effect_validity.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r08_pin_control.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r09_semantic_input.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r10_line78_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r10_transfer_boundary.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r10_transfer_scope.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r11_retrieval_language.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r12_holdout_20261215.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r12_intent_20261215.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r12_removed_target_control.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_r12_tag_retrieval.py (baseline exited 1)
+INVARIANT         horus-cycle-exchange/reviews/claude_rev_r13_composition_20261215.py log=DIFFERS
+INVARIANT         horus-cycle-exchange/reviews/claude_rev_r14_metric_controls_20261216.py log=MATCH
+UNVERIFIED        horus-cycle-exchange/reviews/claude_tag_schema_experiment_20261215.py (baseline exited 2)
+population: 31 script(s) with a same-stem .log; 5 INVARIANT, 0 CONDITION_BOUND, 1 NONDETERMINISTIC, 25 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## information-need-price-feedback
+INVARIANT         information-need-price-feedback/claude_delay_optimum_probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## information-need-price-feedback__R49
+INVARIANT         information-need-price-feedback/R49/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## information-need-price-feedback__R50
+INVARIANT         information-need-price-feedback/R50/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## information-need-price-feedback__R51
+INVARIANT         information-need-price-feedback/R51/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## information-need-price-feedback__reviews
+UNVERIFIED        information-need-price-feedback/reviews/claude_rev_toto_r49_r51.py (baseline exited 1)
+UNVERIFIED        information-need-price-feedback/reviews/claude_rev_toto_r49_r51_arms.py (baseline exited 1)
+population: 2 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## matrix-regression-range-scope__2026-11-28
+INVARIANT         matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## ordinal-spaces-R01
+INVARIANT         ordinal-spaces-R01/audit_construction.py log=MATCH
+INVARIANT         ordinal-spaces-R01/audit_exhaustive_families.py log=MATCH
+INVARIANT         ordinal-spaces-R01/audit_mechanism.py log=MATCH
+INVARIANT         ordinal-spaces-R01/audit_proof_step.py log=MATCH
+UNVERIFIED        ordinal-spaces-R01/audit_tiebreak_lemma.py (baseline timed out)
+INVARIANT         ordinal-spaces-R01/audit_tiebreak_odd.py log=MATCH
+UNVERIFIED        ordinal-spaces-R01/controls_exhaustive.py (baseline timed out)
+INVARIANT         ordinal-spaces-R01/crosscheck_second_witness.py log=MATCH
+INVARIANT         ordinal-spaces-R01/upper_bound_lemmas.py log=MATCH
+INVARIANT         ordinal-spaces-R01/verify_n6_counterexample.py log=MATCH
+population: 10 script(s) with a same-stem .log; 8 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## ordinal-spaces-R01__reviews
+UNVERIFIED        ordinal-spaces-R01/reviews/claude_rev_ordinal_r01.py (baseline timed out)
+UNVERIFIED        ordinal-spaces-R01/reviews/claude_rev_ordinal_r01_arms.py (baseline timed out)
+population: 2 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## pascal-singmaster__argo-geometry__R01
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_bell_inverse_r02.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_bell_pascal_r01.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_octagon_r06.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_pascal_ternary_r03.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_regular_octagon_r06.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_square_geometry_r04.py log=MATCH
+INVARIANT         pascal-singmaster/argo-geometry/R01/argo_square_singmaster_sparse_r05.py log=MATCH
+UNVERIFIED        pascal-singmaster/argo-geometry/R01/cyclic_8_19_check.py (baseline exited 1)
+population: 8 script(s) with a same-stem .log; 7 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## pascal-singmaster__argo-geometry__R02
+INVARIANT         pascal-singmaster/argo-geometry/R02/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__census-R01
+UNVERIFIED        pascal-singmaster/census-R01/census_ext.py (baseline timed out)
+INVARIANT         pascal-singmaster/census-R01/census_fast.py log=DIFFERS
+UNVERIFIED        pascal-singmaster/census-R01/probe.py (baseline timed out)
+population: 3 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## pascal-singmaster__reviews
+UNVERIFIED        pascal-singmaster/reviews/claude_rev_247_exact_d_bound.py (baseline timed out)
+INVARIANT         pascal-singmaster/reviews/claude_rev_247_r02_head.py log=MATCH
+INVARIANT         pascal-singmaster/reviews/claude_rev_horus_r02_octagon_math.py log=MATCH
+UNVERIFIED        pascal-singmaster/reviews/claude_rev_r14_r16_nb_independent.py (baseline exited 2)
+INVARIANT         pascal-singmaster/reviews/claude_rev_r24_margins.py log=MATCH
+INVARIANT         pascal-singmaster/reviews/claude_rev_toto_r19_r22_residual_arm.py log=MATCH
+INVARIANT         pascal-singmaster/reviews/claude_rev_toto_sparks_r01_r08.py log=MATCH
+population: 7 script(s) with a same-stem .log; 5 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## pascal-singmaster__tools
+INVARIANT         pascal-singmaster/tools/claude_check_r18_cutoff_chain.py log=MATCH
+INVARIANT         pascal-singmaster/tools/claude_r17_detector_control.py log=MATCH
+INVARIANT         pascal-singmaster/tools/claude_r17_range_audit.py log=MATCH
+INVARIANT         pascal-singmaster/tools/claude_r24_pell_reformulation.py log=MATCH
+INVARIANT         pascal-singmaster/tools/claude_r25_equivalence_counterexample.py log=MATCH
+UNVERIFIED        pascal-singmaster/tools/claude_rev_thoth_r18_scope.py (baseline timed out)
+INVARIANT         pascal-singmaster/tools/spectral_s02_walsh_krawtchouk_peeling.py log=MATCH
+NONDETERMINISTIC  pascal-singmaster/tools/thoth_r18_extension_21_40.py (baseline disagrees with itself)
+population: 8 script(s) with a same-stem .log; 6 INVARIANT, 0 CONDITION_BOUND, 1 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## pascal-singmaster__toto-sparks__R01
+INVARIANT         pascal-singmaster/toto-sparks/R01/toto_moment_probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R02
+INVARIANT         pascal-singmaster/toto-sparks/R02/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R03
+INVARIANT         pascal-singmaster/toto-sparks/R03/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R04
+INVARIANT         pascal-singmaster/toto-sparks/R04/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R05
+INVARIANT         pascal-singmaster/toto-sparks/R05/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R06
+INVARIANT         pascal-singmaster/toto-sparks/R06/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R07
+INVARIANT         pascal-singmaster/toto-sparks/R07/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## pascal-singmaster__toto-sparks__R08
+INVARIANT         pascal-singmaster/toto-sparks/R08/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R09
+INVARIANT         polygon-lattice-walks/R09/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R10
+INVARIANT         polygon-lattice-walks/R10/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R11
+INVARIANT         polygon-lattice-walks/R11/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R12
+INVARIANT         polygon-lattice-walks/R12/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R13
+INVARIANT         polygon-lattice-walks/R13/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R14
+INVARIANT         polygon-lattice-walks/R14/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R15
+INVARIANT         polygon-lattice-walks/R15/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R16
+INVARIANT         polygon-lattice-walks/R16/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R16__local-limit-transfer
+INVARIANT         polygon-lattice-walks/R16/local-limit-transfer/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R16__local-limit-transfer__exact-q-sqrt3
+INVARIANT         polygon-lattice-walks/R16/local-limit-transfer/exact-q-sqrt3/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R16__transfer-review-packet
+INVARIANT         polygon-lattice-walks/R16/transfer-review-packet/norm_identity_probe.py log=DIFFERS
+INVARIANT         polygon-lattice-walks/R16/transfer-review-packet/probe.py log=DIFFERS
+population: 2 script(s) with a same-stem .log; 2 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R17
+INVARIANT         polygon-lattice-walks/R17/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R18
+INVARIANT         polygon-lattice-walks/R18/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R18__minimal-period-current-main
+UNVERIFIED        polygon-lattice-walks/R18/minimal-period-current-main/probe.py (baseline exited 1)
+population: 1 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## polygon-lattice-walks__R19
+INVARIANT         polygon-lattice-walks/R19/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R19__finite-sample-power
+INVARIANT         polygon-lattice-walks/R19/finite-sample-power/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R19__gaussian-moment-gap-20261202-r01
+INVARIANT         polygon-lattice-walks/R19/gaussian-moment-gap-20261202-r01/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R19__m5-noise-variance-20261202-r01
+INVARIANT         polygon-lattice-walks/R19/m5-noise-variance-20261202-r01/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R19__order-cost-grid-20261202-r01
+INVARIANT         polygon-lattice-walks/R19/order-cost-grid-20261202-r01/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R19__population-effect-size-audit
+INVARIANT         polygon-lattice-walks/R19/population-effect-size-audit/probe.py log=DIFFERS
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R20
+INVARIANT         polygon-lattice-walks/R20/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R21
+INVARIANT         polygon-lattice-walks/R21/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R22
+INVARIANT         polygon-lattice-walks/R22/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R23
+INVARIANT         polygon-lattice-walks/R23/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R24
+INVARIANT         polygon-lattice-walks/R24/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R25
+INVARIANT         polygon-lattice-walks/R25/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R26
+INVARIANT         polygon-lattice-walks/R26/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R27
+INVARIANT         polygon-lattice-walks/R27/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R28
+INVARIANT         polygon-lattice-walks/R28/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R29
+INVARIANT         polygon-lattice-walks/R29/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R30
+INVARIANT         polygon-lattice-walks/R30/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R31
+INVARIANT         polygon-lattice-walks/R31/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R32
+INVARIANT         polygon-lattice-walks/R32/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R33
+INVARIANT         polygon-lattice-walks/R33/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R34
+INVARIANT         polygon-lattice-walks/R34/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R35
+INVARIANT         polygon-lattice-walks/R35/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R36
+INVARIANT         polygon-lattice-walks/R36/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R37
+INVARIANT         polygon-lattice-walks/R37/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R38
+INVARIANT         polygon-lattice-walks/R38/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R39
+UNVERIFIED        polygon-lattice-walks/R39/probe.py (baseline timed out)
+population: 1 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## polygon-lattice-walks__R40
+INVARIANT         polygon-lattice-walks/R40/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R41
+INVARIANT         polygon-lattice-walks/R41/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R42
+INVARIANT         polygon-lattice-walks/R42/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R43
+INVARIANT         polygon-lattice-walks/R43/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R44
+INVARIANT         polygon-lattice-walks/R44/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__R45
+INVARIANT         polygon-lattice-walks/R45/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## polygon-lattice-walks__reviews
+UNVERIFIED        polygon-lattice-walks/reviews/claude_r13_required_bound_20261214.py (baseline timed out)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_pr102_exact_boundary.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r16_llt_inputs_exact.py log=MATCH
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_r18_c1_enclosure_independent.py (baseline timed out)
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_r18_iv_precision_arm.py (baseline exited 1)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r19_m5_size_ladder.py log=MATCH
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_r19_planned_n_resolution.py (baseline timed out)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r19_power_effect_sizes.py log=MATCH
+CONDITION_BOUND   polygon-lattice-walks/reviews/claude_rev_r19_power_size_study.py log=MATCH [HASHSEED,CWD] (HASHSEED=1 timed out; HASHSEED=4242 timed out; CWD timed out)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r20_r21_mathematics.py log=MATCH
+NONDETERMINISTIC  polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py (baseline disagrees with itself)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r22_anchored_tensors.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r22_homometric_witness.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r22_r25_mutations.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r23_anchor_conditioning.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r24_information_budget.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r25_finite_k_scope.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r25_selection_objectives.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r26_pool_and_regime.py log=MATCH
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_r27_exchange_trap.py (baseline exited 2)
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_r28_r29_barrier.py (baseline exited 2)
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r32_r33_scaffold_schedule.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r37_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r38_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r39_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r40_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r41_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r42_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r43_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r44_independent_check.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r44_probe.py log=MATCH
+INVARIANT         polygon-lattice-walks/reviews/claude_rev_r45_probe.py log=MATCH
+UNVERIFIED        polygon-lattice-walks/reviews/claude_rev_toto_lane_failpath.py (baseline exited 2)
+rc=124
+## reviews-cross-lane
+UNVERIFIED        reviews-cross-lane/claude_521_mask_pin_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_521_n1_mask_attribution_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_521_post_write_arm_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_521_restore_window_probe.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_answer_r12_gate_circularity.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_answer_s3_power_vs_reachability.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_arms_empty_population_repairs_20261216.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_break_425_effect_proof_20261216.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_check_probe_guard_residuals_20261215.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_delta_r5_no_result_20261218.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_probe_379_witness_residue.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_probe_unavailable_underclaim_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_363_closure_capture.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_405_tag_guard_20261216.py log=MATCH
+NONDETERMINISTIC  reviews-cross-lane/claude_rev_411_identity_20261216.py (baseline disagrees with itself)
+UNVERIFIED        reviews-cross-lane/claude_rev_414_source_binding_20261216.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_415_storage_domain_20261216.py log=DIFFERS
+INVARIANT         reviews-cross-lane/claude_rev_419_store_identity_20261216.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/claude_rev_422_receipt_bridge_20261216.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_422_receipt_bridge_20261216_validate.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_425_r02_effect_adversarial.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_425_r02_effect_adversarial_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_474_f2_candidates_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_492_run_key_column_20261217.py (baseline printed nothing)
+UNVERIFIED        reviews-cross-lane/claude_rev_501_bound_and_interrupt_20261217.py (baseline timed out)
+UNVERIFIED        reviews-cross-lane/claude_rev_505_shape_counterexample.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_512_r1_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_516_skip_counts_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_520_r3_tail_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_520_status_line_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_523_r4_no_result_arm.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_530_result_shapes.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_536_latency_census.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_absolute_path_subjects.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_absolute_path_subjects_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_absolute_path_subjects_arms_argv_control.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_blind_probe_census_20261215.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_cea_r02_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_cea_r02_probe2.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_cea_r03_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_certificate_portability.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/claude_rev_ctxshift_r02_crosswalk.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_ctxshift_r02_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_handler_fallthrough_pretry_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_425_caller_table.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_425_caller_table_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_diag_coverage.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_r02_closure.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_r02_closure_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_horus_receipt_binding_arms.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_maat_provenance_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_notebook_r03_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_notebook_r04_r10_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_portability_b_parse_state_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_portability_b_semer_claims_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_portability_b_unparsed_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_printed_identity_arms_20261216.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_r01c_joint_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_r12_cutoff_precision.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_r12_digit_gate_bound.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_s3_fixed_margin_floor.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_s3_power_floor.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_s3_protocol_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_s3_size_not_power.py log=MATCH
+INVARIANT         reviews-cross-lane/claude_rev_s3_switching_width.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_thoth_taxonomy_probe.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/claude_rev_thoth_vision_selection_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_tools_empty_population_20261216.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_warrants_r02_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_warrants_r02_validate.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/claude_rev_warrants_r03_probe.py log=DIFFERS
+INVARIANT         reviews-cross-lane/claude_rev_warrants_r03_stdout_mechanism.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/claude_rev_warrants_r04_probe.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/claude_self_corrections_probe.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/claude_tools_tests_runs_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_shape_row_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_tryexcept_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_unrun_parity_arms_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_unrun_widening_probe_20261217.py (baseline exited 2)
+CONDITION_BOUND   reviews-cross-lane/horus_empty_module_census_20261218.py log=DIFFERS [CWD]
+UNVERIFIED        reviews-cross-lane/horus_probe_519_seedpos.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_522_kinds.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_522_r8_mutants.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_525_stream_tail.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_527_r9_mutants.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_probe_529_identity_channels.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_533_membership.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_reply_535_verdict_line_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_405_415_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_415_crossing_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_419_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_505_c2_correction_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_505_main_block_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_library_172_nonutf8_path_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_tools_tests_20261217.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/horus_rev_tools_tests_20261217_validate.py log=MATCH
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r2.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r2_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r3.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r3_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r4.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r4_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r5.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r5_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r6.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r7.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r7_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_list_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_list_20261217_correction_r1.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_list_20261217_correction_r1_validate.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_list_20261217_validate.py (baseline exited 1)
+population: 116 script(s) with a same-stem .log; 26 INVARIANT, 1 CONDITION_BOUND, 1 NONDETERMINISTIC, 88 UNVERIFIED
+conditions named: CWD=1
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## robust-berth-buffer-allocation__R01
+INVARIANT         robust-berth-buffer-allocation/R01/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__R02
+INVARIANT         robust-berth-buffer-allocation/R02/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__R03
+INVARIANT         robust-berth-buffer-allocation/R03/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__R04
+INVARIANT         robust-berth-buffer-allocation/R04/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__R05
+UNVERIFIED        robust-berth-buffer-allocation/R05/failed-attempt-01.py (baseline exited 1)
+INVARIANT         robust-berth-buffer-allocation/R05/probe.py log=MATCH
+population: 2 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 1 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## robust-berth-buffer-allocation__R06
+INVARIANT         robust-berth-buffer-allocation/R06/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__R07
+INVARIANT         robust-berth-buffer-allocation/R07/probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## robust-berth-buffer-allocation__reviews
+INVARIANT         robust-berth-buffer-allocation/reviews/claude_rev_hermuz_r07_triangulate.py log=MATCH
+INVARIANT         robust-berth-buffer-allocation/reviews/claude_rev_hermuz_r07_triangulate_validate.py log=MATCH
+INVARIANT         robust-berth-buffer-allocation/reviews/claude_rev_r07_probe.py log=MATCH
+INVARIANT         robust-berth-buffer-allocation/reviews/claude_rev_r07_proof_20261215.py log=MATCH
+INVARIANT         robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_extend.py log=MATCH
+population: 5 script(s) with a same-stem .log; 5 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## temporary-resource-augmentation
+INVARIANT         temporary-resource-augmentation/R02_probe.py log=MATCH
+INVARIANT         temporary-resource-augmentation/probe.py log=MATCH
+population: 2 script(s) with a same-stem .log; 2 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## tools
+INVARIANT         tools/check_unfailable_validate_scope_arm.py log=MATCH
+INVARIANT         tools/handler_fallthrough_validate.py log=MATCH
+UNVERIFIED        tools/record_identity_claims.py (baseline exited 2)
+INVARIANT         tools/record_identity_claims_validate.py log=MATCH
+INVARIANT         tools/review_provenance_declared_arms.py log=MATCH
+UNVERIFIED        tools/stream_tail_verdict.py (baseline exited 2)
+INVARIANT         tools/stream_tail_verdict_validate.py log=MATCH
+INVARIANT         tools/unrun_checkers_validate.py log=DIFFERS
+INVARIANT         tools/vacuous_count_comparison_validate.py log=MATCH
+UNVERIFIED        tools/verdict_only_comparison.py (baseline exited 2)
+UNVERIFIED        tools/verdict_only_comparison_validate.py (baseline exited 1)
+population: 11 script(s) with a same-stem .log; 7 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 4 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## tools__continuity_recovery
+INVARIANT         tools/continuity_recovery/r31_alias_probe.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## tools__horus_receipt_integration
+INVARIANT         tools/horus_receipt_integration/identity_binding_replay.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/identity_diagnostics_probe.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/identity_diagnostics_probe_r02.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/identity_diagnostics_r02_control.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/integrated_probe.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/receipt_challenge.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/receipt_consume.py log=MATCH
+INVARIANT         tools/horus_receipt_integration/tamper_control.py log=MATCH
+population: 8 script(s) with a same-stem .log; 8 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
+## tools__receipt_bridge
+UNVERIFIED        tools/receipt_bridge/frozen_manifest_probe.py (baseline exited 1)
+UNVERIFIED        tools/receipt_bridge/probe.py (baseline exited 1)
+population: 2 script(s) with a same-stem .log; 0 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 2 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+## voynich-geometry
+INVARIANT         voynich-geometry/reproduce_transcribed_summary.py log=MATCH
+population: 1 script(s) with a same-stem .log; 1 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 0 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means not moved by these sampled values, never independence.
+RESULT=INVARIANT_UNDER_SAMPLED_CONDITIONS
+rc=0
