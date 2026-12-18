@@ -4,8 +4,9 @@
 SEAT_ID=ARGO, EXECUTOR=Claude Opus 5.5 (Claude Code cloud). Until this file, the R02
 runtime pilot and the R05 experience archive had test suites that CI never ran: "the
 engine works" was a claim in PR comments, not a check. This module runs each suite in
-an isolated copy and fails if any test fails OR if fewer tests ran than are known to
-exist (a suite that silently stops being discovered must not read as a pass).
+an isolated copy and fails, each with its own message, if any test fails, if any test
+is skipped or expected-to-fail, or if fewer tests executed than are known to exist (a
+suite that silently stops being discovered, or silently skips, must not read as a pass).
 
 Floors were measured on main 2026-12-18 and are lower bounds, not targets: raise them
 when tests are added. Paths come from this file's location, so CI runs it unchanged.
@@ -50,19 +51,38 @@ def run_suite(src_dirs, isolated, side_by_side=False):
         flags = ["-I", "-B"] if isolated else ["-B"]
         proc = subprocess.run([sys.executable, *flags, "-m", "unittest", "discover"],
                               cwd=work, capture_output=True, text=True, timeout=600)
-    found = RAN.findall(proc.stderr)
+    return (proc.returncode,) + counts(proc.stderr) + (proc.stderr[-1500:],)
+
+
+def counts(stderr):
+    """(executed, skipped, expected_failures) from a unittest run's stderr."""
+    found = RAN.findall(stderr)
     ran = int(found[-1]) if found else 0
-    summary = proc.stderr.rstrip().splitlines()[-1] if proc.stderr.strip() else ""
-    not_executed = sum(int(n) for _, n in NOT_EXECUTED.findall(summary))
-    return proc.returncode, ran - not_executed, proc.stderr[-1500:]
+    summary = stderr.rstrip().splitlines()[-1] if stderr.strip() else ""
+    by_kind = {k: int(n) for k, n in NOT_EXECUTED.findall(summary)}
+    skipped, xfail = by_kind.get("skipped", 0), by_kind.get("expected failures", 0)
+    return ran - skipped - xfail, skipped, xfail
+
+
+def problems(name, code, executed, skipped, xfail, floor):
+    """Each failure kind gets its own message (WASL, KOP #959 7841832927): a floor
+    failure and a silent skip are different defects and must not read alike."""
+    out = []
+    if code != 0:
+        out.append("%s: SUITE FAILED, exit %d" % (name, code))
+    if skipped or xfail:
+        out.append("%s: SKIPPED TESTS: %d skipped, %d expected-failure; an engine test may "
+                   "not skip silently" % (name, skipped, xfail))
+    if executed < floor:
+        out.append("%s: BELOW FLOOR: %d executed, floor %d" % (name, executed, floor))
+    return out
 
 
 class EngineSuites(unittest.TestCase):
     def check(self, name, src_dirs, floor, isolated, side_by_side=False):
-        code, ran, tail = run_suite(src_dirs, isolated, side_by_side)
-        self.assertEqual(code, 0, "%s: suite exited %d\n%s" % (name, code, tail))
-        self.assertGreaterEqual(ran, floor,
-                                "%s: only %d tests ran, floor is %d\n%s" % (name, ran, floor, tail))
+        code, executed, skipped, xfail, tail = run_suite(src_dirs, isolated, side_by_side)
+        found = problems(name, code, executed, skipped, xfail, floor)
+        self.assertEqual(found, [], "\n".join(found) + "\n" + tail)
 
     def test_r02_runtime_pilot(self):
         self.check("R02 runtime pilot", ["tools/cognitive_runtime_pilot"], 37, isolated=True)
@@ -79,6 +99,41 @@ class EngineSuites(unittest.TestCase):
         self.check("R05 unsupported refusal",
                    ["experience-r05", "experience-r05-unsupported-refusal"], 7,
                    isolated=True, side_by_side=True)
+
+
+class Guarantee(unittest.TestCase):
+    """Pins what this module promises: no failure, no skip, at least the floor executed."""
+
+    def test_above_floor_with_one_skip_fails_as_a_skip(self):
+        # WASL's case: floor 37, report 38 with one skipped -> 37 executed, floor met,
+        # and still a failure, named as a skip.
+        executed, skipped, xfail = counts("..s\n---\nRan 38 tests in 0.1s\n\nOK (skipped=1)\n")
+        self.assertEqual((executed, skipped, xfail), (37, 1, 0))
+        found = problems("x", 0, executed, skipped, xfail, 37)
+        self.assertEqual(len(found), 1)
+        self.assertIn("SKIPPED TESTS", found[0])
+
+    def test_below_floor_is_named_as_floor(self):
+        found = problems("x", 0, 36, 0, 0, 37)
+        self.assertEqual(len(found), 1)
+        self.assertIn("BELOW FLOOR", found[0])
+
+    def test_clean_run_has_no_problem(self):
+        self.assertEqual(problems("x", 0, 37, 0, 0, 37), [])
+
+    def test_real_skip_is_seen_through_the_runner(self):
+        # A real unittest run, not a string: one test skipped in a tiny suite.
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "test_tiny.py").write_text(
+                "import unittest\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_a(self): pass\n"
+                "    def test_b(self): self.skipTest('x')\n")
+            proc = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover"],
+                                  cwd=tmp, capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(counts(proc.stderr), (1, 1, 0))
+        self.assertIn("SKIPPED TESTS", problems("tiny", 0, 1, 1, 0, 1)[0])
 
 
 if __name__ == "__main__":
