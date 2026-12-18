@@ -1,0 +1,13 @@
+O  U6 real tool                AS_FROZEN got ['U6']
+D  U6 body disabled            AS_FROZEN got []
+X  U6 unrelated crash          AS_FROZEN got ['<raised>']
+R  U6 #630 rename mutant       AS_FROZEN got ['<raised>']
+O  U7 real tool                AS_FROZEN got ['U7']
+D  U7 body disabled            AS_FROZEN got []
+X  U7 unrelated crash          AS_FROZEN got ['<raised>']
+R  U7 #630 rename mutant       AS_FROZEN got ['<raised>']
+O  U8 real tool                AS_FROZEN got ['U8']
+D  U8 body disabled            AS_FROZEN got []
+X  U8 unrelated crash          AS_FROZEN got ['<raised>']
+R  U8 #630 rename mutant       AS_FROZEN got ['<raised>']
+RESULT ALL_AS_FROZEN (12 of 12)
