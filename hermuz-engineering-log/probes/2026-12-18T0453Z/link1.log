@@ -1,0 +1,13 @@
+research 7d919f9b97c9 library 149f0df07934
+PASS E2E capture rc0 and receipt verifies
+PASS E2E bridge stdout through kernel == deposited probe.log  10968 vs 10968 bytes
+PASS E2E decision verifies receipt  {"attempt": "a1", "task": "A", "reported_outcome": "DONE", "authority": "NONE", "task_effect": "NOT_VERIFIED", "status": "LOCAL_RECEIPT_BYTES_MATCH", "receipt_sha256": "419fb390006c7fa864a074fcbce8250
+PASS E2E Library experience bound to pinned revision  status=LEXICAL_CANDIDATES next=B
+     candidate cards: ['receipt-consistency-is-not-effect-reconciliation-20261216', 'lock-name-is-not-storage-object-identity-20261216', 'sealed-trace-integrity-is-not-effect-coverage-20261216'] cards_read= 159
+PASS E2E at least one card surfaced for query receipt
+PASS T1 flipped stdout byte -> UNVERIFIED + reconcile
+PASS T2 wrong digest -> UNVERIFIED + reconcile
+PASS T3 unpinned checker -> bridge refuses, kernel reconciles  exit=1
+OBSERVED BLIND printed FAIL verdict + exit 0 + reported DONE -> needs_reconciliation=False (kernel does not read the verdict line)
+PASS LIBX wrong Library revision -> not candidates  status=UNAVAILABLE reason=Library retrieval exited 2
+RESULT PASS arms_failed=[] blind_gap=PRESENT

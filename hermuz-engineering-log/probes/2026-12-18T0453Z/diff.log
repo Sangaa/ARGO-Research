@@ -1,0 +1,10 @@
+line 120: GAP_OBSERVABLE
+   original rc=1 status="VIOLATION" next=null next_decision=null
+   mutant   rc=1 status="RECONCILE_REPORTED_COMPLETION" next=null next_decision=null
+line 163: GAP_OBSERVABLE
+   original rc=1 status="RECONCILE_COMMAND_RECEIPTS" next=null next_decision="RECONCILE_COMMAND_RECEIPTS_AND_TASK_EFFECT"
+   mutant   rc=0 status="END_OR_WAIT_CONSISTENT" next=null next_decision=null
+line 165: GAP_OBSERVABLE
+   original rc=1 status="RECONCILE_COMMAND_RECEIPTS" next=null next_decision="RECONCILE_COMMAND_RECEIPTS_AND_TASK_EFFECT"
+   mutant   rc=0 status="END_OR_WAIT_CONSISTENT" next=null next_decision="RECONCILE_COMMAND_RECEIPTS_AND_TASK_EFFECT"
+SUMMARY {"120": "GAP_OBSERVABLE", "163": "GAP_OBSERVABLE", "165": "GAP_OBSERVABLE"}
