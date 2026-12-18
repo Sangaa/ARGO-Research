@@ -555,6 +555,35 @@ def main():
                  'must be MISMATCH rc1, was %s' % (out.split('RESULT=')[-1][:9].strip()
                                                    if 'RESULT=' in out else '?')))
 
+    # W41 -- W38's fixture reads through the SHA256 form (`name: hex`), so it binds
+    # the widening of THAT class, not HEX64's. The revert check caught that: with
+    # HEX64 put back to lowercase, W38 stayed green. This arm uses the PAIRED form
+    # instead, where the value reaches the tool only through HEX64.
+    t = tree('- subject.py: %s\n- `other.py` | %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha256(BODY + b'wrong').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W41 an UPPERCASE hex reached through the paired form is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
+    # W42 -- BLOB's class was widened too. Unlike the sha256 form, nothing else
+    # reads a 40-hex value, so this half has an effect of its own and needs an
+    # arm of its own. (The sha256 class was put back to lowercase: the paired
+    # form already read that line through HEX64, so widening it changed nothing
+    # observable and no arm could bind it.)
+    t = tree('- subject.py: %s\n- other.py blob %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha1(b'blob 4\x00zzzz').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W42 an UPPERCASE git blob value is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
     t = tree('- subject.py: %s\n\nThe file other.py carries\n%s\nas its sha256.\n'
              % (hashlib.sha256(BODY).hexdigest(),
                 hashlib.sha256(BODY + b'wrong').hexdigest()))

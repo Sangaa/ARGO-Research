@@ -62,9 +62,42 @@ REVERTS = {
                       ['W35']),
     # The fourth edit, added after MAAT found that #623 hid a line it did not fix:
     # the silence counter back on NEAR, whose boundary it has no business carrying.
-    'revert_silence_gate': ("        if not (HEX64.search(line) and MENTION.search(line)):\n",
-                            "        if not (HEX64.search(line) and NEAR.search(line)):\n",
-                            ['W36', 'W37']),
+    # 2026-12-18: HORUS's G2 turned this gate from `if not (...): continue` into a
+    # positive branch, so the old literal stopped occurring and this entry read
+    # UNVERIFIED -- the honest answer, but it left the half unexercised. Same
+    # revert, current text.
+    'revert_silence_gate': ("        if HEX64.search(line) and MENTION.search(line):\n",
+                            "        if HEX64.search(line) and NEAR.search(line):\n",
+                            # W40 joins W36/W37 here: its fixture is a `subject.py~`
+                            # line, so it is counted through MENTION too and the same
+                            # revert takes it down. Measured, not assumed.
+                            ['W36', 'W37', 'W40']),
+    # The fifth, sixth and seventh edits: HORUS's G1, G2 and G3 (review of #632).
+    # Each is reverted on its own so that one instrument other than the arm file
+    # says whether that half carries its arm.
+    # Repointed before it ever shipped green: W38's own fixture goes through the
+    # SHA256 form, so HEX64's half is bound by W41, not W38. Caught by this file
+    # disagreeing with its author -- the second time that has happened here.
+    'revert_hex_case': ("HEX64 = re.compile(r'\\b([0-9a-fA-F]{64})\\b')\n",
+                        "HEX64 = re.compile(r'\\b([0-9a-f]{64})\\b')\n",
+                        # Both: with the sha256 class back to lowercase, W38's
+                        # `name: HEX` line also reaches the tool only through
+                        # HEX64. Measured by this file, twice, against its
+                        # author's first two expectations.
+                        ['W38', 'W41']),
+    'revert_blob_case': ("BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-fA-F]{40})`?')\n",
+                         "BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-f]{40})`?')\n",
+                         ['W42']),
+    'revert_next_line_join': ("        elif (ONLY_HEX.match(line) and MENTION.search(prev)\n"
+                              "                and not HEX64.search(prev)):\n"
+                              "            n += 1\n",
+                              "        elif False:\n"
+                              "            n += 1\n",
+                              ['W39']),
+    'revert_no_claims_silence': ("              'this reads. That is a statement about the records, not a pass.')\n"
+                                 "        say_silence()\n",
+                                 "              'this reads. That is a statement about the records, not a pass.')\n",
+                                 ['W40']),
 }
 src = (ROOT / TOOL).read_text(encoding='utf-8')
 bad = 0
