@@ -47,6 +47,65 @@ sys.exit(1)
 '''
 
 
+SUBJECT_PRECEDENCE = '''def ok(a, b, c, d):
+    return (a or b) and c and d
+'''
+# The validator below never exercises `c`: every case it checks is decided
+# without it. MAAT's F1 -- the honest mutant `(a or b) and d` stays GREEN, so `c`
+# must be reported UNCOVERED. The first version rejoined without parentheses,
+# produced `a or b and d`, and read the validator's red at the changed PRECEDENCE
+# as coverage of `c`.
+VAL_PRECEDENCE = '''import sys
+sys.path.insert(0, %r)
+from subject import ok
+cases = (((1, 0, 1, 1), True), ((0, 0, 1, 1), False), ((1, 0, 1, 0), False), ((0, 1, 1, 1), True))
+bad = [c for c, want in cases if bool(ok(*c)) is not want]
+print('FAILED' if bad else 'OK', bad)
+sys.exit(1 if bad else 0)
+'''
+SUBJECT_DUPLICATE = '''def one(a, b):
+    return a and b
+def two(a, b):
+    return a and b
+def three(x, y):
+    return x and y
+'''
+VAL_DUPLICATE = '''import sys
+sys.path.insert(0, %r)
+from subject import three
+bad = [] if (three(1, 1) and not three(1, 0)) else ['three']
+print('FAILED' if bad else 'OK', bad)
+sys.exit(1 if bad else 0)
+'''
+# A part that genuinely cannot be measured. After the F2 repair the splice is by
+# position, so almost nothing is unrewritable -- but a mutant can still make the
+# SUITE HANG, which is the common real case (a removed bound, a lost break). This
+# validator is fast at baseline and sleeps when the guard no longer mentions `c`,
+# so dropping `c` times out and is SKIPPED while the other parts are measured.
+SUBJECT_HANG = '''def ok(a, b, c):
+    return a and b and c
+'''
+VAL_HANG = '''import sys, os, time
+D = %r
+sys.path.insert(0, D)
+line = [l for l in open(os.path.join(D, 'subject.py')).read().splitlines() if 'return' in l][0]
+if 'c' not in line:
+    time.sleep(30)
+from subject import ok
+bad = [k for k, want in (((1, 1, 1), True), ((0, 1, 1), False), ((1, 0, 1), False))
+       if bool(ok(*k)) is not want]
+print('FAILED' if bad else 'OK', bad)
+sys.exit(1 if bad else 0)
+'''
+SUBJECT_SLOW = '''def ok(a, b):
+    return a and b
+'''
+VAL_SLOW = '''import time, sys
+time.sleep(30)
+sys.exit(0)
+'''
+
+
 def write_case(d, subject_src, validator_src):
     (d / 'subject.py').write_text(subject_src)
     (d / 'validate.py').write_text(validator_src % str(d) if '%r' in validator_src else validator_src)
@@ -171,6 +230,93 @@ def arms(tool):
             arm('A10 mutant without the bytecode purge misreports A2 (load-bearing)',
                 lambda rc, o: '2 uncovered' in o,
                 *run_tool(mutant, s2, v2))
+
+    # A11: MAAT F1. Precedence must be preserved, so an untested part reads
+    # UNCOVERED instead of covered.
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s3, v3 = write_case(d, SUBJECT_PRECEDENCE, VAL_PRECEDENCE)
+        arm('A11 MAAT F1: precedence kept, untested `c` reported UNCOVERED',
+            lambda rc, o: rc == 1 and 'subject.py:2 c' in o
+            and any(l.startswith('UNCOVERED') and l.rstrip().endswith(' c')
+                    for l in o.splitlines())
+            and '1 uncovered' in o and '0 skipped' in o,
+            *run_tool(tool, s3, v3))
+
+    # A12: MAAT F2. A guard whose source text occurs twice is MEASURED, by
+    # position, not skipped.
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s4, v4 = write_case(d, SUBJECT_DUPLICATE, VAL_DUPLICATE)
+        arm('A12 MAAT F2: duplicate guard text measured, not skipped',
+            lambda rc, o: 'over 6 part(s)' in o and '0 skipped' in o
+            and 'EVERY_PART_COVERED' not in o,
+            *run_tool(tool, s4, v4))
+
+    # A13: MAAT F2, second half. If anything IS skipped, the run may not pass.
+    # Forced by giving the tool a subject it cannot splice: a guard built by the
+    # fixture to contain `await`, which does not parse standalone in eval mode.
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s5, v5 = write_case(d, SUBJECT_HANG, VAL_HANG)
+        arm('A13 MAAT F2: a skipped part never reads as a pass',
+            lambda rc, o: rc == 2 and 'RESULT=UNVERIFIED' in o and '1 skipped' in o
+            and 'EVERY_PART_COVERED' not in o and 'could not be measured' in o,
+            *run_tool(tool, s5, v5, extra=['--timeout', '3']))
+
+    # A14: a validator that never finishes did not answer (MAAT flagged this as
+    # untested; it used to leave a traceback).
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s6, v6 = write_case(d, SUBJECT_SLOW, VAL_SLOW)
+        arm('A14 validator timeout -> 2 UNVERIFIED, not a traceback',
+            lambda rc, o: rc == 2 and 'UNVERIFIED' in o and 'did not finish' in o
+            and 'Traceback' not in o,
+            *run_tool(tool, s6, v6, extra=['--timeout', '2']))
+
+    # A15: --only-line restricts the run (HORUS's ask on #588).
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s7, v7 = write_case(d, SUBJECT_DUPLICATE, VAL_DUPLICATE)
+        arm('A15 --only-line restricts to one guard',
+            lambda rc, o: 'of 1 guard(s)' in o and 'over 2 part(s)' in o,
+            *run_tool(tool, s7, v7, extra=['--only-line', '6']))
+
+    # A16: the F1 repair, removed. A11 must go back to the false pass.
+    src = tool.read_text()
+    anchor16 = "        if ast.unparse(got) != ast.unparse(intended):\n            return None\n"
+    if src.count(anchor16) != 1:
+        arm('A16 mutant without the F1 structural check reopens A11 (load-bearing)',
+            lambda rc, o: False, 0, 'anchor not unique in the tool')
+    else:
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            mutant = d / 'gpa_mutant_f1.py'
+            mutant.write_text(src.replace(anchor16, '', 1).replace(
+                "    text = op.join('(%s)' % seg for seg in segs)",
+                "    text = op.join(segs)", 1))
+            s8, v8 = write_case(d, SUBJECT_PRECEDENCE, VAL_PRECEDENCE)
+            arm('A16 mutant without the F1 repair reopens A11 (load-bearing)',
+                lambda rc, o: rc == 0 and 'EVERY_PART_COVERED' in o
+                and 'UNCOVERED' not in o,
+                *run_tool(mutant, s8, v8))
+
+    # A17: the F2 verdict rule, removed. A skipped part passes again.
+    anchor17 = """    elif skipped:
+        verdict, rc_out = 'UNVERIFIED', 2
+"""
+    if src.count(anchor17) != 1:
+        arm('A17 mutant without the F2 verdict rule lets a skipped part pass (load-bearing)',
+            lambda rc, o: False, 0, 'anchor not unique in the tool')
+    else:
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            mutant = d / 'gpa_mutant_f2.py'
+            mutant.write_text(src.replace(anchor17, '', 1))
+            s9, v9 = write_case(d, SUBJECT_HANG, VAL_HANG)
+            arm('A17 mutant without the F2 verdict rule lets a skipped part pass (load-bearing)',
+                lambda rc, o: 'EVERY_PART_COVERED' in o and '1 skipped' in o,
+                *run_tool(mutant, s9, v9, extra=['--timeout', '3']))
 
     return out
 
