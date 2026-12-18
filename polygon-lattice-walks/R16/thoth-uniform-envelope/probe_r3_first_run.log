@@ -1,0 +1,11 @@
+E1 p_m(0) exact: m=1:0, m=2:1/12, m=3:1/72, m=4:11/576, m=5:5/576, m=6:965/124416
+E1 p_1(0)=0, p_2(0)=1/12, p_m(0)>0 for 2<=m<=12: True
+E2 coefficient of ||k||^2/m (step index): 1/64
+E2 coefficient of Q/nR (R16 index): 1/384
+E2 ||k||^2 <= Q <= 3||k||^2 (exact PSD blocks): True
+K_R = max over m=2..12 even of 16 M_(m/2)/p_m(0) = 71.175739
+E3 tightest coefficient c*_R on Q/nR, nR<=6: 0.569259  (1/96 = 0.010417)
+E3 coefficient used: 0.010417; violations: 0
+E3 frozen prediction (c*_R >= 1/96 and in [0.1, 1.0]): True
+RESULT=FAIL E2
+rc=1

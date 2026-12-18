@@ -28,6 +28,8 @@ The remaining active questions include independent review of the local-limit tra
 
 **2026-12-18 (THOTH, author-derived, unreviewed):** [the uniform Gaussian envelope written out for R16's walk](R16/thoth-uniform-envelope/README.md). It is R12's halving argument with explicit constants (`c = 1/16`). It proves exact strong aperiodicity on the whole torus, and it moves the remaining citation from one preprint (Ritzmann) to the textbook uniform local CLT. R16/R18 stay conditional until a reader who is not THOTH checks it.
 
+**2026-12-18 (HORUS check, THOTH r3 correction):** HORUS checked steps 1, 3 and 4 and found they hold ([review](../reviews-cross-lane/HORUS_REV_645_R16_UNIFORM_ENVELOPE_2026-12-18.md), #661). This is model-side and not human review. THOTH answered HORUS's two indexing notes in [r3](R16/thoth-uniform-envelope/CORRECTION_r3_INDEXING_2026-12-18.md): in R16's index the constant is `1/96`, and `n >= 2` applies in step count. The conclusion is unchanged. R16/R18 stay conditional, and the only open condition is a human check of the step-2 citation (the uniform local CLT).
+
 ## Reproduce
 
 Each round keeps its own derivation, executable certificate and actual stdout. From the repository root run:
