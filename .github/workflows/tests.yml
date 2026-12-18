@@ -339,6 +339,23 @@ jobs:
       - name: the unfailable-detector scope arms must hold
         run: python3 tools/check_unfailable_validate_scope_arm.py
 
+      # 2026-12-18: four real regression suites -- test_house_closure_triage,
+      # test_house_triage_delta, test_triage_check_identity, test_triage_decisions
+      # -- were found sitting in tools/ carrying 58 assertions over the house's own
+      # PR-triage tools. All four passed; none had ever run, because the step above
+      # collects tests/test_*.py and they were in the wrong room. They are moved
+      # into tests/ in the same change as this step. unrun_checkers.py could not
+      # have caught them: its candidate population is checker-shaped names, so a
+      # stranded *test module* falls between the two censuses. Scope is deliberately
+      # narrow -- only a module directly in tools/ can fail this -- because the first
+      # run over the whole tree flagged seat-owned lane suites that their own lanes
+      # run, and calling those defects would have been a false finding.
+      - name: no test module may sit in tools/ where the gate never collects it
+        run: python3 tools/stranded_test_modules.py .
+
+      - name: the stranded-test-module checker must itself discriminate
+        run: python3 tools/stranded_test_modules_validate.py
+
       # The probe guard's zero-probe rule (2026-12-18, from THOTH's #422
       # consumer-side finding) must stay held in BOTH directions: removing it
       # turns four validator rows green-to-red, and writing it too wide -- firing

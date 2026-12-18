@@ -1,4 +1,9 @@
 import unittest
+import pathlib as _pathlib, sys as _sys  # noqa: E402
+# Moved here from tools/ on 2026-12-18: the gate collects tests/test_*.py, so
+# while these lived beside their subject nothing ever ran them. The subject
+# still lives in tools/, hence the path insert that every other module here uses.
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent.parent / "tools"))
 from house_triage_delta import compare
 
 def snap(**kw):

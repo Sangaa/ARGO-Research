@@ -1,0 +1,18 @@
+=== arms ===
+  [PASS] a test module directly in tools/ is STRANDED, exit 1, and named  -- rc=1
+  [PASS] a test module in the collected directory is not reported  -- rc=0
+  [PASS] a test_*.py in tools/ with no TestCase and no test_ function is not STRANDED  -- rc=0
+  [PASS] a lane module is listed OUTSIDE SCOPE and does not fail the gate  -- rc=0
+  [PASS] no root argument is UNVERIFIED with exit 2  -- rc=2
+  [PASS] a workflow naming no <dir>/test_*.py glob is UNVERIFIED with exit 2  -- rc=2
+  [PASS] no uncollected file at all is UNVERIFIED with exit 2, not CLEAN  -- rc=2
+  [PASS] an in-scope module that does not parse is UNVERIFIED with exit 2  -- rc=2
+  [PASS] a tree with no workflow file is UNVERIFIED with exit 2  -- rc=2
+
+=== must-fail: weaken one condition, the arm that rests on it must stop passing ===
+  [PASS] must-fail arm 1 (tools/ module reported)  -- weakened -> rc=0  (arm correctly stopped passing)
+  [PASS] must-fail arm 3 (a non-test file is not flagged)  -- weakened -> rc=1  (arm correctly stopped passing)
+  [PASS] must-fail arm 7 (nothing to classify is UNVERIFIED)  -- weakened -> rc=0  (arm correctly stopped passing)
+  [PASS] must-fail arm 6 (unreadable collection glob is UNVERIFIED)  -- weakened -> rc=1  (arm correctly stopped passing)
+
+RESULT=PASS (13/13 arms held)

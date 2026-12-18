@@ -1,0 +1,30 @@
+SCOPE: test modules directly in tools/ that the workflow's glob(s) do not collect.
+       Collection glob(s) read from the workflow: tests/test_*.py.
+       27 uncollected test_*.py file(s) classified: 0 in scope, 23 outside it, 4 carrying no TestCase and no test_ function.
+OUTSIDE SCOPE -- run by their own lanes or probes, not a finding here:
+  experience-r05/test_child_policy.py
+  experience-r05/test_engine_experience.py
+  experience-r05/test_ineligible.py
+  experience-r05/test_integrated.py
+  experience-r05/test_recovery.py
+  experience-r05/test_recovery_delta.py
+  experience-r05/test_runtime.py
+  experience-r05/test_search_failure.py
+  experience-r05-receipt-delta/test_receipt_contract.py
+  experience-r05-unsupported-refusal/test_unsupported_refusal.py
+  hermuz-engineering-log/probes/2026-12-18T1153Z/test_engine_suites_candidate.py
+  tools/authorization_recovery/test_hermuz_r10_tag_guard.py
+  tools/authorization_recovery/test_hermuz_r11_storage_guard.py
+  tools/authorization_recovery/test_hermuz_r12_checked.py
+  tools/cognitive_runtime_pilot/test_clock_guard.py
+  tools/cognitive_runtime_pilot/test_integrated.py
+  tools/cognitive_runtime_pilot/test_recovery.py
+  tools/cognitive_runtime_pilot/test_recovery_delta.py
+  tools/cognitive_runtime_pilot/test_release_unprepared.py
+  tools/cognitive_runtime_pilot/test_runtime.py
+  tools/continuity_recovery/test_hermuz_r31_identity.py
+  tools/continuity_recovery/test_hermuz_r31_identity_path_guard.py
+  tools/continuity_recovery/test_hermuz_r31_text_guard.py
+RESULT=CLEAN: no test module sits directly in tools/.
+  27 uncollected file(s) were classified to reach that verdict.
+  It does NOT mean the collecting step runs, nor that the assertions can fail.
