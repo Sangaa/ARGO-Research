@@ -39,7 +39,12 @@ def wilson(k,n,z=1.959963984540054):
     return c-h,c+h
 lo,hi=wilson(rej,R)
 print(f"N per group     = {N}")
-print(f"replicates      = {R}   ({time.time()-t0:.1f}s)")
+# The elapsed seconds were printed here until 2026-12-18 and moved the log on
+# every run (THOTH, Research #572). None of this record's claims is a timing,
+# so the value goes to stderr and stdout keeps only what is asserted.
+print(f"replicates      = {R}")
+print(f"elapsed         = {time.time()-t0:.1f}s (stderr: not part of the compared log)",
+      file=sys.stderr)
 print(f"power           = {rej}/{R} = {rej/R:.4f}")
 print(f"Wilson 95%      = [{lo:.4f}, {hi:.4f}]")
 print(f"contains 0.80   = {lo<=0.80<=hi}")
