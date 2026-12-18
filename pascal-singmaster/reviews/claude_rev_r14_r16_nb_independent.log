@@ -1,0 +1,33 @@
+Independent re-derivation of the proved bound `nb` used by the Singmaster lane.
+
+ARM 1 -- the (U,Q) form equals the original products
+  [PASS] product form faithful -- 3714 admissible (t,n,k) triples, 0 mismatches
+
+ARM 2 -- W from real (n,k) never lands in the forbidden interval
+  [PASS] W is always an integer -- 328463 triples, 0 non-integer
+  [PASS] W never inside the free interval -- 328463 triples, 0 violations, brackets {2: (3, 9), 3: (8, 16), 4: (3, 9), 5: (24, 0), 6: (11, 1), 7: (24, 0), 8: (3, 9), 9: (8, 16), 10: (3, 9)}
+
+ARM 3 -- endpoint degrees and leading coefficients
+  [PASS] deg/lead == (2t-3, t(t^2-1)/24) at W=0 and (2t-2, -t/24) at W=-1 -- t=2..18; no exception
+
+ARM 4 -- above the threshold the endpoint sign is the leading sign
+  [PASS] sign(P(Q)) == sign(lead) for Q > q0 -- 40 samples; no exception
+
+ARM 6 -- the Q-to-n conversion holds pointwise
+  [PASS] n <= 2Q - t - 1 on the normalised range -- 328463 triples, 0 violations
+
+
+ARM 5 -- the proved bound nb, re-derived
+      t    bracket        q0 (mine)      nb (mine)      nb (lane)
+      2     (-3,9)              4.8              7              7
+      3    (-8,16)             20.7             38             38
+      4     (-3,9)            824.9           1645           1645
+      5    (-24,0)           6631.3          13257          13257
+      6    (-11,1)        4146977.5        8293949        8293949
+      7    (-24,0)       22577676.0       45155344       45155344
+      8     (-3,9)    11931523000.4    23863045992    23863045992
+      9    (-8,16)   650823830360.6  1301647660712  1301647660712
+     10     (-3,9) 270001660366030.5 540003320732050 540003320732050
+  [PASS] nb agrees with the lane's published bound -- 9 values of t, exact agreement
+
+ALL ARMS PASSED
