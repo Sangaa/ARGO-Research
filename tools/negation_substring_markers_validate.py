@@ -9,6 +9,8 @@ V5 mutant: the boundary test removed (any containment counts) -> V3 must now fla
 V9 real shape of the pre-fix #530 validator: needles in a list, matched as `n in out`, file prints UNBOUNDED -> flagged (indirect).
 V10 `name in ('P1', 'P15')` is equality against a tuple -> not flagged.
 V11 docstring prose mentioning UNBOUNDED is not a container -> not flagged.
+V12 a named set used for equality (`node.id in RETURNS`) is not a needle source (revision 2).
+V13 a loop over strings whose variable is used for `.get(k)`, not `in`, is not a needle source.
 V6 CLI on no root -> exit 2 UNVERIFIED; V7 CLI on a dir with no .py -> exit 2; V8 unparsable file -> exit 2.
 """
 import importlib.util, subprocess, sys, tempfile
@@ -39,6 +41,8 @@ def main():
     real530 = ("arms = [('P1', ['RESULT PASS', 'BOUNDED']), ('M5', ['UNBOUNDED'])]\n"
                "for name, needles in arms:\n    held = all(n in out for n in needles)\n")
     eqtuple = "if name.split()[0] in ('P1', 'P15'):\n    pass\n"
+    namedeq = "RETURNS = {'print', 'len'}\nprint('sprint lens')\nok = node.id in RETURNS\n"
+    getloop = "print('origins')\nfor k in ('ref', 'origin'):\n    v = d.get(k)\n"
     docprose = '"""Prints UNBOUNDED when slow."""\nok = \'BOUNDED\' in line\n'
 
     res = [
@@ -49,6 +53,8 @@ def main():
         ('V9 real #530 shape (indirect) flagged', any(r[1] == 'BOUNDED' and 'indirect' in r[4] for r in t.scan_source(real530))),
         ('V10 tuple equality not flagged', t.scan_source(eqtuple) == []),
         ('V11 docstring prose not a container', t.scan_source(docprose) == []),
+        ('V12 named set used for equality not a needle source', t.scan_source(namedeq) == []),
+        ('V13 loop var used for .get(), not in, not a needle source', t.scan_source(getloop) == []),
     ]
     src = TOOL.read_text()
     anchor = "        if _same_class(before, needle[0]) or _same_class(after, needle[-1]):\n"
