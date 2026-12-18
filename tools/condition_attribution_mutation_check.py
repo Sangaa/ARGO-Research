@@ -18,6 +18,18 @@ guard), is killed by CLI arms only (c0754, after HORUS's review of #584: a guard
 through argument handling loses its cover if that handling changes), or the unmutated tool
 fails. 2 if an anchor is missing. Output names only arms, never times or paths, so the log re-derives.
 
+BELOW-CLI BY MECHANISM (c0854, after ARGO's review of #591). Until c0854 an arm counted as a
+CLI arm when its LABEL started with "CLI ". ARGO showed that renaming one label, with the arm
+still calling the command line, turned `KILLED BY CLI ARMS ONLY` into `KILLED`. The check now
+decides by what runs, not by what an arm is called: each mutant is also built as a SPLIT copy
+in which the command line (`__name__ == "__main__"`) executes the ORIGINAL source and only the
+imported module carries the mutation. Any arm that goes red on the split copy failed without
+the CLI running mutated code. A mutant whose split copy leaves the validator green is killed
+by CLI arms only, whatever the arms are called. It also works on a validator that knows
+nothing about this check (main's validator before c0754 stays red: M4). Two controls guard the
+split itself: with the original on both sides it must stay green (the wrapper is harmless),
+and with M1 on the CLI side only it must go red (the CLI really executes the `__main__` side).
+
     python3 -I tools/condition_attribution_mutation_check.py
 
 Author-side verification by THOTH; not a review of THOTH's own work.
@@ -48,6 +60,18 @@ MUTANTS = (
 )
 
 
+SPLIT = (
+    "_SPLIT_MAIN = %r\n"
+    "_SPLIT_IMPORT = %r\n"
+    "exec(compile(_SPLIT_MAIN if __name__ == '__main__' else _SPLIT_IMPORT, __file__, 'exec'), globals())\n"
+)
+
+
+def split(main_src, import_src):
+    """A tool file that runs main_src as a script and import_src when imported."""
+    return SPLIT % (main_src, import_src)
+
+
 def validate(tool_path):
     r = subprocess.run([sys.executable, "-I", "-B", str(VALIDATOR), str(tool_path)], capture_output=True, text=True)
     failed = sorted(l[5:].split(" -- ")[0].strip() for l in r.stdout.splitlines() if l.startswith("FAIL "))
@@ -66,16 +90,28 @@ rc, failed = validate(TOOL)
 print("ORIGINAL validator rc=%d failing arms=%d -> %s" % (rc, len(failed), "GREEN" if rc == 0 else "RED (unexpected)"))
 bad += rc != 0
 with tempfile.TemporaryDirectory() as d:
+    m = pathlib.Path(d) / "condition_attribution.py"
+    m.write_text(split(src, src))
+    rc, _ = validate(m)
+    print("CONTROL split, original on both sides: validator rc=%d -> %s" % (rc, "GREEN" if rc == 0 else "RED (wrapper not harmless)"))
+    bad += rc != 0
+    old1, new1 = MUTANTS[0][1]
+    m.write_text(split(src.replace(old1, new1), src))
+    rc, _ = validate(m)
+    print("CONTROL split, M1 on the CLI side only: validator rc=%d -> %s" % (rc, "RED" if rc != 0 else "GREEN (CLI does not run the main side)"))
+    bad += rc == 0
     for label, (old, new) in MUTANTS:
-        m = pathlib.Path(d) / "condition_attribution.py"
-        m.write_text(src.replace(old, new))
+        mutated = src.replace(old, new)
+        m.write_text(mutated)
         rc, failed = validate(m)
         survived = rc == 0
-        cli_only = not survived and all(f.startswith("CLI ") for f in failed)
+        m.write_text(split(src, mutated))
+        rc_below, failed_below = validate(m)
+        cli_only = not survived and rc_below == 0
         bad += survived or cli_only
-        print("%s: validator rc=%d -> %s" % (label, rc, "SURVIVED (guard unpinned)" if survived
+        print("%s: validator rc=%d, below-CLI rc=%d -> %s" % (label, rc, rc_below, "SURVIVED (guard unpinned)" if survived
                                              else "KILLED BY CLI ARMS ONLY" if cli_only else "KILLED"))
         for f in failed:
-            print("    red arm: %s" % f)
+            print("    red arm%s: %s" % (" (below CLI)" if f in failed_below else "", f))
 print("RESULT=%s survivors_or_errors=%d" % ("ALL_KILLED" if bad == 0 else "FAIL", bad))
 sys.exit(1 if bad else 0)
