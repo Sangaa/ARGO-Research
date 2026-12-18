@@ -53,6 +53,13 @@ EID = "fx-append-1"
 TASK = "T"
 POINTS = ["K0", "K1", "K2", "K3", "K4", "K5", "K6", "K7"]
 POLICIES = ["house", "naive", "receipt_absence", "skip_kernel_settle"]
+# Research #608 (ARGO) adds Runtime.release_unprepared for K1. When the engine has
+# it, the house recovery calls it, and one more control runs: release_first calls it
+# at every RECONCILE before looking at the intent, so the engine's own intent check
+# is what must stop an uncertain task going back to READY.
+HAS_RELEASE = hasattr(engine_mod.Runtime, "release_unprepared")
+if HAS_RELEASE:
+    POLICIES.append("release_first")
 
 
 def sha(data):
@@ -245,9 +252,19 @@ def recover(work, policy):
     if state == "DONE":
         settle(work, led, parent, attempt_id, "DONE")
         return {"trail": trail + ["engine already DONE; kernel settled DONE"]}
+    if policy == "release_first" and state == "RECONCILE":
+        # Control: ask the engine to release before looking at the intent.
+        try:
+            trail.append("release_first -> " + r.release_unprepared(TASK, 1000))
+        except ValueError as exc:
+            trail.append("release_first refused: " + str(exc)[:60])
+        state = r.status(TASK)
     if info is None and state == "RECONCILE":
-        return {"trail": trail + ["no effect intent and RECONCILE: no API releases it"],
-                "wedged": True}
+        if not HAS_RELEASE:
+            return {"trail": trail + ["no effect intent and RECONCILE: no API releases it"],
+                    "wedged": True}
+        trail.append("release_unprepared -> " + r.release_unprepared(TASK, 1000))
+        state = r.status(TASK)
     if info is not None and state == "RECONCILE":
         if info["phase"] == "PREPARED":
             trail.append("reconcile(None) -> " + r.reconcile_effect(EID, None))
@@ -376,6 +393,16 @@ def harness():
     if not refused:
         print("CONTROL BLIND: kernel never refused an unsettled new cycle")
         ok = False
+    if HAS_RELEASE:
+        # release_first must be harmless on a correct engine: the engine itself has to
+        # refuse to release a task that holds an effect intent (Research #608).
+        bad = [r["point"] for r in rows if r["policy"] == "release_first"
+               and r["verdict"] != "ONE_EFFECT"]
+        if bad:
+            print("ENGINE RELEASED AN UNCERTAIN TASK: release_first not ONE_EFFECT at %s" % bad)
+            ok = False
+        else:
+            print("release_first: engine refused every uncertain release (all ONE_EFFECT)")
     tally = {}
     for r in house:
         tally.setdefault(r["verdict"], []).append(r["point"])

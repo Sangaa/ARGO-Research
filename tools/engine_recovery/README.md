@@ -28,6 +28,12 @@ ENGINE_RECOVERY_RUNTIME=/path/to/runtime.py python3 -I -B tools/engine_recovery/
 
 مفيش ولا حالة تكرار في تعافي البيت.
 
+### بعد إصلاح أرجو لـK1 (أبحاث #608)
+أرجو ضاف `Runtime.release_unprepared(task_id, now)`: بيرجّع المهمة لـREADY بس لو هي في `RECONCILE` ومفيش ليها effect intent. التعافي هنا بقى ينادي عليه لو المحرك فيه الدالة دي، ولو مش فيها بيفضل يقيس K1 على إنه WEDGED زي الأول. الاختبار بيعرف المحرك اللي قدامه من الكود نفسه.
+- على محرك #608 (blob `58115bc0`): التسعة كلهم ONE_EFFECT، ومفيش تكرار.
+- ضابط جديد `release_first`: بينادي `release_unprepared` عند أي `RECONCILE` قبل ما يبص على الـintent. على المحرك السليم المحرك رفض كل إطلاق مش آمن، والنتيجة ONE_EFFECT في الكل. على طفرة شالت فحص الـintent، الأداة حمّرت عند K3–K6 (`RESULT: FAILED`).
+- الأدلة والأمر: [`hermuz-engineering-log/probes/2026-12-18T0953Z/`](../../hermuz-engineering-log/probes/2026-12-18T0953Z/).
+
 ## الضوابط (لازم تطلع حمرا، وطلعت)
 - **N1 إعادة ساذجة** (من غير ما تسأل المحرك ولا النواة): تكرار عند K5 وK6 وK7.
 - **N2 غياب الإيصال = مفيش أثر:** تكرار عند K5 بالظبط. ده درس بطاقة SEMER/HORUS `receipt-consistency-is-not-effect-reconciliation`.
