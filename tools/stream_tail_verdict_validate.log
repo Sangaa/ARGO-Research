@@ -53,6 +53,8 @@ ARM N53 an as-capture clears the name: rc 0 expected 0, 'reports a stream tail  
 ARM N54 a star capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
 ARM N55 a mapping rest capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
 ARM N56 the clear happens before the GUARD, not only before the body: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N57 two tail reads on one line are reported as a collapse, not as an exact count: rc 1 expected 1, 'they DISAGREE, so the count above is a FLOOR and not exact on this tree. Lines carrying more than one read: a.py:6 carries 2.' found -> PASS
+ARM N58 a tree with no collapse reports its own measured figures: rc 1 expected 1, 'MEASURED on the tree just scanned, not asserted: 2 distinct (line, column) site(s) over 2 distinct line(s), 0 lines carrying more than one' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION an assert test is not read -> ARM N45: rc 0 (wanted 1), red, as it must be
 MUTATION a while test is not read -> ARM N46: rc 0 (wanted 1), red, as it must be
@@ -103,4 +105,6 @@ MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (56 of 56)
+MUTATION the collapse reconciliation always claims exactness -> ARM N57: rc 1 (wanted 1), red, as it must be
+MUTATION the (line, column) audit records only the line -> ARM N57: rc 1 (wanted 1), red, as it must be
+ARMS PASS (58 of 58)

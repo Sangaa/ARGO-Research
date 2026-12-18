@@ -502,6 +502,15 @@ MATCH_GUARD_CAPTURE = _CAP_HEAD + """match 'OK':
         raise SystemExit(1)
 """
 
+COLLAPSED_LINE = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+q = subprocess.run(['true'], capture_output=True, text=True)
+a = p.stderr.splitlines()
+b = q.stdout.splitlines()
+if a[-1] == b[-1]:
+    raise SystemExit(1)
+"""
+
 ARMS = [    ('N1 a tail compared in an if test', {'a.py': DECIDE}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
     ('N2 a tail only printed', {'a.py': REPORT}, 0, 'RESULT=NONE_DECIDE'),
@@ -654,6 +663,23 @@ ARMS = [    ('N1 a tail compared in an if test', {'a.py': DECIDE}, 1,
      'reports a stream tail   a.py:3'),
     ('N56 the clear happens before the GUARD, not only before the body',
      {'a.py': MATCH_GUARD_CAPTURE}, 0, 'reports a stream tail   a.py:3'),
+    # N57: the line-vs-(line, column) reconciliation the SCOPE text prints. Until this
+    # round that sentence was a LITERAL reading "measured on this tree, 11 distinct
+    # (line, column) sites and 0 lines carrying more than one, so the count here is
+    # exact" -- measured once, on an 11-site tree, then printed over every tree. HORUS
+    # read it on a 13-site tree (#549); this seat read it on 14. Here two tail reads sit
+    # on ONE line, so the LINE-keyed population genuinely under-counts, and the run must
+    # say so rather than repeat the word "exact".
+    ('N57 two tail reads on one line are reported as a collapse, not as an exact count',
+     {'a.py': COLLAPSED_LINE}, 1,
+     'they DISAGREE, so the count above is a FLOOR and not exact on this tree. '
+     'Lines carrying more than one read: a.py:6 carries 2.'),
+    # N58 is the same arm's other half: on a tree where nothing collapses, the sentence
+    # must report the MEASURED agreement, with the figure the run produced -- not 11.
+    ('N58 a tree with no collapse reports its own measured figures',
+     {'a.py': TWO_TAILS}, 1,
+     'MEASURED on the tree just scanned, not asserted: 2 distinct (line, column) '
+     'site(s) over 2 distinct line(s), 0 lines carrying more than one')
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -798,17 +824,15 @@ MUTATIONS = [
     # the mutation still applied, to the wrong function, and was inert. Nothing caught
     # that except arm N14 staying green. An anchor that moves is reported; an anchor
     # that re-aims is not, so it must be specific enough that it cannot.
+    # Retargeted this round, for the second time, and for the same reason as N47: the
+    # (line, column) audit added two lines inside _tail_lines, so the old anchor -- which
+    # quoted the whole tail of the function -- stopped matching and the validator
+    # REFUSED with exit 2 rather than scoring N14 as passing. The anchor is now the
+    # single `return` line it was always about, which no longer carries anything that a
+    # change to the audit can move.
     ('only the first tail in an expression counts',
-     '            if is_stream_split(base, self.text_names):\n'
-     '                out.add(sub.lineno)\n'
-     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
-     '                out.add(sub.lineno)\n'
-     '        return out\n',
-     '            if is_stream_split(base, self.text_names):\n'
-     '                out.add(sub.lineno)\n'
-     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
-     '                out.add(sub.lineno)\n'
-     '        return set(sorted(out)[:1])\n',
+     '        return out\n\n    def _carried(self',
+     '        return set(sorted(out)[:1])\n\n    def _carried(self',
      ('N14',)),
     ('an alias carries nothing',
      '        sites = self._tail_lines(src) | self._carried(src)\n',
@@ -910,6 +934,25 @@ MUTATIONS = [
      '        self._bind(node.targets, node.value)\n'
      '        self.visit(node.value)\n',
      ('N17',)),
+    # The must-fail half of N57/N58: if the reconciliation stops looking at what it
+    # measured and always prints the EXACT branch, N57 has to go red. Without this,
+    # N57 would pass on a tool that had simply gone back to asserting.
+    ('the collapse reconciliation always claims exactness',
+     '    if pairs == total and not collapsed:\n',
+     '    if True:\n',
+     ('N57',)),
+    # And if the audit never records a second column, the collapse cannot be seen at
+    # all: N57 goes red while N58, which has nothing to collapse, stays green.
+    ('the (line, column) audit records only the line',
+     '                self.tail_sites.add((sub.lineno, sub.col_offset))\n'
+     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
+     '                out.add(sub.lineno)\n'
+     '                self.tail_sites.add((sub.lineno, sub.col_offset))\n',
+     '                self.tail_sites.add((sub.lineno, 0))\n'
+     '            elif isinstance(base, ast.Name) and base.id in self.line_names:\n'
+     '                out.add(sub.lineno)\n'
+     '                self.tail_sites.add((sub.lineno, 0))\n',
+     ('N57',))
 ]
 
 
