@@ -1,12 +1,12 @@
 {
  "library_revision": "6c477fe0d320cf912c1105ed2447eff88eaf2358",
  "python": "3.13.18",
- "research_head": "39b6430735b6eb26f4c324b8fa31d520f937f895",
+ "research_head": "a1e34e1bf0d33a0c14954a9c7c0376afd73a09cb",
  "stages": {
   "A": {
    "exit": 0,
    "ok": true,
-   "receipt_sha256": "d1af042a7b415bcc9f29dc04192010734abe49b15fcf86addd8a30d7887ad952",
+   "receipt_sha256": "54abd523134e9b97442b0fd4dcddb98e71390c02d55357356b8152d459d1f3a3",
    "status": "LOCAL_RECEIPT_BYTES_MATCH"
   },
   "B": {
@@ -26,7 +26,7 @@
    "exit": 0,
    "needs_reconciliation": false,
    "next": {
-    "condition": "39b6430735b6eb26f4c324b8fa31d520f937f895",
+    "condition": "a1e34e1bf0d33a0c14954a9c7c0376afd73a09cb",
     "method": "python",
     "task": "T2"
    },
@@ -51,4 +51,5 @@ CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT
 CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT
 CONTROL one flipped observation        -> rc 1 stage B CAUGHT
 CONTROL one observation missing        -> rc 1 stage B CAUGHT
+CONTROL receipted command fails        -> rc 1 stage A CAUGHT
 ENGINE=RUNS
