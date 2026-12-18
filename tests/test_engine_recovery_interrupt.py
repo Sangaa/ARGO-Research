@@ -34,13 +34,21 @@ class EngineInterruptRecovery(unittest.TestCase):
         self.assertIn("control receipt_absence red at ['K5']", self.out)
         self.assertIn("kernel refused at ['K0', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']", self.out)
 
-    def test_known_engine_wedge_still_measured(self):
-        # Finding sent to ARGO: a kill between claim() and prepare_effect() leaves
-        # the task in RECONCILE with no effect intent and no releasing API.
-        # When the engine fixes it, this assertion turns red on purpose:
-        # update the expected tally then.
-        self.assertIn('HOUSE: {"ONE_EFFECT": ["NONE", "K0", "K2", "K3", "K4", "K5", "K6", "K7"], '
-                      '"WEDGED": ["K1"]}', self.out)
+    def test_k1_matches_the_engine_in_use(self):
+        # K1 (a kill between claim() and prepare_effect()) wedged the task in
+        # RECONCILE with no effect intent. Research #608 (ARGO) adds
+        # Runtime.release_unprepared and the house recovery calls it when present.
+        # Without the method K1 must still be measured as WEDGED; with it, all nine
+        # house rows must be ONE_EFFECT and release_first must stay harmless.
+        src = (ROOT / "tools" / "cognitive_runtime_pilot" / "runtime.py").read_text()
+        if "def release_unprepared(" in src:
+            self.assertIn('HOUSE: {"ONE_EFFECT": ["NONE", "K0", "K1", "K2", "K3", "K4", '
+                          '"K5", "K6", "K7"]}', self.out)
+            self.assertIn("release_first: engine refused every uncertain release", self.out)
+        else:
+            self.assertIn('HOUSE: {"ONE_EFFECT": ["NONE", "K0", "K2", "K3", "K4", "K5", "K6", '
+                          '"K7"], "WEDGED": ["K1"]}', self.out)
+            self.assertNotIn("release_first", self.out)
 
 
 class EngineOverride(unittest.TestCase):
