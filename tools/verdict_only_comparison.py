@@ -95,7 +95,7 @@ def _inside_print_args(node):
     return False
 
 
-def _own_scope(fn):
+def _own_scope(fn, keep_comprehensions=False):
     """Nodes in fn's own scope: its body, not a nested def's or class's.
 
     `ast.walk(fn)` descends into nested functions, so a helper's `return nb`
@@ -120,11 +120,14 @@ def _own_scope(fn):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
                              ast.ClassDef, ast.Lambda)):
             continue
-        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,
-                             ast.GeneratorExp)):
-            # A comprehension body is deferred too, and a generator's may never
-            # run at all. Only the FIRST iterable is evaluated where the
-            # comprehension is written, so that subtree stays in this scope.
+        if isinstance(node, ast.GeneratorExp) and not keep_comprehensions:
+            # Only a GENERATOR is deferred: its body may never run at all. A
+            # list, set or dict comprehension evaluates EAGERLY, so its body
+            # belongs to this scope -- R04 pruned all four and thereby broke
+            # `ok = all([n <= 1200 for n in values])`, flagging a printed
+            # comparison whose fact the comprehension really does assert. That
+            # regression was this seat's, introduced by the fix for the
+            # generator leak and caught in review.
             if node.generators:
                 stack.extend(ast.iter_child_nodes(node.generators[0].iter))
                 out.append(node.generators[0].iter)
@@ -165,15 +168,17 @@ def _bound_by_enclosing_scope(node):
 
 
 def _assigns_verdict(node, verdicts):
-    """True if the comparison's value is bound to a verdict name by a walrus."""
-    child = node
+    """True if the comparison's value is bound DIRECTLY to a verdict name."""
+    # DIRECT value only, no climbing. Ancestry is not value flow:
+    # `print(ok := (print(n <= 1200) or True))` has the walrus as an ancestor,
+    # but the intervening call discards the comparison and `ok` is always True.
+    # Climbing treated that as the comparison supplying the verdict, and the hit
+    # was lost. Anything less direct than `ok := <comparison>` is left as a
+    # candidate, which is the safe direction for a detector.
     parent = getattr(node, "_parent", None)
-    while parent is not None:
-        if isinstance(parent, ast.NamedExpr) and child is parent.value:
-            if isinstance(parent.target, ast.Name) and parent.target.id in verdicts:
-                return True
-        child = parent
-        parent = getattr(parent, "_parent", None)
+    if isinstance(parent, ast.NamedExpr) and node is parent.value:
+        return (isinstance(parent.target, ast.Name)
+                and parent.target.id in verdicts)
     return False
 
 
@@ -209,7 +214,13 @@ def scan_function(fn, path, flagged):
     # candidate even though its binding scope is not this function's. What the
     # own scope governs is the `outside` set below -- what counts as asserted
     # elsewhere -- and the verdict names.
-    compares = [n for n in ast.walk(fn) if isinstance(n, ast.Compare)]
+    # Candidates: comparisons whose value reaches this function's own output. A
+    # comprehension inside a print qualifies; a nested def's or lambda's body
+    # does not, because nothing in it runs when this function runs. R04 took
+    # candidates from the whole function and so flagged an UNUSED nested
+    # helper's print as the outer function's.
+    candidate_scope = _own_scope(fn, keep_comprehensions=True)
+    compares = [n for n in candidate_scope if isinstance(n, ast.Compare)]
     own = {id(n) for n in scope}
     if not compares:
         return

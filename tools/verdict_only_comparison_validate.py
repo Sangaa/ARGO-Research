@@ -5,7 +5,7 @@ A gate step that cannot fail is the defect this directory exists to find, so the
 detector gets the same treatment it applies. Every arm states what it expects
 before the run and the exit status is non-zero if any arm disagrees.
 
-Twenty-six arms:
+Thirty arms:
 
   A1 the field instance -- the real part8_bracket in
      pascal-singmaster/tools/singmaster_r14_series.py -- must be FLAGGED (exit 1).
@@ -21,6 +21,11 @@ Twenty-six arms:
   A8 a file that will not parse -> UNVERIFIED, exit 2, naming the file.
   A14 a nested helper's `return` must not suppress the enclosing function's
       printed comparison, and A16 breaks the own-scope restriction to prove it.
+  A26 an UNUSED nested printer is not the enclosing function's output; A29
+      restores R04's whole-function candidate walk to prove the pruning holds.
+  A27 a walrus whose value an intervening call DISCARDS does not excuse the hit.
+  A28 an EAGER list comprehension that computes the verdict IS an assertion --
+      the regression R04 introduced by pruning all four comprehension kinds.
   A21 an UNUSED generator expression holding the same comparison must not
       suppress the printed one; A24 restores the leak to prove the pruning holds.
   A22 a comprehension-local name that shadows the verdict name must not trigger
@@ -96,6 +101,28 @@ def outer_with_helper(tmax=6):
         nb = 1
         return nb
 
+    return ok
+"""
+
+F_UNUSED_PRINTER = """
+def outer_printer(n=5):
+    ok = True
+    def unused_helper():
+        print(n <= 1200)
+    return ok
+"""
+
+F_WALRUS_DISCARD = """
+def walrus_discard(n=5):
+    print(ok := (print(n <= 1200) or True))
+    return ok
+"""
+
+F_EAGER_COMP = """
+def eager(values=(1, 2)):
+    ok = all([n <= 1200 for n in values])
+    for n in values:
+        print(f"  {('yes' if n <= 1200 else 'no')}")
     return ok
 """
 
@@ -195,6 +222,9 @@ def main(argv):
         (d / "nested.py").write_text(F_NESTED_HELPER)
         (d / "walrus.py").write_text(F_WALRUS_VERDICT)
         (d / "genexp.py").write_text(F_GENEXP_LEAK)
+        (d / "unusedprinter.py").write_text(F_UNUSED_PRINTER)
+        (d / "walrusdiscard.py").write_text(F_WALRUS_DISCARD)
+        (d / "eagercomp.py").write_text(F_EAGER_COMP)
         (d / "shadow.py").write_text(F_SHADOWED_VERDICT)
         (d / "deep.py").write_text(
             "def deep(n=1):\n    ok = True\n    print(f\"  {('yes' if "
@@ -275,6 +305,17 @@ def main(argv):
         arm("A23 a comparison that cannot be rendered is UNVERIFIED", 2, rc, out,
             "UNVERIFIED" in out, "not silently dropped")
 
+        # A26-A28 -- round four, including a regression R04 introduced itself
+        rc, out = run([str(d / "unusedprinter.py")])
+        arm("A26 an unused nested printer is not the outer function's output",
+            0, rc, out)
+        rc, out = run([str(d / "walrusdiscard.py")])
+        arm("A27 a walrus whose value is discarded does not excuse the hit",
+            1, rc, out, "walrus_discard()" in out, "still flagged")
+        rc, out = run([str(d / "eagercomp.py")])
+        arm("A28 an EAGER comprehension computing the verdict is an assertion",
+            0, rc, out)
+
         # A15 -- an unreadable subtree is UNVERIFIED, not clean.
         # Exercisable only at a privilege that mode 000 actually excludes. Run
         # as root the fixture stays readable, so the arm is reported NOT
@@ -332,12 +373,15 @@ def main(argv):
             ("A20 pruning lambda bodies is load-bearing (must-fail)",
              "                             ast.ClassDef, ast.Lambda)):\n",
              "lambdaleak.py", "lambda_leak()", 0, False),
-            ("A24 pruning deferred comprehension bodies is load-bearing (must-fail)",
-             "        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,\n",
+            ("A24 pruning deferred generator bodies is load-bearing (must-fail)",
+             "        if isinstance(node, ast.GeneratorExp) and not keep_comprehensions:\n",
              "genexp.py", "genexp_leak()", 0, False),
             ("A25 the shadowing check is load-bearing (must-fail)",
              "        if _names_in(c) & (verdicts - _bound_by_enclosing_scope(c)):\n",
              "shadow.py", "shadowed()", 0, False),
+            ("A29 pruning deferred defs from candidates is load-bearing (must-fail)",
+             "    candidate_scope = _own_scope(fn, keep_comprehensions=True)\n",
+             "unusedprinter.py", "outer_printer()", 1, True),
             ("A12 the verdict-rendering exclusion is load-bearing (must-fail)",
              "        if _names_in(c) & (verdicts - _bound_by_enclosing_scope(c)):\n",
              "renders.py",
@@ -356,9 +400,13 @@ def main(argv):
             if anchor.startswith("    scope = _own_scope(fn)"):
                 m.write_text(src.replace(
                     anchor, "    scope = list(ast.walk(fn))\n"))
-            elif anchor.startswith("        if isinstance(node, (ast.ListComp"):
+            elif label.startswith("A29"):
+                # restore R04's whole-function candidate walk
+                m.write_text(src.replace(
+                    anchor, "    candidate_scope = list(ast.walk(fn))\n"))
+            elif anchor.startswith("        if isinstance(node, ast.GeneratorExp)"):
                 # restore the leak: stop pruning deferred comprehension bodies
-                m.write_text(src.replace(anchor, "        if False and isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,\n"))
+                m.write_text(src.replace(anchor, "        if False:\n"))
             elif label.startswith("A25"):
                 # restore bare-identifier matching, which conflated the bindings
                 m.write_text(src.replace(
