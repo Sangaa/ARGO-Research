@@ -1,0 +1,15 @@
+F1_HONEST drop-c mutant under the validator: rc 0 (0 = c is untested)
+F1 tool rc 0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+    covered    subj.py:2 a or b  (validator exit 1)
+    covered    subj.py:2 c  (validator exit 1)
+    covered    subj.py:2 d  (validator exit 1)
+    covered    subj.py:2 a  (validator exit 1)
+    covered    subj.py:2 b  (validator exit 1)
+F2 tool rc 0 | RESULT=EVERY_PART_COVERED over 2 part(s) of 3 guard(s); 0 uncovered, 4 skipped.
+    covered    subj.py:6 x  (validator exit 1)
+    covered    subj.py:6 y  (validator exit 1)
+    SKIPPED    subj.py:2 a  [not rewritable in place]
+    SKIPPED    subj.py:2 b  [not rewritable in place]
+    SKIPPED    subj.py:4 a  [not rewritable in place]
+    SKIPPED    subj.py:4 b  [not rewritable in place]
+RESULT BOTH_FALSE_PASSES_REPRODUCED
