@@ -1,0 +1,9 @@
+== parity of the two predicate sets, one distinguishing case per arm ==
+  PASS  base   checker and census agree, and the case lands as predicted   [checker=['test_target_module.py'] census=['test_target_module.py'] expected_orphan=True]
+  PASS  prose  checker and census agree, and the case lands as predicted   [checker=['test_target_module.py'] census=['test_target_module.py'] expected_orphan=True]
+  PASS  inline checker and census agree, and the case lands as predicted   [checker=[] census=[] expected_orphan=False]
+  PASS  glue   checker and census agree, and the case lands as predicted   [checker=['test_target_module.py'] census=['test_target_module.py'] expected_orphan=True]
+  PASS  ci     checker and census agree, and the case lands as predicted   [checker=[] census=[] expected_orphan=False]
+
+FAILS 0
+SCOPE: parity of two implementations of ONE definition, on five constructed cases. It cannot show the definition itself is the right one.

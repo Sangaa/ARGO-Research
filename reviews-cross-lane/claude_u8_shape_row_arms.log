@@ -1,0 +1,18 @@
+# python3 -I claude_u8_shape_row_arms.py reviews-cross-lane/claude_u8_population_20261217.py <tree@80baf400> <tree@481a4738>
+A unmutated                       as predicted  |  rc 0, row PASS
+B window emptied                  as predicted  |  rc 1, row FAIL
+C no source read (HERMUZ's)       as predicted  |  rc 1, row FAIL
+D one shape relabelled            as predicted  |  rc 1, row FAIL
+E published table short one site  as predicted  |  rc 1, row ABSENT, UNVER row printed True
+F repair reverted, then B         as predicted  |  rc 0, old row PASS
+
+U8_SHAPE_ROW_ARMS=PASS -- 6 of 6 arms as predicted.
+The section-3 row goes red when the classifier is blinded (B, C) or
+disagrees with the published table (D), refuses rather than judging when
+the population has moved (E: an UNVER row counted with the failures, so
+the census cannot exit 0 on a table nobody re-read), and arm F shows that
+the repair is the cause.
+SCOPE: this bounds ONE row of one census at one revision. It says nothing
+about whether each published shape label is semantically right for its
+site -- that is a reading of eight sites and is not automated here.
+# exit 0

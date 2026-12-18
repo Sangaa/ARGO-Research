@@ -1,0 +1,8 @@
+  PASS  A: a parseable fixture yields a published count   [exit 1]
+  PASS  B0: the detector itself refuses the tree with an unparseable file   [exit 2]
+  PASS  B: the census refuses it too, exit 2   [exit 2]
+  PASS  B: and reprints the detector's own diagnostic rather than swallowing it
+  PASS  B: and publishes no count
+  PASS  C: with the guard removed the same tree yields a published count — it is load-bearing   [exit 1]
+
+FAILS 0
