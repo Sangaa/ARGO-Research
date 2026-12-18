@@ -1,0 +1,6 @@
+Q1 R8 control rc by guard {'D3': 0, 'ISNB': 0}
+Q2 ISNB, LowInt in each cell: claim lines in 190 of 190 cells; rc counts {0: 30, 1: 160}
+Q3 R9 control rc by guard {'real': 0, 'D3': 1, 'NOSTR': 1, 'ISNB': 1}
+Q4 R9 with one arm removed {'no W, D3': 0, 'no U, ISNB': 0}
+Q5 sweep as a script, '7' at 239[0]: (rc, claim lines) by guard {'D3': (1, 0), 'real': (2, 0)}
+PROBE AS FROZEN

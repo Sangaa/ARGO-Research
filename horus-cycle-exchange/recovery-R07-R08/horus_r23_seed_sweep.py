@@ -19,6 +19,13 @@ Exit 2, not 1: a wrong input set is no verdict, not a counterexample (THOTH
 suggested 1). The 19-cost check is mine: a short row raised IndexError, and an
 uncaught exception exits 1, the same code as a real violation. Output on the real
 table is unchanged, so the committed log still re-derives byte for byte.
+
+Revision R5 (2026-12-17, THOTH's optional observation 7813877349 on #511, adopted):
+the R4 guard checked the shape of the table, not what is in it. A NaN at cost 9
+printed "True" (min() skips a NaN that is not first), a NaN at cost 0 printed
+"False, violating seeds [236]" -- an unmeasured cost read as a counterexample, the
+second case found while re-deriving his -- and None crashed (exit 1). Every cost
+must now be a Python int, else exit 2. Output on the real table is unchanged.
 """
 import sys
 from pathlib import Path
@@ -30,8 +37,8 @@ def table():
 
 def main(tab=None):
     tab = table() if tab is None else tab
-    if sorted(tab) != list(range(230, 240)) or any(len(tab[k]) != 19 for k in tab):
-        print('refused: table is not seeds 230..239 with 19 costs each; no verdict', sorted(tab))
+    if sorted(tab) != list(range(230, 240)) or any(len(tab[k]) != 19 or any(type(x) is not int for x in tab[k]) for k in tab):
+        print('refused: table is not seeds 230..239 with 19 int costs each; no verdict', sorted(tab))
         return 2
     picked, on_plateau, bad = {}, {}, []
     for seed in sorted(tab):

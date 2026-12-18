@@ -1,0 +1,19 @@
+ARM A untouched, 3.12: rc 0 expected 0, reason line found -> PASS
+ARM S every TestCase in authorization_recovery skipped (CLAUDE #518 s2), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM S0 same fixture, merged R2 guard: passes: rc 0 expected 0, reason line found -> PASS
+ARM P2 all skipped plus OK written at exit (MAAT), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM P23 same fixture, merged R3 guard: passes, which is MAAT's finding: rc 0 expected 0, reason line found -> PASS
+ARM P3 a shutdown warning written at exit, no skips (MAAT), 3.12: rc 0 expected 0, reason line found -> PASS
+ARM P33 same fixture, merged R3 guard: fails with the warning as reason: rc 1 expected 1, reason line found -> PASS
+ARM P5 all skipped plus a fake Ran line and OK at exit (mine), 3.12: rc 1 expected 1, reason line found -> PASS
+ARM P53 same fixture, merged R3 guard: passes: rc 0 expected 0, reason line found -> PASS
+ARM R one test skips at runtime, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM X a failing test marked expectedFailure, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM B new directory tools/new_lane, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM D one module renamed out of the pattern, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM F a failing test, 3.12: rc 1 expected 1, reason line found -> PASS
+ARM G no tools/ (no verdict), 3.12: rc 2 expected 2, reason line found -> PASS
+ARM H untouched under 3.11: rc 0 expected 0, reason line found -> PASS
+ARM P2_11 MAAT P2 under 3.11: rc 1 expected 1, reason line found -> PASS
+ARM P3_11 MAAT P3 under 3.11: rc 0 expected 0, reason line found -> PASS
+ARMS PASS (18 of 18)
