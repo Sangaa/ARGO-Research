@@ -225,6 +225,30 @@ class Runtime:
             self.event(task_id,'EFFECT_RECONCILED_'+target_phase,{'effect_id':effect_id,'request_sha256':request_sha256,'attempt':attempt,'evidence_id':observation['evidence_id'],'observation':observation})
             return target_state
 
+    def release_unprepared(self, task_id, now):
+        """K1 (HERMUZ, Research #577): a kill after claim() and before prepare_effect()
+        leaves an effect-protocol task in RECONCILE with no effect intent, and no API
+        could move it. Under the cooperative effect contract, no intent means no
+        dispatch marker, so nothing was dispatched: return it to READY.
+
+        Explicit by design. The lease sweep is NOT changed: a plain worker task in
+        RECONCILE may have had an unknown effect, and lease expiry alone must never
+        retry it. Only a caller that knows this task uses the effect protocol calls this.
+        """
+        finite_clock(now)
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            row=self.db.execute('SELECT state FROM tasks WHERE id=?',(task_id,)).fetchone()
+            if row is None:
+                raise ValueError('unknown task')
+            if row[0]!='RECONCILE':
+                raise ValueError('release_unprepared needs RECONCILE')
+            if self.db.execute('SELECT 1 FROM effect_intents WHERE task_id=?',(task_id,)).fetchone():
+                raise ValueError('effect intent exists; close it through reconcile_effect')
+            self.db.execute("UPDATE tasks SET state='READY',token=NULL,deadline=NULL WHERE id=? AND state='RECONCILE'",(task_id,))
+            self.event(task_id,'RELEASED_UNPREPARED',{'reason':'no effect intent under the cooperative effect protocol','at':now})
+            return 'READY'
+
     def complete(self,claim,receipt,now):
         id,kind,payload,token=claim
         finite_clock(now)
