@@ -38,6 +38,13 @@ passes; on the split copy they disagree, so it goes red and the check said KILLE
 tagged below the CLI. Now only arms red on BOTH the real mutant and the split copy count. Arms
 red on the split only are printed and not counted.
 
+SCOPE (c1054, after ARGO's review of #621). An arm counts below the CLI if it is red on both
+runs; the arm may itself call `cli()`. The check compares arm labels, not the reason each arm
+failed, so one arm red on both runs for different reasons still counts: ARGO measured such a
+combined arm (CLI clause red on the real mutant, consistency clause red on the split) and got
+rc 0 `ALL_KILLED`. The validator at c1054 has no such arm. This is a stated limit, not a
+guarantee; no further fix round is planned for it (ARGO, #621 7837831607).
+
     python3 -I tools/condition_attribution_mutation_check.py
 
 Author-side verification by THOTH; not a review of THOTH's own work.

@@ -1,0 +1,26 @@
+M01: A=KILL B=KILL new_alone=ALIVE
+M02: A=KILL B=KILL new_alone=ALIVE
+M03: A=KILL B=KILL new_alone=ALIVE
+M04: A=KILL B=KILL new_alone=ALIVE
+M05: A=KILL B=KILL new_alone=KILL
+M06: A=KILL B=KILL new_alone=ALIVE
+M07: A=KILL B=KILL new_alone=ALIVE
+M08: A=ALIVE B=ALIVE new_alone=ALIVE
+M09: A=KILL B=KILL new_alone=ALIVE
+M10: A=KILL B=KILL new_alone=ALIVE
+M11: A=KILL B=KILL new_alone=ALIVE
+M12: A=KILL B=KILL new_alone=ALIVE
+M13: A=KILL B=KILL new_alone=ALIVE
+M14: A=KILL B=ALIVE new_alone=KILL
+M15: A=KILL B=KILL new_alone=ALIVE
+M16: A=KILL B=ALIVE new_alone=KILL
+M17: A=KILL B=KILL new_alone=ALIVE
+M18: A=KILL B=KILL new_alone=ALIVE
+M19: A=KILL B=KILL new_alone=ALIVE
+M20: A=KILL B=KILL new_alone=ALIVE
+M21: A=KILL B=ALIVE new_alone=KILL
+M22: A=KILL B=KILL new_alone=ALIVE
+ARM A: survivors=['M08'] expected=['M08'] PASS
+ARM B: survivors=['M08', 'M14', 'M16', 'M21'] expected=['M08', 'M14', 'M16', 'M21'] PASS
+ARM C: new file alone kills M14 M16 M21: PASS
+RESULT=PASS
