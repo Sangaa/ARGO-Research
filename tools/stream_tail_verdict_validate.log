@@ -1,0 +1,106 @@
+ARM N1 a tail compared in an if test: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N2 a tail only printed: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N3 a literal list subscripted alongside a real report (a word is not a call): rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
+ARM N4 or-as-fallback inside a message (the site the first revision invented): rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N5 a tail returned to the caller: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:5' found -> PASS
+ARM N6 a stream bound to a local first, then compared: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N7 no tail anywhere (empty population is not a clean one): rc 2 expected 2, 'UNVERIFIED: no stream-tail site found' found -> PASS
+ARM N8 a file that will not parse is not dropped: rc 2 expected 2, 'UNVERIFIED: b.py will not parse' found -> PASS
+ARM N10 a tail assigned across two lines still decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N11 two functions reusing one local name do not share provenance: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N12 an annotated binding is still a binding: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N13 rebinding a name drops what it used to carry: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N14 both operands of a multi-line comparison decide: rc 1 expected 1, 'population: 2 site(s) in 1 tracked .py file(s); 2 decide, 0 leave the frame undecided, 0 report' found -> PASS
+ARM N15 a tail copied to another local still decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N16 a yielded tail leaves the frame, like a returned one: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N17 an assignment whose source is the target it replaces keeps its site: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N18 a walrus binds like an assignment: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N19 a loop target shadowing a tracked name clears it: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N20 a parameter shadowing a tracked outer name clears it: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N21 a name written by a walrus in a test is not read there: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N22 an augmented assignment keeps the target provenance as well as the RHS: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N23 a comprehension target does not erase the enclosing binding: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N24 a for target does leak, so it still clears: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N25 a comprehension over an already tracked line list keeps provenance: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:6' found -> PASS
+ARM N26 a walrus inside a comprehension binds in the enclosing scope: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N27 a subscript target writes nothing the clearing rule should touch: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N28 a method does not inherit the class body bindings: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N29 a nested function does inherit the enclosing function: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:6' found -> PASS
+ARM N30 a comprehension with a constant output is not stream lines: rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
+ARM N31 a comprehension whose output uses the target still is: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N32 one method local does not reach a sibling method: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N33 a method parameter does not erase an enclosing tail: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N34 a write-only tail subscript is not a read: rc 0 expected 0, 'population: 1 site(s) in 1 tracked .py file(s); 0 decide, 0 leave the frame undecided, 1 report' found -> PASS
+ARM N35 a lambda body is not evaluated where it is written: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N36 a def rebinds the name it reuses: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N37 a comprehension-local read is not a read of the enclosing name: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N38 a default expression decides in the enclosing frame: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N39 an annotation is not a decision (PEP 563 never evaluates it): rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N40 a nested class does not see the outer class body: rc 0 expected 0, 'RESULT=NONE_DECIDE' found -> PASS
+ARM N41 a generator body is deferred and may never read the tail: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N42 a read beside a comprehension is still a read of the enclosing name: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N43 a lambda body is its return, so the tail leaves the frame: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:3' found -> PASS
+ARM N44 a generator element is what it yields, so the tail leaves the frame: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N45 a bare assert ON THE TAIL decides (not a comparison inside one): rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N46 a while test on the tail itself decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N47 a unittest assert method is a decision, not a report: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N48 a match subject is the test: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:3' found -> PASS
+ARM N49 a SECOND assert name decides, so the rule is the prefix not one name: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N50 a tail passed as a KEYWORD value decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N51 a bare-name assert function decides, receiver or not: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N52 a bare capture pattern clears the name, so nothing is invented: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N53 an as-capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N54 a star capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N55 a mapping rest capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N56 the clear happens before the GUARD, not only before the body: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N9 no root given: rc 2 expected 2 -> PASS
+MUTATION an assert test is not read -> ARM N45: rc 0 (wanted 1), red, as it must be
+MUTATION a while test is not read -> ARM N46: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N47: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N49: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N50: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N51: rc 0 (wanted 1), red, as it must be
+MUTATION a match subject is not a test -> ARM N48: rc 0 (wanted 1), red, as it must be
+MUTATION only assertEqual decides, not every assert name -> ARM N49: rc 0 (wanted 1), red, as it must be
+MUTATION a keyword value is not an argument -> ARM N50: rc 0 (wanted 1), red, as it must be
+MUTATION a bare name is not a callable this pass reads -> ARM N51: rc 0 (wanted 1), red, as it must be
+MUTATION a match capture is not a store -> ARM N52: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N53: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N54: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N55: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N56: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N52: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N53: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N56: rc 1 (wanted 0), red, as it must be
+MUTATION a star capture stores nothing -> ARM N54: rc 1 (wanted 0), red, as it must be
+MUTATION a mapping rest stores nothing -> ARM N55: rc 1 (wanted 0), red, as it must be
+MUTATION the guard is walked before the capture is cleared -> ARM N56: rc 1 (wanted 0), red, as it must be
+MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
+MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
+MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it must be
+MUTATION a comprehension-local read resolves to the enclosing name -> ARM N37: rc 1 (wanted 0), red, as it must be
+MUTATION defaults are read inside the function scope -> ARM N38: rc 0 (wanted 1), red, as it must be
+MUTATION a generator element is not yielded -> ARM N44: rc 0 (wanted 1), red, as it must be
+MUTATION a lambda body is not a return -> ARM N43: rc 0 (wanted 1), red, as it must be
+MUTATION a write counts as a read -> ARM N34: rc 0 (wanted 0), red, as it must be
+MUTATION an expression walk enters a deferred body -> ARM N41: rc 1 (wanted 1), red, as it must be
+MUTATION a def leaves the name it reuses bound to the old tail -> ARM N36: rc 1 (wanted 0), red, as it must be
+MUTATION a restore installs the saved dictionaries themselves, not copies -> ARM N32: rc 1 (wanted 0), red, as it must be
+MUTATION rebinding keeps the old provenance -> ARM N13: rc 1 (wanted 0), red, as it must be
+MUTATION only the first tail in an expression counts -> ARM N14: rc 1 (wanted 1), red, as it must be
+MUTATION an alias carries nothing -> ARM N15: rc 0 (wanted 1), red, as it must be
+MUTATION a yielded tail does not escape -> ARM N16: rc 0 (wanted 1), red, as it must be
+MUTATION a comprehension output is not checked -> ARM N30: rc 1 (wanted 0), red, as it must be
+MUTATION a method inherits its class body bindings -> ARM N28: rc 1 (wanted 0), red, as it must be
+MUTATION a nested class inherits the outer class body bindings -> ARM N40: rc 1 (wanted 0), red, as it must be
+MUTATION a comprehension over a tracked line list loses it -> ARM N25: rc 0 (wanted 1), red, as it must be
+MUTATION a comprehension discards an enclosing walrus binding -> ARM N26: rc 0 (wanted 1), red, as it must be
+MUTATION a target receiver counts as stored -> ARM N27: rc 0 (wanted 1), red, as it must be
+MUTATION a comprehension target clears for good -> ARM N23: rc 0 (wanted 1), red, as it must be
+MUTATION a written name counts as a read -> ARM N21: rc 1 (wanted 0), red, as it must be
+MUTATION an augmented assignment drops the target provenance -> ARM N22: rc 0 (wanted 1), red, as it must be
+MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
+MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
+MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
+MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
+ARMS PASS (56 of 56)
