@@ -53,6 +53,29 @@ class Solutions(unittest.TestCase):
             self.assertIn("error", r)
             self.assertEqual(r["solutions"], [])
 
+    def test_a_negative_D_is_refused_by_solutions_too(self):
+        # SEMER, tooltest of 2026-12-18 (PR #682): every D above is a square, so
+        # `_is_square(D)` alone refuses all of them and the `D <= 0` disjunct in
+        # solutions() was never the guard under test. Dropping that disjunct let
+        # solutions(-3, 3) return [(0, 1)] with no error -- the elliptic form
+        # x^2 + 3y^2 = 3 answered as if it were a Pell equation.
+        # _is_square() returns False for every negative, so for these D the
+        # `D <= 0` disjunct is the only thing that can refuse them.
+        for D in (-3, -1, -4, -25):
+            r = ps.solutions(D, 3)
+            self.assertIn("error", r, f"D={D} was not refused")
+            self.assertEqual(r["solutions"], [], f"D={D} returned pairs")
+
+    def test_the_returned_solutions_carry_no_duplicates(self):
+        # SEMER, same tooltest: the other tests compare results as sets, so a
+        # solutions() that stopped de-duplicating still passed them all. The
+        # orbits of distinct base solutions overlap, and the count is published
+        # as total_found on the command line, so the list itself must be unique.
+        s = ps.solutions(5, 4, y_max=2000, steps=8)["solutions"]
+        self.assertEqual(len(s), len(set(s)),
+                         f"{len(s)} returned for {len(set(s))} distinct pairs")
+        self.assertEqual(len(s), 33)
+
     def test_the_limits_travel_with_the_answer(self):
         r = ps.solutions(5, 4, y_max=10, steps=3)
         self.assertEqual(r["limits"]["y_max_for_base_search"], 10)
