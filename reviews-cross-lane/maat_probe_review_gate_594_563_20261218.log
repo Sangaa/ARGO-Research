@@ -1,0 +1,7 @@
+# MAAT cycle 0853Z | run at Research main bab54618d9e3 | python3 -I reviews-cross-lane/maat_probe_review_gate_594_563_20261218.py | rc 0
+G0 REPRODUCED | control: rc 1 | U8 maat_plant_G0_tmp.py:11 | dominated by: NOTHING
+G1 REPRODUCED | false pass: rc 0 | U8 maat_plant_G1_tmp.py:11 | dominated by: if with a non-constant test
+G2 REPRODUCED | false pass: rc 0 | U8 maat_plant_G2_tmp.py:12 | dominated by: if with a non-constant test
+G3 REPRODUCED | false pass: rc 0 | U8 maat_plant_G3_tmp.py:13 | dominated by: preceding refusal `if`
+G4 REPRODUCED | wrong label: rc 0 | ARM A1: the field instance is CLEAN -- part8_bracket appears repaired since this validator was written. Record
+RESULT ALL_FINDINGS_REPRODUCED (5 of 5)
