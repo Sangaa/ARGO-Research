@@ -555,6 +555,35 @@ def main():
                  'must be MISMATCH rc1, was %s' % (out.split('RESULT=')[-1][:9].strip()
                                                    if 'RESULT=' in out else '?')))
 
+    # W41 -- W38's fixture reads through the SHA256 form (`name: hex`), so it binds
+    # the widening of THAT class, not HEX64's. The revert check caught that: with
+    # HEX64 put back to lowercase, W38 stayed green. This arm uses the PAIRED form
+    # instead, where the value reaches the tool only through HEX64.
+    t = tree('- subject.py: %s\n- `other.py` | %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha256(BODY + b'wrong').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W41 an UPPERCASE hex reached through the paired form is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
+    # W42 -- BLOB's class was widened too. Unlike the sha256 form, nothing else
+    # reads a 40-hex value, so this half has an effect of its own and needs an
+    # arm of its own. (The sha256 class was put back to lowercase: the paired
+    # form already read that line through HEX64, so widening it changed nothing
+    # observable and no arm could bind it.)
+    t = tree('- subject.py: %s\n- other.py blob %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha1(b'blob 4\x00zzzz').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W42 an UPPERCASE git blob value is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
     t = tree('- subject.py: %s\n\nThe file other.py carries\n%s\nas its sha256.\n'
              % (hashlib.sha256(BODY).hexdigest(),
                 hashlib.sha256(BODY + b'wrong').hexdigest()))
@@ -572,28 +601,29 @@ def main():
                  'NO_CLAIMS=%s further=%s (must print the count, not nothing)'
                  % ('RESULT=NO_CLAIMS' in out, further(out))))
 
-    # W42-W43 -- the other half of G1, which #649 read but did not compare.
+    # W43-W44 -- the other half of G1, which main READS but does not COMPARE.
     #
     # #649 widened the patterns so an uppercase pin is READ, and wrote the matching
     # normalisation into `_claims_in_unused`, a function nothing calls. On the live path a
     # record pinning the RIGHT hash in uppercase was therefore read and then charged with
     # disagreeing -- MISMATCH rc 1 on a correct record. Both forms were affected.
     #
-    # It went unseen because every G1 arm, HORUS's and #649's W38 alike, pinned an
-    # uppercase hash of WRONG bytes. On a wrong pin, reading-without-normalising and
-    # reading-and-normalising give the same answer, so such a fixture cannot separate the
-    # two steps. These two can: they are the same claim as W38 with the bytes made RIGHT,
-    # and nothing else changed.
+    # It went unseen because EVERY arm aimed at G1 asks only whether the value is READ:
+    # HORUS's own measurement, #649's W38, and #653's W41 and W42 ("is READ too", twice).
+    # Three sessions in a row, and a wrong pin cannot tell the two steps apart, because
+    # reading-without-normalising and reading-and-normalising agree on it. These two arms
+    # are W38 with the bytes made RIGHT and nothing else changed, which is the only shape
+    # that separates reading a claim from comparing it.
     t = tree('- subject.py: %s\n' % hashlib.sha256(BODY).hexdigest().upper())
     rc, out = run([t])
-    arms.append(('W42 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH',
+    arms.append(('W43 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH',
                  count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
                  'MATCH=%s MISMATCH=%s (must be 1 and 0)'
                  % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
 
     t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB.upper())
     rc, out = run([t])
-    arms.append(('W43 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH',
+    arms.append(('W44 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH',
                  count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
                  'MATCH=%s MISMATCH=%s (must be 1 and 0)'
                  % (count(out, 'MATCH'), count(out, 'MISMATCH'))))

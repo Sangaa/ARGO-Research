@@ -45,15 +45,16 @@ def _root():
 
 ROOT = _root()
 REVERTS = {
-    # The normalisation #649 wrote into dead code, here on the live path. Reverting it
-    # leaves the patterns wide (the claim is still READ) and the comparison case-blind,
-    # which is exactly the state main was in: W42/W43 red, W38 still green.
-    # The literal below carries the line ABOVE it, because `_claims_in_unused` ends with
-    # a byte-identical return and a two-match literal is refused (it was, first run).
+    # The normalisation #649 wrote into `_claims_in_unused`, here on the live path.
+    # Reverting it leaves the patterns wide -- the claim is still READ, so #649's W38 and
+    # #653's W41/W42 all stay green -- and the comparison case-blind. That is exactly the
+    # state main is in, and the two arms it turns red are the only ones that notice.
+    # The literal carries the line above it because `_claims_in_unused` ends with a
+    # byte-identical return and a two-match literal is refused, as it was on the first run.
     'revert_value_lower_live': ("            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n",
                                 "            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n"
                                 "    return out  # revert probe\n",
-                                ['W42', 'W43']),
+                                ['W43', 'W44']),
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
                        ['W32', 'W33']),
@@ -71,15 +72,46 @@ REVERTS = {
                       ['W35']),
     # The fourth edit, added after MAAT found that #623 hid a line it did not fix:
     # the silence counter back on NEAR, whose boundary it has no business carrying.
-    # Repointed again: #649's G2 turned the single `if not (...)` gate into an if/elif
-    # over the previous line, so the old literal stopped existing and this check REFUSED.
+    # 2026-12-18: HORUS's G2 turned this gate from `if not (...): continue` into a
+    # positive branch, so the old literal stopped occurring and this entry read
+    # UNVERIFIED -- the honest answer, but it left the half unexercised. Same
+    # revert, current text.
     'revert_silence_gate': ("        if HEX64.search(line) and MENTION.search(line):\n",
                             "        if HEX64.search(line) and NEAR.search(line):\n",
-                            # Also W40, taken from the run rather than predicted: #649's G3
-                            # arm names `subject.py~`, so this gate decides whether that
-                            # line is counted at all. The pair that was listed here was
-                            # written before that arm existed.
+                            # W40 joins W36/W37 here: its fixture is a `subject.py~`
+                            # line, so it is counted through MENTION too and the same
+                            # revert takes it down. Measured, not assumed.
                             ['W36', 'W37', 'W40']),
+    # The fifth, sixth and seventh edits: HORUS's G1, G2 and G3 (review of #632).
+    # Each is reverted on its own so that one instrument other than the arm file
+    # says whether that half carries its arm.
+    # Repointed before it ever shipped green: W38's own fixture goes through the
+    # SHA256 form, so HEX64's half is bound by W41, not W38. Caught by this file
+    # disagreeing with its author -- the second time that has happened here.
+    'revert_hex_case': ("HEX64 = re.compile(r'\\b([0-9a-fA-F]{64})\\b')\n",
+                        "HEX64 = re.compile(r'\\b([0-9a-f]{64})\\b')\n",
+                        # Both: with the sha256 class back to lowercase, W38's
+                        # `name: HEX` line also reaches the tool only through
+                        # HEX64. Measured by this file, twice, against its
+                        # author's first two expectations.
+                        # W43 too, from the run: a value that is not READ cannot be
+                        # MATCHED either, so the right-pin arm added beside W38
+                        # falls with it. This list predates that arm.
+                        ['W38', 'W41', 'W43']),
+    'revert_blob_case': ("BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-fA-F]{40})`?')\n",
+                         "BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-f]{40})`?')\n",
+                         # W44 too, from the run, for the same reason on the blob form.
+                         ['W42', 'W44']),
+    'revert_next_line_join': ("        elif (ONLY_HEX.match(line) and MENTION.search(prev)\n"
+                              "                and not HEX64.search(prev)):\n"
+                              "            n += 1\n",
+                              "        elif False:\n"
+                              "            n += 1\n",
+                              ['W39']),
+    'revert_no_claims_silence': ("              'this reads. That is a statement about the records, not a pass.')\n"
+                                 "        say_silence()\n",
+                                 "              'this reads. That is a statement about the records, not a pass.')\n",
+                                 ['W40']),
 }
 src = (ROOT / TOOL).read_text(encoding='utf-8')
 bad = 0

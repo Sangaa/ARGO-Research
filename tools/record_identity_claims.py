@@ -102,7 +102,7 @@ from pathlib import Path
 EXT_ANY = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
 EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])'
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
-                    r'\s*[:=]\s*`?([0-9a-fA-F]{64})`?')
+                    r'\s*[:=]\s*`?([0-9a-f]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-fA-F]{40})`?')
 NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
 
