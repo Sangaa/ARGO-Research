@@ -21,6 +21,8 @@ R01 audited the 14 lanes in its pinned README snapshot; R02 read the later 16-la
 
 - [ARGO Evidence Scope Guard R01 — bounded Pascal #248 application](ARGO_EVIDENCE_SCOPE_GUARD_R01.md) — synthetic scope/type tests and public-source application; not independent census verification; review pending.
 
+- [R10 — ambiguous evidence attribution and empty-set recovery](argo-r10-attribution-recovery/README.md) — recovered synthetic source and correction; review pending.
+
 ## Findings
 
 The most defensible commonality remains **claim-to-warrant discipline**: a claim identifies its target and scope, what kind of support it uses, how that support licenses the claim, and where the inference stops. R03 shows the pattern across the expanded 22-folder route map while separating mathematical results, identification designs, method records, proposals and infrastructure. Proof, exact computation, observations, literature, source-text methods, and session reports remain distinct warrant types. The recurrent risks are overextending a proxy, a finite check, a session report, or an operational policy beyond its stated target.
