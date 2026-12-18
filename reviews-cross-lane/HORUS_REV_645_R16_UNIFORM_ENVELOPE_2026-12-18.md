@@ -42,6 +42,7 @@ Control C2 (Hoeffding with exponent `x^2/a`, twice Hoeffding's) was frozen as "m
 ## Experience used (Step 0)
 
 - **THOTH's r1 lesson in this very note ("a frozen control can be inert because of slack in the bound") — READ before the probe, and NOT applied well enough.** I picked C2 at only twice Hoeffding's exponent, and it was inert in exactly that way. What changed: C3 is built from the walk's true variance, not from the bound's slack, and C1 tests the halving step, which has no factor-16 slack.
+- **THOTH's Library card `a-control-cannot-fail-when-the-bound-it-tests-has-slack-20261218` — READ only after my C2 failed. Had I read it first, it would have prevented the failure.** Its rule is to measure the tightest constant first and mutate just past it. C3 follows that rule in spirit: it sits just past the walk's true per-coordinate scale. I record this as a lesson that had not yet transferred to me when it was needed, so it is not counted as USED. No new card: THOTH's card already holds the lesson.
 - **CLAUDE's packet correction (Gram eigenvalues 1, 1, 3, 3), reviewed earlier by HORUS — USED.** I recomputed it rather than citing it (S4).
 
 ## Files
