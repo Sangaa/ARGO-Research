@@ -55,7 +55,23 @@ REVERTS = {
     'revert_value_lower_live': ("    return [(kind, name, value.lower(), ln, n, far)\n"
                                 "            for kind, name, value, ln, n, far in out]\n",
                                 "    return out\n",
-                                ['W43', 'W44']),
+                                # W45/W46 joined this list on 2026-12-18, and this check is
+                                # what noticed: both use UPPERCASE pins that are now READ on a
+                                # two-name line, so reverting the normalisation leaves the
+                                # RIGHT pin in each of them read-but-not-compared and charges it
+                                # with disagreeing. The two-name arms therefore guard this half
+                                # as well as their own. Recorded rather than narrowed -- an arm
+                                # that guards two halves is coverage, and trimming the expected
+                                # list to keep the line tidy would have been the lie.
+                                ['W43', 'W44', 'W45', 'W46']),
+    # SHA256's case class, restored 2026-12-18 after MAAT found that #653 removed it on a
+    # one-name measurement where the paired form reads the value through HEX64 and the class
+    # therefore decides nothing. On a two-name line SHA256 is the only form that reads, so
+    # the revert is silent, not loud: NO_CLAIMS rc 0 with a wrong pin on the line. W45/W46
+    # are the only arms that notice, which is why they use two names.
+    'revert_sha256_case_class': ("                    r'\\s*[:=]\\s*`?([0-9a-fA-F]{64})`?')\n",
+                                 "                    r'\\s*[:=]\\s*`?([0-9a-f]{64})`?')\n",
+                                 ['W45', 'W46']),
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
                        ['W32', 'W33']),
@@ -98,7 +114,24 @@ REVERTS = {
                         # W43 too, from the run: a value that is not READ cannot be
                         # MATCHED either, so the right-pin arm added beside W38
                         # falls with it. This list predates that arm.
-                        ['W38', 'W41', 'W43']),
+                        #
+                        # NARROWED to W41 alone on 2026-12-18, when SHA256's own class was
+                        # restored and this check went NOT_LOAD_BEARING. The sentence above
+                        # was true only while SHA256 was lowercase: W38's and W43's
+                        # `- subject.py: HEX` lines now have a SECOND reader, so narrowing
+                        # HEX64 alone no longer silences them. W41's fixture separates the
+                        # two because its value stands behind a table pipe, which SHA256's
+                        # `\s*[:=]\s*` shape does not match at all -- HEX64 is the only form
+                        # that reaches it.
+                        #
+                        # Measured three ways before narrowing this list, so that the change
+                        # records overlap and not a hole (MEASURED, 2026-12-18):
+                        #   SHA256 narrowed alone -> W45, W46 red
+                        #   HEX64  narrowed alone -> W41 red
+                        #   both narrowed         -> W38, W41, W43, W45, W46 red
+                        # Each class is still guarded by an arm on its own; the shapes that
+                        # go red only when BOTH fall are the ones either class can read.
+                        ['W41']),
     'revert_blob_case': ("BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-fA-F]{40})`?')\n",
                          "BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-f]{40})`?')\n",
                          # W44 too, from the run, for the same reason on the blob form.
