@@ -171,44 +171,108 @@ def end_to_end(rows) -> None:
              good.returncode, 'PASS' if ok else 'FAIL'))
 
 
+def score_mutation(got: set, cls: str) -> tuple:
+    """Did removing one guard stop exactly its class from firing?
+
+    HORUS's #630 review: the earlier version answered this from `cls not in got`
+    alone, so an unrelated crash -- which makes `classes_in` return
+    `{'<raised>'}` -- scored as a caught mutation. A crash is not a refusal: it
+    says the mutant broke, not that this guard carries this class.
+    """
+    if '<raised>' in got:
+        return False, 'FAIL  [mutant crashed: nothing was learned]'
+    if cls in got:
+        return False, 'FAIL  [removing it changed nothing]'
+    return True, 'PASS  [load-bearing]'
+
+
+def _disable_body(src: str, anchor: str, neutral: str) -> str:
+    """Keep the function, return its neutral value. Renaming it instead makes
+    the module unimportable or its callers raise, which proves nothing about
+    the class (HORUS, #630)."""
+    nl = src.index('\n', src.index(anchor))
+    return src[:nl + 1] + '    return %s\n' % neutral + src[nl + 1:]
+
+
 def must_fail(rows) -> None:
-    """Delete one class's detection; this file must notice."""
+    """Disable one class's detection; this file must notice."""
     print()
-    print('MUST-FAIL ARMS  (each deletes a guard; a green here is the defect)')
+    print('MUST-FAIL ARMS  (each disables a guard; a green here is the defect)')
     src = TOOL.read_text(encoding='utf-8')
     cases = [
         ('M1 U6 constant folding -> U6 must stop firing',
-         'def fold(', 'def _fold_disabled(', 'U6', 'assert not False\n'),
+         'def fold(', '_MISSING', 'U6', 'assert not False\n'),
         ('M2 U7 fixed-container test -> U7 must stop firing',
-         'def _membership_fixed_false(', 'def _mff_disabled(', 'U7',
+         'def _membership_fixed_false(', 'None', 'U7',
          'scoped = {("k", "stock-v1"): 1}\nassert ("k", "release-v1") not in scoped\n'),
         ('M3 U8 verdict-helper discovery -> U8 must stop firing',
-         'def verdict_helpers(', 'def _vh_disabled(', 'U8', CASES[7][1]),
+         'def verdict_helpers(', '{}', 'U8', CASES[7][1]),
     ]
-    for label, needle, repl, cls, probe in cases:
-        if src.count(needle) != 1:
-            print('  %-54s SKIP (anchor x%d)' % (label, src.count(needle)))
+    for label, anchor, neutral, cls, probe in cases:
+        if src.count(anchor) != 1:
+            print('  %-54s SKIP (anchor x%d)' % (label, src.count(anchor)))
             rows.append(False)
             continue
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / 'ufa_mut.py'
-            p.write_text(src.replace(needle, repl))
+            p.write_text(_disable_body(src, anchor, neutral))
             try:
                 m = load(p, 'ufa_mut')
             except Exception as e:
-                # Renaming a definition the module calls elsewhere makes it
-                # unimportable, which is itself proof the definition is
-                # load-bearing -- but it is weaker proof than a changed
-                # verdict, so it is recorded as what it is.
-                print('  %-54s PASS  [load-bearing: mutant will not import]' % label)
-                rows.append(True)
+                print('  %-54s FAIL  [mutant will not import: %s]'
+                      % (label, type(e).__name__))
+                rows.append(False)
                 continue
             got = classes_in(m, probe)
-        broke = cls not in got
-        rows.append(broke)
+        ok, verdict = score_mutation(got, cls)
+        rows.append(ok)
         print('  %-54s %s  (mutant saw %s)'
-              % (label, 'PASS  [load-bearing]' if broke
-                 else 'FAIL  [removing it changed nothing]', sorted(got) or '-'))
+              % (label, verdict, sorted(got) or '-'))
+
+
+def crash_is_not_a_catch(rows) -> None:
+    """HORUS's X arms, kept so the defect cannot come back (#630 review).
+
+    X1-X3 score the judgment directly. X4 is HORUS's own fixture: an unrelated
+    crash, raised before any class logic runs. Before the repair all three M
+    arms printed PASS on it.
+    """
+    print()
+    print('CRASH-IS-NOT-A-CATCH ARMS  (HORUS, review of #630)')
+    for label, got, cls, want in (
+            ('X1  a crashed mutant is not a caught mutation',
+             {'<raised>'}, 'U6', False),
+            ('X2  a class that still fires is not caught',
+             {'U7'}, 'U7', False),
+            ('X3  the class gone, and nothing raised, is caught',
+             set(), 'U6', True)):
+        ok = score_mutation(got, cls)[0] is want
+        rows.append(ok)
+        print('  %-54s %s' % (label, 'PASS' if ok else 'FAIL'))
+
+    src = TOOL.read_text(encoding='utf-8')
+    anchor = 'def scan_file('
+    if src.count(anchor) != 1:
+        print('  %-54s SKIP (anchor x%d)' % ('X4  unrelated crash', src.count(anchor)))
+        rows.append(False)
+        return
+    nl = src.index('\n', src.index(anchor))
+    mut = (src[:nl + 1]
+           + '    raise RuntimeError("unrelated crash, not a guard removal")\n'
+           + src[nl + 1:])
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / 'ufa_crash.py'
+        p.write_text(mut)
+        try:
+            m = load(p, 'ufa_crash')
+            got = classes_in(m, 'assert not False\n')
+        except Exception:
+            got = {'<raised>'}
+    ok = score_mutation(got, 'U6')[0] is False and '<raised>' in got
+    rows.append(ok)
+    print('  %-54s %s  (saw %s)'
+          % ('X4  an unrelated crash must not read as load-bearing',
+             'PASS' if ok else 'FAIL', sorted(got) or '-'))
 
 
 def main() -> int:
@@ -221,6 +285,7 @@ def main() -> int:
     refusals(rows)
     end_to_end(rows)
     must_fail(rows)
+    crash_is_not_a_catch(rows)
     ok = sum(1 for r in rows if r)
     print()
     print('ARMS PASS %d/%d' % (ok, len(rows)))
