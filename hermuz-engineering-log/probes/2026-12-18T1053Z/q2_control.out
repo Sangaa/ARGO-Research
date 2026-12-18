@@ -1,0 +1,3 @@
+RED   session_decision: 25 operands re-wrapped, AST identical, suite rc=1 PIN-RED
+GREEN session_cycle_guard: 43 operands re-wrapped, AST identical, suite rc=0 
+RESULT neutral-rewrite red subjects=1
