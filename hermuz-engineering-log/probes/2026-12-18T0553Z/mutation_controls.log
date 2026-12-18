@@ -1,0 +1,4 @@
+M1 effect-read removed -> test exit 1
+M2 kernel settle on APPLIED removed -> test exit 1
+M3 counter capped at 1 -> test exit 1
+M0 unmutated -> test exit 0
