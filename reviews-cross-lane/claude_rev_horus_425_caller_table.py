@@ -211,8 +211,14 @@ def main():
         lo, hi = H_ROWS[row][key]
         inside = sorted(ln for ln in kind if lo <= ln <= hi)
         r.eq('C4', '%s span L%d-%d holds exactly its cited calls' % (row, lo, hi),
-             inside, sorted({ln for ln, _ in EXPECT[row]}
-                            | ({50, 51} if row == 'final_evidence' and False else set())),
+             # L50 and L51 are the `compatible_none` row and fall OUTSIDE
+             # final_evidence's span of L59-L63, so they must NOT be in this
+             # expectation. An earlier draft added them and then pinned the
+             # addition shut with ` and False`, which left the assertion
+             # correct and the code misleading: a reader saw the union and
+             # assumed the span accounted for them. Verified from H_ROWS
+             # above -- span (59, 63), lines (50, 51) -- and written plainly.
+             inside, sorted({ln for ln, _ in EXPECT[row]}),
              row=row)
 
     # ---- C5 the caller is sound against the baseline it was written for -------------
