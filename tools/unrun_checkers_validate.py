@@ -473,6 +473,69 @@ def main():
         results.append(arm("F22 a quoted # can never invent an orphan",
                            0, ["RESULT=CLEAN"], rc, out))
 
+    print("\n-- arms for the ninth round: depth under tools/ (CLAUDE, #655) --")
+
+    # Until 2026-12-18 the candidate rule was `os.path.dirname(rel) == "tools"`,
+    # exactly one level, and `tools/engine_link1/run_engine_validate.py` -- a
+    # real tool validator, tracked, wired nowhere -- was invisible to the
+    # census, which answered CLEAN. These arms pin the widened depth and the
+    # boundary that did NOT widen.
+    SUB_WF = (WORKFLOW.replace("        run: python3 tools/alpha_validate.py\n",
+                               "        run: python3 tools/alpha_validate.py\n"
+                               "      - name: the sub-directory checker\n"
+                               "        run: python3 tools/sub/beta_validate.py\n"))
+
+    with tempfile.TemporaryDirectory() as td:
+        root = build(td, workflow=SUB_WF,
+                     extra=(("tools/sub/beta_validate.py", CHECKER_BODY),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F30 a checker one level down IS a candidate",
+                           0, ["RESULT=CLEAN", "2 candidate"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # The same file, named by nothing. Before the widening this read CLEAN.
+        root = build(td, extra=(("tools/sub/gamma_validate.py", CHECKER_BODY),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F31 MUST FAIL: an orphan one level down is found",
+                           1, ["RESULT=ORPHANED (1 of 2)",
+                               "tools/sub/gamma_validate.py is named by no"],
+                           rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # The boundary that must NOT move: a review certificate under a lane
+        # directory is reproduced by hand inside a review, not run by a gate.
+        # 21 tracked files matched this shape in ARGO-Research on 2026-12-18;
+        # counting them would report 21 defects where there are none.
+        root = build(td, extra=(("gold-market/reviews/x_validate.py", CHECKER_BODY),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F32 a lane review certificate is NOT a candidate",
+                           0, ["RESULT=CLEAN", "1 candidate"], rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # Reachability is measured by NAME, so two candidates sharing a
+        # basename cannot be told apart and an orphan could hide behind its
+        # namesake. Refuse rather than mis-attribute.
+        root = build(td, extra=(("tools/one/dup_validate.py", CHECKER_BODY),
+                                ("tools/two/dup_validate.py", CHECKER_BODY)))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("R11 two candidates share a basename: refuse",
+                           2, ["RESULT=UNVERIFIED",
+                               "tools/one/dup_validate.py, tools/two/dup_validate.py"],
+                           rc, out))
+
+    with tempfile.TemporaryDirectory() as td:
+        # Self-exclusion must use the candidate's REAL path. Keyed by basename
+        # alone, this file would be looked for at tools/<name>, miss itself,
+        # and count its OWN argument string as the thing that runs it.
+        selfnamer = (CHECKER_BODY
+                     + 'USAGE = "python3 tools/sub/delta_validate.py"\n')
+        root = build(td, extra=(("tools/sub/delta_validate.py", selfnamer),))
+        rc, out = run_checker(CHECKER, [root])
+        results.append(arm("F33 MUST FAIL: a checker naming itself is still an orphan",
+                           1, ["RESULT=ORPHANED (1 of 2)",
+                               "tools/sub/delta_validate.py is named by no"],
+                           rc, out))
+
     print("\n-- guard arms: revert one guard, the behaviour must change ------")
 
     guards = [
@@ -594,11 +657,14 @@ def main():
         # green light wired to nothing, which is the defect this whole family
         # of tools was written to find.
                 ("G13 candidates taken from the directory, not the index",
-         ('    candidates = sorted(\n'
-          '        os.path.basename(rel) for rel in tracked\n'
-          '        if os.path.dirname(rel) == "tools" and CHECKER_NAME.search(rel))',
+         ('    cand_pairs = sorted(\n'
+          '        (os.path.basename(rel), rel) for rel in tracked\n'
+          '        if (rel.split("/")[0] == "tools" and rel.count("/") >= 1\n'
+          '            and CHECKER_NAME.search(rel)))\n'
+          '    candidates = [base for base, _ in cand_pairs]',
           '    candidates = sorted(f for f in os.listdir(tools_dir)\n'
-          '                        if f.endswith(".py") and CHECKER_NAME.search(f))'),
+          '                        if f.endswith(".py") and CHECKER_NAME.search(f))\n'
+          '    cand_pairs = [(f, "tools/" + f) for f in candidates]'),
          dict(untracked=(("tools/scratch_arms.py", CHECKER_BODY),)),
          1, ["RESULT=ORPHANED (1 of 2)"], 0, ["RESULT=CLEAN"]),
         ("G14 workflows taken from the directory, not the index",

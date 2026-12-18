@@ -1,0 +1,7 @@
+BASE unmutated pair -> rc 0 DISCRIMINATING: True
+   baseline: F30, F31, F32, F33, R11 all AS PREDICTED
+revert_depth_to_one_level                  -> rc 1 | noticed by: F30, F31, F33 | LOAD_BEARING
+revert_self_exclusion_to_hardcoded_path    -> rc 1 | noticed by: F33 | LOAD_BEARING
+overwiden_to_a_lane_directory              -> rc 1 | noticed by: F32 | LOAD_BEARING
+revert_basename_clash_refusal              -> rc 1 | noticed by: R11 | LOAD_BEARING
+RESULT=EVERY_REVERT_NOTICED

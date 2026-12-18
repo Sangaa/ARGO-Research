@@ -288,14 +288,55 @@ def main(argv):
                       "an untracked scratch file both hide an orphan and "
                       "invent one." % root)
 
-    # 1. Candidates: TRACKED files in tools/ whose NAME marks them a self-check.
-    candidates = sorted(
-        os.path.basename(rel) for rel in tracked
-        if os.path.dirname(rel) == "tools" and CHECKER_NAME.search(rel))
+    # 1. Candidates: TRACKED files ANYWHERE UNDER tools/ whose NAME marks them
+    #    a self-check.
+    #
+    #    The rule was `os.path.dirname(rel) == "tools"` -- exactly one level --
+    #    until 2026-12-18, when reviewing HERMUZ's #655 found
+    #    `tools/engine_link1/run_engine_validate.py`: a real tool validator,
+    #    tracked, named `*_validate.py`, named nowhere in any workflow, and
+    #    invisible to this census because its tool has its own directory. The
+    #    census answered `CLEAN over the 33 candidate(s) scanned` and that file
+    #    was not among the 33. One file at that tree -- but the rule, not the
+    #    count, was the defect: every future tool that earns a directory would
+    #    have left the population silently.
+    #
+    #    The depth is widened; the BOUNDARY is not. A `*_validate.py` outside
+    #    `tools/` stays out, and that exclusion is deliberate: 21 tracked files
+    #    at that tree match the name under `<lane>/reviews/`, and they are
+    #    one-off review certificates reproduced by hand inside a review, never
+    #    standing gates. Counting them as orphans would report 21 defects where
+    #    there are none.
+    #
+    #    The real path is carried, not just the basename, because self-exclusion
+    #    below compares against it: keyed by basename alone, a candidate one
+    #    level down would be looked for at `tools/<name>`, miss itself, and
+    #    count its OWN file as the thing that runs it.
+    cand_pairs = sorted(
+        (os.path.basename(rel), rel) for rel in tracked
+        if (rel.split("/")[0] == "tools" and rel.count("/") >= 1
+            and CHECKER_NAME.search(rel)))
+    candidates = [base for base, _ in cand_pairs]
     if not candidates:
-        return refuse("No tracked candidate checkers found in tools/. Either "
-                      "the naming convention moved or this check stopped "
-                      "looking where they live.")
+        return refuse("No tracked candidate checkers found under tools/. "
+                      "Either the naming convention moved or this check "
+                      "stopped looking where they live.")
+    # Reachability is measured by NAME, so two candidates sharing a basename
+    # cannot be told apart: a reference to the name would be credited to both,
+    # and an orphan could hide behind its namesake. Refuse rather than
+    # mis-attribute.
+    seen = {}
+    for base, rel in cand_pairs:
+        seen.setdefault(base, []).append(rel)
+    clashes = sorted(k for k, v in seen.items() if len(v) > 1)
+    if clashes:
+        return refuse("Two tracked candidates share a basename, and this "
+                      "census matches references by name, so neither could be "
+                      "attributed: %s. Rename one, or this check would credit "
+                      "one file's wiring to the other."
+                      % "; ".join("%s -> %s" % (k, ", ".join(seen[k]))
+                                  for k in clashes))
+    cand_path = dict(cand_pairs)
 
     # 2. Workflow steps. A workflow that parses to no `run:` step is a refusal,
     #    not an empty set: an empty set would make every candidate an orphan.
@@ -363,14 +404,14 @@ def main(argv):
         name = re.compile(r"(?<![A-Za-z0-9_.\-])" + re.escape(c)
                           + r"(?![A-Za-z0-9_])")
         in_ci = bool(name.search(joined))
-        self_rel = os.path.join("tools", c)
+        self_rel = cand_path[c]
         invokers = sorted(k for k, v in sources.items()
                           if k != self_rel and name.search(v))
         if not in_ci and not invokers:
             orphans.append(c)
         rows.append((c, in_ci, invokers))
 
-    print("Checkers in tools/ that nothing would run")
+    print("Checkers under tools/ (any depth) that nothing would run")
     print("root: %s" % root)
     print("workflows read: %d | .py files read: %d | candidates: %d"
           % (len(wf_files), len(sources), len(candidates)))
@@ -383,8 +424,11 @@ def main(argv):
     if orphans:
         print("RESULT=ORPHANED (%d of %d)" % (len(orphans), len(candidates)))
         for c in orphans:
-            print("  tools/%s is named by no workflow step and referenced by "
-                  "no other .py" % c)
+            # The real path, not "tools/" + name: since 2026-12-18 a candidate
+            # may sit one level down, and naming it at the wrong path sends a
+            # reader to a file that is not there.
+            print("  %s is named by no workflow step and referenced by "
+                  "no other .py" % cand_path[c])
         print("SCOPE: reachability by NAME over %d candidate(s), %d workflow "
               "file(s) and %d .py file(s) under the named root. Python "
               "comments and docstrings are removed before the name is looked "
