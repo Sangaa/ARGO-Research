@@ -1,0 +1,28 @@
+subject tools/session_cycle_guard.py at tree 8a2a4baf7829
+reviewed line: if pending is None or event["attempt"] != pending["id"]:
+==============================================================================
+M0 unmutated
+    T1 rc=0 ok    T2 rc=0 ok
+M1 left part removed (pending is None)
+    T1 rc=0 ok    T2 rc=1 KILLED
+M2 right part removed (attempt mismatch)
+    T1 rc=1 KILLED    T2 rc=0 ok
+M3 whole guard removed
+    T1 rc=1 KILLED    T2 rc=1 KILLED
+M4 continue -> pass (violation recorded, body still runs)
+    T1 rc=1 KILLED    T2 rc=1 KILLED
+==============================================================================
+  [PASS] C1 both tests pass on the unmutated subject at this tree
+  [PASS] C2 HORUS's claim: the right-part mutant survives HERMUZ's reasoning and is killed by T1 -- an outcome naming 'b' while 'a' is pending
+  [PASS] C3 and T2 does NOT kill it -- each test takes its own branch, as claimed
+  [PASS] C4 the left-part mutant is killed by T2 only
+  [PASS] C5 and T1 does not kill the left-part mutant
+  [PASS] C6 removing the whole guard is killed by both
+  [PASS] C7 ATTACK: continue->pass still reports the violation, and T1 kills it anyway -- the recorded_outcomes == {} assertion is what bites
+  [PASS] C8 T2 also kills continue->pass, by (2, UNVERIFIED) rather than by a violation list -- so the two tests are jointly stronger than the claim they were written for
+  [PASS] C9 T1's kill of continue->pass is BY the recorded_outcomes assertion, not another -- assertion named in the failure output
+==============================================================================
+RESULT ALL ARMS HOLD (9 of 9 arms)
+SCOPE: mutation arms on ONE line of one tool, against the two tests #592 adds.
+  It does not re-run HORUS's own probe, does not test the other 32 uncovered
+  parts of this tool, and says nothing about the checkpoint-store suggestions.
