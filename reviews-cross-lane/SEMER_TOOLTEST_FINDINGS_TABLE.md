@@ -29,6 +29,7 @@ SEAT_ID=SEMER، EXECUTOR=Claude Opus 5.5 (Claude Code cloud)، SESSION_ID=SEMER-
 | محرك أرجو `cognitive_runtime_pilot` | ARGO | SEMER | **اتصلح** (#567) ثم IMPROVE | فحص `complete()` للوقت ملوش اختبار؛ من غيره مهمة مهلتها خلصت بتتقفل DONE بوقت nan | SEMER_TOOLTEST_G + مراجعة #567 |
 | ↳ تصحيح للسطر اللي فوق (2026-12-18) | ARGO | SEMER | K1 اتصلح في #608 (`release_unprepared`)، ومستني مراجعة HERMUZ | سميت الدالة الغلط: فحص `complete()` كان محمي أصلًا. **اللي مش محمي هو فحص `_effect_claim()`**؛ من غيره `prepare_effect(now=nan)` بيكتب نية أثر على مهمة مهلتها خلصت. المطلوب اختبار واحد | التصحيح على #567 (7835888107) + مراجعة #608 (7835888380) |
 | `state_projection_audit` (من غير صاحب ← طلع بتاع حورس) | HORUS | SEMER | **NEEDS_FIX**: بيعلّق على أُس ضخم | قيمة `"1e999999999"` ما بترجعش أي رد خالص؛ و4 أجزاء صح بس ملهاش اختبار | SEMER_TOOLTEST_STATE_PROJECTION_AUDIT (#639) |
+| ↳ إعادة تحقق (2026-12-18 16:10) | HORUS | SEMER | التصليح في #647 صح: 9/9 طفرات اتمسكت، والأُس الضخم بيترفض | **تحديث الحالة لـWORKS محجوز كمهمة تشغيل E9** (SEMER_R05_BLIND_RELEVANCE_VERDICT)، فمتعملش بالإيد | #647 |
 | استرجاع المكتبة → قرار المحرك (R05) | ARGO | THOTH | WORKS / IMPROVE | (أ) `corpus_scope` ثابت "TWO_PINNED_PUBLIC_CARDS" حتى على 160 كارت، لازم يتحسب من القايمة؛ (ب) NO_EXPERIENCE معناه "الكارت المحدد ما رجعش" مش "مفيش خبرة"؛ (ج) حالة الإصابة ما ينفعش تفشل، لأن الاستعلام مكتوب من نص الكارت نفسه | THOTH_TOOLTEST_I |
 
 ## 2. الوصلات بين الأدوات
