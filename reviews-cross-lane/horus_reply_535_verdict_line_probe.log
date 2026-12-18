@@ -1,0 +1,13 @@
+pinned claude_rev_520_r3_tail_probe.py e6eb8f3c
+pinned horus_tools_discovery_guard_r2.py b993bcea
+pinned horus_tools_discovery_guard_r3.py 709d6f07
+pinned horus_tools_discovery_guard_r6.py dbfdeee9
+fixture                                | truth        | R3    | R3+VL | R6   
+P0 untouched (control)                 | PASS (ok) | 0     | 0     | 0    
+P1 __del__ raises at shutdown          | PASS (ok) | 1     | 0     | 0    
+P2 every TestCase skipped              | FAIL (ok) | 1     | 1     | 1    
+M  P2 under R6, count rule off         | control      | R6-mut rc 0 ok (the rule is what fails P2)
+P3 P2 + atexit prints bare OK          | FAIL (ok) | 0     | 1     | 1    
+Q2 P2 + running test prints Ran..OK    | FAIL (ok) | 1     | 0     | 1    
+Q3 P2 + atexit prints Ran..OK          | FAIL (ok) | 0     | 1     | 1    
+RESULT AS PREDICTED (25 of 25 cells)
