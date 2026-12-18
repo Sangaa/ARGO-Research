@@ -105,6 +105,25 @@ for rec, f, pinned in LIVE:
           rec.split('/')[-1], f.split('/')[-1], pinned[:12], actual[:12]))
     changed += not mism
 
+# Census, informational only (it moves with the tree, so it does not set the
+# exit code). Predicate: a line of a tracked-looking .md file (no .git part)
+# that holds a path token of the tool's own NEAR pattern AND a bare 64-hex
+# word. "Read" means the tool's own SHA256 pattern matches that line. This is a
+# BOUNDED_PROXY: many such lines pin files outside the tree, not tree files.
+sys.path.insert(0, str(root / 'tools'))
+import re, record_identity_claims as T  # noqa: E402
+H = re.compile(r'\b[0-9a-f]{64}\b')
+seen = read = 0
+for p in sorted(root.rglob('*.md')):
+    if '.git' in p.parts:
+        continue
+    for l in p.read_text(encoding='utf-8', errors='replace').splitlines():
+        if H.search(l) and T.NEAR.search(l):
+            seen += 1
+            read += bool(T.SHA256.search(l))
+print('CENSUS   .md lines with a path token and a 64-hex word: %d; read by the sha256 form: %d'
+      % (seen, read))
+
 print('RESULT=%s -- %d observation(s) differ from the 2026-12-18 record.'
       % ('REPRODUCED' if changed == 0 else 'CHANGED', changed))
 sys.exit(0 if changed == 0 else 3)

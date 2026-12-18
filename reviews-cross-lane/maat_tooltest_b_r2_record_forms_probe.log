@@ -9,4 +9,5 @@ SAME     /blob/ link at a commit  rc=0 RESULT=NO_CLAIMS  (recorded rc=0 RESULT=N
 SAME     mixed tree, 1 wrong pin  rc=0 RESULT=CLEAN  (recorded rc=0 RESULT=CLEAN)
 SAME     live pin README.md -> probe.py pinned=1fb9f80d42e4 actual=318aedb70495
 SAME     live pin HORUS_REPRO_CLAUDE_R19_M5_SIZE_LADDER_2026-12-02.md -> horus_r19_m5_planned_n_2026-12-02.py pinned=802ef866a4f6 actual=ab45ce9fd28f
+CENSUS   .md lines with a path token and a 64-hex word: 82; read by the sha256 form: 3
 RESULT=REPRODUCED -- 0 observation(s) differ from the 2026-12-18 record.
