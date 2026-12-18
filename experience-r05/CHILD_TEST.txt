@@ -1,0 +1,7 @@
+test_child_requires_fresh_decision (test_child_policy.ChildPolicy.test_child_requires_fresh_decision) ... ok
+test_legacy_child_unchanged (test_child_policy.ChildPolicy.test_legacy_child_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.148s
+
+OK
