@@ -1,25 +1,23 @@
 {
  "library_revision": "6c477fe0d320cf912c1105ed2447eff88eaf2358",
  "python": "3.13.18",
- "research_head": "5d694de9f5657d8077c2c5cdd377e195b28213e7",
+ "research_head": "39b6430735b6eb26f4c324b8fa31d520f937f895",
  "stages": {
   "A": {
    "exit": 0,
    "ok": true,
-   "receipt_sha256": "0fa7df2edadeb9f9d44d86a4aef2c0a645ab962b061512c831e341bf96544b1b",
+   "receipt_sha256": "d1af042a7b415bcc9f29dc04192010734abe49b15fcf86addd8a30d7887ad952",
    "status": "LOCAL_RECEIPT_BYTES_MATCH"
   },
   "B": {
    "fn": 0,
-   "groups": [
-    "fail",
-    "pass",
-    "unverified"
-   ],
+   "frozen": 3,
+   "missing": 0,
    "observations": 3,
    "ok": true,
    "status": "PASS_DECLARED_FIXTURES",
-   "stdout_sha256": "3a6258e6825898639fe8a5e6586421418d4e6b4542b1fdb13754c5b08e6cbb56"
+   "stdout_sha256": "3a6258e6825898639fe8a5e6586421418d4e6b4542b1fdb13754c5b08e6cbb56",
+   "unexpected": 0
   },
   "C": {
    "completion": [
@@ -28,7 +26,7 @@
    "exit": 0,
    "needs_reconciliation": false,
    "next": {
-    "condition": "5d694de9f5657d8077c2c5cdd377e195b28213e7",
+    "condition": "39b6430735b6eb26f4c324b8fa31d520f937f895",
     "method": "python",
     "task": "T2"
    },
@@ -52,4 +50,5 @@
 CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT
 CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT
 CONTROL one flipped observation        -> rc 1 stage B CAUGHT
+CONTROL one observation missing        -> rc 1 stage B CAUGHT
 ENGINE=RUNS

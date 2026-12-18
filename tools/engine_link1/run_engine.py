@@ -39,6 +39,11 @@ import sys
 import tempfile
 
 PIN_CHECKER = 'bee5be92211d3647751fab6125fa2dd057d20320'   # receipt_bridge README
+# Frozen BEFORE any run, independent of what the probe prints (Codex review of
+# #568, P2-1): the complete-scenario fixtures receipt_bridge/probe.py declares,
+# keyed exactly as the probe keys them, with the verdict each must produce.
+FROZEN = {'["pass","same.py"]': 'PASS', '["fail","same.py"]': 'FAIL',
+          '["unverified","same.py"]': 'UNVERIFIED'}
 QUERY = 'receipt verdict judge identity'
 
 
@@ -78,13 +83,14 @@ def stage_b_claim(research, dest, receipt):
         return {'status': 'BINDING_REFUSED', 'reason': 'stdout bytes do not hash to the receipt'}
     rows = [json.loads(l) for l in raw.decode().splitlines() if l.startswith('{"expected"')]
     rows = [r for r in rows if r['scenario'] == 'complete']
-    if not rows:
-        return {'status': 'NO_OBSERVATIONS'}
-    groups = sorted({json.loads(r['key'])[0] for r in rows})
-    plan = Plan(tuple(Requirement(g, 1, 0) for g in groups),
-                tuple(Case(json.loads(r['key'])[0], r['key'], True) for r in rows))
-    result = plan.evaluate([(r['key'], r['observed'] == r['expected']) for r in rows])
-    return {'status': result.status, 'observations': len(rows), 'groups': groups,
+    # The plan comes from FROZEN, never from the rows: a missing or extra
+    # observation must fail the plan, not redefine it.
+    plan = Plan(tuple(Requirement(json.loads(k)[0], 1, 0) for k in sorted(FROZEN)),
+                tuple(Case(json.loads(k)[0], k, True) for k in sorted(FROZEN)))
+    result = plan.evaluate([(r['key'], r['observed'] == FROZEN.get(r['key'], object())
+                             and r['expected'] == FROZEN.get(r['key'])) for r in rows])
+    return {'status': result.status, 'observations': len(rows), 'frozen': len(FROZEN),
+            'missing': sum(x.missing for x in result.regions), 'unexpected': len(result.unexpected),
             'fn': sum(x.fn for x in result.regions), 'stdout_sha256': want}
 
 
@@ -109,7 +115,7 @@ def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_r
     return p.returncode, json.loads(p.stdout) if p.stdout.strip().startswith('{') else {'raw': p.stdout + p.stderr}
 
 
-def engine(research, library, tamper=False, lib_rev=None, flip=False):
+def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False):
     report = {'stages': {}}
     cycle = 'engine-link1'
     condition = sh('git', '-C', str(research), 'rev-parse', 'HEAD').stdout.strip()
@@ -135,11 +141,22 @@ def engine(research, library, tamper=False, lib_rev=None, flip=False):
             # Kernel side, independently of stage B: does the decision refuse it too?
             krc, kout = stage_cd_decision(research, library, d, cycle, condition, a['receipt_sha256'], lib_rev)
             krec = (kout.get('command_receipts') or [{}])[0]
-            report['kernel_on_tampered_receipt'] = {'status': kout.get('status'),
+            report['kernel_on_tampered_receipt'] = {'exit': krc, 'status': kout.get('status'),
                 'receipt_status': krec.get('status'), 'needs_reconciliation': krec.get('needs_reconciliation')}
-        if flip:
+            # Codex review of #568, P2-2: the second guard is asserted, not just printed.
+            report['kernel_refused'] = (krc != 0 and kout.get('status') == 'RECONCILE_COMMAND_RECEIPTS'
+                                        and krec.get('status') == 'UNVERIFIED'
+                                        and krec.get('needs_reconciliation') is True)
+        if flip or drop_row:
             raw = (dest / 'stdout.bin').read_bytes()
-            fake = raw.replace(b'"observed": "UNVERIFIED"', b'"observed": "PASS"', 1)
+            if flip:
+                fake = raw.replace(b'"observed": "UNVERIFIED"', b'"observed": "PASS"', 1)
+            else:
+                # Codex's reproduction: drop the complete-scenario 'unverified' row.
+                keep = [l for l in raw.split(b'\n') if not (b'"scenario": "complete"' in l
+                        and b'unverified' in l and l.startswith(b'{"expected"'))]
+                fake = b'\n'.join(keep)
+            assert fake != raw
             # Rebind to the flipped bytes on purpose: this control isolates the claim
             # check itself, not the receipt binding (the tamper control covers that).
             orig = dest / 'stdout.bin'
@@ -190,9 +207,12 @@ def main(argv):
         bad = []
         for name, kw, want_stage in [('tampered receipted stdout', {'tamper': True}, 'B'),
                                      ('nonexistent Library revision', {'lib_rev': '0' * 40}, 'D'),
-                                     ('one flipped observation', {'flip': True}, 'B')]:
+                                     ('one flipped observation', {'flip': True}, 'B'),
+                                     ('one observation missing', {'drop_row': True}, 'B')]:
             crc, cstage, crep = engine(research, library, **kw)
             caught = crc == 1 and cstage == want_stage
+            if 'tamper' in kw:
+                caught = caught and crep.get('kernel_refused') is True
             print('CONTROL %-30s -> rc %d stage %s %s' % (name, crc, cstage, 'CAUGHT' if caught else 'NOT CAUGHT'))
             if not caught:
                 bad.append(name)
