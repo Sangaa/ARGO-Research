@@ -90,13 +90,19 @@ import re
 import sys
 
 DECLARED_VALUE = 'DECLARED_VALUE'
+DECLARED_PLACEHOLDER = 'DECLARED_PLACEHOLDER'
 DECLARED_UNKNOWN = 'DECLARED_UNKNOWN'
 CONTEXT_ONLY = 'CONTEXT_ONLY'
 NO_PROVENANCE = 'NO_PROVENANCE'
 INDEX_NOT_A_RECORD = 'INDEX_NOT_A_RECORD'
 
-ORDER = (NO_PROVENANCE, CONTEXT_ONLY, DECLARED_UNKNOWN, DECLARED_VALUE,
-         INDEX_NOT_A_RECORD)
+# DECLARED_PLACEHOLDER ranks BELOW an honest DECLARED_UNKNOWN on purpose.
+# `SESSION_ID=UNKNOWN` says plainly that no identifier is available, and
+# section 1 permits it. A seat label, an unfilled template or `TBD` says
+# nothing while LOOKING like an identifier, which is the weaker position of
+# the two.
+ORDER = (NO_PROVENANCE, CONTEXT_ONLY, DECLARED_PLACEHOLDER, DECLARED_UNKNOWN,
+         DECLARED_VALUE, INDEX_NOT_A_RECORD)
 
 INDEX_NAMES = ('readme.md', 'index.md')
 
@@ -119,11 +125,54 @@ CONTEXT_MARKER = re.compile(
 UNKNOWN_VALUES = ('unknown', 'n/a', 'none', 'unavailable', 'not_established',
                   'unestablished')
 
+# MAAT's tool test of 2026-12-18 (MAAT_TOOLTEST_B_CLAIM_PROVENANCE): three
+# values that carry no identity came out DECLARED_VALUE, indistinguishable from
+# a real session id -- `SESSION_ID=MAAT` (the record's own seat label),
+# `SESSION_ID=<id or UNKNOWN>` (template text never filled in) and
+# `SESSION_ID: TBD`. Reproduced here before the fix was written: all three gave
+# `DECLARED_VALUE`, 0 `DECLARED_UNKNOWN`. MAAT also measured the real
+# population: 0 of 32 DECLARED_VALUE records on main hit this, so it was latent,
+# not active. The remedy is MAAT's own suggestion, taken as given.
+PLACEHOLDER_VALUES = ('tbd', 'tba', 'todo', 'xxx', 'fixme', 'placeholder',
+                      'pending', '???')
+
+# The record's own seat label. Same FIELD shape as SESSION_FIELD: a mention of
+# the word in a sentence is not a field.
+SEAT_FIELD = re.compile(
+    r'(?:^|[\s`*_|(])SEAT_ID'
+    r'[`*_]{0,2}[ \t]*[=:][`*_]{0,2}[ \t]*'
+    r'(?P<value>[^\s`*|]+)',
+    re.IGNORECASE,
+)
+
+
+def _is_placeholder(value, seats):
+    """True when a value looks declared and carries no identity.
+
+    Three shapes, each one MAAT measured:
+      * equal to the record's own SEAT_ID -- a seat is not a session, and this
+        house runs every seat under one account, so the label identifies no run;
+      * opening with `<` -- template text. SESSION_FIELD stops at whitespace, so
+        `<id or UNKNOWN>` arrives truncated to `<id`; the opening bracket is
+        what survives either way;
+      * a known placeholder word.
+    """
+    v = value.strip().strip('\\`*_"\'').strip('.,;:')
+    if v.lower() in PLACEHOLDER_VALUES:
+        return True
+    if v.startswith('<'):
+        return True
+    return v.casefold() in seats
+
 
 def classify(text, name):
     """Return (label, declared_values). `name` is the file's basename."""
     if name.lower() in INDEX_NAMES:
         return INDEX_NOT_A_RECORD, []
+
+    seats = {m.group('value').strip().strip('\\`*_"\'').strip('.,;:').casefold()
+             for m in SEAT_FIELD.finditer(text)}
+    seats = {sv for sv in seats if sv and any(ch.isalnum() for ch in sv)}
 
     values = []
     for match in SESSION_FIELD.finditer(text):
@@ -134,8 +183,16 @@ def classify(text, name):
             values.append(value)
 
     if values:
-        concrete = [v for v in values if v.lower() not in UNKNOWN_VALUES]
-        return (DECLARED_VALUE if concrete else DECLARED_UNKNOWN), values
+        named = [v for v in values if v.lower() not in UNKNOWN_VALUES]
+        concrete = [v for v in named if not _is_placeholder(v, seats)]
+        if concrete:
+            # One real identifier is enough; a placeholder beside it does not
+            # pull the record down.
+            return DECLARED_VALUE, values
+        if len(named) < len(values):
+            # An honest UNKNOWN is present and is the better of the two.
+            return DECLARED_UNKNOWN, values
+        return DECLARED_PLACEHOLDER, values
 
     if CONTEXT_MARKER.search(text):
         return CONTEXT_ONLY, []

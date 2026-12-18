@@ -68,9 +68,12 @@ MUTATIONS = [
      "            bad.append('named root contributed no .md file: %s' % root)",
      '        if not found:\n            pass'),
 
+    # Anchor repointed 2026-12-18: `concrete` was renamed `named` when the
+    # placeholder class arrived. The guard M6 protects -- UNKNOWN is not a
+    # concrete identifier -- is unchanged; only the text moved.
     ('M6  UNKNOWN counts as a concrete identifier',
-     '        concrete = [v for v in values if v.lower() not in UNKNOWN_VALUES]',
-     '        concrete = list(values)'),
+     '        named = [v for v in values if v.lower() not in UNKNOWN_VALUES]',
+     '        named = list(values)'),
 
     ('M7  README stops being an index',
      '    if name.lower() in INDEX_NAMES:\n'
@@ -92,6 +95,31 @@ MUTATIONS = [
      "            bad.append('named root does not exist: %s' % root)\n"
      "            continue",
      '            continue'),
+
+    # M11-M14: the placeholder class added for MAAT's 2026-12-18 tool test. Each
+    # of the three shapes she measured has its own revert, because one arm over
+    # three shapes could be green on the strength of a single one of them.
+    ('M11 a seat label counts as a session identifier',
+     '    return v.casefold() in seats',
+     '    return v.casefold() in seats and False'),
+
+    ('M12 unfilled template text counts as an identifier',
+     "    if v.startswith('<'):\n        return True",
+     "    if v.startswith('<') and False:\n        return True"),
+
+    ('M13 TBD and its kind count as identifiers',
+     "    if v.lower() in PLACEHOLDER_VALUES:\n        return True",
+     "    if v.lower() in PLACEHOLDER_VALUES and False:\n        return True"),
+
+    # The other direction: without this branch a real identifier sitting beside
+    # a placeholder would be dragged down to the weaker class, which would make
+    # the new class a wider net rather than a sharper one.
+    ('M14 a real identifier beside a placeholder is dragged down',
+     '        if concrete:\n'
+     '            # One real identifier is enough; a placeholder beside it does not\n'
+     '            # pull the record down.\n'
+     '            return DECLARED_VALUE, values',
+     '        if concrete and False:\n            return DECLARED_VALUE, values'),
 ]
 
 

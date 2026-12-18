@@ -1,0 +1,20 @@
+RED        M1  field shape becomes a bare token search          rc=1 arms=A5,A12,A13,A16,A18
+RED        M2  a value need not contain an alphanumeric         rc=1 arms=A12
+RED        M3  a population of only indexes stops refusing      rc=1 arms=A9
+RED        M4  an unreadable file is swallowed                  rc=1 arms=A8
+RED        M5  a root that contributed no .md stops refusing    rc=1 arms=A7
+RED        M6  UNKNOWN counts as a concrete identifier          rc=1 arms=A2,A7,A10,A11,A12,A14,A19
+RED        M7  README stops being an index                      rc=1 arms=A9,A10
+RED        M8  flagged records still exit 0                     rc=1 arms=A4,A5,A13
+RED        M9  no root given silently becomes the working directory rc=1 arms=A6
+RED        M10 a named root that does not exist stops refusing  rc=1 arms=A14
+RED        M11 a seat label counts as a session identifier      rc=1 arms=A15
+RED        M12 unfilled template text counts as an identifier   rc=1 arms=A16
+RED        M13 TBD and its kind count as identifiers            rc=1 arms=A17,A19
+RED        M14 a real identifier beside a placeholder is dragged down rc=1 arms=A1,A18,A20
+
+RESULT=ALL_LOAD_BEARING
+SCOPE: 14 guard(s) of this checker, reverted one at a time against
+  its own validator. NOT a claim that the checker has no other
+  guard, nor that its vocabulary covers every way a record may
+  declare provenance.
