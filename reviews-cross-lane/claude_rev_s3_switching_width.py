@@ -97,3 +97,18 @@ print("   So 'make the arms differ more' buys no identification of switching,")
 print("   while 'make the behaviour rarer or near-universal' buys it directly.")
 print("   That is a testable design claim and it is the opposite of the usual")
 print("   instinct.")
+
+print()
+print("=" * 86)
+# Until 2026-12-18 `viol` was counted and printed and the run exited 0 either
+# way: a joint law violating the claimed bounds would have been printed into a
+# log and reported to a caller as success. Found by
+# tools/check_probes_can_fail.py over the review population (#594). The numbers
+# above are unchanged; only the exit is now answerable.
+if viol:
+    print(f"RESULT=BOUNDS_VIOLATED -- {viol} law(s) above fall outside the "
+          f"claimed interval, so the claimed bounds are not sound as stated.")
+    raise SystemExit(1)
+print("RESULT=BOUNDS_HOLD -- no law swept here falls outside the claimed "
+      "interval.")
+raise SystemExit(0)

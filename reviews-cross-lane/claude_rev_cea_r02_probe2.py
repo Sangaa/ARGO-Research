@@ -51,13 +51,24 @@ print(f"distinct attainable integer frame pairs: {len(seen)}")
 print(f"TV maximum over all of them = {float(peak):.6f} at c={float(peak_at[0]):.3f} "
       f"(frames {M+peak_at[1]} and {M+peak_at[2]})")
 print(f"TV at full coverage        = {float(TV_FULL):.6f}  (frames 100 and 200)")
-print(f"=> maximum is strictly above full coverage: {peak > TV_FULL}")
+# Until 2026-12-18 this printed the boolean, the paragraph below printed "So
+# the non-monotonicity is REAL" whatever the boolean was, and the run exited 0
+# either way -- a conclusion asserted independently of the measurement meant to
+# support it. Found by tools/check_probes_can_fail.py over the review
+# population (#594). The flag makes the paragraph conditional and the exit
+# answerable.
+_nonmonotone = bool(peak > TV_FULL)
+print(f"=> maximum is strictly above full coverage: {_nonmonotone}")
 print(f"   excess = {float(peak - TV_FULL):+.6f}")
-print("\n   So the non-monotonicity is REAL, not a rounding artifact: partial")
-print("   undercoverage of the unregistered stratum can make the two worlds")
-print("   MORE separable, because it shrinks the large-N frame proportionally")
-print("   more than the small-N one. TV is therefore not a safety margin --")
-print("   it can improve while the inference gets worse. Q2 shows that.")
+if _nonmonotone:
+    print("\n   So the non-monotonicity is REAL, not a rounding artifact: partial")
+    print("   undercoverage of the unregistered stratum can make the two worlds")
+    print("   MORE separable, because it shrinks the large-N frame proportionally")
+    print("   more than the small-N one. TV is therefore not a safety margin --")
+    print("   it can improve while the inference gets worse. Q2 shows that.")
+else:
+    print("\n   The non-monotonicity is NOT shown by this sweep, so the reading")
+    print("   that followed it here does not apply to this run.")
 
 print("\n" + "=" * 70)
 print("Q2  where the undercovered true world mimics the wrong world")
@@ -86,3 +97,14 @@ print("information is nearly intact while the ANSWER has flipped. The two")
 print("failures are different: D(a) scores information, and frame undercoverage")
 print("is misspecification. A design can score high on D(a) and still return a")
 print("confidently wrong N.")
+
+print()
+print("=" * 86)
+if not _nonmonotone:
+    print("RESULT=NOT_SHOWN -- the swept maximum is NOT strictly above the")
+    print("  full-coverage value, so Q1's non-monotonicity is not demonstrated")
+    print("  by this run.")
+    raise SystemExit(1)
+print("RESULT=SHOWN -- the swept maximum is strictly above full coverage, "
+      "which is what Q1 asked.")
+raise SystemExit(0)
