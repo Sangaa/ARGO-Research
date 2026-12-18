@@ -20,6 +20,7 @@ class Contract(unittest.TestCase):
         r = L.search_receipt(QUERY, HIT)
         self.assertEqual(r['corpus_scope'], 'TWO_PINNED_PUBLIC_CARDS')
         self.assertEqual(len(r['corpus_manifest']), 2)
+        self.assertEqual((r['library_revision'], r['library_revision_verified']), (L.REV, True))
         self.assertEqual(r['decision'], 'FOUND')
         self.assertEqual(r['returned_count'], len(r['results']))
         self.assertEqual(r['eligible_returned'],
@@ -36,7 +37,10 @@ class Contract(unittest.TestCase):
         L.CARD_BLOBS[card['id']] = L.git_blob(raw)
         r = L.search_receipt(QUERY, HIT, source=tmp / 'src')
         self.assertEqual(len(r['corpus_manifest']), 3)
-        self.assertEqual(r['corpus_scope'], 'LIBRARY_CARDS:3')
+        self.assertEqual(r['corpus_scope'], 'CALLER_CARDS:3')
+        # MAAT's #597 limit: a corpus the caller chose must not claim the pinned Library revision.
+        self.assertEqual((r['library_revision'], r['library_revision_verified']), ('UNVERIFIED', False))
+        self.assertEqual(r['decision'], 'FOUND')
 
     def test_named_card_absent_is_not_nothing_found(self):
         # Finding 2: named card missing while eligible cards came back.
@@ -52,11 +56,11 @@ class Contract(unittest.TestCase):
         self.assertEqual((r['returned_count'], r['eligible_returned']), (0, 0))
 
     def test_label_cannot_claim_the_pair_for_a_different_manifest(self):
-        self.assertEqual(L.corpus_scope_of({'cards/x.json': {'git_blob': 'ab'}}), 'LIBRARY_CARDS:1')
+        self.assertEqual(L.corpus_scope_of({'cards/x.json': {'git_blob': 'ab'}}), 'CALLER_CARDS:1')
         pinned = {'cards/'+c+'.json': {'git_blob': b} for c, b in L.PINNED_PAIR}
         self.assertEqual(L.corpus_scope_of(pinned), 'TWO_PINNED_PUBLIC_CARDS')
         wrong_blob = dict(pinned); k = sorted(wrong_blob)[0]; wrong_blob[k] = {'git_blob': '0'*40}
-        self.assertEqual(L.corpus_scope_of(wrong_blob), 'LIBRARY_CARDS:2')
+        self.assertEqual(L.corpus_scope_of(wrong_blob), 'CALLER_CARDS:2')
 
 if __name__ == '__main__':
     unittest.main()

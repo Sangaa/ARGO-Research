@@ -24,7 +24,9 @@ def corpus_scope_of(manifest):
     pinned = {"cards/"+cid+".json": blob for cid, blob in PINNED_PAIR}
     if {k: v["git_blob"] for k, v in manifest.items()} == pinned:
         return "TWO_PINNED_PUBLIC_CARDS"
-    return "LIBRARY_CARDS:%d" % len(manifest)
+    # MAAT's #597 review: any other corpus is whatever the caller put in CARD_BLOBS. Nothing
+    # here checks those cards against a Library tree, so the label names the caller, not the Library.
+    return "CALLER_CARDS:%d" % len(manifest)
 def git_blob(raw):
     return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
 def sha(raw):
@@ -71,15 +73,18 @@ def search_receipt(query, requested, source=SOURCE):
         selected = None
     reason = "SELECTED_CARD_NOT_ELIGIBLE" if rejected else ("SELECTED" if selected else ("NO_CANDIDATES" if not rows else "SELECTED_CARD_NOT_RETRIEVED"))
     scope = corpus_scope_of(manifest)
-    if scope == "TWO_PINNED_PUBLIC_CARDS" and len(manifest) != len(PINNED_PAIR):
-        raise ValueError("corpus_scope disagrees with manifest cardinality")
+    # MAAT / WASL on #597: REV is only true of the frozen pair. For a caller corpus the
+    # revision is not verified; its real identity is corpus_manifest_sha256 (the fingerprint).
+    pinned = scope == "TWO_PINNED_PUBLIC_CARDS"
+    library_revision = REV if pinned else "UNVERIFIED"
     # THOTH finding 2: the engine still keys on decision FOUND/NO_EXPERIENCE (unchanged
     # policy semantics); these two fields say how many eligible cards actually came back,
     # so NO_EXPERIENCE with eligible_returned > 0 reads as "named card absent", not "nothing found".
     eligible_returned = sum(1 for r in rows if r["status"] == ELIGIBLE_STATUS)
     return {
-        "version":2,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
-        "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":REV,
+        "version":3,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
+        "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":library_revision,
+        "library_revision_verified":pinned,
         "corpus_scope":scope,"corpus_manifest":manifest,
         "corpus_manifest_sha256":digest(encode(manifest)),
         "query":query,"options":{"limit":5,"layers":layers,"with_concepts":True,"research_index":False},
