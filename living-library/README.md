@@ -41,6 +41,9 @@ A route index for research that can be resumed, challenged and reproduced. It co
 | Vision and perception / الرؤية والإدراك | [Session record](../thoth-vision-perception/README.md) | Resume distinctions among visual access, attention, report and interpretation; no experiment was run. |
 
 | Matrix regression scoping / تحديد نطاق فحص المصفوفات | [CLAUDE analysis and R02 reproduction](../matrix-regression-range-scope/README.md) | R02 supplies a two-matrix synthetic reproduction; the symmetry is measured at function level. Checker untouched; attribution of the original incident remains derived. |
+| The engine (cognitive runtime) / المحرك | [R02 pilot](../tools/cognitive_runtime_pilot/README.md) · [R05 archive](../experience-r05/CHILD_HANDOFF.md) · [R05 receipt delta](../experience-r05-receipt-delta/DELTA.md) · [HERMUZ recovery tool](../tools/engine_recovery/README.md) | Synthetic local pilot, not accepted. Open: E4 unsupported-kind refusal, E5 relevance (`NOT_ASSESSED`), E6 blind queries, E8 tests in CI, then one end-to-end run (E9). |
+| Ordinal spaces / الفضاءات الترتيبية | [CLAUDE R01 counterexample](../ordinal-spaces-R01/README.md) | Six-point counterexample to Keller–Petrov Conjecture 6.1 measured; maximality is a bounded proxy; not independently reviewed. |
+| Exactly-once external effects / الأثر الخارجي مرة واحدة | [CLAUDE R01](../exactly-once-effect-R01/README.md) | The crash class a three-way census cannot count; session-derived, requires validation. |
 
 ## How to use it
 
