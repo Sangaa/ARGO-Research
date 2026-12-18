@@ -1,0 +1,6 @@
+  pinned  (byte-pinning validator)   UNVERIFIED         rc=2
+  null    (control)                  UNCOVERED_PARTS    rc=1
+  behave  (control)                  UNCOVERED_PARTS    rc=1
+
+READING: pinned EVERY_PART_COVERED rc0 = the false pass HERMUZ reported.
+         pinned UNVERIFIED rc2 = repaired. The two controls must not move.

@@ -82,6 +82,20 @@ sys.exit(1 if bad else 0)
 # SUITE HANG, which is the common real case (a removed bound, a lost break). This
 # validator is fast at baseline and sleeps when the guard no longer mentions `c`,
 # so dropping `c` times out and is SKIPPED while the other parts are measured.
+SUBJECT_PINNED = '''def allow(user, token):
+    return user is not None and token == "ok" and len(user) < 9
+'''
+
+# A validator that checks the subject's BYTES and nothing else. HERMUZ's Q1
+# fixture (cycle 1053Z): on it every part read "covered" because the digest
+# changes on any rewrite, so a red arm said nothing about the part removed.
+VAL_PINNED = '''import hashlib, os, sys
+D = %r
+raw = open(os.path.join(D, 'subject.py'), 'rb').read()
+PIN = "@@PIN@@"
+sys.exit(0 if hashlib.sha256(raw).hexdigest() == PIN else 1)
+'''
+
 SUBJECT_HANG = '''def ok(a, b, c):
     return a and b and c
 '''
@@ -317,6 +331,21 @@ def arms(tool):
             arm('A17 mutant without the F2 verdict rule lets a skipped part pass (load-bearing)',
                 lambda rc, o: 'EVERY_PART_COVERED' in o and '1 skipped' in o,
                 *run_tool(mutant, s9, v9, extra=['--timeout', '3']))
+
+    # A18: HERMUZ's Q1 (cycle 1053Z). A validator that pins the subject's bytes
+    # used to give EVERY_PART_COVERED exit 0 over parts no test exercises -- a
+    # false pass in the dangerous direction. The neutral-rewrite gate he proposed
+    # must turn that into UNVERIFIED, and must say why.
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        s10, v10 = write_case(d, SUBJECT_PINNED, VAL_PINNED)
+        pin = hashlib.sha256(s10.read_bytes()).hexdigest()
+        v10.write_text(v10.read_text().replace('@@PIN@@', pin))
+        arm('A18 a byte-pinning validator is UNVERIFIED, not EVERY_PART_COVERED',
+            lambda rc, o: rc == 2 and 'UNVERIFIED' in o
+            and 'meaning-preserving rewrite' in o
+            and 'EVERY_PART_COVERED' not in o,
+            *run_tool(tool, s10, v10))
 
     return out
 
