@@ -45,3 +45,18 @@ Local, author-tested, not independently reviewed. Toy runtime; trusted logical c
 test across processes. The new terminal state has no "retry as supported" path by design: a capability
 added later needs a new task identity. Not a change to the frozen archive. Adoption into any live engine
 is ARGO's decision.
+
+## Revision 2026-12-18 (after reviews on #637)
+- **ARGO (ACCEPT_BOUNDED, residual):** a legacy unsupported row claimed by the successor whose worker dies before
+  `_refuse_unsupported()` is swept to RECONCILE and stranded. Fix: `run()` now calls `_settle_stranded_unsupported(seat)`
+  after `claim()`. It settles that seat's RECONCILE rows that are experience-gated with an unsupported kind **and** have no
+  experience receipt, effect intent, `EFFECT_*` event or dispatch marker. Those rows become `UNSUPPORTED_CAPABILITY` with
+  `from_state: RECONCILE`. Rows where anything of the effect protocol started stay RECONCILE for effect reconciliation.
+  Six new tests cover: settled after a dead worker; stays with a dispatch marker; stays with an effect event; supported
+  kind untouched; unmarked payload untouched; other seat untouched.
+- **HORUS (ACCEPT_BOUNDED, note):** `archived_raise_restored` was counted on `rc != 0`, which an unrelated crash in `run()`
+  also satisfies. The validator now requires the archived message in the output for that mutant. A control
+  (`marker_control_unrelated_crash`) proves an unrelated crash at the same spot is not counted.
+- Evidence (MEASURED, CPython 3.13.18 / SQLite 3.53.1): 13/13 tests; archive 34/34 with the successor runtime; validator
+  `DISCRIMINATING`. Eight single-part or paired mutants are caught. Two single-fence mutants and the marker control are not
+  counted, as required.

@@ -511,9 +511,40 @@ class Runtime:
             self.event(task_id,'EXPERIENCE_UNSUPPORTED_CAPABILITY',evidence)
         return 'UNSUPPORTED_CAPABILITY'
 
+    def _settle_stranded_unsupported(self, seat):
+        # ARGO review of #637 (residual): a legacy unsupported row whose worker died
+        # after claim() and before _refuse_unsupported() is swept to RECONCILE, and
+        # nothing releases it. Its answer is already known (unsupported), so settle it
+        # here, but only while nothing of the effect protocol has started.
+        settled=[]
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            rows=self.db.execute("SELECT id,kind,payload FROM tasks WHERE seat=? AND state='RECONCILE' ORDER BY id",(seat,)).fetchall()
+            for task_id,kind,raw in rows:
+                payload=json.loads(raw)
+                if not self._requires_experience(payload) or kind in self.SUPPORTED_EXPERIENCE_KINDS:
+                    continue
+                if (self.db.execute("SELECT 1 FROM events WHERE task=? AND kind='EXPERIENCE_DECISION_V1'",(task_id,)).fetchone()
+                        or self.db.execute('SELECT 1 FROM effect_intents WHERE task_id=?',(task_id,)).fetchone()
+                        or self.db.execute("SELECT 1 FROM events WHERE task=? AND (kind LIKE 'EFFECT_%' OR kind='WORKER_DISPATCH_BOUNDARY_COMMITTED')",(task_id,)).fetchone()):
+                    continue  # something may have happened: leave it for effect reconciliation
+                evidence={'task_id':task_id,'kind':kind,'payload_sha256':digest(raw),
+                          'claim_token_sha256':None,'from_state':'RECONCILE',
+                          'reason':'UNSUPPORTED_EXPERIENCE_GATED_KIND',
+                          'supported_kinds':list(self.SUPPORTED_EXPERIENCE_KINDS),
+                          'search_invoked':False,'worker_dispatched':False}
+                cur=self.db.execute(
+                    "UPDATE tasks SET state='UNSUPPORTED_CAPABILITY',evidence=?,token=NULL,deadline=NULL "
+                    "WHERE id=? AND state='RECONCILE' AND kind=? AND payload=?",(encode(evidence),task_id,kind,raw))
+                if cur.rowcount==1:
+                    self.event(task_id,'EXPERIENCE_UNSUPPORTED_CAPABILITY',evidence)
+                    settled.append(task_id)
+        return settled
+
     def run(self,seat,now,clock=None):
         clock=clock or (lambda:now)
         claim=self.claim(seat,now)
+        self._settle_stranded_unsupported(seat)
         if not claim:return None
         _,kind,payload,_=claim
         if self._requires_experience(payload):
