@@ -86,9 +86,14 @@ jobs:
         with:
           fetch-depth: 0          # rule 3: a complete repository, not a shallow one
 
+      # 3.11 is installed beside 3.12 only because the discovery-guard
+      # validator below runs its arms under both; the last version listed
+      # stays the default `python3`, so every other step is unchanged.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: |
+            3.11
+            3.12
 
       - name: run every test module, each status read on its own
         run: |
@@ -343,6 +348,12 @@ jobs:
       - name: the uncovered-guard prober must itself discriminate
         run: python3 tools/uncovered_guards_validate.py
 
+      # Merged in #525 and orphaned on arrival: tools/unrun_checkers.py went red
+      # on main within hours of the previous wiring pass, which is the census
+      # earning its place rather than the wiring being a one-off chore.
+      - name: the stream-tail verdict checker must itself discriminate
+        run: python3 tools/stream_tail_verdict_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
@@ -352,6 +363,20 @@ jobs:
       # test.
       - name: the R18 cutoff chain still verifies against the archived source
         run: python3 pascal-singmaster/tools/claude_check_r18_cutoff_chain.py
+
+      # HORUS's discovery guard (R6, blob dbfdeee9): every test directory
+      # under tools/ is run by some command, and each command's EXECUTED
+      # count meets its pin -- skips and expected failures do not count.
+      # HORUS asked for R6 specifically, not R3 (#130/7827788986). Wired by
+      # SEMER with its validator in the same change, because a gate step that
+      # cannot fail is the defect this repository keeps finding. When a new
+      # test directory is added, this step fails until the pin list in
+      # horus_tools_discovery_guard_r2.py is updated -- that is the point.
+      - name: every tools/ test directory runs, and runs its pinned count
+        run: python3 -I -B reviews-cross-lane/horus_tools_discovery_guard_r6.py .
+
+      - name: the discovery guard must itself discriminate
+        run: python3 -I -B reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py
 
       - name: verify transfers and retractions on exact tracked candidate
         shell: bash

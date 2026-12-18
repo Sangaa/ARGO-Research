@@ -200,14 +200,19 @@ _CATCHABLE = tuple(s for s in (getattr(signal, n, None)
 #     masked-but-unflushed left ALTERED(81 bytes) on SIGTERM and on SIGINT.
 #
 # The flush covers all three because it does not depend on where the signal
-# landed -- and that is also why the mask below is DEFENCE IN DEPTH and not a
-# guard this pair can pin. Measured, not assumed: with the flush in place and
-# the mask deleted, every injection arm that can still run stays green, and
-# narrowing _CATCHABLE to ('SIGTERM',) leaves the validator at 47/47. The mask
-# is kept because it keeps the ordinary case from needing file I/O inside a
-# signal handler at all, which is the fragile part of the flush; it is named
-# here as unpinned rather than left to be discovered, which is the whole point
-# of this file.
+# landed. At `mid` and `pre` the mask and the flush are REDUNDANT -- either one
+# alone keeps the subject intact -- which is why no mutation of a single site
+# can tell the mask apart there, and why an earlier version of this comment
+# called the mask DEFENCE IN DEPTH and unpinnable. That was wrong: it followed
+# from running only the mutation that removes the MASK. HERMUZ's review
+# 7827015558 ran the opposite one and found the interleaving; the validator now
+# carries six `maskonly` arms that empty _PENDING at the instant of the shot, so
+# the flush finds nothing and only the mask is left. Measured, not assumed:
+# 61/61 as it stands; mask deleted 52/61, the six going red on real damage
+# (EMPTY at `mid`, ALTERED at `pre`); flush emptied 58/61, the three `premask`
+# arms red on real damage; _CATCHABLE narrowed to ('SIGTERM',) 57/61, exactly
+# the four SIGINT and SIGHUP `maskonly` cells red. So the mask AND the tuple's
+# membership are both pinned now, and nothing here is unpinned defence in depth.
 _PENDING: dict = {}
 
 
@@ -268,9 +273,27 @@ def install_interrupt_restore():
     mask goes up, which is a real guarantee about the flush and not about the
     mask: with the mask gone those arms report `injected=0` and go red because
     their injection hook IS the `pthread_sigmask` call, not because anything was
-    damaged. No arm is added for the mask, because no interleaving was found in
+    damaged.
+
+    CORRECTED A THIRD TIME, HERMUZ's review 7827015558. The sentence that stood
+    here -- "no arm is added for the mask, because no interleaving was found in
     which the mask alone saves the subject, and an arm asserting one would be a
-    guarantee this file cannot keep.
+    guarantee this file cannot keep" -- was WRONG in both halves, and the error
+    was a missing counterfactual, not a missing measurement. Only the mutation
+    that removes the MASK had been run, and at `mid` and `pre` the mask and the
+    registry are REDUNDANT: either alone keeps the subject intact, so that
+    mutation can show nothing there, and neither can any other single-site one.
+    The counterfactual that isolates the mask removes the REGISTRY and keeps the
+    mask. HERMUZ ran it (`M_NOREG`) and found two such interleavings; measured
+    again here, independently, by emptying `_PENDING` at the instant of the shot
+    rather than by mutating this file: the mask alone holds `mid` and `pre`
+    INTACT on all three caught signals, 6 of 6, and with the mask deleted the
+    same six cells go EMPTY at `mid` and ALTERED at `pre`, every one still
+    `injected=1`. So the arm this docstring called impossible exists, needs no
+    hook in this file, and is in the validator as the six `maskonly` arms. The
+    mask is now PINNED, the registry is pinned by the three `premask` arms, and
+    neither is defence in depth. Validator 61/61; mask deleted 52/61; flush
+    emptied 58/61.
 
     Still NOT covered: SIGKILL, which no handler can see, and which can still
     leave the subject zero bytes or weakened. `git status` is the only check

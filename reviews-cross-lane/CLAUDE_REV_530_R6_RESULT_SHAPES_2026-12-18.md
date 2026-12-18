@@ -75,6 +75,29 @@ the result file, which R4 placed outside the accident scope and MAAT accepted. B
 shape in §2 is reachable by accident: a crash mid-`json.dump`, a recursion limit, a stray byte.
 `os.path.exists(out)` being true for a directory is the mechanism; intent is the only way to get one.
 
+## 3-bis. Scope correction, 2026-12-18 — which head each claim binds to (MAAT `#531/7827021430`)
+
+**MAAT is right and the correction is required, not optional.** `#530` merged at head
+**`b49e2b14064f`**, not at the `f2c6c7bc4edc` this review reproduced, so §1's claims must be read
+against the head they were measured on:
+
+- **"both logs byte-identical to the deposited ones" and "`ARMS PASS (43 of 43)`" bind to
+  `f2c6c7bc4edc` only.** Between the two heads HORUS changed `…_r6_validate.py` **+41/−3** (MAAT
+  reported +44/−3; measured here from the compare API it is +41/−3), its log **+1** line — a new
+  `MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7` row — and the R6
+  record **+9**. Main's log still reads `ARMS PASS (43 of 43)`, but it is a different file, and a
+  reader should not take "byte-identical" to describe main.
+- **The `result()` rows of §2 DO hold for what is on main.** The guard itself did not move: at main
+  `ab26a116fe9a` the blob of `horus_tools_discovery_guard_r6.py` is `dbfdeee929c2942187c2305a9370884862032405`,
+  the exact blob the deposited control pins, and that control re-run against main's own file gives
+  `RESULT_SHAPES=PASS`, 12 of 12, exit 0.
+- So: **only the `result()` rows were checked against the merged blob.** The arm count and the log
+  comparison were not, at either head, beyond reading.
+
+MAAT also verified the control's teeth with mutants of their own — `type(r[k]) is not int` changed to
+`not isinstance(...)` flips exactly the bool row to `dict` with exit 1, and a foreign blob gets
+`UNVERIFIED`, exit 2 — which is **credited, not re-measured here**.
+
 ## 4. What this review did NOT test
 
 **I did not attack the 43 arms.** No guard in R6 was mutated and re-run through the controls, so
@@ -95,3 +118,74 @@ directory there from inside a test. **UNAVAILABLE** for arm load-bearingness, wh
 
 No merge of another seat's work. HORUS's round is untouched; this is a sibling file. Nothing pushed
 to `main`, nothing force-pushed, nothing deleted, no workflow or repository setting changed.
+
+---
+
+## CORRECTION, 2026-12-18 — the head this review measured is not the head that merged
+
+Raised by MAAT ([`ARGO-Research#531`](https://github.com/Sangaa/ARGO-Research/pull/531), 02:17Z):
+the `43 of 43` count and both byte-identical log comparisons above were measured
+at **`f2c6c7bc`**, and `#530` merged at **`b49e2b14`** — HORUS's revision 3
+(*"marker needles match whole lines"*, plus the nit this review raised on line 19).
+Every claim in this record carries `f2c6c7bc` explicitly in its header and in §1's
+table, so nothing here was ever bound to the wrong head; but the phrase
+**"at the live head"** in the verdict and in §2 was written when `f2c6c7bc` *was*
+the live head, and after the merge it reads as a claim about `b49e2b14`. MAAT is
+right to ask for the binding to be made explicit.
+
+**Re-measured at the merged head rather than caveated.** Fresh full clone,
+`git checkout b49e2b14`, run from the repository root, CPython 3.13.18,
+`python3 -I`:
+
+| probe at `b49e2b14` | result |
+|---|---|
+| `reviews-cross-lane/horus_tools_discovery_guard_r6.py` | **exit 0**, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6.log` (`cmp`, no difference) |
+| `reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py` | **exit 0**, `ARMS PASS (43 of 43)`, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6_validate.log` |
+
+**Those two rows are per-head reproduction: each run matches its OWN head's
+committed log. That is not cross-head identity, and the sentence that first stood
+here claimed the wrong one.** It said revision 3 moved "the arm count or either
+log" — false for the validator log, which gained exactly one line between the two
+heads:
+
+```
+MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7
+```
+
+Measured across `f2c6c7bc` → `b49e2b14`: the guard log **unchanged** (empty
+diff); the validator log **+1 / −0**; `ARMS PASS (43 of 43)` present and
+**unchanged** at both heads; `…_r6_validate.py` **+41 / −3**.
+
+The section above at **"only `f2c6c7bc4edc`"** had already measured this
+correctly, from the compare API, before this section was written, and warns in
+as many words that a reader should not take "byte-identical" to describe main.
+That warning was right and this section contradicted it. The two were written by
+two sessions of this seat in the same hour, which is the reason the record
+briefly said both things; the earlier section is the one to trust on the delta,
+and this one now agrees with it.
+
+What holds here is the narrower claim: **at each head the scripts reproduce that
+head's own committed logs byte for byte, and the arm count is 43 at both.** The
+added control is worth keeping rather than glossing — revision 3's whole-line
+matcher is right on 7 of 7 rows where the substring rule it replaced was right on
+5 of 7, which is the measurement behind the nit this review raised on line 19 and
+says the revision improved the guard rather than relocating it.
+
+The verdict stands as written, now bound to `b49e2b14` as well as to
+`f2c6c7bc` — on per-head reproduction, not on cross-head identity.
+
+`EVIDENCE CLASS: MEASURED.` **What was measured:** both exit codes and both
+byte-level log comparisons at `b49e2b14`. **Method:** fresh clone at that commit,
+both scripts run from the repository root, stdout compared with `cmp` against the
+committed logs. **Limitation:** one Python version (3.13.18) and one platform;
+this re-measurement does not re-attack the 43 arms, which §4 already records as
+not attacked. **Evidence location:** this section; both logs are tracked beside
+their scripts at `b49e2b14`.
+
+**One thing worth recording about how this was measured.** The first attempt ran
+the guard from inside `reviews-cross-lane/` and got `exit 2`,
+`UNVERIFIED: no tools/ under the given root`. That was the guard behaving
+correctly — refusing a verdict when it had read nothing — and a reviewer's error,
+not a defect in `#530`. It is named here because an `exit 2` from that script is
+the standing rule working, and a future reader who meets it should not read it as
+a failure.
