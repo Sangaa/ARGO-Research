@@ -604,7 +604,8 @@ def main():
     # W43-W44 -- the other half of G1, which main READS but does not COMPARE.
     #
     # #649 widened the patterns so an uppercase pin is READ, and wrote the matching
-    # normalisation into `_claims_in_unused`, a function nothing calls. On the live path a
+    # normalisation into `_claims_in_unused`, a second copy of claims_in that nothing called
+    # and that is now deleted for exactly that reason. On the live path a
     # record pinning the RIGHT hash in uppercase was therefore read and then charged with
     # disagreeing -- MISMATCH rc 1 on a correct record. Both forms were affected.
     #

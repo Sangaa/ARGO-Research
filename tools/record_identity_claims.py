@@ -330,31 +330,15 @@ def claims_in(record, roots):
     return out
 
 
-def _claims_in_unused(record, roots):
-    text = record.read_text(encoding='utf-8', errors='replace')
-    out = []
-    for line in text.splitlines():
-        for name, value in SHA256.findall(line):
-            out.append(('sha256', name, value, line.strip(), 1, bool(ELSEWHERE.search(line))))
-        blobs = BLOB.findall(line)
-        names = NEAR.findall(line)
-        on_line = len(blobs) + len(SHA256.findall(line)) + len(re.findall(r'\b[0-9a-fA-F]{64}\b', line))
-        for value in blobs:
-            # One name is attached to a blob only when the line is unambiguous:
-            # one blob and one path. A line naming two blobs and one file -- real
-            # and common in this repository, e.g. "the installer blob X and the
-            # capsule blob Y" -- would otherwise manufacture a mismatch for
-            # whichever blob is not that file's. The first version of this tool
-            # did exactly that and reported 46 mismatches repository-wide, most
-            # of them its own artifact. Caught by reading the rows.
-            attach = names[0] if (on_line == 1 and len(set(names)) == 1) else None
-            out.append(('blob', attach, value, line.strip(), on_line,
-                        bool(ELSEWHERE.search(line))))
-    # One case downstream. Every comparison and index lookup after this point
-    # is against a lowercase digest, so reading uppercase changes what is SEEN,
-    # never what counts as agreement.
-    return [(kind, name, value.lower(), ln, n, far)
-            for kind, name, value, ln, n, far in out]
+# REMOVED 2026-12-18: `_claims_in_unused`, a second copy of claims_in that nothing called.
+# It is named here rather than simply deleted because it did real damage. #649 repaired
+# HORUS's G1 by widening the patterns AND adding `value.lower()` -- to this copy, not to the
+# live claims_on_line -- so a record pinning the RIGHT hash in uppercase was read and then
+# reported as MISMATCH, exit 1, on a correct record. The repair looked present in the file
+# and was absent from the run. #654 put the line on the live path; this removes the copy that
+# invited the mistake, so nobody repairs the dead one again. MAAT asked for it in her #654
+# review; verified unreferenced across the repository before removal, and the sweep over this
+# tree is byte-identical without it.
 
 
 def head_commit(root):

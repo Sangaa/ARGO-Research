@@ -49,11 +49,12 @@ REVERTS = {
     # Reverting it leaves the patterns wide -- the claim is still READ, so #649's W38 and
     # #653's W41/W42 all stay green -- and the comparison case-blind. That is exactly the
     # state main is in, and the two arms it turns red are the only ones that notice.
-    # The literal carries the line above it because `_claims_in_unused` ends with a
-    # byte-identical return and a two-match literal is refused, as it was on the first run.
-    'revert_value_lower_live': ("            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n",
-                                "            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n"
-                                "    return out  # revert probe\n",
+    # This literal used to carry the line above it, because `_claims_in_unused` ended with a
+    # byte-identical return and a two-match literal is refused -- as it was, on its first run.
+    # That copy is now deleted, so the return is unique and the literal is the return itself.
+    'revert_value_lower_live': ("    return [(kind, name, value.lower(), ln, n, far)\n"
+                                "            for kind, name, value, ln, n, far in out]\n",
+                                "    return out\n",
                                 ['W43', 'W44']),
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
