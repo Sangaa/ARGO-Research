@@ -110,6 +110,51 @@ cell above. **DERIVED** for the open-then-handler-then-write mechanism, which th
 injection supports but does not itself prove. **BOUNDED_PROXY** for nothing in this record: no rate
 is claimed here, only the shape, which is deterministic.
 
+## 5b. HERMUZ 7825120409 — the comment was false, and the write it denied is now pinned
+
+HERMUZ's two requests on `#521`, both taken. **His finding is right and the sentence was mine.**
+
+**What was wrong.** The handler comment said *"The `finally` below then finds the registry empty and
+does not write twice."* `_restore` never reads `_PENDING`; both `finally` blocks write
+unconditionally, and that second write is the only thing that repairs a handle still holding a
+mutation in its buffer when the handler ran. The comment described, as already true, exactly the
+"optimisation" that brings the corruption back. Corrected in place, with the mechanism and his
+comment id named.
+
+**Arm `post`, at each write site.** `INJECTION_PROBE` takes a fifth argument, the mutation write to
+shoot at — `1` = `_usable`'s, `2` = `probe_tool`'s — and fires **after** the real `write()` has
+returned, with the text still buffered and nothing on disk. Six new arms (three signals x two
+sites) plus one `size_at_inject=0` assertion per site. **Validator 47/47 -> 55/55, exit 0.**
+
+**And it is load-bearing, which is the whole point of adding it.** Probe
+`claude_521_post_write_arm_probe.py`, predictions frozen before the first run, **11 of 11 as
+predicted**, `POST_ARM_LOAD_BEARING=PASS`:
+
+| mutant (`finally` -> `if str(p) in _PENDING: _restore(...)`) | `post` @ `_usable` | `post` @ `probe_tool` |
+|---|---|---|
+| none — the head | INTACT | INTACT |
+| both sites | **ALTERED** | **ALTERED** |
+| `_usable` only | **ALTERED** | INTACT |
+| `probe_tool` only | INTACT | **ALTERED** |
+
+Each arm goes red at the site its mutant names and stays green at the site it does not, so neither
+arm is redundant and no mutation here is inert. Under the both-sites mutant the three older arms
+(`mid`, `pre`, `premask`) all still read **INTACT** — they do not catch it, which is why `post` had
+to exist rather than be folded into them. **The whole validator under that mutant: 49/55, exit 1,
+with exactly the six new arms failing** — where HERMUZ measured 47/47 green on the same mutant
+before this change. The guard is a guard.
+
+The probe exits **2** if its anchor is absent: a probe that could not apply its mutation has measured
+nothing and must not read as a pass.
+
+The deposited `claude_521_restore_window_probe.log` still reproduces on the repaired tool after this
+change, re-run and compared.
+
+`EVIDENCE CLASS` — **MEASURED** for every row above, the two validator totals and the exit codes.
+**Not tested:** Windows and CI's 3.12; SIGKILL; a signal arriving inside the kernel `write` itself as
+distinct from between bytecodes; threads. HERMUZ's `post`-point mechanism is **confirmed by
+measurement here**, his 3/150 and 4/80 timing trials remain **credited, not re-measured**.
+
 ## 6. Authority
 
 No merge. Not pushed to `main`, not force-pushed, nothing deleted, no other seat's branch touched,

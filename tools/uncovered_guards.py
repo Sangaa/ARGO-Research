@@ -287,8 +287,20 @@ def install_interrupt_restore():
         # Whatever is still registered is a tracked file that is mutated on
         # disk right now. Put it back here, where the signal cannot be anywhere
         # else: the caught signals are SIG_IGN above, so this write cannot be
-        # re-entered by them. The `finally` below then finds the registry empty
-        # and does not write twice.
+        # re-entered by them. The `finally` below then writes the original a
+        # SECOND time, unconditionally -- `_restore` does not read `_PENDING`
+        # -- and that second write is LOAD-BEARING, not redundant. When the
+        # signal landed after a mutation write's `f.write()` had returned, the
+        # mutated text is still in that handle's buffer with nothing on disk;
+        # the restore here goes through a NEW handle, and raising SystemExit
+        # then unwinds and closes the OLD one, which flushes the mutation at
+        # offset 0 over the original this loop just put back. Only the
+        # unconditional write in the `finally` repairs that. Make either
+        # `finally` conditional on `_PENDING` -- which is what the earlier
+        # wording here claimed already happens -- and the subject is left
+        # carrying the WEAKENED guard: HERMUZ measured it at both sites
+        # (#521/7825120409), and arm `post` in the validator pins each site
+        # separately so the claim in this comment cannot rot again.
         for _p, _original in list(_PENDING.items()):
             try:
                 _restore(pathlib.Path(_p), _original)

@@ -192,6 +192,11 @@ def build_over_bound(d, n_reached=12):
 INJECTION_PROBE = r'''
 import importlib.util, os, pathlib, signal, sys, tempfile
 tool, variant, signame, where = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+# Which MUTATION write to shoot at, for where == 'post': 1 = _usable's,
+# 2 = probe_tool's. Each has its own `finally`, and each `finally` flips only
+# its own cell, so one arm per site or a one-site mutant goes unseen.
+NTH = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+mut_writes = []
 SIG = getattr(signal, signame)
 spec = importlib.util.spec_from_file_location('ug_under_test', tool)
 ug = importlib.util.module_from_spec(spec)
@@ -214,6 +219,15 @@ class _Handle:
     def write(self, data):
         if where == 'mid' and data == SUBJ and not fired:
             shoot(self._path)
+        if data != SUBJ:
+            # A MUTATION write. Let the real write RETURN first: the text is
+            # then in this handle's buffer and nothing is on disk, which is the
+            # gap `post` exists to sit in. size_at_inject must read 0.
+            n = self._fh.write(data)
+            mut_writes.append(1)
+            if where == 'post' and len(mut_writes) == NTH and not fired:
+                shoot(self._path)
+            return n
         return self._fh.write(data)
     def __enter__(self): self._fh.__enter__(); return self
     def __exit__(self, *a): return self._fh.__exit__(*a)
@@ -451,9 +465,9 @@ def main() -> int:
     inj.parent.mkdir(parents=True, exist_ok=True)
     inj.write_text(INJECTION_PROBE, encoding='utf-8')
 
-    def shoot(variant, signame, where):
+    def shoot(variant, signame, where, nth=1):
         r = subprocess.run([sys.executable, '-I', '-B', str(inj), str(TOOL),
-                            variant, signame, where],
+                            variant, signame, where, str(nth)],
                            capture_output=True, text=True, timeout=300)
         return r.returncode, (r.stdout + r.stderr).strip()
 
@@ -475,6 +489,24 @@ def main() -> int:
         rc, out = shoot('head', signame, 'premask')
         check('%s before the mask goes up -> the flush still restores' % signame,
               'subject=INTACT' in out and 'injected=1' in out, True)
+
+    # Arm `post` -- HERMUZ on #521 (7825120409). The three arms above shoot at
+    # the RESTORE write. This one shoots after a MUTATION write has returned,
+    # while its text is still buffered: the handler restores through a new
+    # handle and raises, the old handle then closes and flushes the mutation
+    # over the restored original, and only the unconditional second write in
+    # the `finally` repairs it. One arm per write site, because each `finally`
+    # flips its own cell -- a mutant that makes only one of them conditional on
+    # _PENDING leaves only that site red, and a single arm would miss the other.
+    for site, nth in (("_usable's", 1), ("probe_tool's", 2)):
+        for signame in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+            rc, out = shoot('head', signame, 'post', nth)
+            check('%s after %s mutation write -> the 2nd restore repairs it'
+                  % (signame, site),
+                  'subject=INTACT' in out and 'injected=1' in out, True)
+        rc, out = shoot('head', 'SIGTERM', 'post', nth)
+        check('  and %s mutation was still unflushed at the injection' % site,
+              'size_at_inject=0' in out, True)
     shutil.rmtree(inj.parent, ignore_errors=True)
 
     # The end-to-end consequence, kept as SUPPORTING evidence and deliberately
