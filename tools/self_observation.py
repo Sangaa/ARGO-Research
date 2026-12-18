@@ -125,6 +125,32 @@ def permit(record, allowed):
                    ', '.join(sorted(allowed, key=ORDER.index))))
 
 
+def strength(evidence_class):
+    """Where a class sits in ORDER; -1 for anything not a known class."""
+    try:
+        return ORDER.index(evidence_class)
+    except ValueError:
+        return -1
+
+
+def declared_class(row):
+    """The class the record claims for itself, in whatever field it used.
+
+    `authoritative: true` is one way to claim MEASURED and was the only way
+    this tool read. These are the field names records here actually use. An
+    unknown string is returned as given, so strength() scores it -1 and it
+    cannot be mistaken for a claim above anything.
+    """
+    for key in ('declared', 'evidence_class', 'evidence', 'class',
+                'declared_class', 'EVIDENCE_CLASS'):
+        value = row.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip().upper()
+    if row.get('authoritative'):
+        return MEASURED
+    return None
+
+
 def audit(row, asserted_by):
     """Weigh a record somebody else wrote, in whatever shape they wrote it.
 
@@ -137,9 +163,24 @@ def audit(row, asserted_by):
     verdict = classify(row.get('outcome', row.get('claim')), asserted_by,
                        observed_by, MEASURED, row.get('evidence_id'))
     claimed = bool(row.get('authoritative'))
+    # Until 2026-12-18 `overclaimed` was `claimed and class != MEASURED`, so
+    # the ONLY shape of a claim this counted was the boolean `authoritative`.
+    # A record that declares its own evidence class in a field -- the shape
+    # every record in this repository actually uses -- was read nowhere: it
+    # was lowered, the lowering was PRINTED in its own row, and then the row
+    # was marked ok, counted as zero overclaims, and the run exited 0. The
+    # verdict was in the text and not in the exit code, which is the defect
+    # this tool's siblings exist to find. Found by following up a MAAT row in
+    # SEMER's findings table that was already stale for its original two
+    # findings; this is a third one underneath it.
+    declared = declared_class(row)
+    lowered = (declared is not None
+               and strength(declared) > strength(verdict['evidence_class']))
     return {'supported': verdict['evidence_class'],
+            'declared': declared,
             'claims_authoritative': claimed,
-            'overclaimed': claimed and verdict['evidence_class'] != MEASURED,
+            'overclaimed': bool(lowered)
+                           or (claimed and verdict['evidence_class'] != MEASURED),
             'why': verdict['why']}
 
 
