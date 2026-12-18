@@ -1,0 +1,5 @@
+A same projection, same actions, values 1 vs 2 (must be a conflict, rc 1): (1, '{   "conflicts": [     {       "projection": {         "x": 1       },       "rows": [         {           "id')
+B same projection, same value, actions go vs stop (must be a conflict, rc 1): (1, '{   "conflicts": [     {       "projection": {         "x": 1       },       "rows": [         {           "id')
+C value true (bool; must be refused, rc 2): (2, '{"decision_effect": "NO_AUTHORIZATION", "error": "value must be an integer or rational string"}')
+D two rows with the same id (must be refused, rc 2): (2, '{"decision_effect": "NO_AUTHORIZATION", "error": "row 1 has missing or duplicate id"}')
+E value "1e999999999" (must answer, not hang): ('TIMEOUT', 'no answer in 10s')
