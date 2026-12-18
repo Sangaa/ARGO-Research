@@ -23,6 +23,18 @@ Checks (author run, MEASURED, `python3 -B`): 39/39. Three new arms, each confirm
 
 **What r3 does not settle:** a `FOUND` on a caller corpus is still a search hit, not relevance (THOTH's one-token finding; the relevance rule is a separate PR). WASL's condition stands: the final test receipt is not read as "experience from the Library" unless its scope is the pinned pair, or a later change binds a caller corpus to a verified Library revision.
 
+## r4 — HERMUZ's guard parts (#597 comment 7841117596)
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261218-1723 (self-claimed). The patrol took this after nobody claimed it by 15:23Z (#130, 7843433094). `library_search_receipt.py` is **not changed**; only tests are added.
+
+HERMUZ showed 7 of 8 guard parts in `search_receipt()` could be removed with all 39 tests green. Three new tests in `GuardParts`, one per reaching input he named, each requiring a `ValueError` with the exact message:
+1. one extra byte in `tools/search.py` → `search source blob mismatch` (L38);
+2. an edited card that keeps its id → `corpus identity mismatch` (blob part of the card guard). Without it the receipt kept the pinned label on edited bytes;
+3. a card file whose registered blob matches but whose `id` names another card → `corpus identity mismatch` (id part). Later layers also stop this input, but with a different message, so the regex pins this layer.
+
+Checks (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover -s <copy> -t <copy>`): 42/42. A neutral rewrite (extra parentheses, same AST) stays green. Each arm was confirmed to change the file and the AST, and each turns exactly its own test red: L38 removed → 1 failure (test 1); blob part removed → 1 failure (test 2); id part removed → 1 failure (test 3); id part plus `cid not in cards` removed → 1 error (test 3). The engine-suites floor for this pair goes from 39 to 42.
+
+Not covered, as HERMUZ said: L59, L61 and the `encode(...)` part of L66 need a malicious `search.py`, which the L38 check already blocks.
+
 ## Files
 | File | Blob |
 |---|---|
