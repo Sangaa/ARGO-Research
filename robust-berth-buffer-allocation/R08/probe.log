@@ -1,0 +1,4 @@
+interval columns checked: 120 (n=2..9, every j<i)
+network columns with arc (j,i): 120
+control non-consecutive column -> NOT_NETWORK
+RESULT PASS
