@@ -1,0 +1,6 @@
+fixture                                  | Ran     | runner's own verdict     | stderr tail            | guard: head                    | guard: repaired               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+P0 untouched tree (control)              | 20      | OK                       | OK                     | rc=0 RESULT PASS               | rc=0 RESULT PASS              
+P1 __del__ raises at shutdown            | 21      | OK                       | RuntimeError: from __d | rc=1 RESULT FAIL cmd:tools/aut | rc=0 RESULT PASS              
+P2 every TestCase skipped (arm S shape)  | 20      | OK (skipped=20)          | OK (skipped=20)        | rc=1 RESULT FAIL cmd:tools/aut | rc=1 RESULT FAIL cmd:tools/aut
+P3 P2 + atexit prints a bare OK last     | 21      | OK (skipped=20)          | OK                     | rc=0 RESULT PASS               | rc=1 RESULT FAIL cmd:tools/aut
