@@ -24,6 +24,7 @@ class EffectRecoveryTests(unittest.TestCase):
         self.assertEqual(dispatch,('fx-001',digest,1))
         with self.assertRaisesRegex(ValueError,'effect task must close through reconcile_effect'):
             self.r.complete(claim,{'exit':0,'stdout':'{}','stderr':''},101)
+        # Isolated fake external system records the effect, then the worker dies before complete().
         remote={'fx-001':{'request_sha256':dispatch[1],'attempt':dispatch[2],'receipt_id':'remote-receipt-9'}}
         self.r.close(); self.r=Runtime(self.path)
         self.assertIsNone(self.r.claim('builder',106))
@@ -41,6 +42,7 @@ class EffectRecoveryTests(unittest.TestCase):
         self.r.enqueue('task-prepared','builder','external',{'file':'report.csv'})
         claim=self.r.claim('builder',100,ttl=5)
         digest=self.r.prepare_effect(claim,'fx-prepared',{'file':'report.csv'},100)
+        # Simulate crash after durable preparation but before dispatch-boundary commit.
         self.r.close(); self.r=Runtime(self.path)
         self.assertIsNone(self.r.claim('builder',106))
         inspected=self.r.inspect_effect('fx-prepared')
@@ -80,4 +82,5 @@ class EffectRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'authoritative observation required'):
             self.r.reconcile_effect('fx-003',non_authoritative)
         self.assertEqual(self.r.status('task-unknown'),'RECONCILE')
+
 if __name__=='__main__': unittest.main(verbosity=2)
