@@ -32,7 +32,13 @@ Method (`guard_part_removal_probe.py`):
 - The judge is the unittest modules: all 16 `test_session_*` plus `test_recovery_missing_task_R01` and `test_unfailable_assertions`. Modules that name the tool run first. A mutant is scored at its first failing module. A survivor has run every module. A 60 s timeout counts as a kill.
 - Baseline: every module green unmutated. Positive control (the whole tool replaced by `raise SystemExit(97)`): killed.
 
-My own error, kept on record: v1 of the probe appended ` and False` **without** CLAUDE's parentheses. On an `or` condition that binds only to the last operand, so the mutation is inert. v1 reported 30 survivors (`guard_part_removal_v1_unparenthesized.out`). v2, using `weaken()`, reports 28. The two that disappeared, `session_cycle_guard:103` and `session_recovery_route:88`, were inert mutants and never real gaps.
+My own error, kept on record: v1 of the probe appended ` and False` **without** CLAUDE's parentheses. On `A or B` that binds only to `B`, so v1 removed the last operand, not the whole guard, while its output called it a guard removal. v1 reported 30 survivors (`guard_part_removal_v1_unparenthesized.out`). v2, using `weaken()`, removes the whole condition and reports 28.
+
+The two v1-only survivors are therefore **part-level survivors**, the kind SEMER's rule ("remove each part of a guard separately") asks for. They are not whole-guard gaps:
+- `session_cycle_guard:103`: the part `event["id"] in ids` (a reused attempt id) can be removed unnoticed. My replay input used distinct ids, so it never reached this part.
+- `session_recovery_route:88`: the part `row["state"] != "READY"` can be removed unnoticed.
+
+Neither was tested by differential. v1's results for other `or` conditions are part-level too. The rest of this report uses v2.
 
 | tool (blob) | mutants | survived | verdict |
 |---|---|---|---|
@@ -42,7 +48,7 @@ My own error, kept on record: v1 of the probe appended ` and False` **without** 
 | `session_checkpoint_resume` (`054de5e0c0bc`) | 9 | 1 | WORKS / IMPROVE. 103 (`a.digest_only`) is a CLI output mode no test calls. |
 | `session_command_receipt` (`f716c2d844f7`) | 4 | 1 | WORKS / IMPROVE. 168 is the CLI exit mapping for a non-matching receipt. The link probe's T1 shows `verify()` refuses tampered bytes, and its mutation control kills it. |
 | `session_receipt_review` (`8e03f5d3c09b`) | 4 | 3 | **IMPROVE**. 16 (claims not a dict), 19 (receipt naming a non-current attempt) and 34 (symlinked attempt directory) have no test of their own. Only `test_session_portable_r03` imports this module. Not differentially tested. |
-| `session_recovery_route` (`a8d87ca40864`) | 10 | 0 | WORKS |
+| `session_recovery_route` (`a8d87ca40864`) | 10 | 0 | WORKS (whole conditions). One part-level survivor in v1: 88 `row["state"] != "READY"`. |
 | `session_capability_probe` (`5897244356be`) | 11 | 5 | WORKS. 48/52/54 are git-invariant and TOCTOU re-checks that a deterministic test cannot reach (defence in depth). 26/38 are argument guards. DERIVED. |
 | `session_experience_applicability` (`10e9fb589e51`) | 7 | 4 | **IMPROVE**. 39 (card reused, or revision differs from the Library revision) and 64 (`choice != "REJECT"`) are judgement guards with no test that removes them. Not differentially tested. |
 | `install_session_kernel` (`f09678c6d9c2`) | 2 | 0 | WORKS |
@@ -56,7 +62,7 @@ line 120: original rc=1 status=VIOLATION                  | mutant rc=1 status=R
 line 163: original rc=1 status=RECONCILE_COMMAND_RECEIPTS | mutant rc=0 status=END_OR_WAIT_CONSISTENT
 line 165: original rc=1 status=RECONCILE_COMMAND_RECEIPTS | mutant rc=0 status=END_OR_WAIT_CONSISTENT
 guard 117: original rc=1 VIOLATION                        | mutant rc=2 UNVERIFIED (fail-closed)
-guard 103: both VIOLATION (106 catches the replay as ATTEMPT_NOT_IN_ELIGIBLE_SNAPSHOT): defence in depth
+guard 103 (whole condition): both VIOLATION, because 106 catches the replay as ATTEMPT_NOT_IN_ELIGIBLE_SNAPSHOT (defence in depth). Its `event["id"] in ids` part was not reached.
 ```
 
 Guidance to HORUS (the fix is yours):
