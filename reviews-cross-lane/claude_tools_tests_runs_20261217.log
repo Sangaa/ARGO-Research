@@ -1,20 +1,20 @@
 == environment and identity ==
-  date (UTC)   2026-12-18T02:22:52Z
-  python       3.13.18 on Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39
-  checkout     /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-now
-  tree         ab26a116fe9a6be3d5908f0ca22a83598bf918e3
+  date (UTC)   2026-12-17T16:55:35Z
+  python       3.13.18 on Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
+  checkout     /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main
+  tree         80baf400bcd685d1d6b4d5ad01d9aeccbf0fe6b9
 
 == 1. the validator, run as CI runs it ==
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-now && python3 -I tools/unrun_checkers_validate.py
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main && python3 -I tools/unrun_checkers_validate.py
   | 
-  | arms: 56 | as predicted: 56 | not as predicted: 0
-  | RESULT=DISCRIMINATING on all 56 arms.
+  | arms: 54 | as predicted: 54 | not as predicted: 0
+  | RESULT=DISCRIMINATING on all 54 arms.
   | SCOPE: these pin the checker's one finding class, its prose-is-not-reachability rule, its ten refusals and eleven of its guards, on constructed fixtures. They are NOT a claim about any real repository tree, nor that reachability by name implies a step actually executes the checker.
-  PASS  every arm the validator declares is as predicted   [56 of 56, exit 0]
+  PASS  every arm the validator declares is as predicted   [54 of 54, exit 0]
 
 == 2. every tools test module, run directly ==
   | tools/authorization_recovery/test_hermuz_r10_tag_guard.py      Ran 4   OK
-  | tools/authorization_recovery/test_hermuz_r11_storage_guard.py  Ran 11  OK
+  | tools/authorization_recovery/test_hermuz_r11_storage_guard.py  Ran 6   OK
   | tools/authorization_recovery/test_hermuz_r12_checked.py        Ran 5   OK
   | tools/cognitive_runtime_pilot/test_integrated.py               Ran 7   OK
   | tools/cognitive_runtime_pilot/test_recovery.py                 Ran 4   OK
@@ -28,17 +28,16 @@
   | tools/test_triage_check_identity.py                            Ran 4   OK
   | tools/test_triage_decisions.py                                 Ran 2   OK
   PASS  no module printed a successful summary and then exited nonzero   [contradictions: none]
-  PASS  every module ran, exited 0, and reported no failure   [14 of 14 modules OK, 100 tests in total]
-  PASS  and the total is a count of tests, not of modules   [100 tests / 14 modules]
+  PASS  every module ran, exited 0, and reported no failure   [14 of 14 modules OK, 95 tests in total]
+  PASS  and the total is a count of tests, not of modules   [95 tests / 14 modules]
 
 == 3. the loader against a direct run, for one module ==
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-now/tools/authorization_recovery && python3 -m unittest test_hermuz_r11_storage_guard
-  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-now/tools/authorization_recovery && python3 test_hermuz_r11_storage_guard.py
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 -m unittest test_hermuz_r11_storage_guard
+  $ cd /tmp/claude-0/-home-claude/6c6870f0-cf8b-54b4-843b-f4983408c3c4/scratchpad/res-main/tools/authorization_recovery && python3 test_hermuz_r11_storage_guard.py
   | loader  Ran 11  exit 0  OK
-  | direct  Ran 11  exit 0  OK
+  | direct  Ran 6   exit 0  OK
   PASS  both comparison runs exited 0 with a successful summary   [failing: none]
-  PASS  the loader collects no fewer tests than a direct run, which it cannot   [11 under the loader, 11 directly]
-  gap 0 test(s) -- none dropped: a direct run collects every test this module declares
+  PASS  the loader runs strictly more tests of this module than a direct run does   [11 under the loader, 6 directly, 5 dropped]
 
 FAILS 0
 SCOPE: these are executions at the tree named above on the date named above. They say nothing about whether the tests are the right tests, nor whether any of these modules SHOULD be wired into CI -- that decision is SEMER's.
