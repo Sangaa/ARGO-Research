@@ -1,0 +1,27 @@
+cards 167 tool_sha256 5bef03cb70fe88c217dc019d13e4aa8c53ccc557d15893fba17a2c8ea4908fa2
+A. Two paths per #641 pick (ALL = one shipped-tool command; ANY = union, as #641 measured)
+  Q1 #ci-exit-status ALL=5 ANY=5
+    ALL a-check-inside-a-pipeline-cannot-fail-the-thing-it-gates-20261201
+    ALL a-test-that-reads-its-own-path-from-argv-only-passes-one-way-20261212
+    ALL matrix-range-wide-attribution-failure-20261128
+    ALL nonzero-exit-is-not-assertion-failure-20261215
+    ALL retrieved-freshness-guard-explains-unrelated-card-ci-failure-20261215
+  Q2 #mutation-testing ALL=7 ANY=7
+    ALL a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218
+    ALL a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218
+    ALL a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218
+    ALL a-weakening-removes-the-part-its-precedence-binds-20261218
+    ALL gold-lab-verifier-mutation-coverage-20261127
+    ALL rejection-control-must-isolate-cause-20261216
+    ALL u7-starred-runtime-arity-20261215
+  Q3 #guard-design+#test-oracle ALL=1 ANY=15
+    ALL a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+  P1 #hash-identity+#environment ALL=0 ANY=10
+B. P1 known on-topic cards
+  a-verdict-carries-the-conditions-that-produced-it-20261218 in_ALL=False in_ANY=False
+  an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218 in_ALL=False in_ANY=False
+C. Controls
+  K1 known-positive Q1 ALL=5 FIRED_AS_EXPECTED
+  K2 single-code paths equal on Q1 Q2 FIRED_AS_EXPECTED
+  K3 mutant(all->any) Q3 ALL=15 equals ANY=15; real tool differs FIRED_AS_EXPECTED
+RESULT=RAN (usefulness not judged)

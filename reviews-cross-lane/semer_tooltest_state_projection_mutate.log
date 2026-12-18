@@ -1,0 +1,11 @@
+baseline: OK
+float rejected at parse              -> KILLED
+NaN/Infinity rejected at parse       -> KILLED
+duplicate JSON key rejected          -> KILLED
+duplicate row id rejected            -> SURVIVED
+value in conflict signature          -> SURVIVED
+actions in conflict signature        -> SURVIVED
+missing projection field rejected    -> KILLED
+bool not accepted as int value       -> SURVIVED
+exit 1 on conflict                   -> KILLED
+RESULT 4 SURVIVED

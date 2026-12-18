@@ -1,0 +1,5 @@
+BASE unmutated -> rc 0 DISCRIMINATING: True | RESULT=DISCRIMINATING
+M1  -> rc 1, flags main-uses-kernel-refusal+main-arm-guard-not-found, no traceback: False | rc 0 RESULT=DISCRIMINATING
+A   -> rc 1, flags main-uses-kernel-refusal, no traceback: False | rc 0 RESULT=DISCRIMINATING
+B   -> rc 1, flags main-uses-kernel-refusal+main-arm-cannot-fail, no traceback: False | rc 0 RESULT=DISCRIMINATING
+RESULT=UNMET M1,A,B

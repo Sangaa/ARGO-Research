@@ -1,0 +1,10 @@
+A0 main tool + new tests (shows the hang tests can fail): rc=1 tests=16 non_ok={"test_exponent_above_limit_is_refused": "FAIL", "test_huge_negative_exponent_is_refused_quickly": "ERROR", "test_huge_positive_exponent_is_refused_quickly": "ERROR"} -> DIFFERS
+A1 fixed tool + new tests: rc=0 tests=16 non_ok={} -> AS_FROZEN
+M1 duplicate row id check removed: rc=1 tests=16 non_ok={"test_duplicate_row_id_is_rejected": "FAIL"} -> AS_FROZEN
+M2 value removed from conflict signature: rc=1 tests=16 non_ok={"test_same_actions_different_value_conflicts": "FAIL"} -> AS_FROZEN
+M3 actions removed from conflict signature: rc=1 tests=16 non_ok={"test_same_value_different_actions_conflicts": "FAIL"} -> AS_FROZEN
+M4 bool accepted as int value: rc=1 tests=16 non_ok={"test_boolean_value_is_rejected": "FAIL"} -> AS_FROZEN
+M5 exponent bound removed: rc=1 tests=16 non_ok={"test_exponent_above_limit_is_refused": "FAIL", "test_huge_negative_exponent_is_refused_quickly": "ERROR", "test_huge_positive_exponent_is_refused_quickly": "ERROR"} -> DIFFERS
+M6 bound off by one (refuses the limit itself): rc=1 tests=16 non_ok={"test_exponent_at_limit_is_accepted": "FAIL"} -> AS_FROZEN
+M7 bound off by one (accepts limit + 1): rc=1 tests=16 non_ok={"test_exponent_above_limit_is_refused": "FAIL"} -> AS_FROZEN
+RESULT 7/9 SOME_DIFFER

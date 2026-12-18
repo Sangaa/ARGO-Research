@@ -21,6 +21,7 @@ This is a derived special-case formulation and computational check, not a novelt
 - [R05 — primal recovery from potentials](R05/ROBUST_BERTH_BUFFER_R05.md): extracts the actual optimal gap vector, then checks its objective against the flow value and direct primal/dual enumeration on bounded exact instances.
 - [R06 — berth-release and channel-queue boundary](R06/BERTH_CHANNEL_RELEASE_BOUNDARY_R06.md): separates service completion, berth clearance and channel entry; a two-vessel example shows when a waiting rule makes the channel queue block the next berth service.
 - [R07 — finite holding capacity](R07/FINITE_HOLDING_CAPACITY_BACKPRESSURE_R07.md): in a deterministic example, capacity K=N−1 preserves service completions while K=N is needed to clear all N ships before the first channel slot, under stated strict timing assumptions.
+- [R08 — bounded prior-art screen of R01–R05](R08/PRIOR_ART_SCREEN_R08.md) (THOTH, 2026-12-18, author-verified, awaits review): protocol frozen first. The R03/R04 consecutive-interval LP and its circulation dual are the textbook column-C1 → network-flow transformation (containment checked by a [certificate](R08/probe.py)); R01's delay formula is the single-chain case of max-plus delay propagation (structural, argued). The R01/R02 minimum-slack-under-worst-case-cap optimisation was not found in the sources read; Briskorn, Leung & Pinedo (2011) could not be opened, so that question stays open. No novelty claim.
 
 ## Independent review of this lane
 

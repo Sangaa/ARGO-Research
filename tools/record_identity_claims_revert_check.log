@@ -1,5 +1,11 @@
+revert_blob_case LOAD_BEARING | rc 1, red ['W42', 'W44'], expected ['W42', 'W44']
 revert_branch    LOAD_BEARING | rc 1, red ['W35'], expected ['W35']
 revert_checked   LOAD_BEARING | rc 1, red ['W32', 'W33'], expected ['W32', 'W33']
+revert_hex_case  LOAD_BEARING | rc 1, red ['W38', 'W41', 'W43'], expected ['W38', 'W41', 'W43']
+revert_next_line_join LOAD_BEARING | rc 1, red ['W39'], expected ['W39']
+revert_no_claims_silence LOAD_BEARING | rc 1, red ['W40'], expected ['W40']
+revert_silence_gate LOAD_BEARING | rc 1, red ['W36', 'W37', 'W40'], expected ['W36', 'W37', 'W40']
 revert_tilde     LOAD_BEARING | rc 1, red ['W33'], expected ['W33']
+revert_value_lower_live LOAD_BEARING | rc 1, red ['W43', 'W44'], expected ['W43', 'W44']
 restored         GREEN_AGAIN | rc 0
 RESULT EVERY_HALF_GUARDED

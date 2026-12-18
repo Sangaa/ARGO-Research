@@ -60,7 +60,8 @@ it reaches any other -- including the harmless-looking ones.
 
     python3 -I record_identity_claims_validate.py
 """
-import hashlib, os, shutil, subprocess, sys, tempfile
+import hashlib
+import re, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +87,12 @@ def run(args):
     p = subprocess.run([sys.executable, '-I', str(TOOL)] + [str(a) for a in args],
                        capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
+
+
+def further(out):
+    """The silence counter's own number, or None when the run never printed it."""
+    m = re.search(r'^\s*(\d+) further line\(s\)', out, re.M)
+    return int(m.group(1)) if m else None
 
 
 def count(out, label):
@@ -507,6 +514,119 @@ def main():
                  and 'RESULT=CLEAN_WITH_UNCHECKED' in out, rc,
                  'MATCH=%s MATCH_BY_CONTENT=%s (must be 1 and 1)'
                  % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'))))
+
+    # W36-W37 -- the regression MAAT found in #623, which was this seat's own PR.
+    # unread_hex_lines gated on NEAR, so closing the `~` attachment hole also removed
+    # `notes.md~: <sha256>` from the SILENCE count: pre-#623 printed "1 further line",
+    # #623 printed "0". Visible-but-unread became invisible, which is the quiet
+    # direction. Measured across three blobs: 1 -> 0 -> 1. The counter now runs off
+    # MENTION, which keeps the extension and drops the attachment boundary.
+    #
+    # Both arms need a second, VALID claim in the record: with only the wrong one the
+    # run exits at NO_CLAIMS before the counter is ever printed, which is how the
+    # first attempt at this arm measured nothing and looked like agreement.
+    other = BODY + b'x'
+    for suffix, code in (('~', 'W36'), ('.bak', 'W37')):
+        t = tree('- subject.py: %s\n- subject.py%s: %s\n'
+                 % (hashlib.sha256(BODY).hexdigest(), suffix,
+                    hashlib.sha256(BODY).hexdigest()))
+        (t / ('subject.py' + suffix)).write_bytes(other)
+        rc, out = run([t])
+        arms.append(('%s a %s name with an unread value is still COUNTED as silence'
+                     % (code, suffix),
+                     count(out, 'MATCH') == 1 and further(out) == 1, rc,
+                     'MATCH=%s further=%s (must be 1 and 1, not 0)'
+                     % (count(out, 'MATCH'), further(out))))
+
+    # W38-W40 -- HORUS's review of #632 (HORUS_REV_632_SILENCE_REACH_2026-12-18.md).
+    # Three ways a wrong claim passed without being seen, all present before #632:
+    # G1 uppercase hex beside a name was neither read nor counted; G2 a name on one
+    # line with its hex on the next was invisible to the one-line counter; G3 a record
+    # whose ONLY claim is unread exits at NO_CLAIMS, a branch that printed no count at
+    # all. Reproduced here before the repair: G1 and G2 gave CLEAN with silence 0 when
+    # a good claim sat beside them, and G3 gave NO_CLAIMS with no count printed.
+    wrong_u = hashlib.sha256(BODY + b'wrong').hexdigest().upper()
+    t = tree('- subject.py: %s\n- `other.py: %s`\n'
+             % (hashlib.sha256(BODY).hexdigest(), wrong_u))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W38 an UPPERCASE hex beside a name is READ, not passed over',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s' % (out.split('RESULT=')[-1][:9].strip()
+                                                   if 'RESULT=' in out else '?')))
+
+    # W41 -- W38's fixture reads through the SHA256 form (`name: hex`), so it binds
+    # the widening of THAT class, not HEX64's. The revert check caught that: with
+    # HEX64 put back to lowercase, W38 stayed green. This arm uses the PAIRED form
+    # instead, where the value reaches the tool only through HEX64.
+    t = tree('- subject.py: %s\n- `other.py` | %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha256(BODY + b'wrong').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W41 an UPPERCASE hex reached through the paired form is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
+    # W42 -- BLOB's class was widened too. Unlike the sha256 form, nothing else
+    # reads a 40-hex value, so this half has an effect of its own and needs an
+    # arm of its own. (The sha256 class was put back to lowercase: the paired
+    # form already read that line through HEX64, so widening it changed nothing
+    # observable and no arm could bind it.)
+    t = tree('- subject.py: %s\n- other.py blob %s\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha1(b'blob 4\x00zzzz').hexdigest().upper()))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W42 an UPPERCASE git blob value is READ too',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s'
+                 % (out.split('RESULT=')[-1][:9].strip() if 'RESULT=' in out else '?')))
+
+    t = tree('- subject.py: %s\n\nThe file other.py carries\n%s\nas its sha256.\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha256(BODY + b'wrong').hexdigest()))
+    rc, out = run([t])
+    arms.append(('W39 a name on one line and its hex on the next is COUNTED as silence',
+                 further(out) == 1, rc,
+                 'further=%s (must be 1, not 0)' % further(out)))
+
+    t = tree('subject.py~: %s\n' % hashlib.sha256(BODY).hexdigest(),
+             with_subject=True)
+    (t / 'subject.py~').write_bytes(BODY + b'x')
+    rc, out = run([t])
+    arms.append(('W40 NO_CLAIMS still prints how wide the silence is',
+                 'RESULT=NO_CLAIMS' in out and further(out) == 1, rc,
+                 'NO_CLAIMS=%s further=%s (must print the count, not nothing)'
+                 % ('RESULT=NO_CLAIMS' in out, further(out))))
+
+    # W43-W44 -- the other half of G1, which main READS but does not COMPARE.
+    #
+    # #649 widened the patterns so an uppercase pin is READ, and wrote the matching
+    # normalisation into `_claims_in_unused`, a function nothing calls. On the live path a
+    # record pinning the RIGHT hash in uppercase was therefore read and then charged with
+    # disagreeing -- MISMATCH rc 1 on a correct record. Both forms were affected.
+    #
+    # It went unseen because EVERY arm aimed at G1 asks only whether the value is READ:
+    # HORUS's own measurement, #649's W38, and #653's W41 and W42 ("is READ too", twice).
+    # Three sessions in a row, and a wrong pin cannot tell the two steps apart, because
+    # reading-without-normalising and reading-and-normalising agree on it. These two arms
+    # are W38 with the bytes made RIGHT and nothing else changed, which is the only shape
+    # that separates reading a claim from comparing it.
+    t = tree('- subject.py: %s\n' % hashlib.sha256(BODY).hexdigest().upper())
+    rc, out = run([t])
+    arms.append(('W43 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB.upper())
+    rc, out = run([t])
+    arms.append(('W44 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
 
     width = max(len(a[0]) for a in arms)
     inert = 0

@@ -616,7 +616,23 @@ def main(argv):
         print(f"{cls}  {p}:{ln}  {why}")
     print(f"\nSCANNED {files} file(s) in {len(roots)} root(s); flagged {len(flagged)}")
     if not files:
-        print("UNVERIFIED: no Python file was read. This is not an absence result.")
+        # `unreadable` was collected above and, on this path, used to be
+        # discarded: a directory holding one unparsable file printed "no Python
+        # file was read", which tells a reader there was nothing there when
+        # there was something it could not read. The refusal was right and the
+        # reason was wrong, and the evidence for the right reason had already
+        # been gathered. Found 2026-12-18 by the validator written for this
+        # tool, arm R3.
+        for u in unreadable:
+            print(f"UNVERIFIED: could not read: {u}")
+        if unreadable:
+            print(f"UNVERIFIED: {len(unreadable)} file(s) were present and could "
+                  f"NOT be parsed, and no other Python file was read, so this "
+                  f"sweep measured nothing. That is different from there being "
+                  f"no Python here.")
+        else:
+            print("UNVERIFIED: no Python file was read. This is not an absence "
+                  "result.")
         return 2
     if missing or empty:
         for r in missing:

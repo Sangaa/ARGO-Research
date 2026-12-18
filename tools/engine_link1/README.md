@@ -32,6 +32,8 @@ python3 -I tools/engine_link1/run_engine.py --research <ARGO-Research checkout> 
 
 `run_engine_validate.py` بيثبت إن الضابطين بيفرّقوا: طفرة بترجّع الخطة القديمة بتعدّي الملاحظة الناقصة، وطفرة بتخلي النواة تقبل الإيصال المزوّر بتطلّع `kernel_refused=False`. النتيجة `RESULT=DISCRIMINATING`، والسجل `run_engine_validate.log`.
 
+E7 (اختبار أرجو على #628): ضابط جديد بيشغّل `main --controls` بنواة بتقبل الإيصال المزوّر بس، ولازم سطر التزوير يطلع `NOT CAUGHT` والخروج غير صفر. يعني `main()` فعلاً بيستخدم `kernel_refused` في الحكم، مش بس بيطبعه. وضابط تاني بيمسح سطرين `kernel_refused` من `main()` (بيلاقيهم بالـAST جوه الدالة) ولازم الضابط الأول يقع، علشان نتأكد إنه يقدر يفشل.
+
 السجل: `engine_run.log`.
 
 ## الحدود

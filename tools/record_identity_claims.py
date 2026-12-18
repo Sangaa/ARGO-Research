@@ -99,12 +99,28 @@ from pathlib import Path
 # the same way a word character does. This bounds the backup-suffix forms named
 # here (`.bak .orig .old .1 -old ~`) and nothing else; an editor form this list
 # does not carry is still read whole.
-EXT = (r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
-       r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])')
+EXT_ANY = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
+EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])'
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
                     r'\s*[:=]\s*`?([0-9a-f]{64})`?')
-BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
+BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-fA-F]{40})`?')
 NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
+
+# MENTION asks a DIFFERENT question from the three patterns above, and 2026-12-18
+# proved it the hard way. They ask "which file does this value certify?", so they
+# carry EXT's boundary, which refuses a suffixed name precisely so it cannot be
+# attached to the plain neighbour beside it. The silence counter asks only "does
+# this line mention a file at all and carry a 64-hex word that no form here read?"
+# -- and it attaches nothing, so the boundary does not belong to it.
+#
+# REGRESSION, found by MAAT reviewing #623 and charged to that PR, which is this
+# seat's own: because unread_hex_lines gated on NEAR, closing the `~` hole also took
+# `notes.md~: <sha256>` OUT of the silence count. The wrong claim went from "1
+# further line" -- visible, uncounted but named -- to "0", which is the quiet
+# direction and the worse one. A repair that hides what it does not fix is not a
+# repair. A name MENTIONED is not a name CERTIFIED, so this keeps the extension and
+# drops the lookahead, and a suffixed name carrying an unread value is counted again.
+MENTION = re.compile(r'[A-Za-z0-9_./\-]+\.' + EXT_ANY + r'[A-Za-z0-9_.~\-]*')
 
 
 def sha256_of(p):
@@ -186,7 +202,12 @@ def undecorate(line):
 # same reason: a line naming two values and one file must not have a value
 # attached to it by guesswork. A line that pairs them is read; a line that
 # merely mentions both is not.
-HEX64 = re.compile(r'\b([0-9a-f]{64})\b')
+# 2026-12-18, HORUS's review of #632: these character classes were lowercase
+# only, so `a.py: <UPPERCASE HEX>` was neither read nor counted as silence --
+# the tool said CLEAN over a claim it could not see. The classes now take
+# either case and every value is lowered once, at the end of claims_on_line,
+# so each comparison downstream still works on one form.
+HEX64 = re.compile(r'\b([0-9a-fA-F]{64})\b')
 
 # Only these may stand between a name and the value claimed for it: separators,
 # and at most one word announcing a digest. Anything else is prose.
@@ -209,20 +230,35 @@ def _paired(bare, name, value):
     return False
 
 
+# A line that is nothing but a 64-hex word, decoration aside. HORUS's G2
+# (review of #632): when the file name sits on the line ABOVE, no form here
+# reads the pair and the one-line counter could not see it either, so the
+# record printed a silence of 0 over a claim nobody read. Counted as silence
+# only -- never turned into a claim or a verdict -- because the conservative
+# direction for a counter named "how wide is the silence" is to over-state it.
+ONLY_HEX = re.compile(r'^[\s`*_>|:\-]*([0-9a-fA-F]{64})[\s`*_.,;|)\]]*$')
+
+
 def unread_hex_lines(record):
     """Lines carrying a path token and a 64-hex word that no form here reads.
 
     Reported on every run, CLEAN included, because "no claim found" and "no
     claim read" are different sentences and the first one used to be printed
-    for both.
+    for both. Since HORUS's G2 this also counts a hex-only line whose file
+    name sits on the line above; that pair is still not READ, only counted.
     """
     text = record.read_text(encoding='utf-8', errors='replace')
     n = 0
+    prev = ''
     for line in text.splitlines():
-        if not (HEX64.search(line) and NEAR.search(line)):
-            continue
-        if not claims_on_line(line):
+        if HEX64.search(line) and MENTION.search(line):
+            if not claims_on_line(line):
+                n += 1
+        elif (ONLY_HEX.match(line) and MENTION.search(prev)
+                and not HEX64.search(prev)):
             n += 1
+        if line.strip():
+            prev = line
     return n
 
 
@@ -268,7 +304,22 @@ def claims_on_line(line):
         pair = (names[0], hexes[0])
         if pair not in seen and _paired(bare, pair[0], pair[1]):
             out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))
-    return out
+    # Every value leaves lowercased, because the two things it is about to be compared
+    # against are lowercase: `got`, a hexdigest from hashlib, and the content indexes,
+    # keyed by hexdigest. #649 widened the three patterns to [0-9a-fA-F] so an uppercase
+    # pin is READ -- HORUS's G1 -- and wrote this very normalisation, but put it in
+    # `_claims_in_unused`, which nothing calls. The live path is claims_in ->
+    # claims_on_line, so on main a record pinning the RIGHT hash in uppercase was read
+    # and then charged with disagreeing: MISMATCH rc 1 on a correct record, the
+    # false-alarm direction. Measured, right pin and wrong pin side by side.
+    #
+    # Nothing caught it because every arm aimed at G1 -- HORUS's own, and #649's W38 --
+    # used an uppercase hash of WRONG bytes, where reading-without-normalising and
+    # reading-and-normalising agree. Reading a claim and comparing it are two steps, and
+    # a fixture that is wrong in both cannot tell them apart. W42 below is the right-pin
+    # arm that can.
+    return [(kind, name, value.lower(), ln, n, far)
+            for kind, name, value, ln, n, far in out]
 
 
 def claims_in(record, roots):
@@ -287,7 +338,7 @@ def _claims_in_unused(record, roots):
             out.append(('sha256', name, value, line.strip(), 1, bool(ELSEWHERE.search(line))))
         blobs = BLOB.findall(line)
         names = NEAR.findall(line)
-        on_line = len(blobs) + len(SHA256.findall(line)) + len(re.findall(r'\b[0-9a-f]{64}\b', line))
+        on_line = len(blobs) + len(SHA256.findall(line)) + len(re.findall(r'\b[0-9a-fA-F]{64}\b', line))
         for value in blobs:
             # One name is attached to a blob only when the line is unambiguous:
             # one blob and one path. A line naming two blobs and one file -- real
@@ -299,7 +350,11 @@ def _claims_in_unused(record, roots):
             attach = names[0] if (on_line == 1 and len(set(names)) == 1) else None
             out.append(('blob', attach, value, line.strip(), on_line,
                         bool(ELSEWHERE.search(line))))
-    return out
+    # One case downstream. Every comparison and index lookup after this point
+    # is against a lowercase digest, so reading uppercase changes what is SEEN,
+    # never what counts as agreement.
+    return [(kind, name, value.lower(), ln, n, far)
+            for kind, name, value, ln, n, far in out]
 
 
 def head_commit(root):
@@ -565,6 +620,22 @@ def main(argv):
     # supports and no more.
     checked = tally['MATCH']
     claims = sum(tally.values())
+    # HORUS's G3 (review of #632): this count used to live on the CLEAN branch
+    # only, so a record whose ONLY claim was in an unread form printed
+    # "declares no identity" with no count beside it -- which is not true of
+    # that record. It is now printed on every branch that returns without a
+    # mismatch, because that is where a reader can be misled by its absence.
+    unread = sum(unread_hex_lines(rec) for rec in records)
+
+    def say_silence():
+        if unread:
+            print('  %d further line(s) name a file and carry a 64-hex word that '
+                  'no form here reads. Those are NOT counted clean: they are '
+                  'unread, which is a different sentence, and this is how wide '
+                  'the silence is.' % unread)
+        else:
+            print('  0 further line(s) name a file and carry a 64-hex word that '
+                  'no form here reads.')
     if tally['MISMATCH']:
         print('\nRESULT=MISMATCH -- read every row. The named subject disagrees and the '
               'claimed bytes are nowhere in this tree. Even so, a mismatch may be an '
@@ -579,6 +650,7 @@ def main(argv):
     if claims == 0:
         print('\nRESULT=NO_CLAIMS -- the records read declare no identity in either form '
               'this reads. That is a statement about the records, not a pass.')
+        say_silence()
         return 0
     if checked == 0:
         # Every claim named a subject this tree does not hold. A verdict over
@@ -588,6 +660,7 @@ def main(argv):
               'named subject was both found in the tree given and certified against '
               'the value beside it. %d claim(s) matched bytes somewhere in the tree '
               'without certifying any path.' % (claims, tally['MATCH_BY_CONTENT']))
+        say_silence()
         return 2
     if tally['UNRESOLVED'] or tally['MATCH_BY_CONTENT']:
         print('\nRESULT=CLEAN_WITH_UNCHECKED -- %d claim(s) agree with the tree, %d '
@@ -595,20 +668,16 @@ def main(argv):
               'in the tree without certifying the path named beside them. Those are '
               'unchecked, not clean.'
               % (checked, tally['UNRESOLVED'], tally['MATCH_BY_CONTENT']))
+        say_silence()
         return 0
     # MAAT asked for this line, and she was right to: "no claim disagreed" and
     # "no claim was read" used to print the same sentence. The count below is
     # the size of the silence -- lines that name a file AND carry a 64-hex word
     # that no form here reads -- so a reader can see how much a CLEAN covers.
-    unread = sum(unread_hex_lines(rec) for rec in records)
     print('\nRESULT=CLEAN over the declaration forms this reads '
           '(`<file>: <sha256>`, `blob <sha1>`, and a name paired with a value '
           'across Markdown decoration), and nothing else.')
-    print('  %d further line(s) name a file and carry a 64-hex word that no '
-          'form here reads.' % unread)
-    if unread:
-        print('  Those are NOT counted clean: they are unread, which is a '
-              'different sentence, and this is how wide the silence is.')
+    say_silence()
     return 0
 
 
