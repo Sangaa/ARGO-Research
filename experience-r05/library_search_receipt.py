@@ -68,3 +68,4 @@ def search_receipt(query, requested, source=SOURCE):
         "decision":"FOUND" if selected else "NO_EXPERIENCE","reason":reason,
         "worker_dispatched_at_decision":False,
     }
+
