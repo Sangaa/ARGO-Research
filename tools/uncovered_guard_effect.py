@@ -49,6 +49,7 @@ from __future__ import annotations
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -108,6 +109,61 @@ def verdict_of(out: str) -> str:
 
 _PENDING: dict[str, str] = {}
 
+# The mutation lives in the repository for the length of one probe, so every
+# way out of this process has to put it back. `finally` covers an exception
+# and a clean exit. It does NOT cover a signal: measured on 2026-12-18, a
+# SIGTERM to a running probe left tools/loop_bound_tautology.py mutated on
+# disk (sha 9733e449 before, 686d2ec8 after), because the default handler
+# terminates without unwinding. The two below close that, in order of how
+# much they can survive:
+#
+#   1. a handler for TERM/INT/HUP that restores, then dies the way it was
+#      asked to -- this covers everything that is catchable;
+#   2. a sidecar file holding the original bytes, written BEFORE the mutation
+#      and removed after the restore -- this covers SIGKILL and a power cut,
+#      which no handler can, by letting the NEXT run put the file back.
+#
+# A sidecar found at startup is not a warning to print and continue past: the
+# tool it names is, as far as this process can tell, still carrying somebody
+# else's mutation.
+SIDECAR_SUFFIX = '.uge_original'
+
+
+def _sidecar_for(tool: pathlib.Path) -> pathlib.Path:
+    return tool.with_name(tool.name + SIDECAR_SUFFIX)
+
+
+def _recover_orphans(tools_dir: pathlib.Path) -> list[str]:
+    """Restore any file a previous run was killed while mutating."""
+    recovered = []
+    for side in sorted(tools_dir.glob('*' + SIDECAR_SUFFIX)):
+        target = side.with_name(side.name[:-len(SIDECAR_SUFFIX)])
+        if not target.is_file():
+            side.unlink(missing_ok=True)
+            continue
+        original = side.read_bytes()
+        if target.read_bytes() != original:
+            target.write_bytes(original)
+            recovered.append(target.name)
+        side.unlink(missing_ok=True)
+    return recovered
+
+
+def _install_signal_restore() -> None:
+    """Restore on a catchable signal, then die as asked."""
+    def handler(signum, _frame):
+        _restore_all()
+        signal.signal(signum, signal.SIG_DFL)
+        import os
+        os.kill(os.getpid(), signum)
+    for nm in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        sig = getattr(signal, nm, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, handler)
+            except (ValueError, OSError):
+                pass  # not the main thread, or not supported here
+
 
 def _restore_all() -> None:
     """Put every file this process mutated back, whatever happened."""
@@ -115,78 +171,99 @@ def _restore_all() -> None:
         try:
             pathlib.Path(path).write_text(text, encoding='utf-8')
         finally:
+            _sidecar_for(pathlib.Path(path)).unlink(missing_ok=True)
             _PENDING.pop(path, None)
+
+
+def probe_many(tool: pathlib.Path, validator: pathlib.Path,
+               linenos: list[int], subjects: list[str]) -> list[dict]:
+    """Score several guards of one tool, taking the baseline ONCE.
+
+    The first version took the baseline per guard. Correct, and measured at
+    roughly twenty minutes a tool on this repository -- slow enough that the
+    triage it exists for could not finish. The baseline cannot change between
+    guards of the same tool, because every mutation is restored before the
+    next is written, so taking it once is the same measurement, and arm A7 of
+    the validator holds that to be true rather than assuming it. The CONTROL
+    is not what is amortized: it still refuses the whole batch when the
+    unmutated baseline does not reproduce.
+    """
+    if not subjects:
+        return [{'line': n, 'verdict': 'UNVERIFIED',
+                 'detail': 'no subject given; with nothing to judge every guard '
+                           'reads NO_EFFECT for a reason that is not about the guard'}
+                for n in linenos]
+    src = tool.read_text(encoding='utf-8')
+    root = tool.parent.parent
+
+    base = {}
+    for sub in subjects:
+        rc, out = _run([tool, sub], root)
+        if rc is None:
+            return [{'line': n, 'verdict': 'UNVERIFIED',
+                     'detail': 'the unmutated tool timed out on %s' % sub}
+                    for n in linenos]
+        base[sub] = (verdict_of(out), rc)
+    rcv_base, _ = _run([validator], root)
+    if rcv_base != 0:
+        return [{'line': n, 'verdict': 'UNVERIFIED',
+                 'detail': 'the validator exits %s here with NO mutation, so a red '
+                           'would not mean the guard was noticed' % rcv_base}
+                for n in linenos]
+
+    rows = []
+    for n in linenos:
+        mutated, cond = weaken_line(src, n)
+        if mutated is None:
+            rows.append({'line': n, 'verdict': 'UNVERIFIED', 'detail': cond})
+            continue
+        _PENDING[str(tool)] = src
+        side = _sidecar_for(tool)
+        try:
+            side.write_bytes(src.encode('utf-8'))
+            tool.write_text(mutated, encoding='utf-8')
+            changed, timed_out = [], None
+            for sub in subjects:
+                rc, out = _run([tool, sub], root)
+                if rc is None:
+                    timed_out = sub
+                    break
+                now = (verdict_of(out), rc)
+                if now != base[sub]:
+                    changed.append((sub, base[sub], now))
+            rcv = None if timed_out else _run([validator], root)[0]
+        finally:
+            tool.write_text(src, encoding='utf-8')
+            side.unlink(missing_ok=True)
+            _PENDING.pop(str(tool), None)
+            _clear_pycache(tool.parent)
+        if timed_out:
+            rows.append({'line': n, 'verdict': 'UNVERIFIED',
+                         'detail': 'the weakened tool timed out on %s' % timed_out})
+            continue
+        if not changed:
+            v, d = 'NO_EFFECT', ('verdict identical on %d subject(s); defence in '
+                                 'depth here, or unreached' % len(subjects))
+        elif rcv != 0:
+            v, d = 'SELF_EVIDENT', 'verdict changed and the validator went red (%s)' % rcv
+        else:
+            v, d = 'EFFECT', ('verdict changed on %d subject(s) and the validator '
+                              'stayed green' % len(changed))
+        rows.append({'line': n, 'cond': cond, 'verdict': v, 'detail': d,
+                     'changed': changed, 'validator_exit': rcv})
+    return rows
 
 
 def probe(tool: pathlib.Path, validator: pathlib.Path, lineno: int,
           subjects: list[str]) -> dict:
-    """Score one guard, mutating the tool IN PLACE and restoring it.
+    """Score one guard. A thin call into probe_many, deliberately.
 
-    In place, and not in a copy. The first version copied the tools into a
-    temporary directory, and the control below caught that several validators
-    here exit non-zero there with no mutation at all, because they resolve
-    their subject through a repository they can no longer see. Measuring in a
-    layout where the baseline does not reproduce is not measuring. So the
-    mutation happens where the tool actually lives, and `finally` puts it back
-    on every path out, including an interrupt.
+    This held its own copy of the baseline control and the restore until the
+    batch path was added, which made two copies of the same guard. The
+    validator said so rather than passing: its must-fail arms found each
+    anchor twice and refused to score. One copy now, in probe_many.
     """
-    if not subjects:
-        return {'line': lineno, 'verdict': 'UNVERIFIED',
-                'detail': 'no subject given; with nothing to judge every guard '
-                          'reads NO_EFFECT for a reason that is not about the guard'}
-    src = tool.read_text(encoding='utf-8')
-    mutated, cond = weaken_line(src, lineno)
-    if mutated is None:
-        return {'line': lineno, 'verdict': 'UNVERIFIED', 'detail': cond}
-
-    root = tool.parent.parent
-
-    # THE CONTROL. Unmutated, right here, both must reproduce first.
-    base = {}
-    for s in subjects:
-        rc, out = _run([tool, s], root)
-        if rc is None:
-            return {'line': lineno, 'verdict': 'UNVERIFIED',
-                    'detail': 'the unmutated tool timed out on %s' % s}
-        base[s] = (verdict_of(out), rc)
-    rcv_base, _ = _run([validator], root)
-    if rcv_base != 0:
-        return {'line': lineno, 'verdict': 'UNVERIFIED',
-                'detail': 'the validator exits %s here with NO mutation, so a red '
-                          'would not mean the guard was noticed' % rcv_base}
-
-    _PENDING[str(tool)] = src
-    try:
-        tool.write_text(mutated, encoding='utf-8')
-        changed = []
-        timed_out = None
-        for s in subjects:
-            rc, out = _run([tool, s], root)
-            if rc is None:
-                timed_out = s
-                break
-            now = (verdict_of(out), rc)
-            if now != base[s]:
-                changed.append((s, base[s], now))
-        rcv = None if timed_out else _run([validator], root)[0]
-    finally:
-        tool.write_text(src, encoding='utf-8')
-        _PENDING.pop(str(tool), None)
-        _clear_pycache(tool.parent)
-
-    if timed_out:
-        return {'line': lineno, 'verdict': 'UNVERIFIED',
-                'detail': 'the weakened tool timed out on %s' % timed_out}
-    if not changed:
-        v, detail = 'NO_EFFECT', ('verdict identical on %d subject(s); defence in '
-                                  'depth here, or unreached' % len(subjects))
-    elif rcv != 0:
-        v, detail = 'SELF_EVIDENT', 'verdict changed and the validator went red (%s)' % rcv
-    else:
-        v, detail = 'EFFECT', ('verdict changed on %d subject(s) and the validator '
-                               'stayed green' % len(changed))
-    return {'line': lineno, 'cond': cond, 'verdict': v, 'detail': detail,
-            'changed': changed, 'validator_exit': rcv}
+    return probe_many(tool, validator, [lineno], subjects)[0]
 
 
 def main(argv) -> int:
@@ -198,6 +275,7 @@ def main(argv) -> int:
               '[subject ...]' % pathlib.Path(argv[0]).name)
         print('  Nothing was measured, so this is not a pass.')
         return 2
+    _install_signal_restore()
     tool = pathlib.Path(rest[0]).resolve()
     subjects = rest[1:]
     validator = tool.with_name(tool.name.replace('.py', '_validate.py'))
@@ -208,10 +286,13 @@ def main(argv) -> int:
         print('UNVERIFIED: no validator beside %s; coverage cannot be scored '
               'against one that does not exist' % tool.name)
         return 2
+    for name in _recover_orphans(tool.parent):
+        print('RECOVERED: %s was left mutated by an earlier run and has been '
+              'restored from its sidecar before measuring' % name)
 
     try:
-        rows = [probe(tool, validator, int(a.split('=', 1)[1]), subjects)
-                for a in lines]
+        rows = probe_many(tool, validator,
+                          [int(a.split('=', 1)[1]) for a in lines], subjects)
     except BaseException:
         _restore_all()
         raise
