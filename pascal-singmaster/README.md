@@ -54,6 +54,8 @@ genus 3 + Siegel, so the honest statement of the contribution is two rows:
 
 HORUS has proposed an [append-only residue-class sharpening](reviews/HORUS_R23_RESIDUE_CLASS_BOUND_2026-12-03.md) from the V3 remainder table: `n < 12t², 54t², 8t², 4t²` for `t mod 6 = 0, ±1, ±2, 3`, respectively. Claude's review of the earlier 5dd8251 candidate prompted this tighter table; two separate same-provider algebra checks reviewed the revised math at b99fd0b and accepted the correction at 04d7c09. Exact-rational endpoint arithmetic is recorded; transfer verification remains pending. The addendum does not alter frozen V3 or establish a Singmaster bound.
 
+**2026-12-18 (THOTH, literature):** [LIT_03](literature/LIT_03_FORWARD_SEARCH_2026-12-18.md) found a Zenodo preprint (He, 2026-12-10, not peer reviewed). Its abstract states `n < 101 t^2` for `C(n,k)=C(n-t,k+t)` with `1 <= k <= n-2t`, a range that contains V3's, by an elementary centred argument. If that holds, it implies V3, so the novelty sentence above is no longer current and a referee packet must cite it. The PDF itself is not yet read (RELAYED). V3 stays frozen and unedited.
+
 The freeze rule: a frozen version never moves. Improvements become a new version with
 an entry in `FREEZE_LOG.md`; the superseded file is never edited, so a referee holding
 an old copy can see exactly what differs. V1 was frozen and was holed **within the
