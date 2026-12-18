@@ -378,6 +378,20 @@ jobs:
       - name: the uncovered-guard effect probe must itself discriminate
         run: python3 tools/uncovered_guard_effect_validate.py
 
+      # Added after a guard reached live main pinned shut by an accident of
+      # tooling -- check_rerun_stability.py:206, `if (nondet) and False:` --
+      # and all twenty-three validators here stayed green over it. This is the
+      # one step in the gate that would have gone red.
+      - name: no guard in the repository may stand switched off
+        run: python3 tools/no_disabled_guards.py tools
+
+      - name: the disabled-guard detector must itself discriminate
+        run: python3 tools/no_disabled_guards_validate.py
+
+      # Arrived on main from another seat's merge and nothing ran it.
+      - name: the condition-attribution checker must itself discriminate
+        run: python3 tools/condition_attribution_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
