@@ -13,7 +13,8 @@ Each mutant is anchored on exact source text; an anchor that does not occur exac
 stops the run as UNVERIFIED (exit 2), so a later edit cannot silently make an arm inert.
 
 EXIT. 0 if the unmutated tool passes the validator and every mutant fails it on at least one
-arm that does not go through the CLI. 1 if any mutant survives (the validator does not pin that
+arm that also fails on the split copy (c0954: the same arm must kill the real mutant and the
+mutant below the CLI). 1 if any mutant survives (the validator does not pin that
 guard), is killed by CLI arms only (c0754, after HORUS's review of #584: a guard pinned only
 through argument handling loses its cover if that handling changes), or the unmutated tool
 fails. 2 if an anchor is missing. Output names only arms, never times or paths, so the log re-derives.
@@ -29,6 +30,13 @@ by CLI arms only, whatever the arms are called. It also works on a validator tha
 nothing about this check (main's validator before c0754 stays red: M4). Two controls guard the
 split itself: with the original on both sides it must stay green (the wrapper is harmless),
 and with M1 on the CLI side only it must go red (the CLI really executes the `__main__` side).
+
+INTERSECT THE ARMS (c0954, after ARGO's review of #605). Until c0954 a mutant counted as killed
+below the CLI when the split copy left the validator red at all. ARGO added one arm comparing the
+CLI with the imported `pairs()`: on the real mutant both sides are mutated and agree, so the arm
+passes; on the split copy they disagree, so it goes red and the check said KILLED with no arm
+tagged below the CLI. Now only arms red on BOTH the real mutant and the split copy count. Arms
+red on the split only are printed and not counted.
 
     python3 -I tools/condition_attribution_mutation_check.py
 
@@ -107,11 +115,18 @@ with tempfile.TemporaryDirectory() as d:
         survived = rc == 0
         m.write_text(split(src, mutated))
         rc_below, failed_below = validate(m)
-        cli_only = not survived and rc_below == 0
+        # c0954 (ARGO's review of #605): an arm counts as a below-CLI kill only if it ALSO
+        # kills the real mutant. The split copy can create disagreements the real mutant never
+        # has (an arm comparing the CLI with the imported module), so "the split went red" is
+        # not enough: intersect the arms.
+        killers_below = set(failed) & set(failed_below)
+        cli_only = not survived and not killers_below
         bad += survived or cli_only
         print("%s: validator rc=%d, below-CLI rc=%d -> %s" % (label, rc, rc_below, "SURVIVED (guard unpinned)" if survived
                                              else "KILLED BY CLI ARMS ONLY" if cli_only else "KILLED"))
         for f in failed:
-            print("    red arm%s: %s" % (" (below CLI)" if f in failed_below else "", f))
+            print("    red arm%s: %s" % (" (below CLI)" if f in killers_below else "", f))
+        for f in sorted(set(failed_below) - set(failed)):
+            print("    red on the split only (not counted, the real mutant passes it): %s" % f)
 print("RESULT=%s survivors_or_errors=%d" % ("ALL_KILLED" if bad == 0 else "FAIL", bad))
 sys.exit(1 if bad else 0)
