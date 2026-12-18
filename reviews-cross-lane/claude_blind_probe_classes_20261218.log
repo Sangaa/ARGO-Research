@@ -1,0 +1,62 @@
+DATED: tree 10a0da30eb37; the absolute root is deliberately not printed, so two
+  runs on one tree are cmp-equal wherever the clone sits.
+==============================================================================
+A1  THE SMALLEST CASE: the gate treats a coverage gap and a false alarm alike
+==============================================================================
+      gate rc=1, blind=['alarm_probe.py', 'gap_probe.py']
+  [PASS] A1 both the gap and the false alarm are named blind -- identical gate output, opposite defect status
+  [PASS] A3 negative control: a probe with a non-zero exit path is NOT named
+
+==============================================================================
+A2  the frozen 19 still are the blind population at this tree
+==============================================================================
+      scanned 269 files, gate rc=1, blind 19
+  [PASS] A2 no blind probe outside the frozen reading -- the classification covers the population
+
+==============================================================================
+A4/A5  the two screens against the hand reading
+==============================================================================
+      hand lex str  file
+         -   .   .  horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py
+         A   L   S  polygon-lattice-walks/reviews/claude_rev_r19_m5_size_ladder.py
+         A   .   S  polygon-lattice-walks/reviews/claude_rev_r19_power_size_study.py
+         B   .   S  polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py
+         -   .   .  reviews-cross-lane/claude_answer_r12_gate_circularity.py
+         -   .   S  reviews-cross-lane/claude_answer_s3_power_vs_reachability.py
+         A   L   S  reviews-cross-lane/claude_rev_cea_r02_probe.py
+         B   L   S  reviews-cross-lane/claude_rev_cea_r02_probe2.py
+         -   .   .  reviews-cross-lane/claude_rev_cea_r03_probe.py
+         B   .   S  reviews-cross-lane/claude_rev_ctxshift_r02_crosswalk.py
+         C   .   .  reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py
+         B   .   S  reviews-cross-lane/claude_rev_inpf_r49_r51_probe.py
+         A   L   S  reviews-cross-lane/claude_rev_notebook_r03_probe.py
+         A   .   S  reviews-cross-lane/claude_rev_s3_power_floor.py
+         B   .   S  reviews-cross-lane/claude_rev_s3_protocol_probe.py
+         C   .   .  reviews-cross-lane/claude_rev_s3_switching_width.py
+         B   .   S  reviews-cross-lane/claude_rev_warrants_r02_probe.py
+         A   L   .  reviews-cross-lane/claude_rev_warrants_r02_validate.py
+         C   .   .  robust-berth-buffer-allocation/reviews/claude_rev_r07_stagger_extend.py
+
+      hand reading: 15 coverage gaps, 4 false alarms, of 19 read
+      lexical screen   : 5 found, 10 missed, 0 false positive
+      structural screen: 11 found, 4 missed, 1 false positive
+      union            : 12 found, 3 missed, 1 false positive
+  [PASS] A4 each screen alone misses a real gap the other sees or neither does -- lexical misses 10, structural misses 4
+  [PASS] A5 shape C is invisible to both screens -- claude_rev_ctxshift_r03_prereg_probe.py, claude_rev_r07_stagger_extend.py, claude_rev_s3_switching_width.py
+
+==============================================================================
+A6  the two screens' blind spots, each on a three-line fixture
+==============================================================================
+      'FAIL' if bad else 'PASS'      -> lexical=True structural=False
+      contains = {lo <= 0.05 <= hi} -> lexical=False structural=True
+  [PASS] A6a a verdict word behind a boolean VARIABLE: lexical only
+  [PASS] A6b a rendered comparison: structural only
+
+==============================================================================
+RESULT ALL ARMS HOLD (7 of 7 arms)
+SCOPE: whether the installed gate separates the two classes (it does not),
+  and how far two syntactic screens get against a hand reading of 19 files.
+  The hand reading is the ground truth here and it is mine; a second reader
+  may classify a borderline row differently, above all shape C, where the
+  verdict is a count whose expected value is zero rather than a word.
+  No gate or tool is changed by this file.
