@@ -1,0 +1,13 @@
+SUBJECTS 6 of 6 at their pinned sha256
+A0 AS_FROZEN | rc 0, (8 of 8), red none | no mutation (harness control)
+A1 AS_FROZEN | rc 2, no RESULT line, red none | one newline added to the pinned R16 probe.py
+A2 AS_FROZEN | rc 2, no RESULT line, red none | one newline added to the pinned R19 script
+A3 AS_FROZEN | rc 1, (7 of 8), red ['C3'] | census empty-tree guard returns 0 instead of 2
+A4 AS_FROZEN | rc 2, no RESULT line, red none | census default root reverted to the working directory
+A4b AS_FROZEN | rc 1, (7 of 8), red ['C2'] | census resolves every root from the working directory (probe's text left in place)
+A5 AS_FROZEN | rc 1, (5 of 8), red ['C1', 'C2', 'M1'] | census exits 1 on a successful census
+A6 AS_FROZEN | rc 1, (7 of 8), red ['P1'] | one character added to line 5 of R16 probe.log
+A7 AS_FROZEN | rc 1, (7 of 8), red ['P3'] | one character added to the R19 log's first POST-GATE line
+A8 AS_FROZEN | rc 0, (8 of 8), red none | the probe still said: M2 AS_FROZEN | rc 1, stdout differs from log True | the probe's own M2 mutant made to exit before printing anything
+A9 AS_FROZEN | rc 0, 7 line(s), empty False, differs from the log True | the real M2 mutant run directly
+RESULT ALL_AS_FROZEN (11 of 11)
