@@ -1,0 +1,16 @@
+EXCLUDED mysterious-mirror-dialogue-trust/reviews (no Python file: not scanned, not counted, not a PASS)
+EXCLUDED rr-z-destructive-sensing/reviews (no Python file: not scanned, not counted, not a PASS)
+DATED CI-covered scope (tests tools): 181 file(s)
+DATED review population (12 root(s)): 259 file(s)
+S1 AS_FROZEN | rc 0, flags 0, empty roots none
+  U8 claude_rev_horus_recovery_r07_r08.py:154 | dominated by: except arm of a try whose try body holds a constant-false verdict
+  U8 claude_rev_horus_recovery_r07_r08.py:159 | dominated by: except arm of a try whose try body holds a constant-false verdict
+  U8 claude_rev_r12_removed_target_control.py:108 | dominated by: preceding refusal `if`
+  U8 claude_rev_r12_removed_target_control.py:105 | dominated by: preceding refusal `if`
+  U8 claude_rev_r12_removed_target_control.py:149 | dominated by: if with a non-constant test
+  U8 claude_rev_r27_exchange_trap.py:89 | dominated by: preceding refusal `if`
+  U8 claude_rev_blind_probe_census_20261215.py:133 | dominated by: preceding refusal `if`
+S2 AS_FROZEN | 7 flag(s), undominated none, gate rc 1 (1 iff it flagged), roots it could not read none
+S3 AS_FROZEN | rc 1, flags 1, dominators []
+S4 AS_FROZEN | rc 0, flags 0 -- the helper has no failure path, so the gate does not treat it as a verdict helper
+RESULT ALL_AS_FROZEN (4 of 4)
