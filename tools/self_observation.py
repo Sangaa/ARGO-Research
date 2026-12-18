@@ -78,7 +78,10 @@ def classify(claim, asserted_by, observed_by=None, declared=MEASURED,
 
     if not isinstance(observed_by, str) or not observed_by.strip():
         actual, why = UNAVAILABLE, 'no observer is named, so nothing was observed'
-    elif observed_by.strip() == asserted_by.strip():
+    elif observed_by.strip().casefold() == asserted_by.strip().casefold():
+        # Case-sensitive until 2026-12-18: observer MAAT against author `maat`
+        # was weighed as two parties and printed MEASURED (MAAT, Research #561;
+        # measured). Seat labels are written in both cases across this house.
         actual = SELF_REPORTED
         why = ('%s is both the observer and the author, so this is what the '
                'component says about itself' % asserted_by.strip())
@@ -212,7 +215,8 @@ def main(argv) -> int:
               % (argv[1], type(exc).__name__))
         return 2
     rows = data if isinstance(data, list) else [data]
-    asserted_by = argv[2] if len(argv) > 2 else 'unknown-component'
+
+    asserted_by = argv[2] if len(argv) > 2 else None
 
     # A verdict needs something to have been weighed. An empty file and a file
     # of records this tool could not read are both populations that gave it
@@ -221,6 +225,21 @@ def main(argv) -> int:
     if not rows:
         print('UNVERIFIED: %s held no record, so no provenance was weighed. '
               'This is not a clean result.' % argv[1])
+        return 2
+
+    # Until 2026-12-18 a missing author defaulted to 'unknown-component', which
+    # equals no real observer, so a self-report by any named seat was weighed
+    # against a placeholder and printed PASS with exit 0 (MAAT, Research #561
+    # tool test, routed to CLAUDE; measured). classify() already refuses a blank
+    # author -- "a record with no author cannot be weighed" -- and the CLI was
+    # inventing one past that refusal. A verdict needs the author to have been
+    # named, not supplied by this tool on the caller's behalf. The empty-population
+    # refusal above keeps its place: it needs no author to be true, and its
+    # validator arm calls this CLI without one.
+    if asserted_by is None or not str(asserted_by).strip():
+        print('UNVERIFIED: name the component that asserts these records, as the '
+              'second argument. Without it there is nobody to weigh the observer '
+              'against, and a self-report cannot be told from an independent one.')
         return 2
 
     over = 0
