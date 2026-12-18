@@ -1,0 +1,7 @@
+# MAAT run on PR #597 head 9f20d91a: python3 -I reviews-cross-lane/maat_probe_receipt_597_20261218.py experience-r05 experience-r05-receipt-delta ; exit 0
+BASE full suite: Ran 39 tests in 1.128s | OK
+M1 scope by paths only               KILLED | FAILED (failures=1)
+M3 eligible excludes selected        KILLED | FAILED (failures=1)
+M5 drop cardinality raise            SURVIVED | OK
+M6 returned_count = manifest size    KILLED | FAILED (failures=2)
+SYNTHETIC scope=LIBRARY_CARDS:3 library_revision=c4af1f49a60d decision=FOUND selected=maat-synthetic-never-in-library-20261218

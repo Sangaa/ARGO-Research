@@ -1,0 +1,38 @@
+# MAAT run, Research main 1e091529 (tool blob df3aad41 = #606 head c04025bf) and pre-fix tool blob 20848657 (main before merge f27096a3)
+# python3 -I reviews-cross-lane/maat_probe_guard_part_arms_606_20261218.py <tool>; lines containing SCOPE omitted
+##### old_gpa.py (20848657d66206cc6d6c1d6c4507ffee03aafe34)
+rc=1
+multiline_comment: tool_rc=0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped. | c_reported_covered=True -> FALSE_PASS
+    covered    subj.py:2 c  (validator exit 1)
+    RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+fstring: tool_rc=0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped. | c_reported_covered=True -> FALSE_PASS
+    covered    subj.py:2 c  (validator exit 1)
+    RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+not_prefix: tool_rc=0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped. | c_reported_covered=True -> FALSE_PASS
+    covered    subj.py:2 c  (validator exit 1)
+    RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+default_arg: tool_rc=0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped. | c_reported_covered=True -> FALSE_PASS
+    covered    subj.py:1 c  (validator exit 1)
+    RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+F1_original_control: tool_rc=0 | RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped. | c_reported_covered=True -> FALSE_PASS
+    covered    subj.py:2 c  (validator exit 1)
+    RESULT=EVERY_PART_COVERED over 5 part(s) of 2 guard(s); 0 uncovered, 0 skipped.
+RESULT FALSE_PASS_FOUND 5
+##### /home/claude/argo-research/tools/guard_part_arms.py (df3aad41a2ca7ca92a2fb4dd6ab6d926106b4a9f)
+rc=0
+multiline_comment: tool_rc=1 | RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped. | c_reported_covered=False -> ok
+    UNCOVERED  subj.py:2 c
+    RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped.
+fstring: tool_rc=1 | RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped. | c_reported_covered=False -> ok
+    UNCOVERED  subj.py:2 c
+    RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped.
+not_prefix: tool_rc=1 | RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped. | c_reported_covered=False -> ok
+    UNCOVERED  subj.py:2 c
+    RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped.
+default_arg: tool_rc=1 | RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped. | c_reported_covered=False -> ok
+    UNCOVERED  subj.py:1 c
+    RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped.
+F1_original_control: tool_rc=1 | RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped. | c_reported_covered=False -> ok
+    UNCOVERED  subj.py:2 c
+    RESULT=UNCOVERED_PARTS over 5 part(s) of 2 guard(s); 1 uncovered, 0 skipped.
+RESULT NO_FALSE_PASS 0
