@@ -39,6 +39,22 @@ CASES = [
     ('C12 an ordinary condition',       'if nondet:\n    pass\n', 0),
     ('C13 a non-empty string is not it','if "yes":\n    pass\n', 0),
     ('C14 `and` of two real names',     'if a and b:\n    pass\n', 0),
+    # F03-F05 and F09 are HERMUZ's four misses from the #578 tooltest. The
+    # cause was the same for all four: only the TOP-LEVEL BoolOp of a test
+    # was inspected, and match_case.guard was never read at all.
+    ('F03 nested, no parentheses',      'if a or b and False:\n    pass\n', 1),
+    ('F04 nested disjunction pinned',   'if a and (b or True):\n    pass\n', 1),
+    ('F05 nested inside a conditional', 'x = 1 if (a or (b and False)) else 2\n', 1),
+    ('F09 a match-case guard',          'match a:\n    case 1 if False:\n        pass\n', 1),
+    # The lambda rule, as three cases rather than one. A was briefly written
+    # down as a false positive and is not one: the lambda's OWN conditional is
+    # pinned, so that branch can never be taken. B is the case the rule exists
+    # for -- a pinned expression handed to a call is not a condition of this
+    # `if` and must stay clean.
+    ('L-A the lambda\'s own condition',  'f = lambda: 1 if x and False else 2\n', 1),
+    ('L-B pinned value passed to a call','if f(lambda: x and False):\n    pass\n', 0),
+    ('L-C outer if pinned, lambda incidental',
+     'if g(lambda: y) and False:\n    pass\n', 1),
 ]
 
 
@@ -126,8 +142,17 @@ def must_fail(rows) -> None:
          'and node.test.value in TRUTHY)', 'and False)',
          'while True:\n    break\n', 0),
         ('M2 the left-hand constant walk -> C5 must break',
-         'for v in test.values:', 'for v in test.values[1:]:',
+         'for v in op.values:', 'for v in op.values[1:]:',
          'if False and (x):\n    pass\n', 1),
+        ('M3 the nested BoolOp walk -> F03 must break',
+         'stack.extend(ast.iter_child_nodes(node))', 'pass',
+         'if a or b and False:\n    pass\n', 1),
+        ('M4 the match-case guard -> F09 must break',
+         'tests.append(node.guard)', 'pass',
+         'match a:\n    case 1 if False:\n        pass\n', 1),
+        ('M5 the lambda stop -> L-B must break',
+         'if isinstance(node, ast.Lambda):', 'if False:',
+         'if f(lambda: x and False):\n    pass\n', 0),
     ]
     for label, needle, repl, probe_src, want in cases:
         if src.count(needle) != 1:
