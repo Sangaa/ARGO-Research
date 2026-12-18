@@ -101,8 +101,22 @@ from pathlib import Path
 # does not carry is still read whole.
 EXT_ANY = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
 EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])'
+# The case class is [0-9a-fA-F], not [0-9a-f], and the difference is load-bearing on
+# exactly one line shape. #653 removed the widening on the measurement that it "has no
+# visible effect", and that measurement used a fixture with ONE name and ONE value --
+# where the paired form below reads the value through HEX64, which has always accepted
+# uppercase, so SHA256's own class never decided anything. The paired form is refused
+# when a line carries TWO names and TWO values, and SHA256 is then the only form that
+# reads such a line at all. So on `- a.py: <SHA>, b.py: <SHA>` in uppercase, main read
+# NOTHING: NO_CLAIMS rc 0 with a wrong pin on the line, and NO_CLAIMS instead of MATCH 2
+# with both pins right. Found by MAAT reviewing #653; her diagnosis of why the existing
+# arm could not see it is reproduced in W45/W46, which use two names for that reason.
+#
+# Widening is safe here only because the live path lowercases every value as it leaves
+# claims_on_line (#654). Before that it would have turned a correct uppercase pin into a
+# false MISMATCH, which is what #649 did by writing the normalisation into the dead copy.
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
-                    r'\s*[:=]\s*`?([0-9a-f]{64})`?')
+                    r'\s*[:=]\s*`?([0-9a-fA-F]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-fA-F]{40})`?')
 NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
 

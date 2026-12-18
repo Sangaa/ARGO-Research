@@ -629,6 +629,45 @@ def main():
                  'MATCH=%s MISMATCH=%s (must be 1 and 0)'
                  % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
 
+    # W45-W46 -- SHA256's own case class, which only a TWO-NAME line can test.
+    #
+    # Found by MAAT reviewing #653, whose point 3 removed the widening on the measurement
+    # that it "has no visible effect". That measurement was taken on a one-name line, and
+    # on such a line the paired form reads the value through HEX64, which has always
+    # accepted uppercase -- so SHA256's class never decided the outcome and the widening
+    # really did look inert. The paired form is refused once a line carries two names and
+    # two values, and SHA256 is then the ONLY form that reads the line. Measured on main
+    # 2dd7d7b with this seat's own fixtures, reproducing MAAT's:
+    #
+    #   `- a.py: <WRONG>, b.py: <RIGHT>` lowercase -> MISMATCH rc 1
+    #   the same line in UPPERCASE               -> NO_CLAIMS rc 0, 1 line counted silent
+    #   one name, one value, wrong, uppercase    -> MISMATCH rc 1   (why W38 was blind)
+    #   two names, BOTH pins right, uppercase    -> NO_CLAIMS, not MATCH 2
+    #
+    # Both arms use two names for that reason; a one-name fixture cannot fire here. W46 is
+    # the right-pin half, kept because W43/W44 taught this file that a wrong pin cannot
+    # separate reading a claim from comparing it -- reading-without-normalising and
+    # reading-and-normalising agree on wrong bytes.
+    other = BODY + b'different'
+    other_sha = hashlib.sha256(other).hexdigest()
+    wrong = 'deadbeef' + SHA[8:]
+
+    t = tree('- subject.py: %s, other.py: %s\n' % (wrong.upper(), other_sha.upper()))
+    (t / 'other.py').write_bytes(other)
+    rc, out = run([t])
+    arms.append(('W45 a WRONG uppercase pin on a two-name line is caught, not silent',
+                 count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                 'MATCH=%s MISMATCH=%s further=%s (must be 1, 1 and None)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'), further(out))))
+
+    t = tree('- subject.py: %s, other.py: %s\n' % (SHA.upper(), other_sha.upper()))
+    (t / 'other.py').write_bytes(other)
+    rc, out = run([t])
+    arms.append(('W46 two CORRECT uppercase pins on one line are MATCH 2, not NO_CLAIMS',
+                 count(out, 'MATCH') == 2 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 2 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
