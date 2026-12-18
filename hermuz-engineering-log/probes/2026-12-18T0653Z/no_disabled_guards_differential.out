@@ -1,0 +1,122 @@
+{
+ "P1_weaken_all_candidate_guards": {
+  "mutants": 1190,
+  "flagged_on_line": 1190,
+  "missed": []
+ },
+ "P2_fixtures": [
+  {
+   "id": "F01_top_and_false",
+   "scope": "IN",
+   "detected": true,
+   "why": "documented shape"
+  },
+  {
+   "id": "F02_weaken_shape",
+   "scope": "IN",
+   "detected": true,
+   "why": "weaken() output"
+  },
+  {
+   "id": "F03_bare_append_to_or",
+   "scope": "IN",
+   "detected": false,
+   "why": "` and False` appended without parentheses; binds to b only (HERMUZ v1 probe shape, 0453Z)"
+  },
+  {
+   "id": "F04_nested_or_true",
+   "scope": "IN",
+   "detected": false,
+   "why": "`or True` pins a nested disjunction open"
+  },
+  {
+   "id": "F05_nested_in_ifexp",
+   "scope": "IN",
+   "detected": false,
+   "why": "nested pin inside a conditional expression"
+  },
+  {
+   "id": "F06_while_bool",
+   "scope": "IN",
+   "detected": true,
+   "why": "while with a pinned BoolOp"
+  },
+  {
+   "id": "F07_comprehension",
+   "scope": "IN",
+   "detected": true,
+   "why": "documented: comprehension filters"
+  },
+  {
+   "id": "F08_left_constant",
+   "scope": "IN",
+   "detected": true,
+   "why": "documented: constant on the left"
+  },
+  {
+   "id": "F09_match_guard",
+   "scope": "IN?",
+   "detected": false,
+   "why": "a match-case guard is a judgement condition; not named in the docstring"
+  },
+  {
+   "id": "F10_assert",
+   "scope": "OUT",
+   "detected": false,
+   "why": "assert is tools/unfailable_assertions.py's job"
+  },
+  {
+   "id": "F11_assigned_verdict",
+   "scope": "OUT",
+   "detected": false,
+   "why": "verdict assigned then tested"
+  },
+  {
+   "id": "F12_not_true",
+   "scope": "OUT",
+   "detected": false,
+   "why": "UnaryOp, not a bare constant"
+  },
+  {
+   "id": "F13_empty_str",
+   "scope": "OUT",
+   "detected": false,
+   "why": "strings excluded on purpose"
+  },
+  {
+   "id": "F14_while_true_idiom",
+   "scope": "NOT_A_GUARD",
+   "detected": false,
+   "why": "documented exclusion"
+  },
+  {
+   "id": "F15_clean",
+   "scope": "NOT_A_GUARD",
+   "detected": false,
+   "why": "no constant"
+  },
+  {
+   "id": "F16_while_one",
+   "scope": "NOT_A_GUARD",
+   "detected": false,
+   "why": "1 is TRUTHY, excluded like while True"
+  }
+ ],
+ "P2_in_scope_misses": [
+  "F03_bare_append_to_or",
+  "F04_nested_or_true",
+  "F05_nested_in_ifexp",
+  "F09_match_guard"
+ ],
+ "P2_false_positives": [],
+ "P3_detector_mutants_vs_validator": {
+  "D1_drop_comprehension_arm": "KILLED",
+  "D2_drop_ifexp_arm": "KILLED",
+  "D3_drop_whole_constant_arm": "KILLED",
+  "D4_or_kill_set_falsey": "KILLED",
+  "D5_drop_unreadable_refusal": "KILLED",
+  "D6_drop_while_arm": "KILLED",
+  "D7_while_exclusion_too_wide": "KILLED",
+  "BASELINE_unmutated": "GREEN"
+ }
+}

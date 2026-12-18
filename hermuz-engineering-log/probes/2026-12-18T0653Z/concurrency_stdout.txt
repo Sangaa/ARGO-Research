@@ -1,0 +1,6 @@
+{"C1_red": true, "C2_red": true, "C3_red": true, "E1": true, "E2_as_designed": true, "E3": true, "E4": true}
+
+real	0m23.375s
+user	0m34.822s
+sys	0m4.591s
+مسارات /tmp في concurrency_result.json اتبدلت بـ<tmp> بعد التشغيل؛ مفيش قيمة تانية اتغيرت.

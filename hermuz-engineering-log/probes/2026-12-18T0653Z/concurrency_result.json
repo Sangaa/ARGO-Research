@@ -1,0 +1,560 @@
+{
+ "C1_inplace_torn_write_vs_E3": {
+  "pass": false,
+  "rounds": [
+   {
+    "examples": [
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)"
+    ],
+    "reads": {
+     "missing": 43446,
+     "ok": 5014,
+     "other": 0,
+     "torn": 1403
+    },
+    "writer_exits": [
+     0,
+     2
+    ]
+   },
+   {
+    "examples": [
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)"
+    ],
+    "reads": {
+     "missing": 39697,
+     "ok": 5019,
+     "other": 0,
+     "torn": 1367
+    },
+    "writer_exits": [
+     0
+    ]
+   },
+   {
+    "examples": [
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)"
+    ],
+    "reads": {
+     "missing": 42294,
+     "ok": 5452,
+     "other": 0,
+     "torn": 2839
+    },
+    "writer_exits": [
+     0,
+     2
+    ]
+   },
+   {
+    "examples": [
+     "Expecting value: line 1 column 1 (char 0)",
+     "Expecting value: line 1 column 1 (char 0)",
+     "Expecting value: line 1 column 1 (char 0)"
+    ],
+    "reads": {
+     "missing": 50600,
+     "ok": 5004,
+     "other": 0,
+     "torn": 1750
+    },
+    "writer_exits": [
+     0,
+     2
+    ]
+   },
+   {
+    "examples": [
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)",
+     "Unterminated string starting at: line 1 column 422 (char 421)"
+    ],
+    "reads": {
+     "missing": 49415,
+     "ok": 4611,
+     "other": 0,
+     "torn": 2267
+    },
+    "writer_exits": [
+     0,
+     2
+    ]
+   }
+  ]
+ },
+ "C2_no_file_exists_branch_vs_E1": {
+  "pass": false,
+  "rounds": [
+   {
+    "errors": [
+     "[Errno 17] File exists: '<tmp>/store0/.pending-1zbo1rvx' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-4y9c5pcp' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-au8dgm1v' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-be3wfe_0' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-clgr07ty' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-f__twjjv' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-iwfjhj7s' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-mlfzd9ba' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-n3bmlwhb' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-o33il_or' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-pm30l_sj' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-ru3lpioq' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-stoz948k' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-wv42is9h' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store0/.pending-zbo4xehi' -> '<tmp>"
+    ],
+    "exits": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [
+     "[Errno 17] File exists: '<tmp>/store1/.pending-00tz5mxt' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-302t8tce' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-coepv9dy' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-dhsgpcip' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-dt6adoqb' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-g6qdx82u' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-irvs22zz' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-ja5g395m' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-l_uoo6v3' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-n3tfvzbs' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-o4156i60' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-qnieli66' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-rgjn2cn1' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-s2jellms' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store1/.pending-tkapwe6h' -> '<tmp>"
+    ],
+    "exits": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [
+     "[Errno 17] File exists: '<tmp>/store2/.pending-0d_f1ja9' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-0pg6ryob' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-4c290w8r' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-4qph8dgr' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-76ubys0n' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-7j3wgx43' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-c93elb9_' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-d8_473wp' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-e44sq9i7' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-ebmmt_vb' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-if23_1lj' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-odj5b4rq' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-qqdahp_y' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-w801px2_' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store2/.pending-xhlfgq3l' -> '<tmp>"
+    ],
+    "exits": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [
+     "[Errno 17] File exists: '<tmp>/store3/.pending-01f14bxd' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-24wxhnx6' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-3kazevnf' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-50iajrvg' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-7i_091ah' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-_98ue7c6' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-bl7wm65k' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-dofxplvf' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-kps2hshs' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-mq6n3daa' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-s86y3s8k' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-slceysho' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-uxrcny3y' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-vo7f1wl3' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store3/.pending-wzsiy0lc' -> '<tmp>"
+    ],
+    "exits": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [
+     "[Errno 17] File exists: '<tmp>/store4/.pending-3jig1gx7' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-3z2k6x6p' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-93_w2l8e' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-fpup87wb' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-g6itzyl4' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-l0icnl06' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-lo996c0b' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-pzdqa2by' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-sw_yjb_1' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-v4ok11n6' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-v5zkebog' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-v7g3hub3' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-wcwojw2i' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-yikf5x02' -> '<tmp>",
+     "[Errno 17] File exists: '<tmp>/store4/.pending-yueu6q48' -> '<tmp>"
+    ],
+    "exits": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   }
+  ]
+ },
+ "C3_publish_before_pause_vs_E4": {
+  "after_kill": {
+   "n_pending": 1,
+   "n_records": 1
+  },
+  "after_resave": {
+   "n_pending": 1,
+   "n_records": 1
+  },
+  "kill_returncode": -9,
+  "pass": false,
+  "reached_before_link": true,
+  "resave_exit": 0
+ },
+ "E1_same_ledger_race": {
+  "pass": true,
+  "rounds": [
+   {
+    "errors": [],
+    "exits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [],
+    "exits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [],
+    "exits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [],
+    "exits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   },
+   {
+    "errors": [],
+    "exits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "keys": [
+     "6469a0630158cdd1071123ca8ca9024473081d1bd9df73b6507bfbe7fd2b25eb"
+    ],
+    "n_pending": 0,
+    "n_records": 1
+   }
+  ]
+ },
+ "E2_forks_one_parent": {
+  "children_loadable_exit0": 8,
+  "children_stored": 8,
+  "exits": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "parent": "66dda5a07aa3615ec0b8a4dbf7fb08ede21028df4b43079493f8bab2c755c912",
+  "pass_as_designed": true,
+  "silent_forks_of_one_parent": 8
+ },
+ "E3_readers_during_race": {
+  "pass": true,
+  "rounds": [
+   {
+    "examples": [],
+    "reads": {
+     "missing": 39334,
+     "ok": 7189,
+     "other": 0,
+     "torn": 0
+    },
+    "writer_exits": [
+     0
+    ]
+   },
+   {
+    "examples": [],
+    "reads": {
+     "missing": 49303,
+     "ok": 5180,
+     "other": 0,
+     "torn": 0
+    },
+    "writer_exits": [
+     0
+    ]
+   },
+   {
+    "examples": [],
+    "reads": {
+     "missing": 33922,
+     "ok": 5389,
+     "other": 0,
+     "torn": 0
+    },
+    "writer_exits": [
+     0
+    ]
+   },
+   {
+    "examples": [],
+    "reads": {
+     "missing": 47321,
+     "ok": 5351,
+     "other": 0,
+     "torn": 0
+    },
+    "writer_exits": [
+     0
+    ]
+   },
+   {
+    "examples": [],
+    "reads": {
+     "missing": 49668,
+     "ok": 5035,
+     "other": 0,
+     "torn": 0
+    },
+    "writer_exits": [
+     0
+    ]
+   }
+  ]
+ },
+ "E4_sigkill_before_link": {
+  "after_kill": {
+   "n_pending": 1,
+   "n_records": 0
+  },
+  "after_resave": {
+   "n_pending": 1,
+   "n_records": 1
+  },
+  "kill_returncode": -9,
+  "pass": true,
+  "reached_before_link": true,
+  "resave_exit": 0
+ },
+ "summary": {
+  "C1_red": true,
+  "C2_red": true,
+  "C3_red": true,
+  "E1": true,
+  "E2_as_designed": true,
+  "E3": true,
+  "E4": true
+ }
+}
