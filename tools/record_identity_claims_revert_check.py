@@ -48,8 +48,11 @@ REVERTS = {
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
                        ['W32', 'W33']),
-    'revert_tilde': ("r'(?![A-Za-z0-9_~]|[.\\-][A-Za-z0-9_~])')\n",
-                     "r'(?![A-Za-z0-9_]|[.\\-][A-Za-z0-9_])')\n",
+    # Repointed 2026-12-18 when EXT was split into EXT_ANY + the boundary: the old
+    # literal stopped existing and this check REFUSED rather than quietly passing,
+    # which is the behaviour its exit 2 is for.
+    'revert_tilde': ("EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\\-][A-Za-z0-9_~])'\n",
+                     "EXT = EXT_ANY + r'(?![A-Za-z0-9_]|[.\\-][A-Za-z0-9_])'\n",
                      ['W33']),
     # The third change, found by this check disagreeing with its own first expectation:
     # W35 stayed green when `checked` alone was reverted, because the CLEAN_WITH_UNCHECKED
@@ -57,6 +60,11 @@ REVERTS = {
     'revert_branch': ("    if tally['UNRESOLVED'] or tally['MATCH_BY_CONTENT']:\n",
                       "    if tally['UNRESOLVED']:\n",
                       ['W35']),
+    # The fourth edit, added after MAAT found that #623 hid a line it did not fix:
+    # the silence counter back on NEAR, whose boundary it has no business carrying.
+    'revert_silence_gate': ("        if not (HEX64.search(line) and MENTION.search(line)):\n",
+                            "        if not (HEX64.search(line) and NEAR.search(line)):\n",
+                            ['W36', 'W37']),
 }
 src = (ROOT / TOOL).read_text(encoding='utf-8')
 bad = 0

@@ -60,7 +60,8 @@ it reaches any other -- including the harmless-looking ones.
 
     python3 -I record_identity_claims_validate.py
 """
-import hashlib, os, shutil, subprocess, sys, tempfile
+import hashlib
+import re, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +87,12 @@ def run(args):
     p = subprocess.run([sys.executable, '-I', str(TOOL)] + [str(a) for a in args],
                        capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
+
+
+def further(out):
+    """The silence counter's own number, or None when the run never printed it."""
+    m = re.search(r'^\s*(\d+) further line\(s\)', out, re.M)
+    return int(m.group(1)) if m else None
 
 
 def count(out, label):
@@ -507,6 +514,29 @@ def main():
                  and 'RESULT=CLEAN_WITH_UNCHECKED' in out, rc,
                  'MATCH=%s MATCH_BY_CONTENT=%s (must be 1 and 1)'
                  % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'))))
+
+    # W36-W37 -- the regression MAAT found in #623, which was this seat's own PR.
+    # unread_hex_lines gated on NEAR, so closing the `~` attachment hole also removed
+    # `notes.md~: <sha256>` from the SILENCE count: pre-#623 printed "1 further line",
+    # #623 printed "0". Visible-but-unread became invisible, which is the quiet
+    # direction. Measured across three blobs: 1 -> 0 -> 1. The counter now runs off
+    # MENTION, which keeps the extension and drops the attachment boundary.
+    #
+    # Both arms need a second, VALID claim in the record: with only the wrong one the
+    # run exits at NO_CLAIMS before the counter is ever printed, which is how the
+    # first attempt at this arm measured nothing and looked like agreement.
+    other = BODY + b'x'
+    for suffix, code in (('~', 'W36'), ('.bak', 'W37')):
+        t = tree('- subject.py: %s\n- subject.py%s: %s\n'
+                 % (hashlib.sha256(BODY).hexdigest(), suffix,
+                    hashlib.sha256(BODY).hexdigest()))
+        (t / ('subject.py' + suffix)).write_bytes(other)
+        rc, out = run([t])
+        arms.append(('%s a %s name with an unread value is still COUNTED as silence'
+                     % (code, suffix),
+                     count(out, 'MATCH') == 1 and further(out) == 1, rc,
+                     'MATCH=%s further=%s (must be 1 and 1, not 0)'
+                     % (count(out, 'MATCH'), further(out))))
 
     width = max(len(a[0]) for a in arms)
     inert = 0
