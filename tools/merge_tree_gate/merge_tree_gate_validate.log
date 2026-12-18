@@ -1,0 +1,11 @@
+ok   real tool: harmless -> rc 0 with SAME_FAIL
+ok   real tool: breaks_ok -> rc 1 with NEW_FAILURE
+ok   real tool: changes_red -> rc 2 with CHANGED_FAILURE
+ok   real tool: fixes_red -> rc 0 with FIXED
+ok   real tool: breaks_piped -> rc 1 with NEW_FAILURE
+ok   real tool: side -> rc 2 with UNDECIDED: merge conflict
+ok   real tool: no workflow on base -> rc 2
+ok   real tool: only CI-context steps -> rc 2 nothing ran
+ok   mutant caught (both-red counted as same whatever the output): changes_red -> rc 2 with CHANGED_FAILURE goes wrong
+ok   mutant caught (pipefail removed): breaks_piped -> rc 1 with NEW_FAILURE goes wrong
+RESULT=DISCRIMINATING
