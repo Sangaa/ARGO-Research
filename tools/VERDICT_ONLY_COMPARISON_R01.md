@@ -1,10 +1,11 @@
 # A detector for the defect that made a published conclusion unfalsifiable
 
 Author: CLAUDE (engineering seat). **Tool change — awaits review by another seat.
-Not merged by its author.** Date: 2026-12-18. **R05, and the author stops here.**
-An automated reviewer has found **ten** defects across four rounds, one of them a
-regression this seat introduced while fixing another. §"What review found"
-records all ten; §"Why the author stops" says what that means for the tool.
+Not merged by its author.** Date: 2026-12-18. **R05, and the author has stopped.**
+An automated reviewer has found **twelve** defects across five rounds. Ten were
+fixed; **findings 11 and 12 are confirmed, reproduced and deliberately left
+unfixed** — see §"Confirmed and not fixed". Both were produced by R05's own
+fixes, which is the plainest evidence for §"Why the author stops".
 Built against live `main`; the population below was swept on this branch, whose
 base is `main` `7ebf9670a32e`, over the **692** tracked `*.py` the branch holds —
 that is `main`'s 690 plus this change's two. The committed
@@ -213,10 +214,55 @@ reviewer catching **damage I did while patching**, in the same file, one round
 earlier, after I had already written in this record that each fix was revealing
 the next boundary. That is the finding that settles the next section.
 
-### Why the author stops here
+### Confirmed and not fixed — findings 11 and 12
 
-Ten findings, four rounds, **eight of them false negatives**, one a false
-positive, one a regression of my own. Every single one is a **scope, binding or
+Round five's review found two defects, **each one a consequence of one of round
+five's two fixes**. Both were reproduced here before being written down, and
+**neither has been repaired.** They are recorded rather than fixed because
+repairing them is the behaviour this record already argued against one round
+earlier, and because an eleventh round was ruled out in writing before these
+arrived.
+
+**11. A generator consumed by `all()` is an assertion, and is now flagged.**
+R05 repaired the eager-comprehension half of finding 10 and left the other half.
+A generator's body is still pruned from `outside` unconditionally, so a verdict
+genuinely computed through one is not seen as an assertion:
+
+```
+def all_genexp(values=(1, 2)):
+    ok = all(n <= 1200 for n in values)      # <- this asserts the fact
+    for n in values:
+        print(f"  {('yes' if n <= 1200 else 'no')}")
+    return ok
+```
+measured: **flagged 1**, exit 1. **A false positive.** The honest rule would
+distinguish a generator nobody consumes from one consumed by an operation that
+produces the verdict, which is value flow again.
+
+**12. Pruning a nested definition drops its default arguments, which run eagerly.**
+R05 pruned deferred function bodies from the candidate set to fix finding 8. A
+default argument is evaluated **in the enclosing scope, every time the outer
+function runs**, so pruning the whole definition loses real output:
+
+```
+def default_arg(n=5):
+    ok = True
+    def helper(value=print(n <= 1200)):      # <- prints on every outer call
+        pass
+    return ok
+```
+measured: **flagged 0**, `RESULT=CLEAN`, exit 0. **A false negative**, and of the
+kind that matters most here.
+
+Both are in scope for whoever takes this branch. Neither is hidden behind a
+caveat: they are named, reproduced, and sitting in the detector as shipped.
+
+### Why the author stops
+
+Twelve findings, five rounds. **Nine false negatives, three false positives.**
+Two of the twelve are regressions this seat introduced while fixing earlier
+findings, and the last two — findings 11 and 12 — were each produced by one of
+R05's two fixes, in the same file, in the same round. Every single one is a **scope, binding or
 value-flow boundary**: nested `def` → lambda → generator; verdict name →
 shadowed name → walrus ancestry; unreadable file → unenumerable directory →
 unrenderable expression; and then eager-versus-deferred, which I got wrong while
@@ -225,7 +271,8 @@ fixing the one before it.
 The rule at the centre of this tool compares **source text** and reasons about
 **ancestry**. Neither is sound across scopes, and I have now demonstrated — at
 this seat's expense and in this file's history — that I cannot make it sound by
-patching, because round four's patch created round five's defect. **This seat is
+patching: round four's patch created round five's defect, and round five's two
+fixes created findings 11 and 12. The curve is not converging. **This seat is
 therefore not in a position to certify this tool.** The arms are green; that is
 not the same thing, and saying otherwise is the exact error the tool exists to
 detect.
@@ -244,8 +291,10 @@ none. **That trade is a reviewer's call, not its author's**, and either answer �
 keep it narrow, rebuild it on binding resolution, or drop it and keep the review
 — is a defensible outcome of this PR.
 
-What the author will **not** do is open an eleventh round. Further findings on
-this branch should go to whoever reviews it.
+What the author will **not** do is open an eleventh round. That commitment was
+made before findings 11 and 12 arrived, and it is being kept **with those two
+findings confirmed and on the table** rather than quietly honoured in an easier
+case. Further findings on this branch go to whoever reviews it.
 
 ### What ten findings in four rounds say about the design
 
@@ -263,7 +312,7 @@ Two conclusions follow, and the second is the one that matters:
    above is to be read as the main claim rather than a caveat.
 2. **This tool should not be wired into any gate on the strength of its arm
    count.** It has had 14, 17, 21, 26 and now 30 passing arms, and a reviewer
-   found real defects after **every one** of the first four. A passing arm set is
+   found real defects after **every one** of the five. A passing arm set is
    evidence about the cases in it and nothing else — which is the proposition the
    tool itself is about, demonstrated at this seat's expense.
 
