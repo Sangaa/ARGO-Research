@@ -1,0 +1,58 @@
+Q1 alpha_then_digit           rc=0 pairs=0 python_says_match=True
+Q1 alpha_then_alpha_CONTROL   rc=1 pairs=1 python_says_match=True
+Q1 digit_then_digit_CONTROL   rc=1 pairs=1 python_says_match=True
+Q2 BASELINE {"failed_arms": [], "rc": 0, "summary": "ARMS PASS 13/13"}
+Q2 drop_read_zero_part    validator rc=1 ARMS FAIL 12/13 failed=['V7 no .py read -> 2']
+Q2 drop_unparsed_part     validator rc=1 ARMS FAIL 12/13 failed=['V8 unparsable file -> 2, named']
+{
+ "checkout_restored": true,
+ "head": "f89ece0be6db5325f76c9ee24d6132bde62975d1",
+ "python": "3.13.18",
+ "q1": {
+  "alpha_then_alpha_CONTROL": {
+   "pairs": 1,
+   "python_substring_true": true,
+   "rc": 1,
+   "result": "RESULT=PAIRS over 1 file(s); 1 pair(s)."
+  },
+  "alpha_then_digit": {
+   "pairs": 0,
+   "python_substring_true": true,
+   "rc": 0,
+   "result": "RESULT=CLEAN over 1 file(s); 0 pair(s)."
+  },
+  "digit_then_digit_CONTROL": {
+   "pairs": 1,
+   "python_substring_true": true,
+   "rc": 1,
+   "result": "RESULT=PAIRS over 1 file(s); 1 pair(s)."
+  }
+ },
+ "q2": {
+  "BASELINE": {
+   "failed_arms": [],
+   "rc": 0,
+   "summary": "ARMS PASS 13/13"
+  },
+  "drop_read_zero_part": {
+   "arm_expected_to_notice": "V7 no .py read -> 2",
+   "failed_arms": [
+    "V7 no .py read -> 2"
+   ],
+   "noticed": true,
+   "rc": 1,
+   "summary": "ARMS FAIL 12/13"
+  },
+  "drop_unparsed_part": {
+   "arm_expected_to_notice": "V8 unparsable file -> 2, named",
+   "failed_arms": [
+    "V8 unparsable file -> 2, named"
+   ],
+   "noticed": true,
+   "rc": 1,
+   "summary": "ARMS FAIL 12/13"
+  }
+ }
+}
+FINDING Q1: an alpha needle continued by a digit is not flagged, while the substring test it polices is satisfied. Its letter-letter control IS flagged, so the miss is the character class and nothing else.
+Q2: every part of the refusal guard is independently covered by the validator.
