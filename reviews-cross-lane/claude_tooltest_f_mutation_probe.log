@@ -1,0 +1,29 @@
+BASELINE unmutated suites -> test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:0
+[KILL ] M01 duplicates no longer invalidate -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M02 unexpected keys no longer invalidate -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M03 non-bool observations no longer invalidate -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M04 false positives no longer fail -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M05 false negatives no longer fail -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M06 infeasible plan no longer reported -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M07 missing observations no longer incomplete -- test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:1
+[ALIVE] M08 unmet observed-arm minimum no longer incomplete -- test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:0
+[KILL ] M09 observed positive arm minimum waived -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M10 declared negative arm minimum waived -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M11 non-bool expected label accepted -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M12 non-bool observation counted as truthy, not invalid -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M13 duplicate case key accepted -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[ALIVE] M14 duplicate requirement region accepted -- test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:0
+[KILL ] M15 region requiring neither arm accepted -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[ALIVE] M16 plan with no regions accepted -- test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:0
+[KILL ] M17 exit code always success -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M18 record_in always records a pass -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[KILL ] M19 duplicate observation keys not recorded -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:1
+[KILL ] M20 unexpected observation keys not recorded -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+[ALIVE] M21 case outside declared regions accepted -- test_claim_check_detection.py:0 test_claim_check_detection_scope_notes.py:0
+[KILL ] M22 observed negative arm minimum waived -- test_claim_check_detection.py:1 test_claim_check_detection_scope_notes.py:0
+
+applied=22 killed=18 survived=4 skipped=0
+  SURVIVOR M08 unmet observed-arm minimum no longer incomplete
+  SURVIVOR M14 duplicate requirement region accepted
+  SURVIVOR M16 plan with no regions accepted
+  SURVIVOR M21 case outside declared regions accepted
