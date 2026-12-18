@@ -13,7 +13,7 @@ FROZEN BEFORE THE RUN (committed before probe_r3.log exists)
 E1 (exact, integer path counts): p_1(0) = 0 and p_2(0) = 1/12; p_m(0) > 0 for
    2 <= m <= 12. So K = sup 16 M_{m/2} / p_m(0) is defined only for m >= 2
    (HORUS note 2). In R16's index every m = 2 nR >= 2, so the issue does not arise.
-E2 (exact rational arithmetic of the derivation chain, not data):
+E2 (exact rational arithmetic of the derivation chain, not data; r3b: evaluated as functions, see first-run log):
    Hoeffding coordinate tail exp(-x^2/(2a)); ||y|| >= r gives |y_i| >= r/2;
    r = ||k||/2; a = m/2; Gram Q = |z|^2 + |z'|^2 <= 3 ||k||^2.
    Expect: exponent coefficient on ||k||^2 per step-count = 1/(16 m);
@@ -69,14 +69,25 @@ def gram_q(a, b, c, d):
 
 
 def e2(mutate_index):
-    hoeff = F(1, 2)          # exp(-x^2 * hoeff / a)
-    coord = F(1, 4)          # x = r/2  -> x^2 = r^2/4
-    radius = F(1, 4)         # r = ||k||/2 -> r^2 = ||k||^2/4
-    per_a = hoeff * coord * radius          # coefficient of ||k||^2 / a
-    per_m = per_a / 2                       # a = m/2 -> coefficient of ||k||^2 / m
-    m_per_nR = 1 if mutate_index else 2     # m = 2 nR (correct) or m = nR (mix-up)
-    per_nR_norm = per_m / m_per_nR          # coefficient of ||k||^2 / nR
-    per_nR_q = per_nR_norm / 3              # ||k||^2 >= Q/3
+    # r3b (post hoc, after the first run): the chain is EVALUATED as functions of the
+    # variables, not by hand-moving coefficients. The frozen version divided by 2 when
+    # substituting a = m/2 into 1/a, which multiplies by 2 (probe_r3_first_run.log).
+    def tail(norm2, a):          # P(||S_a|| >= ||k||/2) exponent, Hoeffding + coordinate
+        r2 = norm2 / 4           # r = ||k||/2
+        x2 = r2 / 4              # x = r/2
+        return x2 / (2 * a)      # Hoeffding: exp(-x^2/(2a))
+
+    def step_index(norm2, m):    # n = m steps, a = m/2
+        return tail(norm2, F(m, 2))
+
+    def r16_index(q, nR):        # m = 2 nR steps (or nR under the mutation); ||k||^2 >= Q/3
+        m = nR if mutate_index else 2 * nR
+        return step_index(q / 3, m)
+
+    per_m = step_index(F(1), 1)
+    per_nR_q = r16_index(F(1), 1)
+    # proportional-to-1/index check, so the read-off is a coefficient, not one value
+    assert step_index(F(1), 7) * 7 == per_m and r16_index(F(1), 5) * 5 == per_nR_q
     # PSD: Q - ||k||^2 has 2x2 blocks [[1,1],[1,1]]; 3||k||^2 - Q has [[1,-1],[-1,1]]
     psd = all(d >= 0 and d * d - o * o >= 0 for d, o in ((1, 1), (1, -1)))
     return per_m, per_nR_q, psd
