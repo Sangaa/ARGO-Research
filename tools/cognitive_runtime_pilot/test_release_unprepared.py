@@ -68,5 +68,18 @@ class CompleteClockGuard(unittest.TestCase):
             r.complete(claim, {'exit': 0, 'stdout': '{"value": 9}', 'stderr': ''}, float('nan'))
         self.assertEqual(r.status('b'), 'RUNNING')
 
+class EffectClaimClockGuard(unittest.TestCase):
+    """SEMER's #608 review: without _effect_claim()'s clock check, prepare_effect(now=NaN) on an
+    expired claim writes an effect intent (NaN <= deadline is False, so the lease test passes)."""
+    def test_prepare_effect_refuses_nan_after_lease_expired(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
+        r = Runtime(Path(t.name) / 'db'); self.addCleanup(r.close)
+        r.enqueue('t', 'builder', 'append', {'effect_id': 'e1'})
+        claim = r.claim('builder', 10.0, ttl=5)
+        with self.assertRaises(ValueError):
+            r.prepare_effect(claim, 'e1', {'x': 1}, float('nan'))
+        n = r.db.execute("SELECT COUNT(*) FROM effect_intents WHERE task_id='t'").fetchone()[0]
+        self.assertEqual(n, 0)
+
 if __name__ == '__main__':
     unittest.main()
