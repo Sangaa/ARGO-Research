@@ -1,0 +1,30 @@
+candidates reaching the applicability layer (per-group limit 3): [["cross-seat-controls-ownership-and-verdict-20261216", "NOT_ASSESSED"], ["rejection-control-must-isolate-cause-20261216", "NOT_ASSESSED"], ["robust-berth-weighted-gap-costs-20261127-r03", "NOT_ASSESSED"], ["hash-input-must-match-persisted-representation-20261216", "NOT_ASSESSED"], ["port-channel-scheduling-candidate-independence-gate-20261128", "NOT_ASSESSED"]]
+A0   AS_FROZEN    one-token card judgment=NOT_ASSESSED; match-strength keys in entries=none
+     THOTH's on-topic cards among them: none
+A1   AS_FROZEN    judgment=REJECTED_REPORTED
+A2   AS_FROZEN    judgment=APPLICABILITY_REPORTED_NOT_VERIFIED (one matched token)
+A3   AS_FROZEN    mutant judgment=NOT_ASSESSED -> A2 check DETECTED
+     rank  1 score 5 SOURCE_ONLY      robust-berth-weighted-gap-costs-20261127-r03 ['log', 'order', 'scheduling']
+     rank  2 score 4 VERIFIED_BOUNDED hash-input-must-match-persisted-representation-20261216 ['log']
+     rank  3 score 4 VERIFIED_BOUNDED port-channel-scheduling-candidate-independence-gate-20261128 ['scheduling']
+     rank  4 score 4 SOURCE_ONLY      robust-berth-buffer-placement-20261127-r01 ['order', 'scheduling']
+     rank  5 score 4 SOURCE_ONLY      robust-berth-vessel-specific-caps-20261127-r02 ['order', 'scheduling']
+     rank  6 score 3 VERIFIED_BOUNDED container-retrieval-order-prior-art-gate-20261128 ['order']
+     rank  7 score 3 VERIFIED_BOUNDED lock-name-is-not-storage-object-identity-20261216 ['key', 'order', 'thread']
+     rank  8 score 3 SOURCE_ONLY      toto-audit-cadence-imperfect-detection-20261127-r36 ['scheduling']
+     rank  9 score 3 SOURCE_ONLY      toto-radial-moment-identification-20261127-r19 ['order']
+     rank 10 score 3 SOURCE_ONLY      toto-reconstruction-anchors-20261127-r22 ['order']
+     rank 11 score 2 VERIFIED_BOUNDED a-verdict-carries-the-conditions-that-produced-it-20261218 ['depends', 'log']
+     rank 12 score 2 UNRESOLVED       event-window-singularity-is-sample-specific-20261129 ['depends']
+     rank 13 score 2 VERIFIED_BOUNDED valid-log-chain-does-not-prove-logical-operation-uniqueness-20261216 ['log']
+     rank 14 score 1 SOURCE_ONLY      a-weakening-removes-the-part-its-precedence-binds-20261218 ['log']
+     rank 15 score 1 VERIFIED_BOUNDED an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218 ['depends']
+     rank 16 score 1 VERIFIED_BOUNDED arabic-queries-return-nothing-not-abstention-20261129 ['log']
+     rank 17 score 1 VERIFIED_BOUNDED ask-the-governing-question-not-the-repository-20261203 ['depends']
+     rank 18 score 1 USER_REPORTED    berth-release-event-boundary-channel-coupling-20261127-r06 ['order']
+     rank 19 score 1 UNRESOLVED       cross-seat-controls-ownership-and-verdict-20261216 ['thread']
+     rank 20 score 1 UNRESOLVED       date-only-interval-endpoints-reverse-the-lag-extrema-20261129 ['order']
+T5   AS_FROZEN    rule on R05 window (top 5): WEAK_MATCH
+T20  AS_FROZEN    rule on top 20: 7 lock-name-is-not-storage-object-identity-20261216 ['key', 'order', 'thread']
+     on-topic ranks (engine order, top 20): {"a-verdict-carries-the-conditions-that-produced-it-20261218": 11, "an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218": 15}
+RESULT ALL_AS_FROZEN (0 disagreements)
