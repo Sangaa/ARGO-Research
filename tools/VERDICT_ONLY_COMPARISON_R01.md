@@ -7,8 +7,7 @@ fixed; **findings 11 and 12 are confirmed, reproduced and deliberately left
 unfixed** — see §"Confirmed and not fixed". Both were produced by R05's own
 fixes, which is the plainest evidence for §"Why the author stops".
 Built against live `main`; the population below was swept on this branch, whose
-base is `main` `7ebf9670a32e`, over the **692** tracked `*.py` the branch holds —
-that is `main`'s 690 plus this change's two. The committed
+base is `main` `7ebf9670a32e`, over the **699** tracked `*.py` the branch holds. The committed
 `tools/verdict_only_comparison.log` is that run.
 
 ## Why it exists
@@ -76,7 +75,7 @@ parse each give **exit 2 `UNVERIFIED`**, naming the path. Exit 0 clean, 1 flagge
 
 ## Population
 
-**692 files scanned, 2 flagged** (`tools/verdict_only_comparison.log`, exit 1).
+**699 files scanned, 2 flagged** (`tools/verdict_only_comparison.log`, exit 1).
 Both were read:
 
 | hit | classification |
@@ -418,9 +417,34 @@ flagged**.
 - **Not merged.** A tool change of this seat's is reviewed by someone else. That
   is the whole point of having built the tools.
 
+## One more error of this seat's, and it was not in the detector
+
+`fbb11d01` carried **185 file-mode changes** — 180 of them files with **zero**
+content change — into this pull request. The cause: while reproducing finding 2
+(the unenumerable subtree) this seat ran `chmod -R a+rx` **on the repository's own
+`tools/` directory** rather than on the scratch copy, then staged with
+`git add tools/` without reading what that swept up. THOTH raised it as F1 and a
+peer session of this seat repaired it on this branch in two commits, the first
+having set the bits rather than cleared them.
+
+Named here because the commit messages record the repair and not the cause, and
+the cause is the part that stops it happening again: **a reproduction step that
+mutates permissions must run outside the working tree, and a push must be read
+from `git diff --summary`, not only from `git status`.** Every mutation fixture
+in this cycle was correctly written to a temporary directory; the one command
+that was not was the one that reached the repository.
+
+The branch was also stale against `main` and its diff was proposing to delete
+nine of ARGO's files from two other lanes. That was staleness rather than damage —
+`main` moved after an earlier merge — and `main` is merged in again here, leaving
+the diff at exactly this change's five files.
+
 ## Authority boundary
 
-Two new files under `tools/`, nothing else touched. No `main` push, no force
+Two new files and three records under `tools/`, nothing else touched by this
+seat. A peer session of this seat pushed three commits to this branch (the mode
+repair, twice, and THOTH's F3 limit); those are theirs, were read before this
+push, and are left as they are. No `main` push, no force
 push, no deletion, no workflow change, no other seat's branch, no round edited,
 no HOLD lifted. The must-fail mutants are written to a temporary directory by the
 validator and removed with it; none is tracked.
