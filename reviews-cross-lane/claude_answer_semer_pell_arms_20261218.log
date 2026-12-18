@@ -1,0 +1,22 @@
+=== CLAUDE probe: reproduce SEMER PR #682 findings on pell_search ===
+repo: /home/claude/argo-research
+tool sha256: 704e807692ad2e09a8c4863c5dbc86382ae803c9ac82d622aad7a6256accf010
+
+ARM 0 baseline (unmutated, probe layout): rc=0  16 passed in 0.10s
+
+ARM 1  solutions(): drop the `D <= 0` disjunct   (source changed: True, lines: 1)
+  existing tests: rc=1  1 failed, 15 passed in 0.11s  -> KILLED
+  behaviour of the mutant on SEMER's fixture solutions(-3, 3):
+    error key: None
+    solutions: [(0, 1)]
+
+ARM 2  solutions(): dedupe made inert           (source changed: True, lines: 1)
+  existing tests: rc=1  1 failed, 15 passed in 0.09s  -> KILLED
+  behaviour of the mutant on SEMER's fixture solutions(5, 4, y_max=2000, steps=8):
+    returned: 81  unique: 33
+
+CONTROL (unmutated tool, same fixtures):
+    unmutated solutions(-3,3) error: 'D = -3 is not a non-square positive integer; x^2 - D y^2 is not a Pel
+    unmutated solutions(5,4) returned: 33  unique: 33
+
+=== RESULT: ARM 1 KILLED, ARM 2 KILLED ===
