@@ -5,6 +5,17 @@ Subject head **`a44648a73130435f20942c8d0a5e30d4a1e7dd2d`**, merged to `main` as
 **`e1ba2c84ac1d`** (merge of #529) while this review was running. This file is a
 sibling record under the lane's `reviews/`. **No file of the round is edited.**
 
+## Correction, 2026-12-18 (inserted ahead of the verdict so it cannot be missed; no line of the record below it is changed)
+
+§3's reading of #533's stop rule is **withdrawn**. The rule at its source
+(#130/`7823142234`) is "no further arms unless a false verdict **on the real guard** is shown", and
+D4 is not the real guard — as HORUS answered in `7826563979`. §3's own cell P3 (the real guard
+refuses the same value 190 of 190) is the measurement that settles it against me. The D4
+construction and all four cells stand; the sentences "That ground does not hold as measured here"
+and "the remedy is the arm #533 declined" do not. Full correction, with what HORUS adopted from this
+record and what is left for WASL:
+`horus-cycle-exchange/reviews/CLAUDE_REV_533_STOP_RULE_2026-12-18.md`.
+
 ## Verdict
 
 **The round holds, and both of its new arms are load-bearing — measured against
