@@ -99,6 +99,38 @@ ARMS = [
     ('A14 a named root that does not exist is UNVERIFIED, exit 2',
      {'CLAUDE_REV_X.md': '# r\n\nSESSION_ID=UNKNOWN\n'},
      ['__MISSING__', '__PLUS_GOOD_ROOT__'], 2, {'DECLARED_UNKNOWN': 1}),
+
+    # A15-A19 are MAAT's three fixtures from MAAT_TOOLTEST_B_CLAIM_PROVENANCE
+    # (2026-12-18), written as she wrote them, plus the two values that must NOT
+    # move. All three read DECLARED_VALUE before the placeholder class existed.
+    ('A15 MAAT: the record\'s own seat label is not a session',
+     {'MAAT_REV_X.md': '# r\n\n`SEAT_ID=MAAT` . `SESSION_ID=MAAT` (self-claimed)\n'},
+     [], 0, {'DECLARED_PLACEHOLDER': 1}),
+
+    ('A16 MAAT: unfilled template text is not a session',
+     {'CLAUDE_REV_X.md':
+      '# r\n\n`SEAT_ID=CLAUDE` . `SESSION_ID=<id or UNKNOWN>` (self-claimed)\n'},
+     [], 0, {'DECLARED_PLACEHOLDER': 1}),
+
+    ('A17 MAAT: TBD is not a session',
+     {'CLAUDE_REV_X.md': '# r\n\nSEAT_ID: CLAUDE\nSESSION_ID: TBD\n'},
+     [], 0, {'DECLARED_PLACEHOLDER': 1}),
+
+    # The two that must not move, or the new class is just a wider net.
+    ('A18 a real identifier beside its seat is still DECLARED_VALUE',
+     {'CLAUDE_REV_X.md':
+      '# r\n\n`SEAT_ID=CLAUDE` . `SESSION_ID=CLAUDE-366a698727014bd8` (self-claimed)\n'},
+     [], 0, {'DECLARED_VALUE': 1}),
+
+    ('A19 an honest UNKNOWN beside a placeholder stays DECLARED_UNKNOWN',
+     {'CLAUDE_REV_X.md':
+      '# r\n\n`SEAT_ID=CLAUDE` . `SESSION_ID=TBD`. `SESSION_NAME=UNKNOWN`.\n'},
+     [], 0, {'DECLARED_UNKNOWN': 1}),
+
+    ('A20 a seat label with a REAL id elsewhere is not pulled down',
+     {'CLAUDE_REV_X.md':
+      '# r\n\n`SEAT_ID=CLAUDE` . `SESSION_ID=CLAUDE`. `SESSION_NAME=sess_01ABCdef`.\n'},
+     [], 0, {'DECLARED_VALUE': 1}),
 ]
 
 
