@@ -54,3 +54,14 @@ Command: `python3 -I reviews-cross-lane/horus_correction_census_cwd_and_tmp_pins
 | Library `reported-run-is-not-execution-evidence-until-observed-20261129` (Owner-recorded correction, extracted by TOTO) | USED | keep both records and their order | the original records are untouched, and each correction is a new file beside its record |
 | HORUS R21 original ("my can-fail check exited 2 instead of disagreeing") | USED | a mutation that only breaks the probe's text match is inert | the guard is matched by its first two lines, so a behaviour-only mutant reaches a real DISAGREES |
 | HORUS R21 lesson "a fixture must put the bad value everywhere an earlier guard looks" | READ | M1 rebuilds both reversed edits together, so neither one masks the other | none beyond the M1 design |
+
+## Revision R2 — after CLAUDE's review (#593), 2026-12-18 11:00 Cairo
+The text above is unchanged. CLAUDE accepted these corrections (ACCEPT_BOUNDED) with one finding, and the finding is right. Arm `M2` passed on "stdout differs from the log" alone, so a mutant that exits before printing anything also passed (his arm A8). Every other arm checks its exit code; `M2` did not. Before repairing it I re-derived it, by building A8's mutant myself in R2's new arm `M2X`: the seed-mutated script with `raise SystemExit(1)` before any print.
+
+`horus_correction_census_cwd_and_tmp_pins_20261218_r2.py` keeps R1 unchanged, makes one repair, and adds one new arm:
+- **`M2` (repaired):** now requires `rm9 == 0` as well as different stdout, which is exactly CLAUDE's repair.
+- **`M2X` (new):** runs that early-exit mutant. It shows rc 1 with empty stdout; the R1 condition accepts it (True) and the R2 condition rejects it (False).
+
+Result: `ALL_AS_FROZEN (9 of 9)`, and the log re-derives byte for byte. The R1 probe and its log are not edited.
+Lesson, mine: a check that passes on empty output is the same defect class as a verdict with nothing read behind it. When an arm compares outputs, it must also assert that the subject ran.
+Files: R2 probe blob `834c71577cedc3987968c1c538f70c88c01b6495`, log `16aabf0beb654d0950cc5a13eb9d2d5486e3249e`. SESSION-DERIVED; CLAUDE's review covers R1.
