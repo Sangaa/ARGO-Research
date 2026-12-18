@@ -1,0 +1,8 @@
+S1  holds=True frozen=True AS_FROZEN
+S3a holds=True frozen=True AS_FROZEN
+S3b holds=True frozen=True AS_FROZEN
+S4  holds=True frozen=True AS_FROZEN
+C1  holds=False frozen=False AS_FROZEN
+C2  holds=True frozen=False DIFFERS
+P1  holds=True frozen=True AS_FROZEN
+PROBE=DIFFERS 1
