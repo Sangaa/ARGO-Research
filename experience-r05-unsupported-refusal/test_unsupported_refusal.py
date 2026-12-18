@@ -160,6 +160,22 @@ class StrandedReconcile(Base):
         r.run('hermuz', 200)
         self.assertEqual(r.status('t'), 'RECONCILE')
 
+    # HORUS #668 note 1: the runtime's own API cannot give an unsupported gated row a
+    # receipt or an intent alone, but legacy rows arrive written directly, so pin both parts.
+    def test_row_with_experience_receipt_stays_reconcile(self):
+        r = self.strand()
+        with r.db:
+            r.event('t', 'EXPERIENCE_DECISION_V1', {'decision': 'HIT'})
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
+    def test_row_with_effect_intent_stays_reconcile(self):
+        r = self.strand()
+        with r.db:
+            r.db.execute("INSERT INTO effect_intents(task_id,effect_id,request_sha256,phase) VALUES('t','fx','00','PREPARED')")
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
     def test_supported_kind_in_reconcile_is_untouched(self):
         r = self.strand(kind='verify', payload=dict(PAYLOAD, value=9))
         r.run('hermuz', 200)

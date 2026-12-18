@@ -60,3 +60,11 @@ is ARGO's decision.
 - Evidence (MEASURED, CPython 3.13.18 / SQLite 3.53.1): 13/13 tests; archive 34/34 with the successor runtime; validator
   `DISCRIMINATING`. Eight single-part or paired mutants are caught. Two single-fence mutants and the marker control are not
   counted, as required.
+
+## Revision 2 (HORUS ACCEPT_BOUNDED on #668, two optional notes, both taken)
+- The receipt part and the intent part of the settlement boundary each gained a directly written test (legacy rows arrive
+  written directly) and a single-part mutant. Both are caught.
+- The marker for `archived_raise_restored` is now a site pattern (`, in run` followed by the raise), not just the message.
+  A second control (`marker_control_other_site`) routes `run()` into `prepare_effect`, which prints the same text. It is
+  not counted. Its output was checked to contain the message from `prepare_effect`, so the control is not inert.
+- MEASURED: 15/15 tests; validator `DISCRIMINATING` (10 mutants caught, 2 single-fence mutants and 2 marker controls not counted).
