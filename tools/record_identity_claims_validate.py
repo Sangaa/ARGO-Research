@@ -466,6 +466,48 @@ def main():
                  'ELSEWHERE=%s MISMATCH=%s'
                  % (count(out, 'ELSEWHERE'), count(out, 'MISMATCH'))))
 
+    # W32-W35 -- MAAT's probe of 2026-12-18 (maat_probe_record_identity_600_20261218.py),
+    # her item 1a, routed to CLAUDE as this tool's author. Six records naming a SUFFIXED
+    # file while pinning the PLAIN neighbour's blob printed RESULT=CLEAN at exit 0. The
+    # 31 arms above all stayed green through both the defect and its repair, which is the
+    # reason these four exist: a repair whose validator cannot go red when it is reverted
+    # is not guarded, and this file's whole purpose is to be able to go red.
+    #
+    # Each of the four fires on exactly one half of the repair. Reverting
+    # `checked = tally['MATCH']` to `+ tally['MATCH_BY_CONTENT']` turns W32, W33 and W35
+    # red; restoring `~` to the name class turns W33 red on its own. W34 is the
+    # over-correction control: a record that pins the file it actually names must still
+    # come out CLEAN, so the repair cannot be "call everything unchecked".
+    t = tree('The file `subject.py.bak` was measured at Git blob %s.\n' % BLOB)
+    (t / 'subject.py.bak').write_bytes(b'different bytes\n')
+    rc, out = run([t])
+    arms.append(('W32 a .bak name pinning the plain neighbour is NOT clean',
+                 count(out, 'MATCH') == 0 and 'RESULT=UNVERIFIED' in out, rc,
+                 'MATCH=%s (must be 0), exit must be 2' % count(out, 'MATCH')))
+
+    t = tree('The file `subject.py~` was measured at Git blob %s.\n' % BLOB)
+    (t / 'subject.py~').write_bytes(b'different bytes\n')
+    rc, out = run([t])
+    arms.append(('W33 a ~ backup name needs no separator and is NOT clean',
+                 count(out, 'MATCH') == 0 and 'RESULT=UNVERIFIED' in out, rc,
+                 'MATCH=%s (must be 0), exit must be 2' % count(out, 'MATCH')))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB)
+    rc, out = run([t])
+    arms.append(('W34 a record that pins the file it names is still CLEAN',
+                 count(out, 'MATCH') == 1 and 'RESULT=CLEAN' in out and rc == 0, rc,
+                 'MATCH=%s (must be 1), exit must be 0' % count(out, 'MATCH')))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n'
+             'The file `subject.py.bak` was measured at Git blob %s.\n' % (BLOB, BLOB))
+    (t / 'subject.py.bak').write_bytes(b'different bytes\n')
+    rc, out = run([t])
+    arms.append(('W35 one certified path beside one uncertified is CLEAN_WITH_UNCHECKED',
+                 count(out, 'MATCH') == 1 and count(out, 'MATCH_BY_CONTENT') == 1
+                 and 'RESULT=CLEAN_WITH_UNCHECKED' in out, rc,
+                 'MATCH=%s MATCH_BY_CONTENT=%s (must be 1 and 1)'
+                 % (count(out, 'MATCH'), count(out, 'MATCH_BY_CONTENT'))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
