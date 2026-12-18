@@ -1,0 +1,34 @@
+test_direct_complete_and_effect_cannot_bypass (test_engine_experience.Integration.test_direct_complete_and_effect_cannot_bypass) ... ok
+test_legacy_refusal_remains_bounded (test_engine_experience.Integration.test_legacy_refusal_remains_bounded) ... ok
+test_shared_run_empty (test_engine_experience.Integration.test_shared_run_empty) ... ok
+test_shared_run_hit (test_engine_experience.Integration.test_shared_run_hit) ... ok
+test_shared_run_selected_missing (test_engine_experience.Integration.test_shared_run_selected_missing) ... ok
+test_claim_content_is_bound_to_persisted_task (test_integrated.IntegratedRuntimeTests.test_claim_content_is_bound_to_persisted_task) ... ok
+test_concurrent_conflicting_payload_has_one_identity_winner (test_integrated.IntegratedRuntimeTests.test_concurrent_conflicting_payload_has_one_identity_winner) ... ok
+test_eight_concurrent_identical_enqueues_are_idempotent (test_integrated.IntegratedRuntimeTests.test_eight_concurrent_identical_enqueues_are_idempotent) ... ok
+test_expired_attempt_is_quarantined_and_other_work_continues (test_integrated.IntegratedRuntimeTests.test_expired_attempt_is_quarantined_and_other_work_continues) ... ok
+test_public_enqueue_cannot_reserve_internal_child_id (test_integrated.IntegratedRuntimeTests.test_public_enqueue_cannot_reserve_internal_child_id) ... ok
+test_real_worker_handoff_survives_database_reopen (test_integrated.IntegratedRuntimeTests.test_real_worker_handoff_survives_database_reopen) ... ok
+test_verify_accepts_only_exact_boolean_true (test_integrated.IntegratedRuntimeTests.test_verify_accepts_only_exact_boolean_true) ... ok
+test_crash_after_remote_effect_positive_observation_completes_once (test_recovery.EffectRecoveryTests.test_crash_after_remote_effect_positive_observation_completes_once) ... ok
+test_crash_before_dispatch_boundary_uses_persisted_prepared_proof (test_recovery.EffectRecoveryTests.test_crash_before_dispatch_boundary_uses_persisted_prepared_proof) ... ok
+test_retry_allowed_only_after_final_non_acceptance_proof (test_recovery.EffectRecoveryTests.test_retry_allowed_only_after_final_non_acceptance_proof) ... ok
+test_unknown_or_mismatched_observation_never_releases_task (test_recovery.EffectRecoveryTests.test_unknown_or_mismatched_observation_never_releases_task) ... ok
+test_lease_fence_full_identity_two_connections (test_recovery_delta.Delta.test_lease_fence_full_identity_two_connections) ... ok
+test_legacy_unbound_release_is_not_silently_promoted (test_recovery_delta.Delta.test_legacy_unbound_release_is_not_silently_promoted) ... ok
+test_new_marker_quarantines_after_final_release (test_recovery_delta.Delta.test_new_marker_quarantines_after_final_release) ... ok
+test_new_marker_quarantines_after_predispatch_release (test_recovery_delta.Delta.test_new_marker_quarantines_after_predispatch_release) ... ok
+test_repeated_undispatched_release_attempt_one (test_recovery_delta.Delta.test_repeated_undispatched_release_attempt_one) ... ok
+test_repeated_undispatched_release_attempt_zero (test_recovery_delta.Delta.test_repeated_undispatched_release_attempt_zero) ... ok
+test_stale_generation_no_third_attempt_until_fresh_release (test_recovery_delta.Delta.test_stale_generation_no_third_attempt_until_fresh_release) ... ok
+test_duplicate_identity (test_runtime.Tests.test_duplicate_identity) ... ok
+test_expired_claim_moves_to_reconcile_and_rejects_stale (test_runtime.Tests.test_expired_claim_moves_to_reconcile_and_rejects_stale) ... ok
+test_failure_not_success_and_other_task (test_runtime.Tests.test_failure_not_success_and_other_task) ... ok
+test_handoff_and_reopen (test_runtime.Tests.test_handoff_and_reopen) ... ok
+test_two_connections_no_duplicate_claim (test_runtime.Tests.test_two_connections_no_duplicate_claim) ... ok
+test_zero_exit_wrong_effect (test_runtime.Tests.test_zero_exit_wrong_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.656s
+
+OK
