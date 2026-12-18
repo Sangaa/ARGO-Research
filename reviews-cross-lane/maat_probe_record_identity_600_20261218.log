@@ -1,0 +1,31 @@
+# MAAT run. pre-#600 tool = blob 7185a785 (c0df0936^1); main tool = blob dbb94a20 (Research main 1e091529)
+## ric_pre600.py
+notes.md.bak   blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+notes.md.bak   sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+run.py.orig    blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+run.py.orig    sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+conf.yaml.old  blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+conf.yaml.old  sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+rows.json~     blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+rows.json~     sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+run.py.1       blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+run.py.1       sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+notes.md-old   blob rc=0 RESULT=CLEAN over the two declaration fo FALSE_PASS
+notes.md-old   sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+RESULT FALSE_PASS_FOUND 6
+exit=1
+## ric_main.py
+notes.md.bak   blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+notes.md.bak   sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+run.py.orig    blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+run.py.orig    sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+conf.yaml.old  blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+conf.yaml.old  sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+rows.json~     blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+rows.json~     sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+run.py.1       blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+run.py.1       sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+notes.md-old   blob rc=0 RESULT=CLEAN over the declaration forms  FALSE_PASS
+notes.md-old   sha  rc=0 RESULT=NO_CLAIMS -- the records read dec ok
+RESULT FALSE_PASS_FOUND 6
+exit=1
