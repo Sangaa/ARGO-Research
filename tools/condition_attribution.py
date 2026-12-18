@@ -20,11 +20,18 @@ WHAT IT ASKS. For each script with a same-stem committed `.log`:
      and nothing can be attributed (that is check_rerun_stability's finding).
   2. VARY ONE CONDITION AT A TIME, everything else held at the reference:
        HASHSEED  PYTHONHASHSEED = 1, 2, 4242   (set/dict-of-str iteration order)
-       TZ        TZ = Asia/Tokyo, Pacific/Kiritimati
+       TZ        TZ = Asia/Tokyo, Pacific/Kiritimati, Pacific/Pago_Pago
+                 (+9, +14, -11: with Kiritimati and Pago_Pago the local calendar
+                 date differs from UTC's for every UTC hour, so a script printing
+                 a local date is caught whenever the census runs)
        LOCALE    LC_ALL = C
        CWD       run from the parent of the copy, with the script path absolute
      A condition is NAMED for a script when at least one of its variants changes
-     stdout compared with the baseline.
+     stdout compared with the baseline, or fails where the baseline did not, AND
+     the difference survives a confirmation: the baseline is run once more and
+     must still print the first baseline's bytes. If it does not, the script
+     drifted on its own (a counter, a cache, a race) and is NONDETERMINISTIC;
+     the difference is never charged to whichever variant happened to run first.
   3. Record separately whether the baseline equals the committed log, because a
      log written under a different condition reproduces only under it.
 
@@ -53,7 +60,19 @@ NONDETERMINISTIC. 2 (UNVERIFIED) if nothing was scanned, a named root does not
 exist or contributed no script/log pair, or any baseline failed. A verdict needs
 something to have been read. Precedence: 2 > 1 > 0.
 
-    python3 -I tools/condition_attribution.py [--timeout S] PATH [PATH ...]
+    python3 -I tools/condition_attribution.py [--timeout S] [--arg A ...] PATH [PATH ...]
+
+ARGUMENTS. By default each subject runs with no argument, so `log=` compares the
+committed log with a no-argument run. A log written by a run with arguments (its
+own COMMAND line may say so) is then not comparable, and `log=DIFFERS` there says
+nothing. `--arg A` (repeatable) passes A to every subject in this invocation; use
+it on one subject at a time, as with check_logs_reproduce.py --probe-arg.
+
+REVISIONS. 2026-12-18 c0654, after reviews by HORUS (tool test), ARGO and CLAUDE on
+Research #572: a western TZ variant (ARGO), a baseline confirmation before any
+attribution (CLAUDE), `--arg` (CLAUDE), and validator fixtures for four refusals
+that no fixture pinned (HORUS). Census rows deposited before this revision were
+produced by blob 41f790b1.
 
 Author: THOTH (executor Claude Opus, Claude Code cloud), 2026-12-18. Unreviewed
 on first deposit.
@@ -70,6 +89,7 @@ VARIANTS = (
     ("HASHSEED", {"PYTHONHASHSEED": "4242"}),
     ("TZ", {"TZ": "Asia/Tokyo"}),
     ("TZ", {"TZ": "Pacific/Kiritimati"}),
+    ("TZ", {"TZ": "Pacific/Pago_Pago"}),
     ("LOCALE", {"LC_ALL": "C"}),
     ("CWD", None),
 )
@@ -111,7 +131,7 @@ def _git_root(path):
     return pathlib.Path(r.stdout.strip()) if r.returncode == 0 else None
 
 
-def run(script, overrides, cwd_parent, timeout):
+def run(script, overrides, cwd_parent, timeout, args=()):
     env = {k: v for k, v in os.environ.items() if k not in STRIP}
     env.update(REFERENCE)
     if overrides:
@@ -119,7 +139,7 @@ def run(script, overrides, cwd_parent, timeout):
     target = script.resolve()
     cwd = target.parent.parent if cwd_parent else target.parent
     try:
-        r = subprocess.run([sys.executable, "-B", str(target)], cwd=str(cwd), env=env,
+        r = subprocess.run([sys.executable, "-B", str(target), *args], cwd=str(cwd), env=env,
                            capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return None, "timed out"
@@ -130,20 +150,27 @@ def run(script, overrides, cwd_parent, timeout):
     return r.stdout, None
 
 
-def attribute(script, timeout):
+def attribute(script, timeout, args=()):
     root = _git_root(script.resolve().parent)
     before = _tree_state(root)
     try:
-        base, err = run(script, None, False, timeout)
+        base, err = run(script, None, False, timeout, args)
         if err:
             return "UNVERIFIED", [], "baseline " + err, None
-        again, err = run(script, None, False, timeout)
+        again, err = run(script, None, False, timeout, args)
         if err or again != base:
             return "NONDETERMINISTIC", [], "baseline disagrees with itself" if not err else "rerun " + err, None
         named, notes, timed_out = [], [], False
         for name, ov in VARIANTS:
-            out, err = run(script, ov, ov is None, timeout)
+            out, err = run(script, ov, ov is None, timeout, args)
             label = name + (("=" + list(ov.values())[0]) if ov else "")
+            if err != "timed out" and (err or out != base):
+                # Confirm before charging a condition: two agreeing baseline runs do not
+                # rule out drift that starts on the third run (CLAUDE, review of #572).
+                third, terr = run(script, None, False, timeout, args)
+                if terr or third != base:
+                    return ("NONDETERMINISTIC", [], "baseline drifted: after %s differed, a further baseline "
+                            "run %s; no attribution" % (label, terr or "printed other bytes"), None)
             if err == "timed out":
                 # A variant that only ran out of time says nothing about the condition: the
                 # census of 2026-12-18 first named HASHSEED for a 19-second study whose variants
@@ -173,11 +200,19 @@ def attribute(script, timeout):
 def main(argv):
     timeout = 60.0
     args = list(argv)
-    if args[:1] == ["--timeout"]:
-        timeout = float(args[1])
+    passthrough = []
+    while args[:1] in (["--timeout"], ["--arg"]):
+        if len(args) < 2:
+            print("usage: condition_attribution.py [--timeout S] [--arg A ...] PATH [PATH ...]")
+            print("RESULT=UNVERIFIED (%s needs a value)" % args[0])
+            return 2
+        if args[0] == "--timeout":
+            timeout = float(args[1])
+        else:
+            passthrough.append(args[1])
         args = args[2:]
     if not args:
-        print("usage: condition_attribution.py [--timeout S] PATH [PATH ...]")
+        print("usage: condition_attribution.py [--timeout S] [--arg A ...] PATH [PATH ...]")
         print("RESULT=UNVERIFIED (no path named)")
         return 2
     scripts, bad_roots = pairs(args)
@@ -186,7 +221,7 @@ def main(argv):
     for root, why in bad_roots:
         print("UNVERIFIED root %s: %s" % (root, why))
     for s in scripts:
-        verdict, named, note, log_match = attribute(s, timeout)
+        verdict, named, note, log_match = attribute(s, timeout, passthrough)
         counts[verdict] += 1
         for n in named:
             by_condition[n] = by_condition.get(n, 0) + 1
@@ -199,9 +234,12 @@ def main(argv):
           "%d NONDETERMINISTIC, %d UNVERIFIED" % (total, counts["INVARIANT"], counts["CONDITION_BOUND"],
                                                     counts["NONDETERMINISTIC"], counts["UNVERIFIED"]))
     print("conditions named: " + (", ".join("%s=%d" % kv for kv in sorted(by_condition.items())) or "none"))
-    print("SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati), LC_ALL=C and the "
-          "working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8. INVARIANT means "
-          "not moved by these sampled values, never independence.")
+    print("SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati, Pacific/Pago_Pago), "
+          "LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8; "
+          "a difference counts only if a further baseline run still agrees. INVARIANT means not moved by these "
+          "sampled values, never independence.")
+    if passthrough:
+        print("ARGS: every subject ran with arguments %r" % (passthrough,))
     if total == 0 or bad_roots or counts["UNVERIFIED"]:
         print("RESULT=UNVERIFIED")
         return 2
