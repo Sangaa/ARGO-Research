@@ -1,0 +1,18 @@
+B0_baseline: AS_FROZEN {'rc': 0, 'fails': []} -- unmutated suite
+V0_validator: AS_FROZEN {'rc': 0, 'has': 'VALIDATOR=DISCRIMINATING'} -- HERMUZ validator on the subject
+V1_validator_can_fail: AS_FROZEN {'rc': 1, 'has': 'stranded_settlement_not_called: SURVIVED'} -- validator with the dead-worker test removed (renamed, not crashed)
+P1_decision_part: AS_FROZEN {'rc': 0, 'fails': []} -- stranded boundary: receipt part removed
+P2_intents_part: AS_FROZEN {'rc': 0, 'fails': []} -- stranded boundary: effect-intent part removed
+P3_effect_part: AS_FROZEN {'rc': 1, 'fails': [('test_row_with_effect_event_stays_reconcile', 'FAIL')]} -- stranded boundary: EFFECT_% part removed
+P4_dispatch_part: AS_FROZEN {'rc': 1, 'fails': [('test_row_with_dispatch_marker_stays_reconcile', 'FAIL')]} -- stranded boundary: dispatch-marker part removed
+K1_marker_part: AS_FROZEN {'rc': 1, 'fails': [('test_unmarked_payload_in_reconcile_is_untouched', 'FAIL')]} -- kind filter: "not gated" part removed
+K2_supported_part: AS_FROZEN {'rc': 1, 'fails': [('test_supported_kind_in_reconcile_is_untouched', 'FAIL')]} -- kind filter: "supported kind" part removed
+S1_seat_filter: AS_FROZEN {'rc': 1, 'fails': [('test_other_seat_row_is_untouched', 'FAIL')]} -- settlement seat filter removed
+D1_proposed_on_subject: AS_FROZEN {'rc': 0, 'fails': []} -- proposed tests on the unmutated subject
+D2_proposed_vs_P1: AS_FROZEN {'rc': 1, 'fails': [('test_row_with_receipt_only_stays_reconcile', 'FAIL')]} -- proposed tests against P1
+D3_proposed_vs_P2: AS_FROZEN {'rc': 1, 'fails': [('test_row_with_effect_intent_only_stays_reconcile', 'FAIL')]} -- proposed tests against P2
+M0_archived_raise: AS_FROZEN {'rc': 1, 'marker': True, 'site': True} -- the validator's archived_raise_restored mutant
+M1_other_site_same_text: AS_FROZEN {'rc': 1, 'marker': True, 'site': False} -- not the archived raise: run() routes to prepare_effect, which raises the same text
+M2_unrelated_crash: AS_FROZEN {'rc': 1, 'marker': False, 'site': False} -- the validator's own unrelated-crash control
+C1_crash_elsewhere: AS_FROZEN {'rc': 1, 'any_error': True} -- control: settlement crashes; must read as ERRORs, not as a caught part
+RESULT=ALL_AS_FROZEN 17/17
