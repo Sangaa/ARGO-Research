@@ -1,0 +1,6 @@
+line 103 orig: rc=1 status=VIOLATION violations=['REPEAT_WITHOUT_CONDITION_OR_METHOD_CHANGE', 'OUTCOME_WITHOUT_MATCHING_ATTEMPT']
+line 103 mut: rc=1 status=VIOLATION violations=['ATTEMPT_NOT_IN_ELIGIBLE_SNAPSHOT', 'OUTCOME_WITHOUT_MATCHING_ATTEMPT']
+line 103: STATUS_PRESERVED (defence in depth on this input; violation name differs)
+line 117 orig: rc=1 status=VIOLATION violations=['OUTCOME_WITHOUT_MATCHING_ATTEMPT']
+line 117 mut: rc=2 status=UNVERIFIED violations='NoneType' object is not subscriptable
+line 117: GAP_OBSERVABLE

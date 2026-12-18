@@ -1,0 +1,141 @@
+session_decision:224 -> ['test_session_capability_probe.py']
+session_decision:227 -> ['test_session_capability_probe.py']
+session_decision:180 -> ['test_session_capability_probe.py']
+session_decision:189 -> ['test_session_decision.py']
+session_decision:171 -> ['test_session_receipt_decision.py']
+session_decision:165 -> SURVIVED
+session_decision:161 -> ['test_session_decision.py']
+session_decision:163 -> SURVIVED
+session_decision:160 -> ['test_session_decision.py']
+session_decision:137 -> ['test_session_decision.py']
+session_decision:124 -> ['test_session_receipt_decision.py']
+session_decision:100 -> ['test_session_decision_recovery.py']
+session_decision:94 -> ['test_session_decision_recovery.py']
+session_decision:120 -> SURVIVED
+session_decision:88 -> ['test_session_capability_probe.py']
+session_decision:61 -> ['test_session_portable_integration.py']
+session_decision:69 -> SURVIVED
+session_decision:50 -> SURVIVED
+session_decision:48 -> SURVIVED
+session_cycle_guard:170 -> ['test_session_cycle_guard.py']
+session_cycle_guard:168 -> ['test_session_cycle_guard.py']
+session_decision:46 -> SURVIVED
+session_cycle_guard:164 -> ['test_session_cycle_guard.py']
+session_cycle_guard:162 -> ['test_session_cycle_guard.py']
+session_cycle_guard:160 -> ['test_session_cycle_guard.py']
+session_cycle_guard:152 -> ['test_session_cycle_guard.py']
+session_cycle_guard:150 -> ['test_session_cycle_guard.py']
+session_cycle_guard:148 -> ['test_session_cycle_guard.py']
+session_cycle_guard:143 -> ['test_session_cycle_guard.py']
+session_cycle_guard:141 -> ['test_session_cycle_guard.py']
+session_cycle_guard:132 -> ['test_session_cycle_guard.py']
+session_cycle_guard:130 -> ['test_session_cycle_guard.py']
+session_cycle_guard:125 -> ['test_session_cycle_guard.py']
+session_cycle_guard:166 -> ['test_session_receipt_decision.py']
+session_cycle_guard:122 -> ['test_session_cycle_guard.py']
+session_cycle_guard:112 -> ['test_session_cycle_guard.py']
+session_cycle_guard:117 -> SURVIVED
+session_cycle_guard:103 -> ['test_session_cycle_guard.py']
+session_cycle_guard:106 -> SURVIVED
+session_cycle_guard:96 -> ['test_session_cycle_guard.py']
+session_cycle_guard:91 -> ['test_session_cycle_guard.py']
+session_cycle_guard:100 -> SURVIVED
+session_cycle_guard:88 -> SURVIVED
+session_cycle_guard:46 -> ['test_session_cycle_guard.py']
+session_cycle_guard:14 -> ['test_session_cycle_guard.py']
+session_checkpoint_store:138 -> ['test_session_checkpoint_store.py']
+session_checkpoint_store:120 -> ['test_session_checkpoint_store.py']
+session_cycle_guard:50 -> SURVIVED
+session_checkpoint_store:109 -> SURVIVED
+session_checkpoint_store:83 -> ['test_session_checkpoint_store.py']
+session_checkpoint_store:60 -> ['test_session_checkpoint_store.py']
+session_checkpoint_store:34 -> ['test_session_checkpoint_store.py']
+session_checkpoint_store:102 -> SURVIVED
+session_checkpoint_resume:83 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:78 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:77 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:75 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:71 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:57 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:49 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:26 -> ['test_session_checkpoint_resume.py']
+session_checkpoint_resume:103 -> SURVIVED
+session_command_receipt:158 -> ['test_session_command_receipt.py']
+session_command_receipt:149 -> ['test_session_command_receipt.py']
+session_command_receipt:22 -> ['test_session_command_receipt.py']
+session_command_receipt:168 -> SURVIVED
+session_receipt_review:38 -> ['test_session_receipt_decision.py']
+session_receipt_review:34 -> SURVIVED
+session_receipt_review:19 -> SURVIVED
+session_recovery_route:102 -> ['test_session_recovery_route.py']
+session_recovery_route:94 -> ['test_recovery_missing_task_R01.py']
+session_recovery_route:88 -> ['test_session_recovery_route.py']
+session_recovery_route:81 -> ['test_session_recovery_route.py']
+session_receipt_review:16 -> SURVIVED
+session_recovery_route:68 -> ['test_session_recovery_route.py']
+session_recovery_route:60 -> ['test_recovery_missing_task_R01.py']
+session_recovery_route:52 -> ['test_session_recovery_route.py']
+session_recovery_route:31 -> ['test_session_recovery_route.py']
+session_recovery_route:27 -> ['test_session_recovery_route.py']
+session_capability_probe:83 -> ['test_session_capability_probe.py']
+session_capability_probe:73 -> ['test_session_capability_probe.py']
+session_capability_probe:71 -> ['test_session_capability_probe.py']
+session_recovery_route:71 -> ['test_session_recovery_route.py:TIMEOUT']
+session_capability_probe:54 -> SURVIVED
+session_capability_probe:52 -> SURVIVED
+session_capability_probe:48 -> SURVIVED
+session_capability_probe:46 -> ['test_session_capability_probe.py']
+session_capability_probe:43 -> ['test_session_capability_probe.py']
+session_capability_probe:29 -> ['test_session_capability_probe.py']
+session_capability_probe:38 -> SURVIVED
+session_capability_probe:26 -> SURVIVED
+session_experience_applicability:54 -> ['test_session_experience_applicability.py']
+session_experience_applicability:64 -> SURVIVED
+session_experience_applicability:39 -> SURVIVED
+session_experience_applicability:30 -> SURVIVED
+session_experience_applicability:20 -> ['test_session_decision.py']
+session_experience_applicability:24 -> SURVIVED
+install_session_kernel:77 -> ['test_session_portable_integration.py']
+install_session_kernel:32 -> ['test_session_kernel_capsule.py']
+session_decision:0 -> ['test_session_capability_probe.py']
+session_experience_applicability:16 -> ['test_session_experience_applicability.py']
+mutants=100 killed=72 survivors=28 positive_control_killed=True
+  session_decision: 20 mutants, 7 survived
+  session_cycle_guard: 26 mutants, 5 survived
+  session_checkpoint_store: 7 mutants, 2 survived
+  session_checkpoint_resume: 9 mutants, 1 survived
+  session_command_receipt: 4 mutants, 1 survived
+  session_receipt_review: 4 mutants, 3 survived
+  session_recovery_route: 10 mutants, 0 survived
+  session_capability_probe: 11 mutants, 5 survived
+  session_experience_applicability: 7 mutants, 4 survived
+  install_session_kernel: 2 mutants, 0 survived
+  run_portable_session_pilot: 0 mutants, 0 survived
+  SURVIVOR session_decision:165  out["status"] != "RESOLVE_OUTCOME"
+  SURVIVOR session_decision:163  out.get("receipt_reconciliation")
+  SURVIVOR session_decision:120  checked["status"] in ("VIOLATION", "STOP_RECORDED")
+  SURVIVOR session_decision:69  proc.returncode
+  SURVIVOR session_decision:50  not isinstance(spec, dict)
+  SURVIVOR session_decision:48  (capsule is None) != (capsule_blob is None)
+  SURVIVOR session_decision:46  library is None
+  SURVIVOR session_cycle_guard:117  pending is None or event["attempt"] != pending["id"]
+  SURVIVOR session_cycle_guard:106  not any(key == (x["task"], x["condition"], x["method"]) for x in choices())
+  SURVIVOR session_cycle_guard:100  pending is not None
+  SURVIVOR session_cycle_guard:88  ended or stopped
+  SURVIVOR session_cycle_guard:50  state == "WAITING"
+  SURVIVOR session_checkpoint_store:109  temp is not None
+  SURVIVOR session_checkpoint_store:102  hasattr(os, "O_DIRECTORY")
+  SURVIVOR session_checkpoint_resume:103  a.digest_only
+  SURVIVOR session_command_receipt:168  result["status"] != "LOCAL_RECEIPT_BYTES_MATCH"
+  SURVIVOR session_receipt_review:34  path.is_symlink()
+  SURVIVOR session_receipt_review:19  not set(claims) <= attempts.keys()
+  SURVIVOR session_receipt_review:16  not isinstance(claims, dict)
+  SURVIVOR session_capability_probe:54  git(repo, "show-ref", "--verify", "--hash", ref) != head
+  SURVIVOR session_capability_probe:52  git(repo, "cat-file", "-t", tree) != "tree"
+  SURVIVOR session_capability_probe:48  git(repo, "cat-file", "-t", head) != "commit"
+  SURVIVOR session_capability_probe:38  Path(root).resolve() != Path(repo).resolve()
+  SURVIVOR session_capability_probe:26  not isinstance(spec, dict)
+  SURVIVOR session_experience_applicability:64  choice != "REJECT"
+  SURVIVOR session_experience_applicability:39  key in used or row["revision"] != experience.get("library_revision")
+  SURVIVOR session_experience_applicability:30  not isinstance(rows, list)
+  SURVIVOR session_experience_applicability:24  not isinstance(judgments, list)

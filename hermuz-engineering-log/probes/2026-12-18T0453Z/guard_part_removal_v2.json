@@ -1,0 +1,989 @@
+{
+ "judges": [
+  "test_session_capability_probe.py",
+  "test_session_checkpoint_resume.py",
+  "test_session_checkpoint_store.py",
+  "test_session_command_receipt.py",
+  "test_session_continuity_integration.py",
+  "test_session_cycle_guard.py",
+  "test_session_decision.py",
+  "test_session_decision_exit_mapping.py",
+  "test_session_decision_recovery.py",
+  "test_session_experience_applicability.py",
+  "test_session_kernel_capsule.py",
+  "test_session_portable_integration.py",
+  "test_session_portable_pilot.py",
+  "test_session_portable_r03.py",
+  "test_session_receipt_decision.py",
+  "test_session_recovery_route.py",
+  "test_recovery_missing_task_R01.py",
+  "test_unfailable_assertions.py"
+ ],
+ "mutants": 100,
+ "killed": 72,
+ "survivors": [
+  {
+   "tool": "session_decision",
+   "line": 165,
+   "text": "out[\"status\"] != \"RESOLVE_OUTCOME\"",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 163,
+   "text": "out.get(\"receipt_reconciliation\")",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 120,
+   "text": "checked[\"status\"] in (\"VIOLATION\", \"STOP_RECORDED\")",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 69,
+   "text": "proc.returncode",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 50,
+   "text": "not isinstance(spec, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 48,
+   "text": "(capsule is None) != (capsule_blob is None)",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 46,
+   "text": "library is None",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 117,
+   "text": "pending is None or event[\"attempt\"] != pending[\"id\"]",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 106,
+   "text": "not any(key == (x[\"task\"], x[\"condition\"], x[\"method\"]) for x in choices())",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 100,
+   "text": "pending is not None",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 88,
+   "text": "ended or stopped",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 50,
+   "text": "state == \"WAITING\"",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 109,
+   "text": "temp is not None",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 102,
+   "text": "hasattr(os, \"O_DIRECTORY\")",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 103,
+   "text": "a.digest_only",
+   "killers": []
+  },
+  {
+   "tool": "session_command_receipt",
+   "line": 168,
+   "text": "result[\"status\"] != \"LOCAL_RECEIPT_BYTES_MATCH\"",
+   "killers": []
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 34,
+   "text": "path.is_symlink()",
+   "killers": []
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 19,
+   "text": "not set(claims) <= attempts.keys()",
+   "killers": []
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 16,
+   "text": "not isinstance(claims, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 54,
+   "text": "git(repo, \"show-ref\", \"--verify\", \"--hash\", ref) != head",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 52,
+   "text": "git(repo, \"cat-file\", \"-t\", tree) != \"tree\"",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 48,
+   "text": "git(repo, \"cat-file\", \"-t\", head) != \"commit\"",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 38,
+   "text": "Path(root).resolve() != Path(repo).resolve()",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 26,
+   "text": "not isinstance(spec, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 64,
+   "text": "choice != \"REJECT\"",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 39,
+   "text": "key in used or row[\"revision\"] != experience.get(\"library_revision\")",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 30,
+   "text": "not isinstance(rows, list)",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 24,
+   "text": "not isinstance(judgments, list)",
+   "killers": []
+  }
+ ],
+ "positive_control_killers": [
+  "test_session_capability_probe.py"
+ ],
+ "per_tool": {
+  "session_decision": [
+   20,
+   7
+  ],
+  "session_cycle_guard": [
+   26,
+   5
+  ],
+  "session_checkpoint_store": [
+   7,
+   2
+  ],
+  "session_checkpoint_resume": [
+   9,
+   1
+  ],
+  "session_command_receipt": [
+   4,
+   1
+  ],
+  "session_receipt_review": [
+   4,
+   3
+  ],
+  "session_recovery_route": [
+   10,
+   0
+  ],
+  "session_capability_probe": [
+   11,
+   5
+  ],
+  "session_experience_applicability": [
+   7,
+   4
+  ],
+  "install_session_kernel": [
+   2,
+   0
+  ],
+  "run_portable_session_pilot": [
+   0,
+   0
+  ]
+ },
+ "results": [
+  {
+   "tool": "session_decision",
+   "line": 227,
+   "text": "status in MAY_PROCEED",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 224,
+   "text": "status in NEEDS_ATTENTION",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 189,
+   "text": "spec is not None",
+   "killers": [
+    "test_session_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 180,
+   "text": "selected is None",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 171,
+   "text": "out.get(\"receipt_reconciliation\")",
+   "killers": [
+    "test_session_receipt_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 165,
+   "text": "out[\"status\"] != \"RESOLVE_OUTCOME\"",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 163,
+   "text": "out.get(\"receipt_reconciliation\")",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 161,
+   "text": "out[\"unverified_completion_attempts\"]",
+   "killers": [
+    "test_session_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 160,
+   "text": "not options",
+   "killers": [
+    "test_session_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 137,
+   "text": "aid in merge_claims",
+   "killers": [
+    "test_session_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 124,
+   "text": "\"command_receipts\" in data",
+   "killers": [
+    "test_session_receipt_decision.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 120,
+   "text": "checked[\"status\"] in (\"VIOLATION\", \"STOP_RECORDED\")",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 100,
+   "text": "routed[\"status\"] == \"RESUME_LEDGER_PREPARED\"",
+   "killers": [
+    "test_session_decision_recovery.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 94,
+   "text": "\"resume_request\" in data",
+   "killers": [
+    "test_session_decision_recovery.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 88,
+   "text": "stop is not None",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 69,
+   "text": "proc.returncode",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 61,
+   "text": "capsule is not None",
+   "killers": [
+    "test_session_portable_integration.py"
+   ]
+  },
+  {
+   "tool": "session_decision",
+   "line": 50,
+   "text": "not isinstance(spec, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 48,
+   "text": "(capsule is None) != (capsule_blob is None)",
+   "killers": []
+  },
+  {
+   "tool": "session_decision",
+   "line": 46,
+   "text": "library is None",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 170,
+   "text": "reobserve",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 168,
+   "text": "next_actions",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 166,
+   "text": "pending",
+   "killers": [
+    "test_session_receipt_decision.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 164,
+   "text": "ended",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 162,
+   "text": "stopped",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 160,
+   "text": "violations",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 152,
+   "text": "any(t[\"state\"] == \"REOBSERVE\" or t[\"state\"] == \"READY\" for t in tasks.values())",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 150,
+   "text": "choices()",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 148,
+   "text": "pending is not None",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 143,
+   "text": "any(outcomes.get(x) != \"DONE\" for x in event[\"completed_attempts\"])",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 141,
+   "text": "kind == \"report\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 132,
+   "text": "result == \"DONE\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 130,
+   "text": "not any(x[\"task\"] == task[\"id\"] for x in choices())",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 125,
+   "text": "result == \"BLOCKED\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 122,
+   "text": "ref in effects",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 117,
+   "text": "pending is None or event[\"attempt\"] != pending[\"id\"]",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 112,
+   "text": "kind == \"outcome\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 106,
+   "text": "not any(key == (x[\"task\"], x[\"condition\"], x[\"method\"]) for x in choices())",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 103,
+   "text": "key in used or event[\"id\"] in ids",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 100,
+   "text": "pending is not None",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 96,
+   "text": "kind == \"attempt\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 91,
+   "text": "kind == \"stop\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 88,
+   "text": "ended or stopped",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 50,
+   "text": "state == \"WAITING\"",
+   "killers": []
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 46,
+   "text": "state == \"READY\"",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_cycle_guard",
+   "line": 14,
+   "text": "not ok",
+   "killers": [
+    "test_session_cycle_guard.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 138,
+   "text": "a.command == \"save\"",
+   "killers": [
+    "test_session_checkpoint_store.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 120,
+   "text": "record[\"parent\"] is not None",
+   "killers": [
+    "test_session_checkpoint_store.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 109,
+   "text": "temp is not None",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 102,
+   "text": "hasattr(os, \"O_DIRECTORY\")",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 83,
+   "text": "parent is not None",
+   "killers": [
+    "test_session_checkpoint_store.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 60,
+   "text": "old[\"cycle_id\"] == ledger[\"cycle_id\"]",
+   "killers": [
+    "test_session_checkpoint_store.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_store",
+   "line": 34,
+   "text": "not ok",
+   "killers": [
+    "test_session_checkpoint_store.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 103,
+   "text": "a.digest_only",
+   "killers": []
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 83,
+   "text": "issues",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 78,
+   "text": "t[\"state\"] == \"WAITING\"",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 77,
+   "text": "now[\"state\"] == \"READY\" and now[\"condition\"] == t[\"condition\"]",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 75,
+   "text": "tid in prior_done and now[\"state\"] != \"DONE\"",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 71,
+   "text": "tid not in current",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 57,
+   "text": "unresolved",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 49,
+   "text": "checked[\"status\"] == \"STOP_RECORDED\"",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_checkpoint_resume",
+   "line": 26,
+   "text": "stop is not None",
+   "killers": [
+    "test_session_checkpoint_resume.py"
+   ]
+  },
+  {
+   "tool": "session_command_receipt",
+   "line": 168,
+   "text": "result[\"status\"] != \"LOCAL_RECEIPT_BYTES_MATCH\"",
+   "killers": []
+  },
+  {
+   "tool": "session_command_receipt",
+   "line": 158,
+   "text": "a.action == \"run\"",
+   "killers": [
+    "test_session_command_receipt.py"
+   ]
+  },
+  {
+   "tool": "session_command_receipt",
+   "line": 149,
+   "text": "name == \"run\"",
+   "killers": [
+    "test_session_command_receipt.py"
+   ]
+  },
+  {
+   "tool": "session_command_receipt",
+   "line": 22,
+   "text": "not ok",
+   "killers": [
+    "test_session_command_receipt.py"
+   ]
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 38,
+   "text": "observed[\"status\"] == \"LOCAL_RECEIPT_BYTES_MATCH\"",
+   "killers": [
+    "test_session_receipt_decision.py"
+   ]
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 34,
+   "text": "path.is_symlink()",
+   "killers": []
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 19,
+   "text": "not set(claims) <= attempts.keys()",
+   "killers": []
+  },
+  {
+   "tool": "session_receipt_review",
+   "line": 16,
+   "text": "not isinstance(claims, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 102,
+   "text": "(tid, row[\"condition\"], method) not in used",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 94,
+   "text": "prior is not None and prior[\"state\"] in (\"DONE\", \"WAITING\")",
+   "killers": [
+    "test_recovery_missing_task_R01.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 88,
+   "text": "tid in quarantine or row[\"state\"] != \"READY\"",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 81,
+   "text": "set(footprint) != all_ids",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 71,
+   "text": "tid in quarantine",
+   "killers": [
+    "test_session_recovery_route.py:TIMEOUT"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 68,
+   "text": "changed",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 60,
+   "text": "any(t not in footprint for t in quarantined_seed)",
+   "killers": [
+    "test_recovery_missing_task_R01.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 52,
+   "text": "values and all(x == values[0] for x in values)",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 31,
+   "text": "status == \"RECONCILE_UNRESOLVED_ATTEMPTS\"",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_recovery_route",
+   "line": 27,
+   "text": "status not in (\"RECONCILE_UNRESOLVED_ATTEMPTS\", \"RECONCILE_CHECKPOINT_DISPOSITIONS\")",
+   "killers": [
+    "test_session_recovery_route.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 83,
+   "text": "result[\"status\"] in (\"LOCAL_READ_OBSERVED\", \"NOT_REQUESTED\")",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 73,
+   "text": "not isinstance(reqs, dict) or option[\"method\"] not in reqs",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 71,
+   "text": "reqs is None",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 54,
+   "text": "git(repo, \"show-ref\", \"--verify\", \"--hash\", ref) != head",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 52,
+   "text": "git(repo, \"cat-file\", \"-t\", tree) != \"tree\"",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 48,
+   "text": "git(repo, \"cat-file\", \"-t\", head) != \"commit\"",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 46,
+   "text": "head != expected",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 43,
+   "text": "actual_origin != origin",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 38,
+   "text": "Path(root).resolve() != Path(repo).resolve()",
+   "killers": []
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 29,
+   "text": "kind != \"LOCAL_GIT_READ\"",
+   "killers": [
+    "test_session_capability_probe.py"
+   ]
+  },
+  {
+   "tool": "session_capability_probe",
+   "line": 26,
+   "text": "not isinstance(spec, dict)",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 64,
+   "text": "choice != \"REJECT\"",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 54,
+   "text": "len(matches) == 1",
+   "killers": [
+    "test_session_experience_applicability.py"
+   ]
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 39,
+   "text": "key in used or row[\"revision\"] != experience.get(\"library_revision\")",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 30,
+   "text": "not isinstance(rows, list)",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 24,
+   "text": "not isinstance(judgments, list)",
+   "killers": []
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 20,
+   "text": "not isinstance(groups, dict)",
+   "killers": [
+    "test_session_decision.py"
+   ]
+  },
+  {
+   "tool": "session_experience_applicability",
+   "line": 16,
+   "text": "experience.get(\"status\") != \"LEXICAL_CANDIDATES\"",
+   "killers": [
+    "test_session_experience_applicability.py"
+   ]
+  },
+  {
+   "tool": "install_session_kernel",
+   "line": 77,
+   "text": "kind == \"library\"",
+   "killers": [
+    "test_session_portable_integration.py"
+   ]
+  },
+  {
+   "tool": "install_session_kernel",
+   "line": 32,
+   "text": "not ok",
+   "killers": [
+    "test_session_kernel_capsule.py"
+   ]
+  }
+ ]
+}
