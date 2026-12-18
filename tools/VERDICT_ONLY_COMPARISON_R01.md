@@ -54,7 +54,21 @@ each pinned by its own must-fail arm:
 comparison at all (`print("looks fine")`); a comparison behind a helper that
 prints; output through `sys.stdout.write`, `logging`, or an f-string built into a
 variable and printed later; a fact asserted through a *different* expression than
-the one printed (§ population, hits 1–3); and any file the run did not read.
+the one printed (§ population, hits 1–3); a comparison stored in a local and
+printed through that local (`within = nb <= 1200`); a printed comparison whose
+text also occurs outside `print` in a statement that asserts nothing, or on a
+different binding of the same names — condition 2 matches text, not values, in
+both directions; and any file the run did not read.
+
+THOTH measured the last two on #545 (F3), encoding one field defect seven ways:
+E1 (the local hop), E2 (a dead `_ = nb <= 1200` beside the print) and E3 (the
+same text asserted on a *different* binding) are all silenced, and only E4 and
+E5 were already named here. The census for the E1 shape finds **0** in the 692
+files, and both comparisons condition 2 silences alone in this tree are correct
+negatives, so this changes nothing measured here and everything about what a
+clean result promises for a file not yet written. Stating a limit is not a
+patch: the detector's behaviour is unchanged, and the author's commitment to
+run no further repair round stands.
 
 **Nothing scanned is never a pass.** No root, a root that does not exist, a
 directory with no `*.py`, a file that cannot be read, and a file that will not

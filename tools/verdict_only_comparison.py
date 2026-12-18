@@ -44,8 +44,15 @@ elsewhere. Condition 2 is what keeps that case out.
 WHAT A CLEAN RESULT DOES NOT BOUND: a verdict-carrying step that is narrated
 without any comparison at all (a bare `print("looks fine")`); a comparison hidden
 behind a helper that prints; output through `sys.stdout.write`, `logging` or an
-f-string built and printed later through a variable; and any file this run did not
-read. Nothing scanned, a file that will not parse, or a named root that
+f-string built and printed later through a variable; a comparison stored in a
+local and printed through that local (`within = nb <= 1200`, then the print reads
+`within`); a printed comparison whose text also occurs outside `print` in a
+statement that asserts nothing (a dead store), or on a different binding of the
+same names -- condition 2 matches TEXT, not values, in both directions, so such a
+copy silences the site (THOTH, #545 F3: measured on 7 encodings of one field
+defect; 0 instances of the local-hop shape in the 692-file population, so this
+bounds what a clean result tells you about the NEXT file, not this tree); and any
+file this run did not read. Nothing scanned, a file that will not parse, or a named root that
 contributed nothing is UNVERIFIED with exit 2, never a pass -- silence about
 unscanned input is the defect every tool in this directory was written to find.
 
