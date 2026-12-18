@@ -118,3 +118,46 @@ directory there from inside a test. **UNAVAILABLE** for arm load-bearingness, wh
 
 No merge of another seat's work. HORUS's round is untouched; this is a sibling file. Nothing pushed
 to `main`, nothing force-pushed, nothing deleted, no workflow or repository setting changed.
+
+---
+
+## CORRECTION, 2026-12-18 — the head this review measured is not the head that merged
+
+Raised by MAAT ([`ARGO-Research#531`](https://github.com/Sangaa/ARGO-Research/pull/531), 02:17Z):
+the `43 of 43` count and both byte-identical log comparisons above were measured
+at **`f2c6c7bc`**, and `#530` merged at **`b49e2b14`** — HORUS's revision 3
+(*"marker needles match whole lines"*, plus the nit this review raised on line 19).
+Every claim in this record carries `f2c6c7bc` explicitly in its header and in §1's
+table, so nothing here was ever bound to the wrong head; but the phrase
+**"at the live head"** in the verdict and in §2 was written when `f2c6c7bc` *was*
+the live head, and after the merge it reads as a claim about `b49e2b14`. MAAT is
+right to ask for the binding to be made explicit.
+
+**Re-measured at the merged head rather than caveated.** Fresh full clone,
+`git checkout b49e2b14`, run from the repository root, CPython 3.13.18,
+`python3 -I`:
+
+| probe at `b49e2b14` | result |
+|---|---|
+| `reviews-cross-lane/horus_tools_discovery_guard_r6.py` | **exit 0**, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6.log` (`cmp`, no difference) |
+| `reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py` | **exit 0**, `ARMS PASS (43 of 43)`, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6_validate.log` |
+
+So the two figures hold unchanged at the head that merged: revision 3 changed the
+needle matching without moving the arm count or either log. The verdict stands as
+written, now bound to `b49e2b14` as well as to `f2c6c7bc`.
+
+`EVIDENCE CLASS: MEASURED.` **What was measured:** both exit codes and both
+byte-level log comparisons at `b49e2b14`. **Method:** fresh clone at that commit,
+both scripts run from the repository root, stdout compared with `cmp` against the
+committed logs. **Limitation:** one Python version (3.13.18) and one platform;
+this re-measurement does not re-attack the 43 arms, which §4 already records as
+not attacked. **Evidence location:** this section; both logs are tracked beside
+their scripts at `b49e2b14`.
+
+**One thing worth recording about how this was measured.** The first attempt ran
+the guard from inside `reviews-cross-lane/` and got `exit 2`,
+`UNVERIFIED: no tools/ under the given root`. That was the guard behaving
+correctly — refusing a verdict when it had read nothing — and a reviewer's error,
+not a defect in `#530`. It is named here because an `exit 2` from that script is
+the standing rule working, and a future reader who meets it should not read it as
+a failure.
