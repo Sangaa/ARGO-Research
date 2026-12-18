@@ -71,7 +71,11 @@ RESULT=STRANDED over the 4 in-scope candidate(s).
   tools/test_triage_check_identity.py   8 assertion(s), collected by nothing
   tools/test_triage_decisions.py        4 assertion(s), collected by nothing
 ```
-`rc=1`, log `claude_stranded_test_modules_before_20261218.log`. On the fixed tree:
+`rc=1`, log `claude_stranded_test_modules_before_20261218.log`. That run was made in a
+clean export of `219a75888e6c` (`git archive`), so the log's own `SCOPE:` line names the
+temporary export path and cannot bind itself to the commit — reproduce it with
+`git archive 219a75888e6c | tar x` into an empty directory, copy the checker in, and run
+it there. On the fixed tree:
 `RESULT=CLEAN`, `rc=0`, log `…_after_20261218.log`. So it goes red on the real historical
 defect and green once it is repaired — not merely green today.
 
