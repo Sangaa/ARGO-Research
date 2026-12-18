@@ -1,0 +1,4 @@
+finite 10.0  state_after_sweep=RECONCILE  complete_at_1e12=REFUSED:stale claim  OK
+nan          state_after_sweep=RUNNING    complete_at_1e12=CRASH:TypeError  UNEXPIRABLE
+inf          state_after_sweep=RUNNING    complete_at_1e12=DONE  UNEXPIRABLE
+RESULT FINDING: non-finite claim time makes a lease that never expires
