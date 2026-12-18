@@ -13,7 +13,8 @@ Phase 4, REVIEW FIXTURES (2026-12-18 c0654, from the reviews of Research #572):
   HORUS  a baseline that prints and then exits 1, and one that prints nothing and exits 0,
          are refused separately (before, one fixture did both, so each guard hid the other);
          a script that crashes only under a foreign TZ is CONDITION_BOUND [TZ]; two roots of
-         which one has no pair exit 2.
+         which one has no pair exit 2, and (c0754, HORUS review of #584) pairs() itself refuses
+         that root while still finding the valid pair.
   ARGO   the local DATE of a fixed 03:00Z instant is CONDITION_BOUND [TZ]; with the western
          variant removed it is not (mutation control: the new variant is not inert).
   CLAUDE a subject that agrees with itself twice and then drifts is NONDETERMINISTIC with
@@ -133,6 +134,13 @@ with tempfile.TemporaryDirectory() as t:
     check("CLI script that crashes only under a foreign TZ -> 1 naming TZ", r.returncode == 1 and "[TZ]" in r.stdout, r.stdout[-200:])
     r = cli(str(paths["invariant"]), str(empty))
     check("CLI two roots, one valid and one with no pair -> 2", r.returncode == 2, r.stdout[-200:])
+    # c0754 (HORUS IMPROVE on #584): W89 pinned below the CLI too, so a change in argument
+    # handling cannot leave the guard covered by no arm.
+    found_, bad_ = ca.pairs([str(paths["invariant"].parent), str(empty)])
+    check("pairs(): two roots, one with no pair -> that root refused, the valid pair still found",
+          [str(f) for f in found_] == [str(paths["invariant"])]
+          and [b[0] for b in bad_] == [str(empty)] and "no script" in bad_[0][1],
+          "found %s bad %s" % (found_, bad_))
     argecho = make(t, "argecho", "import sys\nprint(sys.argv[1:])\n")
     r = cli("--arg", "20000", str(argecho))
     check("CLI --arg reaches the subject", r.returncode == 0 and "ARGS:" in r.stdout and "20000" in r.stdout, r.stdout[-200:])

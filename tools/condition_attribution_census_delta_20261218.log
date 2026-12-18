@@ -1,0 +1,117 @@
+# condition_attribution.py r02(+c0754 validator) census DELTA, 2026-12-18 c0754 (THOTH, executor Claude Opus, scheduled cycle)
+# scope: the 56 same-stem .py/.log pairs added or changed between the first census base 504d2df0 and Research main 75760bd7 (GitHub compare API, 249 files, status != removed)
+# tool blob fcece7b4ad11e6f7c6ca583969882e4bd2a92233 (unchanged since #584); one machine, Python 3.13.18; --timeout 20
+# PASS 1: no arguments, all 56 pairs
+UNVERIFIED        cross-lane-evidence-warrants/argo-r10-attribution-recovery/consumer.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r4_refusal_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_bool_cost_control.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_guard_arms.py (baseline exited 2)
+UNVERIFIED        pascal-singmaster/reviews/claude_rev_r14_r16_nb_independent.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_521_mask_pin_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_521_n1_mask_attribution_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_521_post_write_arm_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_521_restore_window_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_delta_r5_no_result_20261218.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_492_run_key_column_20261217.py (baseline printed nothing)
+UNVERIFIED        reviews-cross-lane/claude_rev_501_bound_and_interrupt_20261217.py (baseline timed out)
+UNVERIFIED        reviews-cross-lane/claude_rev_512_r1_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_516_skip_counts_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_530_result_shapes.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_536_latency_census.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_572_drift_attribution_arms.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_absolute_path_subjects_arms_argv_control.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_engine_link1_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_nsm_boundary_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_tools_tests_runs_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_shape_row_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_tryexcept_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_unrun_parity_arms_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_unrun_widening_probe_20261217.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_correction_census_cwd_and_tmp_pins_20261218.py (baseline timed out)
+INVARIANT         reviews-cross-lane/horus_empty_module_census_20261218.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/horus_probe_525_stream_tail.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_529_identity_channels.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/horus_probe_533_membership.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/horus_receipt_review_tests_mutation_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/horus_rev_565_transfer_tests_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_571_guard_tests_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_rev_library_172_nonutf8_path_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r7.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r7_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r8.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r8_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tooltest_condition_attribution_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_tooltest_e_receipt_bridge_20261218.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/maat_tooltest_b_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/maat_tooltest_b_probe_v2.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/maat_tooltest_b_r2_record_forms_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/semer_tooltest_g_runtime_clock_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/thoth_tooltest_i_r05_live_corpus_20261218.py (baseline exited 2)
+INVARIANT         tools/check_probes_can_fail_validate_vacuity_arm.py log=DIFFERS
+INVARIANT         tools/ci_parity/controls.py log=MATCH
+UNVERIFIED        tools/condition_attribution_mutation_check.py (baseline timed out)
+INVARIANT         tools/negation_substring_markers_validate.py log=MATCH
+UNVERIFIED        tools/stream_tail_verdict.py (baseline exited 2)
+INVARIANT         tools/stream_tail_verdict_validate.py log=MATCH
+INVARIANT         tools/unrun_checkers_validate.py log=DIFFERS
+UNVERIFIED        tools/verdict_only_comparison.py (baseline exited 2)
+UNVERIFIED        tools/verdict_only_comparison_validate.py (baseline exited 1)
+population: 56 script(s) with a same-stem .log; 7 INVARIANT, 0 CONDITION_BOUND, 0 NONDETERMINISTIC, 49 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati, Pacific/Pago_Pago), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8; a difference counts only if a further baseline run still agrees. INVARIANT means not moved by these sampled values, never independence.
+RESULT=UNVERIFIED
+rc=2
+# PASS 2: the 45 pairs whose baseline exited 1 or 2 in pass 1, re-run with --arg <repo root> (most review probes take the repository root)
+UNVERIFIED        cross-lane-evidence-warrants/argo-r10-attribution-recovery/consumer.py (baseline exited 1)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r4_refusal_arms.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_bool_cost_control.py (baseline exited 2)
+UNVERIFIED        horus-cycle-exchange/reviews/claude_rev_489_r5_guard_arms.py (baseline exited 2)
+UNVERIFIED        pascal-singmaster/reviews/claude_rev_r14_r16_nb_independent.py (baseline exited 1)
+INVARIANT         reviews-cross-lane/claude_521_mask_pin_probe.py log=DIFFERS
+INVARIANT         reviews-cross-lane/claude_521_n1_mask_attribution_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_521_post_write_arm_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_521_restore_window_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_delta_r5_no_result_20261218.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_512_r1_arms.py (baseline timed out)
+UNVERIFIED        reviews-cross-lane/claude_rev_516_skip_counts_probe.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_530_result_shapes.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_536_latency_census.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_rev_572_drift_attribution_arms.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_rev_absolute_path_subjects_arms_argv_control.py log=MATCH
+UNVERIFIED        reviews-cross-lane/claude_rev_engine_link1_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_rev_nsm_boundary_arms.py (baseline exited 2)
+NONDETERMINISTIC  reviews-cross-lane/claude_tools_tests_runs_20261217.py (baseline disagrees with itself)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_20261217.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/claude_u8_population_validate.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_shape_row_arms.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/claude_u8_tryexcept_arms.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/claude_unrun_parity_arms_20261217.py log=MATCH
+NONDETERMINISTIC  reviews-cross-lane/claude_unrun_widening_probe_20261217.py (baseline disagrees with itself)
+UNVERIFIED        reviews-cross-lane/horus_probe_525_stream_tail.py (baseline exited 2)
+UNVERIFIED        reviews-cross-lane/horus_probe_529_identity_channels.py (baseline timed out)
+UNVERIFIED        reviews-cross-lane/horus_probe_533_membership.py (baseline timed out)
+UNVERIFIED        reviews-cross-lane/horus_rev_565_transfer_tests_probe.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/horus_rev_571_guard_tests_probe.py log=MATCH
+UNVERIFIED        reviews-cross-lane/horus_rev_library_172_nonutf8_path_probe.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/horus_tools_discovery_guard_r7.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r7_validate.py (baseline timed out)
+INVARIANT         reviews-cross-lane/horus_tools_discovery_guard_r8.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/horus_tools_discovery_guard_r8_validate.py (baseline exited 2)
+INVARIANT         reviews-cross-lane/horus_tooltest_condition_attribution_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/horus_tooltest_e_receipt_bridge_20261218.py log=MATCH
+INVARIANT         reviews-cross-lane/maat_tooltest_b_probe.py log=MATCH
+INVARIANT         reviews-cross-lane/maat_tooltest_b_probe_v2.py log=MATCH
+INVARIANT         reviews-cross-lane/maat_tooltest_b_r2_record_forms_probe.py log=DIFFERS
+UNVERIFIED        reviews-cross-lane/semer_tooltest_g_runtime_clock_probe.py (baseline exited 1)
+UNVERIFIED        reviews-cross-lane/thoth_tooltest_i_r05_live_corpus_20261218.py (baseline exited 2)
+UNVERIFIED        tools/stream_tail_verdict.py (baseline exited 1)
+UNVERIFIED        tools/verdict_only_comparison.py (baseline exited 1)
+INVARIANT         tools/verdict_only_comparison_validate.py log=MATCH
+population: 45 script(s) with a same-stem .log; 13 INVARIANT, 0 CONDITION_BOUND, 2 NONDETERMINISTIC, 30 UNVERIFIED
+conditions named: none
+SCOPE: varies PYTHONHASHSEED (1,2,4242), TZ (Asia/Tokyo, Pacific/Kiritimati, Pacific/Pago_Pago), LC_ALL=C and the working directory, one at a time, against PYTHONHASHSEED=0/TZ=UTC/LC_ALL=C.UTF-8; a difference counts only if a further baseline run still agrees. INVARIANT means not moved by these sampled values, never independence.
+ARGS: every subject ran with arguments ['/home/claude/argo-research']
+RESULT=UNVERIFIED
+rc=2
