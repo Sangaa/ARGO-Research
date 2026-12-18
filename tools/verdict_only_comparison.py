@@ -60,6 +60,9 @@ import pathlib
 import sys
 
 
+UNRENDERABLE = []
+
+
 def _annotate(tree):
     for node in ast.walk(tree):
         for child in ast.iter_child_nodes(node):
@@ -117,12 +120,48 @@ def _own_scope(fn):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
                              ast.ClassDef, ast.Lambda)):
             continue
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,
+                             ast.GeneratorExp)):
+            # A comprehension body is deferred too, and a generator's may never
+            # run at all. Only the FIRST iterable is evaluated where the
+            # comprehension is written, so that subtree stays in this scope.
+            if node.generators:
+                stack.extend(ast.iter_child_nodes(node.generators[0].iter))
+                out.append(node.generators[0].iter)
+            continue
         stack.extend(ast.iter_child_nodes(node))
     return out
 
 
 def _names_in(node):
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def _bound_by_enclosing_scope(node):
+    """Names an enclosing comprehension or lambda binds around this node.
+
+    `print([ok <= 1200 for ok in values])` with `return ok`: the `ok` in that
+    comparison is the comprehension's own target, not the returned one, so the
+    verdict-rendering exclusion must not fire on it. Matching bare identifiers
+    conflated the two bindings and hid the hit.
+    """
+    out = set()
+    parent = getattr(node, "_parent", None)
+    while parent is not None:
+        if isinstance(parent, (ast.ListComp, ast.SetComp, ast.DictComp,
+                               ast.GeneratorExp)):
+            for gen in parent.generators:
+                out |= {n.id for n in ast.walk(gen.target)
+                        if isinstance(n, ast.Name)}
+        elif isinstance(parent, ast.Lambda):
+            out |= {a.arg for a in (
+                parent.args.posonlyargs + parent.args.args
+                + parent.args.kwonlyargs)}
+            for extra in (parent.args.vararg, parent.args.kwarg):
+                if extra is not None:
+                    out.add(extra.arg)
+        parent = getattr(parent, "_parent", None)
+    return out
 
 
 def _assigns_verdict(node, verdicts):
@@ -165,27 +204,43 @@ def scan_function(fn, path, flagged):
     verdicts = _verdict_names(fn, scope)
     if not verdicts:
         return
-    compares = [n for n in scope if isinstance(n, ast.Compare)]
+    # Candidates come from the WHOLE function: a comparison inside a
+    # comprehension inside a print really does reach the output, so it is a
+    # candidate even though its binding scope is not this function's. What the
+    # own scope governs is the `outside` set below -- what counts as asserted
+    # elsewhere -- and the verdict names.
+    compares = [n for n in ast.walk(fn) if isinstance(n, ast.Compare)]
+    own = {id(n) for n in scope}
     if not compares:
         return
     # source text of every comparison NOT inside a print, for condition 2
     outside = set()
+    unrenderable = []
     for c in compares:
+        if id(c) not in own:
+            # a deferred scope's comparison is not an assertion in this function
+            continue
         if not _inside_print_args(c):
             try:
                 outside.add(ast.unparse(c))
-            except Exception:
-                pass
+            except RecursionError as e:
+                unrenderable.append((getattr(c, "lineno", 0), f"{type(e).__name__}"))
     for c in compares:
         if not _inside_print_args(c):
             continue
         try:
             src = ast.unparse(c)
-        except Exception:
+        except RecursionError as e:
+            # Never `continue` here. ast.parse succeeds on an expression that
+            # ast.unparse cannot render, and the first version swallowed it, so
+            # a deeply nested printed comparison was dropped and the file read
+            # CLEAN. Reproduced on a sum of 400 terms. Silence about something
+            # the run could not examine is the defect this file exists to find.
+            unrenderable.append((getattr(c, "lineno", 0), f"{type(e).__name__}"))
             continue
         if src in outside:
             continue
-        if _names_in(c) & verdicts:
+        if _names_in(c) & (verdicts - _bound_by_enclosing_scope(c)):
             # The comparison reads the verdict variable itself, so it is a
             # rendering of the returned value (`status == 0`), not a fact the
             # return ignores. Measured on tools/claim_check.py, which prints
@@ -202,6 +257,7 @@ def scan_function(fn, path, flagged):
             continue
         flagged.append((path, getattr(c, "lineno", 0), fn.name,
                         sorted(verdicts), src))
+    UNRENDERABLE.extend(unrenderable)
 
 
 def scan_file(path):
@@ -215,9 +271,13 @@ def scan_file(path):
         return None, f"{type(e).__name__}: {str(e)[:70]}"
     _annotate(tree)
     flagged = []
+    UNRENDERABLE.clear()
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             scan_function(node, str(path), flagged)
+    if UNRENDERABLE:
+        return None, ("a comparison could not be rendered for comparison: "
+                      + "; ".join(f"line {ln}: {why}" for ln, why in UNRENDERABLE))
     return flagged, None
 
 
@@ -280,8 +340,8 @@ def main(argv):
             flagged.extend(got)
 
     if unreadable:
-        print("UNVERIFIED: a file could not be read or would not parse, so the "
-              "scan bounds nothing:")
+        print("UNVERIFIED: a file could not be read, would not parse, or held an "
+              "expression this run could not render, so the scan bounds nothing:")
         for p, e in unreadable:
             print(f"   {p}: {e}")
         return 2

@@ -5,7 +5,7 @@ A gate step that cannot fail is the defect this directory exists to find, so the
 detector gets the same treatment it applies. Every arm states what it expects
 before the run and the exit status is non-zero if any arm disagrees.
 
-Twenty-one arms:
+Twenty-six arms:
 
   A1 the field instance -- the real part8_bracket in
      pascal-singmaster/tools/singmaster_r14_series.py -- must be FLAGGED (exit 1).
@@ -21,6 +21,12 @@ Twenty-one arms:
   A8 a file that will not parse -> UNVERIFIED, exit 2, naming the file.
   A14 a nested helper's `return` must not suppress the enclosing function's
       printed comparison, and A16 breaks the own-scope restriction to prove it.
+  A21 an UNUSED generator expression holding the same comparison must not
+      suppress the printed one; A24 restores the leak to prove the pruning holds.
+  A22 a comprehension-local name that shadows the verdict name must not trigger
+      the verdict-rendering exclusion; A25 restores bare-identifier matching.
+  A23 a comparison `ast.parse` accepts but `ast.unparse` cannot render ->
+      UNVERIFIED, exit 2, never a silent drop.
   A17 a walrus inside the print that binds the verdict (`print(ok := n <= 1200)`
       with `return ok`): CLEAN -- the comparison decides the verdict.
   A18 an UNUSED lambda holding the same comparison must not suppress the printed
@@ -39,6 +45,7 @@ Twenty-one arms:
 Usage: verdict_only_comparison_validate.py [<repo root>]
 Exit 0 all arms pass, 1 an arm disagrees, 2 the controls could not be built.
 """
+import ast
 import os
 import pathlib
 import re
@@ -89,6 +96,21 @@ def outer_with_helper(tmax=6):
         nb = 1
         return nb
 
+    return ok
+"""
+
+F_GENEXP_LEAK = """
+def genexp_leak(n=5):
+    ok = True
+    unused = (n <= 1200 for _ in [0])
+    print(f"  {('yes' if n <= 1200 else 'no')}")
+    return ok
+"""
+
+F_SHADOWED_VERDICT = """
+def shadowed(values=(1, 2)):
+    ok = True
+    print([ok <= 1200 for ok in values])
     return ok
 """
 
@@ -172,6 +194,11 @@ def main(argv):
         (d / "renders.py").write_text(F_RENDERS_VERDICT)
         (d / "nested.py").write_text(F_NESTED_HELPER)
         (d / "walrus.py").write_text(F_WALRUS_VERDICT)
+        (d / "genexp.py").write_text(F_GENEXP_LEAK)
+        (d / "shadow.py").write_text(F_SHADOWED_VERDICT)
+        (d / "deep.py").write_text(
+            "def deep(n=1):\n    ok = True\n    print(f\"  {('yes' if "
+            + " + ".join(["n"] * 400) + " <= 1200 else 'no')}\")\n    return ok\n")
         (d / "lambdaleak.py").write_text(F_LAMBDA_LEAK)
         (d / "filter.py").write_text(F_COMPREHENSION_FILTER)
         empty = d / "empty"
@@ -237,6 +264,17 @@ def main(argv):
             1, rc, out, "lambda_leak()" in out,
             "the printed comparison is still flagged")
 
+        # A21-A23 -- the three leaks R03's fix did not close
+        rc, out = run([str(d / "genexp.py")])
+        arm("A21 unused generator does not suppress the printed comparison",
+            1, rc, out, "genexp_leak()" in out, "still flagged")
+        rc, out = run([str(d / "shadow.py")])
+        arm("A22 a comprehension-local name shadowing the verdict", 1, rc, out,
+            "shadowed()" in out, "still flagged, the local is not the verdict")
+        rc, out = run([str(d / "deep.py")])
+        arm("A23 a comparison that cannot be rendered is UNVERIFIED", 2, rc, out,
+            "UNVERIFIED" in out, "not silently dropped")
+
         # A15 -- an unreadable subtree is UNVERIFIED, not clean.
         # Exercisable only at a privilege that mode 000 actually excludes. Run
         # as root the fixture stays readable, so the arm is reported NOT
@@ -294,8 +332,15 @@ def main(argv):
             ("A20 pruning lambda bodies is load-bearing (must-fail)",
              "                             ast.ClassDef, ast.Lambda)):\n",
              "lambdaleak.py", "lambda_leak()", 0, False),
+            ("A24 pruning deferred comprehension bodies is load-bearing (must-fail)",
+             "        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,\n",
+             "genexp.py", "genexp_leak()", 0, False),
+            ("A25 the shadowing check is load-bearing (must-fail)",
+             "        if _names_in(c) & (verdicts - _bound_by_enclosing_scope(c)):\n",
+             "shadow.py", "shadowed()", 0, False),
             ("A12 the verdict-rendering exclusion is load-bearing (must-fail)",
-             "        if _names_in(c) & verdicts:\n", "renders.py",
+             "        if _names_in(c) & (verdicts - _bound_by_enclosing_scope(c)):\n",
+             "renders.py",
              "renders_verdict()", 1, True),
             ("A13 the comprehension-filter exclusion is load-bearing (must-fail)",
              "        if _is_display_filter(c):\n", "filter.py",
@@ -311,12 +356,30 @@ def main(argv):
             if anchor.startswith("    scope = _own_scope(fn)"):
                 m.write_text(src.replace(
                     anchor, "    scope = list(ast.walk(fn))\n"))
+            elif anchor.startswith("        if isinstance(node, (ast.ListComp"):
+                # restore the leak: stop pruning deferred comprehension bodies
+                m.write_text(src.replace(anchor, "        if False and isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp,\n"))
+            elif label.startswith("A25"):
+                # restore bare-identifier matching, which conflated the bindings
+                m.write_text(src.replace(
+                    anchor, "        if _names_in(c) & verdicts:\n"))
             elif "ast.Lambda" in anchor:
                 # restore the lambda exemption the first fix wrongly kept
                 m.write_text(src.replace(
                     anchor, "                             ast.ClassDef)):\n"))
             else:
                 m.write_text(src.replace(anchor, "        if False:\n"))
+            # A mutant that does not PARSE is not a control: it would fail for
+            # the wrong reason, and on an arm expecting failure it would pass for
+            # the wrong reason. A25's first mutation was exactly that.
+            try:
+                ast.parse(m.read_text())
+            except SyntaxError as e:
+                print(f"ARM {label}: UNVERIFIED -- the mutant does not parse "
+                      f"({e}), so this control was not built. A control that "
+                      "cannot be built is not a passing control.")
+                RESULTS.append((label, False))
+                continue
             rc, out = run([str(d / fixture)], detector=m)
             arm(label, want_rc, rc, out, (want_fn in out) is want_present,
                 "without it the fixture is flagged" if want_present

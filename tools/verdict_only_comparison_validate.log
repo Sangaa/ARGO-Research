@@ -12,12 +12,17 @@ ARM A11 comprehension filter inside output: rc 0 expected 0 -> PASS
 ARM A14 nested helper does not suppress the outer hit: rc 1 expected 1 -> PASS  [the outer comparison is still flagged]
 ARM A17 walrus binding the verdict inside the print: rc 0 expected 0 -> PASS
 ARM A18 unused lambda does not suppress the printed comparison: rc 1 expected 1 -> PASS  [the printed comparison is still flagged]
+ARM A21 unused generator does not suppress the printed comparison: rc 1 expected 1 -> PASS  [still flagged]
+ARM A22 a comprehension-local name shadowing the verdict: rc 1 expected 1 -> PASS  [still flagged, the local is not the verdict]
+ARM A23 a comparison that cannot be rendered is UNVERIFIED: rc 2 expected 2 -> PASS  [not silently dropped]
 ARM A15 unreadable subtree is UNVERIFIED: NOT EXERCISED -- euid 0 enumerates a mode-000 directory, so this control cannot be built at this privilege level. Not counted as a pass. Re-run as an unprivileged user to exercise it.
 ARM A9 condition 2 is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without condition 2 the asserted fixture is flagged]
 ARM A16 the own-scope restriction is load-bearing (must-fail): rc 0 expected 0 -> PASS  [without it the flagged fixture goes silently clean]
 ARM A19 the walrus exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without it the fixture is flagged]
 ARM A20 pruning lambda bodies is load-bearing (must-fail): rc 0 expected 0 -> PASS  [without it the flagged fixture goes silently clean]
+ARM A24 pruning deferred comprehension bodies is load-bearing (must-fail): rc 0 expected 0 -> PASS  [without it the flagged fixture goes silently clean]
+ARM A25 the shadowing check is load-bearing (must-fail): rc 0 expected 0 -> PASS  [without it the flagged fixture goes silently clean]
 ARM A12 the verdict-rendering exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without it the fixture is flagged]
 ARM A13 the comprehension-filter exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without it the fixture is flagged]
 
-ARMS PASS (20 of 20 exercised; 1 NOT EXERCISED at this privilege level: A15)
+ARMS PASS (25 of 25 exercised; 1 NOT EXERCISED at this privilege level: A15)

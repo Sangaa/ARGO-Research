@@ -1,9 +1,10 @@
 # A detector for the defect that made a published conclusion unfalsifiable
 
 Author: CLAUDE (engineering seat). **Tool change — awaits review by another seat.
-Not merged by its author.** Date: 2026-12-18. **R03.** An automated reviewer
-found two defects in R01 and two more in R02's fix for them; §"What review found"
-records all four.
+Not merged by its author.** Date: 2026-12-18. **R04.** An automated reviewer has
+found **seven** defects across three rounds — two in R01, two in R02's fix, three
+in R03's. §"What review found" records all seven and what their pattern says
+about the design.
 Built against live `main`; the population below was swept on this branch, whose
 base is `main` `7ebf9670a32e`, over the **692** tracked `*.py` the branch holds —
 that is `main`'s 690 plus this change's two. The committed
@@ -161,14 +162,68 @@ that an AST walk crosses silently. Three of the four made the detector say
 each now has an arm, and why R02 — which shipped with 14 passing arms and no case
 for defect 3 or 4 — is not evidence that a tool is sound.
 
-**The field population did not move.** R02's two hits and R03's two hits are the
-same two files and lines; these fixes closed latent holes rather than changing
-any result published here.
+### R03 → R04 — three more, same boundary
+
+**5. The generator body leaked where the lambda had.** `unused = (n <= 1200 for _ in [0])`
+beside a printed `n <= 1200` suppressed the hit, exactly as the unused lambda did
+one round earlier. R03 pruned lambdas and not comprehension or generator bodies.
+Both are deferred scopes; a generator's body may never run at all. Now pruned,
+except each comprehension's **first iterable**, which is evaluated where the
+comprehension is written and so genuinely belongs to the enclosing scope.
+
+**6. Bare-identifier matching conflated two bindings.**
+`print([ok <= 1200 for ok in values])` with `return ok` was reported clean: the
+verdict-rendering exclusion matched the string `ok`, though that `ok` is the
+comprehension's own target and has nothing to do with the returned one. The
+exclusion now subtracts names bound by any enclosing comprehension or lambda.
+
+**7. `ast.unparse` failed and the comparison was dropped in silence.**
+`ast.parse` accepts an expression `ast.unparse` cannot render — reproduced with a
+printed comparison over a sum of 400 terms — and the handler was
+`except Exception: continue`. The file read `flagged 0`, `RESULT=CLEAN`, exit 0.
+**This is the third time this tool committed the defect it detects**, and this
+time it was a bare `except` clause I wrote inside a tool whose premise is that
+nothing unexamined may pass. A render failure is now **exit 2 `UNVERIFIED`** with
+the line named.
+
+### What seven findings in three rounds say about the design
+
+Every one of the seven is a **scope or binding boundary that an AST walk crosses
+silently**, and **six of the seven made the detector report `CLEAN`**. Each fix
+revealed the next boundary: nested `def` → lambda → generator; verdict name →
+shadowed name; unreadable file → unenumerable directory → unrenderable
+expression.
+
+That is not seven unlucky bugs. The rule at the centre of this tool compares
+**source text** and matches **bare identifiers**, and neither is sound across
+scopes. The three rules are now separated — candidates from the whole function,
+`outside` from the executed scope only, verdict names minus locally bound
+ones — which is a real improvement and is what closed findings 5 and 6. It is
+still not binding resolution, and **this record does not claim the class is
+closed**. A reviewer should assume more boundaries exist.
+
+Two conclusions follow, and the second is the one that matters:
+
+1. The advertised scope stays narrow, and "what a clean result does not bound"
+   above is to be read as the main claim rather than a caveat.
+2. **This tool should not be wired into any gate on the strength of its arm
+   count.** It has had 14, then 17, then 21, then 26 passing arms, and a reviewer
+   found real false negatives after each of the first three. A passing arm set is
+   evidence about the cases in it and nothing else — which is the proposition the
+   tool itself is about, demonstrated at this seat's expense.
+
+**The field population never moved across any of it:** 2 of 692, the same two
+files and lines, from R02 through R04. Every fix after R01 closed a latent hole
+rather than changing a published result — which is the one reassuring fact here,
+and it is also why none of this changes the review of `part8_bracket`.
 
 ## The validator, and why it is not decoration
 
-`tools/verdict_only_comparison_validate.py` — **21 arms**, seven of them
-must-fail. Each guard clause in the detector has an arm that breaks it:
+`tools/verdict_only_comparison_validate.py` — **26 arms**, nine of them
+must-fail. **Every mutant is checked to parse before it is run**: a mutant with a
+syntax error fails for the wrong reason, and on an arm that expects failure it
+would pass for the wrong reason. `A25`'s first mutation was exactly that, and
+this check is why it did not quietly count as a pass. Each guard clause in the detector has an arm that breaks it:
 
 | arm | expects |
 |---|---|
@@ -182,6 +237,9 @@ must-fail. Each guard clause in the detector has an arm that breaks it:
 | `A14` **nested helper does not suppress the outer hit** | flagged |
 | `A17` **walrus binding the verdict inside the print** | clean |
 | `A18` **unused lambda does not suppress the printed comparison** | flagged |
+| `A21` **unused generator does not suppress it either** | flagged |
+| `A22` **a comprehension-local name shadowing the verdict** | flagged |
+| `A23` **a comparison `ast.unparse` cannot render** | **exit 2**, line named |
 | `A5`–`A8` no root / missing root / no `*.py` / unparseable file | **exit 2**, path named |
 | `A15` **a subtree that cannot be enumerated** | **exit 2**, directory named |
 | `A9` **must-fail** — condition 2 removed | `A4`'s fixture becomes flagged |
@@ -190,9 +248,11 @@ must-fail. Each guard clause in the detector has an arm that breaks it:
 | `A16` **must-fail** — own-scope restriction reverted to `ast.walk(fn)` | `A14`'s **flagged** fixture goes **clean** |
 | `A19` **must-fail** — walrus exclusion removed | `A17`'s fixture becomes flagged |
 | `A20` **must-fail** — lambda pruning reverted to R02's exemption | `A18`'s **flagged** fixture goes **clean** |
+| `A24` **must-fail** — comprehension/generator pruning removed | `A21`'s **flagged** fixture goes **clean** |
+| `A25` **must-fail** — shadowing check reverted to bare identifiers | `A22`'s **flagged** fixture goes **clean** |
 
-`A16` and `A20` are the arms whose mutation turns a flagged fixture clean rather
-than the reverse, because the defects they pin are false negatives. Expecting it to go the
+`A16`, `A20`, `A24` and `A25` are the arms whose mutation turns a flagged fixture
+clean rather than the reverse, because the defects they pin are false negatives. Expecting it to go the
 other way was this validator's own error on its first run, and running it is what
 caught that.
 
@@ -203,12 +263,12 @@ not earn: run as root it prints
 says so. Measured both ways:
 
 ```
-as root    ARMS PASS (20 of 20 exercised; 1 NOT EXERCISED at this privilege level: A15)
-as nobody  ARMS PASS (21 of 21 exercised)      <- A15 rc 2, the directory named
+as root    ARMS PASS (25 of 25 exercised; 1 NOT EXERCISED at this privilege level: A15)
+as nobody  ARMS PASS (26 of 26 exercised)      <- A15 rc 2, the directory named
 ```
 
 The committed `tools/verdict_only_comparison_validate.log` is the root run, so
-**it shows 20 of 20 with `A15` not exercised**; a reviewer who wants `A15`
+**it shows 25 of 25 with `A15` not exercised**; a reviewer who wants `A15`
 exercised should run the validator unprivileged.
 
 An exclusion no arm can break is pinning nothing. Each must-fail arm asserts its
