@@ -8,9 +8,10 @@ before the run and the exit status is non-zero if any arm disagrees.
 Thirty arms:
 
   A1 the field instance -- the real part8_bracket in
-     pascal-singmaster/tools/singmaster_r14_series.py -- must be FLAGGED (exit 1).
+     pascal-singmaster/tools/singmaster_r14_series.py. INFORMATIONAL: flagged and
+     clean both pass, because a repair of that round must not turn a gate red.
      Skipped with a named reason, not silently, if that file is not under the
-     given root.
+     given root, and a skip is still a FAILURE.
   A2 the same function with the comparison folded into the verdict must be CLEAN.
   A3 a function that returns nothing is a printer, not a verdict: CLEAN.
   A4 a comparison printed AND asserted elsewhere in the same function: CLEAN.
@@ -237,13 +238,34 @@ def main(argv):
         bad.mkdir()
         (bad / "broken.py").write_text("def broken(:\n")
 
-        # A1 -- the field instance
+        # A1 -- the field instance, INFORMATIONAL in both directions.
+        #
+        # This arm used to require the live part8_bracket to be FLAGGED. That
+        # was right for a standalone validator and wrong the moment this file
+        # entered a CI gate: the repair that CLAUDE_REV_R12_R16 routed to the
+        # round's owner would have turned the gate RED, so the gate would have
+        # punished the fix it exists to encourage. Measured before the change:
+        # fold the comparison into `ok` in part8_bracket and this validator
+        # exits 1 on A1 alone.
+        #
+        # Both states of the repository are legitimate, so both pass, and the
+        # arm reports which one it saw. The discrimination this arm used to
+        # carry lives in A0, a synthetic positive that no repair can silence.
         if field.is_file():
             rc, out = run([str(field)])
             hit = "part8_bracket()" in out and "nb <= 1200" in out
-            arm("A1 field instance part8_bracket", 1, rc, out, hit,
-                "flagged with the function named" if hit
-                else "expected part8_bracket / nb <= 1200 in the output")
+            if rc == 1 and hit:
+                arm("A1 field instance part8_bracket still carries the defect",
+                    1, rc, out, True, "flagged with the function named")
+            elif rc == 0:
+                RESULTS.append(("A1 field instance part8_bracket", True))
+                print("ARM A1: the field instance is CLEAN -- part8_bracket "
+                      "appears repaired since this validator was written. "
+                      "Recorded, not failed: A0 carries the discrimination.")
+            else:
+                arm("A1 field instance part8_bracket", 1, rc, out, hit,
+                    "neither flagged-with-the-function nor clean; "
+                    "rc and output disagree with both legitimate states")
         else:
             RESULTS.append(("A1 field instance part8_bracket", False))
             print(f"ARM A1: SKIPPED -- {field} is not under the given root. "
