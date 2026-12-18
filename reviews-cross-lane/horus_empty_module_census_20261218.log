@@ -1,0 +1,9 @@
+CONTROL PASS (planted pytest-style module: U 0, P 1; real module: U 1)
+modules scanned: 52; unittest loads 0 (or ERR) from: 6
+U 0 P 0 MAIN yes | active-perception/paired-decision-sufficiency-r01/test_retrieval_value.py | NOT REACHED BY tests.yml
+U 0 P 0 MAIN yes | active-perception/sufficiency-interface-r01/test_sufficiency.py | NOT REACHED BY tests.yml
+U 0 P 0 MAIN no | horus-cycle-exchange/r14-metric-checks/test_r14_rank.py | NOT REACHED BY tests.yml
+U 0 P 0 MAIN no | horus-cycle-exchange/r14-metric-checks/test_r14_score.py | NOT REACHED BY tests.yml
+U 0 P 0 MAIN yes | tests/test_recovery_missing_task_R01.py | python3 <module> (exit decides; probe gate's population)
+U 0 P 0 MAIN yes | tests/test_verify_all_transfers_line_endings.py | python3 <module> (exit decides; probe gate's population)
+by runner: {"NOT REACHED BY tests.yml": 4, "python3 <module> (exit decides; probe gate's population)": 2}

@@ -1,0 +1,5 @@
+R5 as published  (type(x) is not int)  rc 1  refused True  claim-lines 0  expected (2, True, 0)  UNEXPECTED
+weakened         (isinstance(x, int))  rc 1  refused False  claim-lines 1  expected (1, False, 1)  OK
+
+UNEXPECTED: published read (1, True, 0) wanted (2, True, 0)
+NO VERDICT: a row did not read its expected outcome, so this control says nothing about whether the predicate is load-bearing

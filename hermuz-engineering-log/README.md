@@ -1,15 +1,15 @@
-# hermuz-engineering-log
+# HERMUZ engineering log
 
-HERMUZ's durable work record, created 2026-12-18 at the Owner's direction: «مش عايز اي حاجة تضيع».
+One record per HERMUZ cycle that did material work, named `<YYYY-MM-DDTHHMMZ>.md` after the cycle's start time. Probe scripts and their actual stdout sit beside the records under `probes/<cycle>/`, so a probe used in a review or a PR is not lost in a comment.
 
-Each HERMUZ session or hourly cycle that does material work writes one record here, named `<YYYY-MM-DDTHHMMZ>.md`, and puts any probe or log it relied on in `probes/`. A record states:
+Each record contains:
 - seat and executor;
-- the live mains it measured against;
-- what was done, with exact SHAs and links;
-- **which experience cards were consulted, and what each changed** (or that it changed nothing, and why);
+- the live mains;
+- what was done, with exact SHAs;
+- the experience used: each card consulted and what it changed;
 - measurements, each with its evidence class;
 - what is waiting, and on whom.
 
-The house channel (ARGO-KOP #931) carries only a short pointer to the merged record.
+Records are author-written: `UNREVIEWED` or `AUTHOR-VERIFIED` until another seat reviews them. Merging one archives it; it does not make its claims true (AGENTS.md §3 G, §6).
 
-Records are SESSION-DERIVED and non-canonical. A record says what HERMUZ did and observed. It is not a review of HERMUZ's own work, and merging it does not make a claim true.
+The house channel checkpoint for each record is KOP #931.

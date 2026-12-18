@@ -1,0 +1,41 @@
+workflow   .github/workflows/tests.yml read from base e5302581ee0a
+candidate  head head=e5302581ee0a commit=e5302581ee0a tree=b022dc7f80ac
+python     3.13.18 stands in for any setup-python step
+
+  #  base  cand  step
+  2     0     0  run every test module, each status read on its own cd4dcff7 
+  3     0     0  every test module must have a path to a failing exit 9999137b 
+  4     0     0  the probe guard must itself discriminate 676babfd 
+  5     0     0  no assertion in tests/ or tools/ may be unable to fail f5f88aa2 
+  6     0     0  the unfailable-assertion detector must itself discriminate a6a29566 
+  7     0     0  no assertion in tests/ or tools/ may be decided by its own loop bounds aba225ab 
+  8     0     0  the loop-bound detector must itself discriminate cd144281 
+  9     0     0  the mutation-arm driver must itself discriminate dd17cfa0 
+ 10     0     0  the log-reproduction checker must itself discriminate 23efff03 
+ 11     0     0  the rerun-stability checker must itself discriminate 993a0e43 
+ 12     0     0  the provenance rule must itself discriminate 69920869 
+ 13     0     0  the ae3774da 
+ 14     0     0  independence must be tested, not named c466f3dd 
+ 15     0     0  the parallel-surface check must itself discriminate 4cfd535e 
+ 16     0     0  the printed-identity checker must itself discriminate 70dfd1bc 
+ 17     0     0  the record-identity checker must itself discriminate b6414c69 
+ 18     0     0  the vacuous-count gate must itself discriminate 8db12acf 
+ 19     0     0  the handler-fallthrough sweep must itself discriminate 21d6e301 
+ 20     0     0  the provenance-declaration census must itself discriminate fba73e93 
+ 21     0     0  the rerun-stability checker must itself discriminate 993a0e43 
+ 22     0     0  the table-growth arm must itself discriminate 4a2e641b 
+ 23     0     0  the isolated-reproducibility checker must itself discriminate f435fe66 
+ 24     0     0  the short-circuit guard checker must itself discriminate 7b911b8a 
+ 25     0     0  the unrun-checker census must itself discriminate 963e3ab9 
+ 26     0     0  the unfailable-detector scope arms must hold e614f19c 
+ 27     0     0  the provenance-declaration arms must hold b9f40b06 
+ 28     0     0  the uncovered-guard prober must itself discriminate c68e9080 
+ 29     0     0  the stream-tail verdict checker must itself discriminate 94306e78 
+ 30     0     0  the R18 cutoff chain still verifies against the archived source ecf4e7a7 
+ 31     0     0  every tools/ test directory runs, and runs its pinned count ffe04667 
+ 32     0     0  the discovery guard must itself discriminate 0f5c330b 
+ 33     0     0  verify transfers and retractions on exact tracked candidate bbb83b3a 
+
+steps found 32, run 32, new failures 0, base not green 0, unsupported 0
+CI_PARITY=PARITY
+SCOPE: local run: steps only; uses: actions, if:, matrices and the remote runner are not reproduced. The required CI check on the exact head is still required.

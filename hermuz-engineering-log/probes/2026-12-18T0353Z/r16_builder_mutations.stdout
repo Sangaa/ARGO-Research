@@ -1,0 +1,6 @@
+M0_main_builder: exit=1 red=['test_a_directory_that_is_not_the_repository_root_is_refused', 'test_fixed_head_reads_only_committed_regular_blobs', 'test_invalid_utf8_blob_preserves_previous_index', 'test_the_cli_index_passes_the_checker_shape_rule']
+M1_no_root_guard: exit=1 red=['test_a_directory_that_is_not_the_repository_root_is_refused']
+M2_utf8_skip: exit=1 red=['test_invalid_utf8_blob_preserves_previous_index']
+M3_symlinks_read: exit=1 red=['test_fixed_head_reads_only_committed_regular_blobs']
+M4_no_crlf_norm: exit=1 red=['test_fixed_head_reads_only_committed_regular_blobs']
+BASE_unmutated: exit=0 red=[]
