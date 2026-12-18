@@ -1,0 +1,16 @@
+ARM A1 field instance part8_bracket: rc 1 expected 1 -> PASS  [flagged with the function named]
+ARM A2 comparison folded into the verdict: rc 0 expected 0 -> PASS
+ARM A3 printer with no verdict: rc 0 expected 0 -> PASS
+ARM A4 printed and also asserted: rc 0 expected 0 -> PASS
+ARM A0 synthetic positive: rc 1 expected 1 -> PASS  [the fixtures are discriminated]
+ARM A5 no root: rc 2 expected 2 -> PASS
+ARM A6 missing root: rc 2 expected 2 -> PASS
+ARM A7 directory with no *.py: rc 2 expected 2 -> PASS
+ARM A8 unparseable file: rc 2 expected 2 -> PASS  [the unparseable path is named]
+ARM A10 comparison renders the returned verdict: rc 0 expected 0 -> PASS
+ARM A11 comprehension filter inside output: rc 0 expected 0 -> PASS
+ARM A9 condition 2 is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without condition 2 the asserted fixture is flagged]
+ARM A12 the verdict-rendering exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without the exclusion the fixture is flagged]
+ARM A13 the comprehension-filter exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without the exclusion the fixture is flagged]
+
+ARMS PASS (14 of 14)
