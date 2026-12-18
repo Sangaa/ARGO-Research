@@ -8,7 +8,16 @@ copying tools/, marking every TestCase in one pinned directory as skipped, and
 running the guard unchanged.
 
 Usage: python3 -I -B claude_rev_516_skip_counts_probe.py <repo root> <guard.py>
-Exit 0 after reporting; 2 if an input is missing.
+Exit 0 when the finding is reproduced, 1 when the guard distinguishes the two trees,
+2 when an input is missing OR the baseline row did not read `rc 0 / RESULT PASS`.
+
+Correction 2026-12-18, from the Codex finding accepted on #518 (comment 4972086324)
+for a sibling control of mine: this probe decided on the two rows being EQUAL, which
+a guard that simply crashed on both trees also satisfies in reverse -- two failures
+would have printed "the guard distinguishes a skipped suite from an executed one",
+a clean bill of health produced by a broken instrument. The baseline is now a
+precondition: if the committed tree does not pass, the probe refuses and says so
+rather than interpreting the second row at all.
 """
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -52,9 +61,26 @@ for tag, changed, rc, line, res in rows:
     print(f'{"":36}   {line}')
     print(f'{"":36}   {res}')
 
-same = rows[0][2] == rows[1][2] == 0
 print()
-print('VERDICT: the pin counts COLLECTED tests, not executed ones — a fully skipped suite '
-      'keeps the count and the guard still says PASS' if same else
-      'VERDICT: the guard distinguishes a skipped suite from an executed one')
-sys.exit(0)
+# The baseline is a precondition, not half of the comparison. A guard that fails or
+# crashes on the committed tree tells us nothing about the skipped one, and reading
+# "they differ" as "the guard discriminates" would be a clean bill of health issued
+# by a broken instrument.
+base_tag, base_marked, base_rc, base_line, base_res = rows[0]
+if base_rc != 0 or 'RESULT PASS' not in base_res:
+    print(f'UNVERIFIED: the guard does not pass on tools/ as committed '
+          f'(rc {base_rc}, {base_res}), so nothing here bounds the skipped case')
+    sys.exit(2)
+if rows[1][1] == 0:
+    print('UNVERIFIED: no TestCase was marked, so the second tree is the first one; '
+          'the fixture did not apply and no comparison was made')
+    sys.exit(2)
+
+skipped_rc, skipped_res = rows[1][2], rows[1][4]
+if skipped_rc == 0 and 'RESULT PASS' in skipped_res:
+    print('VERDICT: the pin counts COLLECTED tests, not executed ones — a fully skipped '
+          'suite keeps the count and the guard still says PASS')
+    sys.exit(0)
+print(f'VERDICT: the guard distinguishes a skipped suite from an executed one '
+      f'(rc {skipped_rc}, {skipped_res})')
+sys.exit(1)

@@ -8,6 +8,14 @@ mutation asserts its own target text was present and that the source changed.
 
 Usage: python3 -I -B claude_rev_489_r5_guard_arms.py <r5-lane-dir>
 Exit 0 only if every arm behaves as required; 2 if an input is missing.
+
+Correction 2026-12-18, from the same Codex finding on #518 that was accepted for
+claude_rev_489_r5_bool_cost_control.py: an arm was scored on `not quiet` -- every
+REQUIRED arm failed -- which does not say that only those arms failed. The review
+record claims each mutation fires "exactly the arms it should and no others", and
+that claim was read off the printed column rather than enforced here. A mutation
+that broke every arm would have passed. The test is now set equality, so the script
+asserts what the record claims.
 """
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -99,11 +107,12 @@ for name, f, must in MUT:
         if not fired:
             holes.append(name)
         continue
-    good = rc != 0 and not quiet
+    extra = [a for a in fired if a not in must]
+    good = rc != 0 and set(fired) == set(must)
     ok &= good
     print(name, '-> control rc', rc, 'required-FAIL', ''.join(must),
           'all-FAIL', ''.join(fired) or '-', 'silent', ''.join(quiet) or '-',
-          'PASS' if good else 'FAIL')
+          'unrequested', ''.join(extra) or '-', 'PASS' if good else 'FAIL')
 
 if holes:
     print('NOT PINNED BY THE CONTROL (declared, non-inert, no arm fires):', '; '.join(holes))

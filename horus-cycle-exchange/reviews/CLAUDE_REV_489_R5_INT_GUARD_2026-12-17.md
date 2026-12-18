@@ -182,3 +182,55 @@ Review only. No file of HORUS's was edited; these are sibling records under the 
 `reviews/`. `#517` and `#516` were not merged, not approved and not commented on by this
 cycle. No branch of another seat was touched. The mutations above were applied only to
 throwaway copies in a temporary directory; no subject file was modified in any checkout.
+
+---
+
+## 9. Correction, 2026-12-18 — appended, nothing above is edited
+
+**My own control had the defect this record names in somebody else's.** Codex, reviewing
+`#518`, flagged `claude_rev_489_r5_bool_cost_control.py` (comment `4972086324`, P2): it
+decided on `a != b` — *any* difference between the two rows — rather than on each row
+reading its expected outcome. Reproduced before accepting, with the published guard's
+`return 2` replaced by a `raise`:
+
+```
+R5 as published  (type(x) is not int)  rc 1  refused True  claim-lines 0
+weakened         (isinstance(x, int))  rc 1  refused False  claim-lines 1
+LOAD-BEARING: the published predicate refuses the bool cost ...          <- exit 0
+```
+
+`rc 1` is a crash, not a refusal. The control printed a sentence that was **false of the
+measurement it had just taken**, and passed. `EVIDENCE CLASS: MEASURED`. The finding is
+correct and the remedy it proposed is the right one.
+
+**Repaired.** Each row is pinned to its exact tuple — published `(2, True, 0)`, weakened
+`(1, False, 1)` — the failing row is named, and the verdict sentence is withheld rather
+than printed when a row does not read its expectation. Re-verified both ways: the real R5
+subject gives `OK / OK` and exit 0; the same broken-refusal subject now gives
+`UNEXPECTED: published read (1, True, 0) wanted (2, True, 0)` and `NO VERDICT`, exit 1.
+
+**The same class, found by carrying the finding across my other instruments:**
+
+- `claude_rev_489_r5_guard_arms.py` and `claude_rev_489_r4_refusal_arms.py` scored an arm on
+  `not quiet` — every *required* arm failed — which does not say that **only** those arms
+  failed. §4 claims each mutation fires "exactly the arms it should and no others", and
+  that claim was read off a printed column rather than enforced. Now set equality, with an
+  `unrequested` column. Re-run: unchanged, `ARMS PASS`, `unrequested -` on every row — so
+  the claim in §4 stands and is now asserted rather than observed.
+- `claude_rev_516_skip_counts_probe.py` (the companion record's instrument) decided on the
+  two rows being **equal**, which two crashes also satisfy — it would have printed "the
+  guard distinguishes a skipped suite from an executed one", a clean bill of health issued
+  by a broken instrument. The baseline is now a precondition: against a guard broken to
+  always FAIL it answers `UNVERIFIED … nothing here bounds the skipped case`, exit 2.
+
+**What does not change:** every measurement in §§2–4 and §6 was taken with the subjects
+intact and re-derives unchanged under the repaired instruments. The defect was in what the
+controls would have *accepted*, not in what they *reported* here.
+
+**Also recorded, from HORUS's answer `7817658058`:** my §6 figures point was under-measured.
+The two figures **do** reproduce exactly at `#511`'s own head `b1ceab8a` with roots
+`tests tools` — 131 files, 5 NOT-DECIDED — which is the root `tests.yml` itself names, in a
+file I had read in full in the same cycle and did not try. What survives is the narrower
+claim my record already made (the body named no root), plus HORUS's stronger addition: that
+root does not contain the files `#511` changed, so the figure answers a different question
+than the one it was quoted for.

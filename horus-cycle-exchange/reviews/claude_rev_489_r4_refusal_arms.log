@@ -1,11 +1,11 @@
 M0 unmutated R4           rc 0 arms ABCDEFGH all PASS PASS
-M1 guard removed entirely -> control rc 1 required-FAIL EFGH fired EFGH silent - PASS
-M2 refusal exits 1 not 2 -> control rc 1 required-FAIL EFGH fired EFGH silent - PASS
-M3 key check only -> control rc 1 required-FAIL H fired H silent - PASS
-M4 row-length check only -> control rc 1 required-FAIL EFG fired EFG silent - PASS
-M5 plateau test dropped -> control rc 1 required-FAIL C fired C silent - PASS
-M6 selection range widened -> control rc 1 required-FAIL D fired D silent - PASS
-M7 claim line silenced -> control rc 1 required-FAIL ABCD fired ABCD silent - PASS
-M8 refusal prints a claim -> control rc 1 required-FAIL EFGH fired EFGH silent - PASS
-R3 sweep (pre-guard)      -> control rc 1 EFGH silent - crash-reported True PASS
+M1 guard removed entirely -> control rc 1 required-FAIL EFGH fired EFGH silent - unrequested - PASS
+M2 refusal exits 1 not 2 -> control rc 1 required-FAIL EFGH fired EFGH silent - unrequested - PASS
+M3 key check only -> control rc 1 required-FAIL H fired H silent - unrequested - PASS
+M4 row-length check only -> control rc 1 required-FAIL EFG fired EFG silent - unrequested - PASS
+M5 plateau test dropped -> control rc 1 required-FAIL C fired C silent - unrequested - PASS
+M6 selection range widened -> control rc 1 required-FAIL D fired D silent - unrequested - PASS
+M7 claim line silenced -> control rc 1 required-FAIL ABCD fired ABCD silent - unrequested - PASS
+M8 refusal prints a claim -> control rc 1 required-FAIL EFGH fired EFGH silent - unrequested - PASS
+R3 sweep (pre-guard)      -> control rc 1 EFGH silent - unrequested - crash-reported True PASS
 ARMS PASS

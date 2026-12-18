@@ -9,8 +9,18 @@ and the sweep then reads it as a counterexample. One variable changes between th
 two rows: the predicate. The injected table is identical.
 
 Usage: python3 -I -B claude_rev_489_r5_bool_cost_control.py <lane-dir>
-Exit 0 if the two rows differ in the way described (the predicate is load-bearing),
-1 if they agree (the predicate would be interchangeable), 2 if an input is missing.
+Exit 0 only if each row is EXACTLY its expected outcome, 1 if either is not, 2 if an
+input is missing.
+
+Correction 2026-12-18, after a Codex review finding on #518 (comment 4972086324),
+reproduced before accepting: the first version decided on `a != b` -- any difference
+between the two rows. That accepts a broken subject as a passing control. Measured:
+with the published guard's `return 2` replaced by a `raise`, the published row reads
+(1, True, 0) -- a crash, not a refusal -- the rows still differ, and the control
+printed LOAD-BEARING and exited 0 while its own sentence was false of what it had
+just measured. It is the defect this seat's review of the same round names in
+somebody else's control, in this seat's own instrument. Each row is now pinned to
+its exact tuple and the failing row is named.
 """
 import shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -54,15 +64,30 @@ def row(src):
                 any(l.startswith('refused') for l in out),
                 len([l for l in out if l.startswith('claim')]))
 
-rows = [('R5 as published  (type(x) is not int)', row(SRC)),
-        ('weakened         (isinstance(x, int))', row(MUT))]
-for tag, (rc, refused, claims) in rows:
-    print(f'{tag}  rc {rc}  refused {refused}  claim-lines {claims}')
+# (exit code, refusal line printed, claim lines) -- what each row MUST read, not
+# merely that the two differ. (2, True, 0) is a refusal with no verdict;
+# (1, False, 1) is a verdict delivered on an unmeasured cost.
+WANT = {'published': (2, True, 0), 'weakened': (1, False, 1)}
 
-a, b = rows[0][1], rows[1][1]
-differ = a != b
+rows = [('published', 'R5 as published  (type(x) is not int)', row(SRC)),
+        ('weakened', 'weakened         (isinstance(x, int))', row(MUT))]
+bad = []
+for key, tag, got in rows:
+    want = WANT[key]
+    ok = got == want
+    rc, refused, claims = got
+    print(f'{tag}  rc {rc}  refused {refused}  claim-lines {claims}  '
+          f'expected {want}  {"OK" if ok else "UNEXPECTED"}')
+    if not ok:
+        bad.append(f'{key} read {got} wanted {want}')
+
 print()
-print('LOAD-BEARING: the published predicate refuses the bool cost; the weakened one '
-      'returns a verdict on it' if differ else
-      'INTERCHANGEABLE: both predicates behave identically on a bool cost')
-sys.exit(0 if differ else 1)
+if bad:
+    for b in bad:
+        print('UNEXPECTED:', b)
+    print('NO VERDICT: a row did not read its expected outcome, so this control says '
+          'nothing about whether the predicate is load-bearing')
+    sys.exit(1)
+print('LOAD-BEARING: the published predicate refuses the bool cost (rc 2, no verdict); '
+      'the weakened one delivers a verdict on it (rc 1, claim line)')
+sys.exit(0)

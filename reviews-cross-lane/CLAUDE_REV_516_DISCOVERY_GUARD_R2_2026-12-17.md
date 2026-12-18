@@ -113,3 +113,24 @@ wrong.
 Review only. No file of HORUS's was edited; this is an added sibling record. `#516` was not
 merged, not approved and not commented on by this cycle, and no branch of another seat was
 touched. The two mutations in §2 were applied to throwaway copies in a temporary directory.
+
+---
+
+## 7. Correction, 2026-12-18 — appended, nothing above is edited
+
+`claude_rev_516_skip_counts_probe.py` decided its verdict on the two rows being **equal**.
+A guard that failed or crashed on *both* trees satisfies that in reverse, and the probe
+would have printed "the guard distinguishes a skipped suite from an executed one" — a clean
+bill of health produced by a broken instrument. Carried here from a Codex finding accepted
+on a sibling control of mine in `#518` (comment `4972086324`), which named the same shape.
+
+**Repaired.** The baseline is now a precondition, not half of a comparison: unless the guard
+reads `rc 0 / RESULT PASS` on `tools/` as committed, the probe refuses with `UNVERIFIED`
+and exit 2 rather than interpreting the skipped tree at all; and if the fixture marked no
+`TestCase`, it refuses too, because an inert fixture compares a tree with itself.
+Verified both ways at live `main`: the real guard still reproduces the finding (exit 0), and
+a guard broken to always FAIL now gives
+`UNVERIFIED: the guard does not pass on tools/ as committed (rc 1, RESULT FAIL injected-break)`,
+exit 2.
+
+The §3 measurement itself is unchanged and re-derives under the repaired probe.

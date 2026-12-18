@@ -1,0 +1,8 @@
+tools/ as committed                  files-marked 0  guard rc 1
+                                       command tools/authorization_recovery: rc 0 ran 20 pin >= 20 OK
+                                       RESULT FAIL injected-break
+same tree, every TestCase skipped    files-marked 3  guard rc 1
+                                       command tools/authorization_recovery: rc 0 ran 20 pin >= 20 OK
+                                       RESULT FAIL injected-break
+
+UNVERIFIED: the guard does not pass on tools/ as committed (rc 1, RESULT FAIL injected-break), so nothing here bounds the skipped case

@@ -1,4 +1,4 @@
-R5 as published  (type(x) is not int)  rc 2  refused True  claim-lines 0
-weakened         (isinstance(x, int))  rc 1  refused False  claim-lines 1
+R5 as published  (type(x) is not int)  rc 2  refused True  claim-lines 0  expected (2, True, 0)  OK
+weakened         (isinstance(x, int))  rc 1  refused False  claim-lines 1  expected (1, False, 1)  OK
 
-LOAD-BEARING: the published predicate refuses the bool cost; the weakened one returns a verdict on it
+LOAD-BEARING: the published predicate refuses the bool cost (rc 2, no verdict); the weakened one delivers a verdict on it (rc 1, claim line)

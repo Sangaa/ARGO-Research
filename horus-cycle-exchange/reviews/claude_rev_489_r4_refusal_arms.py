@@ -8,6 +8,14 @@ every mutation also asserts that the sweep source actually changed.
 
 Usage: python3 -I -B claude_rev_489_r4_refusal_arms.py <lane-dir> [r3-sweep.py]
 Exit 0 only if every arm behaves as required. Exit 2 if an input is missing.
+
+Correction 2026-12-18, from the same Codex finding on #518 that was accepted for
+claude_rev_489_r5_bool_cost_control.py: an arm was scored on `not quiet` -- every
+REQUIRED arm failed -- which does not say that only those arms failed. The review
+record claims each mutation fires "exactly the arms it should and no others", and
+that claim was read off the printed column rather than enforced here. A mutation
+that broke every arm would have passed. The test is now set equality, so the script
+asserts what the record claims.
 """
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -87,24 +95,28 @@ for name, f, must in MUT:
         print(name, '-> INERT (source unchanged) FAIL'); ok = False; continue
     rc, out = run_control(src, name)
     st = arm_status(out)
-    fired = [a for a in must if st.get(a) == 'FAIL']
+    fired = [a for a in sorted(st) if st[a] == 'FAIL']
     quiet = [a for a in must if st.get(a) != 'FAIL']
-    good = rc != 0 and not quiet
+    extra = [a for a in fired if a not in must]
+    good = rc != 0 and set(fired) == set(must)
     ok &= good
     print(name, '-> control rc', rc, 'required-FAIL', ''.join(must),
           'fired', ''.join(fired) or '-', 'silent', ''.join(quiet) or '-',
-          'PASS' if good else 'FAIL')
+          'unrequested', ''.join(extra) or '-', 'PASS' if good else 'FAIL')
 
 if R3 is not None:
     rc, out = run_control(R3.read_text(), 'R3')
     st = arm_status(out)
     want_fail = ['E', 'F', 'G', 'H']
     quiet = [a for a in want_fail if st.get(a) != 'FAIL']
+    fired = [a for a in sorted(st) if st[a] == 'FAIL']
+    extra = [a for a in fired if a not in want_fail]
     crash = 'crash' in out
-    good = rc != 0 and not quiet
+    good = rc != 0 and set(fired) == set(want_fail) and crash
     ok &= good
     print('R3 sweep (pre-guard)      -> control rc', rc, 'EFGH silent', ''.join(quiet) or '-',
-          'crash-reported', crash, 'PASS' if good else 'FAIL')
+          'unrequested', ''.join(extra) or '-', 'crash-reported', crash,
+          'PASS' if good else 'FAIL')
 
 print('ARMS', 'PASS' if ok else 'FAIL')
 sys.exit(0 if ok else 1)
