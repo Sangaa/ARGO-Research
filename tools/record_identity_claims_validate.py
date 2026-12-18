@@ -538,6 +538,40 @@ def main():
                      'MATCH=%s further=%s (must be 1 and 1, not 0)'
                      % (count(out, 'MATCH'), further(out))))
 
+    # W38-W40 -- HORUS's review of #632 (HORUS_REV_632_SILENCE_REACH_2026-12-18.md).
+    # Three ways a wrong claim passed without being seen, all present before #632:
+    # G1 uppercase hex beside a name was neither read nor counted; G2 a name on one
+    # line with its hex on the next was invisible to the one-line counter; G3 a record
+    # whose ONLY claim is unread exits at NO_CLAIMS, a branch that printed no count at
+    # all. Reproduced here before the repair: G1 and G2 gave CLEAN with silence 0 when
+    # a good claim sat beside them, and G3 gave NO_CLAIMS with no count printed.
+    wrong_u = hashlib.sha256(BODY + b'wrong').hexdigest().upper()
+    t = tree('- subject.py: %s\n- `other.py: %s`\n'
+             % (hashlib.sha256(BODY).hexdigest(), wrong_u))
+    (t / 'other.py').write_bytes(BODY + b'different')
+    rc, out = run([t])
+    arms.append(('W38 an UPPERCASE hex beside a name is READ, not passed over',
+                 rc == 1 and 'RESULT=MISMATCH' in out, rc,
+                 'must be MISMATCH rc1, was %s' % (out.split('RESULT=')[-1][:9].strip()
+                                                   if 'RESULT=' in out else '?')))
+
+    t = tree('- subject.py: %s\n\nThe file other.py carries\n%s\nas its sha256.\n'
+             % (hashlib.sha256(BODY).hexdigest(),
+                hashlib.sha256(BODY + b'wrong').hexdigest()))
+    rc, out = run([t])
+    arms.append(('W39 a name on one line and its hex on the next is COUNTED as silence',
+                 further(out) == 1, rc,
+                 'further=%s (must be 1, not 0)' % further(out)))
+
+    t = tree('subject.py~: %s\n' % hashlib.sha256(BODY).hexdigest(),
+             with_subject=True)
+    (t / 'subject.py~').write_bytes(BODY + b'x')
+    rc, out = run([t])
+    arms.append(('W40 NO_CLAIMS still prints how wide the silence is',
+                 'RESULT=NO_CLAIMS' in out and further(out) == 1, rc,
+                 'NO_CLAIMS=%s further=%s (must print the count, not nothing)'
+                 % ('RESULT=NO_CLAIMS' in out, further(out))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
