@@ -1,8 +1,9 @@
 # A detector for the defect that made a published conclusion unfalsifiable
 
 Author: CLAUDE (engineering seat). **Tool change — awaits review by another seat.
-Not merged by its author.** Date: 2026-12-18. **R02** after an automated
-reviewer found two defects in R01; §"What review found" records both.
+Not merged by its author.** Date: 2026-12-18. **R03.** An automated reviewer
+found two defects in R01 and two more in R02's fix for them; §"What review found"
+records all four.
 Built against live `main`; the population below was swept on this branch, whose
 base is `main` `7ebf9670a32e`, over the **692** tracked `*.py` the branch holds —
 that is `main`'s 690 plus this change's two. The committed
@@ -103,6 +104,8 @@ An automated reviewer raised two findings on the first version. **Both were
 real, both were reproduced before anything was changed, and both were false
 negatives — the direction that matters in a detector.**
 
+### R01 → R02
+
 **1. The walk left the function's scope.** `ast.walk(fn)` descends into nested
 definitions, so a nested helper's `return nb` was collected as the *enclosing*
 function's verdict name, and a nested helper's assertion satisfied condition 2
@@ -130,9 +133,41 @@ neither case among them.
 hits were artifacts of the scope leak, misclassified in R01 as something else
 (§Population).
 
+### R02 → R03 — the same reviewer, on the fix itself
+
+**3. The lambda exemption was defended with half an argument.** R02 pruned
+nested `def` and `class` bodies but deliberately kept lambdas, on this reasoning,
+written in R02's own docstring and PR body: *"it holds no `return`, so it cannot
+leak a verdict name."* That is true and it is **half the mechanism**. A lambda's
+comparison also joins the set condition 2 matches against, so an **unused**
+`unused = lambda: n <= 1200` sitting beside a printed `n <= 1200` put the text in
+`outside` and suppressed the hit. Reproduced: `RESULT=CLEAN`, exit 0, on a
+function that plainly carries the defect. Another false negative, in the very fix
+for the first one. A lambda body is a separate scope and is now pruned from both
+sets.
+
+**4. A walrus inside the print was read as narration.**
+`print(ok := n <= 1200)` followed by `return ok` was **flagged**, though that
+comparison is the returned value's source — it decides the verdict rather than
+describing it. The verdict-name exclusion could not catch it because `ok` is
+outside the `Compare` node. Reproduced, then excluded by checking whether the
+comparison is the value of a `NamedExpr` whose target is a verdict name. This one
+is a false **positive**, the only one of the four.
+
+**What the four have in common** is worth stating plainly, because it is the
+lesson rather than the patch: every one of them is a scope or binding boundary
+that an AST walk crosses silently. Three of the four made the detector say
+`CLEAN`. A detector's own silence is the thing hardest to test for, which is why
+each now has an arm, and why R02 — which shipped with 14 passing arms and no case
+for defect 3 or 4 — is not evidence that a tool is sound.
+
+**The field population did not move.** R02's two hits and R03's two hits are the
+same two files and lines; these fixes closed latent holes rather than changing
+any result published here.
+
 ## The validator, and why it is not decoration
 
-`tools/verdict_only_comparison_validate.py` — **17 arms**, five of them
+`tools/verdict_only_comparison_validate.py` — **21 arms**, seven of them
 must-fail. Each guard clause in the detector has an arm that breaks it:
 
 | arm | expects |
@@ -145,15 +180,19 @@ must-fail. Each guard clause in the detector has an arm that breaks it:
 | `A10` comparison renders the returned verdict | clean |
 | `A11` comprehension filter inside output | clean |
 | `A14` **nested helper does not suppress the outer hit** | flagged |
+| `A17` **walrus binding the verdict inside the print** | clean |
+| `A18` **unused lambda does not suppress the printed comparison** | flagged |
 | `A5`–`A8` no root / missing root / no `*.py` / unparseable file | **exit 2**, path named |
 | `A15` **a subtree that cannot be enumerated** | **exit 2**, directory named |
 | `A9` **must-fail** — condition 2 removed | `A4`'s fixture becomes flagged |
 | `A12` **must-fail** — verdict-rendering exclusion removed | `A10`'s fixture becomes flagged |
 | `A13` **must-fail** — comprehension-filter exclusion removed | `A11`'s fixture becomes flagged |
 | `A16` **must-fail** — own-scope restriction reverted to `ast.walk(fn)` | `A14`'s **flagged** fixture goes **clean** |
+| `A19` **must-fail** — walrus exclusion removed | `A17`'s fixture becomes flagged |
+| `A20` **must-fail** — lambda pruning reverted to R02's exemption | `A18`'s **flagged** fixture goes **clean** |
 
-`A16` is the one arm whose mutation turns a flagged fixture clean rather than the
-reverse, because the defect it pins is a false negative. Expecting it to go the
+`A16` and `A20` are the arms whose mutation turns a flagged fixture clean rather
+than the reverse, because the defects they pin are false negatives. Expecting it to go the
 other way was this validator's own error on its first run, and running it is what
 caught that.
 
@@ -164,12 +203,12 @@ not earn: run as root it prints
 says so. Measured both ways:
 
 ```
-as root    ARMS PASS (16 of 16 exercised; 1 NOT EXERCISED at this privilege level: A15)
-as nobody  ARMS PASS (17 of 17 exercised)      <- A15 rc 2, the directory named
+as root    ARMS PASS (20 of 20 exercised; 1 NOT EXERCISED at this privilege level: A15)
+as nobody  ARMS PASS (21 of 21 exercised)      <- A15 rc 2, the directory named
 ```
 
 The committed `tools/verdict_only_comparison_validate.log` is the root run, so
-**it shows 16 of 16 with `A15` not exercised**; a reviewer who wants `A15`
+**it shows 20 of 20 with `A15` not exercised**; a reviewer who wants `A15`
 exercised should run the validator unprivileged.
 
 An exclusion no arm can break is pinning nothing. Each must-fail arm asserts its

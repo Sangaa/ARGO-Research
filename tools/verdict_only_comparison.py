@@ -28,7 +28,10 @@ variable rather than a printer -- a comparison that
   2. whose own source text appears nowhere else in that function outside a
      `print(...)` call -- so it is not also tested, assigned or returned.
 
-Two shapes are excluded, each because a measured hit showed the rule too wide:
+Three shapes are excluded, each because a measured hit showed the rule too wide:
+a comparison bound to a verdict name by a walrus inside the print itself
+(`print(ok := n <= 1200)` with `return ok`) decides the verdict rather than
+describing it;
 a comparison that reads the verdict variable itself (`status == 0` where `status`
 is returned) is a rendering of the return value, not a fact beside it; and a
 comparison that is a comprehension's `if` clause inside output is a filter.
@@ -99,9 +102,12 @@ def _own_scope(fn):
     `ok` was reported CLEAN because an unused nested helper returned its own
     local `nb`. A false negative, which is the direction that matters.
 
-    A lambda is not pruned: it holds no `return` statement, so it cannot leak a
-    verdict name, and a comparison inside a lambda in a print's arguments really
-    is in that print.
+    A lambda IS pruned, and the first fix of this defect wrongly exempted it on
+    the argument that a lambda holds no `return` and so cannot leak a verdict
+    name. True, and only half the mechanism: a lambda's comparison also joins the
+    set that condition 2 matches against, so `unused = lambda: n <= 1200` beside
+    a printed `n <= 1200` suppressed the hit. Reproduced. A lambda body is a
+    separate scope and is pruned from both sets.
     """
     out = []
     stack = list(ast.iter_child_nodes(fn))
@@ -109,7 +115,7 @@ def _own_scope(fn):
         node = stack.pop()
         out.append(node)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
-                             ast.ClassDef)):
+                             ast.ClassDef, ast.Lambda)):
             continue
         stack.extend(ast.iter_child_nodes(node))
     return out
@@ -117,6 +123,19 @@ def _own_scope(fn):
 
 def _names_in(node):
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def _assigns_verdict(node, verdicts):
+    """True if the comparison's value is bound to a verdict name by a walrus."""
+    child = node
+    parent = getattr(node, "_parent", None)
+    while parent is not None:
+        if isinstance(parent, ast.NamedExpr) and child is parent.value:
+            if isinstance(parent.target, ast.Name) and parent.target.id in verdicts:
+                return True
+        child = parent
+        parent = getattr(parent, "_parent", None)
+    return False
 
 
 def _is_display_filter(node):
@@ -171,6 +190,11 @@ def scan_function(fn, path, flagged):
             # rendering of the returned value (`status == 0`), not a fact the
             # return ignores. Measured on tools/claim_check.py, which prints
             # exactly this and says so in the same breath.
+            continue
+        if _assigns_verdict(c, verdicts):
+            # `print(ok := n <= 1200)` with `return ok`: the comparison inside
+            # the print IS the returned value's source, so it decides the
+            # verdict rather than only describing it.
             continue
         if _is_display_filter(c):
             # A membership or inequality test inside a comprehension that only

@@ -5,7 +5,7 @@ A gate step that cannot fail is the defect this directory exists to find, so the
 detector gets the same treatment it applies. Every arm states what it expects
 before the run and the exit status is non-zero if any arm disagrees.
 
-Sixteen arms:
+Twenty-one arms:
 
   A1 the field instance -- the real part8_bracket in
      pascal-singmaster/tools/singmaster_r14_series.py -- must be FLAGGED (exit 1).
@@ -21,6 +21,10 @@ Sixteen arms:
   A8 a file that will not parse -> UNVERIFIED, exit 2, naming the file.
   A14 a nested helper's `return` must not suppress the enclosing function's
       printed comparison, and A16 breaks the own-scope restriction to prove it.
+  A17 a walrus inside the print that binds the verdict (`print(ok := n <= 1200)`
+      with `return ok`): CLEAN -- the comparison decides the verdict.
+  A18 an UNUSED lambda holding the same comparison must not suppress the printed
+      one; A20 restores the lambda exemption to prove the pruning is load-bearing.
   A15 a subtree that cannot be enumerated -> UNVERIFIED, exit 2. Exercisable only
       where mode 000 actually excludes the caller; run as root it is reported
       NOT EXERCISED and is not counted as a pass.
@@ -85,6 +89,20 @@ def outer_with_helper(tmax=6):
         nb = 1
         return nb
 
+    return ok
+"""
+
+F_WALRUS_VERDICT = """
+def walrus_verdict(n=5):
+    print(ok := n <= 1200)
+    return ok
+"""
+
+F_LAMBDA_LEAK = """
+def lambda_leak(n=5):
+    ok = True
+    unused = lambda: n <= 1200
+    print(f"  {('yes' if n <= 1200 else 'no')}")
     return ok
 """
 
@@ -153,6 +171,8 @@ def main(argv):
         (d / "asserted.py").write_text(F_ALSO_ASSERTED)
         (d / "renders.py").write_text(F_RENDERS_VERDICT)
         (d / "nested.py").write_text(F_NESTED_HELPER)
+        (d / "walrus.py").write_text(F_WALRUS_VERDICT)
+        (d / "lambdaleak.py").write_text(F_LAMBDA_LEAK)
         (d / "filter.py").write_text(F_COMPREHENSION_FILTER)
         empty = d / "empty"
         empty.mkdir()
@@ -209,6 +229,14 @@ def main(argv):
             "outer_with_helper()" in out and "nb <= 1200" in out,
             "the outer comparison is still flagged")
 
+        # A17/A18 -- the two leaks the first fix of A14 did not close
+        rc, out = run([str(d / "walrus.py")])
+        arm("A17 walrus binding the verdict inside the print", 0, rc, out)
+        rc, out = run([str(d / "lambdaleak.py")])
+        arm("A18 unused lambda does not suppress the printed comparison",
+            1, rc, out, "lambda_leak()" in out,
+            "the printed comparison is still flagged")
+
         # A15 -- an unreadable subtree is UNVERIFIED, not clean.
         # Exercisable only at a privilege that mode 000 actually excludes. Run
         # as root the fixture stays readable, so the arm is reported NOT
@@ -260,6 +288,12 @@ def main(argv):
             ("A16 the own-scope restriction is load-bearing (must-fail)",
              "    scope = _own_scope(fn)\n", "nested.py",
              "outer_with_helper()", 0, False),
+            ("A19 the walrus exclusion is load-bearing (must-fail)",
+             "        if _assigns_verdict(c, verdicts):\n", "walrus.py",
+             "walrus_verdict()", 1, True),
+            ("A20 pruning lambda bodies is load-bearing (must-fail)",
+             "                             ast.ClassDef, ast.Lambda)):\n",
+             "lambdaleak.py", "lambda_leak()", 0, False),
             ("A12 the verdict-rendering exclusion is load-bearing (must-fail)",
              "        if _names_in(c) & verdicts:\n", "renders.py",
              "renders_verdict()", 1, True),
@@ -277,6 +311,10 @@ def main(argv):
             if anchor.startswith("    scope = _own_scope(fn)"):
                 m.write_text(src.replace(
                     anchor, "    scope = list(ast.walk(fn))\n"))
+            elif "ast.Lambda" in anchor:
+                # restore the lambda exemption the first fix wrongly kept
+                m.write_text(src.replace(
+                    anchor, "                             ast.ClassDef)):\n"))
             else:
                 m.write_text(src.replace(anchor, "        if False:\n"))
             rc, out = run([str(d / fixture)], detector=m)
