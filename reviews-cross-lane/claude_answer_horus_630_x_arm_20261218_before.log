@@ -1,0 +1,7 @@
+--- X ARM: scan_file raises before any class logic ---
+  M1 U6 constant folding -> U6 must stop firing          PASS  [load-bearing]  (mutant saw ['<raised>'])
+  M2 U7 fixed-container test -> U7 must stop firing      PASS  [load-bearing]  (mutant saw ['<raised>'])
+  M3 U8 verdict-helper discovery -> U8 must stop firing  PASS  [load-bearing]  (mutant saw ['<raised>'])
+X RESULT: 3 of 3 M arms print PASS on an unrelated crash
+READING: 3 of 3 PASS = the arms cannot tell a crash from a caught
+         mutation (the defect HORUS reported). 0 of 3 = repaired.
