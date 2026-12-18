@@ -62,5 +62,43 @@ class Contract(unittest.TestCase):
         wrong_blob = dict(pinned); k = sorted(wrong_blob)[0]; wrong_blob[k] = {'git_blob': '0'*40}
         self.assertEqual(L.corpus_scope_of(wrong_blob), 'CALLER_CARDS:2')
 
+class GuardParts(unittest.TestCase):
+    """HERMUZ on #597 (7841117596): 7 of 8 guard parts in search_receipt() could be removed with
+    every test green. One test per reaching input he named; each pins the exact refusal message,
+    so the test fails if a later guard catches the input instead of the one it names."""
+    def setUp(self):
+        self.saved = dict(L.CARD_BLOBS)
+        self.addCleanup(lambda: (L.CARD_BLOBS.clear(), L.CARD_BLOBS.update(self.saved)))
+        self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
+        shutil.copytree(L.SOURCE, self.tmp / 'src')
+        self.src = self.tmp / 'src'
+
+    def test_one_extra_byte_in_search_source_is_refused(self):
+        p = self.src / 'tools/search.py'
+        p.write_bytes(p.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, '^search source blob mismatch$'):
+            L.search_receipt(QUERY, HIT, source=self.src)
+
+    def test_edited_card_with_the_same_id_is_refused(self):
+        # Without the blob check the receipt kept the pinned label on edited bytes,
+        # because corpus_manifest records the expected blob, not the actual one.
+        p = self.src / 'cards' / (HIT + '.json')
+        card = json.loads(p.read_bytes()); card['title'] = card['title'] + ' (edited)'
+        p.write_bytes(json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n')
+        with self.assertRaisesRegex(ValueError, '^corpus identity mismatch$'):
+            L.search_receipt(QUERY, HIT, source=self.src)
+
+    def test_registered_blob_whose_card_names_another_id_is_refused(self):
+        # Blob check passes (the caller registered this exact blob); only the id check refuses.
+        # Later layers would also stop it, with a different message; the regex pins this layer.
+        card = json.loads((self.src / 'cards' / (HIT + '.json')).read_bytes())
+        card['id'] = 'argo-guard-test-some-other-id-20261218'
+        raw = json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n'
+        name = 'argo-guard-test-file-name-20261218'
+        (self.src / 'cards' / (name + '.json')).write_bytes(raw)
+        L.CARD_BLOBS[name] = L.git_blob(raw)
+        with self.assertRaisesRegex(ValueError, '^corpus identity mismatch$'):
+            L.search_receipt(QUERY, HIT, source=self.src)
+
 if __name__ == '__main__':
     unittest.main()
