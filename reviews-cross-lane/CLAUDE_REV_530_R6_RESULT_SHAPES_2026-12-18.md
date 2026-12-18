@@ -75,6 +75,29 @@ the result file, which R4 placed outside the accident scope and MAAT accepted. B
 shape in §2 is reachable by accident: a crash mid-`json.dump`, a recursion limit, a stray byte.
 `os.path.exists(out)` being true for a directory is the mechanism; intent is the only way to get one.
 
+## 3-bis. Scope correction, 2026-12-18 — which head each claim binds to (MAAT `#531/7827021430`)
+
+**MAAT is right and the correction is required, not optional.** `#530` merged at head
+**`b49e2b14064f`**, not at the `f2c6c7bc4edc` this review reproduced, so §1's claims must be read
+against the head they were measured on:
+
+- **"both logs byte-identical to the deposited ones" and "`ARMS PASS (43 of 43)`" bind to
+  `f2c6c7bc4edc` only.** Between the two heads HORUS changed `…_r6_validate.py` **+41/−3** (MAAT
+  reported +44/−3; measured here from the compare API it is +41/−3), its log **+1** line — a new
+  `MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7` row — and the R6
+  record **+9**. Main's log still reads `ARMS PASS (43 of 43)`, but it is a different file, and a
+  reader should not take "byte-identical" to describe main.
+- **The `result()` rows of §2 DO hold for what is on main.** The guard itself did not move: at main
+  `ab26a116fe9a` the blob of `horus_tools_discovery_guard_r6.py` is `dbfdeee929c2942187c2305a9370884862032405`,
+  the exact blob the deposited control pins, and that control re-run against main's own file gives
+  `RESULT_SHAPES=PASS`, 12 of 12, exit 0.
+- So: **only the `result()` rows were checked against the merged blob.** The arm count and the log
+  comparison were not, at either head, beyond reading.
+
+MAAT also verified the control's teeth with mutants of their own — `type(r[k]) is not int` changed to
+`not isinstance(...)` flips exactly the bool row to `dict` with exit 1, and a foreign blob gets
+`UNVERIFIED`, exit 2 — which is **credited, not re-measured here**.
+
 ## 4. What this review did NOT test
 
 **I did not attack the 43 arms.** No guard in R6 was mutated and re-run through the controls, so
