@@ -102,8 +102,8 @@ from pathlib import Path
 EXT_ANY = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
 EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])'
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
-                    r'\s*[:=]\s*`?([0-9a-f]{64})`?')
-BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
+                    r'\s*[:=]\s*`?((?i:[0-9a-f]{64}))`?')
+BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?((?i:[0-9a-f]{40}))`?')
 NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
 
 # MENTION asks a DIFFERENT question from the three patterns above, and 2026-12-18
@@ -202,7 +202,17 @@ def undecorate(line):
 # same reason: a line naming two values and one file must not have a value
 # attached to it by guesswork. A line that pairs them is read; a line that
 # merely mentions both is not.
-HEX64 = re.compile(r'\b([0-9a-f]{64})\b')
+# 2026-12-18, HORUS's G1 on #632: a record pinning an UPPERCASE hash was invisible --
+# neither read nor counted as silence. He proposed one line, `re.I` on HEX64, measured on a
+# WRONG pin. Measured here on a RIGHT one, which he did not test: the comparison below is
+# `got == value` against a lowercase hexdigest, and the index keys are lowercase too, so
+# re.I alone turns a CORRECT uppercase pin into MISMATCH rc 1 -- a false alarm, the
+# direction this file's own docstring warns about. Case-insensitive matching is therefore
+# paired with normalising every captured value to lowercase, so the claim is read AND
+# compared. Right pin -> MATCH, wrong pin -> MISMATCH, both arms below.
+# BOUND: the WORD `blob` is still matched case-sensitively (`[Gg]it blob`); only the hex is
+# case-folded. A record writing `BLOB <sha1>` is still unread.
+HEX64 = re.compile(r'\b([0-9a-f]{64})\b', re.I)
 
 # Only these may stand between a name and the value claimed for it: separators,
 # and at most one word announcing a digest. Anything else is prose.
@@ -249,11 +259,12 @@ def claims_on_line(line):
     out = []
     seen = set()
     for name, value in SHA256.findall(bare):
+        value = value.lower()
         out.append(('sha256', name, value, line.strip(), 1, far))
         seen.add((name, value))
-    blobs = BLOB.findall(bare)
+    blobs = [b.lower() for b in BLOB.findall(bare)]
     names = NEAR.findall(bare)
-    hexes = HEX64.findall(bare)
+    hexes = [h.lower() for h in HEX64.findall(bare)]
     on_line = len(blobs) + len(SHA256.findall(bare)) + len(hexes)
     for value in blobs:
         # One name is attached to a blob only when the line is unambiguous:
@@ -593,8 +604,19 @@ def main(argv):
               % tally['MISATTRIBUTED_OR_STALE'])
         return 1
     if claims == 0:
+        # HORUS's G3 on #632: this branch used to return without the silence count, so a
+        # record whose ONLY claim is one no form reads printed "no claim found" and nothing
+        # else -- the exact sentence this counter exists to separate from "no claim read".
+        # Measured while writing #632's own arms: a fixture with only the wrong claim showed
+        # nothing at all, and needed a second VALID claim before the number appeared.
+        unread = sum(unread_hex_lines(rec) for rec in records)
         print('\nRESULT=NO_CLAIMS -- the records read declare no identity in either form '
               'this reads. That is a statement about the records, not a pass.')
+        print('  %d further line(s) name a file and carry a 64-hex word that no '
+              'form here reads.' % unread)
+        if unread:
+            print('  Those are NOT counted clean: they are unread, which is a '
+                  'different sentence, and this is how wide the silence is.')
         return 0
     if checked == 0:
         # Every claim named a subject this tree does not hold. A verdict over

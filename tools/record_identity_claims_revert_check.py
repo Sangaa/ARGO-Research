@@ -44,6 +44,22 @@ def _root():
     return r
 
 ROOT = _root()
+
+G3_NOW = """        unread = sum(unread_hex_lines(rec) for rec in records)
+        print('\\nRESULT=NO_CLAIMS -- the records read declare no identity in either form '
+              'this reads. That is a statement about the records, not a pass.')
+        print('  %d further line(s) name a file and carry a 64-hex word that no '
+              'form here reads.' % unread)
+        if unread:
+            print('  Those are NOT counted clean: they are unread, which is a '
+                  'different sentence, and this is how wide the silence is.')
+        return 0
+"""
+G3_BEFORE = """        print('\\nRESULT=NO_CLAIMS -- the records read declare no identity in either form '
+              'this reads. That is a statement about the records, not a pass.')
+        return 0
+"""
+
 REVERTS = {
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
@@ -64,7 +80,25 @@ REVERTS = {
     # the silence counter back on NEAR, whose boundary it has no business carrying.
     'revert_silence_gate': ("        if not (HEX64.search(line) and MENTION.search(line)):\n",
                             "        if not (HEX64.search(line) and NEAR.search(line)):\n",
-                            ['W36', 'W37']),
+                            # W41 too, measured: its fixture names `subject.py~`, so the
+                            # gate decides whether that line is counted at all.
+                            ['W36', 'W37', 'W41']),
+    # HORUS's G1 and G3. Reading an uppercase hash and COMPARING it are two edits, so
+    # each gets its own revert: the first makes the claim invisible again, the second
+    # makes a right pin a false MISMATCH. That is why W38 and W39 are a pair.
+    'revert_sha256_case': ("r'\\s*[:=]\\s*`?((?i:[0-9a-f]{64}))`?')\n",
+                           "r'\\s*[:=]\\s*`?([0-9a-f]{64})`?')\n",
+                           ['W38', 'W39']),
+    'revert_value_lower': ("        value = value.lower()\n", "", ['W38']),
+    'revert_blob_case': ("BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?((?i:[0-9a-f]{40}))`?')\n",
+                         "BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-f]{40})`?')\n",
+                         ['W40']),
+    # CORRECTED after its first run: the first version of this revert removed only the
+    # `unread = ...` line and left the prints that use it, so the tool raised NameError on
+    # every NO_CLAIMS run and W9 went red too. A revert that BREAKS the subject tests
+    # nothing -- it is the inert-mutation error wearing the opposite coat. It now removes
+    # the whole block, leaving exactly the pre-G3 branch.
+    'revert_g3_silence': (G3_NOW, G3_BEFORE, ['W41']),
 }
 src = (ROOT / TOOL).read_text(encoding='utf-8')
 bad = 0

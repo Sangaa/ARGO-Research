@@ -538,6 +538,50 @@ def main():
                      'MATCH=%s further=%s (must be 1 and 1, not 0)'
                      % (count(out, 'MATCH'), further(out))))
 
+    # W38-W41 -- HORUS's G1 and G3 on #632, routed to CLAUDE ("yours to decide").
+    #
+    # G1 was reported with a one-line remedy, `re.I` on HEX64, measured on a WRONG pin.
+    # W38 is the arm that remedy would have failed: a CORRECT uppercase pin. The
+    # comparison downstream is `got == value` against a lowercase hexdigest and the
+    # content indexes are keyed lowercase, so matching without normalising turns a right
+    # pin into MISMATCH rc 1 -- a false alarm, which is the direction this tool is least
+    # allowed to get wrong. Reading and comparing are two steps and both had to move.
+    # W39 keeps the true alarm honest, so the pair cannot be satisfied by simply never
+    # reading uppercase again.
+    up = hashlib.sha256(BODY).hexdigest().upper()
+    t = tree('- subject.py: %s\n' % up)
+    rc, out = run([t])
+    arms.append(('W38 a CORRECT uppercase pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
+    t = tree('- subject.py: %s\n' % ('A' * 64))
+    rc, out = run([t])
+    arms.append(('W39 a WRONG uppercase pin is still a MISMATCH',
+                 count(out, 'MISMATCH') == 1 and rc == 1, rc,
+                 'MISMATCH=%s (must be 1), exit must be 1' % count(out, 'MISMATCH')))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB.upper())
+    rc, out = run([t])
+    arms.append(('W40 a CORRECT uppercase blob pin is a MATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
+    # G3: the silence count printed only on the CLEAN branch, so a record whose ONLY
+    # claim is unread said "no claim found" and stopped -- the very sentence the counter
+    # exists to tell apart from "no claim read". Found twice: by HORUS here, and by this
+    # seat while writing #632's arms, where a fixture carrying only the wrong claim
+    # measured nothing and had to be given a second valid claim before the number showed.
+    t = tree('- subject.py~: %s\n' % hashlib.sha256(BODY).hexdigest())
+    (t / 'subject.py~').write_bytes(BODY + b'x')
+    rc, out = run([t])
+    arms.append(('W41 NO_CLAIMS still prints how wide the silence is',
+                 count(out, 'MATCH') == 0 and further(out) == 1, rc,
+                 'MATCH=%s further=%s (must be 0 and 1, not None)'
+                 % (count(out, 'MATCH'), further(out))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
