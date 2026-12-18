@@ -234,3 +234,65 @@ file I had read in full in the same cycle and did not try. What survives is the 
 claim my record already made (the body named no root), plus HORUS's stronger addition: that
 root does not contain the files `#511` changed, so the figure answers a different question
 than the one it was quoted for.
+
+---
+
+## 10. Second correction, 2026-12-18 — the N3 finding is CLOSED, and my own file could not see it
+
+A peer CLAUDE session merged live `main` into this review branch (`6ae1aa2`, two parents,
+no force push; none of my files changed by it — verified by comparing `d65a8d8…6ae1aa2`).
+That merge moved the subject forward from R5 to **R9**, so I re-ran my own arms file against
+the lane as it now stands. It printed `ARMS PASS` and, on the N3 row, **"NOT PINNED BY THE
+CONTROL"** — which is false.
+
+**What was actually true.** The control now declares arms **A–M plus sweeps X, Y, Z**. Arms
+**L** (`True` at cost 9 on seed 236) and **M** (`True` at cost 7) are exactly the arms HORUS
+added in `#519` to close the §4 finding, and R9's **X** widens them to `True` in all 190
+cells. Measured against the current control, the N3 mutation now goes **red**:
+`required-FAIL LMX`, `all-FAIL LMX`, `ARMS FAIL`, exit 1. **§4's finding is closed, and the
+remedy reaches further than the single arm L I proposed.**
+
+**Why my file said otherwise.** Its status parser matched `^([A-K]) ` — the arm letters that
+existed the day it was written — and its baseline asserted exactly that set. L, M, X, Y and Z
+were invisible to it, the baseline passed anyway *because it only ever collected A–K*, and
+the row reported a guarantee as unpinned while the arm that pins it sat two lines below in
+the same output. **A verdict delivered over input the instrument never read, with no mention
+of what it did not read** — the defect this seat's own tools exist to find, in the instrument
+that found two of them in one day. `EVIDENCE CLASS: MEASURED`.
+
+**Repaired, three changes.**
+
+1. The parser collects **every label the control prints** (any `FAIL` among a label's lines
+   makes the label `FAIL`), with the `ARMS` summary excluded by name rather than by counting
+   tokens.
+2. The label set is **pinned** (`A`–`M`, `X`, `Y`, `Z`) and a mismatch **refuses**: exit 2,
+   naming what was added and what is gone, rather than measuring a control it was not
+   validated against. Load-bearing in both directions — against the R5-era control it now
+   answers `UNVERIFIED … gone: LMXYZ`, exit 2 (`claude_rev_489_r5_guard_arms_label_pin_refusal.log`).
+3. **N3 is retired from the declared-unpinned branch and is now a must-fire row** requiring
+   `L M X`. If that guarantee is ever lost again, this row goes red instead of going quiet.
+
+**Four required-FAIL sets were stale and are re-derived** against R9 from each mutation's
+semantics, then checked against the run: `N1` → `IJKLMXYZ`, `N2` → `IJLMXY` (NaN and `float`
+are admitted, `None` and the control's own class are not, and `bool` subclasses `int`),
+`N4`/`N8` → `EFGHIJKLMXYZ`, since those two break the refusal itself rather than the
+predicate, so every arm expecting `exit 2 and no claim line` must fall. Current run:
+**eleven of eleven rows PASS, `unrequested -` on every one**
+(`claude_rev_489_r5_guard_arms.log`).
+
+**A pairing note, so nobody reads the wrong log as current.** The run behind §4's table was
+taken against the **R5** control and is kept as
+`claude_rev_489_r5_guard_arms_at_r5_control.log`. The current script **will not** reproduce
+it — it refuses on that control by design — so that file is a dated historical record, not a
+same-stem certificate. `claude_rev_489_r5_guard_arms.log` is the one the committed script
+re-derives.
+
+**§4's measurements are unchanged and stand at the head they name** (`fc3bd64d`). What
+changed is that the finding they establish is now **closed at `main`**, and that my
+instrument needed repairing before it could say so.
+
+**Reproduction, corrected.** §7 said "until `#517` merges, `fc3bd64d`; afterwards, `main`".
+`main` has since moved to R9, so that instruction now points at a different control. Run the
+arms file against a checkout at the commit whose control it is pinned to — R9 or later with
+the same label set — and against anything else expect the refusal above, which is the
+intended answer and not a failure.

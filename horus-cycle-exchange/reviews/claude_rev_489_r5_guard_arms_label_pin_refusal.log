@@ -1,0 +1,2 @@
+UNVERIFIED: the control prints arms ABCDEFGHIJK but this file is pinned to ABCDEFGHIJKLMXYZ. Added: - | gone: LMXYZ
+Re-derive the mutation set against the current control before trusting any row below; an arm this file cannot see is a guarantee it does not measure.
