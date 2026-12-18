@@ -1,20 +1,22 @@
 ORIGINAL validator rc=0 failing arms=0 -> GREEN
-M1 baseline exit status refused (HORUS W126): validator rc=1 -> KILLED
+CONTROL split, original on both sides: validator rc=0 -> GREEN
+CONTROL split, M1 on the CLI side only: validator rc=1 -> RED
+M1 baseline exit status refused (HORUS W126): validator rc=1, below-CLI rc=1 -> KILLED
     red arm: CLI baseline that prints then exits 1 -> 2
-    red arm: fixture printsfails -> UNVERIFIED []
-M2 empty stdout refused (HORUS W128): validator rc=1 -> KILLED
+    red arm (below CLI): fixture printsfails -> UNVERIFIED []
+M2 empty stdout refused (HORUS W128): validator rc=1, below-CLI rc=1 -> KILLED
     red arm: CLI baseline that prints nothing and exits 0 -> 2
-    red arm: fixture silent    -> UNVERIFIED []
-M3 failing variant names its condition (HORUS W155): validator rc=1 -> KILLED
+    red arm (below CLI): fixture silent    -> UNVERIFIED []
+M3 failing variant names its condition (HORUS W155): validator rc=1, below-CLI rc=1 -> KILLED
     red arm: CLI script that crashes only under a foreign TZ -> 1 naming TZ
-    red arm: fixture tzcrash   -> CONDITION_BOUND ['TZ']
-M4 root with no pair refused (HORUS W89): validator rc=1 -> KILLED
+    red arm (below CLI): fixture tzcrash   -> CONDITION_BOUND ['TZ']
+M4 root with no pair refused (HORUS W89): validator rc=1, below-CLI rc=1 -> KILLED
     red arm: CLI two roots, one valid and one with no pair -> 2
-    red arm: pairs(): two roots, one with no pair -> that root refused, the valid pair still found
-M5 a difference triggers confirmation (CLAUDE): validator rc=1 -> KILLED
-    red arm: drift after two agreeing baselines -> NONDETERMINISTIC, nothing named
-M6 a drifted confirmation refuses attribution (CLAUDE): validator rc=1 -> KILLED
-    red arm: drift after two agreeing baselines -> NONDETERMINISTIC, nothing named
-M7 western TZ variant present (ARGO): validator rc=1 -> KILLED
-    red arm: fixture localdate -> CONDITION_BOUND ['TZ']
+    red arm (below CLI): pairs(): two roots, one with no pair -> that root refused, the valid pair still found
+M5 a difference triggers confirmation (CLAUDE): validator rc=1, below-CLI rc=1 -> KILLED
+    red arm (below CLI): drift after two agreeing baselines -> NONDETERMINISTIC, nothing named
+M6 a drifted confirmation refuses attribution (CLAUDE): validator rc=1, below-CLI rc=1 -> KILLED
+    red arm (below CLI): drift after two agreeing baselines -> NONDETERMINISTIC, nothing named
+M7 western TZ variant present (ARGO): validator rc=1, below-CLI rc=1 -> KILLED
+    red arm (below CLI): fixture localdate -> CONDITION_BOUND ['TZ']
 RESULT=ALL_KILLED survivors_or_errors=0
