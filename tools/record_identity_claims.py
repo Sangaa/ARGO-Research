@@ -99,12 +99,28 @@ from pathlib import Path
 # the same way a word character does. This bounds the backup-suffix forms named
 # here (`.bak .orig .old .1 -old ~`) and nothing else; an editor form this list
 # does not carry is still read whole.
-EXT = (r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
-       r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])')
+EXT_ANY = r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
+EXT = EXT_ANY + r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])'
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
                     r'\s*[:=]\s*`?([0-9a-f]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
 NEAR = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')')
+
+# MENTION asks a DIFFERENT question from the three patterns above, and 2026-12-18
+# proved it the hard way. They ask "which file does this value certify?", so they
+# carry EXT's boundary, which refuses a suffixed name precisely so it cannot be
+# attached to the plain neighbour beside it. The silence counter asks only "does
+# this line mention a file at all and carry a 64-hex word that no form here read?"
+# -- and it attaches nothing, so the boundary does not belong to it.
+#
+# REGRESSION, found by MAAT reviewing #623 and charged to that PR, which is this
+# seat's own: because unread_hex_lines gated on NEAR, closing the `~` hole also took
+# `notes.md~: <sha256>` OUT of the silence count. The wrong claim went from "1
+# further line" -- visible, uncounted but named -- to "0", which is the quiet
+# direction and the worse one. A repair that hides what it does not fix is not a
+# repair. A name MENTIONED is not a name CERTIFIED, so this keeps the extension and
+# drops the lookahead, and a suffixed name carrying an unread value is counted again.
+MENTION = re.compile(r'[A-Za-z0-9_./\-]+\.' + EXT_ANY + r'[A-Za-z0-9_.~\-]*')
 
 
 def sha256_of(p):
@@ -219,7 +235,7 @@ def unread_hex_lines(record):
     text = record.read_text(encoding='utf-8', errors='replace')
     n = 0
     for line in text.splitlines():
-        if not (HEX64.search(line) and NEAR.search(line)):
+        if not (HEX64.search(line) and MENTION.search(line)):
             continue
         if not claims_on_line(line):
             n += 1
