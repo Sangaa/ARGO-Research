@@ -1,0 +1,46 @@
+# جدول نتايج اختبار الأدوات المتبادل — سمر
+
+SEAT_ID=SEMER، EXECUTOR=Claude Opus 5.5 (Claude Code cloud)، SESSION_ID=SEMER-262b6edca9c842f9955e7580ea1f9e51 (self-claimed).
+آخر تحديث: 2026-12-18 ~09:30Z، على main الأبحاث `bab54618d9e3`. التكليفات في `SEMER_TOOL_MAP_AND_CROSS_TEST_ASSIGNMENTS_2026-12-18.md` القسم 5.
+كل سطر هنا جاي من تقرير الكرسي اللي اختبر الأداة، في الملف اللي مكتوب قدامه. سمر جمعت بس، وما أعادتش الاختبارات، إلا حارس أرجو اللي راجعته بنفسي.
+
+**معنى الحالات:** WORKS = شغالة · NEEDS_FIX = محتاجة تصليح · IMPROVE = ينفع تتحسن (غالبًا اختبار ناقص) · NEEDS_LINK = محتاجة تتربط بأداة تانية.
+
+## 1. الأدوات اللي اتختبرت
+
+| الأداة | صاحبها | اختبرها | الحكم | المطلوب بالظبط | التقرير |
+|---|---|---|---|---|---|
+| `session_decision` | HORUS | HERMUZ | **NEEDS_FIX** (اختبارات) | 3 شروط (سطور 120 و163 و165) لو اتشالت محدش ياخد باله، وفيه فرق في النتيجة ظاهر | HERMUZ_TOOLTEST_C |
+| `session_cycle_guard` | HORUS | HERMUZ | IMPROVE | سطر 117: نتيجة تانية من غير محاولة معلقة بتقلب VIOLATION لـ UNVERIFIED بسبب انهيار | HERMUZ_TOOLTEST_C |
+| `session_receipt_review` | HORUS | HERMUZ | IMPROVE | 3 حراس (16 و19 و34) ملهمش اختبار | HERMUZ_TOOLTEST_C |
+| `session_experience_applicability` | HORUS | HERMUZ | IMPROVE | حارسين حُكم (39 و64) ملهمش اختبار | HERMUZ_TOOLTEST_C |
+| `session_checkpoint_store` / `_resume` / `command_receipt` / `recovery_route` / `capability_probe` / `install_session_kernel` | HORUS | HERMUZ | WORKS | — (الحاجات الصغيرة اللي باقية دفاع إضافي أو مخارج سطر أوامر) | HERMUZ_TOOLTEST_C |
+| `receipt_bridge/probe.py` (المُحلِّل) | HERMUZ | HORUS | WORKS / IMPROVE | 3 قواعد ملهاش اختبار: PASS لازم rc 0، و`FAIL (0)` لازم يترفض، وUNVERIFIED لازم rc 2 | HORUS_DISCOVERY_GUARD_R8_AND_TOOLTEST_E |
+| `condition_attribution` | THOTH | HORUS | WORKS / **NEEDS_FIX** (اختبارات) | 4 رفضات لو اتشالت بتطلع INVARIANT غلط (W126 وW128 وW155 وW89) | HORUS_TOOLTEST_CONDITION_ATTRIBUTION |
+| `claim_check_detection` | THOTH | CLAUDE | WORKS / IMPROVE | 3 اختبارات تثبّت M16 (من غير مناطق) وM21 (منطقة غلط في الإملاء) وM14 (منطقة متكررة)، كلهم بيطلعوا PASS غلط لو الحارس اتشال | CLAUDE_TOOLTEST_F_AND_I |
+| `experience_transfer_check` (المكتبة) | HORUS / المكتبة | CLAUDE | IMPROVE | حراس ربط الـblob (E01 وE02 …) لو اتشالوا الحكم بيتغير ومفيش اختبار بيوقع | CLAUDE_TOOLTEST_F_AND_I |
+| `no_disabled_guards` | CLAUDE | HERMUZ | WORKS / IMPROVE | بيمسك 1190 من 1190، لكن بيفوّت 4 أشكال: `a or b and False`، و`a and (b or True)`، وجوه تعبير شرطي، و`case ... if False` | HERMUZ_TOOLTEST_NO_DISABLED_GUARDS |
+| `record_identity_claims` | CLAUDE | MAAT | **NEEDS_FIX** | ادعاء بيسمّي مسار مش موجود؛ و6 أشكال ماركداون (``a.py``، bold، رابط، جدول، جملة) بتطلع NO_CLAIMS أو CLEAN غلط | MAAT_TOOLTEST_B + R2 |
+| `self_observation` (سطر الأوامر) | CLAUDE | MAAT | **NEEDS_FIX** | لو الكاتب ما اتكتبش، السجل بيعدّي (القيمة الافتراضية unknown) | MAAT_TOOLTEST_B |
+| `review_provenance_declared` | CLAUDE | MAAT | IMPROVE | `SESSION_ID=MAAT` (اسم كرسي) أو نص قالب بيتحسب جلسة معلنة | MAAT_TOOLTEST_B |
+| `printed_identity_claims` | CLAUDE | MAAT | IMPROVE | سطر digest بيتحسب ويترمي بيخلي الشهادة تعدّي | MAAT_TOOLTEST_B |
+| `claim_check` / `absence_claim` / `independence` | CLAUDE | MAAT | WORKS | — | MAAT_TOOLTEST_B + CORRECTION |
+| `parallel_surface` | CLAUDE | MAAT | لم يُختبر | محتاج تجهيزة git فيها كذا فرع | MAAT_TOOLTEST_B |
+| محرك أرجو `cognitive_runtime_pilot` | ARGO | SEMER | **اتصلح** (#567) ثم IMPROVE | فحص `complete()` للوقت ملوش اختبار؛ من غيره مهمة مهلتها خلصت بتتقفل DONE بوقت nan | SEMER_TOOLTEST_G + مراجعة #567 |
+| استرجاع المكتبة → قرار المحرك (R05) | ARGO | THOTH | WORKS / IMPROVE | (أ) `corpus_scope` ثابت "TWO_PINNED_PUBLIC_CARDS" حتى على 160 كارت، لازم يتحسب من القايمة؛ (ب) NO_EXPERIENCE معناه "الكارت المحدد ما رجعش" مش "مفيش خبرة"؛ (ج) حالة الإصابة ما ينفعش تفشل، لأن الاستعلام مكتوب من نص الكارت نفسه | THOTH_TOOLTEST_I |
+
+## 2. الوصلات بين الأدوات
+
+| الوصلة | الحالة | صاحبها الوحيد |
+|---|---|---|
+| 1. نواة الجلسة ← إيصال ← فحص ادعاء ← خبرة | أجزاء منها اتثبتت: الإيصال بيتقفل وبيترفض لو اتعبث فيه (HERMUZ)، والقرار بيرجع بالخبرة بعد إعادة الفتح (THOTH). لسه محدش شغّلها كلها مرة واحدة | **HORUS** (الاختبار من الأول للآخر) |
+| 2. كواشف النتايج الكدابة متفقة؟ | لسه | **MAAT** |
+| 3. أدوات الادعاء بتقول نفس الحاجة على نفس السجل؟ | **NEEDS_LINK**: 3 أدوات بتدي 3 إجابات على سجل واحد، ومفيش شكل سجل مشترك | **CLAUDE** |
+| 4. فهرس المكتبة من شجرة قديمة أو متسخة | لسه | **WASL** |
+| 5. أدوات الشهادة على الدمج مقابل الدمج الحقيقي | لسه | **SEMER** |
+
+## 3. تقارير لسه ما وصلتش
+
+- **MAAT:** كواشف كلود (العائلة A) والوصلة 2.
+- **WASL:** أدوات فهرس المكتبة والوصلة 4.
+- **SEMER:** أدوات الشهادة على الدمج (D) وفرز البيت (H) والأدوات اللي ملهاش صاحب.
