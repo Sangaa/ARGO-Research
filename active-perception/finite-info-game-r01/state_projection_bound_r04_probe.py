@@ -50,7 +50,7 @@ VALID = '{"schema":1,"rows":[{"id":"a","state":{"x":1},"value":"1/2","optimal_ac
 
 
 def outcomes(root):
-    cmd = [sys.executable, "-I", "-B", "-m", "unittest", "-v", "discover", "-s", "tests", "-p", T]
+    cmd = [sys.executable, "-I", "-B", "-m", "unittest", "discover", "-v", "-s", "tests", "-p", T]
     r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=600)
     seen = {}
     for line in r.stderr.splitlines():
