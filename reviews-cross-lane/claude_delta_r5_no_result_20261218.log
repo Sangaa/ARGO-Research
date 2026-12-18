@@ -1,0 +1,9 @@
+  R5 as merged               rc=0  ARMS PASS (22 of 22)
+  NO RESULT branch disabled  rc=0  ARMS PASS (22 of 22)
+  without the branch, rc=0 and no result raises: TypeError
+
+RESULT=UNREACHED_BUT_LOAD_BEARING
+MEASURED by running the R5 validator as merged and with the branch
+  disabled, restoring it either way. SCOPE: this one branch. An
+  unreached guard is not a defect -- this one is correct and
+  necessary; what it lacks is an arm.
