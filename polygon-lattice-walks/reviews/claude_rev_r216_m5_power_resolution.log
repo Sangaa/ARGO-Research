@@ -6,7 +6,7 @@ NOTE: an earlier draft seeded from str.__hash__, which Python randomises per
       process; two runs then disagreed (0.8030 / 0.8033). Seed is now a literal.
 COMMAND: python3 -I polygon-lattice-walks/reviews/claude_rev_r216_m5_power_resolution.py 20000
 N per group     = 328452
-replicates      = 20000   (139.0s)
+replicates      = 20000
 power           = 15965/20000 = 0.7983
 Wilson 95%      = [0.7926, 0.8038]
 contains 0.80   = True
