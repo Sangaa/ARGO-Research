@@ -1,0 +1,11 @@
+real          rc 0  refused False  claim-lines 1  uncaught -
+short_row     rc 2  refused True   claim-lines 0  uncaught -
+long_row      rc 2  refused True   claim-lines 0  uncaught -
+missing_seed  rc 2  refused True   claim-lines 0  uncaught -
+none_cost     rc 1  refused False  claim-lines 0  uncaught TypeError
+str_cost      rc 1  refused False  claim-lines 0  uncaught TypeError
+str_row       rc 1  refused False  claim-lines 0  uncaught TypeError
+
+refused by the guard          : short_row, long_row, missing_seed
+still exit 1 by uncaught raise: none_cost, str_cost, str_row
+VERDICT: the guard closes the *count* shapes; the exit-1-indistinguishable class remains open for right-count wrong-type rows
