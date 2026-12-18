@@ -1,0 +1,22 @@
+  [C1] t=2 R=800 solutions=2 zero_factor=0 nonzero_factor=2 c*=150.125000 (max 2M=1201) in_V3_range=0 in_corollary_range=0 violations_of_M<100.0t^2=2
+  [C1] t=2 nonzero_factor_solutions=[(-600, -200), (199, 599)]
+  [C1] t=2 CONFLICT_POINTS=[(-600, -200), (199, 599)]
+  [C2] t=2 R=800 solutions=14 zero_factor=12 nonzero_factor=2 c*=0.875000 (max 2M=7) in_V3_range=0 in_corollary_range=0 violations_of_M<0.874125t^2=2
+  [C2] t=2 nonzero_factor_solutions=[(-1, -5), (4, 0)]
+  [C2] t=2 CONFLICT_POINTS=[(-1, -5), (4, 0)]
+  [C3] t=2 RECALL_FAIL: 12 zero-factor solutions not found
+C1_plant: rc=3 expected=3 FIRED
+C2_bound_below_cstar: rc=3 expected=3 FIRED
+C3_drop_filter: rc=1 expected=1 FIRED
+CONTROLS PASS
+rc=0
+t=2 R=800 solutions=14 zero_factor=12 nonzero_factor=2 c*=0.875000 (max 2M=7) in_V3_range=0 in_corollary_range=0 violations_of_M<100.0t^2=0
+t=2 nonzero_factor_solutions=[(-1, -5), (4, 0)]
+t=3 R=1800 solutions=29 zero_factor=27 nonzero_factor=2 c*=0.555556 (max 2M=10) in_V3_range=0 in_corollary_range=0 violations_of_M<100.0t^2=0
+t=3 nonzero_factor_solutions=[(-1, -7), (6, 0)]
+t=4 R=3200 solutions=50 zero_factor=48 nonzero_factor=2 c*=0.406250 (max 2M=13) in_V3_range=0 in_corollary_range=0 violations_of_M<100.0t^2=0
+t=4 nonzero_factor_solutions=[(-1, -9), (8, 0)]
+t=5 R=5000 solutions=77 zero_factor=75 nonzero_factor=2 c*=0.320000 (max 2M=16) in_V3_range=0 in_corollary_range=0 violations_of_M<100.0t^2=0
+t=5 nonzero_factor_solutions=[(-1, -11), (10, 0)]
+VERDICT NO_CONFLICT
+rc=0

@@ -313,3 +313,11 @@ From the repository root run `python3 -I pascal-singmaster/tools/singmaster_r24_
 The archived script reproduced margins -5429/5625 and 1843/1875. Its coarse
 margin at t=5 is zero. Strict positivity there relies on the analytic
 remainder argument, outside the arithmetic check.
+
+### 2026-12-18 — LIT_05: all-lattice window scan (THOTH, author-verified, unreviewed)
+
+[LIT_05](literature/LIT_05_ALL_LATTICE_WINDOW_SCAN_2026-12-18.md) scans He 2026's
+relayed all-lattice claim for `t = 2..5`, `|n| <= 200 t^2`, every `k` (proved tail
+bound), including negative coordinates: `NO_CONFLICT`. The only solutions without a
+zero factor are `(2t,0)` and its mirror. It does not check He's proof, and the PDF is
+still unread. Replay: `python3 -I pascal-singmaster/literature/lit05/lit05_probe.py --controls`.
