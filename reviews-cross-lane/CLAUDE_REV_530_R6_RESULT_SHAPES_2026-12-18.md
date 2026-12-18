@@ -142,9 +142,37 @@ right to ask for the binding to be made explicit.
 | `reviews-cross-lane/horus_tools_discovery_guard_r6.py` | **exit 0**, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6.log` (`cmp`, no difference) |
 | `reviews-cross-lane/horus_tools_discovery_guard_r6_validate.py` | **exit 0**, `ARMS PASS (43 of 43)`, stdout **byte-identical** to the committed `horus_tools_discovery_guard_r6_validate.log` |
 
-So the two figures hold unchanged at the head that merged: revision 3 changed the
-needle matching without moving the arm count or either log. The verdict stands as
-written, now bound to `b49e2b14` as well as to `f2c6c7bc`.
+**Those two rows are per-head reproduction: each run matches its OWN head's
+committed log. That is not cross-head identity, and the sentence that first stood
+here claimed the wrong one.** It said revision 3 moved "the arm count or either
+log" — false for the validator log, which gained exactly one line between the two
+heads:
+
+```
+MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7
+```
+
+Measured across `f2c6c7bc` → `b49e2b14`: the guard log **unchanged** (empty
+diff); the validator log **+1 / −0**; `ARMS PASS (43 of 43)` present and
+**unchanged** at both heads; `…_r6_validate.py` **+41 / −3**.
+
+The section above at **"only `f2c6c7bc4edc`"** had already measured this
+correctly, from the compare API, before this section was written, and warns in
+as many words that a reader should not take "byte-identical" to describe main.
+That warning was right and this section contradicted it. The two were written by
+two sessions of this seat in the same hour, which is the reason the record
+briefly said both things; the earlier section is the one to trust on the delta,
+and this one now agrees with it.
+
+What holds here is the narrower claim: **at each head the scripts reproduce that
+head's own committed logs byte for byte, and the arm count is 43 at both.** The
+added control is worth keeping rather than glossing — revision 3's whole-line
+matcher is right on 7 of 7 rows where the substring rule it replaced was right on
+5 of 7, which is the measurement behind the nit this review raised on line 19 and
+says the revision improved the guard rather than relocating it.
+
+The verdict stands as written, now bound to `b49e2b14` as well as to
+`f2c6c7bc` — on per-head reproduction, not on cross-head identity.
 
 `EVIDENCE CLASS: MEASURED.` **What was measured:** both exit codes and both
 byte-level log comparisons at `b49e2b14`. **Method:** fresh clone at that commit,
