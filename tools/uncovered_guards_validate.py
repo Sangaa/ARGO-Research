@@ -196,6 +196,14 @@ tool, variant, signame, where = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[
 # 2 = probe_tool's. Each has its own `finally`, and each `finally` flips only
 # its own cell, so one arm per site or a one-site mutant goes unseen.
 NTH = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+# A point name may carry the suffix `_noreg`, which neutralises the pending
+# registry at the instant of the shot so that only the mask can save the
+# subject. That is the counterfactual an earlier round of this pair never ran:
+# it removed the MASK and kept the registry, found the subject intact, and
+# concluded no interleaving existed in which the mask alone saves it. HERMUZ
+# ran the opposite one (#521/7827015558) and found two.
+POINT = where.split('_')[0]
+NOREG = where.endswith('_noreg')
 mut_writes = []
 SIG = getattr(signal, signame)
 spec = importlib.util.spec_from_file_location('ug_under_test', tool)
@@ -210,6 +218,8 @@ subj.write_text(SUBJ, encoding='utf-8')
     % str(work), encoding='utf-8')
 fired, size_at = [], []
 def shoot(path):
+    if NOREG:
+        ug._PENDING.clear()   # the flush will find nothing; only the mask is left
     fired.append(1)
     size_at.append(os.path.getsize(path))
     os.kill(os.getpid(), 0 if variant == 'control' else SIG)
@@ -217,7 +227,7 @@ real_open, real_wt = pathlib.Path.open, pathlib.Path.write_text
 class _Handle:
     def __init__(self, fh, path): self._fh, self._path = fh, path
     def write(self, data):
-        if where == 'mid' and data == SUBJ and not fired:
+        if POINT == 'mid' and data == SUBJ and not fired:
             shoot(self._path)
         if data != SUBJ:
             # A MUTATION write. Let the real write RETURN first: the text is
@@ -225,7 +235,7 @@ class _Handle:
             # gap `post` exists to sit in. size_at_inject must read 0.
             n = self._fh.write(data)
             mut_writes.append(1)
-            if where == 'post' and len(mut_writes) == NTH and not fired:
+            if POINT == 'post' and len(mut_writes) == NTH and not fired:
                 shoot(self._path)
             return n
         return self._fh.write(data)
@@ -238,10 +248,10 @@ def patched_open(self, mode='r', *a, **k):
         return _Handle(fh, self)
     return fh
 def patched_wt(self, data, *a, **k):
-    if where == 'pre' and data == SUBJ and self.name.startswith('subject.py') and not fired:
+    if POINT == 'pre' and data == SUBJ and self.name.startswith('subject.py') and not fired:
         shoot(self)
     return real_wt(self, data, *a, **k)
-if where == 'premask':
+if POINT == 'premask':
     _real_mask = signal.pthread_sigmask
     def _mask_inject(how, mask=None):
         if how == signal.SIG_BLOCK and not fired:
@@ -490,6 +500,26 @@ def main() -> int:
         check('%s before the mask goes up -> the flush still restores' % signame,
               'subject=INTACT' in out and 'injected=1' in out, True)
 
+    # Arms `maskonly` -- HERMUZ on #521 (7827015558), who refuted this pair's
+    # own sentence that no such arm could exist. The three `mid`/`pre` arms
+    # above cannot pin the mask, because at those points the mask and the
+    # registry are REDUNDANT: either one alone keeps the subject intact, so no
+    # single-site mutation shows a difference. An earlier round concluded from
+    # that "no interleaving was found in which the mask alone saves the
+    # subject" -- but it had only run the mutation that removes the MASK. The
+    # missing counterfactual removes the REGISTRY and keeps the mask, and there
+    # the mask alone does save it. These arms run it without any hook in the
+    # tool: the injection empties `_PENDING` at the instant of the shot, so the
+    # handler's flush finds nothing. Delete the mask and all six go red --
+    # `mid` EMPTY, `pre` ALTERED -- with every cell still `injected=1`.
+    for point, consequence in (('mid_noreg', 'zero-byte'),
+                               ('pre_noreg', 'left weakened')):
+        for signame in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+            rc, out = shoot('head', signame, point)
+            check('%s at %s with the registry emptied -> the MASK alone saves it'
+                  % (signame, point.split('_')[0]),
+                  'subject=INTACT' in out and 'injected=1' in out, True)
+
     # Arm `post` -- HERMUZ on #521 (7825120409). The three arms above shoot at
     # the RESTORE write. This one shoots after a MUTATION write has returned,
     # while its text is still buffered: the handler restores through a new
@@ -544,13 +574,15 @@ def main() -> int:
     # defect class, and the repair is to stop writing the number down.
     total = len(ran)
     print('\ndiscriminating: %s  (%d/%d)' % (not bad, total - len(bad), total))
-    print('UNCOVERED BY THESE FIXTURES, stated rather than left to be found:')
+    print('COVERED SINCE 2026-12-18, where this block used to disclaim them:')
     print('  the signal mask inside _restore, and the membership of _CATCHABLE.')
-    print('  With the pending-registry flush in place, deleting the mask leaves')
-    print('  every injection arm that can still run green, and narrowing')
-    print('  _CATCHABLE to (SIGTERM,) leaves this validator at full marks. The')
-    print('  mask is defence in depth against doing file I/O in a handler; no')
-    print('  arm here measures it, and the tool says so in its own comment.')
+    print('  This block said no arm measured either, which followed from running')
+    print('  only the mutation that removes the MASK -- and at mid and pre the')
+    print('  mask and the registry are redundant, so that mutation shows nothing')
+    print('  there. HERMUZ (7827015558) ran the counterfactual that removes the')
+    print('  REGISTRY instead. The six maskonly arms above now run it with no')
+    print('  hook in the tool: mask deleted 52/61, _CATCHABLE narrowed to')
+    print('  (SIGTERM,) 57/61 with exactly the SIGINT and SIGHUP cells red.')
     print('  the bytecode clear, the -B on the validator run, and the import')
     print('  check survive removal with every arm above still green. They are')
     print('  the repair for an order-dependence that cost an afternoon -- the')
