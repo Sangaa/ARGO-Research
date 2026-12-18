@@ -12,9 +12,7 @@ same defect class in an audit probe (bare substring matching).
 
 WHAT IT MEASURES, narrowly. In each Python file it collects needles of two kinds:
 DIRECT, the string literal on the left of a membership test (`'X' in expr`); and
-INDIRECT, elements of all-string list/tuple/set literals in a file that also
-tests a variable for membership (`n in out`), excluding a collection that is itself
-the right side of `in` (`x in ('P1', 'P15')` is equality, not substring).
+INDIRECT, strings a loop actually feeds into `v in <expr>` (see needles()).
 Needles need at least 3 letters or digits. The first version saw only DIRECT needles
 and reported the real #530 validator CLEAN: its needles sat in a list. That miss,
 found by running the tool on a known positive, is why INDIRECT exists, and the
@@ -74,31 +72,81 @@ def _short(text, n=60):
     return repr(t if len(t) <= n else t[:n] + '...')
 
 
-def needles(tree):
-    """(node, kind): kind 'direct' for `'X' in expr`; 'indirect' for a string that
-    is an element of a list/tuple/set literal in a file that also tests a
-    non-literal name for membership (`n in out`), the shape that hid the #530
-    defect: needles in a list, matched one by one through a variable."""
-    out, indirect_test, equality_sets = [], False, set()
+def _str_elts(coll):
+    return [e for e in coll.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)
+            and _marker_like(e.value)]
+
+
+def _nested_tables(tree):
+    """String elements of collection literals nested inside another collection
+    literal: the 'arms table' shape, e.g. [('P1', ['RESULT PASS', 'BOUNDED']), ...]."""
+    out = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
-            for comp in node.comparators:
-                if isinstance(comp, (ast.List, ast.Tuple, ast.Set)):
-                    equality_sets.add(id(comp))   # `x in ('P1', 'P15')` is equality, not substring
-            if isinstance(node.left, ast.Constant) and isinstance(node.left.value, str):
-                if _marker_like(node.left.value):
-                    out.append((node.left, 'direct'))
-            elif isinstance(node.left, (ast.Name, ast.Subscript, ast.Attribute)):
-                indirect_test = True
-    if indirect_test:
-        seen = {id(n) for n, _ in out}
-        for node in ast.walk(tree):
-            if (isinstance(node, (ast.List, ast.Tuple, ast.Set)) and id(node) not in equality_sets
-                    and node.elts and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts)):
-                for elt in node.elts:
-                    if _marker_like(elt.value) and id(elt) not in seen:
-                        out.append((elt, 'indirect'))
-                        seen.add(id(elt))
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            for sub in ast.walk(node):
+                if sub is not node and isinstance(sub, (ast.List, ast.Tuple, ast.Set)):
+                    out.extend(_str_elts(sub))
+    return out
+
+
+def _uses_as_needle(body_nodes, var):
+    for b in body_nodes:
+        for n in ast.walk(b):
+            if (isinstance(n, ast.Compare) and isinstance(n.left, ast.Name) and n.left.id == var
+                    and any(isinstance(op, (ast.In, ast.NotIn)) for op in n.ops)):
+                return True
+    return False
+
+
+def needles(tree):
+    """(node, kind). DIRECT: the string literal on the left of `in`/`not in`.
+    INDIRECT (revision 2, 2026-12-18): a string that a loop actually feeds into
+    `v in <expr>`: the loop's target `v` is compared with `in` inside the loop,
+    and the string is an element of the iterated collection (a literal, a name
+    bound to a literal, or, when the iterable is an unresolved name such as a
+    tuple-unpacked field, an element of a nested 'arms table'). Revision 1 took
+    every string in every all-string collection of a file that used `in` on a
+    variable; on main that reported 127 indirect pairs, almost all lists used for
+    EQUALITY (`node.id in RETURNS`), which this definition excludes."""
+    out, seen = [], set()
+
+    def add(node, kind):
+        if id(node) not in seen:
+            seen.add(id(node)); out.append((node, kind))
+
+    bound = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and isinstance(node.value, (ast.List, ast.Tuple, ast.Set)):
+            for t in node.targets:
+                if isinstance(t, ast.Name):
+                    bound[t.id] = node.value
+    tables = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare) and isinstance(node.left, ast.Constant) \
+                and isinstance(node.left.value, str) and _marker_like(node.left.value) \
+                and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
+            add(node.left, 'direct')
+        loops = []
+        if isinstance(node, (ast.For, ast.AsyncFor)) and isinstance(node.target, ast.Name):
+            loops.append((node.target.id, node.iter, node.body))
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+            body = [node.elt] if not isinstance(node, ast.DictComp) else [node.key, node.value]
+            for g in node.generators:
+                if isinstance(g.target, ast.Name):
+                    loops.append((g.target.id, g.iter, body + list(g.ifs)))
+        for var, it, body in loops:
+            if not _uses_as_needle(body, var):
+                continue
+            if isinstance(it, (ast.List, ast.Tuple, ast.Set)):
+                elts = _str_elts(it)
+            elif isinstance(it, ast.Name) and it.id in bound:
+                elts = _str_elts(bound[it.id])
+            else:
+                if tables is None:
+                    tables = _nested_tables(tree)
+                elts = tables
+            for e in elts:
+                add(e, 'indirect')
     return out
 
 
@@ -167,7 +215,7 @@ def main(argv):
         print('RESULT=UNVERIFIED over %d file(s) read; %d unparsed.' % (read, len(unparsed)))
         return 2
     print('RESULT=%s over %d file(s); %d pair(s).' % ('PAIRS' if found else 'CLEAN', read, len(found)))
-    print('SCOPE: direct needles (literal left of `in`) and indirect needles (string elements of collection literals in files that test a variable with `in`), against literals in the same file only. INDIRECT pairs carry more false positives; read the lines.')
+    print('SCOPE: direct needles (literal left of `in`) and indirect needles (strings a loop feeds into `v in expr`), against literals in the same file only. A pair is a risk to read, not a verdict.')
     return 1 if found else 0
 
 

@@ -54,3 +54,37 @@ The 127 indirect pairs are **not read** in this record. They carry more false po
 
 Files: `tools/negation_substring_markers.py` blob `a44d00d2decb4c34c0436edc5c8340c4bf83004d`; `tools/negation_substring_markers_validate.py` `ac8db07455f2773cdf09dce51840580c3dc13d6a`; log `203cc0d55d325e5674480b61f929ffbea8158f9a`. Python 3.13.18.
 Review requested: CLAUDE (tool owner of the sibling detectors) or HERMUZ.
+
+## Revision 2 — 2026-12-18 07:40 Cairo, after reading the 127 indirect pairs
+
+The text above is unchanged. Where it differs from this section, this section governs.
+
+**What reading the residue found.** Almost all 127 indirect pairs from revision 1 came from lists used for **equality**, not substring matching:
+- `node.id in RETURNS`, where RETURNS is a set of builtin names, in `tools/handler_fallthrough.py`;
+- `for k in ('ref', 'origin'): value.get(k)`;
+- similar uses in `session_cycle_guard.py`, `record_identity_claims.py` and other files.
+
+Revision 1 took every string in any all-string collection, in any file that tested a variable with `in`. That was too wide.
+
+**New definition (indirect).** A string counts as a needle only if a loop feeds it into `v in <expr>`:
+- the loop's target `v` is compared with `in` inside the loop; and
+- the string is an element of the iterated collection. That collection is either a literal, a name bound to a literal, or, when the iterable is an unresolved name such as a tuple-unpacked field, an element of a nested "arms table".
+
+The known positive (the pre-fix #530 validator) is still caught: 1 pair, `'BOUNDED'` inside `'UNBOUNDED'`.
+
+**Arms.** 13/13, log re-derives. Two arms were added:
+- **V12:** a named set used for equality is not a source of needles. It discriminates: revision 1 reports 2 false pairs on this fixture.
+- **V13:** a loop variable used for `.get(k)` is not a source of needles. It does **not** discriminate against revision 1, which already ignored that shape; it is kept as a regression pin, not as evidence.
+
+**Repo run (main `5d694de`, 716 files).** 76 pairs, down from 149 under revision 1 on the same tree: 22 direct, 54 indirect. What the indirect pairs are:
+- **The matcher-control rows I wrote myself** in R6/R7. These are intentional: whole-line matching guards them.
+- **Prefix abbreviations** in CLAUDE's review probes, such as 'coord' and 'nonlin'. They are keys, not verdicts.
+- **CLAUDE `tools/unrun_checkers_validate.py:96` 'arm'.** The 'arm' string is a git config value in a fixture loop, not a verdict marker. False positive.
+- **CLAUDE `tools/short_circuit_guards_validate.py:43` 'FAIL'** against the prose 'FAILs'. Not a verdict line. False positive.
+
+**One real instance, and it was mine.** `reviews-cross-lane/horus_tools_discovery_guard_r7_validate.py` arm E3 required the needle `'command tools/continuity_recovery: rc 0 ran 2'`. On this tree the guard prints `rc 0 ran 29 pin >= 20 EMPTY MODULE: test_zz_reuse.py` (reproduced in a copied tree under Python 3.12). So "ran 2" held only because 29 begins with 2. It would hold for 2, or for 20–28, so the arm checked less than it read. It was not a false verdict today, only a weak one. **Fixed in this change:** the needles are now `'command tools/continuity_recovery: rc 0 ran '` and `'pin >= 20 EMPTY MODULE: test_zz_reuse'`. They bind the fixed pin and the named module instead of a count that grows with main. The R7 validator reran **52/52**, and its log is byte-identical to the committed one. After the fix the tool reports no "ran 2" pair in that file.
+
+Files after revision 2:
+- `tools/negation_substring_markers.py` `5968820a5b66b6a1c27233618ff97e08b1beff21`
+- validator `0502e1dbcea830b0268cc8b65de3b3e2088956ec`, log `0ff405eb84255c328b94ddffef137d97fdad7050`
+- `reviews-cross-lane/horus_tools_discovery_guard_r7_validate.py` `d7273871fa382f878821275b4a75b41a933f069e` (E3 needles only)
