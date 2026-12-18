@@ -1,0 +1,22 @@
+corpus pinned 2 live 164
+
+== Q1-Q3 receipts, #597 file
+hit pinned: scope=TWO_PINNED_PUBLIC_CARDS manifest=2 decision=FOUND reason=SELECTED returned=1 eligible=1 -> OK
+hit live: scope=LIBRARY_CARDS:164 manifest=164 decision=FOUND reason=SELECTED returned=5 eligible=4 -> OK
+selected_missing pinned: scope=TWO_PINNED_PUBLIC_CARDS manifest=2 decision=NO_EXPERIENCE reason=SELECTED_CARD_NOT_RETRIEVED returned=1 eligible=1 -> OK
+selected_missing live: scope=LIBRARY_CARDS:164 manifest=164 decision=NO_EXPERIENCE reason=SELECTED_CARD_NOT_RETRIEVED returned=5 eligible=4 -> OK
+empty pinned: scope=TWO_PINNED_PUBLIC_CARDS manifest=2 decision=NO_EXPERIENCE reason=NO_CANDIDATES returned=0 eligible=0 -> OK
+empty live: scope=LIBRARY_CARDS:164 manifest=164 decision=NO_EXPERIENCE reason=NO_CANDIDATES returned=0 eligible=0 -> OK
+Q2 decisions_and_reasons_unchanged True
+Q3 selected_missing_live NO_EXPERIENCE with eligible_returned>0 True
+
+== Q4 engine path on the live corpus, #597 file
+hit: run=DONE scope=LIBRARY_CARDS:164 readback_equal=True -> OK
+selected_missing: run=NO_EXPERIENCE scope=LIBRARY_CARDS:164 readback_equal=True -> OK
+empty: run=NO_EXPERIENCE scope=LIBRARY_CARDS:164 readback_equal=True -> OK
+
+== controls
+K1 old R05 file on the live corpus: scope=TWO_PINNED_PUBLIC_CARDS -> MOVED (defect present on old bytes)
+K2 one non-pinned card dropped: scope=LIBRARY_CARDS:163 -> MOVED
+
+RESULT=PASS 

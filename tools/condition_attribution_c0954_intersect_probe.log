@@ -1,0 +1,12 @@
+A check=new validator=current: rc=0 M4=KILLED -> AS REQUIRED
+B check=new validator=control-argo-arm: rc=1 M4=KILLED BY CLI ARMS ONLY -> AS REQUIRED
+    | M4 root with no pair refused (HORUS W89): validator rc=1, below-CLI rc=1 -> KILLED BY CLI ARMS ONLY
+    | red arm: CLI two roots, one valid and one with no pair -> 2
+    | red on the split only (not counted, the real mutant passes it): consistency: imported pairs() and the CLI agree on two roots, one with no pair
+C check=c0854-rule validator=control-argo-arm: rc=0 M4=KILLED -> AS REQUIRED
+    | M4 root with no pair refused (HORUS W89): validator rc=1, below-CLI rc=1 -> KILLED
+    | red arm: CLI two roots, one valid and one with no pair -> 2
+    | red on the split only (not counted, the real mutant passes it): consistency: imported pairs() and the CLI agree on two roots, one with no pair
+D check=new validator=control-removed: rc=1 M4=KILLED BY CLI ARMS ONLY -> AS REQUIRED
+E check=c0854-rule validator=control-removed: rc=1 M4=KILLED BY CLI ARMS ONLY -> AS REQUIRED
+RESULT=PASS wrong=0
