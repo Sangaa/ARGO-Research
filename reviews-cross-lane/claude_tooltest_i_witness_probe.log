@@ -1,0 +1,36 @@
+arm   original                 mutated                  verdict   witness
+--------------------------------------------------------------------------------------------------------------
+E01   exit=2 UNVERIFIED         exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED WITNESS   source_card.blob claims a blob the card does not have
+E02   exit=2 UNVERIFIED         exit=0 APPLICATION_RECORD_BOUND_ONLY WITNESS   artifact.blob claims a blob the artifact does not have
+E04   exit=2 UNVERIFIED         exit=0 APPLICATION_RECORD_BOUND_ONLY WITNESS   reuse stage 'PEER_BLESSED', not in the declared ladder
+E05   exit=2 UNVERIFIED         exit=0 APPLICATION_RECORD_BOUND_ONLY WITNESS   outcome 'GREAT', not in the declared set
+E07   exit=2 UNVERIFIED         exit=0 APPLICATION_RECORD_BOUND_ONLY WITNESS   artifact_record disagrees with the committed artifact
+E10   exit=2 UNVERIFIED         exit=0 INDEPENDENT_REVIEW_REPORTED_NOT_VERIFIED WITNESS   INDEPENDENTLY_VALIDATED with no review reference in the artifact
+E12   exit=2 UNVERIFIED         exit=0 OUTCOME_RECORD_AND_EVIDENCE_BOUND_ONLY WITNESS   result evidence absent from the committed artifact
+E13   exit=2 UNVERIFIED         exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED WITNESS   reuse record with no stated limitations
+E14   exit=2 UNVERIFIED         exit=0 OUTCOME_RECORD_AND_EVIDENCE_BOUND_ONLY WITNESS   result_evidence.blob claims a blob the file does not have
+E15   exit=2 UNVERIFIED         exit=1 CRASH              DIFFERS   artifact path that matches no file in the tree
+E16   exit=2 UNVERIFIED         exit=2 UNVERIFIED         MASKED    application reported with no changed action
+E18   exit=2 UNVERIFIED         exit=2 UNVERIFIED         MASKED    artifact path escaping the tree with ..
+E19   exit=2 UNVERIFIED         exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED WITNESS   source revision given as the mutable ref HEAD
+E20   exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED MASKED    source path resolving to a symlink, not a regular file
+--------------------------------------------------------------------------------------------------------------
+tally: {'WITNESS': 10, 'DIFFERS': 1, 'MASKED': 3}
+
+[ok  ] E01: observed=WITNESS expected=WITNESS
+[ok  ] E02: observed=WITNESS expected=WITNESS
+[ok  ] E04: observed=WITNESS expected=WITNESS
+[ok  ] E05: observed=WITNESS expected=WITNESS
+[ok  ] E07: observed=WITNESS expected=WITNESS
+[ok  ] E10: observed=WITNESS expected=WITNESS
+[ok  ] E12: observed=WITNESS expected=WITNESS
+[ok  ] E13: observed=WITNESS expected=WITNESS
+[ok  ] E14: observed=WITNESS expected=WITNESS
+[ok  ] E19: observed=WITNESS expected=WITNESS
+[ok  ] E15: observed=DIFFERS expected=DIFFERS
+[ok  ] E16: observed=MASKED expected=MASKED
+[ok  ] E18: observed=MASKED expected=MASKED
+[ok  ] E20: observed=MASKED expected=MASKED
+
+TRANSFER_WITNESSES=PASS (14/14)
+SCOPE: for each arm, whether the ORIGINAL tool refuses the record and the mutant accepts it. A WITNESS is a guard the tool enforces and its shipped suite does not pin. MASKED means another guard already refuses the record. This measures the suite's coverage, not the tool's correctness.
