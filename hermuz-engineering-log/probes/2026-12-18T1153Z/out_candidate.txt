@@ -1,0 +1,5 @@
+C0 clean 0 None
+S1 every R05 archive test skipped|experience-r05 1 OK (skipped=34) | Ran 34 tests in 0.000s
+S2 every R02 pilot test skipped|tools/cognitive_runtime_pilot 1 OK (skipped=37) | Ran 37 tests in 0.000s
+S3 R05 test_recovery.py skipped only|experience-r05 1 OK (skipped=4) | Ran 34 tests in 0.963s
+S4 receipt-delta contract test skipped|experience-r05+experience-r05-receipt-delta 1 OK (skipped=5) | Ran 39 tests in 1.022s
