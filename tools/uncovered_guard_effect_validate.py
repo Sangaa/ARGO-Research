@@ -105,7 +105,63 @@ def run(mod) -> list:
         'A5 the line is not an if/elif -> UNVERIFIED', rows)
     arm(mod, TOOL_EFFECT, VAL_GREEN, 9999, ['subject'], 'UNVERIFIED',
         'A6 the line is past the end of the file -> UNVERIFIED', rows)
+    rows.append(same_in_batch(mod))
+    rows.append(survives_a_kill(mod))
     return rows
+
+
+def same_in_batch(mod) -> bool:
+    """A7. The batch must answer the same as one guard at a time.
+
+    Taking the baseline once per tool is only the same measurement if it IS
+    the same measurement. `uncovered_guards.py` was bitten by the opposite --
+    a guard that read COVERED alone and UNCOVERED as the eleventh of twelve,
+    from stale bytecode -- so this is the control that failure earned.
+    """
+    with tempfile.TemporaryDirectory() as dn:
+        d = pathlib.Path(dn)
+        tool, val = _pair(d, TOOL_EFFECT, VAL_GREEN)
+        subs = [str(tool.parent / 'subject')]
+        one = [mod.probe(tool, val, n, subs)['verdict'] for n in (5, 2)]
+        many = [r['verdict'] for r in mod.probe_many(tool, val, [5, 2], subs)]
+        intact = tool.read_text() == TOOL_EFFECT
+    single_copy = 'probe_many' in (mod.probe.__doc__ or '')
+    ok = one == many and intact and single_copy
+    print('  %-58s %s  (alone %s / batch %s)'
+          % ('A7 the batch answers the same as one at a time',
+             'PASS' if ok else 'FAIL', one, many))
+    return ok
+
+
+def survives_a_kill(mod) -> bool:
+    """A8. A killed run must leave nothing mutated, and the next run repairs it.
+
+    Measured on 2026-12-18: a SIGTERM to a running probe left a tool mutated
+    on disk, because `finally` does not unwind for a signal. Two things are
+    checked here, because they cover different kills:
+
+      * the sidecar holds the ORIGINAL bytes while a mutation is live, so a
+        SIGKILL -- which no handler can catch -- is still recoverable;
+      * `_recover_orphans` actually puts such a file back and clears the
+        sidecar, rather than reporting the problem and continuing past it.
+    """
+    with tempfile.TemporaryDirectory() as dn:
+        d = pathlib.Path(dn)
+        tool, _ = _pair(d, TOOL_EFFECT, VAL_GREEN)
+        # simulate exactly what a SIGKILL leaves behind
+        side = mod._sidecar_for(tool)
+        side.write_bytes(TOOL_EFFECT.encode())
+        tool.write_text(TOOL_EFFECT.replace('if hits:', 'if (hits) and False:'))
+        damaged = tool.read_text() != TOOL_EFFECT
+        names = mod._recover_orphans(tool.parent)
+        repaired = tool.read_text() == TOOL_EFFECT
+        cleared = not side.exists()
+        named = tool.name in names
+    ok = damaged and repaired and cleared and named
+    print('  %-58s %s  (damaged %s, repaired %s, sidecar cleared %s, named %s)'
+          % ('A8 a killed run is recovered by the next one',
+             'PASS' if ok else 'FAIL', damaged, repaired, cleared, named))
+    return ok
 
 
 def must_fail(rows) -> list:
@@ -118,6 +174,8 @@ def must_fail(rows) -> list:
          'M1 the no-mutation control -> A2 must stop reading UNVERIFIED'),
         ("if not subjects:", "if False:",
          'M2 the empty-subject refusal -> A4 must stop reading UNVERIFIED'),
+        ("if target.read_bytes() != original:", "if False:",
+         'M3 the orphan repair -> A8 must stop reading repaired'),
     ]
     out = []
     for needle, repl, label in cases:
@@ -137,7 +195,9 @@ def must_fail(rows) -> list:
                 out.append(False)
                 continue
             sub = []
-            if 'control' in label:
+            if 'orphan repair' in label:
+                broke = not survives_a_kill(m)
+            elif 'control' in label:
                 broke = not arm(m, TOOL_EFFECT, VAL_RED, 5, ['subject'],
                                 'UNVERIFIED', '   (probing mutant)', sub)
             else:
