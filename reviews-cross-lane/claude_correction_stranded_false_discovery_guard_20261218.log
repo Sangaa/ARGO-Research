@@ -1,0 +1,8 @@
+MISSING DIRECTORY (test_*.py) tools
+directory set (test_*.py): 3 found, 4 pinned, DIFFERS
+directory set (hermuz_r*.py): 4 found, 4 pinned, EQUAL
+command tools: rc 0 ran 0 pin >= 36 BELOW PIN
+command tools/authorization_recovery: rc 0 ran 20 pin >= 20 OK
+command tools/cognitive_runtime_pilot: rc 0 ran 37 pin >= 24 OK
+command tools/continuity_recovery: rc 0 ran 20 pin >= 20 OK
+RESULT FAIL missing:tools cmd:tools
