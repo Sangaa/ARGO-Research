@@ -6,7 +6,7 @@ FINDING BREAKS rpd/template_text                  expect !DECLARED_VALUE        
 FINDING BREAKS rpd/tbd                            expect !DECLARED_VALUE        got DECLARED_VALUE ['TBD']
 CONTROL HOLDS  ric/match                          expect RESULT=CLEAN           got rc=0 RESULT=CLEAN over the two de
 CONTROL HOLDS  ric/mutant_mismatch                expect RESULT=MISMATCH        got rc=1 RESULT=MISMATCH -- read ever
-CONTROL HOLDS  ric/absent_unknown_bytes           expect !RESULT=CLEAN          got rc=2 RESULT=UNVERIFIED -- 1 claim
+CONTROL HOLDS  ric/absent_unknown_bytes           expect RESULT=UNVERIFIED      got rc=2 RESULT=UNVERIFIED -- 1 claim
 FINDING BREAKS ric/absent_path_common_bytes       expect !RESULT=CLEAN          got rc=0 RESULT=CLEAN over the two de
 FINDING BREAKS ric/jsonl_name_truncated           expect RESULT=MISMATCH        got rc=2 RESULT=UNVERIFIED -- 1 claim
 CONTROL HOLDS  so/same_author                     expect FAIL                   got rc=1 FAIL
@@ -14,5 +14,14 @@ FINDING BREAKS so/case_variant_author             expect FAIL                   
 FINDING BREAKS so/author_omitted                  expect !PASS                  got rc=0 PASS
 CONTROL HOLDS  pic/unchecked                      expect RESULT=DEFECT          got rc=1 RESULT=DEFECT
 FINDING BREAKS pic/digest_discarded               expect !RESULT=CLEAN          got rc=0 RESULT=CLEAN
+CONTROL HOLDS  cc/r24_too_little_support          expect 1                      got 1
+CONTROL HOLDS  cc/need_zero_refused               expect ValueError             got ValueError
+CONTROL HOLDS  cc/agreements_over_total_refused   expect ValueError             got ValueError
+CONTROL HOLDS  cc/positives_over_total_refused    expect ValueError             got ValueError
+CONTROL HOLDS  cc/no_checks_fails                 expect 1                      got 1
+CONTROL HOLDS  ac/zero_below_threshold            expect rc=0 +text             got rc=0 text=True
+CONTROL HOLDS  ac/negative_count_refused          expect rc=1 +text             got rc=1 text=True
+CONTROL HOLDS  ac/capture_over_one_refused        expect rc=1 +text             got rc=1 text=True
+CONTROL HOLDS  ac/nan_refused                     expect rc=1 +text             got rc=1 text=True
 LINK3   one record: review_provenance_declared=DECLARED_VALUE | self_observation(MAAT/MAAT)=SELF_REPORTED | self_observation(MAAT/Maat)=MEASURED | independence.weigh(MAAT, Maat)=BOUNDED_PROXY
-CONTROLS 8 held of 8 | FINDINGS 8 broke of 8
+CONTROLS 17 held of 17 | FINDINGS 8 broke of 8
