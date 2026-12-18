@@ -9,6 +9,12 @@ python3 -I -B tools/engine_recovery/interrupt_probe.py harness
 python3 tests/test_engine_recovery_interrupt.py      # نفس الكلام، والـCI بيشغّله
 ```
 
+### على نسخة تانية من المحرك (مرشح مثلاً)
+```
+ENGINE_RECOVERY_RUNTIME=/path/to/runtime.py python3 -I -B tools/engine_recovery/interrupt_probe.py harness
+```
+أول سطر بيطبع git blob الملف اللي اتحمّل. مسار مش موجود = خروج غير صفر، مش رجوع بهدوء لمحرك main. على R05 (`experience-r05/runtime.py`، blob `45aae51b`، فرع #532) النتيجة طابقت محرك main بالبايت، وK1 لسه WEDGED هناك كمان: [`hermuz-engineering-log/probes/2026-12-18T0853Z/`](../../hermuz-engineering-log/probes/2026-12-18T0853Z/). المسبار بيسوق بروتوكول الأثر بنفسه، مش `run()`، فمسار الخبرة في R05 مش متغطي.
+
 ## إيه اللي بيحصل
 - المهمة: عامل بيضيف سطر واحد لملف `effects.log`. تشغيله مرتين = سطرين، يعني أي تكرار بيبان.
 - الأدوات حقيقية ومدموجة، ومش متنسوخة: محرك ARGO (`cognitive_runtime_pilot/runtime.py`)، ونواة حورس (`session_checkpoint_store`، `session_checkpoint_resume`، و`session_command_receipt` كأمر CLI).

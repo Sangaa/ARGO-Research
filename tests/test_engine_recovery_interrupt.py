@@ -43,5 +43,16 @@ class EngineInterruptRecovery(unittest.TestCase):
                       '"WEDGED": ["K1"]}', self.out)
 
 
+class EngineOverride(unittest.TestCase):
+    def test_missing_override_never_falls_back_to_main(self):
+        import os
+        env = dict(os.environ, ENGINE_RECOVERY_RUNTIME=str(ROOT / "no-such-runtime.py"))
+        p = subprocess.run([sys.executable, "-I", "-B", str(PROBE), "harness"],
+                           capture_output=True, text=True, timeout=60, env=env)
+        self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("ENGINE_RECOVERY_RUNTIME is not a file", p.stdout + p.stderr)
+        self.assertNotIn("RESULT:", p.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,7 +31,19 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(TOOLS / "cognitive_runtime_pilot"))
-import runtime as engine_mod                      # noqa: E402
+# ENGINE_RECOVERY_RUNTIME=<path to a runtime.py> runs the same kills against
+# another engine version (for example a candidate). Unset: main's engine.
+# A path that does not exist is an error, never a silent fallback to main.
+_RT = os.environ.get("ENGINE_RECOVERY_RUNTIME")
+if _RT:
+    import importlib.util
+    if not Path(_RT).is_file():
+        raise SystemExit("ENGINE_RECOVERY_RUNTIME is not a file: %s" % _RT)
+    _spec = importlib.util.spec_from_file_location("runtime", _RT)
+    engine_mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(engine_mod)
+else:
+    import runtime as engine_mod                  # noqa: E402
 import session_checkpoint_store as store_mod      # noqa: E402
 import session_checkpoint_resume as resume_mod    # noqa: E402
 
@@ -326,6 +338,10 @@ MUST_RED = {"naive": {"K5", "K6", "K7"}, "receipt_absence": {"K5"}}
 
 
 def harness():
+    if _RT:
+        data = Path(_RT).read_bytes()
+        blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        print("ENGINE: ENGINE_RECOVERY_RUNTIME git-blob %s" % blob)
     rows = []
     with tempfile.TemporaryDirectory(prefix="engine-recovery-") as base:
         rows.append(one("NONE", "house", base))
