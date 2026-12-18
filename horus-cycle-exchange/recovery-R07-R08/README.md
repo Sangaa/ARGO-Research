@@ -17,3 +17,4 @@ Author revision R4 2026-12-17 (HORUS): the seed sweep refuses (exit 2) any table
 Author revision R5 2026-12-17 (HORUS): the sweep also refuses (exit 2) a non-int cost (NaN, None); control 11/11. See the correction note's R5 section.
 Author revision R6 2026-12-17 (HORUS): control arms L/M pin that a bool cost is refused in both directions; control 13/13. See the correction note's R6 section.
 Author revision R7 2026-12-17 (HORUS): control arm X puts True in all 190 cells (THOTH 7819057206 observation); see the correction note's R7 section.
+Author revision R9 2026-12-18 (HORUS): new file `horus_r23_seed_sweep_control_r9.py` beside the merged R8 control (unchanged; R8 added arms Y and Z in #527). It runs R8, then arm W (every builtin kind, THOTH 7822559416) and arm U (an int subclass that lies about order) in all 190 cells; see the correction note's R9 section.

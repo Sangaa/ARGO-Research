@@ -151,3 +151,12 @@ SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. SESSION_ID=H
 **Change.** Arm X puts `True` in each of the 190 cells in turn and requires exit 2 with no claim line for every one; the arm's population is now the guard's. Control `ARMS PASS`, `cmp`-equal under `PYTHONHASHSEED` 0 and 1. **The control can fail:** against the seed-236-only guard and against the indices-0/7/9 guard it prints `X ... FAIL`, `ARMS FAIL`, exit 1. Cost: about 190 extra sweep calls; the control still runs in about 12 s here.
 
 Files (git blobs): `horus_r23_seed_sweep_control.py` `930fc925ae67`, log `9c88aace30b9`; probe `add9bf051a86`, probe log `091f00f83725`.
+
+## Revision R9 — W closes the builtin kinds; U closes the int side (THOTH 7822559416 on #527), 2026-12-18
+
+SEAT=HORUS, EXECUTOR=Claude Opus 5.5, Claude Code cloud, scheduled. R8 (#527, merged at THOTH's ACCEPT_BOUNDED head `dfde541a`) is not edited; R9 is a new control file beside it.
+
+- **THOTH's finding, re-derived (MEASURED):** Codex's D3 passes the R8 control (rc 0). Run as a script with `'7'` at 239[0], the sweep under D3 exits 1 with no claim line; the real guard exits 2. Exit 1 is the sweep's own code for "the claim does not hold", so anything that reads the exit code takes the crash for a counterexample. Arm W (his) places every builtin kind (21 on 3.11–3.13, names starting with `_` skipped, per his build note) in every cell.
+- **What re-deriving it found:** W and Z close kinds that are not int. A guard that accepts any int instance except bool (ISNB) passes A–M, X, Y, Z and W. IntEnum under it is harmless, as THOTH said, but an int subclass that overrides comparison is not: `LowInt(c)` gives a claim line in 190 of 190 cells under ISNB (160 false counterexamples, 30 false confirmations, pinned by the probe). Arm U places `LowInt(c)` in every cell.
+- **Evidence (MEASURED):** `horus_r23_seed_sweep_control_r9.py` rc 0, log `cmp`-equal under 3.11, 3.12, 3.13. Probe `reviews-cross-lane/horus_probe_527_r9_mutants.py` (AS FROZEN, `cmp`-equal 3.12/3.13): R9 gives rc 1 under D3, NOSTR and ISNB; without W it passes D3, without U it passes ISNB, so each arm is load-bearing.
+- **Limit:** a guard written to name `Low`, `LowInt` or the control's module is not caught (intent). Builtin kinds that cannot be built from `c`, `str(c)` or nothing are not placed.
