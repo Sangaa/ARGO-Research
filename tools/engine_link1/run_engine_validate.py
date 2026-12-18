@@ -11,6 +11,11 @@
    the tamper control NOT CAUGHT and exit non-zero: main() USES kernel_refused.
 5. The main() arm must be able to fail: with main()'s kernel_refused lines deleted
    (located by AST inside main) the main() arm goes false.
+7. (ARGO on #664, 7843423389) stage C's next.task == 'T2' had no control. The
+   'decision names another task' control must stop at C with ONLY that condition
+   false (exit 0, receipt matching, next = T0), and with that one condition removed
+   from engine() (located by AST, confirmed applied) main --controls must print the
+   control NOT CAUGHT and exit non-zero.
 Run: python3 -I run_engine_validate.py --research R --library L
 """
 import argparse, importlib.util, json, pathlib, sys
@@ -122,6 +127,31 @@ else:
     ok = (not ok6) and n6 == 1 and bool(tl6) and tl6[0].endswith(' CAUGHT') and not tl6[0].endswith('NOT CAUGHT')
     print('M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT:', ok)
     bad += [] if ok else ['main-arm-cannot-fail']
+
+# 7. ARGO on #664 (7843423389): the stage-C condition next.task == 'T2' survived removal.
+rc7, st7, rep7 = real.engine(R, L, other_first=True)
+c7 = rep7['stages'].get('C', {})
+ok = ((rc7, st7) == (1, 'C') and c7.get('exit') == 0 and c7.get('receipt_status') == 'LOCAL_RECEIPT_BYTES_MATCH'
+      and c7.get('needs_reconciliation') is False and (c7.get('next') or {}).get('task') == 'T0')
+print("other task first -> stopped at C with exit 0, receipt matching, next T0 (only the T2 condition false):", ok)
+bad += [] if ok else ['t2-control-isolates']
+cond = "and (out.get('next') or {}).get('task') == 'T2'"
+eng = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == 'engine'][0]
+seg = ''.join(src.splitlines(keepends=True)[eng.lineno - 1:eng.end_lineno])
+if seg.count(cond) != 1 or src.count(cond) != 1:
+    print('T2 locator: condition found %d times in engine(), %d in file, expected 1: False' % (seg.count(cond), src.count(cond)))
+    bad += ['t2-guard-not-found']
+else:
+    m7_src = src.replace(cond, '', 1)
+    assert m7_src != src and cond not in m7_src
+    m7 = load(m7_src, 'mut_t2')
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        mrc7 = m7.main(['--research', str(R), '--library', str(L), '--controls'])
+    tl7 = [l for l in buf.getvalue().splitlines() if l.startswith('CONTROL decision names another task')]
+    ok = len(tl7) == 1 and tl7[0].endswith('NOT CAUGHT') and mrc7 != 0
+    print('T2 condition removed -> control NOT CAUGHT, main rc != 0 (%s, rc %s):' % (tl7, mrc7), ok)
+    bad += [] if ok else ['t2-arm-cannot-fail']
 
 print('RESULT=%s' % ('DISCRIMINATING' if not bad else 'NOT_DISCRIMINATING ' + ','.join(bad)))
 sys.exit(1 if bad else 0)

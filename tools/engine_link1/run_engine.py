@@ -94,13 +94,18 @@ def stage_b_claim(research, dest, receipt):
             'fn': sum(x.fn for x in result.regions), 'stdout_sha256': want}
 
 
-def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_rev):
+def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_rev, other_first=False):
     ev = lambda ref: {'origin': 'engine_link1', 'ref': ref}
+    # Stage C control (ARGO on #664, 7843423389): a second READY task listed before T2.
+    # The kernel then names T0 as next with exit 0 and the receipt still matching, so
+    # the only stage-C condition that can stop it is next.task == 'T2'.
+    other = ([{'id': 'T0', 'state': 'READY', 'condition': condition, 'methods': ['python'],
+               'evidence': ev('unplanned other task')}] if other_first else [])
     ledger = {'cycle_id': cycle, 'inventory_complete': True, 'inventory_evidence': ev('inventory'),
               'history_complete': True, 'history_evidence': ev('history'), 'prior_attempts': [],
               'tasks': [
                   {'id': 'T1', 'state': 'READY', 'condition': condition, 'methods': ['python'],
-                   'evidence': ev('receipt_bridge replay')},
+                   'evidence': ev('receipt_bridge replay')}] + other + [
                   {'id': 'T2', 'state': 'READY', 'condition': condition, 'methods': ['python'],
                    'evidence': ev('next step after receipt'),
                    'experience': {'query': QUERY, 'revision': lib_rev, 'own_authors': ['HERMUZ']}}],
@@ -115,7 +120,8 @@ def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_r
     return p.returncode, json.loads(p.stdout) if p.stdout.strip().startswith('{') else {'raw': p.stdout + p.stderr}
 
 
-def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False, break_probe=False):
+def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False, break_probe=False,
+           other_first=False):
     report = {'stages': {}}
     cycle = 'engine-link1'
     condition = sh('git', '-C', str(research), 'rev-parse', 'HEAD').stdout.strip()
@@ -173,7 +179,8 @@ def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=F
         report['stages']['B'] = dict(b, ok=b['status'] == 'PASS_DECLARED_FIXTURES')
         if not report['stages']['B']['ok']:
             return 1, 'B', report
-        rc, out = stage_cd_decision(research, library, d, cycle, condition, a['receipt_sha256'], lib_rev)
+        rc, out = stage_cd_decision(research, library, d, cycle, condition, a['receipt_sha256'], lib_rev,
+                                    other_first=other_first)
         rec = (out.get('command_receipts') or [{}])[0]
         report['stages']['C'] = {
             'ok': rc == 0 and rec.get('status') == 'LOCAL_RECEIPT_BYTES_MATCH'
@@ -213,7 +220,8 @@ def main(argv):
                                      ('nonexistent Library revision', {'lib_rev': '0' * 40}, 'D'),
                                      ('one flipped observation', {'flip': True}, 'B'),
                                      ('one observation missing', {'drop_row': True}, 'B'),
-                                     ('receipted command fails', {'break_probe': True}, 'A')]:
+                                     ('receipted command fails', {'break_probe': True}, 'A'),
+                                     ('decision names another task', {'other_first': True}, 'C')]:
             crc, cstage, crep = engine(research, library, **kw)
             caught = crc == 1 and cstage == want_stage
             if 'tamper' in kw:

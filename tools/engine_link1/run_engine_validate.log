@@ -4,4 +4,6 @@ mutant kernel accepting a tampered receipt -> kernel_refused False: True
 stage-C defect -> Library control reads STOPPED EARLIER at C: True
 accepting kernel -> main --controls: tamper NOT CAUGHT, rc != 0 (altered 1 call, rc 1): True
 M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT: True
+other task first -> stopped at C with exit 0, receipt matching, next T0 (only the T2 condition false): True
+T2 condition removed -> control NOT CAUGHT, main rc != 0 (['CONTROL decision names another task    -> rc 1 stage D NOT CAUGHT'], rc 1): True
 RESULT=DISCRIMINATING

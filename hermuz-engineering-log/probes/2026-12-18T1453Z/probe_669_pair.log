@@ -1,0 +1,2 @@
+both authoritative paths     rc 1 ['discriminating: False  (36/41)']
+upper + strip-truthiness     rc 0 ['discriminating: True  (41/41)']
