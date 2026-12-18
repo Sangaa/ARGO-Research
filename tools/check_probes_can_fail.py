@@ -206,16 +206,30 @@ def main(argv) -> int:
         except (SyntaxError, OSError, UnicodeDecodeError, ValueError):
             unreadable.append(f)
             continue
-        if not can_fail(tree):
-            # A module with no entry point is not a probe that cannot fail; it
-            # is not a probe. Separated, never dropped.
-            (blind if runnable_as_script(tree) else modules).append(f)
+        # Runnability is asked FIRST and on its own. The first version of the
+        # zero-probe rule below asked it only of files that cannot fail, so a
+        # library holding a failing path inside an uncalled function --
+        # `def validate(x): assert x > 0` -- was neither listed as a non-probe
+        # nor subtracted from the probe count, and the vacuous PASS it was
+        # written to stop survived for exactly that shape. Found by the
+        # repository's automated reviewer on the first push of this change
+        # (#550), reproduced before repair: `probes classified: 1`,
+        # `PROBES_CAN_FAIL=PASS`, exit 0, over a file nothing can run. A count
+        # derived from the complement of another list is not a measurement of
+        # the population it names.
+        if not runnable_as_script(tree):
+            # No entry point: not a probe that cannot fail -- not a probe.
+            # Listed whether or not it holds a failing path, because the list
+            # says "not runnable as a script", which is what was measured.
+            modules.append(f)
+        elif not can_fail(tree):
+            blind.append(f)
 
     # The population the verdict is about: a probe is a readable file that runs
     # as a script. Printed, because a verdict that does not name its own
     # population cannot be read -- THOTH, Research #422 (7805787899), via the
     # Library card a-verdict-carries-the-conditions-that-produced-it-20261218.
-    probes = len(files) - len(modules) - len(unreadable)
+    probes = len(files) - len(modules) - len(unreadable)   # == the runnable, readable files
     print(f"scanned {len(files)} python files"
           + (f", {len(unreadable)} unreadable" if unreadable else ""))
     print(f"probes classified: {probes}")

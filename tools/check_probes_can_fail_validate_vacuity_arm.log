@@ -1,12 +1,17 @@
 subject: /tmp/claude-0/-home-claude/02e74e1c-6ff2-5df7-88b4-2257bcbb8ffa/scratchpad/res/tools/check_probes_can_fail.py
   ok   BASE: the tool as it stands                exit 0, expected 0; 0 row(s) red
-  ok   REVERTED: zero-probe rule removed          exit 1, expected 1; 4 row(s) red
+  ok   REVERTED: zero-probe rule removed          exit 1, expected 1; 5 row(s) red
         FAIL pure_module.py       exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
         FAIL module_imports.py    exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
         FAIL module_const.py      exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
         FAIL module_class.py      exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
+        FAIL module_uncalled_assert.py exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
   ok   OVERFIRED: rule fires on any module        exit 1, expected 1; 2 row(s) red
-        FAIL a probe beside 4 modules     exit 2, expected 0 + PASS + 1 probe + 4 modules
-        FAIL a blind probe beside 4 modules exit 2, expected 1 + FAIL + 1 probe + 4 modules
+        FAIL a probe beside the modules   exit 2, expected 0 + PASS + 1 probe + 5 modules
+        FAIL a blind probe beside the modules exit 2, expected 1 + FAIL + 1 probe + 5 modules
+  ok   UNSPLIT: runnability asked only of non-failing files exit 1, expected 1; 3 row(s) red
+        FAIL module_uncalled_assert.py exit 0, expected 2 + UNVERIFIED + listed as not runnable + 0 blind
+        FAIL a probe beside the modules   exit 0, expected 0 + PASS + 1 probe + 5 modules
+        FAIL a blind probe beside the modules exit 1, expected 1 + FAIL + 1 probe + 5 modules
 
-VACUITY_ARM=DISCRIMINATING  (3/3)
+VACUITY_ARM=DISCRIMINATING  (4/4)

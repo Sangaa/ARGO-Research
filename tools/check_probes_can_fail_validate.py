@@ -101,6 +101,13 @@ MODULE_CASES = {
     "module_imports.py":   ("import os\n\n\ndef where():\n    return os.getcwd()\n", True),
     "module_const.py":     ("LIMIT = 3\n\n\ndef under(n):\n    return n < LIMIT\n", True),
     "module_class.py":     ("class Guard:\n    def check(self):\n        return True\n", True),
+    # 2026-12-18, from the automated reviewer on #550: a library whose UNCALLED
+    # function holds a failing path. The first version of the zero-probe rule
+    # asked about runnability only of files that cannot fail, so this one was
+    # counted as a probe and answered PASS over a file nothing can run -- the
+    # vacuous verdict the rule exists to stop, surviving inside the repair. It
+    # is a module like the four above and must be treated as one.
+    "module_uncalled_assert.py": ("def validate(x):\n    assert x > 0\n", True),
     "guarded_no_exit.py":  ("def main():\n    print('measured')\n\n\n"
                             "if __name__ == '__main__':\n    main()\n", False),
     "runs_on_import.py":   ("def work():\n    print('measured')\n\n\nwork()\n", False),
@@ -222,30 +229,35 @@ def main() -> int:
     # The rule withdrawn above is "zero probes", NOT "a module is present". Both
     # arms here would pass a wrong implementation of it that fired on any module,
     # and the first one is the arm that would have caught it: one real probe
-    # beside four modules must still answer PASS with exit 0, and a blind probe
-    # beside them must still answer FAIL with exit 1. Written 2026-12-18 with the
+    # beside every module fixture must still answer PASS with exit 0, and a blind
+    # probe beside them must still answer FAIL with exit 1. The module count is
+    # counted from the fixtures actually written, so adding one above cannot
+    # leave a hand-kept number behind. Written 2026-12-18 with the
     # rule, not after it, because a rule whose boundary nothing exercises is the
     # defect these tools exist to find.
     # value: (extra file source, expected rc, expected verdict)
     MIXED_POPULATION_CASES = {
-        "a probe beside 4 modules":       ("assert 1 == 1\n", 0, "PASS"),
-        "a blind probe beside 4 modules": ("print('measured')\n", 1, "FAIL"),
+        "a probe beside the modules":       ("assert 1 == 1\n", 0, "PASS"),
+        "a blind probe beside the modules": ("print('measured')\n", 1, "FAIL"),
     }
     for label, (extra, want_rc, want_verdict) in MIXED_POPULATION_CASES.items():
         ran.append(label)
         d = pathlib.Path(tempfile.mkdtemp())
-        for i, (mname, (msrc, is_mod)) in enumerate(MODULE_CASES.items()):
+        written_modules = 0
+        for mname, (msrc, is_mod) in MODULE_CASES.items():
             if is_mod:
                 (d / mname).write_text(msrc, encoding="utf-8")
+                written_modules += 1
         (d / "the_probe.py").write_text(extra, encoding="utf-8")
         r = subprocess.run([sys.executable, "-I", str(CHECK), str(d)],
                            capture_output=True, text=True, timeout=120)
         ok = (r.returncode == want_rc
               and f"PROBES_CAN_FAIL={want_verdict}" in r.stdout
               and "probes classified: 1" in r.stdout
-              and "not runnable as a script, so not probes: 4" in r.stdout)
+              and f"not runnable as a script, so not probes: {written_modules}" in r.stdout)
         print(f"  {'ok  ' if ok else 'FAIL'} {label:<28} "
-              f"exit {r.returncode}, expected {want_rc} + {want_verdict} + 1 probe + 4 modules")
+              f"exit {r.returncode}, expected {want_rc} + {want_verdict} + 1 probe "
+              f"+ {written_modules} modules")
         if not ok:
             bad.append(label)
 

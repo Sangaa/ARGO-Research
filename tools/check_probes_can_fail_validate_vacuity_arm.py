@@ -9,6 +9,8 @@ of `tools/` each time, and binds the exact exit code:
   REVERTED  the zero-probe rule removed            -> must go RED, exit 1
   OVERFIRED the rule mis-written as "any module present, UNVERIFIED"
                                                    -> must go RED, exit 1
+  UNSPLIT   runnability asked only of files that cannot fail, which is how the
+            first push of this change was written  -> must go RED, exit 1
 
 REVERTED is the arm that answers "would the validator notice if someone undid
 this?". OVERFIRED is the arm that answers "would it notice if someone wrote the
@@ -29,21 +31,37 @@ RULE = "    vacuous = bool(files) and not unreadable and probes == 0\n"
 REVERT = "    vacuous = False  # [ARM] zero-probe rule removed\n"
 OVERFIRE = "    vacuous = bool(modules)  # [ARM] fires on any module at all\n"
 
+# The second mutation site: the runnable/can-fail split. UNSPLIT restores the
+# shape the automated reviewer caught on #550, where a library holding an
+# uncalled failing path was counted as a probe.
+SPLIT = """        if not runnable_as_script(tree):
+            # No entry point: not a probe that cannot fail -- not a probe.
+            # Listed whether or not it holds a failing path, because the list
+            # says "not runnable as a script", which is what was measured.
+            modules.append(f)
+        elif not can_fail(tree):
+            blind.append(f)
+"""
+UNSPLIT = """        if not can_fail(tree):  # [ARM] runnability asked only of non-failing files
+            (blind if runnable_as_script(tree) else modules).append(f)
+"""
 
-def run(mutation, expect_rc, label):
+
+def run(mutation, expect_rc, label, site=None):
+    site = site if site is not None else RULE
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / "tools"
         shutil.copytree(TOOLS, d)
         subj = d / "check_probes_can_fail.py"
         src = subj.read_text(encoding="utf-8")
         if mutation is not None:
-            if src.count(RULE) != 1:
-                print(f"  UNVERIFIED {label}: the rule line was not found exactly "
-                      f"once ({src.count(RULE)}); nothing was mutated")
+            if src.count(site) != 1:
+                print(f"  UNVERIFIED {label}: the mutation site was not found exactly "
+                      f"once ({src.count(site)}); nothing was mutated")
                 return False
-            subj.write_text(src.replace(RULE, mutation), encoding="utf-8")
+            subj.write_text(src.replace(site, mutation), encoding="utf-8")
             after = subj.read_text(encoding="utf-8")
-            if RULE in after or mutation not in after:
+            if site in after or mutation not in after:
                 print(f"  UNVERIFIED {label}: mutation did not apply")
                 return False
         r = subprocess.run([sys.executable, "-I",
@@ -61,8 +79,9 @@ def run(mutation, expect_rc, label):
 print("subject:", TOOLS / "check_probes_can_fail.py")
 res = [run(None, 0, "BASE: the tool as it stands"),
        run(REVERT, 1, "REVERTED: zero-probe rule removed"),
-       run(OVERFIRE, 1, "OVERFIRED: rule fires on any module")]
+       run(OVERFIRE, 1, "OVERFIRED: rule fires on any module"),
+       run(UNSPLIT, 1, "UNSPLIT: runnability asked only of non-failing files", SPLIT)]
 print()
-print("VACUITY_ARM=%s  (%d/3)" % ("DISCRIMINATING" if all(res) else "NOT_DISCRIMINATING",
-                                  sum(res)))
+print("VACUITY_ARM=%s  (%d/%d)" % ("DISCRIMINATING" if all(res) else "NOT_DISCRIMINATING",
+                                   sum(res), len(res)))
 raise SystemExit(0 if all(res) else 1)
