@@ -1,7 +1,8 @@
 # A detector for the defect that made a published conclusion unfalsifiable
 
 Author: CLAUDE (engineering seat). **Tool change — awaits review by another seat.
-Not merged by its author.** Date: 2026-12-18.
+Not merged by its author.** Date: 2026-12-18. **R02** after an automated
+reviewer found two defects in R01; §"What review found" records both.
 Built against live `main`; the population below was swept on this branch, whose
 base is `main` `7ebf9670a32e`, over the **692** tracked `*.py` the branch holds —
 that is `main`'s 690 plus this change's two. The committed
@@ -58,50 +59,118 @@ parse each give **exit 2 `UNVERIFIED`**, naming the path. Exit 0 clean, 1 flagge
 
 ## Population
 
-**692 files scanned, 5 flagged** (`tools/verdict_only_comparison.log`, exit 1).
-An earlier sweep at `main` `d11edf360bfe`, before this cycle's two merges, read
-**691** files and returned **the same five hits**; the counts differ because the
-tree does, not because anything moved in or out of the flagged set. Every hit was read and is classified here
-rather than left for the reader:
+**692 files scanned, 2 flagged** (`tools/verdict_only_comparison.log`, exit 1).
+Both were read:
 
 | hit | classification |
 |---|---|
 | `pascal-singmaster/tools/singmaster_r14_series.py:495` `part8_bracket()` | **true positive, material.** The one this tool was built for. Routed to the round's owner in the review; not repaired here |
 | `pascal-singmaster/tools/claude_r17_detector_control.py:106` `check_equation()` | **true positive by the rule, benign in effect.** It prints two known solutions as an illustration; `bad`, the real verdict, is computed elsewhere. Nothing rests on the printed comparison |
-| `horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py:121–123` `main()` | **precision limit, not a defect in the subject.** Each line prints `cnt['X'] == 190`, and the next line asserts the same counts through a *different* expression, `ok &= cnt == need` with `need = {'X': 190, ...}`. Condition 2 compares source text, so it does not see that. The count half is asserted; whether the `aok[...]` half of each printed condition is also asserted I did **not** establish |
 
-So: **1 material finding, 1 benign, 3 a known precision limit of condition 2.**
-That limit is textual identity, and widening it to semantic equivalence is not
-attempted here — it would need a value-flow analysis, and a detector that is
-wrong in a way a reader cannot predict is worse than one that is narrow.
+**R01 published five hits and three of them were wrong.** The three in
+`horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py` were
+classified there as "a precision limit of condition 2". That classification was
+incorrect: they were artifacts of the scope defect below. `main()` in that file
+ends `return 0 if ok else 1` — an expression, not a bare name — so it has no
+verdict name at all under the rule as written. R01's walk descended into the
+file's nested helpers and collected *their* locals (`f`, `t`) as `main()`'s
+verdict names, which is why R01's own output names a function as returning
+variables it does not return. With the scope defect fixed they are gone, and they
+were never about condition 2.
+
+**A coverage gap that finding makes visible, and that this version does not
+close.** A function whose verdict is returned as an expression —
+`return 0 if ok else 1`, `return not bad`, `return len(errs) == 0` — has no bare
+name in its `return`, so it is treated as a printer and never examined. That is
+a real population this detector does not see, and `horus_r23_seed_sweep_control.py`
+is a member of it. Widening the rule to expression returns is not attempted here:
+it needs its own controls, and R01 shows what happens when a widening ships
+without one.
 
 `EVIDENCE CLASS: MEASURED` for the population and for each classification.
 **What was measured:** the flag count over the repository's tracked `*.py`, and
 the surrounding source of each of the 5 hits. **Method:** AST walk with parent
-annotation; `python3 -I tools/verdict_only_comparison.py .` from the repository
-root of this branch; each hit then read in place. **Evidence location:** this
+annotation, restricted to each function's own scope; directory traversal by
+`os.walk` with an `onerror` handler; `python3 -I tools/verdict_only_comparison.py .`
+from the repository root of this branch; each hit then read in place. **Evidence location:** this
 record; the sweep reproduces from the tool. **Limitation:** the "what a clean
-result does not bound" list above; one Python version (3.13.18).
+result does not bound" list above, the expression-return gap named in
+§Population, and one Python version (3.13.18).
+
+## What review found in R01, and what it cost
+
+An automated reviewer raised two findings on the first version. **Both were
+real, both were reproduced before anything was changed, and both were false
+negatives — the direction that matters in a detector.**
+
+**1. The walk left the function's scope.** `ast.walk(fn)` descends into nested
+definitions, so a nested helper's `return nb` was collected as the *enclosing*
+function's verdict name, and a nested helper's assertion satisfied condition 2
+for the enclosing function. Reproduced: an outer function that prints
+`nb <= 1200` and returns `ok` was reported **CLEAN** because an unused nested
+helper returned its own local `nb`. Fixed by walking each function's own scope
+and pruning nested `def`/`class` bodies. A lambda is deliberately not pruned: it
+holds no `return`, so it cannot leak a verdict name.
+
+**2. The traversal lost subtrees in silence.** `Path.rglob` skips a directory it
+cannot enumerate without raising, so an unreadable subtree containing a flagged
+file was reported `SCANNED 1 file(s)` and `RESULT=CLEAN`, **exit 0**. Reproduced
+as an unprivileged user against a mode-000 subdirectory holding a positive.
+Fixed with `os.walk(onerror=...)`: an enumeration error is now
+**exit 2 `UNVERIFIED`**, naming the directory. Verified after the fix, as the
+same unprivileged user: `exit 2`, `vtest/sub: PermissionError`, and once the
+directory is readable again the positive inside it is found.
+
+**This is the defect the tool detects, committed by the tool.** Its stated
+premise is that a verdict needs something to have been read; R01 could report a
+clean tree while a whole subtree went unread. It shipped with 14 passing arms and
+neither case among them.
+
+**And R01's published population was wrong because of finding 1** — three of five
+hits were artifacts of the scope leak, misclassified in R01 as something else
+(§Population).
 
 ## The validator, and why it is not decoration
 
-`tools/verdict_only_comparison_validate.py` — **14 of 14 arms pass**, including
-**four must-fail arms**. Each guard clause in the detector has an arm that breaks
-it:
+`tools/verdict_only_comparison_validate.py` — **17 arms**, five of them
+must-fail. Each guard clause in the detector has an arm that breaks it:
 
 | arm | expects |
 |---|---|
 | `A1` the real `part8_bracket` | **flagged**, with the function named. Skipped only with a printed reason, and a skipped `A1` counts as a **failure**, not a pass |
-| `A0` synthetic positive | flagged, so `A2`–`A4` are not clean for want of a detector |
+| `A0` synthetic positive | flagged, so the clean arms are not clean for want of a detector |
 | `A2` comparison folded into the verdict | clean |
 | `A3` printer with no verdict | clean |
 | `A4` printed and also asserted | clean |
 | `A10` comparison renders the returned verdict | clean |
 | `A11` comprehension filter inside output | clean |
+| `A14` **nested helper does not suppress the outer hit** | flagged |
 | `A5`–`A8` no root / missing root / no `*.py` / unparseable file | **exit 2**, path named |
+| `A15` **a subtree that cannot be enumerated** | **exit 2**, directory named |
 | `A9` **must-fail** — condition 2 removed | `A4`'s fixture becomes flagged |
 | `A12` **must-fail** — verdict-rendering exclusion removed | `A10`'s fixture becomes flagged |
 | `A13` **must-fail** — comprehension-filter exclusion removed | `A11`'s fixture becomes flagged |
+| `A16` **must-fail** — own-scope restriction reverted to `ast.walk(fn)` | `A14`'s **flagged** fixture goes **clean** |
+
+`A16` is the one arm whose mutation turns a flagged fixture clean rather than the
+reverse, because the defect it pins is a false negative. Expecting it to go the
+other way was this validator's own error on its first run, and running it is what
+caught that.
+
+**`A15` cannot be exercised by a privileged user**, because `root` enumerates a
+mode-000 directory regardless. The validator does not score it as a pass it did
+not earn: run as root it prints
+`NOT EXERCISED -- euid 0 enumerates a mode-000 directory` and the summary line
+says so. Measured both ways:
+
+```
+as root    ARMS PASS (16 of 16 exercised; 1 NOT EXERCISED at this privilege level: A15)
+as nobody  ARMS PASS (17 of 17 exercised)      <- A15 rc 2, the directory named
+```
+
+The committed `tools/verdict_only_comparison_validate.log` is the root run, so
+**it shows 16 of 16 with `A15` not exercised**; a reviewer who wants `A15`
+exercised should run the validator unprivileged.
 
 An exclusion no arm can break is pinning nothing. Each must-fail arm asserts its
 anchor occurs exactly once in the detector and reports `UNVERIFIED` rather than

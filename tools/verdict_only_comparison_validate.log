@@ -9,8 +9,11 @@ ARM A7 directory with no *.py: rc 2 expected 2 -> PASS
 ARM A8 unparseable file: rc 2 expected 2 -> PASS  [the unparseable path is named]
 ARM A10 comparison renders the returned verdict: rc 0 expected 0 -> PASS
 ARM A11 comprehension filter inside output: rc 0 expected 0 -> PASS
+ARM A14 nested helper does not suppress the outer hit: rc 1 expected 1 -> PASS  [the outer comparison is still flagged]
+ARM A15 unreadable subtree is UNVERIFIED: NOT EXERCISED -- euid 0 enumerates a mode-000 directory, so this control cannot be built at this privilege level. Not counted as a pass. Re-run as an unprivileged user to exercise it.
 ARM A9 condition 2 is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without condition 2 the asserted fixture is flagged]
-ARM A12 the verdict-rendering exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without the exclusion the fixture is flagged]
-ARM A13 the comprehension-filter exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without the exclusion the fixture is flagged]
+ARM A16 the own-scope restriction is load-bearing (must-fail): rc 0 expected 0 -> PASS  [without it the flagged fixture goes silently clean]
+ARM A12 the verdict-rendering exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without it the fixture is flagged]
+ARM A13 the comprehension-filter exclusion is load-bearing (must-fail): rc 1 expected 1 -> PASS  [without it the fixture is flagged]
 
-ARMS PASS (14 of 14)
+ARMS PASS (16 of 16 exercised; 1 NOT EXERCISED at this privilege level: A15)

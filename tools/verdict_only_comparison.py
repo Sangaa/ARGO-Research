@@ -52,6 +52,7 @@ Usage:
 Exit 0 clean, 1 flagged, 2 UNVERIFIED.
 """
 import ast
+import os
 import pathlib
 import sys
 
@@ -88,6 +89,32 @@ def _inside_print_args(node):
     return False
 
 
+def _own_scope(fn):
+    """Nodes in fn's own scope: its body, not a nested def's or class's.
+
+    `ast.walk(fn)` descends into nested functions, so a helper's `return nb`
+    was collected as the OUTER function's verdict name and its assertions as the
+    outer function's. Found by an automated reviewer on this file's first
+    version, reproduced: an outer function printing `nb <= 1200` and returning
+    `ok` was reported CLEAN because an unused nested helper returned its own
+    local `nb`. A false negative, which is the direction that matters.
+
+    A lambda is not pruned: it holds no `return` statement, so it cannot leak a
+    verdict name, and a comparison inside a lambda in a print's arguments really
+    is in that print.
+    """
+    out = []
+    stack = list(ast.iter_child_nodes(fn))
+    while stack:
+        node = stack.pop()
+        out.append(node)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.ClassDef)):
+            continue
+        stack.extend(ast.iter_child_nodes(node))
+    return out
+
+
 def _names_in(node):
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
 
@@ -106,19 +133,20 @@ def _is_display_filter(node):
     return False
 
 
-def _verdict_names(fn):
+def _verdict_names(fn, scope):
     out = set()
-    for node in ast.walk(fn):
+    for node in scope:
         if isinstance(node, ast.Return) and isinstance(node.value, ast.Name):
             out.add(node.value.id)
     return out
 
 
 def scan_function(fn, path, flagged):
-    verdicts = _verdict_names(fn)
+    scope = _own_scope(fn)
+    verdicts = _verdict_names(fn, scope)
     if not verdicts:
         return
-    compares = [n for n in ast.walk(fn) if isinstance(n, ast.Compare)]
+    compares = [n for n in scope if isinstance(n, ast.Compare)]
     if not compares:
         return
     # source text of every comparison NOT inside a print, for condition 2
@@ -176,17 +204,37 @@ def main(argv):
         return 2
 
     files, missing = [], []
+    walk_errors = []
     for r in roots:
         p = pathlib.Path(r)
         if p.is_dir():
-            found = sorted(p.rglob("*.py"))
-            if not found:
+            # os.walk with onerror, not Path.rglob: rglob SWALLOWS a directory
+            # it cannot enumerate, so an unreadable subtree holding a flagged
+            # file was reported as RESULT=CLEAN. Reproduced as an unprivileged
+            # user against a mode-000 subdirectory containing a positive. A
+            # detector whose premise is that a verdict needs something to have
+            # been read must not lose a subtree in silence -- that is the defect
+            # this file exists to find, in this file.
+            found = []
+            for dirpath, dirnames, filenames in os.walk(
+                    p, onerror=walk_errors.append):
+                for fn in filenames:
+                    if fn.endswith(".py"):
+                        found.append(pathlib.Path(dirpath) / fn)
+            if not found and not walk_errors:
                 missing.append(f"{r} (directory, no *.py under it)")
-            files.extend(found)
+            files.extend(sorted(found))
         elif p.is_file():
             files.append(p)
         else:
             missing.append(f"{r} (no such path)")
+
+    if walk_errors:
+        print("UNVERIFIED: a directory could not be enumerated, so this run "
+              "bounds nothing -- a subtree it could not read may hold anything:")
+        for e in walk_errors:
+            print(f"   {getattr(e, 'filename', '?')}: {type(e).__name__}: {e}")
+        return 2
 
     if missing:
         print("UNVERIFIED: a named root contributed nothing, so this run bounds "

@@ -5,7 +5,7 @@ A gate step that cannot fail is the defect this directory exists to find, so the
 detector gets the same treatment it applies. Every arm states what it expects
 before the run and the exit status is non-zero if any arm disagrees.
 
-Thirteen arms:
+Sixteen arms:
 
   A1 the field instance -- the real part8_bracket in
      pascal-singmaster/tools/singmaster_r14_series.py -- must be FLAGGED (exit 1).
@@ -19,6 +19,11 @@ Thirteen arms:
   A6 a root that does not exist -> UNVERIFIED, exit 2.
   A7 a directory with no *.py -> UNVERIFIED, exit 2.
   A8 a file that will not parse -> UNVERIFIED, exit 2, naming the file.
+  A14 a nested helper's `return` must not suppress the enclosing function's
+      printed comparison, and A16 breaks the own-scope restriction to prove it.
+  A15 a subtree that cannot be enumerated -> UNVERIFIED, exit 2. Exercisable only
+      where mode 000 actually excludes the caller; run as root it is reported
+      NOT EXERCISED and is not counted as a pass.
   A10 a comparison that renders the returned verdict (`status == 0`): CLEAN.
   A11 a comparison that is a comprehension's `if` clause inside output: CLEAN.
   A9/A12/A13 MUST-FAIL ARMS. With condition 2, the verdict-rendering exclusion
@@ -30,6 +35,7 @@ Thirteen arms:
 Usage: verdict_only_comparison_validate.py [<repo root>]
 Exit 0 all arms pass, 1 an arm disagrees, 2 the controls could not be built.
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -67,6 +73,21 @@ def just_prints(tmax=6):
         print(f"  {t} {('yes' if nb <= 1200 else 'no')}")
 """
 
+F_NESTED_HELPER = """
+def outer_with_helper(tmax=6):
+    ok = True
+    for t in range(2, tmax):
+        nb = 2 * t
+        ok &= t > 0
+        print(f"  {t} {('yes' if nb <= 1200 else 'no')}")
+
+    def unused_helper():
+        nb = 1
+        return nb
+
+    return ok
+"""
+
 F_RENDERS_VERDICT = """
 def renders_verdict(n=3):
     status = 1 if n else 0
@@ -95,6 +116,7 @@ def prints_and_asserts(tmax=6):
 """
 
 RESULTS = []
+NOT_EXERCISED = []
 
 
 def run(args, cwd=None, detector=None):
@@ -130,6 +152,7 @@ def main(argv):
         (d / "printer.py").write_text(F_PRINTER)
         (d / "asserted.py").write_text(F_ALSO_ASSERTED)
         (d / "renders.py").write_text(F_RENDERS_VERDICT)
+        (d / "nested.py").write_text(F_NESTED_HELPER)
         (d / "filter.py").write_text(F_COMPREHENSION_FILTER)
         empty = d / "empty"
         empty.mkdir()
@@ -180,6 +203,39 @@ def main(argv):
         rc, out = run([str(d / "filter.py")])
         arm("A11 comprehension filter inside output", 0, rc, out)
 
+        # A14 -- a nested helper must not suppress the enclosing function's hit
+        rc, out = run([str(d / "nested.py")])
+        arm("A14 nested helper does not suppress the outer hit", 1, rc, out,
+            "outer_with_helper()" in out and "nb <= 1200" in out,
+            "the outer comparison is still flagged")
+
+        # A15 -- an unreadable subtree is UNVERIFIED, not clean.
+        # Exercisable only at a privilege that mode 000 actually excludes. Run
+        # as root the fixture stays readable, so the arm is reported NOT
+        # EXERCISED rather than counted as a pass it did not earn.
+        sub = d / "tree" / "sub"
+        sub.mkdir(parents=True)
+        (d / "tree" / "visible.py").write_text("x = 1\n")
+        (sub / "positive.py").write_text(F_FLAGGED)
+        os.chmod(sub, 0o000)
+        try:
+            os.listdir(sub)
+            enumerable = True
+        except OSError:
+            enumerable = False
+        if enumerable:
+            print(f"ARM A15 unreadable subtree is UNVERIFIED: NOT EXERCISED -- "
+                  f"euid {os.geteuid()} enumerates a mode-000 directory, so this "
+                  f"control cannot be built at this privilege level. Not counted "
+                  f"as a pass. Re-run as an unprivileged user to exercise it.")
+            NOT_EXERCISED.append("A15")
+        else:
+            rc, out = run([str(d / "tree")])
+            arm("A15 unreadable subtree is UNVERIFIED", 2, rc, out,
+                "UNVERIFIED" in out and "sub" in out,
+                "the unenumerable directory is named")
+        os.chmod(sub, 0o755)
+
         # A9/A12/A13 -- MUST FAIL: each exclusion removed in turn
         src = DETECTOR.read_text()
         anchor = "        if src in outside:\n            continue\n"
@@ -196,13 +252,20 @@ def main(argv):
                 "prints_and_asserts()" in out,
                 "without condition 2 the asserted fixture is flagged")
 
-        for label, anchor, fixture, want_fn in (
+        for label, anchor, fixture, want_fn, want_rc, want_present in (
+            # A16 is the one arm whose mutation turns a FLAGGED fixture CLEAN
+            # rather than the other way round: restoring ast.walk(fn) revives the
+            # scope leak, and that leak's symptom is a false NEGATIVE. Expecting
+            # rc 1 here was this validator's own error, caught by running it.
+            ("A16 the own-scope restriction is load-bearing (must-fail)",
+             "    scope = _own_scope(fn)\n", "nested.py",
+             "outer_with_helper()", 0, False),
             ("A12 the verdict-rendering exclusion is load-bearing (must-fail)",
              "        if _names_in(c) & verdicts:\n", "renders.py",
-             "renders_verdict()"),
+             "renders_verdict()", 1, True),
             ("A13 the comprehension-filter exclusion is load-bearing (must-fail)",
              "        if _is_display_filter(c):\n", "filter.py",
-             "comprehension_filter()"),
+             "comprehension_filter()", 1, True),
         ):
             if src.count(anchor) != 1:
                 print(f"ARM {label}: UNVERIFIED -- anchor not unique in the "
@@ -210,18 +273,25 @@ def main(argv):
                       "control that cannot be built is not a passing control.")
                 RESULTS.append((label, False))
                 continue
-            m = d / f"detector_{fixture}.py"
-            m.write_text(src.replace(anchor, "        if False:\n"))
+            m = d / f"detector_{label.split()[0]}.py"
+            if anchor.startswith("    scope = _own_scope(fn)"):
+                m.write_text(src.replace(
+                    anchor, "    scope = list(ast.walk(fn))\n"))
+            else:
+                m.write_text(src.replace(anchor, "        if False:\n"))
             rc, out = run([str(d / fixture)], detector=m)
-            arm(label, 1, rc, out, want_fn in out,
-                "without the exclusion the fixture is flagged")
+            arm(label, want_rc, rc, out, (want_fn in out) is want_present,
+                "without it the fixture is flagged" if want_present
+                else "without it the flagged fixture goes silently clean")
 
     bad_arms = [n for n, ok in RESULTS if not ok]
     print()
     if bad_arms:
         print(f"FAILED ({len(bad_arms)} of {len(RESULTS)}): " + ", ".join(bad_arms))
         return 1
-    print(f"ARMS PASS ({len(RESULTS)} of {len(RESULTS)})")
+    tail = (f"; {len(NOT_EXERCISED)} NOT EXERCISED at this privilege level: "
+            + ", ".join(NOT_EXERCISED)) if NOT_EXERCISED else ""
+    print(f"ARMS PASS ({len(RESULTS)} of {len(RESULTS)} exercised{tail})")
     return 0
 
 

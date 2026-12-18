@@ -1,13 +1,4 @@
-SCANNED 692 file(s) in 1 root(s); flagged 5
-
-  horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py:121  in main()  returns f/t
-    comparison printed and never asserted:  cnt['X'] == 190
-
-  horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py:122  in main()  returns f/t
-    comparison printed and never asserted:  cnt['Y'] == 570
-
-  horus-cycle-exchange/recovery-R07-R08/horus_r23_seed_sweep_control.py:123  in main()  returns f/t
-    comparison printed and never asserted:  cnt['Z'] == 190
+SCANNED 692 file(s) in 1 root(s); flagged 2
 
   pascal-singmaster/tools/claude_r17_detector_control.py:106  in check_equation()  returns bad
     comparison printed and never asserted:  comb(n, k) == comb(n - 1, k + 1)
