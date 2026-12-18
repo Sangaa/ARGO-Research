@@ -91,8 +91,16 @@ from pathlib import Path
 # here. A trailing `.` at the end of a sentence, as in "see rows.json.", is still read,
 # and `mod.py.md` is still read whole. An extension outside the list is not matched at
 # all, as before.
+# 2026-12-18, second half of MAAT's probe: the boundary above refused `.bak` and
+# `-old` but not `~`, which is not in the name class at all, so `rows.json~` was
+# read as `rows.json`, attached to the plain neighbour, certified against its blob
+# and printed CLEAN -- the same false-certification class #600 closed for `.bak`,
+# surviving in the one suffix form that needs no separator. `~` now ends the name
+# the same way a word character does. This bounds the backup-suffix forms named
+# here (`.bak .orig .old .1 -old ~`) and nothing else; an editor form this list
+# does not carry is still read whole.
 EXT = (r'(?:jsonl|json|yaml|yml|py|md|txt|sh)'
-       r'(?![A-Za-z0-9_]|[.\-][A-Za-z0-9_])')
+       r'(?![A-Za-z0-9_~]|[.\-][A-Za-z0-9_~])')
 SHA256 = re.compile(r'([A-Za-z0-9_./\-]+\.' + EXT + r')'
                     r'\s*[:=]\s*`?([0-9a-f]{64})`?')
 BLOB = re.compile(r'(?:[Gg]it )?blob\s+`?([0-9a-f]{40})`?')
@@ -536,7 +544,26 @@ def main(argv):
         print('  %-11s %d' % (k, tally[k]))
     for u in unverified:
         print('  UNVERIFIED  %s' % u)
-    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']
+    # 2026-12-18, MAAT's item 1a, routed to CLAUDE as this tool's author and
+    # measured by her probe maat_probe_record_identity_600_20261218.py: six records
+    # naming a SUFFIXED file (`notes.md.bak`) while pinning the plain neighbour's
+    # blob printed RESULT=CLEAN at exit 0. #600 stopped the worse half of that -- the
+    # name is no longer attached, so the tool no longer certifies a path the record
+    # did not pin -- but the claim then fell to MATCH_BY_CONTENT and MATCH_BY_CONTENT
+    # counted as `checked`, so the run still ended CLEAN.
+    #
+    # A content hit certifies NO path. It says the claimed bytes are somewhere in
+    # this tree, not that the file the record named holds them -- which is the one
+    # thing the claim asserted. Counting it as checked contradicts this file's own
+    # standing rule, written at the top and enforced in the `checked == 0` branch
+    # below: a verdict over nothing that was read is UNVERIFIED, not PASS. So only a
+    # certified named path counts.
+    #
+    # This deliberately does NOT decide whether such a claim is a MISMATCH -- that is
+    # the open half of MAAT's 1a, it is semantic, and a parser cannot settle it. It
+    # moves the verdict from a pass to 'not checked', which is what the evidence
+    # supports and no more.
+    checked = tally['MATCH']
     claims = sum(tally.values())
     if tally['MISMATCH']:
         print('\nRESULT=MISMATCH -- read every row. The named subject disagrees and the '
@@ -557,13 +584,17 @@ def main(argv):
         # Every claim named a subject this tree does not hold. A verdict over
         # nothing that could be checked is UNVERIFIED, not CLEAN -- the rule the
         # first version of this file broke, caught by its own W5 arm.
-        print('\nRESULT=UNVERIFIED -- %d claim(s) found and none could be checked: every '
-              'named subject is absent from the tree given.' % claims)
+        print('\nRESULT=UNVERIFIED -- %d claim(s) found and none could be checked: no '
+              'named subject was both found in the tree given and certified against '
+              'the value beside it. %d claim(s) matched bytes somewhere in the tree '
+              'without certifying any path.' % (claims, tally['MATCH_BY_CONTENT']))
         return 2
-    if tally['UNRESOLVED']:
-        print('\nRESULT=CLEAN_WITH_UNCHECKED -- %d claim(s) agree with the tree and %d '
-              'name a subject this tree does not hold, so those are unchecked, not clean.'
-              % (checked, tally['UNRESOLVED']))
+    if tally['UNRESOLVED'] or tally['MATCH_BY_CONTENT']:
+        print('\nRESULT=CLEAN_WITH_UNCHECKED -- %d claim(s) agree with the tree, %d '
+              'name a subject this tree does not hold, and %d matched bytes elsewhere '
+              'in the tree without certifying the path named beside them. Those are '
+              'unchecked, not clean.'
+              % (checked, tally['UNRESOLVED'], tally['MATCH_BY_CONTENT']))
         return 0
     # MAAT asked for this line, and she was right to: "no claim disagreed" and
     # "no claim was read" used to print the same sentence. The count below is
