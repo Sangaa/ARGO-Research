@@ -308,6 +308,62 @@ def main() -> int:
     if not ok:
         bad.append('overclaiming row not reported')
 
+    # D1-D6: the record's OWN declared class, not only `authoritative`. Until
+    # 2026-12-18 a record declaring MEASURED that the tool lowered to
+    # SELF_REPORTED was printed as lowered in its own row and then counted as
+    # zero overclaims, PASS, exit 0 -- the verdict in the text and not in the
+    # exit code. Each honest arm matters as much as each firing one: a check
+    # that flags every declaration discriminates no better than one that flags
+    # none.
+    for label, row, want in (
+            ('D1 declares MEASURED, only SELF_REPORTED supported',
+             '{"claim":"x","observed_by":"MAAT","declared":"MEASURED"}', 1),
+            ('D2 declares DERIVED, only SELF_REPORTED supported',
+             '{"claim":"x","observed_by":"MAAT","declared":"DERIVED"}', 1),
+            ('D3 honest: declares SELF_REPORTED, is SELF_REPORTED',
+             '{"claim":"x","observed_by":"MAAT","declared":"SELF_REPORTED"}', 0),
+            ('D4 an independent observer declaring MEASURED',
+             '{"claim":"x","observed_by":"bank-api","declared":"MEASURED",'
+             '"evidence_id":"ref-1"}', 0),
+            ('D5 declares nothing at all is not a claim',
+             '{"claim":"x","observed_by":"MAAT"}', 0),
+            ('D6 an unknown class string is not a claim above anything',
+             '{"claim":"x","observed_by":"MAAT","declared":"VIBES"}', 0)):
+        (d / 'rows.json').write_text('[%s]' % row, encoding='utf-8')
+        r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'rows.json'),
+                            'MAAT'], capture_output=True, text=True, timeout=120)
+        ok = r.returncode == want
+        print('  %s %-56s exit %s' % ('ok  ' if ok else 'FAIL', label,
+                                      r.returncode))
+        if not ok:
+            bad.append('%s: exit %s, wanted %s' % (label, r.returncode, want))
+
+    # D7, the must-fail arm: delete the declared-class read and D1 must break.
+    src = TOOL.read_text(encoding='utf-8')
+    needle = '    declared = declared_class(row)'
+    if src.count(needle) != 1:
+        print('  FAIL %-56s anchor x%d' % ('D7 the declared-class read is '
+                                           'load-bearing', src.count(needle)))
+        bad.append('D7 anchor')
+    else:
+        mut = d / 'so_mut.py'
+        mut.write_text(src.replace(needle, '    declared = None'),
+                       encoding='utf-8')
+        (d / 'rows.json').write_text(
+            '[{"claim":"x","observed_by":"MAAT","declared":"MEASURED"}]',
+            encoding='utf-8')
+        r = subprocess.run([sys.executable, '-I', str(mut), str(d / 'rows.json'),
+                            'MAAT'], capture_output=True, text=True, timeout=120)
+        # A mutant that cannot run teaches nothing about the guard: that is a
+        # FAIL of the arm, not a pass of it (HORUS, #640).
+        broke = r.returncode == 0 and 'SELF_OBSERVATION=' in r.stdout
+        print('  %s %-56s exit %s' % ('ok  ' if broke else 'FAIL',
+                                      'D7 the declared-class read is '
+                                      'load-bearing', r.returncode))
+        if not broke:
+            bad.append('D7: removing the declared-class read changed nothing '
+                       '(or the mutant did not run: %s)' % r.returncode)
+
     sys.stdout = counted.inner
     total = counted.rows
     if total < len(CASES) + len(REFUSALS):
