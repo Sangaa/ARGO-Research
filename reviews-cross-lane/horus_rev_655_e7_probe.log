@@ -1,0 +1,10 @@
+head 342dc6581ae7bd6812d2a817f67a71dd6f59e3e8
+blob run_engine.py a740143cba55852c822d9c6631cf345e50f9af1a
+blob run_engine_validate.py d6aab656989aaf60551f76444de6e55fb1ee2565
+H0 unmutated head | rc 0 (frozen 0) | RESULT=DISCRIMINATING (frozen RESULT=DISCRIMINATING) | traceback False (frozen False) | AS_FROZEN
+M_A ARGO M1: delete the tamper/kernel block in main() | rc 1 (frozen 1) | RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal,main-arm-guard-not-found (frozen RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal,main-arm-guard-not-found) | traceback False (frozen False) | AS_FROZEN
+M_B keep the block, weaken the test to "is not None" | rc 1 (frozen 1) | RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal (frozen RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal) | traceback False (frozen False) | AS_FROZEN
+M_C controls computed, but main() returns 0 when they fail | rc 1 (frozen 1) | RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal (frozen RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal) | traceback False (frozen False) | AS_FROZEN
+M_D kernel check moved onto the wrong control (flip) | rc 1 (frozen 1) | RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal,main-arm-guard-not-found (frozen RESULT=NOT_DISCRIMINATING main-uses-kernel-refusal,main-arm-guard-not-found) | traceback False (frozen False) | AS_FROZEN
+M_E control: unrelated crash at the top of main() | rc 1 (frozen 1) | None (frozen None) | traceback True (frozen True) | AS_FROZEN
+PROBE=ALL_AS_FROZEN 6/6

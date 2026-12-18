@@ -1,0 +1,5 @@
+search_bytes  original: RAISED search source blob mismatch     | mutant L38 part None: NO_RAISE decision=FOUND scope=TWO_PINNED_PUBLIC_CARDS rev=c4af1f49a60d0865b8e796f236adbd12b87e1959  AS_EXPECTED
+card_bytes    original: RAISED corpus identity mismatch        | mutant L51 part 0: NO_RAISE decision=FOUND scope=TWO_PINNED_PUBLIC_CARDS rev=c4af1f49a60d0865b8e796f236adbd12b87e1959  AS_EXPECTED
+card_id       original: RAISED corpus identity mismatch        | mutant L51 part 1: RAISED search result not bound to corpus  AS_EXPECTED
+card_id       original: RAISED corpus identity mismatch        | mutant L51 part 1 + L66 part 0: KeyError: 'some-other-card'  AS_EXPECTED
+RESULT=AS_EXPECTED

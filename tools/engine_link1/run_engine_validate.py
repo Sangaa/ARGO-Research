@@ -6,6 +6,11 @@
    control can tell the fixed engine from the defective one.
 2. A kernel that ACCEPTS a tampered receipt: the tamper control must then
    report kernel_refused False, so it cannot print CAUGHT for that reason.
+3. (CLAUDE #586) a stage-C defect makes the Library control read STOPPED EARLIER.
+4. (E7, ARGO on #628) main --controls with that accepting kernel must print
+   the tamper control NOT CAUGHT and exit non-zero: main() USES kernel_refused.
+5. The main() arm must be able to fail: with main()'s kernel_refused lines deleted
+   (located by AST inside main) the main() arm goes false.
 Run: python3 -I run_engine_validate.py --research R --library L
 """
 import argparse, importlib.util, json, pathlib, sys
@@ -69,6 +74,54 @@ with contextlib.redirect_stdout(buf):
 line = [l for l in buf.getvalue().splitlines() if 'nonexistent Library revision' in l]
 ok = bool(line) and 'STOPPED EARLIER at C' in line[0]
 print('stage-C defect -> Library control reads STOPPED EARLIER at C:', ok); bad += [] if ok else ['stopped-earlier']
+
+# 5. E7 (ARGO test on #628, 7840352871): arm 3 shows engine() REPORTS
+#    kernel_refused False; nothing showed that main() USES it. Run main --controls
+#    with a kernel that accepts only the refused (tampered) receipt: the tamper
+#    control must read NOT CAUGHT and main must exit non-zero. The wrapper counts
+#    the calls it altered, so an arm whose mutation never took effect cannot pass.
+def main_uses_kernel_refusal(source, tag):
+    m = load(source, tag)
+    real_cd = m.stage_cd_decision
+    altered = {'n': 0}
+    def accept_refusal(*a, **k):
+        rc, out = real_cd(*a, **k)
+        if out.get('status') == 'RECONCILE_COMMAND_RECEIPTS':
+            altered['n'] += 1
+            out = dict(out, status='CONTINUE_ELIGIBLE_WORK',
+                       command_receipts=[dict(out['command_receipts'][0], status='LOCAL_RECEIPT_BYTES_MATCH',
+                                              needs_reconciliation=False)])
+            rc = 0
+        return rc, out
+    m.stage_cd_decision = accept_refusal
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        mrc = m.main(['--research', str(R), '--library', str(L), '--controls'])
+    tl = [l for l in buf.getvalue().splitlines() if l.startswith('CONTROL tampered receipted stdout')]
+    return altered['n'] == 1 and len(tl) == 1 and tl[0].endswith('NOT CAUGHT') and mrc != 0, altered['n'], tl, mrc
+
+ok, n, tl, mrc = main_uses_kernel_refusal(src, 'mut_main_kernel')
+print('accepting kernel -> main --controls: tamper NOT CAUGHT, rc != 0 (altered %d call, rc %s):' % (n, mrc), ok)
+bad += [] if ok else ['main-uses-kernel-refusal']
+
+# 6. The main() arm must be able to fail: delete the main() lines that read kernel_refused
+#    (located by AST inside main, not by text order) and the main() arm must go false.
+import ast
+tree = ast.parse(src)
+fn = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == 'main'][0]
+hits = [n_ for n_ in ast.walk(fn) if isinstance(n_, ast.If) and ast.unparse(n_.test) == "'tamper' in kw"]
+if len(hits) != 1:
+    # The guard the main() arm protects is not where it was (or is gone): report, do not crash.
+    print('M1 locator: main() has %d "if \'tamper\' in kw" blocks, expected 1: False' % len(hits))
+    bad += ['main-arm-guard-not-found']
+else:
+    lines = src.splitlines(keepends=True)
+    m1_src = ''.join(lines[:hits[0].lineno - 1] + lines[hits[0].end_lineno:])
+    assert m1_src != src and "crep.get('kernel_refused')" not in m1_src
+    ok6, n6, tl6, mrc6 = main_uses_kernel_refusal(m1_src, 'mut_m1')
+    ok = (not ok6) and n6 == 1 and bool(tl6) and tl6[0].endswith(' CAUGHT') and not tl6[0].endswith('NOT CAUGHT')
+    print('M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT:', ok)
+    bad += [] if ok else ['main-arm-cannot-fail']
 
 print('RESULT=%s' % ('DISCRIMINATING' if not bad else 'NOT_DISCRIMINATING ' + ','.join(bad)))
 sys.exit(1 if bad else 0)

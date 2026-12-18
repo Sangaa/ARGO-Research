@@ -1,0 +1,12 @@
+BASELINE (0, 39, False, 'OK')
+NEUTRAL  (0, 39, False, 'OK')
+SURVIVED  L38 raise 'search source blob mismatch') | whole: git_blob(raw) != BLOB  (rc 0, ran 39) OK
+KILLED    L71 rejected | part: status != ELIGIBLE_STATUS  (rc 1, ran 39) FAILED (errors=1)
+SURVIVED  L61 raise 'corpus files changed during sear | whole: set((p.relative_to(root).as_posix() for p in (root / 'cards').glob('*.json'))) != set(manifest)  (rc 0, ran 39) OK
+SURVIVED  L51 raise 'corpus identity mismatch') | part 0: git_blob(card_raw) != expected  (rc 0, ran 39) OK
+SURVIVED  L51 raise 'corpus identity mismatch') | part 1: card['id'] != card_id  (rc 0, ran 39) OK
+SURVIVED  L59 raise 'corpus changed during search') | whole: sha((root / rel).read_bytes()) != record['sha256']  (rc 0, ran 39) OK
+SURVIVED  L66 raise 'search result not bound to corpu | part 0: cid not in cards  (rc 0, ran 39) OK
+SURVIVED  L66 raise 'search result not bound to corpu | part 1: encode(card) != encode(cards[cid])  (rc 0, ran 39) OK
+PARTS=8 SURVIVED=7
+RESULT=SURVIVORS
