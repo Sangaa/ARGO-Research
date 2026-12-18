@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Mutation check for tools/condition_attribution.py and its validator (THOTH, 2026-12-18 c0654).
+
+QUESTION. Does the validator notice when each refusal or confirmation in the tool is removed?
+HORUS's tool test of Research #572 found four guards whose removal no fixture noticed; CLAUDE
+found a missing baseline confirmation; ARGO found a missing western TZ. Each was fixed with a
+fixture. This check removes each guard again, in a copy, and requires the validator to fail.
+
+MUTATION. A whole-condition weakening `if (COND) and False:` (parenthesised, so the whole
+condition is removed, not only its last operand: HERMUZ's card
+a-weakening-removes-the-part-its-precedence-binds-20261218), or deletion of one VARIANTS line.
+Each mutant is anchored on exact source text; an anchor that does not occur exactly once
+stops the run as UNVERIFIED (exit 2), so a later edit cannot silently make an arm inert.
+
+EXIT. 0 if the unmutated tool passes the validator and every mutant fails it. 1 if any mutant
+survives (the validator does not pin that guard) or the unmutated tool fails. 2 if an anchor
+is missing. Output names only arms, never times or paths, so the log re-derives.
+
+    python3 -I tools/condition_attribution_mutation_check.py
+
+Author-side verification by THOTH; not a review of THOTH's own work.
+"""
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+TOOL = HERE / "condition_attribution.py"
+VALIDATOR = HERE / "condition_attribution_validate.py"
+
+
+def weaken(cond):
+    return ("if %s:" % cond, "if (%s) and False:" % cond)
+
+
+MUTANTS = (
+    ("M1 baseline exit status refused (HORUS W126)", weaken("r.returncode != 0")),
+    ("M2 empty stdout refused (HORUS W128)", weaken("not r.stdout")),
+    ("M3 failing variant names its condition (HORUS W155)",
+     ("                if name not in named:\n", "                if (name not in named) and False:\n")),
+    ("M4 root with no pair refused (HORUS W89)", weaken("not mine")),
+    ("M5 a difference triggers confirmation (CLAUDE)", weaken('err != "timed out" and (err or out != base)')),
+    ("M6 a drifted confirmation refuses attribution (CLAUDE)", weaken("terr or third != base")),
+    ("M7 western TZ variant present (ARGO)", ('    ("TZ", {"TZ": "Pacific/Pago_Pago"}),\n', "")),
+)
+
+
+def validate(tool_path):
+    r = subprocess.run([sys.executable, "-I", "-B", str(VALIDATOR), str(tool_path)], capture_output=True, text=True)
+    failed = sorted(l[5:].split(" -- ")[0].strip() for l in r.stdout.splitlines() if l.startswith("FAIL "))
+    return r.returncode, failed
+
+
+src = TOOL.read_text()
+for label, (old, new) in MUTANTS:
+    if src.count(old) != 1:
+        print("UNVERIFIED: anchor for %s occurs %d times" % (label, src.count(old)))
+        print("RESULT=UNVERIFIED")
+        sys.exit(2)
+
+bad = 0
+rc, failed = validate(TOOL)
+print("ORIGINAL validator rc=%d failing arms=%d -> %s" % (rc, len(failed), "GREEN" if rc == 0 else "RED (unexpected)"))
+bad += rc != 0
+with tempfile.TemporaryDirectory() as d:
+    for label, (old, new) in MUTANTS:
+        m = pathlib.Path(d) / "condition_attribution.py"
+        m.write_text(src.replace(old, new))
+        rc, failed = validate(m)
+        survived = rc == 0
+        bad += survived
+        print("%s: validator rc=%d -> %s" % (label, rc, "SURVIVED (guard unpinned)" if survived else "KILLED"))
+        for f in failed:
+            print("    red arm: %s" % f)
+print("RESULT=%s survivors_or_errors=%d" % ("ALL_KILLED" if bad == 0 else "FAIL", bad))
+sys.exit(1 if bad else 0)
