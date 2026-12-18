@@ -406,6 +406,40 @@ if next(values) != 'OK':
 """
 BROKEN = "def f(:\n    pass\n"
 
+# N45-N48, HERMUZ on #525. The first two pin a guarantee this tool PRINTS and that
+# nothing tested: deleting visit_Assert and visit_While left the whole validator
+# green. Note the fixture shape -- the test must be the TAIL ITSELF, not a comparison
+# on it. With `assert lines[-1] == 'OK'` the deletion is INERT, because visit_Compare
+# marks the comparison whatever statement encloses it; measured before these arms were
+# written, and the reason a comparison-form arm would have pinned nothing. The last
+# two close a real false clean: a unittest assert method and a `match` subject both
+# filed as "reports a stream tail", RESULT=NONE_DECIDE, exit 0, over code that plainly
+# decides.
+ASSERT_TRUTHY = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+assert lines[-1]
+"""
+WHILE_TRUTHY = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+lines = p.stderr.splitlines()
+while lines[-1]:
+    break
+"""
+UNITTEST_ASSERT = """import subprocess, unittest
+p = subprocess.run(['true'], capture_output=True, text=True)
+class T(unittest.TestCase):
+    def test(self):
+        self.assertEqual(p.stderr.splitlines()[-1], 'OK')
+"""
+MATCH_SUBJECT = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+status = p.stderr.splitlines()[-1]
+match status:
+    case 'OK':
+        print('pass')
+"""
+
 ARMS = [
     ('N1 a tail compared in an if test', {'a.py': DECIDE}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
@@ -535,11 +569,39 @@ ARMS = [
      {'a.py': LAMBDA_RETURNS}, 1, 'UNDECIDED, LEAVES FRAME a.py:3'),
     ('N44 a generator element is what it yields, so the tail leaves the frame',
      {'a.py': GENEXP_RESULT}, 1, 'UNDECIDED, LEAVES FRAME a.py:4'),
+    ('N45 a bare assert ON THE TAIL decides (not a comparison inside one)',
+     {'a.py': ASSERT_TRUTHY}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N46 a while test on the tail itself decides', {'a.py': WHILE_TRUTHY}, 1,
+     'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N47 a unittest assert method is a decision, not a report',
+     {'a.py': UNITTEST_ASSERT}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
+    ('N48 a match subject is the test', {'a.py': MATCH_SUBJECT}, 1,
+     'DECIDES ON STREAM TAIL  a.py:3'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
 # that survives the removal of what it claims to test is decoration.
 MUTATIONS = [
+    # N45-N48, one mutation per visitor, so each new arm pins its own guarantee and
+    # no arm stands in for another. Each neutralises only the marking line and leaves
+    # generic_visit in place, so children are still walked and the mutation is about
+    # the DECISION and nothing else.
+    ('an assert test is not read',
+     '    def visit_Assert(self, node):\n        self._mark(node.test)\n',
+     '    def visit_Assert(self, node):\n        pass\n',
+     ('N45',)),
+    ('a while test is not read',
+     '    def visit_While(self, node):\n        self._mark(node.test)\n',
+     '    def visit_While(self, node):\n        pass\n',
+     ('N46',)),
+    ('an assert-named call decides nothing',
+     "        if isinstance(node.func, ast.Attribute) and node.func.attr.startswith('assert'):",
+     '        if False:',
+     ('N47',)),
+    ('a match subject is not a test',
+     '        self._mark(node.subject)\n',
+     '        pass\n',
+     ('N48',)),
     ('every tail decides',
      '        for line in sorted(s.tails):\n            if line in s.deciding:',
      '        for line in sorted(s.tails):\n            if True:',

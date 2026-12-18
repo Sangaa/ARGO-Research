@@ -491,6 +491,36 @@ class Scan(ast.NodeVisitor):
         self._mark(node.test)
         self.generic_visit(node)
 
+    def visit_Call(self, node):
+        # A unittest assert method is a CALL, not a `Compare`/`If`/`Assert`, so
+        # before this the commonest decision form in a test file read as
+        # "reports a stream tail" and the file as a whole as RESULT=NONE_DECIDE,
+        # exit 0 -- a clean verdict over a real decider, which is the failure
+        # class this tool's own text calls the worst. HERMUZ found it on #525
+        # (7823186612): `self.assertEqual(p.stderr.splitlines()[-1], 'OK')`.
+        #
+        # The test is the attribute NAME, not the receiver: `self`, `case`, a
+        # fixture object or any other receiver spells the same decision, and
+        # resolving the receiver is cross-module flow, which SCOPE already says
+        # is not seen. Any method whose name begins with `assert` is therefore
+        # read as deciding on what it is handed -- positional arguments and
+        # keyword values alike, since `assertEqual(first=tail, second='OK')` is
+        # the same decision. The cost is a false positive on a method called
+        # `assert*` that does not decide; SCOPE names it. A false positive is
+        # loud and gets argued with. A clean verdict over a decider is silent,
+        # which is why the trade goes this way here.
+        if isinstance(node.func, ast.Attribute) and node.func.attr.startswith('assert'):
+            for a in list(node.args) + [k.value for k in node.keywords]:
+                self._mark(a)
+        self.generic_visit(node)
+
+    def visit_Match(self, node):
+        # `match tail: case 'OK': ...` decides exactly as `if tail == 'OK'` does;
+        # the subject is the test. HERMUZ's P2 on #525. Only the subject is
+        # marked: a pattern is not an expression this pass evaluates.
+        self._mark(node.subject)
+        self.generic_visit(node)
+
     def visit_Yield(self, node):
         # A yielded tail leaves the frame exactly as a returned one does, and the
         # printed guarantee says a tail handed to a caller is never counted clean
@@ -571,7 +601,14 @@ def main(argv):
           'traceback it caused is a correct decider. Anchoring is not inferred. Cross-module flow, '
           'streams reached through a helper that returns or yields them, a name bound by tuple unpacking '
           '(`rc, out, err = run(...)`), a stream bound to a name after the site that uses it, '
-          'and `[len(x)-1]` are not seen. Bindings are per frame. A name stored by a form this '
+          '`[len(x)-1]`, and three shapes that read the last line without a '
+          'last-element subscript at all -- `stream.rstrip().endswith(...)`, '
+          '`rsplit(\'\\n\', 1)[-1]`, and `lines.pop()` -- are not seen: HERMUZ named all '
+          'three on #525, and one real instance of the endswith shape is in this tree '
+          '(reviews-cross-lane/claude_rev_horus_425_caller_table.py:231), so the '
+          'population is a floor on a NARROWER shape than "reads the tail". A call to any method whose NAME begins with `assert` is read as deciding on its '
+          'arguments, receiver unresolved, so a non-deciding method called `assert*` '
+          'would be a false positive here. Bindings are per frame. A name stored by a form this '
           'pass does not model -- a loop or `with`/`except`/comprehension target, an import '
           'alias, a parameter, a `del` -- is CLEARED rather than left stale (for a '
           'comprehension target only inside it, since Python scopes it there), so such a name '

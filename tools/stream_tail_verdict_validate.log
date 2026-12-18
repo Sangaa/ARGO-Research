@@ -41,7 +41,15 @@ ARM N41 a generator body is deferred and may never read the tail: rc 1 expected 
 ARM N42 a read beside a comprehension is still a read of the enclosing name: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N43 a lambda body is its return, so the tail leaves the frame: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:3' found -> PASS
 ARM N44 a generator element is what it yields, so the tail leaves the frame: rc 1 expected 1, 'UNDECIDED, LEAVES FRAME a.py:4' found -> PASS
+ARM N45 a bare assert ON THE TAIL decides (not a comparison inside one): rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N46 a while test on the tail itself decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N47 a unittest assert method is a decision, not a report: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N48 a match subject is the test: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:3' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
+MUTATION an assert test is not read -> ARM N45: rc 0 (wanted 1), red, as it must be
+MUTATION a while test is not read -> ARM N46: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N47: rc 0 (wanted 1), red, as it must be
+MUTATION a match subject is not a test -> ARM N48: rc 0 (wanted 1), red, as it must be
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
 MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it must be
@@ -70,4 +78,4 @@ MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (44 of 44)
+ARMS PASS (48 of 48)
