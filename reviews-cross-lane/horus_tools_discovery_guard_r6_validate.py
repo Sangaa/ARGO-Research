@@ -37,6 +37,11 @@ the old answer (M5 gives TIMEOUT on K1), which is the verdict change named in R6
 revision. M4 is still the first #530 head exactly (pipes, text mode, communicate). J5 a
 result of '[' * 200000: BAD RESULT; M6 (R6 without the RecursionError catch) gives no
 RESULT line on J5.
+Revision 3 2026-12-18 (Codex 4970568891 on #530): the needle 'BOUNDED' matched the line
+'UNBOUNDED' by substring, so P1's and P15's time bound could not fail. Marker needles
+(BOUNDED, UNBOUNDED, LEFTOVER n, GRANDCHILD ...) must now equal a whole line. The run
+opens with MATCHER CONTROL: the new rule gets all rows right and the old substring rule
+is wrong on 'BOUNDED' against 'UNBOUNDED' and 'LEFTOVER 1' against 'LEFTOVER 12'.
 
 --- R5 validator docstring ---
 HORUS: control arms for horus_tools_discovery_guard_r5.py, 2026-12-17.
@@ -81,8 +86,41 @@ def run(py, script, root, *extra):
     p = subprocess.run([py, '-I', '-B', str(script), str(root), *extra], capture_output=True, text=True, timeout=1800)
     return p.returncode, p.stdout
 
+# Revision 2 (Codex 4970568891 on #530): the validator appends its own marker lines
+# (BOUNDED / UNBOUNDED, LEFTOVER n, GRANDCHILD ALIVE/GONE). A substring test let the needle
+# 'BOUNDED' match the line 'UNBOUNDED', and 'LEFTOVER 1' match 'LEFTOVER 12'. A marker
+# needle now has to equal a whole line; every other needle keeps the substring rule.
+MARKER = re.compile(r'(UN)?BOUNDED|LEFTOVER \d+|GRANDCHILD (ALIVE|GONE)')
+
+def has(n, out):
+    return n in out.splitlines() if MARKER.fullmatch(n) else n in out
+
+def held(needles, out):
+    return all((not has(n[1:], out)) if n.startswith('!') else has(n, out) for n in needles)
+
+def old_held(needles, out):
+    return all((n[1:] not in out) if n.startswith('!') else (n in out) for n in needles)
+
+def matcher_control():
+    """Rows (needles, output, held by the new rule). The old rule must be wrong on the
+    first two, or this control could not tell the two rules apart."""
+    rows = [(['BOUNDED'], 'x\nUNBOUNDED\n', False),
+            (['LEFTOVER 1'], 'x\nLEFTOVER 12\n', False),
+            (['!UNBOUNDED', 'BOUNDED'], 'x\nUNBOUNDED\n', False),
+            (['LEFTOVER 0'], 'x\nLEFTOVER 0\n', True),
+            (['BOUNDED', 'LEFTOVER 1'], 'x\nBOUNDED\nLEFTOVER 1\n', True),
+            (['UNBOUNDED'], 'x\nUNBOUNDED\n', True),
+            (['RESULT PASS'], 'RESULT PASS\nBOUNDED\n', True)]
+    new = [held(n, o) == w for n, o, w in rows]
+    old = [old_held(n, o) == w for n, o, w in rows]
+    print('MATCHER CONTROL new rule rows right %d of %d; old substring rule rows right %d of %d'
+          % (sum(new), len(rows), sum(old), len(rows)))
+    return all(new) and old[:2] == [False, False]
+
 def main(root):
     root = Path(root).resolve()
+    if not matcher_control():
+        print('MATCHER CONTROL FAILED'); return 1
     if not (root / 'tools').is_dir():
         print('UNVERIFIED: no tools/ under the given root'); return 2
     for rel, want in PINS.items():
@@ -304,9 +342,9 @@ def main(root):
             needle = (needle if isinstance(needle, list) else [needle]) + ['LEFTOVER 0']
         shutil.rmtree(t.parent)
         needles = needle if isinstance(needle, list) else [needle]
-        held = all((n[1:] not in out) if n.startswith('!') else (n in out) for n in needles)
-        ok = rc == want and held
-        print(f'ARM {name}: rc {rc} expected {want}, reason lines', 'as required' if held else 'NOT AS REQUIRED',
+        lines_ok = held(needles, out)
+        ok = rc == want and lines_ok
+        print(f'ARM {name}: rc {rc} expected {want}, reason lines', 'as required' if lines_ok else 'NOT AS REQUIRED',
               '->', 'PASS' if ok else 'FAIL')
         if not ok:
             bad.append(name.split()[0])

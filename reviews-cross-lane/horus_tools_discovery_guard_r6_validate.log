@@ -1,3 +1,4 @@
+MATCHER CONTROL new rule rows right 7 of 7; old substring rule rows right 5 of 7
 ARM T1 non-daemon thread hangs shutdown after the result is written (MAAT), 3.12: rc 1 expected 1, reason lines as required -> PASS
 ARM T2 a test that never returns, 3.12: rc 1 expected 1, reason lines as required -> PASS
 ARM T14 T1 fixture, merged R4 guard (short timeout): no RESULT line, MAAT's finding: rc 1 expected 1, reason lines as required -> PASS
