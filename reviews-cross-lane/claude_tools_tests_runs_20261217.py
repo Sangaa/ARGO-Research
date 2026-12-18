@@ -146,10 +146,20 @@ for name, r in (('loader', loader), ('direct', direct)):
             print('  |     %s' % line.rstrip())
 say(not bad, 'both comparison runs exited 0 with a successful summary',
     'failing: %s' % (bad or 'none'))
-say(counts['loader'] > counts['direct'],
-    'the loader runs strictly more tests of this module than a direct run does',
-    '%d under the loader, %d directly, %d dropped'
-    % (counts['loader'], counts['direct'], counts['loader'] - counts['direct']))
+# This row used to require loader > direct, which made the certificate RED the
+# moment the defect it measured was REPAIRED: HERMUZ moved the module's __main__
+# block to the end in a36d940 (2026-12-17), a direct run now collects all 11, and
+# the row failed at live main for the best possible reason. A measurement
+# certificate must assert that its measurement is SOUND, not that a defect is still
+# there. The sound invariant is that a loader can never collect fewer tests than a
+# direct run; the gap itself is data, reported either way.
+gap = counts['loader'] - counts['direct']
+say(counts['loader'] >= counts['direct'],
+    'the loader collects no fewer tests than a direct run, which it cannot',
+    '%d under the loader, %d directly' % (counts['loader'], counts['direct']))
+print('  gap %d test(s) -- %s' % (
+    gap, 'a direct run drops tests declared after the __main__ block' if gap else
+    'none dropped: a direct run collects every test this module declares'))
 
 print('\nFAILS %d' % len(FAILS))
 print('SCOPE: these are executions at the tree named above on the date named above. '
