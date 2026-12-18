@@ -1,0 +1,31 @@
+  n= 4 c*=1.278414
+  n= 6 c*=1.143651
+  n= 8 c*=1.168352
+  n=10 c*=1.134270
+  n=12 c*=1.133029
+  n=14 c*=1.122444
+  n=16 c*=1.123544
+  n=18 c*=1.121451
+  n=20 c*=1.118542
+  n=22 c*=1.117087
+  n=24 c*=1.116523
+min c* over n<=24: 1.116523 (derived constant 1/16 = 0.0625)
+check at c=1/16: worst p_n/bound=0.025384
+RESULT=PASS (finite n only)
+--- control run: python3 -I probe_r2.py --mutate ---
+  n= 4 c*=1.278414
+  n= 6 c*=1.143651
+  n= 8 c*=1.168352
+  n=10 c*=1.134270
+  n=12 c*=1.133029
+  n=14 c*=1.122444
+  n=16 c*=1.123544
+  n=18 c*=1.121451
+  n=20 c*=1.118542
+  n=22 c*=1.117087
+  n=24 c*=1.116523
+min c* over n<=24: 1.116523 (derived constant 1/16 = 0.0625)
+check at c=1.01*min c* (MUTANT): worst p_n/bound=1.521601
+F1 fired
+RESULT=FAIL
+(control exit 1, as required)
