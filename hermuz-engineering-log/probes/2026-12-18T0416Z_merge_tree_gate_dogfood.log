@@ -1,0 +1,35 @@
+BASE e5302581ee0a43ddbbd14f2c122093cccd240902  HEAD e538de6f109e495b4baccbd5200061de6936fa2e  MERGE_TREE 762f51d9acbca248338133ffabb5a96fd6e01954  WORKFLOW .github/workflows/tests.yml
+SAME_FAIL        run every test module, each status read on its own
+SAME_PASS        every test module must have a path to a failing exit
+SAME_PASS        the probe guard must itself discriminate
+SAME_PASS        no assertion in tests/ or tools/ may be unable to fail
+SAME_PASS        the unfailable-assertion detector must itself discriminate
+SAME_PASS        no assertion in tests/ or tools/ may be decided by its own loop bounds
+SAME_PASS        the loop-bound detector must itself discriminate
+SAME_PASS        the mutation-arm driver must itself discriminate
+SAME_PASS        the log-reproduction checker must itself discriminate
+SAME_PASS        the rerun-stability checker must itself discriminate
+SAME_PASS        the provenance rule must itself discriminate
+SAME_PASS        the #425 provenance retrofit still shows a difference
+SAME_PASS        independence must be tested, not named
+SAME_PASS        the parallel-surface check must itself discriminate
+SAME_PASS        the printed-identity checker must itself discriminate
+SAME_PASS        the record-identity checker must itself discriminate
+SAME_PASS        the vacuous-count gate must itself discriminate
+SAME_PASS        the handler-fallthrough sweep must itself discriminate
+SAME_PASS        the provenance-declaration census must itself discriminate
+SAME_PASS        the rerun-stability checker must itself discriminate
+SAME_PASS        the table-growth arm must itself discriminate
+SAME_PASS        the isolated-reproducibility checker must itself discriminate
+SAME_PASS        the short-circuit guard checker must itself discriminate
+SAME_PASS        the unrun-checker census must itself discriminate
+SAME_PASS        the unfailable-detector scope arms must hold
+SAME_PASS        the provenance-declaration arms must hold
+SAME_PASS        the uncovered-guard prober must itself discriminate
+SAME_PASS        the stream-tail verdict checker must itself discriminate
+SAME_PASS        the R18 cutoff chain still verifies against the archived source
+SAME_PASS        every tools/ test directory runs, and runs its pinned count
+SAME_PASS        the discovery guard must itself discriminate
+SKIPPED_CONTEXT  verify transfers and retractions on exact tracked candidate
+SUMMARY SAME_FAIL=1 SAME_PASS=30 SKIPPED_CONTEXT=1
+MERGE_TREE_GATE=PASS
