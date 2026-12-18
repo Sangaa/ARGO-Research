@@ -363,6 +363,15 @@ jobs:
       - name: the stream-tail verdict checker must itself discriminate
         run: python3 tools/stream_tail_verdict_validate.py
 
+      # Both arrived on main in the merges of 2026-12-18 and the census went
+      # red the same hour. Wired here so a checker that nothing runs cannot
+      # sit on main unnoticed: an unrun checker proves nothing.
+      - name: the negation-marker checker must itself discriminate
+        run: python3 tools/negation_substring_markers_validate.py
+
+      - name: the verdict-only comparison checker must itself discriminate
+        run: python3 tools/verdict_only_comparison_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
