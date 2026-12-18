@@ -1,0 +1,40 @@
+library_rev 6c477fe0d320cf912c1105ed2447eff88eaf2358
+search_blob 6aa4603cfb5f r05_runtime 45aae51bdfc0
+corpus pinned 2 live 160 live_status {"SOURCE_ONLY": 82, "UNRESOLVED": 8, "USER_REPORTED": 5, "VERIFIED_BOUNDED": 65}
+
+== A. R05 decisions, same code, corpus swapped
+hit: pinned={"decision": "FOUND", "n_results": 1, "reason": "SELECTED", "requested_rank": 1, "top": ["a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201"]}
+hit: live  ={"decision": "FOUND", "n_results": 5, "reason": "SELECTED", "requested_rank": 1, "top": ["a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201", "retrieved-freshness-guard-explains-unrelated-card-ci-failure-20261215", "a-root-check-does-not-pin-the-object-store-git-env-20261218", "a-schema-nothing-runs-is-a-suggestion-20261129", "structure-beats-a-screen-for-a-defect-the-parser-cannot-see-20261201"]}
+hit: decision_and_reason_same=True
+selected_missing: pinned={"decision": "NO_EXPERIENCE", "n_results": 1, "reason": "SELECTED_CARD_NOT_RETRIEVED", "requested_rank": null, "top": ["a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201"]}
+selected_missing: live  ={"decision": "NO_EXPERIENCE", "n_results": 5, "reason": "SELECTED_CARD_NOT_RETRIEVED", "requested_rank": null, "top": ["a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201", "retrieved-freshness-guard-explains-unrelated-card-ci-failure-20261215", "a-root-check-does-not-pin-the-object-store-git-env-20261218", "a-schema-nothing-runs-is-a-suggestion-20261129", "structure-beats-a-screen-for-a-defect-the-parser-cannot-see-20261201"]}
+selected_missing: decision_and_reason_same=True
+empty: pinned={"decision": "NO_EXPERIENCE", "n_results": 0, "reason": "NO_CANDIDATES", "requested_rank": null, "top": []}
+empty: live  ={"decision": "NO_EXPERIENCE", "n_results": 0, "reason": "NO_CANDIDATES", "requested_rank": null, "top": []}
+empty: decision_and_reason_same=True
+
+== B. what the live search returned for the HIT query (limit 5)
+  score=14 status=VERIFIED_BOUNDED id=a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+  score=6 status=VERIFIED_BOUNDED id=retrieved-freshness-guard-explains-unrelated-card-ci-failure-20261215
+  score=4 status=VERIFIED_BOUNDED id=a-root-check-does-not-pin-the-object-store-git-env-20261218
+  score=4 status=VERIFIED_BOUNDED id=a-schema-nothing-runs-is-a-suggestion-20261129
+  score=4 status=VERIFIED_BOUNDED id=structure-beats-a-screen-for-a-defect-the-parser-cannot-see-20261201
+eligible_returned 5 named_card_is_top True
+
+== C. query self-derivation (tokens of the HIT query found in the HIT card's text)
+query_tokens 3 found_in_card 3 ['truthiness', 'coercion', 'guard']
+
+== D. end to end on the live corpus: Runtime.run, reopen, readback
+hit: run=DONE status_after_reopen=DONE readback_equal=True readback_wrote_nothing=True receipt_corpus_scope_label=TWO_PINNED_PUBLIC_CARDS receipt_manifest_cards=160
+selected_missing: run=NO_EXPERIENCE status_after_reopen=NO_EXPERIENCE readback_equal=True readback_wrote_nothing=True receipt_corpus_scope_label=TWO_PINNED_PUBLIC_CARDS receipt_manifest_cards=160
+empty: run=NO_EXPERIENCE status_after_reopen=NO_EXPERIENCE readback_equal=True readback_wrote_nothing=True receipt_corpus_scope_label=TWO_PINNED_PUBLIC_CARDS receipt_manifest_cards=160
+
+== E. controls (each must move the result)
+M1 remove HIT: reason=SELECTED_CARD_NOT_RETRIEVED moved=True
+M2 HIT relabelled SOURCE_ONLY: reason=SELECTED_CARD_NOT_ELIGIBLE moved=True
+M3 search.py +1 byte: search source blob mismatch moved=True
+
+== VERDICT
+prediction_all_three_unchanged HELD
+reopen_and_readback HELD
+controls MOVED
