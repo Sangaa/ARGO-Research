@@ -16,7 +16,8 @@ v2 supersedes maat_tooltest_b_probe.py, which stays frozen as merged in #561.
 See MAAT_TOOLTEST_B_CORRECTION_2026-12-18.md.
 
 Exit: 0 every control held; 1 a control broke (the probe could not trust its
-own fixtures); 2 the tools could not be found (nothing was read).
+own fixtures); 2 the tools could not be found, or any case printed no verdict
+(NO_VERDICT: counted neither as a hold nor as a reproduced finding).
 """
 import hashlib
 import json
@@ -40,9 +41,12 @@ def main(argv):
     rows = []
 
     def note(kind, name, expect, got, held):
-        rows.append((kind, name, held))
-        print('%-7s %-6s %-34s expect %-22s got %s'
-              % (kind, 'HOLDS' if held else 'BREAKS', name, expect, got))
+        # A tool that printed no verdict gives NO_VERDICT: neither a hold nor a
+        # reproduced finding. Missing evidence is not negative evidence.
+        missing = '(none)' in str(got)
+        rows.append((kind, name, held and not missing, missing))
+        state = 'NOVERD' if missing else ('HOLDS' if held else 'BREAKS')
+        print('%-7s %-6s %-34s expect %-22s got %s' % (kind, state, name, expect, got))
 
     def run(tool, *args):
         p = subprocess.run([sys.executable, '-I', '-B', str(tools / tool)]
@@ -175,8 +179,14 @@ def main(argv):
 
     ctl = [r for r in rows if r[0] == 'CONTROL']
     fnd = [r for r in rows if r[0] == 'FINDING']
-    print('CONTROLS %d held of %d | FINDINGS %d broke of %d'
-          % (sum(r[2] for r in ctl), len(ctl), sum(not r[2] for r in fnd), len(fnd)))
+    nov = [r for r in rows if r[3]]
+    print('CONTROLS %d held of %d | FINDINGS %d reproduced of %d | NO_VERDICT %d'
+          % (sum(r[2] for r in ctl), len(ctl),
+             sum((not r[2]) and not r[3] for r in fnd), len(fnd), len(nov)))
+    if nov:
+        print('RESULT=INCOMPLETE -- %d case(s) printed no verdict; not counted either way'
+              % len(nov))
+        return 2
     return 0 if all(r[2] for r in ctl) else 1
 
 

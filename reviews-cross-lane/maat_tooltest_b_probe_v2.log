@@ -24,4 +24,4 @@ CONTROL HOLDS  ac/negative_count_refused          expect rc=1 +text             
 CONTROL HOLDS  ac/capture_over_one_refused        expect rc=1 +text             got rc=1 text=True
 CONTROL HOLDS  ac/nan_refused                     expect rc=1 +text             got rc=1 text=True
 LINK3   one record: review_provenance_declared=DECLARED_VALUE | self_observation(MAAT/MAAT)=SELF_REPORTED | self_observation(MAAT/Maat)=MEASURED | independence.weigh(MAAT, Maat)=BOUNDED_PROXY
-CONTROLS 17 held of 17 | FINDINGS 8 broke of 8
+CONTROLS 17 held of 17 | FINDINGS 8 reproduced of 8 | NO_VERDICT 0
