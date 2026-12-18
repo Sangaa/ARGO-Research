@@ -440,8 +440,69 @@ match status:
         print('pass')
 """
 
-ARMS = [
-    ('N1 a tail compared in an if test', {'a.py': DECIDE}, 1,
+# N49-N56, HERMUZ's round two on #525 (7826360553). N49-N51 are the three he asked
+# for: the previous suite pinned ONE assert name with positional arguments only, so
+# narrowing the marking to `assertEqual`, or dropping the keyword values, left the
+# whole validator at 48/48 while changing what the tool says about real code. N51
+# pins the bare-name branch that round added. N52-N56 pin the capture-clearing: the
+# tool PRINTS that an unmodelled store is cleared "never an invented decision", and a
+# match capture was storing without clearing. Each capture FORM gets its own arm
+# because each is a separate branch of `_captured`, and N56 is separate again because
+# clearing before the GUARD is a different guarantee from clearing before the body.
+ASSERT_SECOND_NAME = """import subprocess, unittest
+p = subprocess.run(['true'], capture_output=True, text=True)
+class T(unittest.TestCase):
+    def test(self):
+        self.assertIn('OK', p.stderr.splitlines()[-1])
+"""
+ASSERT_KEYWORD = """import subprocess, unittest
+p = subprocess.run(['true'], capture_output=True, text=True)
+class T(unittest.TestCase):
+    def test(self):
+        self.assertEqual(first=p.stderr.splitlines()[-1], second='OK')
+"""
+ASSERT_BARE_NAME = """import subprocess
+from nose.tools import assert_equal
+p = subprocess.run(['true'], capture_output=True, text=True)
+assert_equal(p.stderr.splitlines()[-1], 'OK')
+"""
+_CAP_HEAD = """import subprocess
+p = subprocess.run(['true'], capture_output=True, text=True)
+status = p.stderr.splitlines()[-1]
+print(status)
+"""
+# The first version of this fixture ended `case status: print('matched')`, with no
+# decision on the captured name at all. It PASSED, and stayed green under the mutation
+# that removes the clearing entirely -- because with nothing deciding on `status`, a
+# stale binding has nothing to invent. The validator's must-fail half reported it as
+# decoration, which is what it is for. The body now decides on the captured name, so
+# the arm fails when the clear is gone.
+MATCH_CAPTURE = _CAP_HEAD + """match 'OK':
+    case status:
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+MATCH_AS_CAPTURE = _CAP_HEAD + """match 'OK':
+    case str() as status:
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+MATCH_STAR_CAPTURE = _CAP_HEAD + """match ['OK']:
+    case [*status]:
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+MATCH_REST_CAPTURE = _CAP_HEAD + """match {'k': 1}:
+    case {**status}:
+        if status != 'OK':
+            raise SystemExit(1)
+"""
+MATCH_GUARD_CAPTURE = _CAP_HEAD + """match 'OK':
+    case status if status != 'OK':
+        raise SystemExit(1)
+"""
+
+ARMS = [    ('N1 a tail compared in an if test', {'a.py': DECIDE}, 1,
      'DECIDES ON STREAM TAIL  a.py:4'),
     ('N2 a tail only printed', {'a.py': REPORT}, 0, 'RESULT=NONE_DECIDE'),
     ('N3 a literal list subscripted alongside a real report (a word is not a call)',
@@ -577,6 +638,22 @@ ARMS = [
      {'a.py': UNITTEST_ASSERT}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
     ('N48 a match subject is the test', {'a.py': MATCH_SUBJECT}, 1,
      'DECIDES ON STREAM TAIL  a.py:3'),
+    ('N49 a SECOND assert name decides, so the rule is the prefix not one name',
+     {'a.py': ASSERT_SECOND_NAME}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
+    ('N50 a tail passed as a KEYWORD value decides',
+     {'a.py': ASSERT_KEYWORD}, 1, 'DECIDES ON STREAM TAIL  a.py:5'),
+    ('N51 a bare-name assert function decides, receiver or not',
+     {'a.py': ASSERT_BARE_NAME}, 1, 'DECIDES ON STREAM TAIL  a.py:4'),
+    ('N52 a bare capture pattern clears the name, so nothing is invented',
+     {'a.py': MATCH_CAPTURE}, 0, 'reports a stream tail   a.py:3'),
+    ('N53 an as-capture clears the name', {'a.py': MATCH_AS_CAPTURE}, 0,
+     'reports a stream tail   a.py:3'),
+    ('N54 a star capture clears the name', {'a.py': MATCH_STAR_CAPTURE}, 0,
+     'reports a stream tail   a.py:3'),
+    ('N55 a mapping rest capture clears the name', {'a.py': MATCH_REST_CAPTURE}, 0,
+     'reports a stream tail   a.py:3'),
+    ('N56 the clear happens before the GUARD, not only before the body',
+     {'a.py': MATCH_GUARD_CAPTURE}, 0, 'reports a stream tail   a.py:3'),
 ]
 
 # Each mutation names the arms whose verdict rests on the guarantee it removes. An arm
@@ -594,14 +671,57 @@ MUTATIONS = [
      '    def visit_While(self, node):\n        self._mark(node.test)\n',
      '    def visit_While(self, node):\n        pass\n',
      ('N46',)),
+    # Retargeted this round: repair 1 replaced the `isinstance(..., ast.Attribute)`
+    # line this anchored on, and the validator REFUSED (exit 2, 'cannot locate the
+    # site to mutate') rather than counting N47 as passing. That refusal is the
+    # behaviour arm N8's class exists for, and it is why the anchor is retargeted
+    # here instead of the arm being quietly re-explained.
     ('an assert-named call decides nothing',
-     "        if isinstance(node.func, ast.Attribute) and node.func.attr.startswith('assert'):",
-     '        if False:',
-     ('N47',)),
+     "        if name is not None and name.startswith('assert'):\n",
+     '        if False:\n',
+     ('N47', 'N49', 'N50', 'N51')),
     ('a match subject is not a test',
-     '        self._mark(node.subject)\n',
+     '        self._mark(node.subject)\n        self.visit(node.subject)\n',
      '        pass\n',
      ('N48',)),
+    # N49-N51: the three narrowings that the suite could not see before this round.
+    ('only assertEqual decides, not every assert name',
+     "        if name is not None and name.startswith('assert'):",
+     "        if name == 'assertEqual':",
+     ('N49',)),
+    ('a keyword value is not an argument',
+     '            for a in list(node.args) + [k.value for k in node.keywords]:',
+     '            for a in list(node.args):',
+     ('N50',)),
+    ('a bare name is not a callable this pass reads',
+     '                else node.func.id if isinstance(node.func, ast.Name) else None)',
+     '                else None)',
+     ('N51',)),
+    # N52-N56: the capture-clearing, removed whole and then one form at a time.
+    ('a match capture is not a store',
+     '            self._clear(self._captured(case.pattern))\n',
+     '            pass\n',
+     ('N52', 'N53', 'N54', 'N55', 'N56')),
+    ('an as/bare capture stores nothing',
+     '            if isinstance(p, (ast.MatchAs, ast.MatchStar)) and p.name:',
+     '            if isinstance(p, ast.MatchStar) and p.name:',
+     ('N52', 'N53', 'N56')),
+    ('a star capture stores nothing',
+     '            if isinstance(p, (ast.MatchAs, ast.MatchStar)) and p.name:\n',
+     '            if isinstance(p, ast.MatchAs) and p.name:\n',
+     ('N54',)),
+    ('a mapping rest stores nothing',
+     '            elif isinstance(p, ast.MatchMapping) and p.rest:',
+     '            elif False:',
+     ('N55',)),
+    ('the guard is walked before the capture is cleared',
+     '            self._clear(self._captured(case.pattern))\n'
+     '            if case.guard is not None:\n'
+     '                self.visit(case.guard)\n',
+     '            if case.guard is not None:\n'
+     '                self.visit(case.guard)\n'
+     '            self._clear(self._captured(case.pattern))\n',
+     ('N56',)),
     ('every tail decides',
      '        for line in sorted(s.tails):\n            if line in s.deciding:',
      '        for line in sorted(s.tails):\n            if True:',

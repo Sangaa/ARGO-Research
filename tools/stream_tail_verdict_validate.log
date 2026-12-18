@@ -45,11 +45,36 @@ ARM N45 a bare assert ON THE TAIL decides (not a comparison inside one): rc 1 ex
 ARM N46 a while test on the tail itself decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
 ARM N47 a unittest assert method is a decision, not a report: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
 ARM N48 a match subject is the test: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:3' found -> PASS
+ARM N49 a SECOND assert name decides, so the rule is the prefix not one name: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N50 a tail passed as a KEYWORD value decides: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:5' found -> PASS
+ARM N51 a bare-name assert function decides, receiver or not: rc 1 expected 1, 'DECIDES ON STREAM TAIL  a.py:4' found -> PASS
+ARM N52 a bare capture pattern clears the name, so nothing is invented: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N53 an as-capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N54 a star capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N55 a mapping rest capture clears the name: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
+ARM N56 the clear happens before the GUARD, not only before the body: rc 0 expected 0, 'reports a stream tail   a.py:3' found -> PASS
 ARM N9 no root given: rc 2 expected 2 -> PASS
 MUTATION an assert test is not read -> ARM N45: rc 0 (wanted 1), red, as it must be
 MUTATION a while test is not read -> ARM N46: rc 0 (wanted 1), red, as it must be
 MUTATION an assert-named call decides nothing -> ARM N47: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N49: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N50: rc 0 (wanted 1), red, as it must be
+MUTATION an assert-named call decides nothing -> ARM N51: rc 0 (wanted 1), red, as it must be
 MUTATION a match subject is not a test -> ARM N48: rc 0 (wanted 1), red, as it must be
+MUTATION only assertEqual decides, not every assert name -> ARM N49: rc 0 (wanted 1), red, as it must be
+MUTATION a keyword value is not an argument -> ARM N50: rc 0 (wanted 1), red, as it must be
+MUTATION a bare name is not a callable this pass reads -> ARM N51: rc 0 (wanted 1), red, as it must be
+MUTATION a match capture is not a store -> ARM N52: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N53: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N54: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N55: rc 1 (wanted 0), red, as it must be
+MUTATION a match capture is not a store -> ARM N56: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N52: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N53: rc 1 (wanted 0), red, as it must be
+MUTATION an as/bare capture stores nothing -> ARM N56: rc 1 (wanted 0), red, as it must be
+MUTATION a star capture stores nothing -> ARM N54: rc 1 (wanted 0), red, as it must be
+MUTATION a mapping rest stores nothing -> ARM N55: rc 1 (wanted 0), red, as it must be
+MUTATION the guard is walked before the capture is cleared -> ARM N56: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N2: rc 1 (wanted 0), red, as it must be
 MUTATION every tail decides -> ARM N4: rc 1 (wanted 0), red, as it must be
 MUTATION bindings leak across frames -> ARM N11: rc 1 (wanted 0), red, as it must be
@@ -78,4 +103,4 @@ MUTATION a walrus binds nothing -> ARM N18: rc 0 (wanted 1), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N19: rc 1 (wanted 0), red, as it must be
 MUTATION an unmodelled store leaves the old binding in place -> ARM N20: rc 1 (wanted 0), red, as it must be
 MUTATION the binding is replaced before its own right-hand side is read -> ARM N17: rc 2 (wanted 1), red, as it must be
-ARMS PASS (48 of 48)
+ARMS PASS (56 of 56)

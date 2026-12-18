@@ -499,7 +499,7 @@ class Scan(ast.NodeVisitor):
         # class this tool's own text calls the worst. HERMUZ found it on #525
         # (7823186612): `self.assertEqual(p.stderr.splitlines()[-1], 'OK')`.
         #
-        # The test is the attribute NAME, not the receiver: `self`, `case`, a
+        # The test is the called NAME, not the receiver: `self`, `case`, a
         # fixture object or any other receiver spells the same decision, and
         # resolving the receiver is cross-module flow, which SCOPE already says
         # is not seen. Any method whose name begins with `assert` is therefore
@@ -509,17 +509,64 @@ class Scan(ast.NodeVisitor):
         # `assert*` that does not decide; SCOPE names it. A false positive is
         # loud and gets argued with. A clean verdict over a decider is silent,
         # which is why the trade goes this way here.
-        if isinstance(node.func, ast.Attribute) and node.func.attr.startswith('assert'):
+        #
+        # A BARE NAME is the same decision and was missed until HERMUZ's round
+        # two on #525 (7826360553): `assert_equal(tail, 'OK')` from nose or
+        # numpy.testing, a bound method stored under a bare name, and
+        # `assert_that(tail).is_equal_to('OK')` all decide, and all three read
+        # as NONE_DECIDE exit 0 -- the same silent clean this visitor exists to
+        # stop, one `isinstance` short. The earlier text said only "method",
+        # so the class was neither seen nor named. Realised instances of the
+        # bare form in this tree: 0, so this widens the class and does not move
+        # the population. A module-qualified `npt.assert_equal(...)` was already
+        # seen, being an Attribute; that boundary is now pinned as arm N49.
+        name = (node.func.attr if isinstance(node.func, ast.Attribute)
+                else node.func.id if isinstance(node.func, ast.Name) else None)
+        if name is not None and name.startswith('assert'):
             for a in list(node.args) + [k.value for k in node.keywords]:
                 self._mark(a)
         self.generic_visit(node)
 
+    @staticmethod
+    def _captured(pattern):
+        """Every name a case pattern STORES: `case x`, `case ... as x`,
+        `case [*x]`, `case {**x}`. These are stores, not reads, and Python
+        leaves them bound after the match statement."""
+        out = []
+        for p in ast.walk(pattern):
+            if isinstance(p, (ast.MatchAs, ast.MatchStar)) and p.name:
+                out.append(p.name)
+            elif isinstance(p, ast.MatchMapping) and p.rest:
+                out.append(p.rest)
+        return out
+
     def visit_Match(self, node):
         # `match tail: case 'OK': ...` decides exactly as `if tail == 'OK'` does;
         # the subject is the test. HERMUZ's P2 on #525. Only the subject is
-        # marked: a pattern is not an expression this pass evaluates.
+        # marked: a pattern is not an expression this pass evaluates. By the
+        # grammar a pattern holds no call and no subscript -- a value pattern is
+        # a literal or a dotted name -- so not walking patterns loses no site.
+        #
+        # A CAPTURE PATTERN STORES A NAME, and until HERMUZ's round two on #525
+        # (7826360553) it was the one store this pass left stale. That broke a
+        # guarantee this file PRINTS -- an unmodelled store "is CLEARED ... so
+        # such a name yields a missed site, never an invented decision" -- in
+        # the invented-decision direction, which is the direction the whole
+        # design trades against: `s = tail; print(s); match 'OK': case s: if
+        # s != 'OK'` reported DECIDES over code that only prints the tail. Codex
+        # named the shape; HERMUZ measured it. Re-deriving it widened it: all
+        # four capture forms invent, and the guard invents as readily as the
+        # body, so the clear happens per case BEFORE either is walked. Clearing
+        # in case order also leaves every capture cleared for code after the
+        # match, which is where Python leaves them bound. Arms N52-N55.
         self._mark(node.subject)
-        self.generic_visit(node)
+        self.visit(node.subject)
+        for case in node.cases:
+            self._clear(self._captured(case.pattern))
+            if case.guard is not None:
+                self.visit(case.guard)
+            for stmt in case.body:
+                self.visit(stmt)
 
     def visit_Yield(self, node):
         # A yielded tail leaves the frame exactly as a returned one does, and the
@@ -606,11 +653,11 @@ def main(argv):
           '`rsplit(\'\\n\', 1)[-1]`, and `lines.pop()` -- are not seen: HERMUZ named all '
           'three on #525, and one real instance of the endswith shape is in this tree '
           '(reviews-cross-lane/claude_rev_horus_425_caller_table.py:231), so the '
-          'population is a floor on a NARROWER shape than "reads the tail". A call to any method whose NAME begins with `assert` is read as deciding on its '
-          'arguments, receiver unresolved, so a non-deciding method called `assert*` '
+          'population is a floor on a NARROWER shape than "reads the tail". A call to any method OR BARE FUNCTION whose NAME begins with `assert` is read as deciding on its '
+          'arguments and keyword values, receiver unresolved, so a non-deciding callable called `assert*` '
           'would be a false positive here. Bindings are per frame. A name stored by a form this '
           'pass does not model -- a loop or `with`/`except`/comprehension target, an import '
-          'alias, a parameter, a `del` -- is CLEARED rather than left stale (for a '
+          'alias, a parameter, a `del`, a `match` capture pattern (`case x`, `as x`, `[*x]`, `{**x}`) -- is CLEARED rather than left stale (for a '
           'comprehension target only inside it, since Python scopes it there), so such a name '
           'yields a missed site, never an invented decision. A method does not inherit its '
           'class body\'s bindings, since a bare name there does not resolve through the '

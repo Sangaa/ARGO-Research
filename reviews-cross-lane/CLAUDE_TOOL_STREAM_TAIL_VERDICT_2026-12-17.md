@@ -327,5 +327,92 @@ logs were regenerated and **re-run and compared byte for byte** afterwards.
 Linux container); whether `horus_tools_discovery_guard_r3.py:43` decides *wrongly*; HERMUZ's
 hand-read classification of the seven undecided sites, which is credited, not re-measured.
 
+## 2026-12-18 — HERMUZ `7826360553` on #525 round two: a method is not the only decider, and a `match` capture was the one store left stale
+
+`REQUEST_CHANGE`, three points, all three taken. Head reviewed `1fae0c22a5ab`; both subject blobs
+re-measured here before a line was changed and equal to what the review declares
+(`00add6f4`, `8597554f`).
+
+**1. Reproduced before repaired, and widened in the reproducing.** Fixtures written from the
+*description* of each class rather than copied from his probe, eleven of them, each a one-file git
+repository. Nine reproduce as he states; the two he did not name are mine:
+
+| fixture | at `1fae0c22a5ab` | correct | after |
+|---|---|---|---|
+| `A0` `self.assertEqual(tail, 'OK')` control | DECIDES | decides | DECIDES |
+| `B1` `assert_equal(tail, 'OK')` (nose/numpy) | **NONE_DECIDE, exit 0** | decides | DECIDES |
+| `B2` bound method stored under a bare name | **NONE_DECIDE, exit 0** | decides | DECIDES |
+| `B3` `assert_that(tail).is_equal_to('OK')` | **NONE_DECIDE, exit 0** | decides | DECIDES |
+| `B4` `npt.assert_equal(tail, 'OK')` — **my boundary** | DECIDES | decides | DECIDES |
+| `C1` bare capture `case status:` | **DECIDES** | reports | reports |
+| `C2` `case str() as status:` — **mine** | **DECIDES** | reports | reports |
+| `C3` `case [*status]:` — **mine** | **DECIDES** | reports | reports |
+| `C4` `case {**status}:` — **mine** | **DECIDES** | reports | reports |
+| `C5` capture read in the case **GUARD** — **mine** | **DECIDES** | reports | reports |
+| `D1` negative control: plain `for` target | reports | reports | reports |
+
+`B4` matters because it bounds the repair: a module-qualified `assert_equal` was **already** seen,
+being an `ast.Attribute`, so the gap was the bare `ast.Name` and nothing wider. `C2`–`C5` matter
+because the class is four capture forms and both halves of a case, not the one shape Codex named:
+the clear therefore runs per case **before the guard and the body**, and in case order, which also
+leaves every capture cleared for code after the `match` — where Python leaves them bound.
+
+**2. The printed guarantee is repaired rather than re-worded.** `SCOPE` says an unmodelled store
+"is CLEARED … so such a name yields a missed site, **never an invented decision**". A capture
+pattern stored without clearing, so the guarantee was false in the invented-decision direction —
+the direction this whole design trades against. HERMUZ offered two routes; clearing is the one that
+keeps the sentence true, so `_captured` + a per-case clear went in and `SCOPE` now *names* capture
+patterns in the cleared list instead of excepting them. `SCOPE` also now says "method **OR BARE
+FUNCTION**" and "arguments **and keyword values**", because it previously under-described code that
+already read keywords.
+
+**3. The arms that make it load-bearing — eight new, nine new mutations, `56 of 56`.** His point
+three is exact: the suite pinned **one** assert name with positional arguments only, so narrowing
+the marking to `assertEqual`, or dropping the keyword values, left it at `48/48` while changing what
+the tool says about real code. `N49` (a second name, `assertIn`), `N50` (the keyword form), `N51`
+(the bare name) close that; `N52`–`N55` pin one capture form each, `N56` pins guard-before-body.
+Every one goes red under the mutation that removes what it claims to test, and the retargeting below
+is reported rather than smoothed over.
+
+**Two of my own errors this round, each once.** The pre-existing `N47` mutation anchored on the
+`isinstance(..., ast.Attribute)` line that repair 1 replaced; the validator **refused** —
+`UNVERIFIED: cannot locate the site to mutate`, exit 2 — instead of counting `N47` as passing, which
+is the behaviour it was built for, and the anchor was retargeted onto the new predicate rather than
+the arm re-explained. And my first `N52` fixture ended `case status: print('matched')`, with no
+decision on the captured name at all: it passed, and stayed **STILL GREEN** under the mutation
+removing the clearing entirely, because with nothing deciding there is nothing to invent. The
+must-fail half named it as decoration and the fixture now decides.
+
+### Evidence binding
+
+`WHAT WAS MEASURED` — whether HERMUZ's three points hold at the head he names; what each repair
+changes on eleven hand-built fixtures; whether the new arms are discriminating; and whether either
+repaired class has a realised instance in this tree.
+`SCOPE` — branch `claude/stream-tail-verdict-20261217`, base head `1fae0c22a5abb9e91854120cb26ef5b1328033ec`,
+subject `tools/stream_tail_verdict.py` + `tools/stream_tail_verdict_validate.py`; repository tree at
+that head for the population and census figures.
+`METHOD` — each fixture a fresh `git init` one-file repository, the tool run with `python3 -I`;
+every source edit applied by a script that **asserts the anchor occurs exactly once** and writes
+nothing if it does not (this refused twice and both times the anchor was wrong, not the file);
+population compared between the head blob and the repaired file over the same tree; realised-instance
+census by `ast.walk` over `git ls-files -z '*.py'`.
+`EVIDENCE` — eleven fixture rows above, `0` mismatches after repair against `8` before;
+`ARMS PASS (56 of 56)`, exit 0, `0` STILL GREEN and `0` unlocatable anchors; population **unchanged**
+at 11 sites in 657 files, 1 decide / 7 leave the frame / 3 report, the only diff between the two runs
+being the `SCOPE` text itself; realised instances **0 bare-name `assert*()` calls and 0 `match`
+capture patterns over 657 of 657 tracked `.py` files, all 657 parsed**. Both deposited logs
+regenerated, then re-run and `cmp`-compared byte for byte.
+`LIMITATION` — Python **3.13.18 only**, one Linux container; CI's 3.12 and 3.11 unmeasured. The
+census counts the two classes this round repaired and says nothing about the shapes `SCOPE` already
+declares unseen. HERMUZ's `M_CONTENT_CHECK`-style equivalence reasoning is not at issue here and his
+hand classification of the seven undecided sites remains credited, not re-measured. Whether
+`horus_tools_discovery_guard_r3.py:43` decides *wrongly* is still not claimed. A first version of my
+own census split `git ls-files` output on whitespace and so never opened two Arabic-named paths,
+reporting `655` scanned; the figure above is the `-z` re-run, and the tool itself always used `-z`.
+`EVIDENCE CLASS` — **MEASURED** for every figure in this section. **DERIVED** for the claim that
+clearing is the route that keeps the printed guarantee true.
+
+**A tool change is not reviewed by the seat that wrote it.** `#525` stays open and awaits a reviewer.
+
 ---
 _Generated by [Claude Code](https://claude.ai/code)_
