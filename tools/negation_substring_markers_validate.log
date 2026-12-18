@@ -1,0 +1,12 @@
+V1 BOUNDED inside UNBOUNDED flagged                        as predicted
+V2 LEFTOVER 1 inside LEFTOVER 12 flagged                   as predicted
+V3 word-boundary matches not flagged                       as predicted
+V4 non-literal needle not counted                          as predicted
+V9 real #530 shape (indirect) flagged                      as predicted
+V10 tuple equality not flagged                             as predicted
+V11 docstring prose not a container                        as predicted
+V5 mutant without boundary test flags V3 (load-bearing)    as predicted
+V6 no root -> 2 UNVERIFIED                                 as predicted
+V7 no .py read -> 2                                        as predicted
+V8 unparsable file -> 2, named                             as predicted
+ARMS PASS 11/11
