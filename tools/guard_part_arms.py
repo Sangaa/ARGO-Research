@@ -243,6 +243,45 @@ def main(argv):
         return unverified('Validator is already failing at baseline (exit %d); it cannot tell '
                           'you which part it covers.\n  %s' % (base_rc, base_tail.splitlines()[-1:]))
 
+    # HERMUZ's finding and HERMUZ's fix, adopted 2026-12-18 (cycle 1053Z, Q1).
+    # A validator that pins the subject's BYTES -- a sha, a blob, a golden copy --
+    # goes red on ANY rewrite, so every part read "covered" while nothing was
+    # tested at all: EVERY_PART_COVERED exit 0, a false pass in the dangerous
+    # direction. Measured on his fixture: pinned 3/3 "covered"; the null control
+    # 3 uncovered; a behaviour validator 1 covered and 2 not.
+    #
+    # So before any arm, apply one meaning-preserving rewrite -- one whole guard
+    # wrapped in a single extra pair of parentheses, checked AST-identical here
+    # rather than assumed -- and require GREEN. A red means the validator cannot
+    # distinguish meaning from bytes, and no red arm after it can be read as
+    # coverage, so the verdict is UNVERIFIED, not a count.
+    #
+    # HERMUZ's own first version wrapped the guard with `without()`, which bound
+    # this control to the very code under test and turned arm A16 into UNVERIFIED
+    # instead of catching F1. The parenthesis form is the one that keeps A16.
+    neutral = None
+    at = _offsets(src)
+    for g in found:   # wrap one whole guard in one extra pair of parentheses
+        try:
+            s0, e0 = at(g.lineno, g.col_offset), at(g.end_lineno, g.end_col_offset)
+            cand = src[:s0] + '(' + src[s0:e0] + ')' + src[e0:]
+            if ast.dump(ast.parse(cand)) == ast.dump(tree):
+                neutral = cand
+                break
+        except (IndexError, SyntaxError, ValueError, UnicodeDecodeError):
+            continue
+    if neutral is None:
+        return unverified('No meaning-preserving rewrite available to check the validator '
+                          'is not byte-sensitive.')
+    subject.write_bytes(neutral.encode('utf-8'))
+    try:
+        n_rc, n_tail = validate()
+    finally:
+        subject.write_bytes(raw)
+    if n_rc != 0:
+        return unverified('Validator goes red on a meaning-preserving rewrite (exit %s); it '
+                          'pins bytes, so a red arm cannot be read as coverage.' % n_rc)
+
     uncovered, arms, skipped = [], 0, []
     try:
         for g in found:
@@ -304,7 +343,10 @@ def main(argv):
               'is all there is. A verdict needs something to have been read.' % len(skipped))
     print('SCOPE: coverage of a guard\'s parts BY THIS VALIDATOR, measured by removing each '
           'operand on its own. Green after a removal means the validator does not test that '
-          'part, not that the part is unnecessary.')
+          'part, not that the part is unnecessary. Since HERMUZ\'s Q1 the validator is first '
+          'shown to stay GREEN on one meaning-preserving rewrite, so a red arm is evidence '
+          'about the part and not about the bytes; that check says nothing about how well '
+          'the validator tests anything else.')
     return rc_out
 
 
