@@ -339,6 +339,15 @@ jobs:
       - name: the unfailable-detector scope arms must hold
         run: python3 tools/check_unfailable_validate_scope_arm.py
 
+      # The probe guard's zero-probe rule (2026-12-18, from THOTH's #422
+      # consumer-side finding) must stay held in BOTH directions: removing it
+      # turns four validator rows green-to-red, and writing it too wide -- firing
+      # on any module rather than on an empty probe population -- is caught by
+      # the two mixed-population rows. Without this step the validator proves
+      # only that the rule is satisfied today, not that it is load-bearing.
+      - name: the probe guard's zero-probe rule must be load-bearing
+        run: python3 tools/check_probes_can_fail_validate_vacuity_arm.py
+
       - name: the provenance-declaration arms must hold
         run: python3 tools/review_provenance_declared_arms.py
 

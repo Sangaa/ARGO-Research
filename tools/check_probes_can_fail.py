@@ -211,8 +211,14 @@ def main(argv) -> int:
             # is not a probe. Separated, never dropped.
             (blind if runnable_as_script(tree) else modules).append(f)
 
+    # The population the verdict is about: a probe is a readable file that runs
+    # as a script. Printed, because a verdict that does not name its own
+    # population cannot be read -- THOTH, Research #422 (7805787899), via the
+    # Library card a-verdict-carries-the-conditions-that-produced-it-20261218.
+    probes = len(files) - len(modules) - len(unreadable)
     print(f"scanned {len(files)} python files"
           + (f", {len(unreadable)} unreadable" if unreadable else ""))
+    print(f"probes classified: {probes}")
     print(f"with NO path to a failing exit: {len(blind)}")
     if blind:
         print()
@@ -235,7 +241,26 @@ def main(argv) -> int:
     # or over a file that would not parse, is this tool's own defect wearing the
     # shape it was written to find -- and it shipped that way for two weeks.
     # TOTO found it (2026-12-15, #325) by handing it a path that does not exist.
-    if not files or unreadable or missing or empty:
+    # ... and something READ is not the same as something the verdict is about.
+    # THOTH measured (2026-12-17, #422/7805787899) that one named file with no
+    # entry point answers PASS with exit 0: the file is read, reported as not a
+    # probe, correctly not counted -- and then PASS is printed over a population
+    # of zero probes. The consumer there was a receipt bridge asking about ONE
+    # fixture, and it read that PASS as a property of the fixture. The decision
+    # was routed to this seat as the tool's owner.
+    #
+    # The rule is the house rule already in this file, one step further: a
+    # verdict needs something to have been read THAT THE VERDICT IS ABOUT. Zero
+    # probes is not "the probes here are fine"; it is no answer. It is UNVERIFIED
+    # with exit 2, not FAIL -- nothing is wrong, the question does not apply.
+    #
+    # This does NOT weaken #431: a module is still never counted as blind, still
+    # never fails this check, and is still listed by name above. It is the PASS
+    # label over an empty population that is withdrawn, and only when the
+    # population is empty -- one real probe beside any number of modules still
+    # answers PASS, which is pinned in the validator.
+    vacuous = bool(files) and not unreadable and probes == 0
+    if not files or unreadable or missing or empty or vacuous:
         print()
         for r in missing:
             print(f"UNVERIFIED: named root does not exist: {r}")
@@ -244,6 +269,13 @@ def main(argv) -> int:
         if not files:
             print("UNVERIFIED: no Python file was read, so there is nothing to")
             print("  report on. This is not an absence result.")
+        elif vacuous:
+            print(f"UNVERIFIED: {len(files)} file(s) read, 0 of them a probe. Every")
+            print("  one has no entry point, so none has an exit status to have,")
+            print("  and 'no blind probes' would be a claim about nothing. The")
+            print("  files are listed above and none of them failed this check.")
+            print("  Point this at a caller that runs, or read the list as the")
+            print("  answer it is: these are not probes.")
         elif unreadable:
             print(f"UNVERIFIED: {len(unreadable)} file(s) could not be parsed, so")
             print("  'no blind probes' would be a claim about files nobody read:")
@@ -264,6 +296,8 @@ def main(argv) -> int:
     print("  blind population and a nonzero result is a list to read, never a")
     print("  proof. The opposite error -- calling a blind probe healthy -- is")
     print("  the one that would matter, and is what every control here pins.")
+    print("  A PASS here is about the probes it names above; when that count")
+    print("  is zero the verdict is UNVERIFIED, not PASS.")
     print("  A file with no entry point is reported separately and not counted:")
     print("  it is not a probe, so 'cannot fail' says nothing about it. A file")
     print("  can therefore leave the count by losing its entry point -- which is")

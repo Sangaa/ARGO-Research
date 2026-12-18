@@ -85,8 +85,17 @@ UNVERIFIED_CASES = {
 # failing path, and `runs_on_import.py` has no guard but does its work at import
 # time. BOTH are real blind probes and both must still FAIL.
 #
-# value: (source, expect_module) -- expect_module True means PASS + listed as
-# not runnable, False means FAIL as an ordinary blind probe.
+# 2026-12-18: the first four rows used to pin `PASS, exit 0` for a lone module,
+# which is exactly the vacuous verdict THOTH reported from the consumer side
+# (#422/7805787899): read, correctly excused, and then labelled PASS over zero
+# probes. They now pin `UNVERIFIED, exit 2`, and still pin the two things #431
+# bought -- the file is NAMED as not runnable, and `with NO path to a failing
+# exit: 0`, so it was never counted as blind. The excusing did not change; only
+# the label over an empty population did.
+#
+# value: (source, expect_module) -- expect_module True means UNVERIFIED + listed
+# as not runnable + not counted as blind, False means FAIL as an ordinary blind
+# probe.
 MODULE_CASES = {
     "pure_module.py":      ("def assess(x):\n    return {'ok': x}\n", True),
     "module_imports.py":   ("import os\n\n\ndef where():\n    return os.getcwd()\n", True),
@@ -193,12 +202,14 @@ def main() -> int:
         r = subprocess.run([sys.executable, "-I", str(CHECK), str(d / name)],
                            capture_output=True, text=True, timeout=120)
         if expect_module:
-            # PASS, and the file must be NAMED as not runnable -- a silent drop
-            # would be this tool's own defect one level up.
-            ok = (r.returncode == 0 and "PROBES_CAN_FAIL=PASS" in r.stdout
+            # UNVERIFIED over an empty probe population, and the file must still
+            # be NAMED as not runnable and NOT counted as blind -- a silent drop,
+            # or a FAIL, would each be this tool's own defect one level up.
+            ok = (r.returncode == 2 and "PROBES_CAN_FAIL=UNVERIFIED" in r.stdout
                   and "not runnable as a script" in r.stdout and name in r.stdout
-                  and "with NO path to a failing exit: 0" in r.stdout)
-            want = "0 + PASS + listed as not runnable"
+                  and "with NO path to a failing exit: 0" in r.stdout
+                  and "probes classified: 0" in r.stdout)
+            want = "2 + UNVERIFIED + listed as not runnable + 0 blind"
         else:
             ok = (r.returncode == 1 and "PROBES_CAN_FAIL=FAIL" in r.stdout
                   and "not runnable as a script" not in r.stdout)
@@ -207,6 +218,36 @@ def main() -> int:
               f"exit {r.returncode}, expected {want}")
         if not ok:
             bad.append(name)
+
+    # The rule withdrawn above is "zero probes", NOT "a module is present". Both
+    # arms here would pass a wrong implementation of it that fired on any module,
+    # and the first one is the arm that would have caught it: one real probe
+    # beside four modules must still answer PASS with exit 0, and a blind probe
+    # beside them must still answer FAIL with exit 1. Written 2026-12-18 with the
+    # rule, not after it, because a rule whose boundary nothing exercises is the
+    # defect these tools exist to find.
+    # value: (extra file source, expected rc, expected verdict)
+    MIXED_POPULATION_CASES = {
+        "a probe beside 4 modules":       ("assert 1 == 1\n", 0, "PASS"),
+        "a blind probe beside 4 modules": ("print('measured')\n", 1, "FAIL"),
+    }
+    for label, (extra, want_rc, want_verdict) in MIXED_POPULATION_CASES.items():
+        ran.append(label)
+        d = pathlib.Path(tempfile.mkdtemp())
+        for i, (mname, (msrc, is_mod)) in enumerate(MODULE_CASES.items()):
+            if is_mod:
+                (d / mname).write_text(msrc, encoding="utf-8")
+        (d / "the_probe.py").write_text(extra, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(CHECK), str(d)],
+                           capture_output=True, text=True, timeout=120)
+        ok = (r.returncode == want_rc
+              and f"PROBES_CAN_FAIL={want_verdict}" in r.stdout
+              and "probes classified: 1" in r.stdout
+              and "not runnable as a script, so not probes: 4" in r.stdout)
+        print(f"  {'ok  ' if ok else 'FAIL'} {label:<28} "
+              f"exit {r.returncode}, expected {want_rc} + {want_verdict} + 1 probe + 4 modules")
+        if not ok:
+            bad.append(label)
 
     # mixed input, which TOTO named as the outstanding gap in #325
     d = pathlib.Path(tempfile.mkdtemp())
@@ -241,7 +282,7 @@ def main() -> int:
             bad.append(label)
 
     total = (len(CASES) + len(UNVERIFIED_CASES) + len(MODULE_CASES)
-             + 1 + len(horus))
+             + len(MIXED_POPULATION_CASES) + 1 + len(horus))
     unrun = _every_declared_case_ran(ran)
     if unrun:
         bad.append("%d declared case(s) did not run" % unrun)
