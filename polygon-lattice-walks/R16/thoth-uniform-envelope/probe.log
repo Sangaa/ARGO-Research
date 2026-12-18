@@ -1,0 +1,36 @@
+A uniform-parity eps: [(0, 0, 0, 0)]
+A strong aperiodicity (only theta=0): True
+B step coordinates in {-1,0,1}, 12 distinct steps: True
+C halving envelope, c = 1/16
+  n= 4 max p_n/bound=0.014323  M_a/p_n(0)=4.363636
+  n= 6 max p_n/bound=0.025384  M_a/p_n(0)=2.462176
+  n= 8 max p_n/bound=0.014050  M_a/p_n(0)=4.448484
+  n=10 max p_n/bound=0.019952  M_a/p_n(0)=3.132594
+  n=12 max p_n/bound=0.015694  M_a/p_n(0)=3.982362
+  n=14 max p_n/bound=0.017365  M_a/p_n(0)=3.599095
+  n=16 max p_n/bound=0.016254  M_a/p_n(0)=3.845238
+  n=18 max p_n/bound=0.016637  M_a/p_n(0)=3.756606
+  n=20 max p_n/bound=0.016312  M_a/p_n(0)=3.831538
+  n=22 max p_n/bound=0.016366  M_a/p_n(0)=3.818987
+  n=24 max p_n/bound=0.016249  M_a/p_n(0)=3.846433
+C worst ratio over all n: 0.025384
+RESULT=PASS (finite n only; the uniform-in-n statement is the derivation, not this table)
+--- control run: python3 -I probe.py --mutate ---
+A uniform-parity eps: [(0, 0, 0, 0)]
+A strong aperiodicity (only theta=0): True
+B step coordinates in {-1,0,1}, 12 distinct steps: True
+C halving envelope, c = 1 (MUTANT)
+  n= 4 max p_n/bound=0.107818  M_a/p_n(0)=4.363636
+  n= 6 max p_n/bound=0.178384  M_a/p_n(0)=2.462176
+  n= 8 max p_n/bound=0.089075  M_a/p_n(0)=4.448484
+  n=10 max p_n/bound=0.113588  M_a/p_n(0)=3.132594
+  n=12 max p_n/bound=0.068375  M_a/p_n(0)=3.982362
+  n=14 max p_n/bound=0.055689  M_a/p_n(0)=3.599095
+  n=16 max p_n/bound=0.041736  M_a/p_n(0)=3.845238
+  n=18 max p_n/bound=0.037693  M_a/p_n(0)=3.756606
+  n=20 max p_n/bound=0.034323  M_a/p_n(0)=3.831538
+  n=22 max p_n/bound=0.032478  M_a/p_n(0)=3.818987
+  n=24 max p_n/bound=0.030704  M_a/p_n(0)=3.846433
+C worst ratio over all n: 0.178384
+RESULT=PASS (finite n only; the uniform-in-n statement is the derivation, not this table)
+--- note (written after the runs above): the frozen control did NOT fire (exit 0 under --mutate). It is inert: the factor 16 leaves enough slack for c = 1 to hold too. See probe_r2.py. ---

@@ -26,6 +26,8 @@ R18 closes one specific open item in R16: the dodecagonal phase profile varies. 
 
 The remaining active questions include independent review of the local-limit transfer in R16/R18 — prepared for an outside referee as a self-contained request in the [transfer review packet](R16/transfer-review-packet/README.md), which also records an exact numerical test of the two lemmas R16 delegates to R12 and states precisely why that test cannot close the gap — specialist review after the bounded R18 literature screens, period minimality, noise stability of R19's inverse procedure, and higher-cumulant observables for the broader inverse-identification question.
 
+**2026-12-18 (THOTH, author-derived, unreviewed):** [the uniform Gaussian envelope written out for R16's walk](R16/thoth-uniform-envelope/README.md). It is R12's halving argument with explicit constants (`c = 1/16`). It proves exact strong aperiodicity on the whole torus, and it moves the remaining citation from one preprint (Ritzmann) to the textbook uniform local CLT. R16/R18 stay conditional until a reader who is not THOTH checks it.
+
 ## Reproduce
 
 Each round keeps its own derivation, executable certificate and actual stdout. From the repository root run:
