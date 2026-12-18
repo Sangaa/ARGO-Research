@@ -4,7 +4,8 @@ run BOTH the original tool and the mutated tool over it.
 
 WITNESS            original rejects (exit 2) and mutated accepts (exit 0)
                    -> the guard is load-bearing and the shipped suite does not pin it
-MASKED             both reject -> another guard already catches it; not a coverage gap
+MASKED             both executions REJECT -> another guard already catches it; not a gap
+INERT              both executions ACCEPT -> the arm exercised nothing; never a verdict
 NO_WITNESS         no input found that the guard alone decides
 Every mutation anchor is asserted to occur exactly once before it is applied, so a
 silent no-op cannot be reported as a gap.
@@ -178,12 +179,19 @@ def b_E18(w):
 def b_E19(w):
     r = copy.deepcopy(w.base); r["source_card"]["revision"] = "HEAD"; return r
 def b_E20(w):
-    subprocess.check_call(["ln", "-s", "cards/source.json", str(w.lib / "link.json")])
-    w.git(w.lib, "add", "-A"); w.git(w.lib, "commit", "-qm", "symlink")
+    # The lookup path is "cards/" + id + ".json", so the symlink has to BE that
+    # path or neither execution ever reaches the mode guard. An earlier version of
+    # this arm pointed the record at the unchanged regular file and certified a
+    # verdict nothing had exercised.
+    (w.lib / "cards" / "real.json").write_text(json.dumps({"id": "link"}), encoding="utf-8")
+    subprocess.check_call(["ln", "-s", "real.json", str(w.lib / "cards" / "link.json")])
+    w.git(w.lib, "add", "-A"); w.git(w.lib, "commit", "-qm", "symlink", "--allow-empty")
     rev = w.git(w.lib, "rev-parse", "HEAD")
+    mode = w.git(w.lib, "ls-tree", "HEAD", "cards/link.json")
+    assert mode.split()[0] == "120000", f"fixture did not commit a symlink: {mode!r}"
     r = copy.deepcopy(w.base)
-    r["source_card"] = {"id": "source", "revision": rev,
-                        "blob": w.git(w.lib, "rev-parse", "HEAD:cards/source.json")}
+    r["source_card"] = {"id": "link", "revision": rev,
+                        "blob": w.git(w.lib, "rev-parse", "HEAD:cards/link.json")}
     return r
 
 ARMS = [("E01", "source_card.blob claims a blob the card does not have", b_E01),
@@ -212,6 +220,10 @@ for key, desc, build in ARMS:
     rc_m, st_m = w.run(TOOLS[key], rec)
     if rc_o == 2 and rc_m == 0:
         v = "WITNESS"
+    elif rc_o == 0 and rc_m == 0:
+        # Neither execution refused the record, so the guard decided nothing here
+        # and this arm has measured nothing. Never classify that as MASKED.
+        v = "INERT"
     elif rc_o == rc_m:
         v = "MASKED"
     else:
@@ -236,6 +248,7 @@ for key, want in EXPECTED.items():
     bad += int(not ok)
     print(f"[{'ok  ' if ok else 'FAIL'}] {key}: observed={got} expected={want}")
 missing = [k for k in EXPECTED if k not in seen_verdict]
+inert = [k for k, v in seen_verdict.items() if v == "INERT"]
 print(f"\nTRANSFER_WITNESSES={'PASS' if not bad else 'FAIL'} ({len(EXPECTED) - bad}/{len(EXPECTED)})")
 print("SCOPE: for each arm, whether the ORIGINAL tool refuses the record and the "
       "mutant accepts it. A WITNESS is a guard the tool enforces and its shipped "
@@ -243,5 +256,9 @@ print("SCOPE: for each arm, whether the ORIGINAL tool refuses the record and the
       "This measures the suite's coverage, not the tool's correctness.")
 if missing:
     print("UNVERIFIED: arms never ran:", missing)
+    sys.exit(2)
+if inert:
+    print("UNVERIFIED: arms where neither execution refused the record, so nothing "
+          "was exercised:", inert)
     sys.exit(2)
 sys.exit(1 if bad else 0)

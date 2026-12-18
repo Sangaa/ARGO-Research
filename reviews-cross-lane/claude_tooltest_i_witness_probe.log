@@ -13,7 +13,7 @@ E15   exit=2 UNVERIFIED         exit=1 CRASH              DIFFERS   artifact pat
 E16   exit=2 UNVERIFIED         exit=2 UNVERIFIED         MASKED    application reported with no changed action
 E18   exit=2 UNVERIFIED         exit=2 UNVERIFIED         MASKED    artifact path escaping the tree with ..
 E19   exit=2 UNVERIFIED         exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED WITNESS   source revision given as the mutable ref HEAD
-E20   exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED exit=0 SOURCE_BOUND_RETRIEVAL_RECORDED MASKED    source path resolving to a symlink, not a regular file
+E20   exit=2 UNVERIFIED         exit=2 UNVERIFIED         MASKED    source path resolving to a symlink, not a regular file
 --------------------------------------------------------------------------------------------------------------
 tally: {'WITNESS': 10, 'DIFFERS': 1, 'MASKED': 3}
 

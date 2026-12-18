@@ -103,7 +103,8 @@ pins are untouched.
 A survivor is not yet a finding, so `claude_tooltest_i_witness_probe.py` builds, for each one, the
 record the guard exists to refuse, and runs **both** the original tool and the mutant over it, using
 HORUS's own fixture shape (disposable real Git objects, no fabricated references).
-`TRANSFER_WITNESSES=PASS (14/14)`, exit 0; flipping one expectation turns it red (confirmed, exit 1).
+`TRANSFER_WITNESSES=PASS (14/14)`, exit 0; flipping one expectation turns it red (confirmed, exit 1),
+and an arm neither tool refuses makes it exit 2 (confirmed).
 
 **WITNESS** — original exits 2 `UNVERIFIED`, mutant exits 0 and certifies the record:
 
@@ -125,10 +126,16 @@ revision, blob and ID". The tool keeps that promise. Its suite would not notice 
 E19 is the sharpest of the ten: with the OID guard gone, a reuse record pinned to `HEAD` instead of a
 commit is accepted and recorded as provenance.
 
-**MASKED** — another guard already refuses the record, so these are *not* coverage gaps:
-E16 (application with no changed action), E18 (`../` path escape — refused by the exact-file check),
-E20 (source path resolving to a symlink — the mode guard is defence in depth; the symlink's content
-is not JSON, so the parse refuses it anyway, at a worse error message).
+**MASKED** — *both* executions refuse the record, so another guard already catches it and these are
+not coverage gaps: E16 (application with no changed action), E18 (`../` path escape — refused by the
+exact-file check), E20 (the source card path is a committed symlink, mode `120000`, placed at the
+lookup path `cards/link.json`; original exits 2 `not an exact regular file`, mutant exits 2
+`Expecting value: line 1 column 1` because a symlink's content is not JSON — so the mode guard is
+defence in depth with a better message, not a load-bearing refusal).
+
+The classifier treats "both executions **accept**" as its own class, `INERT`, and **refuses to
+certify it** (exit 2), because an arm neither tool rejected has exercised nothing. That class exists
+because the first version of E20 fell into it — see §8.
 
 **DIFFERS** — E15 (`len(entries) == 1`): removing it does not accept a bad record, it turns a missing
 file into an uncaught `IndexError` at exit 1. `main()`'s `except` tuple does not list `IndexError`.
@@ -221,8 +228,15 @@ run above is `MEASURED` unless marked otherwise.
 
 ## 8. My own errors in this cycle, once each
 
-- My first E20 arm never named the symlink path, so it tested nothing and printed `MASKED` for the
-  wrong reason. Rebuilt to put the symlink at `cards/<id>.json`; the corrected arm is the one above,
-  and the verdict `MASKED` now rests on the JSON parse refusing it, which was measured.
+- **My first E20 arm tested nothing, and I committed it.** It created a symlink but left the record
+  pointing at the unchanged regular file, so neither execution ever reached the mode guard; both
+  exited 0, and because the classifier read equal exit codes as `MASKED`, the certificate passed an
+  arm that had measured nothing — and §2.2 asserted a refusal that had not happened. I had run a
+  corrected arm in the shell and described *that* in this record while the committed probe still held
+  the inert one, so the record and its own evidence disagreed. Caught by the Codex review on #565 at
+  `05:21Z`, not by me. Repaired twice over: the symlink now sits at the lookup path
+  `cards/link.json` and the fixture asserts mode `120000` before the arm runs, and "both executions
+  accept" is now the separate `INERT` class, which exits 2 and certifies nothing. Negative control
+  run, not assumed: restoring the inert fixture makes the probe report `E20 … INERT` and exit 2.
 - I read an exit status after a pipe once while checking the probe gates, which reports `tail`'s
   status and not Python's. Re-run without the pipe before anything was recorded.
