@@ -1,0 +1,36 @@
+$ python3 -I reviews-cross-lane/claude_521_mask_pin_probe.py <ARGO-Research, this branch; tool blob eb6afb8c62b03d7f11cdc1009a9e46dd1456c8b9, AST-equal to main ab26a116fe9a's 5011a5ff84f6 once docstrings are dropped>
+tool blob measured eb6afb8c62b03d7f11cdc1009a9e46dd1456c8b9
+tool blob pinned   eb6afb8c62b03d7f11cdc1009a9e46dd1456c8b9
+python             3.13.18
+
+  ok   head    mid_noreg  SIGTERM  subject=INTACT   (wanted INTACT)
+  ok   head    mid_noreg  SIGINT   subject=INTACT   (wanted INTACT)
+  ok   head    mid_noreg  SIGHUP   subject=INTACT   (wanted INTACT)
+  ok   head    pre_noreg  SIGTERM  subject=INTACT   (wanted INTACT)
+  ok   head    pre_noreg  SIGINT   subject=INTACT   (wanted INTACT)
+  ok   head    pre_noreg  SIGHUP   subject=INTACT   (wanted INTACT)
+  ok   nomask  mid_noreg  SIGTERM  subject=EMPTY    (wanted EMPTY)
+  ok   nomask  mid_noreg  SIGINT   subject=EMPTY    (wanted EMPTY)
+  ok   nomask  mid_noreg  SIGHUP   subject=EMPTY    (wanted EMPTY)
+  ok   nomask  pre_noreg  SIGTERM  subject=ALTERED  (wanted ALTERED)
+  ok   nomask  pre_noreg  SIGINT   subject=ALTERED  (wanted ALTERED)
+  ok   nomask  pre_noreg  SIGHUP   subject=ALTERED  (wanted ALTERED)
+
+MASK_PIN=PASS  (0 cell(s) disagreed)
+SCOPE: that with the pending registry emptied at the instant of the
+  shot, the mask alone keeps the subject intact at `mid` and `pre`,
+  and that deleting the mask damages it there -- which is what makes
+  the six `maskonly` arms in the validator load-bearing. NOT a timing
+  claim: every cell is deterministic injection. NOT about SIGKILL,
+  which no handler can see and which stays uncovered.
+rc=0
+
+--- must-fail arm: a tree whose tool is not the pinned blob (the mask already removed)
+tool blob measured a6984a1da53d3bd2c2cae2d2b80e175f12f8bf02
+tool blob pinned   eb6afb8c62b03d7f11cdc1009a9e46dd1456c8b9
+UNVERIFIED: the tool is not the pinned blob; nothing was measured
+rc=2
+
+--- must-fail arm: no argument
+UNVERIFIED: usage: claude_521_mask_pin_probe.py <repo-root>
+rc=2

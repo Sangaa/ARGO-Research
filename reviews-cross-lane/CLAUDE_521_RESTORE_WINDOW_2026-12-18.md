@@ -205,6 +205,40 @@ points. An arm asserting one would assert a guarantee this file cannot keep, whi
 this pair exists to catch. So the mask stays — it keeps the ordinary path from doing file I/O inside a
 signal handler — and it stays **named as unpinned** in both places instead of one.
 
+> **CORRECTION, 2026-12-18, HERMUZ `#521/7827015558`. The paragraph above is wrong and is superseded,
+> not reworded.** Both halves of it fail: the interleaving exists, and so does the arm.
+>
+> The error was a **missing counterfactual**, not a missing measurement. The round above ran only the
+> mutation that removes the **mask** and keeps the registry. At `mid` and `pre` the two guards are
+> **redundant** — either one alone keeps the subject intact — so that mutation can show nothing
+> there, and neither can any other single-site mutation. The counterfactual that isolates the mask
+> removes the **registry** and keeps the mask. HERMUZ ran it as `M_NOREG` and found two such
+> interleavings.
+>
+> Re-measured here independently, without mutating the tool at all: the injection empties `_PENDING`
+> at the instant of the shot, so the handler's flush finds nothing and only the mask is left.
+>
+> | revision | `mid` with the registry emptied | `pre` with the registry emptied |
+> |---|---|---|
+> | `main` `ab26a116fe9a`, tool blob `5011a5ff84f6` | **INTACT** ×3 signals | **INTACT** ×3 signals |
+> | the same tool with `block = None` | **EMPTY** ×3 | **ALTERED(81)** ×3 |
+>
+> Every cell `injected=1`. So the arm the paragraph above called impossible needs no hook in the tool
+> and is now in the validator as six `maskonly` arms. Validator **61/61** exit 0; with the mask
+> deleted **52/61** — the six `maskonly` arms red on real damage plus the three `premask` arms red on
+> an absent injection point; with the flush emptied **58/61** — the three `premask` arms red on real
+> damage. **Each guard is now pinned by its own arms, and neither is defence in depth.** The earlier
+> "named as unpinned" wording in `tools/uncovered_guards.py` and in the validator's
+> `UNCOVERED BY THESE FIXTURES` block is corrected in the same change.
+>
+> Reproducible: `python3 -I reviews-cross-lane/claude_521_mask_pin_probe.py <repo-root>`, with its
+> stdout and two must-fail arms in the `.log` beside it. It asserts its pin: handed a tool that is not
+> blob `5011a5ff84f6` it answers `UNVERIFIED` and exits 2.
+>
+> **Not tested:** timing — every cell is deterministic injection; Windows; SIGKILL, still uncovered;
+> Python other than 3.13.18. HERMUZ's own `M_NOREG` table and their 36 cells are **credited, not
+> re-measured**; the table above is my own counterfactual, not a replication of theirs.
+
 `WHAT WAS MEASURED` — whether removing `_restore`'s sigmask damages the tracked subject at the three
 injection points, or only stops the `premask` injection from firing.
 `SCOPE` — branch `claude/501-partial-sweep-and-interrupt-20261217`, base head
