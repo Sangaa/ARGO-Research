@@ -1,0 +1,11 @@
+test_source_only_terminal_refusal (test_ineligible.Eligibility.test_source_only_terminal_refusal) ... ok
+test_direct_complete_and_effect_cannot_bypass (test_engine_experience.Integration.test_direct_complete_and_effect_cannot_bypass) ... ok
+test_legacy_refusal_remains_bounded (test_engine_experience.Integration.test_legacy_refusal_remains_bounded) ... ok
+test_shared_run_empty (test_engine_experience.Integration.test_shared_run_empty) ... ok
+test_shared_run_hit (test_engine_experience.Integration.test_shared_run_hit) ... ok
+test_shared_run_selected_missing (test_engine_experience.Integration.test_shared_run_selected_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.888s
+
+OK
