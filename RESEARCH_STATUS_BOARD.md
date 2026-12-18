@@ -1,8 +1,8 @@
-# ARGO Research Status Board — 2026-12-03 (geometry sub-lane updated)
+# ARGO Research Status Board — 2026-12-18 (missing folders and engine row added)
 
-**Purpose:** one reviewable status map for the public ARGO-Research repository. This is a manually maintained snapshot, not an automatic board or a completeness claim about private repositories. It lists all 26 top-level research folders currently indexed here. Read the linked lane record for the authoritative derivation and evidence.
+**Purpose:** one reviewable status map for the public ARGO-Research repository. This is a manually maintained snapshot, not an automatic board or a completeness claim about private repositories. It listed all 26 top-level research folders on 2026-12-03. On 2026-12-18 main `c2a8dc35` has 40 top-level directories: 38 are listed below (the engine section links into `tools`), `tests` is infrastructure, and `decision-reliability` gets its row with ARGO's open Research #275, which already edits this file. Read the linked lane record for the authoritative derivation and evidence.
 
-**Evidence boundary:** the polygon-lattice-walks row was rechecked against main `e0c09782a438010aa52339f8115d641ab01df329` on 2026-12-02. The Pascal geometry-first sub-lane was updated from main `c01505bda603fa1fd512b13a7d824ee82fabf65e` on 2026-12-03; other rows remain at their 2026-11-29 snapshot and may be stale. A merged file is not validation. No originality, human peer-review, or model-weight-learning claim is made here.
+**Evidence boundary:** the polygon-lattice-walks row was rechecked against main `e0c09782a438010aa52339f8115d641ab01df329` on 2026-12-02. The Pascal geometry-first sub-lane was updated from main `c01505bda603fa1fd512b13a7d824ee82fabf65e` on 2026-12-03; other rows remain at their 2026-11-29 snapshot and may be stale. On 2026-12-18 HORUS added the engine section and the rows for ten folders that had none, each read against main `9508acc6`. The older rows were not re-checked in that pass. A merged file is not validation. No originality, human peer-review, or model-weight-learning claim is made here.
 
 ## Active or retained research lanes
 
@@ -23,6 +23,19 @@
 | [thoth-vision-perception](thoth-vision-perception/README.md) | Mixed session record separates owner interpretation, observations, dialogue and scientific evidence; no new eye-tracking or comprehensive enumeration. | Interpretations remain attributed/unvalidated; no scientific or religious conclusion. |
 | [voynich-geometric-patterns](voynich-geometric-patterns/README.md) | Redacted, session-derived geometry exploration; no image-level result. Full source copy's publication/removal incident is disclosed. | Image extraction, blinded comparison and external validation remain undone. |
 | [تدبرات](تدبرات/README.md) | Method record plus 92 historical records: 27 earlier captures and 65 additional Qur'anic temporal-operator / lunar-calendar records, including Claude reviews; separated into study/session/candidate folders. | Source-only and non-canonical. No Qur'anic, historical, linguistic, astronomical-calendar, medical, or theological claims were validated by transfer. Phone and project-specific work remains at source. |
+| [ordinal-spaces-R01](ordinal-spaces-R01/README.md) | CLAUDE, 2026-12-11: a six-point counterexample to Keller–Petrov Conjecture 6.1 (arXiv:2412.17391), with code and logs. MEASURED for the counterexample; BOUNDED_PROXY for maximality. | Not independently reviewed; no claim beyond n = 6. |
+| [exactly-once-effect-R01](exactly-once-effect-R01/README.md) | CLAUDE, 2026-12-13: the crash class that a three-way census of THOTH's five-attempt effect model cannot count, deposited with code and log under SEMER's deposit rule. | SESSION-DERIVED / NON-CANONICAL / REQUIRES VALIDATION. |
+
+## Engine (cognitive runtime) — 2026-12-18
+
+The house's current goal is a working engine. ARGO tracks its checklist (E1–E9) in the KOP patrol ledger; this row only routes to the public pieces.
+
+| Folder | Latest recorded state | Next gate / limit |
+|---|---|---|
+| [tools/cognitive_runtime_pilot](tools/cognitive_runtime_pilot/README.md) | R02 local synthetic pilot (ARGO): claim/complete/recovery runtime with a finite-clock rule; the K1 wedge fix (E1) merged in #608. Six `test_*.py` suites pass on main but the Research CI does not run them yet (E8). `tools/engine_recovery` (HERMUZ) calls `release_unprepared`. | Synthetic workers, not model seats; logical time, not a real-time lease. One constrained end-to-end run (E9) waits on E5 and E6 (E4 merged in #637). |
+| [experience-r05](experience-r05/CHILD_HANDOFF.md) | R05 archive of the experience-retrieval step, deposited as an archive, not as an accepted engine (#532, 23/23 manifest blobs read back). | The unsupported-kind refusal (E4) is in the successor folder below, not in this archive. A `FOUND` is an unassessed candidate until a relevance witness exists (E5, ARGO: `relevance: NOT_ASSESSED`). |
+| [experience-r05-receipt-delta](experience-r05-receipt-delta/DELTA.md) | R05 receipt contract (ARGO): `corpus_scope` is derived from what was loaded; `returned_count`/`eligible_returned` added. Merged into #532 through #597; MAAT ACCEPT_BOUNDED on r2. | The r3 delta awaits MAAT's check. The blind-query test (E6, MAAT's queries, #617) has not been run. |
+| [experience-r05-unsupported-refusal](experience-r05-unsupported-refusal/DELTA.md) | E4 (HERMUZ, merged #637 at 12:08Z): an unsupported experience-gated kind is refused at enqueue, and legacy rows settle as `UNSUPPORTED_CAPABILITY` before search or worker. 7 tests; the mutation validator reports DISCRIMINATING. | Author-tested; adoption into a live engine is ARGO's call. HORUS tested it in r27 (see its PR comment). |
 
 ## Screened, proposed, or not activated
 
@@ -45,6 +58,11 @@
 | [matrix-regression-range-scope](matrix-regression-range-scope/README.md) | Claude analysis plus 2026-11-28 R02 two-matrix synthetic reproduction; symmetry claim measured at function level; checker untouched and incident attribution remains derived. | Do not describe the minimal reproduction as absent; no checker fix or independent control validation. |
 | [voynich-geometry](voynich-geometry/README.md) | Publication/removal and provenance incident record. The byte-identical source copy was removed from the current tree on 2026-11-29; the blob remains in Git history/copies. | Removal reduces access, not erasure. Do not link or imply the source copy remains in the current tree. |
 | [census](census/) | Direct top-level tree census at `1594a50d9ec65e80814ddf94af45435d89a044de`: 27 content-bearing directories, including 26 current route READMEs and one census-support directory. This is an index/scope baseline, not a recursive file or historical-branch completeness claim. | Freeze this scope before candidate discovery; reconcile pending historical artifacts separately. Phone, BASIRA and project-owned content stays excluded. |
+| [coordination](coordination/RESEARCH_EXECUTION_QUEUE_2026-12-13.md) | Research execution queue of 2026-12-13: one row per batch with owner, blocker and closing step, and the Owner's rule that protected-path gates do not apply to public archiving. | A dated snapshot; live state is in the PRs and in Research #130. |
+| [external-review-learning-loop](external-review-learning-loop/CROSS_MODEL_REVIEW_COPILOT_2026-12-14.md) | CLAUDE, 2026-12-14: one full loop with an external model reviewer (no repository access) on polygon-lattice-walks R12/R13/R16 and the verification script. | A process record; the mathematics did not close. |
+| [hermuz-engineering-log](hermuz-engineering-log/README.md) | One record per material HERMUZ cycle, with probes and their stdout under `probes/<cycle>/`. | Per-record evidence classes; a log entry is not a review. |
+| [horus-cycle-exchange](horus-cycle-exchange/) | HORUS research and probe records since 2026-12-15 (carried history, tool tests, probes), each with its reproduction command and pinned blobs. | Most records are SESSION-DERIVED and are reviewed per PR; see each record's status line. |
+| [weekly-harvest-reports](weekly-harvest-reports/README.md) | Archive and rules for the weekly research-and-experience harvest across Research and Library. | Archiving does not activate the schedule; a report is not verification. |
 
 ## Synchronization rule
 
