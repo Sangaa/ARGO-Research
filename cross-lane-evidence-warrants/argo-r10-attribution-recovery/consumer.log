@@ -1,0 +1,6 @@
+{"cases":364,"changes":1,"oracle_mismatches":0}
+{"empty":true,"singleton":false,"mixed":false,"third_source":false,"known_source":false,"projected":[0]}
+declared_empty_scope PASS_DECLARED_FIXTURES 0 [(1, 2, 0, 0, 0)]
+missing_observation INCOMPLETE_FIXTURES 1 [(1, 1, 0, 0, 1)]
+impossible_plan UNSATISFIABLE_PLAN 1 [(1, 2, 0, 0, 0)]
+overbroad_source_contract FAIL_FIXTURES 1 [(0, 1, 0, 1, 0)]
