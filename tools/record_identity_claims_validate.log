@@ -1,24 +1,46 @@
-[ok  ] W1 no argument                                            exit=2  .py <root> [<root> ...]
+[ok  ] W1 no argument                                                        exit=2  .py <root> [<root> ...]
 RESULT=UNVERIFIED -- no root given.
-[ok  ] W2 root with no .md                                       exit=2  names the root
-[ok  ] W3 true sha256 claim                                      exit=0  MATCH=1
-[ok  ] W4 one hex digit changed                                  exit=1  MISMATCH=1
-[ok  ] W5 only claim is unresolvable                             exit=2  UNRESOLVED=1 MISMATCH=0
-[ok  ] W8 one checkable, one not                                 exit=0  MATCH=1 UNRESOLVED=1
-[ok  ] W9 records declaring no identity                          exit=0  no claim is not a pass
-[ok  ] W6 true blob, no path on the line                         exit=0  MATCH_BY_CONTENT=1
-[ok  ] W7 blob one digit off                                     exit=2  MATCH_BY_CONTENT=0 UNRESOLVED=1
-[ok  ] W10 stale pin, old bytes survive elsewhere                exit=1  MATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
-[ok  ] W11 identity of a .log subject is findable                exit=1  MISMATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
-[ok  ] W12 a claim in a .md is read at all, not silently skipped exit=1  MISMATCH=1 (exactly 1 expected): a tool that reads nothing reports nothing, and that looks like finding nothing wrong
-[ok  ] W13 identity is stable across runs                        exit=0  b4ce272e7fa3a68e
-[ok  ] W14 identity does not depend on where the tree lives      exit=0  same digest from a different parent directory
-[ok  ] W15 identity moves when the tree moves                    exit=0  was b4ce272e now bc2f866c
-[ok  ] W16 identity survives storing the run output              exit=0  excluded=b4ce272e twice-stored=b4ce272e; unexcluded differs=True
-[ok  ] W17 two roots, same relative path, contents swapped       exit=1  verdict moved=True digest moved=True
-[ok  ] W18 a subject outside the roots is in the identity        exit=1  verdict moved=True digest moved=True
-[ok  ] W19 a hidden output path is excluded as written           exit=0  round-trips=True names it correctly=True
-[ok  ] W20 the commit is read from .git, or absent               exit=0  loose=True packed=True without-git=True
+[ok  ] W2 root with no .md                                                   exit=2  names the root
+[ok  ] W3 true sha256 claim                                                  exit=0  MATCH=1
+[ok  ] W4 one hex digit changed                                              exit=1  MISMATCH=1
+[ok  ] W5 only claim is unresolvable                                         exit=2  UNRESOLVED=1 MISMATCH=0
+[ok  ] W8 one checkable, one not                                             exit=0  MATCH=1 UNRESOLVED=1
+[ok  ] W9 records declaring no identity                                      exit=0  no claim is not a pass
+[ok  ] W6 true blob, no path on the line                                     exit=2  MATCH_BY_CONTENT=1
+[ok  ] W7 blob one digit off                                                 exit=2  MATCH_BY_CONTENT=0 UNRESOLVED=1
+[ok  ] W10 stale pin, old bytes survive elsewhere                            exit=1  MATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
+[ok  ] W11 identity of a .log subject is findable                            exit=1  MISMATCH=0 MATCH_BY_CONTENT=0 MISATTRIBUTED_OR_STALE=1
+[ok  ] W12 a claim in a .md is read at all, not silently skipped             exit=1  MISMATCH=1 (exactly 1 expected): a tool that reads nothing reports nothing, and that looks like finding nothing wrong
+[ok  ] W13 identity is stable across runs                                    exit=0  b4ce272e7fa3a68e
+[ok  ] W14 identity does not depend on where the tree lives                  exit=0  same digest from a different parent directory
+[ok  ] W15 identity moves when the tree moves                                exit=0  was b4ce272e now bc2f866c
+[ok  ] W16 identity survives storing the run output                          exit=0  excluded=b4ce272e twice-stored=b4ce272e; unexcluded differs=True
+[ok  ] W17 two roots, same relative path, contents swapped                   exit=1  verdict moved=True digest moved=True
+[ok  ] W18 a subject outside the roots is in the identity                    exit=1  verdict moved=True digest moved=True
+[ok  ] W19 a hidden output path is excluded as written                       exit=0  round-trips=True names it correctly=True
+[ok  ] W20 the commit is read from .git, or absent                           exit=0  loose=True packed=True without-git=True
+[ok  ] W21 a .jsonl pin is not read as its .json neighbour                   exit=0  MATCH=1 MISATTRIBUTED_OR_STALE=0
+[ok  ] W22 a .bak neighbour is not certified as the named .md                exit=2  MATCH=0 MATCH_BY_CONTENT=1
+[ok  ] W23 a path in backticks is read                                       exit=1  MISMATCH=1
+[ok  ] W24 a path in bold is read                                            exit=1  MISMATCH=1
+[ok  ] W25 a local Markdown link is read                                     exit=1  MISMATCH=1
+[ok  ] W26 a link, then the words SHA-256 is read                            exit=1  MISMATCH=1
+[ok  ] W27 a table row is read                                               exit=1  MISMATCH=1
+[ok  ] W28 a wrong decorated pin beside a right plain one                    exit=1  MISMATCH=1 MATCH=1
+[ok  ] W29 a hash of a DIFFERENT artifact is not the named file's            exit=0  MISMATCH=0 (must be 0)
+[ok  ] W30 a value belonging to a file of an unread extension                exit=0  MISMATCH=0 MISATTRIBUTED=0 (both must be 0)
+[ok  ] W31 a /blob/ pin at a commit is ELSEWHERE, not MISMATCH               exit=2  ELSEWHERE=1 MISMATCH=0
+[ok  ] W32 a .bak name pinning the plain neighbour is NOT clean              exit=2  MATCH=0 (must be 0), exit must be 2
+[ok  ] W33 a ~ backup name needs no separator and is NOT clean               exit=2  MATCH=0 (must be 0), exit must be 2
+[ok  ] W34 a record that pins the file it names is still CLEAN               exit=0  MATCH=1 (must be 1), exit must be 0
+[ok  ] W35 one certified path beside one uncertified is CLEAN_WITH_UNCHECKED exit=0  MATCH=1 MATCH_BY_CONTENT=1 (must be 1 and 1)
+[ok  ] W36 a ~ name with an unread value is still COUNTED as silence         exit=0  MATCH=1 further=1 (must be 1 and 1, not 0)
+[ok  ] W37 a .bak name with an unread value is still COUNTED as silence      exit=0  MATCH=1 further=1 (must be 1 and 1, not 0)
+[ok  ] W38 an UPPERCASE hex beside a name is READ, not passed over           exit=1  must be MISMATCH rc1, was MISMATCH
+[ok  ] W41 an UPPERCASE hex reached through the paired form is READ too      exit=1  must be MISMATCH rc1, was MISMATCH
+[ok  ] W42 an UPPERCASE git blob value is READ too                           exit=1  must be MISMATCH rc1, was MISMATCH
+[ok  ] W39 a name on one line and its hex on the next is COUNTED as silence  exit=0  further=1 (must be 1, not 0)
+[ok  ] W40 NO_CLAIMS still prints how wide the silence is                    exit=0  NO_CLAIMS=True further=1 (must print the count, not nothing)
 
-ARMS 20  FIRED 20  INERT 0
-RESULT=DISCRIMINATING on all 20 arms.
+ARMS 42  FIRED 42  INERT 0
+RESULT=DISCRIMINATING on all 42 arms.
