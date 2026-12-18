@@ -45,6 +45,16 @@ def _root():
 
 ROOT = _root()
 REVERTS = {
+    # The normalisation #649 wrote into `_claims_in_unused`, here on the live path.
+    # Reverting it leaves the patterns wide -- the claim is still READ, so #649's W38 and
+    # #653's W41/W42 all stay green -- and the comparison case-blind. That is exactly the
+    # state main is in, and the two arms it turns red are the only ones that notice.
+    # The literal carries the line above it because `_claims_in_unused` ends with a
+    # byte-identical return and a two-match literal is refused, as it was on the first run.
+    'revert_value_lower_live': ("            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n",
+                                "            out.append(('sha256', pair[0], pair[1], line.strip(), 1, far))\n"
+                                "    return out  # revert probe\n",
+                                ['W43', 'W44']),
     'revert_checked': ("    checked = tally['MATCH']\n",
                        "    checked = tally['MATCH'] + tally['MATCH_BY_CONTENT']\n",
                        ['W32', 'W33']),
@@ -84,10 +94,14 @@ REVERTS = {
                         # `name: HEX` line also reaches the tool only through
                         # HEX64. Measured by this file, twice, against its
                         # author's first two expectations.
-                        ['W38', 'W41']),
+                        # W43 too, from the run: a value that is not READ cannot be
+                        # MATCHED either, so the right-pin arm added beside W38
+                        # falls with it. This list predates that arm.
+                        ['W38', 'W41', 'W43']),
     'revert_blob_case': ("BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-fA-F]{40})`?')\n",
                          "BLOB = re.compile(r'(?:[Gg]it )?blob\\s+`?([0-9a-f]{40})`?')\n",
-                         ['W42']),
+                         # W44 too, from the run, for the same reason on the blob form.
+                         ['W42', 'W44']),
     'revert_next_line_join': ("        elif (ONLY_HEX.match(line) and MENTION.search(prev)\n"
                               "                and not HEX64.search(prev)):\n"
                               "            n += 1\n",

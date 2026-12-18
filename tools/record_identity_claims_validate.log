@@ -41,6 +41,8 @@ RESULT=UNVERIFIED -- no root given.
 [ok  ] W42 an UPPERCASE git blob value is READ too                           exit=1  must be MISMATCH rc1, was MISMATCH
 [ok  ] W39 a name on one line and its hex on the next is COUNTED as silence  exit=0  further=1 (must be 1, not 0)
 [ok  ] W40 NO_CLAIMS still prints how wide the silence is                    exit=0  NO_CLAIMS=True further=1 (must print the count, not nothing)
+[ok  ] W43 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH   exit=0  MATCH=1 MISMATCH=0 (must be 1 and 0)
+[ok  ] W44 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH     exit=0  MATCH=1 MISMATCH=0 (must be 1 and 0)
 
-ARMS 42  FIRED 42  INERT 0
-RESULT=DISCRIMINATING on all 42 arms.
+ARMS 44  FIRED 44  INERT 0
+RESULT=DISCRIMINATING on all 44 arms.

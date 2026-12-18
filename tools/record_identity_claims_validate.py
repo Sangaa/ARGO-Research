@@ -601,6 +601,33 @@ def main():
                  'NO_CLAIMS=%s further=%s (must print the count, not nothing)'
                  % ('RESULT=NO_CLAIMS' in out, further(out))))
 
+    # W43-W44 -- the other half of G1, which main READS but does not COMPARE.
+    #
+    # #649 widened the patterns so an uppercase pin is READ, and wrote the matching
+    # normalisation into `_claims_in_unused`, a function nothing calls. On the live path a
+    # record pinning the RIGHT hash in uppercase was therefore read and then charged with
+    # disagreeing -- MISMATCH rc 1 on a correct record. Both forms were affected.
+    #
+    # It went unseen because EVERY arm aimed at G1 asks only whether the value is READ:
+    # HORUS's own measurement, #649's W38, and #653's W41 and W42 ("is READ too", twice).
+    # Three sessions in a row, and a wrong pin cannot tell the two steps apart, because
+    # reading-without-normalising and reading-and-normalising agree on it. These two arms
+    # are W38 with the bytes made RIGHT and nothing else changed, which is the only shape
+    # that separates reading a claim from comparing it.
+    t = tree('- subject.py: %s\n' % hashlib.sha256(BODY).hexdigest().upper())
+    rc, out = run([t])
+    arms.append(('W43 a CORRECT uppercase sha256 pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
+    t = tree('The file `subject.py` was measured at Git blob %s.\n' % BLOB.upper())
+    rc, out = run([t])
+    arms.append(('W44 a CORRECT uppercase blob pin is a MATCH, not a false MISMATCH',
+                 count(out, 'MATCH') == 1 and count(out, 'MISMATCH') == 0 and rc == 0, rc,
+                 'MATCH=%s MISMATCH=%s (must be 1 and 0)'
+                 % (count(out, 'MATCH'), count(out, 'MISMATCH'))))
+
     width = max(len(a[0]) for a in arms)
     inert = 0
     for name, ok, rc, detail in arms:
