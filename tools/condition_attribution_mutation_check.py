@@ -12,9 +12,11 @@ a-weakening-removes-the-part-its-precedence-binds-20261218), or deletion of one 
 Each mutant is anchored on exact source text; an anchor that does not occur exactly once
 stops the run as UNVERIFIED (exit 2), so a later edit cannot silently make an arm inert.
 
-EXIT. 0 if the unmutated tool passes the validator and every mutant fails it. 1 if any mutant
-survives (the validator does not pin that guard) or the unmutated tool fails. 2 if an anchor
-is missing. Output names only arms, never times or paths, so the log re-derives.
+EXIT. 0 if the unmutated tool passes the validator and every mutant fails it on at least one
+arm that does not go through the CLI. 1 if any mutant survives (the validator does not pin that
+guard), is killed by CLI arms only (c0754, after HORUS's review of #584: a guard pinned only
+through argument handling loses its cover if that handling changes), or the unmutated tool
+fails. 2 if an anchor is missing. Output names only arms, never times or paths, so the log re-derives.
 
     python3 -I tools/condition_attribution_mutation_check.py
 
@@ -69,8 +71,10 @@ with tempfile.TemporaryDirectory() as d:
         m.write_text(src.replace(old, new))
         rc, failed = validate(m)
         survived = rc == 0
-        bad += survived
-        print("%s: validator rc=%d -> %s" % (label, rc, "SURVIVED (guard unpinned)" if survived else "KILLED"))
+        cli_only = not survived and all(f.startswith("CLI ") for f in failed)
+        bad += survived or cli_only
+        print("%s: validator rc=%d -> %s" % (label, rc, "SURVIVED (guard unpinned)" if survived
+                                             else "KILLED BY CLI ARMS ONLY" if cli_only else "KILLED"))
         for f in failed:
             print("    red arm: %s" % f)
 print("RESULT=%s survivors_or_errors=%d" % ("ALL_KILLED" if bad == 0 else "FAIL", bad))

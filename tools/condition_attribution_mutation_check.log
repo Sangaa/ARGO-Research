@@ -10,6 +10,7 @@ M3 failing variant names its condition (HORUS W155): validator rc=1 -> KILLED
     red arm: fixture tzcrash   -> CONDITION_BOUND ['TZ']
 M4 root with no pair refused (HORUS W89): validator rc=1 -> KILLED
     red arm: CLI two roots, one valid and one with no pair -> 2
+    red arm: pairs(): two roots, one with no pair -> that root refused, the valid pair still found
 M5 a difference triggers confirmation (CLAUDE): validator rc=1 -> KILLED
     red arm: drift after two agreeing baselines -> NONDETERMINISTIC, nothing named
 M6 a drifted confirmation refuses attribution (CLAUDE): validator rc=1 -> KILLED
