@@ -3,7 +3,15 @@ import argparse
 from collections import defaultdict
 from fractions import Fraction
 import json
+import re
 import sys
+
+# Fraction("1e999999999") builds 10**999999999 before anything checks its size, so one row
+# would stop the tool (SEMER, Research #639). Bound the decimal exponent first. CPython's
+# default int digit limit (4300) already bounds the digit strings themselves, and a value whose
+# printed numerator or denominator passes that limit is refused with exit 2, not hung on.
+MAX_DECIMAL_EXPONENT = 1000
+EXPONENT = re.compile(r"[eE]([-+]?\d+(?:_\d+)*)\s*\Z")
 
 
 def reject_float(token):
@@ -27,6 +35,14 @@ def exact_value(value):
     if type(value) is int:
         return Fraction(value)
     if isinstance(value, str):
+        match = EXPONENT.search(value)
+        if match:
+            try:
+                exponent = int(match.group(1))
+            except ValueError as exc:
+                raise ValueError(f"invalid exact rational value: {value[:40]!r}") from exc
+            if abs(exponent) > MAX_DECIMAL_EXPONENT:
+                raise ValueError(f"decimal exponent beyond {MAX_DECIMAL_EXPONENT} is refused: {value[:40]!r}")
         try:
             return Fraction(value)
         except (ValueError, ZeroDivisionError) as exc:
