@@ -126,5 +126,57 @@ class LegacyRowRefusal(Base):
         self.assertEqual(r.status('t'), 'RUNNING')
 
 
+class StrandedReconcile(Base):
+    """ARGO #637 residual: a legacy unsupported row whose worker died after claim()."""
+    def strand(self, kind='send', payload=PAYLOAD):
+        insert_legacy_row(self.p, kind=kind, payload=payload)
+        r = new.Runtime(self.p); self.addCleanup(r.close)
+        self.assertIsNotNone(r.claim('hermuz', 100, ttl=30))   # worker dies here, before the refusal
+        return r
+
+    def test_dead_worker_row_is_settled_not_stranded(self):
+        r = self.strand()
+        with no_search(), patch.object(new.subprocess, 'run', side_effect=AssertionError('worker must not run')):
+            self.assertIsNone(r.run('hermuz', 200))             # sweep to RECONCILE, then settle
+        row = r.db.execute('SELECT state,token,deadline FROM tasks WHERE id=?', ('t',)).fetchone()
+        self.assertEqual(row, ('UNSUPPORTED_CAPABILITY', None, None))
+        ev = self.events(r, 'EXPERIENCE_UNSUPPORTED_CAPABILITY')
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]['from_state'], 'RECONCILE')
+        self.assertEqual(len(self.events(r, 'LEASE_EXPIRED_RECONCILE')), 1)
+
+    def test_row_with_dispatch_marker_stays_reconcile(self):
+        r = self.strand()
+        with r.db:
+            r.event('t', 'WORKER_DISPATCH_BOUNDARY_COMMITTED', {})
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+        self.assertEqual(self.events(r, 'EXPERIENCE_UNSUPPORTED_CAPABILITY'), [])
+
+    def test_row_with_effect_event_stays_reconcile(self):
+        r = self.strand()
+        with r.db:
+            r.event('t', 'EFFECT_PREPARED', {})
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
+    def test_supported_kind_in_reconcile_is_untouched(self):
+        r = self.strand(kind='verify', payload=dict(PAYLOAD, value=9))
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
+    def test_unmarked_payload_in_reconcile_is_untouched(self):
+        r = self.strand(payload={'n': 3})
+        r.run('hermuz', 200)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
+    def test_other_seat_row_is_untouched(self):
+        r = self.strand()
+        r.claim('hermuz', 200)                                   # sweep only
+        self.assertEqual(r.status('t'), 'RECONCILE')
+        r.run('someone-else', 300)
+        self.assertEqual(r.status('t'), 'RECONCILE')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

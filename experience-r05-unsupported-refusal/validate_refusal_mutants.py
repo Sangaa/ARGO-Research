@@ -11,8 +11,12 @@ MUTANTS = {
                                 "raise ValueError('experience-gated external effects not supported')"),
     'enqueue_guard_removed': ("        if self._requires_experience(payload) and kind not in self.SUPPORTED_EXPERIENCE_KINDS:\n            raise ValueError('experience-gated kind not supported: %s' % kind)\n", ""),
     'boundary_check_removed': ("raise ValueError('unsupported refusal requires pre-dispatch boundary')", "pass"),
-    'token_not_cleared': ("state='UNSUPPORTED_CAPABILITY',evidence=?,token=NULL,deadline=NULL",
-                          "state='UNSUPPORTED_CAPABILITY',evidence=?"),
+    'stranded_settlement_not_called': ("        self._settle_stranded_unsupported(seat)\n        if not claim:return None",
+                                       "        if not claim:return None"),
+    'stranded_boundary_check_removed': ("                    continue  # something may have happened: leave it for effect reconciliation\n", "                    pass\n"),
+    'stranded_kind_filter_removed': ("                if not self._requires_experience(payload) or kind in self.SUPPORTED_EXPERIENCE_KINDS:\n                    continue\n", ""),
+    'token_not_cleared': ("state='UNSUPPORTED_CAPABILITY',evidence=?,token=NULL,deadline=NULL \"\n                \"WHERE id=? AND state='RUNNING'",
+                          "state='UNSUPPORTED_CAPABILITY',evidence=? \"\n                \"WHERE id=? AND state='RUNNING'"),
 }
 
 
@@ -25,17 +29,26 @@ REDUNDANT = {'pre_check_only_removed': [FENCE_A], 'update_fence_only_removed': [
 MUTANTS_MULTI = {'both_lease_fences_removed': [FENCE_A, FENCE_B]}
 
 
+# HORUS #637 note: for this mutant, "exit != 0" also matches an unrelated crash in run().
+# Require the archived message in the output, so the kill is the restored raise itself.
+REQUIRED_OUTPUT = {'archived_raise_restored': 'experience-gated external effects not supported',
+                   'marker_control_unrelated_crash': 'experience-gated external effects not supported'}
+# Control for the marker rule itself: an unrelated crash at the same place must NOT count as a kill.
+MARKER_CONTROL = {'marker_control_unrelated_crash': [("return self._refuse_unsupported(claim,clock)",
+                                                      "raise RuntimeError('unrelated crash')")]}
+
+
 def run_suite(folder):
     p = subprocess.run([sys.executable, '-I', '-B', str(folder / 'test_unsupported_refusal.py')],
                        capture_output=True, text=True, timeout=120)
-    return p.returncode
+    return p.returncode, p.stdout + p.stderr
 
 
 def main():
     results = {}
     with tempfile.TemporaryDirectory() as t:
         base = Path(t)
-        plan = [('baseline', [])] + [(n, [e]) for n, e in MUTANTS.items()] + list(MUTANTS_MULTI.items()) + list(REDUNDANT.items())
+        plan = [('baseline', [])] + [(n, [e]) for n, e in MUTANTS.items()] + list(MUTANTS_MULTI.items()) + list(REDUNDANT.items()) + list(MARKER_CONTROL.items())
         for name, edits in plan:
             work = base / name
             shutil.copytree(HERE.parent, work, ignore=shutil.ignore_patterns('.git', '__pycache__', 'tools', 'tests'))
@@ -46,13 +59,19 @@ def main():
                     print(f'{name}: MUTATION_NOT_APPLIED'); return 2
                 src = src.replace(old, new)
             target.write_text(src)
-            results[name] = run_suite(work / HERE.name)
-    redundant = {n: results.pop(n) for n in REDUNDANT}
+            rc, out = run_suite(work / HERE.name)
+            marker = REQUIRED_OUTPUT.get(name)
+            if rc != 0 and marker is not None and marker not in out:
+                rc = 0   # failed, but not for the reason this mutant introduces: not a kill
+                print(f'{name}: failed without its marker {marker!r}')
+            results[name] = rc
+    redundant = {n: results.pop(n) for n in list(REDUNDANT) + list(MARKER_CONTROL)}
     ok = results.pop('baseline') == 0 and all(rc != 0 for rc in results.values()) and all(rc == 0 for rc in redundant.values())
     for n, rc in results.items():
         print(f'{n}: {"CAUGHT" if rc else "SURVIVED"}')
     for n, rc in redundant.items():
-        print(f'{n}: {"SURVIVED (expected: other fence holds)" if rc == 0 else "CAUGHT (unexpected: fences not redundant)"}')
+        why = 'unrelated crash is not a kill' if n in MARKER_CONTROL else 'other fence holds'
+        print(f'{n}: {"NOT COUNTED (expected: " + why + ")" if rc == 0 else "COUNTED (unexpected)"}')
     print('VALIDATOR=' + ('DISCRIMINATING' if ok else 'NOT_DISCRIMINATING'))
     return 0 if ok else 1
 
