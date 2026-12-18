@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent))  # runs under python3 -I
 import tempfile, unittest
 from pathlib import Path
 from runtime import Runtime
