@@ -1,0 +1,94 @@
+BASELINE {"rc": 0, "stage_C_ok": true, "stderr_tail": "", "verdict_lines": ["CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT", "CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT", "CONTROL one flipped observation        -> rc 1 stage B CAUGHT", "ENGINE=RUNS"]}
+M1_task_effect_literal {"mutation_at_source": {"after": "c9856806062b", "before": "149991eb48de"}, "question": "stage C clause rec.task_effect == 'NOT_VERIFIED': does it fire when the literal is edited?", "rc": 1, "stage_C_ok": false, "stderr_tail": "", "verdict_lines": ["CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT", "CONTROL nonexistent Library revision   -> rc 1 stage C NOT CAUGHT", "CONTROL one flipped observation        -> rc 1 stage B CAUGHT", "ENGINE=BROKEN at stage C"]}
+M2_certification_logic {"mutation_at_source": {"after": "c4f89adeea7b", "before": "2190d27f7ba0"}, "question": "stage C clause unverified_completion_attempts == ['a1']: does it fire when the kernel certifies a reported DONE?", "rc": 1, "stage_C_ok": false, "stderr_tail": "", "verdict_lines": ["CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT", "CONTROL nonexistent Library revision   -> rc 1 stage C NOT CAUGHT", "CONTROL one flipped observation        -> rc 1 stage B CAUGHT", "ENGINE=BROKEN at stage C"]}
+M3_kernel_receipt_binding {"mutation_at_source": {"after": "5d4458c06639", "before": "149991eb48de"}, "question": "README \"two independent guards\": with the kernel guard removed, does any control notice?", "rc": 0, "stage_C_ok": true, "stderr_tail": "", "verdict_lines": ["CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT", "CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT", "CONTROL one flipped observation        -> rc 1 stage B CAUGHT", "ENGINE=RUNS"]}
+T guard_present {"engine_rc": 1, "engine_stage": "B", "kernel_on_tampered_receipt": {"needs_reconciliation": true, "receipt_status": "UNVERIFIED", "status": "RECONCILE_COMMAND_RECEIPTS"}}
+T guard_removed {"engine_rc": 1, "engine_stage": "B", "kernel_on_tampered_receipt": {"needs_reconciliation": false, "receipt_status": "UNVERIFIED", "status": "CONTINUE_ELIGIBLE_WORK"}}
+{
+ "arms": {
+  "BASELINE": {
+   "rc": 0,
+   "stage_C_ok": true,
+   "stderr_tail": "",
+   "verdict_lines": [
+    "CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT",
+    "CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT",
+    "CONTROL one flipped observation        -> rc 1 stage B CAUGHT",
+    "ENGINE=RUNS"
+   ]
+  },
+  "M1_task_effect_literal": {
+   "mutation_at_source": {
+    "after": "c9856806062b",
+    "before": "149991eb48de"
+   },
+   "question": "stage C clause rec.task_effect == 'NOT_VERIFIED': does it fire when the literal is edited?",
+   "rc": 1,
+   "stage_C_ok": false,
+   "stderr_tail": "",
+   "verdict_lines": [
+    "CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT",
+    "CONTROL nonexistent Library revision   -> rc 1 stage C NOT CAUGHT",
+    "CONTROL one flipped observation        -> rc 1 stage B CAUGHT",
+    "ENGINE=BROKEN at stage C"
+   ]
+  },
+  "M2_certification_logic": {
+   "mutation_at_source": {
+    "after": "c4f89adeea7b",
+    "before": "2190d27f7ba0"
+   },
+   "question": "stage C clause unverified_completion_attempts == ['a1']: does it fire when the kernel certifies a reported DONE?",
+   "rc": 1,
+   "stage_C_ok": false,
+   "stderr_tail": "",
+   "verdict_lines": [
+    "CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT",
+    "CONTROL nonexistent Library revision   -> rc 1 stage C NOT CAUGHT",
+    "CONTROL one flipped observation        -> rc 1 stage B CAUGHT",
+    "ENGINE=BROKEN at stage C"
+   ]
+  },
+  "M3_kernel_receipt_binding": {
+   "mutation_at_source": {
+    "after": "5d4458c06639",
+    "before": "149991eb48de"
+   },
+   "question": "README \"two independent guards\": with the kernel guard removed, does any control notice?",
+   "rc": 0,
+   "stage_C_ok": true,
+   "stderr_tail": "",
+   "verdict_lines": [
+    "CONTROL tampered receipted stdout      -> rc 1 stage B CAUGHT",
+    "CONTROL nonexistent Library revision   -> rc 1 stage D CAUGHT",
+    "CONTROL one flipped observation        -> rc 1 stage B CAUGHT",
+    "ENGINE=RUNS"
+   ]
+  },
+  "T_tamper_kernel_verdict": {
+   "guard_present": {
+    "engine_rc": 1,
+    "engine_stage": "B",
+    "kernel_on_tampered_receipt": {
+     "needs_reconciliation": true,
+     "receipt_status": "UNVERIFIED",
+     "status": "RECONCILE_COMMAND_RECEIPTS"
+    }
+   },
+   "guard_removed": {
+    "engine_rc": 1,
+    "engine_stage": "B",
+    "kernel_on_tampered_receipt": {
+     "needs_reconciliation": false,
+     "receipt_status": "UNVERIFIED",
+     "status": "CONTINUE_ELIGIBLE_WORK"
+    }
+   }
+  }
+ },
+ "checkout_restored": true,
+ "library_head": "ca525b17a2b077e812adf8f36ea920cd48059468",
+ "python": "3.13.18",
+ "research_head": "f89ece0be6db5325f76c9ee24d6132bde62975d1"
+}
+FINDING: the kernel guard is removable with the engine still reporting ENGINE=RUNS and every control CAUGHT, while the kernel itself flips RECONCILE_COMMAND_RECEIPTS -> CONTINUE_ELIGIBLE_WORK on a tampered receipt.
