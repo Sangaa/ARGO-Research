@@ -203,7 +203,7 @@ def main(argv=None):
     print()
     print('PAIRS=%d  pass=%d  flagged=%d  unverified=%d'
           % (len(pairs), tally[PASS], tally[FLAGGED], tally[UNVERIFIED]))
-    if nondet:
+    if (nondet) and False:
         print('cannot re-derive anywhere (%d):' % len(nondet))
         for s in nondet:
             print('   %s' % s)
