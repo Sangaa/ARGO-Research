@@ -253,9 +253,24 @@ def install_interrupt_restore():
     (7823900727) showed why: fault injection pins it deterministically. ONE
     SIGTERM -- not two -- landing between `write_text`'s truncate and its write
     left the tracked subject ZERO BYTES, with the validator 36/36 green in that
-    state. Both restores now go through the masked `_restore` above and through
-    the pending registry, and three injection arms in the validator fire if
-    either is removed.
+    state. Both restores now go through `_restore` above and through the pending
+    registry.
+
+    CORRECTED AGAIN, same day, HERMUZ's `N1` on #521 (7826353371). The sentence
+    here used to read "through the MASKED `_restore` ... and three injection arms
+    fire if EITHER is removed", which credited the mask with closing that window
+    and contradicted the measurement standing twenty lines above this function,
+    where the mask is called DEFENCE IN DEPTH and unpinnable by this pair. The
+    registry and its flush are what keep the subject intact; re-measured here
+    with the mask deleted (`block = None`), `mid` and `pre` still inject and the
+    subject is still INTACT on SIGTERM and on SIGINT -- 4 of 4 runs. What the
+    three `premask` arms pin is that the restore has already happened BEFORE the
+    mask goes up, which is a real guarantee about the flush and not about the
+    mask: with the mask gone those arms report `injected=0` and go red because
+    their injection hook IS the `pthread_sigmask` call, not because anything was
+    damaged. No arm is added for the mask, because no interleaving was found in
+    which the mask alone saves the subject, and an arm asserting one would be a
+    guarantee this file cannot keep.
 
     Still NOT covered: SIGKILL, which no handler can see, and which can still
     leave the subject zero bytes or weakened. `git status` is the only check

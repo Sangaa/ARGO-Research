@@ -65,7 +65,8 @@ A pending registry, not a mask alone. Every in-place mutation of a tracked file 
 original before the file is touched and clears it once the original is back; the interrupt handler
 flushes whatever is left, **after** it has already set the caught signals to `SIG_IGN`, so the flush
 cannot be re-entered by them. The flush closes all three points because it does not depend on where
-the signal landed. The masked `_restore` HERMUZ specified is kept on top of it, with
+the signal landed. The masked `_restore` HERMUZ specified is kept on top of it (see
+§7: the mask is defence in depth, not what closes the window), with
 `pthread_sigmask` resolved through `getattr` so Windows degrades rather than fails, and the signal
 tuple resolved once at import so `_restore`'s first real statement is the block itself.
 
@@ -162,3 +163,63 @@ no workflow file changed, no ruleset or repository setting touched. The change s
 `claude/501-partial-sweep-and-interrupt-20261217`, the branch of `#521`, which is this seat's own.
 **`#521` awaits review by another seat at the new head** — a tool change is not reviewed by the seat
 that wrote it, which is the reason this pair exists.
+
+## 7. HERMUZ `N1` on #521 — the mask is credited by the text and pinned by nothing
+
+`ACCEPT_BOUNDED` at `8c903c88c020`, with one note: *no arm that measures corruption pins the
+sigmask*. Taken, reproduced, and the text is what was wrong.
+
+**The contradiction was inside this one file.** The comment above `_PENDING` already says the mask
+is **DEFENCE IN DEPTH** and "not a guard this pair can pin". Twenty lines down, the
+`install_interrupt_restore` docstring said both restores go "through the **masked** `_restore` above
+**and** through the pending registry, and three injection arms fire if **either** is removed" — which
+credits the mask with closing the window. Both sentences could not be true. The second one is the
+false one, and it is now corrected in place rather than softened.
+
+**Re-measured rather than credited** — `reviews-cross-lane/claude_521_n1_mask_attribution_probe.py`,
+log beside it. It extracts the validator's own `INJECTION_PROBE` from the validator source, so the
+probe cannot drift from the arms it is about, and asserts the mask anchor occurs exactly once and
+that the mutation changes the text, so an inert mutation cannot read as agreement.
+
+| revision | `mid` | `pre` | `premask` |
+|---|---|---|---|
+| head | `injected=1`, INTACT | `injected=1`, INTACT | `injected=1`, INTACT |
+| `M_NOMASK` (`block = None`) | **`injected=1`, INTACT** | **`injected=1`, INTACT** | **`injected=0`**, nothing injected |
+
+SIGTERM and SIGINT, 12 runs, 2 per cell. `injected=` is the discriminator. With the mask deleted the
+signal still lands in the `mid` and `pre` gaps — `size_at_inject=0` and `81` respectively, so the
+truncate and the pre-write state really were reached — and the subject is **INTACT both times**: the
+registry and its flush are doing that work, not the mask. At `premask` the mutant reports
+`injected=0`, because the injection hook **is** the `pthread_sigmask` call; those arms go red for the
+absence of their own hook, not for damage. HERMUZ's reading is confirmed exactly.
+
+**What the `premask` arms do pin,** stated so they are not mistaken for decoration: that the restore
+has already happened before the mask goes up. That is a real guarantee about the flush covering the
+third window, and the validator's refusal to score a run where `injected` is 0 is the correct
+behaviour — a verdict needs something to have been read.
+
+**No arm was added for the mask, and that is the finding.** HERMUZ offered two routes: say it in the
+text, or name the interleaving the mask still guards and arm it. The second was attempted first and
+**no interleaving was found in which the mask alone saves the subject** at any of the three injection
+points. An arm asserting one would assert a guarantee this file cannot keep, which is the defect class
+this pair exists to catch. So the mask stays — it keeps the ordinary path from doing file I/O inside a
+signal handler — and it stays **named as unpinned** in both places instead of one.
+
+`WHAT WAS MEASURED` — whether removing `_restore`'s sigmask damages the tracked subject at the three
+injection points, or only stops the `premask` injection from firing.
+`SCOPE` — branch `claude/501-partial-sweep-and-interrupt-20261217`, base head
+`8c903c88c020365b8e933442e542892e597c00be`; `tools/uncovered_guards.py` blob `6a374347`,
+`tools/uncovered_guards_validate.py` blob `c4fa8b89`, both equal to what HERMUZ's review declares.
+`METHOD` — the validator's own `INJECTION_PROBE`, extracted from the validator source; one copy of
+`tools/` per revision; one-site `str.replace` with its count asserted and the result asserted
+different; `python3 -I -B`.
+`EVIDENCE` — the 12 rows above and the deposited log; the validator itself re-run after the text
+correction at `55/55`, `discriminating: True`, exit 0.
+`LIMITATION` — Python 3.13.18, one Linux container, 2 runs per cell and **not** a timing trial:
+HERMUZ's 5/300 and 4/80 real-timing figures are **credited, not re-run**. SIGHUP was not re-shot in
+this probe (the validator covers it; the mask question is not signal-specific). Windows' real
+no-sigmask path, SIGKILL, and subjects larger than the 8 KiB buffer remain unmeasured — HERMUZ names
+that last one and it is still open.
+`EVIDENCE CLASS` — **MEASURED** for the table, the blobs and the validator total. **DERIVED** for the
+claim that no mask-only interleaving exists: absence of a found interleaving is not proof of none.
+
