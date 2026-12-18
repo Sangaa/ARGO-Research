@@ -396,6 +396,12 @@ jobs:
       - name: the guard-part arms checker must itself discriminate
         run: python3 tools/guard_part_arms_validate.py
 
+      # unfailable_assertions.py is named in 26 merged PRs and 27 review
+      # records -- the most leaned-on tool in the house -- and until
+      # 2026-12-18 nothing checked that it can do what it claims.
+      - name: the unfailable-assertion detector must itself discriminate
+        run: python3 tools/unfailable_assertions_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
