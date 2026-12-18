@@ -115,7 +115,7 @@ def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_r
     return p.returncode, json.loads(p.stdout) if p.stdout.strip().startswith('{') else {'raw': p.stdout + p.stderr}
 
 
-def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False):
+def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False, break_probe=False):
     report = {'stages': {}}
     cycle = 'engine-link1'
     condition = sh('git', '-C', str(research), 'rev-parse', 'HEAD').stdout.strip()
@@ -125,6 +125,10 @@ def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=F
         d = pathlib.Path(t)
         try:
             st = stage_probe(research, d)
+            if break_probe:
+                # Stage A control (CLAUDE #586 "Stage A has no control"): the
+                # receipted command itself fails, so A must stop with exit != 0.
+                (st / 'probe.py').write_text('raise SystemExit(7)\n')
             a, dest = stage_a_receipt(research, d, st, cycle, condition)
         except (RuntimeError, ValueError, OSError) as e:
             report['stages']['A'] = {'ok': None, 'error': str(e)}
@@ -208,12 +212,22 @@ def main(argv):
         for name, kw, want_stage in [('tampered receipted stdout', {'tamper': True}, 'B'),
                                      ('nonexistent Library revision', {'lib_rev': '0' * 40}, 'D'),
                                      ('one flipped observation', {'flip': True}, 'B'),
-                                     ('one observation missing', {'drop_row': True}, 'B')]:
+                                     ('one observation missing', {'drop_row': True}, 'B'),
+                                     ('receipted command fails', {'break_probe': True}, 'A')]:
             crc, cstage, crep = engine(research, library, **kw)
             caught = crc == 1 and cstage == want_stage
             if 'tamper' in kw:
                 caught = caught and crep.get('kernel_refused') is True
-            print('CONTROL %-30s -> rc %d stage %s %s' % (name, crc, cstage, 'CAUGHT' if caught else 'NOT CAUGHT'))
+            order = 'ABCD'
+            if caught:
+                label = 'CAUGHT'
+            elif crc == 1 and cstage and order.index(cstage) < order.index(want_stage):
+                # CLAUDE #586 IMPROVE: a serial chain that stops before the target
+                # is not a control that failed to fire; say which one it is.
+                label = 'STOPPED EARLIER at %s (target %s not reached)' % (cstage, want_stage)
+            else:
+                label = 'NOT CAUGHT'
+            print('CONTROL %-30s -> rc %d stage %s %s' % (name, crc, cstage, label))
             if not caught:
                 bad.append(name)
         if bad and rc == 0:
