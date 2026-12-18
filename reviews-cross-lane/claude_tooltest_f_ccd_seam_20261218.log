@@ -1,0 +1,6 @@
+PASS                         status=PASS_DECLARED_FIXTURES record_in->True recorded=[True]
+FAIL_FIXTURES                status=FAIL_FIXTURES          record_in->False recorded=[False]
+INCOMPLETE                   status=INCOMPLETE_FIXTURES    record_in->False recorded=[False]
+INVALID (dup)                status=INVALID_OBSERVATIONS   record_in->False recorded=[False]
+INVALID (nonbool)            status=INVALID_OBSERVATIONS   record_in->False recorded=[False]
+UNSATISFIABLE                status=UNSATISFIABLE_PLAN     record_in->False recorded=[False]

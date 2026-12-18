@@ -1,0 +1,14 @@
+A1 empty observations      -> ('INCOMPLETE_FIXTURES', 1)
+A2 both right              -> ('PASS_DECLARED_FIXTURES', 0)
+A3 false positive          -> ('FAIL_FIXTURES', 1)
+A4 dup, 2nd would fail     -> ('INVALID_OBSERVATIONS', 1)
+A5 int 1 for True          -> ('INVALID_OBSERVATIONS', 1)
+A6 int subclass            -> ('INVALID_OBSERVATIONS', 1)
+A7 positive-only PASS      -> ('PASS_DECLARED_FIXTURES', 0)
+A8 no cases                -> ('UNSATISFIABLE_PLAN', 1)
+A9 extra unexpected key    -> ('INVALID_OBSERVATIONS', 1)
+A10 generator observations -> ('PASS_DECLARED_FIXTURES', 0)
+A11 undeclared region      -> RAISED:ValueError:case outside declared regions
+A12 zero/zero requirement  -> RAISED:ValueError:at least one arm must be required per region
+A13 fp + missing           -> ('FAIL_FIXTURES', 1)
+A14 min exceeds cases      -> ('UNSATISFIABLE_PLAN', 1)
