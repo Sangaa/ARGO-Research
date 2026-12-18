@@ -50,6 +50,30 @@ def _const(node):
     return node.value if isinstance(node, ast.Constant) else '<not a constant>'
 
 
+def _boolops(test: ast.AST):
+    """Every BoolOp inside one condition, including nested ones.
+
+    The first version looked at the TOP-LEVEL BoolOp only, and HERMUZ measured
+    what that misses (#578 tooltest, 2026-12-18): `if a or b and False:` --
+    ` and False` appended WITHOUT parentheses, which binds to `b` alone and is
+    exactly the shape a hand-written probe leaves when it does not reuse this
+    repository's own weaken(). HERMUZ's own v1 probe wrote that shape.
+
+    A `lambda` is not descended into: a constant in a lambda body belongs to a
+    condition evaluated somewhere else, and pinning it says nothing about this
+    one.
+    """
+    stack, out = [test], []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, ast.Lambda):
+            continue
+        if isinstance(node, ast.BoolOp):
+            out.append(node)
+        stack.extend(ast.iter_child_nodes(node))
+    return out
+
+
 def disabled_guards(tree: ast.AST) -> list[tuple[int, str]]:
     """Every condition that a constant has pinned open or shut."""
     found = []
@@ -64,30 +88,34 @@ def disabled_guards(tree: ast.AST) -> list[tuple[int, str]]:
             if not (isinstance(node.test, ast.Constant)
                     and node.test.value in TRUTHY):
                 tests.append(node.test)
-        elif isinstance(node, ast.If):
-            tests.append(node.test)
-        elif isinstance(node, ast.IfExp):
+        elif isinstance(node, (ast.If, ast.IfExp)):
             tests.append(node.test)
         elif isinstance(node, ast.comprehension):
             tests.extend(node.ifs)
+        elif isinstance(node, ast.match_case) and node.guard is not None:
+            # A match-case guard decides which branch runs, so it is a
+            # judgement condition; ast.walk reaches match_case but nothing
+            # was reading its `guard`. HERMUZ F09.
+            tests.append(node.guard)
         for test in tests:
             # the whole condition replaced by a constant
             if isinstance(test, ast.Constant) and not isinstance(test.value, str):
                 found.append((test.lineno, 'the condition is the constant %r'
                               % test.value))
                 continue
-            if not isinstance(test, ast.BoolOp):
-                continue
-            # `X and False` can never run; `X or True` always runs
-            kill = FALSEY if isinstance(test.op, ast.And) else TRUTHY
-            for v in test.values:
-                if isinstance(v, ast.Constant) and _const(v) in kill \
-                        and not isinstance(v.value, str):
-                    word = 'and' if isinstance(test.op, ast.And) else 'or'
-                    found.append((test.lineno, '`%s %r` pins this condition %s'
-                                  % (word, v.value,
-                                     'shut' if isinstance(test.op, ast.And)
-                                     else 'open')))
+            for op in _boolops(test):
+                # `X and False` can never run; `X or True` always runs
+                kill = FALSEY if isinstance(op.op, ast.And) else TRUTHY
+                for v in op.values:
+                    if isinstance(v, ast.Constant) and _const(v) in kill \
+                            and not isinstance(v.value, str):
+                        word = 'and' if isinstance(op.op, ast.And) else 'or'
+                        found.append((v.lineno, '`%s %r` pins %s %s'
+                                      % (word, v.value,
+                                         'this condition' if op is test
+                                         else 'part of this condition',
+                                         'shut' if isinstance(op.op, ast.And)
+                                         else 'open')))
     return sorted(set(found))
 
 

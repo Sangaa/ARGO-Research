@@ -24,7 +24,6 @@ con = json.loads((SRC / "reconstructed.json").read_text())
 def census(name, doc):
     rs = doc["records"]
     have = [r for r in rs if "expected" in r]
-    truthy = [r for r in have if r["expected"] or r["expected"] == 0 and False]
     falsy = [r for r in have if not r["expected"]]
     print(f"{name}: {len(rs)} records, {len(have)} carry `expected`, "
           f"{len(falsy)} of those are falsy (the `if (r.expected)` guard skips these)")
