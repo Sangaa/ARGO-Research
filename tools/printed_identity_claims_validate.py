@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Make `printed_identity_claims.py` prove it can fail, on known ground truth.
 
+MAAT's arms (2026-12-18, family-B tool test) are kept here by name so her
+finding cannot come back: `maat_digest_discarded.py` is her fixture, and
+`digest_word_only.py` is the worse shape her finding led to on main --
+the WORD sha256 in a dict key passing as a computed digest.
+
 One fixture class here exists because the detector was wrong before it existed:
 `provenance_only.py` prints an identity and resolves nothing outside itself, and
 the first version of the detector called that a defect. Six of the nine hits it
@@ -79,6 +84,38 @@ FIXTURES = {
         "d = hashlib.sha1(b'x').hexdigest()\n"
         "assert d == '%s'\n"
         "print('head %s verified')\n" % (ID2, ID)),
+    # MAAT, family-B tool test, 2026-12-18, fixture `pic/digest_discarded`:
+    # one computed-and-thrown-away digest turned RESULT=DEFECT into
+    # RESULT=CLEAN, exit 0. Her fixture, kept verbatim in shape, is the arm.
+    'maat_digest_discarded.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "src = Path(sys.argv[1]).read_text()\n"
+        "print('RESULT=OK' if 'refuse' in src else 'RESULT=DEFECT')\n"
+        "print('MEASURED at head %s')\n" % ID),
+    # The same finding, one step worse, measured on main 67d62bfb4e2a: the word
+    # sha256 in a dict key satisfied the old substring scan, so a file that
+    # computes NO digest was labelled PRINTED_WITH_DIGEST and reported clean.
+    # `claude_break_425_effect_proof_20261216.py` and
+    # `claude_rev_405_tag_guard_20261216.py` are the two real files it masked.
+    'digest_word_only.py': (
+        'PRINTED_UNCHECKED',
+        "import subprocess\n"
+        "row = {'request_sha256': 'deadbeef', 'note': 'sha256:abc'}\n"
+        "print('MEASURED at head %s', row)\n" % ID),
+    # A digest reached through two assignments and a slice must still read as
+    # compared, or the repair would turn honest bindings red.
+    'digest_compared_via_names.py': (
+        'PRINTED_WITH_DIGEST',
+        "import hashlib, subprocess\n"
+        "h = hashlib.sha256(b'x')\n"
+        "d = h.hexdigest()\n"
+        "short = d[:12]\n"
+        "if short != 'a1b2c3d4e5f6':\n"
+        "    raise SystemExit(1)\n"
+        "print('head %s verified')\n" % ID),
     'documented_with_digest.py': (
         'DOCUMENTED_WITH_DIGEST',
         "# pinned at %s\nimport hashlib\nprint(hashlib.sha1(b'y').hexdigest())\n" % ID),
@@ -133,11 +170,27 @@ def main():
     expect('RESULT=DEFECT' in r.stdout, 'that corpus reports RESULT=DEFECT')
 
     print()
+    print("== MAAT's finding: a discarded digest is not a clean verdict ==")
+    loose = tmp / 'loose'
+    loose.mkdir()
+    (loose / 'maat_digest_discarded.py').write_text(
+        FIXTURES['maat_digest_discarded.py'][1], encoding='utf-8')
+    r8 = run([str(loose)])
+    expect(r8.returncode == 1,
+           'a computed-and-discarded digest exits 1, not 0 (got %d)'
+           % r8.returncode)
+    expect('RESULT=DIGEST_UNCOMPARED' in r8.stdout,
+           'and reports RESULT=DIGEST_UNCOMPARED')
+    expect('RESULT=CLEAN' not in r8.stdout,
+           'and never says CLEAN over it (MAAT: a stronger word than the '
+           'evidence carries)')
+
+    print()
     print('== a corpus with no printed unchecked identity is clean ==')
     clean = tmp / 'clean'
     clean.mkdir()
     for name in ('no_identity.py', 'docstring_only.py', 'printed_with_digest.py',
-                 'provenance_only.py'):
+                 'provenance_only.py', 'digest_compared_via_names.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)

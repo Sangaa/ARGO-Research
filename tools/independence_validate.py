@@ -90,6 +90,12 @@ def main() -> int:
                I.independence(' runtime ', 'runtime', data=True, execution=True,
                               authority=True, control=True, verification=True),
                'SELF_REPORTED'),
+              # MAAT's shape, 2026-12-18: a seat label written in another
+              # case is the same component, not a second party.
+              ('the same, written in another case (MAAT, 2026-12-18)',
+               I.independence('Runtime', 'runtime', data=True, execution=True,
+                              authority=True, control=True, verification=True),
+               'SELF_REPORTED'),
               ('a genuinely separate observer',
                I.independence('auditor', 'runtime', data=True, execution=True,
                               authority=True, control=True, verification=True),
