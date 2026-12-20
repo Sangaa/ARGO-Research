@@ -20,5 +20,7 @@ PROBE blank paired id: (2, 0.0, 0, 'ERROR: a IDs must be non-empty strings')
 PROBE non-mapping paired: (2, 0.0, 0, 'ERROR: paired outcomes must be mappings from item ID to binary value')
 PROBE null marginal sides: (2, 0.0, 0, 'ERROR: marginal mode requires object fields a and b')
 PROBE size n=2000 a=b=n/2: rc=0 0.0s stdout=12303 bytes; children maxrss so far=18 MB
-PROBE size n=200000 a=b=n/2: rc=0 0.3s stdout=1578319 bytes; children maxrss so far=36 MB
-PROBE size n=2000000 a=b=n/2: rc=0 1.9s stdout=17778327 bytes; children maxrss so far=229 MB
+PROBE size n=200000 a=b=n/2: rc=0 0.2s stdout=1578319 bytes; children maxrss so far=36 MB
+PROBE size n=2000000 a=b=n/2: rc=0 1.7s stdout=17778327 bytes; children maxrss so far=234 MB
+PROBE capped 1GiB n=2000000: (0, 17778327, '')
+PROBE capped 1GiB n=200000000: (1, 0, 'MemoryError')
