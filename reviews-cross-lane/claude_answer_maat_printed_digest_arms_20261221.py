@@ -29,10 +29,23 @@ from pathlib import Path
 # (name, file, exact text on main, replacement, which arm must go red)
 MUTATIONS = [
     # (name, file, exact text on main, replacement, which arm must go red)
+    # The anchor carries its preceding line since 2026-12-21: a concurrent
+    # CLAUDE session's #703 (HORUS R32) added a second `label` branch with the
+    # same return, so the bare line matched twice and this arm read INERT on
+    # main while reading FIRED on the branch it was written against. A bare
+    # anchor is a measurement of one tree, not of the tool.
     ('compared_ignored', 'printed_identity_claims.py',
-     'return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED',
-     'return PRINTED_WITH_DIGEST if (compared or True) else PRINTED_DIGEST_UNCOMPARED',
+     '        if digest:\n'
+     '            return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED',
+     '        if digest:\n'
+     '            return PRINTED_WITH_DIGEST if (compared or True) else PRINTED_DIGEST_UNCOMPARED',
      "MAAT's discarded digest reads as compared again"),
+    ('compared_ignored_literal_branch', 'printed_identity_claims.py',
+     '        if digest and not literal_digests:\n'
+     '            return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED',
+     '        if digest and not literal_digests:\n'
+     '            return PRINTED_WITH_DIGEST if (compared or True) else PRINTED_DIGEST_UNCOMPARED',
+     "the #703 branch's own compared test is ignored"),
     ('verdict_word', 'printed_identity_claims.py',
      "        verdict = 'DIGEST_UNCOMPARED'",
      "        verdict = 'CLEAN'",
