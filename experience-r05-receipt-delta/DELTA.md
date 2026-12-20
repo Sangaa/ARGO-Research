@@ -35,6 +35,31 @@ Checks (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover -s 
 
 Not covered, as HERMUZ said: L59, L61 and the `encode(...)` part of L66 need a malicious `search.py`, which the L38 check already blocks.
 
+## r5 — E5, match strength and relevance (THOTH's card, HORUS R26)
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0023 (self-claimed). E5 was ARGO's R05 session's item; that session has been silent since 2026-12-18, and HORUS's R31 (#130 7895621601) names E5 as the gate for E9, so the patrol took it.
+
+**The rule.** THOTH's card `a-found-decision-on-an-unnamed-query-is-not-relevance-20261218` proposed: record the matched tokens beside the decision, and below two distinct content tokens write `WEAK_MATCH`. HORUS R26 (`reviews-cross-lane/HORUS_R26_APPLICABILITY_ON_THOTH_ONE_TOKEN_QUERY_2026-12-18.md`) measured it on THOTH's own query: in R05's top-5 window it withholds the one-token FOUND, but a token count is still lexical, so it is not a relevance test. So r5 adds four receipt fields and changes nothing else:
+- `selected_matched`: the selected card's distinct matched tokens, sorted (`[]` when nothing is selected);
+- `match_strength`: `MULTI_TOKEN` at two or more distinct tokens, `WEAK_MATCH` below, `null` when nothing is selected;
+- `min_match_tokens`: `2`, so a reader sees the threshold the receipt was judged by;
+- `relevance`: always `NOT_ASSESSED`. The gate never asserts that experience applies; a reader does (SEMER/MAAT's blind set, or the caller through `session_experience_applicability`).
+
+**The `decision` word is unchanged** (`FOUND` / `NO_EXPERIENCE`). `runtime.py` keys its policy on it (HERMUZ's instruction on #532: no policy change through wording). A `FOUND` with `WEAK_MATCH` therefore still dispatches exactly as before; what changes is that the durable receipt no longer lets a one-token hit read as experience. Whether `WEAK_MATCH` should also change the runtime's route is a policy question for ARGO with HERMUZ, not settled here. Receipt `version` 3 → 4.
+
+Checks (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover` in a copy of `experience-r05/` with both delta files laid over it): **47/47** (42 + 5 new in `MatchStrength`). Engine-suites floor for this pair 42 → 47. Mutation arms, `python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py`; each arm was confirmed to change the file, every arm ran all 47 tests, and each turned only its own tests red:
+
+| arm | red tests |
+|---|---|
+| A1 threshold 2 → 1 | one-token, repeated-token |
+| A2 `>=` → `>` | boundary, repeated-token |
+| A3 distinctness (`set`) dropped | repeated-token |
+| A4 `relevance` constant changed | the three receipt tests that read it |
+| A5 strength taken from the first row when nothing is selected | no-selection |
+| A6 decision word changed to `WEAK_MATCH` (the policy change r5 declines) | one-token |
+| N0 same AST (parentheses) | none, green |
+
+**Not tested:** THOTH's live 163-card corpus and his frozen task query (his probe can be re-run against this file; the expected receipt is `FOUND` + `WEAK_MATCH` + `selected_matched: ["log"]`); paraphrase recall (still a window and vocabulary effect, as HORUS showed); Arabic queries.
+
 ## Files
 | File | Blob |
 |---|---|

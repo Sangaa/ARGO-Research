@@ -62,6 +62,41 @@ class Contract(unittest.TestCase):
         wrong_blob = dict(pinned); k = sorted(wrong_blob)[0]; wrong_blob[k] = {'git_blob': '0'*40}
         self.assertEqual(L.corpus_scope_of(wrong_blob), 'CALLER_CARDS:2')
 
+class MatchStrength(unittest.TestCase):
+    """E5 (r5): THOTH's card a-found-decision-on-an-unnamed-query-is-not-relevance-20261218 and
+    HORUS R26. The receipt carries how strongly the selected card matched; FOUND keeps meaning
+    'matched' (runtime policy unchanged) and relevance is never asserted by the gate."""
+    def test_one_token_found_is_weak_and_relevance_unassessed(self):
+        r = L.search_receipt('guard', HIT)
+        self.assertEqual(r['decision'], 'FOUND')                  # engine semantics unchanged
+        self.assertEqual(r['selected_matched'], ['guard'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+        self.assertEqual(r['min_match_tokens'], 2)
+        self.assertEqual(r['relevance'], 'NOT_ASSESSED')
+        self.assertEqual(r['version'], 4)
+
+    def test_two_tokens_is_the_boundary(self):
+        r = L.search_receipt('coercion guard', HIT)
+        self.assertEqual(r['selected_matched'], ['coercion', 'guard'])
+        self.assertEqual(r['match_strength'], 'MULTI_TOKEN')
+
+    def test_multi_token_is_still_not_relevance(self):
+        r = L.search_receipt(QUERY, HIT)
+        self.assertEqual(r['selected_matched'], ['coercion', 'guard', 'truthiness'])
+        self.assertEqual(r['match_strength'], 'MULTI_TOKEN')
+        self.assertEqual(r['relevance'], 'NOT_ASSESSED')
+
+    def test_no_selection_has_no_strength_even_when_other_rows_matched(self):
+        r = L.search_receipt(QUERY + ' handoff readback', 'argo-delta-card-that-does-not-exist')
+        self.assertGreater(r['returned_count'], 0)
+        self.assertEqual((r['match_strength'], r['selected_matched']), (None, []))
+        self.assertEqual(r['relevance'], 'NOT_ASSESSED')
+
+    def test_repeated_token_counts_once(self):
+        self.assertEqual(L.match_strength_of({'matched': ['log', 'log']}), 'WEAK_MATCH')
+        self.assertEqual(L.match_strength_of({'matched': ['log', 'order']}), 'MULTI_TOKEN')
+        self.assertIsNone(L.match_strength_of(None))
+
 class GuardParts(unittest.TestCase):
     """HERMUZ on #597 (7841117596): 7 of 8 guard parts in search_receipt() could be removed with
     every test green. One test per reaching input he named; each pins the exact refusal message,

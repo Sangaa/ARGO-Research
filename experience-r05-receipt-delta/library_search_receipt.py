@@ -18,6 +18,18 @@ CARD_BLOBS = {
 # this frozen set, never against CARD_BLOBS itself.
 PINNED_PAIR = tuple(sorted(CARD_BLOBS.items()))
 ELIGIBLE_STATUS = "VERIFIED_BOUNDED"
+# E5 (r5): THOTH's rule from Library card a-found-decision-on-an-unnamed-query-is-not-relevance-20261218.
+# A selected card that shares fewer than MIN_MATCH_TOKENS distinct tokens with the query is
+# recorded as match_strength WEAK_MATCH. The decision word is NOT changed, because runtime.py
+# keys its policy on FOUND / NO_EXPERIENCE (HERMUZ, #532). HORUS R26 measured that a token count
+# is still lexical, so relevance stays NOT_ASSESSED here whatever the strength: a reader judges it.
+MIN_MATCH_TOKENS = 2
+
+def match_strength_of(selected):
+    """None when nothing was selected; else WEAK_MATCH / MULTI_TOKEN by distinct matched tokens."""
+    if selected is None:
+        return None
+    return "MULTI_TOKEN" if len(set(selected["matched"])) >= MIN_MATCH_TOKENS else "WEAK_MATCH"
 
 def corpus_scope_of(manifest):
     """Derive the label from what was actually loaded (THOTH finding 1)."""
@@ -82,7 +94,7 @@ def search_receipt(query, requested, source=SOURCE):
     # so NO_EXPERIENCE with eligible_returned > 0 reads as "named card absent", not "nothing found".
     eligible_returned = sum(1 for r in rows if r["status"] == ELIGIBLE_STATUS)
     return {
-        "version":3,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
+        "version":4,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
         "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":library_revision,
         "library_revision_verified":pinned,
         "corpus_scope":scope,"corpus_manifest":manifest,
@@ -91,6 +103,9 @@ def search_receipt(query, requested, source=SOURCE):
         "results": rows,"requested_id":requested,"selected":selected,"rejected_candidate":rejected,
         "decision":"FOUND" if selected else "NO_EXPERIENCE","reason":reason,
         "returned_count":len(rows),"eligible_returned":eligible_returned,
+        "selected_matched":sorted(set(selected["matched"])) if selected else [],
+        "match_strength":match_strength_of(selected),"min_match_tokens":MIN_MATCH_TOKENS,
+        "relevance":"NOT_ASSESSED",
         "worker_dispatched_at_decision":False,
     }
 
