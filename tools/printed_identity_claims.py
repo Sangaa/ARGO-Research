@@ -267,141 +267,69 @@ def _carries_digest(node, calls, names):
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 
 
-def _params(node):
-    """Every parameter name this function binds, so it shadows an outer name."""
-    a = getattr(node, 'args', None)
-    if a is None:
-        return set()
-    out = {p.arg for p in list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)}
-    for extra in (a.vararg, a.kwarg):
-        if extra is not None:
-            out.add(extra.arg)
-    return out
+def _all_bindings(tree):
+    """Every name this file binds anywhere, and how many times.
 
+    Scope resolution is NOT modelled, on purpose, since 2026-12-21. Four
+    successive rounds of defects were found in a hand-rolled scope walk here --
+    ARGO's file-global name set, then the Codex reviewer's default-argument
+    case, then its lambda-in-a-default pair, then an annotation case and a
+    nested-lambda case -- and TWO of those were false passes, which is the one
+    error class this tool exists to remove. A name's binding is a question
+    about the whole file now: a name counts as the digest only if the file
+    binds it EXACTLY ONCE and that binding is the digest. Anything shadowed
+    anywhere -- by a parameter, a loop, a second assignment, an import, a
+    comprehension, a `with ... as` -- is never credited.
 
-def _enclosing_evaluated(scope):
-    """The parts of a nested def that run in the scope AROUND it.
-
-    A default argument and a decorator are evaluated where the `def` statement
-    sits, not inside the function, so `def check(d=(d == pin))` genuinely
-    compares the enclosing `d`. Reported by the Codex reviewer on #694 (comment
-    4995411519) and reproduced before this repair: parameter shadowing hid that
-    comparison and the file read as PRINTED_DIGEST_UNCOMPARED.
+    The cost is stated where it falls, in `classify`: this under-credits, and
+    never over-credits.
     """
-    out = []
-    a = getattr(scope, 'args', None)
-    if a is not None:
-        out.extend(d for d in a.defaults if d is not None)
-        out.extend(d for d in a.kw_defaults if d is not None)
-    out.extend(getattr(scope, 'decorator_list', None) or ())
-    return out
+    counts = {}
+
+    def bind(name):
+        if isinstance(name, str):
+            counts[name] = counts.get(name, 0) + 1
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bind(node.id)
+        elif isinstance(node, SCOPES):
+            a = getattr(node, 'args', None)
+            if a is not None:
+                for arg in (list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)):
+                    bind(arg.arg)
+                for extra in (a.vararg, a.kwarg):
+                    if extra is not None:
+                        bind(extra.arg)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                bind(node.name)
+        elif isinstance(node, ast.ClassDef):
+            bind(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                bind((alias.asname or alias.name).split('.')[0])
+        elif isinstance(node, ast.ExceptHandler):
+            bind(node.name)
+        elif isinstance(node, ast.Global):
+            for n in node.names:
+                bind(n)
+        elif isinstance(node, ast.Nonlocal):
+            for n in node.names:
+                bind(n)
+    return counts
 
 
-def _body_children(node):
-    """A node's children that belong to the scope's own body.
+def _digest_names(tree, calls, bindings):
+    """Names bound exactly once in the file, to a digest, propagated.
 
-    A function's `arguments` node is excluded when `node` is itself a scope: its
-    defaults were evaluated by the scope AROUND it, and that scope has already
-    read them. Re-reading them here would resolve them against this function's
-    own parameters, which is the first half of the mistake the Codex reviewer
-    found on #696 (comment 4995479452).
-
-    This exclusion is REDUNDANT with `_child_scopes` walking those defaults from
-    the parent, and it is kept for correctness, not for effect: measured
-    2026-12-21, removing it changes no verdict on either #696 shape and no label
-    across the 383-file population, because the extra read it allows is strictly
-    more restrictive and the results are ORed. It therefore has no arm, and the
-    probe says so rather than claiming one.
+    `h = sha1(b); d = h.hexdigest(); short = d[:12]` all count. A name bound
+    more than once anywhere does not, whatever it was bound to.
     """
-    args = getattr(node, 'args', None) if isinstance(node, SCOPES) else None
-    for child in ast.iter_child_nodes(node):
-        if args is not None and child is args:
-            continue
-        yield child
-
-
-def _expression_here(part):
-    """An enclosing-evaluated expression's nodes, stopping at a scope boundary.
-
-    A lambda written inside a default is evaluated in the enclosing scope, but
-    its BODY is the lambda's own scope and its parameters shadow. Scanning the
-    body here with enclosing names made `def check(cb=lambda d: d == pin)` read
-    as a binding of the module's `d` -- a false CLEAN, the second half of the
-    same mistake (Codex on #696, comment 4995479448).
-    """
-    if isinstance(part, SCOPES):
-        # The expression IS a lambda. Its body is its own scope; only the
-        # defaults of ITS parameters are evaluated out here.
-        for own in _enclosing_evaluated(part):
-            yield from _expression_here(own)
-        return
-    yield part
-    for child in ast.iter_child_nodes(part):
-        yield from _expression_here(child)
-
-
-def _own_statements(node):
-    """This scope's nodes, NOT descending into a nested function or lambda."""
-    for child in _body_children(node):
-        if isinstance(child, SCOPES):
-            for part in _enclosing_evaluated(child):
-                yield from _expression_here(part)
-            continue
-        yield child
-        yield from _own_statements(child)
-
-
-def _child_scopes(scope):
-    """Lexical child scopes of THIS scope, each reached once.
-
-    Two kinds, and conflating them was the #696 defect:
-      * a scope in the body -- its own names shadow, parent is this scope;
-      * a scope inside a nested def's defaults or decorators -- those run HERE,
-        so its parent is this scope too, not the def it is attached to.
-
-    `ast.walk` is not used: it returns every descendant function, so recursing
-    over it visited a chain of nested functions once per ancestor. Measured on
-    #694's head, 16 nested functions took 0.749s against 0.037s at 4, doubling
-    per level (Codex on #694, comment 4995411511).
-    """
-    found = []
-
-    def in_expression(part):
-        for sub in ast.iter_child_nodes(part):
-            if isinstance(sub, SCOPES):
-                found.append(sub)
-            else:
-                in_expression(sub)
-        if isinstance(part, SCOPES):
-            found.append(part)
-
-    def visit(node):
-        for child in _body_children(node):
-            if isinstance(child, SCOPES):
-                found.append(child)
-                for part in _enclosing_evaluated(child):
-                    in_expression(part)
-            else:
-                visit(child)
-
-    visit(scope)
-    return found
-
-
-def _digest_names(scope, calls, inherited):
-    """Digest-bearing names visible in ONE scope.
-
-    Scoped since 2026-12-21. ARGO (Library card
-    `a-digest-inside-a-comparison-is-not-a-digest-compared-20261221`, from a test
-    of Research #690) showed the name set was file-global, so an unrelated
-    function whose parameter happened to reuse the digest's name made a
-    discarded digest read as compared.
-    """
-    names = set(inherited) - _params(scope) if isinstance(scope, SCOPES) else set(inherited)
+    names = set()
     changed = True
     while changed:
         changed = False
-        for node in _own_statements(scope):
+        for node in ast.walk(tree):
             if not isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign,
                                      ast.NamedExpr)):
                 continue
@@ -409,7 +337,7 @@ def _digest_names(scope, calls, inherited):
             if value is None or not _carries_digest(value, calls, names):
                 continue
             for name in _assigned_names(node):
-                if name not in names:
+                if bindings.get(name, 0) == 1 and name not in names:
                     names.add(name)
                     changed = True
     return names
@@ -442,11 +370,22 @@ def _binds(left, right, calls, names):
     return True
 
 
-def _compared_in_scope(scope, calls, names):
-    for node in _own_statements(scope):
+def _digest_compared(tree, calls, names):
+    """Does a digest value reach a BINDING comparison anywhere in this file?
+
+    Binding means all of: the digest is a direct operand (not nested inside a
+    call), the other operand is a different expression and not None, and the
+    operator tests equality or membership rather than identity.
+
+    BOUNDED: only this file's AST. A digest compared inside a helper module or
+    a subprocess is invisible here and reports as uncompared.
+    """
+    if not calls or not (names or calls):
+        return False
+    for node in ast.walk(tree):
         if isinstance(node, ast.Compare):
             operands = [node.left] + list(node.comparators)
-            for op, i in zip(node.ops, range(len(node.ops))):
+            for i, op in enumerate(node.ops):
                 if not isinstance(op, BINDING_OPS):
                     continue
                 a, b = operands[i], operands[i + 1]
@@ -460,34 +399,6 @@ def _compared_in_scope(scope, calls, names):
     return False
 
 
-def _digest_compared(tree, calls):
-    """Does a digest value reach a BINDING comparison inside THIS file?
-
-    Binding means all of: the digest is a direct operand (not nested inside a
-    call), the other operand is a different expression and not None, and the
-    operator tests equality or membership rather than identity. ARGO's four
-    shapes -- `len(_h) == 40`, `_h is not None`, `_h == _h`, and a reused name
-    in an unrelated function -- each failed one of those and each used to read
-    as compared.
-
-    BOUNDED: only this file's AST. A digest compared inside a helper module or
-    a subprocess is invisible here and reports as uncompared.
-    """
-    if not calls:
-        return False
-
-    def walk(scope, inherited):
-        names = _digest_names(scope, calls, inherited)
-        if _compared_in_scope(scope, calls, names):
-            return True
-        for child in _child_scopes(scope):
-            if walk(child, names):
-                return True
-        return False
-
-    return walk(tree, set())
-
-
 def classify(source):
     """Return (printed, documented, digest_computed, digest_compared, reads)."""
     tree = ast.parse(source)
@@ -499,7 +410,8 @@ def classify(source):
     all_ids = set(HEX40.findall(source))
     documented = all_ids - printed
     calls = _digest_calls(tree)
-    compared = _digest_compared(tree, calls)
+    compared = _digest_compared(tree, calls, _digest_names(tree, calls,
+                                                           _all_bindings(tree)))
     reads = any(tok in source for tok in SUBJECT_TOKENS)
     literal_digests = _digests_are_literal_only(tree)
     return (sorted(printed), sorted(documented), bool(calls), compared, reads,

@@ -111,8 +111,13 @@ FIXTURES = {
     # The Codex reviewer's shape on #694 (comment 4995411519): a default
     # argument is evaluated in the enclosing scope, so this IS a real binding
     # even though the parameter reuses the digest's name.
+    # EXPECTATION CHANGED 2026-12-21 and the reason is the point: `d` is bound
+    # both at module level and as this function's parameter, and since the scope
+    # walk was replaced by a bound-once rule a shadowed name is never credited.
+    # This is a CONSERVATIVE miss -- the comparison is real and the tool says
+    # "go read it" instead of "verified". The trade is in the record.
     'digest_compared_in_default.py': (
-        'PRINTED_WITH_DIGEST',
+        'PRINTED_DIGEST_UNCOMPARED',
         "import sys, hashlib\n"
         "from pathlib import Path\n"
         "pin = '%s'\n"
@@ -201,8 +206,48 @@ FIXTURES = {
     # The Codex reviewer's two shapes on #696, which are the two halves of one
     # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
     # a lambda written in them has a body of its own.
-    'digest_compared_in_default_lambda.py': (
+    # The Codex reviewer's three shapes on #701. An annotation and a lambda
+    # default that compare a digest whose name is bound ONCE are real bindings;
+    # a nested lambda closing over an outer lambda's parameter is not.
+    'digest_compared_in_annotation.py': (
         'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def check(arg: d == pin):\n"
+        "    pass\n"
+        "\n"
+        "print('head %s')\n" % (ID2, ID)),
+    'nested_lambda_param_is_not_the_digest.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def check(cb=lambda d: (lambda: d == pin)):\n"
+        "    return cb\n"
+        "\n"
+        "print('head %s', check())\n" % (ID2, ID)),
+    'digest_compared_in_lambda_default.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def wrap(fn):\n"
+        "    return fn\n"
+        "\n"
+        "def check(cb=wrap(lambda cb=(lambda: d == pin): cb)):\n"
+        "    return cb\n"
+        "\n"
+        "print('head %s', check())\n" % (ID2, ID)),
+    # Same conservative miss, same reason: `d` is also check's parameter.
+    'digest_compared_in_default_lambda.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
         "import sys, hashlib\n"
         "from pathlib import Path\n"
         "pin = '%s'\n"
@@ -307,7 +352,10 @@ def main():
     for name in ('argo_length_check.py', 'argo_none_check.py',
                  'argo_self_check.py', 'argo_reused_name.py',
                  'non_binding_operator.py', 'none_operand.py',
-                 'default_lambda_param_is_not_the_digest.py'):
+                 'default_lambda_param_is_not_the_digest.py',
+                 'nested_lambda_param_is_not_the_digest.py',
+                 'digest_compared_in_default.py',
+                 'digest_compared_in_default_lambda.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -339,8 +387,8 @@ def main():
                  'provenance_only.py', 'digest_compared_via_names.py',
                  'digest_compared_in_function.py',
                  'provenance_only_with_digest.py',
-                 'digest_compared_in_default.py',
-                 'digest_compared_in_default_lambda.py'):
+                 'digest_compared_in_annotation.py',
+                 'digest_compared_in_lambda_default.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)

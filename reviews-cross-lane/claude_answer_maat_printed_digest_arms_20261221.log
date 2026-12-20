@@ -3,15 +3,12 @@ compared_ignored         FIRED  rc=1 | MAAT's discarded digest reads as compared
 verdict_word             FIRED  rc=1 | the verdict says CLEAN over the proxy again
 uncompared_not_counted   FIRED  rc=1 | a discarded digest exits 0 again
 word_is_a_digest         FIRED  rc=1 | the word sha256 in a dict key passes as a computed digest again
-lambda_body_is_its_own_scope FIRED  rc=1 | a default lambda's own parameter reads as the digest again
 provenance_exemption_order FIRED  rc=1 | a self-contained script that hashes a literal exits 1 again
-defaults_in_enclosing_scope FIRED  rc=1 | a comparison in a default argument reads as uncompared again
 operand_nesting          FIRED  rc=1 | ARGO's `len(_h) == 40` reads as a comparison of the digest again
-operator_class           FIRED  rc=1 | ARGO's `_h is not None` reads as a binding comparison again
 self_comparison          FIRED  rc=1 | ARGO's `_h == _h` reads as a binding comparison again
-none_operand             FIRED  rc=1 | `_h == None` reads as a binding comparison
-scope_shadowing          FIRED  rc=1 | ARGO's reused parameter name reads as the digest again
+bound_once_rule          FIRED  rc=1 | a shadowed name is credited as the digest again (ARGO and Codex shapes)
+parameters_counted       FIRED  rc=1 | a parameter no longer shadows, so a lambda argument reads as the digest
 names_not_propagated     FIRED  rc=1 | a digest compared through two assignments reads as uncompared
 RESTORED ok     rc=0 (every mutation was put back)
-ARMS 13 fired of 13
+ARMS 10 fired of 10
 RESULT=ARMS_FIRE
