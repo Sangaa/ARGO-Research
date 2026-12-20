@@ -1,7 +1,8 @@
 BASELINE ok     rc=0
 harness_parse_error    FIRED  rc=1 | a harness that will not parse, or declares no pins, is not refused
 pin_not_found          FIRED  rc=1 | a pin absent from the repository is not refused
-members_differ         MISSED rc=0 | zip members differing from the declared pins is not FLAGGED
+members_differ         FIRED  rc=1 | zip members differing from the declared pins is not FLAGGED
+nul_name_arm           FIRED  rc=1 | the arm for a truncated pin name is swapped for a good harness
 rehash_mismatch        FIRED  rc=1 | written bytes that do not hash back to their pin are not FLAGGED
-ARMS 3 fired, 1 missed, 0 inert, of 4
-RESULT=GAPS_OR_INERT
+ARMS 5 fired, 0 missed, 0 inert, of 5
+RESULT=SELF_TEST_DISCRIMINATES

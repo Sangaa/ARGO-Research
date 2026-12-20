@@ -132,6 +132,9 @@ SELF_TEST_GOOD = "PINS = {'a.txt': '%s'}\nREV = 'deadbeef'\n"
 SELF_TEST_BROKEN = "PINS = {'a.txt': '%s'\n"
 SELF_TEST_NOPINS = "REV = 'deadbeef'\n"
 SELF_TEST_ABSENT = "PINS = {'a.txt': '%s'}\n" % ('0' * 40)
+# An embedded NUL survives read_pins and is truncated by zipfile.writestr, so
+# the zip's member list and the declared pins stop agreeing.
+SELF_TEST_NUL_NAME = "PINS = {'a\\x00.txt': '%s'}\nREV = 'deadbeef'\n"
 
 
 def self_test():
@@ -179,6 +182,15 @@ def self_test():
         write_harness=False)
     arm('a written member that does not hash back to its pin is FLAGGED', 1,
         SELF_TEST_GOOD % blob_id(payload), payload, break_hash=True)
+    # The arm that was missing until 2026-12-21. `written != sorted(members)` had
+    # no fixture, and CLAUDE's census of that day called it unreachable on the
+    # strength of three pin-name shapes ('a.txt', '/a.txt', './a.txt'). The Codex
+    # reviewer on #692 (comment 4995346830) named a fourth: an embedded NUL
+    # passes read_pins, `zipfile.writestr` truncates the stored name at it, and
+    # the member list stops matching the pins. Reproduced, then armed -- the
+    # guard is live, and the claim that it was unreachable is withdrawn.
+    arm('a pin name the zip writer truncates is FLAGGED, not a pass', 1,
+        SELF_TEST_NUL_NAME % blob_id(payload), payload)
     print('SELF_TEST=%s' % ('PASS' if not failures else 'FAIL: ' + ', '.join(failures)))
     return 1 if failures else 0
 

@@ -52,6 +52,15 @@ MUTATIONS = [
      "    calls = _digest_calls(tree) or ({0} if any(h in source.lower()\n"
      "                                              for h in HASH_NAMES) else set())",
      'the word sha256 in a dict key passes as a computed digest again'),
+    # The Codex reviewer's two shapes on #690 and #694, 2026-12-21.
+    ('provenance_exemption_order', 'printed_identity_claims.py',
+     '        if not reads:\n            return PRINTED_PROVENANCE_ONLY',
+     '        if not reads and False:\n            return PRINTED_PROVENANCE_ONLY',
+     'a self-contained script that hashes a literal exits 1 again'),
+    ('defaults_in_enclosing_scope', 'printed_identity_claims.py',
+     "        out.extend(d for d in a.defaults if d is not None)",
+     "        out.extend(d for d in a.defaults if d is not None and False)",
+     'a comparison in a default argument reads as uncompared again'),
     # ARGO's four shapes, 2026-12-21: each of these clauses is what refuses one.
     ('operand_nesting', 'printed_identity_claims.py',
      '    while isinstance(node, ast.Subscript):\n        node = node.value',
