@@ -52,6 +52,27 @@ MUTATIONS = [
      "    calls = _digest_calls(tree) or ({0} if any(h in source.lower()\n"
      "                                              for h in HASH_NAMES) else set())",
      'the word sha256 in a dict key passes as a computed digest again'),
+    # The Codex reviewer's two shapes on #696, 2026-12-21: the two halves of
+    # one mistake about where a nested def's defaults are evaluated.
+    # NOT an arm, and not listed as one. The `args` exclusion in
+    # `_body_children` is correct and REDUNDANT once `_child_scopes` walks a
+    # nested def's defaults from the parent: removing it only adds a second,
+    # MORE restrictive read of the same expression, and `walk` ORs the results.
+    # Measured 2026-12-21: with the clause removed, both #696 shapes keep their
+    # verdict and no label changes across the 383-file population. A clause no
+    # mutation can expose gets no arm and no claim of one.
+    ('lambda_body_is_its_own_scope', 'printed_identity_claims.py',
+     '    if isinstance(part, SCOPES):\n'
+     '        # The expression IS a lambda. Its body is its own scope; only the\n'
+     '        # defaults of ITS parameters are evaluated out here.\n'
+     '        for own in _enclosing_evaluated(part):\n'
+     '            yield from _expression_here(own)\n'
+     '        return',
+     '    if isinstance(part, SCOPES) and False:\n'
+     '        for own in _enclosing_evaluated(part):\n'
+     '            yield from _expression_here(own)\n'
+     '        return',
+     "a default lambda's own parameter reads as the digest again"),
     # The Codex reviewer's two shapes on #690 and #694, 2026-12-21.
     ('provenance_exemption_order', 'printed_identity_claims.py',
      '        if not reads:\n            return PRINTED_PROVENANCE_ONLY',

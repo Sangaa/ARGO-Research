@@ -198,6 +198,34 @@ FIXTURES = {
         "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
         "assert _h == None\n"
         "print('head %s')\n" % ID),
+    # The Codex reviewer's two shapes on #696, which are the two halves of one
+    # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
+    # a lambda written in them has a body of its own.
+    'digest_compared_in_default_lambda.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def wrap(fn):\n"
+        "    return fn\n"
+        "\n"
+        "def check(d, cb=wrap(lambda: d == pin)):\n"
+        "    return cb\n"
+        "\n"
+        "print('head %s', check(d))\n" % (ID2, ID)),
+    'default_lambda_param_is_not_the_digest.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def check(cb=lambda d: d == pin):\n"
+        "    return cb\n"
+        "\n"
+        "print('head %s', check())\n" % (ID2, ID)),
     # The other direction: a digest genuinely bound inside a function must still
     # read as compared, or scoping would turn honest bindings red.
     'digest_compared_in_function.py': (
@@ -278,7 +306,8 @@ def main():
     print("== ARGO's shapes: containing a digest is not comparing it ==")
     for name in ('argo_length_check.py', 'argo_none_check.py',
                  'argo_self_check.py', 'argo_reused_name.py',
-                 'non_binding_operator.py', 'none_operand.py'):
+                 'non_binding_operator.py', 'none_operand.py',
+                 'default_lambda_param_is_not_the_digest.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -310,7 +339,8 @@ def main():
                  'provenance_only.py', 'digest_compared_via_names.py',
                  'digest_compared_in_function.py',
                  'provenance_only_with_digest.py',
-                 'digest_compared_in_default.py'):
+                 'digest_compared_in_default.py',
+                 'digest_compared_in_default_lambda.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)
