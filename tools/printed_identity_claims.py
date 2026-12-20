@@ -114,6 +114,9 @@ DIGEST_ATTRS = ('hexdigest', 'digest')
 GIT_DIGEST_WORDS = ('hash-object', 'cat-file', 'rev-parse')
 # Comparison shapes that are not `ast.Compare`.
 COMPARE_ATTRS = ('startswith', 'endswith')
+# Operators that can bind a digest to something. `is`/`is not` test identity,
+# and an ordering test on a hex digest binds nothing, so neither counts.
+BINDING_OPS = (ast.Eq, ast.NotEq, ast.In, ast.NotIn)
 
 SUBJECT_TOKENS = ('open(', 'read_text', 'read_bytes', 'subprocess', 'runpy',
                   'import_module', '__import__', 'sys.path.insert', 'os.walk',
@@ -198,17 +201,44 @@ def _carries_digest(node, calls, names):
     return False
 
 
-def _digest_names(tree, calls):
-    """Names that hold a digest value, propagated until nothing new appears.
+SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 
-    `h = sha1(b); d = h.hexdigest(); short = d[:12]` must all count, or a
-    comparison against `short` would read as a comparison of nothing.
+
+def _params(node):
+    """Every parameter name this function binds, so it shadows an outer name."""
+    a = getattr(node, 'args', None)
+    if a is None:
+        return set()
+    out = {p.arg for p in list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)}
+    for extra in (a.vararg, a.kwarg):
+        if extra is not None:
+            out.add(extra.arg)
+    return out
+
+
+def _own_statements(node):
+    """This scope's nodes, NOT descending into a nested function or lambda."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, SCOPES):
+            continue
+        yield child
+        yield from _own_statements(child)
+
+
+def _digest_names(scope, calls, inherited):
+    """Digest-bearing names visible in ONE scope.
+
+    Scoped since 2026-12-21. ARGO (Library card
+    `a-digest-inside-a-comparison-is-not-a-digest-compared-20261221`, from a test
+    of Research #690) showed the name set was file-global, so an unrelated
+    function whose parameter happened to reuse the digest's name made a
+    discarded digest read as compared.
     """
-    names = set()
+    names = set(inherited) - _params(scope) if isinstance(scope, SCOPES) else set(inherited)
     changed = True
     while changed:
         changed = False
-        for node in ast.walk(tree):
+        for node in _own_statements(scope):
             if not isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign,
                                      ast.NamedExpr)):
                 continue
@@ -222,23 +252,78 @@ def _digest_names(tree, calls):
     return names
 
 
-def _digest_compared(tree, calls, names):
-    """Does a digest value reach a comparison inside THIS file?
+def _is_digest_operand(node, calls, names):
+    """Is this expression ITSELF the digest, rather than merely containing it?
+
+    `len(_h)` contains the digest and is not the digest: comparing it to 40
+    proves the string is a hex digest's length, not that it matches a subject.
+    A slice or an index of a digest name still IS the digest value.
+    """
+    while isinstance(node, ast.Subscript):
+        node = node.value
+    if id(node) in calls:
+        return True
+    return isinstance(node, ast.Name) and node.id in names
+
+
+def _binds(left, right, calls, names):
+    """Does comparing these two operands bind the digest to anything?"""
+    if not _is_digest_operand(left, calls, names):
+        return False
+    # `_h == _h` compares the digest with itself and binds nothing.
+    if ast.dump(left) == ast.dump(right):
+        return False
+    # `_h == None` / `_h != None`: existence, not identity of content.
+    if isinstance(right, ast.Constant) and right.value is None:
+        return False
+    return True
+
+
+def _compared_in_scope(scope, calls, names):
+    for node in _own_statements(scope):
+        if isinstance(node, ast.Compare):
+            operands = [node.left] + list(node.comparators)
+            for op, i in zip(node.ops, range(len(node.ops))):
+                if not isinstance(op, BINDING_OPS):
+                    continue
+                a, b = operands[i], operands[i + 1]
+                if _binds(a, b, calls, names) or _binds(b, a, calls, names):
+                    return True
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+              and node.func.attr in COMPARE_ATTRS and node.args):
+            recv, arg = node.func.value, node.args[0]
+            if _binds(recv, arg, calls, names) or _binds(arg, recv, calls, names):
+                return True
+    return False
+
+
+def _digest_compared(tree, calls):
+    """Does a digest value reach a BINDING comparison inside THIS file?
+
+    Binding means all of: the digest is a direct operand (not nested inside a
+    call), the other operand is a different expression and not None, and the
+    operator tests equality or membership rather than identity. ARGO's four
+    shapes -- `len(_h) == 40`, `_h is not None`, `_h == _h`, and a reused name
+    in an unrelated function -- each failed one of those and each used to read
+    as compared.
 
     BOUNDED: only this file's AST. A digest compared inside a helper module or
     a subprocess is invisible here and reports as uncompared.
     """
     if not calls:
         return False
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Compare):
-            if _carries_digest(node, calls, names):
-                return True
-        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-              and node.func.attr in COMPARE_ATTRS):
-            if _carries_digest(node, calls, names):
-                return True
-    return False
+
+    def walk(scope, inherited):
+        names = _digest_names(scope, calls, inherited)
+        if _compared_in_scope(scope, calls, names):
+            return True
+        for node in ast.walk(scope):
+            if isinstance(node, SCOPES) and node is not scope:
+                if walk(node, names):
+                    return True
+        return False
+
+    return walk(tree, set())
 
 
 def classify(source):
@@ -252,8 +337,7 @@ def classify(source):
     all_ids = set(HEX40.findall(source))
     documented = all_ids - printed
     calls = _digest_calls(tree)
-    names = _digest_names(tree, calls)
-    compared = _digest_compared(tree, calls, names)
+    compared = _digest_compared(tree, calls)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
     return sorted(printed), sorted(documented), bool(calls), compared, reads
 

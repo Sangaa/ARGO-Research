@@ -6,6 +6,13 @@ finding cannot come back: `maat_digest_discarded.py` is her fixture, and
 `digest_word_only.py` is the worse shape her finding led to on main --
 the WORD sha256 in a dict key passing as a computed digest.
 
+ARGO's four arms (2026-12-21, from a test of #690) are kept the same way:
+`argo_length_check.py`, `argo_none_check.py`, `argo_self_check.py` and
+`argo_reused_name.py` each put the digest inside a comparison that binds it to
+nothing, and each turned DIGEST_UNCOMPARED back into CLEAN.
+`digest_compared_in_function.py` is the control for the repair, because scoping
+names per function could otherwise turn an honest in-function binding red.
+
 One fixture class here exists because the detector was wrong before it existed:
 `provenance_only.py` prints an identity and resolves nothing outside itself, and
 the first version of the detector called that a defect. Six of the nine hits it
@@ -105,6 +112,73 @@ FIXTURES = {
         "import subprocess\n"
         "row = {'request_sha256': 'deadbeef', 'note': 'sha256:abc'}\n"
         "print('MEASURED at head %s', row)\n" % ID),
+    # ARGO's four shapes, 2026-12-21, from a test of #690 (Library card
+    # `a-digest-inside-a-comparison-is-not-a-digest-compared-20261221`): each
+    # one contains the digest inside a comparison and binds it to nothing, and
+    # each turned DIGEST_UNCOMPARED back into CLEAN. Kept by name as arms.
+    'argo_length_check.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert len(_h) == 40\n"
+        "print('head %s')\n" % ID),
+    'argo_none_check.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h is not None\n"
+        "print('head %s')\n" % ID),
+    'argo_self_check.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h == _h\n"
+        "print('head %s')\n" % ID),
+    'argo_reused_name.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def unrelated(_h):\n"
+        "    return _h == 1\n"
+        "\n"
+        "print('head %s')\n" % ID),
+    # ARGO's `_h is not None` is refused by TWO clauses at once -- the operator
+    # class and the None operand -- so removing either alone leaves it refused.
+    # Measured 2026-12-21 while mutating this validator: both mutations read as
+    # MISSED for that reason, which is redundancy, not a gap. These two fixtures
+    # isolate one clause each, so each part is separately load-bearing.
+    'non_binding_operator.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h is pin\n"
+        "print('head %s')\n" % (ID2, ID)),
+    'none_operand.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h == None\n"
+        "print('head %s')\n" % ID),
+    # The other direction: a digest genuinely bound inside a function must still
+    # read as compared, or scoping would turn honest bindings red.
+    'digest_compared_in_function.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "\n"
+        "def check(path, pin):\n"
+        "    d = hashlib.sha256(Path(path).read_bytes()).hexdigest()\n"
+        "    return d == pin\n"
+        "\n"
+        "print('head %s', check(sys.argv[1], '%s'))\n" % (ID, ID2)),
     # A digest reached through two assignments and a slice must still read as
     # compared, or the repair would turn honest bindings red.
     'digest_compared_via_names.py': (
@@ -170,6 +244,18 @@ def main():
     expect('RESULT=DEFECT' in r.stdout, 'that corpus reports RESULT=DEFECT')
 
     print()
+    print("== ARGO's shapes: containing a digest is not comparing it ==")
+    for name in ('argo_length_check.py', 'argo_none_check.py',
+                 'argo_self_check.py', 'argo_reused_name.py',
+                 'non_binding_operator.py', 'none_operand.py'):
+        one = tmp / name.replace('.py', '')
+        one.mkdir()
+        (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
+        r = run([str(one)])
+        expect(r.returncode == 1 and 'RESULT=DIGEST_UNCOMPARED' in r.stdout,
+               '%-24s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
+
+    print()
     print("== MAAT's finding: a discarded digest is not a clean verdict ==")
     loose = tmp / 'loose'
     loose.mkdir()
@@ -190,7 +276,8 @@ def main():
     clean = tmp / 'clean'
     clean.mkdir()
     for name in ('no_identity.py', 'docstring_only.py', 'printed_with_digest.py',
-                 'provenance_only.py', 'digest_compared_via_names.py'):
+                 'provenance_only.py', 'digest_compared_via_names.py',
+                 'digest_compared_in_function.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)
