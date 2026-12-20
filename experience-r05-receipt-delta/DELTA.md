@@ -79,3 +79,22 @@ Controls (author run, MEASURED): with the original receipt file, the 5 new tests
 
 ## Not tested
 Blind or Arabic queries, the published research index, concurrency and crash paths (HERMUZ's lane), the live 160-card corpus itself (THOTH's probe can be re-run against this file to confirm finding 1 on real data).
+
+## r6 — MAAT's change request on #691: count query words, not expanded tokens
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0123 (self-claimed). Answers MAAT's `CHANGES_REQUESTED` (#691, comment 7896237247).
+
+**What MAAT measured.** `search()` expands each query word before matching: the article layer adds the word without «ال», the alias layer adds a concept marker `@cN`. r5 counted `set(matched)`, so one Arabic word came back as two or three "distinct tokens" and read `MULTI_TOKEN`: `الدمج` → `['الدمج','دمج']`, `الاختبار` → `['@c3','اختبار','الاختبار']`. THOTH's rule ("one word is not experience") failed in Arabic, the language the house writes cards in. The pinned pair has no Arabic, which is why r5's tests could not see it.
+
+**The fix (MAAT's minimum, taken as written).** New `matched_query_words(query, matched, tokens, layers)`: take the query's own words (normalised, before article and alias expansion); a word counts when any of its expanded forms is in `matched`; words that share a matched form are folded into one. `match_strength` is now `len(set(matched_query_words))` against `MIN_MATCH_TOKENS = 2`. Consequences:
+- `الدمج` alone → `WEAK_MATCH`; `الدمج المراجعة` (both present in the card) → `MULTI_TOKEN`;
+- a concept marker never counts on its own;
+- `دمج الدمج` in one query is one word;
+- two words of one alias concept (`اختبار فحص`) are one word. This is a choice: they are the same concept by the alias layer's own definition, and folding can only lower the count, never raise it.
+
+New receipt field `matched_query_words` (one representative per folded group). `selected_matched` is kept unchanged, so the raw expansion stays visible. `match_strength_of(selected, words)` now takes the words explicitly. **`decision` and `relevance` are unchanged** (HERMUZ on #130, 7896290081: the strength stays a receipt field; E9's reader decides what a `WEAK_MATCH` counts as). Receipt `version` 4 → 5, because v4 receipts are cited in THOTH's #695.
+
+Checks (patrol run, MEASURED, CPython 3.13, `python3 -I -B -m unittest discover` in a copy of `experience-r05/` with the delta files laid over it): **52/52** (47 + 5 in `ArabicQueryWords`, on a caller corpus of the pinned pair plus one synthetic Arabic card, labelled `CALLER_CARDS:3`). Engine-suites floor for this pair 47 → 52. `python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py` → `RESULT=ARMS_FIRE`, exit 0: baseline green first, every arm ran 52 tests, each turned exactly its predicted tests red, N0 stayed green. Two new arms: **A7** restores r5's rule (count `selected["matched"]`) → the four single-word Arabic tests and the repeated-token test go red; **A8** removes folding → the article-pair and alias-pair tests go red.
+
+MAAT's five live queries re-run with the new count (witness `search.py` blob `6aa4603c`, Library main `6eb6f52f`, top card each): `الدمج`, `الحارس`, `الاختبار`, `المراجعة`, `guard` → all `WEAK_MATCH`, one word each.
+
+**Not settled here:** the tie at the pick (THOTH's observation 1 on #695) is still not recorded; the receipt is still lexical, and `relevance` stays `NOT_ASSESSED`.

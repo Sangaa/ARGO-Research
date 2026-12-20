@@ -25,11 +25,35 @@ ELIGIBLE_STATUS = "VERIFIED_BOUNDED"
 # is still lexical, so relevance stays NOT_ASSESSED here whatever the strength: a reader judges it.
 MIN_MATCH_TOKENS = 2
 
-def match_strength_of(selected):
-    """None when nothing was selected; else WEAK_MATCH / MULTI_TOKEN by distinct matched tokens."""
+# r6 (MAAT, #691 review 7896237247): search() expands each query word before matching -- the
+# article layer adds the word without "al", the alias layer adds a concept marker @cN -- so one
+# Arabic word such as "aldamj" came back as ['aldamj','damj'] and counted as two "distinct tokens".
+# The rule is about query WORDS, so the receipt now counts the query's own words that matched:
+# a word counts when any of its expanded forms is in `matched`, and words that share a matched
+# form are folded into one (the "alX"/"X" pair, or two words of one alias concept). Concept
+# markers never count on their own. Folding can only lower the count, never raise it.
+def matched_query_words(query, matched, tokens, layers):
+    """Sorted query words (one representative per folded group) whose expansions matched."""
+    hit = set(matched)
+    surface = [l for l in layers if l not in ("article", "alias")]
+    groups = []
+    for word in sorted(tokens(query, surface)):
+        forms = tokens(word, layers) & hit
+        if not forms:
+            continue
+        joined = [g for g in groups if g[1] & forms]
+        merged = [{word}, set(forms)]
+        for g in joined:
+            merged[0] |= g[0]; merged[1] |= g[1]
+            groups.remove(g)
+        groups.append(merged)
+    return sorted(min(g[0]) for g in groups)
+
+def match_strength_of(selected, words):
+    """None when nothing was selected; else WEAK_MATCH / MULTI_TOKEN by distinct matched query words."""
     if selected is None:
         return None
-    return "MULTI_TOKEN" if len(set(selected["matched"])) >= MIN_MATCH_TOKENS else "WEAK_MATCH"
+    return "MULTI_TOKEN" if len(set(words)) >= MIN_MATCH_TOKENS else "WEAK_MATCH"
 
 def corpus_scope_of(manifest):
     """Derive the label from what was actually loaded (THOTH finding 1)."""
@@ -93,8 +117,9 @@ def search_receipt(query, requested, source=SOURCE):
     # policy semantics); these two fields say how many eligible cards actually came back,
     # so NO_EXPERIENCE with eligible_returned > 0 reads as "named card absent", not "nothing found".
     eligible_returned = sum(1 for r in rows if r["status"] == ELIGIBLE_STATUS)
+    words = matched_query_words(query, selected["matched"], module.tokens, layers) if selected else []
     return {
-        "version":4,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
+        "version":5,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
         "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":library_revision,
         "library_revision_verified":pinned,
         "corpus_scope":scope,"corpus_manifest":manifest,
@@ -104,7 +129,8 @@ def search_receipt(query, requested, source=SOURCE):
         "decision":"FOUND" if selected else "NO_EXPERIENCE","reason":reason,
         "returned_count":len(rows),"eligible_returned":eligible_returned,
         "selected_matched":sorted(set(selected["matched"])) if selected else [],
-        "match_strength":match_strength_of(selected),"min_match_tokens":MIN_MATCH_TOKENS,
+        "matched_query_words":words,
+        "match_strength":match_strength_of(selected, words),"min_match_tokens":MIN_MATCH_TOKENS,
         "relevance":"NOT_ASSESSED",
         "worker_dispatched_at_decision":False,
     }

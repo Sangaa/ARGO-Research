@@ -70,10 +70,11 @@ class MatchStrength(unittest.TestCase):
         r = L.search_receipt('guard', HIT)
         self.assertEqual(r['decision'], 'FOUND')                  # engine semantics unchanged
         self.assertEqual(r['selected_matched'], ['guard'])
+        self.assertEqual(r['matched_query_words'], ['guard'])
         self.assertEqual(r['match_strength'], 'WEAK_MATCH')
         self.assertEqual(r['min_match_tokens'], 2)
         self.assertEqual(r['relevance'], 'NOT_ASSESSED')
-        self.assertEqual(r['version'], 4)
+        self.assertEqual(r['version'], 5)
 
     def test_two_tokens_is_the_boundary(self):
         r = L.search_receipt('coercion guard', HIT)
@@ -93,9 +94,64 @@ class MatchStrength(unittest.TestCase):
         self.assertEqual(r['relevance'], 'NOT_ASSESSED')
 
     def test_repeated_token_counts_once(self):
-        self.assertEqual(L.match_strength_of({'matched': ['log', 'log']}), 'WEAK_MATCH')
-        self.assertEqual(L.match_strength_of({'matched': ['log', 'order']}), 'MULTI_TOKEN')
-        self.assertIsNone(L.match_strength_of(None))
+        sel = {'matched': ['log']}
+        self.assertEqual(L.match_strength_of(sel, ['log', 'log']), 'WEAK_MATCH')
+        self.assertEqual(L.match_strength_of(sel, ['log', 'order']), 'MULTI_TOKEN')
+        self.assertIsNone(L.match_strength_of(None, ['log', 'order']))
+
+class ArabicQueryWords(unittest.TestCase):
+    """r6, MAAT's review of #691 (7896237247): one Arabic word with the article came back as
+    ['الدمج','دمج'] (article layer) or with '@c3' (alias layer) and counted MULTI_TOKEN. The
+    rule counts query words, so each case below is one word, or two, whatever the expansion.
+    The pinned pair has no Arabic, so a caller corpus with one synthetic card is used, as
+    THOTH's and MAAT's probes did; its label is CALLER_CARDS, never the pinned pair."""
+    CARD = 'argo-r6-arabic-word-count-fixture-20261221'
+    def setUp(self):
+        self.saved = dict(L.CARD_BLOBS)
+        self.addCleanup(lambda: (L.CARD_BLOBS.clear(), L.CARD_BLOBS.update(self.saved)))
+        self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
+        shutil.copytree(L.SOURCE, self.tmp / 'src'); self.src = self.tmp / 'src'
+        card = {'id': self.CARD, 'status': 'VERIFIED_BOUNDED',
+                'mechanisms': ['الدمج', 'دمج', 'المراجعة', 'مراجعة', 'الاختبار', 'اختبار'],
+                'title': 'بطاقة اختبار لعد الكلمات', 'problem': 'x', 'failure': 'x',
+                'correction': 'x', 'transfer': 'x'}
+        raw = json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n'
+        (self.src / 'cards' / (self.CARD + '.json')).write_bytes(raw)
+        L.CARD_BLOBS[self.CARD] = L.git_blob(raw)
+
+    def receipt(self, query):
+        r = L.search_receipt(query, self.CARD, source=self.src)
+        self.assertEqual((r['decision'], r['corpus_scope']), ('FOUND', 'CALLER_CARDS:3'))
+        self.assertEqual(r['relevance'], 'NOT_ASSESSED')
+        return r
+
+    def test_one_word_with_article_is_weak(self):
+        r = self.receipt('الدمج')
+        self.assertEqual(r['selected_matched'], ['الدمج', 'دمج'])   # MAAT's expansion, still recorded
+        self.assertEqual(r['matched_query_words'], ['الدمج'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+
+    def test_two_words_with_article_are_multi(self):
+        r = self.receipt('الدمج المراجعة')
+        self.assertEqual(r['matched_query_words'], ['الدمج', 'المراجعة'])
+        self.assertEqual(r['match_strength'], 'MULTI_TOKEN')
+
+    def test_concept_marker_never_counts_on_its_own(self):
+        r = self.receipt('الاختبار')
+        self.assertIn('@c3', r['selected_matched'])
+        self.assertEqual(r['matched_query_words'], ['الاختبار'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+
+    def test_article_pair_inside_the_query_folds_to_one_word(self):
+        r = self.receipt('دمج الدمج')
+        self.assertEqual(r['matched_query_words'], ['الدمج'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+
+    def test_two_words_of_one_alias_concept_fold_to_one(self):
+        # فحص is not in the card; it reaches it only through the shared concept @c3.
+        r = self.receipt('اختبار فحص')
+        self.assertEqual(r['matched_query_words'], ['اختبار'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
 
 class GuardParts(unittest.TestCase):
     """HERMUZ on #597 (7841117596): 7 of 8 guard parts in search_receipt() could be removed with
