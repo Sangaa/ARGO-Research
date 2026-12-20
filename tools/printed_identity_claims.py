@@ -234,32 +234,90 @@ def _enclosing_evaluated(scope):
     return out
 
 
+def _body_children(node):
+    """A node's children that belong to the scope's own body.
+
+    A function's `arguments` node is excluded when `node` is itself a scope: its
+    defaults were evaluated by the scope AROUND it, and that scope has already
+    read them. Re-reading them here would resolve them against this function's
+    own parameters, which is the first half of the mistake the Codex reviewer
+    found on #696 (comment 4995479452).
+
+    This exclusion is REDUNDANT with `_child_scopes` walking those defaults from
+    the parent, and it is kept for correctness, not for effect: measured
+    2026-12-21, removing it changes no verdict on either #696 shape and no label
+    across the 383-file population, because the extra read it allows is strictly
+    more restrictive and the results are ORed. It therefore has no arm, and the
+    probe says so rather than claiming one.
+    """
+    args = getattr(node, 'args', None) if isinstance(node, SCOPES) else None
+    for child in ast.iter_child_nodes(node):
+        if args is not None and child is args:
+            continue
+        yield child
+
+
+def _expression_here(part):
+    """An enclosing-evaluated expression's nodes, stopping at a scope boundary.
+
+    A lambda written inside a default is evaluated in the enclosing scope, but
+    its BODY is the lambda's own scope and its parameters shadow. Scanning the
+    body here with enclosing names made `def check(cb=lambda d: d == pin)` read
+    as a binding of the module's `d` -- a false CLEAN, the second half of the
+    same mistake (Codex on #696, comment 4995479448).
+    """
+    if isinstance(part, SCOPES):
+        # The expression IS a lambda. Its body is its own scope; only the
+        # defaults of ITS parameters are evaluated out here.
+        for own in _enclosing_evaluated(part):
+            yield from _expression_here(own)
+        return
+    yield part
+    for child in ast.iter_child_nodes(part):
+        yield from _expression_here(child)
+
+
 def _own_statements(node):
     """This scope's nodes, NOT descending into a nested function or lambda."""
-    for child in ast.iter_child_nodes(node):
+    for child in _body_children(node):
         if isinstance(child, SCOPES):
             for part in _enclosing_evaluated(child):
-                yield part
-                yield from _own_statements(part)
+                yield from _expression_here(part)
             continue
         yield child
         yield from _own_statements(child)
 
 
 def _child_scopes(scope):
-    """Immediate lexical child scopes, each reached once.
+    """Lexical child scopes of THIS scope, each reached once.
 
-    `ast.walk` returns every descendant function, so recursing over it visits a
-    chain of nested functions once per ancestor: measured on #694's head, a file
-    with 16 nested functions took 0.749s against 0.037s at 4, doubling per
-    level. Reported by the Codex reviewer on #694 (comment 4995411511).
+    Two kinds, and conflating them was the #696 defect:
+      * a scope in the body -- its own names shadow, parent is this scope;
+      * a scope inside a nested def's defaults or decorators -- those run HERE,
+        so its parent is this scope too, not the def it is attached to.
+
+    `ast.walk` is not used: it returns every descendant function, so recursing
+    over it visited a chain of nested functions once per ancestor. Measured on
+    #694's head, 16 nested functions took 0.749s against 0.037s at 4, doubling
+    per level (Codex on #694, comment 4995411511).
     """
     found = []
 
+    def in_expression(part):
+        for sub in ast.iter_child_nodes(part):
+            if isinstance(sub, SCOPES):
+                found.append(sub)
+            else:
+                in_expression(sub)
+        if isinstance(part, SCOPES):
+            found.append(part)
+
     def visit(node):
-        for child in ast.iter_child_nodes(node):
+        for child in _body_children(node):
             if isinstance(child, SCOPES):
                 found.append(child)
+                for part in _enclosing_evaluated(child):
+                    in_expression(part)
             else:
                 visit(child)
 
