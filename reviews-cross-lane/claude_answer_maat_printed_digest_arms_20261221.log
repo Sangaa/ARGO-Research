@@ -1,0 +1,9 @@
+BASELINE ok     rc=0 in the same layout the mutations use
+compared_ignored         FIRED  rc=1 | MAAT's discarded digest reads as compared again
+verdict_word             FIRED  rc=1 | the verdict says CLEAN over the proxy again
+uncompared_not_counted   FIRED  rc=1 | a discarded digest exits 0 again
+word_is_a_digest         FIRED  rc=1 | the word sha256 in a dict key passes as a computed digest again
+names_not_propagated     FIRED  rc=1 | a digest compared through two assignments reads as uncompared
+RESTORED ok     rc=0 (every mutation was put back)
+ARMS 5 fired of 5
+RESULT=ARMS_FIRE

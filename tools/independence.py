@@ -78,8 +78,18 @@ def independence(observer, subject, **dims):
     if bad:
         raise ProvenanceError('unknown dimension(s): %s' % ', '.join(sorted(bad)))
 
+    # Case-insensitive since 2026-12-21. MAAT found the same defect in
+    # `self_observation.classify` on 2026-12-18 (Research #561, family-B tool
+    # test) and it was repaired there; this sibling kept the case-sensitive
+    # test, so `independence('Maat', 'MAAT', <all five True>)` returned
+    # ceiling=MEASURED, "independent on all five dimensions" -- a seat scored as
+    # fully independent of itself. Measured on main 67d62bfb4e2a, 2026-12-21.
+    # `weigh()` was not returning a wrong class, because `classify()` in front
+    # of it caps the record at SELF_REPORTED; the wrong value was in `ceiling`
+    # and in every direct call to `independence()`. Half a fix is the shape this
+    # house keeps finding, so the two tests now agree by construction.
     same_name = (isinstance(observer, str) and isinstance(subject, str)
-                 and observer.strip() == subject.strip())
+                 and observer.strip().casefold() == subject.strip().casefold())
     if same_name:
         ceiling, why = SELF_REPORTED, 'the observer and the subject are the same component'
     elif dims.get('verification') is False:

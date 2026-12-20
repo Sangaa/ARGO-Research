@@ -30,10 +30,15 @@ WHAT IT CHECKS, and the honest shape of each answer:
                       concatenation or a `%`/`.format` template is caught too.
                       A token in a docstring or a comment is NOT a printed one.
   * `documented_ids`- 40-hex tokens anywhere else in the source.
-  * `digest_present`- whether the file computes a content digest at all
-                      (`hashlib`, `sha1`/`sha256`/`blake2`, or a subprocess
-                      string naming `git hash-object` / `cat-file` /
-                      `rev-parse`).
+  * `digest_computed`- whether the file COMPUTES a content digest, decided
+                      through the AST: a call to `hashlib.<algo>(...)`,
+                      `hashlib.new(...)`, a bare `sha1(...)`/`sha256(...)` name,
+                      a `.hexdigest()`/`.digest()` call, or a subprocess whose
+                      argv names `git hash-object` / `cat-file` / `rev-parse`.
+  * `digest_compared`- whether a computed digest's VALUE reaches a comparison
+                      in this file: the digest expression, or a name assigned
+                      from it, inside a `Compare` node or a
+                      `.startswith(...)`/`.endswith(...)` call.
   * `reads_subject` - whether the file resolves anything outside itself at all:
                       `open`, `read_text`/`read_bytes`, `subprocess`, `runpy`,
                       `import_module`, `sys.path.insert`, `os.walk`, `glob`.
@@ -50,12 +55,37 @@ defect. The DEFECT class needs all three: an identity published, no digest
 computed, and a subject resolved from outside the file whose content decides
 the verdict.
 
-`digest_present` is a PROXY and is reported as one. It establishes that the
-file computes some digest; it does NOT establish that the digest is compared
-against the printed identifier, or that the comparison gates the verdict. A
-file it marks `*_WITH_DIGEST` still needs a human to read the binding. The
-class this tool reports as a DEFECT is the other one: a printed identifier in a
-file that computes no digest at all, where no such binding can exist.
+WHAT MAAT BROKE, 2026-12-18, and what this file now does about it. MAAT's
+family-B tool test (`reviews-cross-lane/MAAT_TOOLTEST_B_CLAIM_PROVENANCE_2026-12-18.md`,
+fixture `pic/digest_discarded` in `maat_tooltest_b_probe.py`) added one line to
+a certificate that prints an unchecked head --
+`_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()` -- and the
+verdict went from `RESULT=DEFECT` to `RESULT=CLEAN`, exit 0. The digest is
+computed and thrown away; nothing binds the printed head to the bytes read. Her
+words: `RESULT=CLEAN` over a proxy is a stronger word than the evidence carries.
+
+Measuring that finding on main `67d62bfb4e2a` (2026-12-20) found it is worse
+than her fixture. `digest_present` was a substring scan over the lowercased
+source, so the WORD sha256 anywhere -- a docstring, a dict key, a fixture
+literal -- satisfied it. Two files in `reviews-cross-lane/` were labelled
+`PRINTED_WITH_DIGEST` on that basis and compute no digest at all:
+`claude_break_425_effect_proof_20261216.py` (the dict key `'request_sha256'`)
+and `claude_rev_405_tag_guard_20261216.py` (the literal `'sha256:abc'`). Both
+are CLAUDE's own probes, and both were reported clean.
+
+So `digest_computed` is now decided through the AST, and a second fact is
+decided beside it: whether that digest's value reaches a comparison. A printed
+identity in a file that computes no digest, or computes one it never compares,
+has no path by which it can be wrong -- the same property, reported as two
+classes because the reader's next step differs.
+
+`digest_compared` is BOUNDED, and is reported as one. It traces comparisons
+only inside this file's own AST. A file that hands its digest to a helper
+module, or compares it inside a subprocess, binds correctly and is flagged here
+anyway; the answer to a `PRINTED_DIGEST_UNCOMPARED` row is to read the file,
+not to assume a defect. `PRINTED_WITH_DIGEST` is still a proxy in the other
+direction: a comparison exists, but this tool does not establish that it
+compares the digest to the PRINTED identifier, nor that it gates the verdict.
 
 THE STANDING RULE IT OBEYS. A verdict needs something to have been read.
 Nothing scanned, a named root that contributed no file, or a file that will not
@@ -64,7 +94,8 @@ claimed over a population that was not fully read.
 
     python3 -I tools/printed_identity_claims.py <path> [<path> ...]
 
-Exit 0 clean, 1 at least one PRINTED_UNCHECKED, 2 UNVERIFIED.
+Exit 0 clean, 1 at least one PRINTED_UNCHECKED or PRINTED_DIGEST_UNCOMPARED,
+2 UNVERIFIED.
 """
 import ast
 import os
@@ -74,9 +105,15 @@ import sys
 
 HEX40 = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])')
 
-DIGEST_TOKENS = ('hashlib', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512',
-                 'blake2b', 'blake2s', 'md5', 'hash-object', 'hash_object',
-                 'cat-file', 'rev-parse')
+# A digest is COMPUTED by a call, not by a word appearing in the source. These
+# are the call names that compute one; `new` counts only as `hashlib.new`.
+HASH_NAMES = ('md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512',
+              'sha3_224', 'sha3_256', 'sha3_384', 'sha3_512',
+              'blake2b', 'blake2s', 'shake_128', 'shake_256')
+DIGEST_ATTRS = ('hexdigest', 'digest')
+GIT_DIGEST_WORDS = ('hash-object', 'cat-file', 'rev-parse')
+# Comparison shapes that are not `ast.Compare`.
+COMPARE_ATTRS = ('startswith', 'endswith')
 
 SUBJECT_TOKENS = ('open(', 'read_text', 'read_bytes', 'subprocess', 'runpy',
                   'import_module', '__import__', 'sys.path.insert', 'os.walk',
@@ -85,6 +122,7 @@ SUBJECT_TOKENS = ('open(', 'read_text', 'read_bytes', 'subprocess', 'runpy',
 PRINTED_UNCHECKED = 'PRINTED_UNCHECKED'
 PRINTED_PROVENANCE_ONLY = 'PRINTED_PROVENANCE_ONLY'
 PRINTED_WITH_DIGEST = 'PRINTED_WITH_DIGEST'
+PRINTED_DIGEST_UNCOMPARED = 'PRINTED_DIGEST_UNCOMPARED'
 DOCUMENTED_UNCHECKED = 'DOCUMENTED_UNCHECKED'
 DOCUMENTED_WITH_DIGEST = 'DOCUMENTED_WITH_DIGEST'
 NO_ID = 'NO_ID'
@@ -109,8 +147,102 @@ def _is_print(call):
     return False
 
 
+def _is_digest_call(call):
+    """Does this call COMPUTE a digest? Decided on the call, not on a word."""
+    f = call.func
+    if isinstance(f, ast.Attribute):
+        if f.attr in HASH_NAMES or f.attr in DIGEST_ATTRS:
+            return True
+        if f.attr == 'new' and isinstance(f.value, ast.Name) and f.value.id == 'hashlib':
+            return True
+    elif isinstance(f, ast.Name) and f.id in HASH_NAMES:
+        return True
+    # `subprocess.run(['git', 'hash-object', ...])` computes one out of process.
+    for s in _string_constants(call):
+        if any(w in s for w in GIT_DIGEST_WORDS):
+            return True
+    return False
+
+
+def _digest_calls(tree):
+    """The AST nodes whose value IS a computed digest."""
+    return {id(n) for n in ast.walk(tree)
+            if isinstance(n, ast.Call) and _is_digest_call(n)}
+
+
+def _assigned_names(node):
+    """Names this statement binds, for the simple target shapes."""
+    out = []
+    targets = []
+    if isinstance(node, ast.Assign):
+        targets = node.targets
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+        targets = [node.target]
+    elif isinstance(node, ast.NamedExpr):
+        targets = [node.target]
+    for t in targets:
+        if isinstance(t, ast.Name):
+            out.append(t.id)
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            out.extend(e.id for e in t.elts if isinstance(e, ast.Name))
+    return out
+
+
+def _carries_digest(node, calls, names):
+    """Does this subtree hold a digest call, or a name assigned from one?"""
+    for sub in ast.walk(node):
+        if id(sub) in calls:
+            return True
+        if isinstance(sub, ast.Name) and sub.id in names:
+            return True
+    return False
+
+
+def _digest_names(tree, calls):
+    """Names that hold a digest value, propagated until nothing new appears.
+
+    `h = sha1(b); d = h.hexdigest(); short = d[:12]` must all count, or a
+    comparison against `short` would read as a comparison of nothing.
+    """
+    names = set()
+    changed = True
+    while changed:
+        changed = False
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign,
+                                     ast.NamedExpr)):
+                continue
+            value = getattr(node, 'value', None)
+            if value is None or not _carries_digest(value, calls, names):
+                continue
+            for name in _assigned_names(node):
+                if name not in names:
+                    names.add(name)
+                    changed = True
+    return names
+
+
+def _digest_compared(tree, calls, names):
+    """Does a digest value reach a comparison inside THIS file?
+
+    BOUNDED: only this file's AST. A digest compared inside a helper module or
+    a subprocess is invisible here and reports as uncompared.
+    """
+    if not calls:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare):
+            if _carries_digest(node, calls, names):
+                return True
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+              and node.func.attr in COMPARE_ATTRS):
+            if _carries_digest(node, calls, names):
+                return True
+    return False
+
+
 def classify(source):
-    """Return (printed_ids, documented_ids, digest_present) for one source."""
+    """Return (printed, documented, digest_computed, digest_compared, reads)."""
     tree = ast.parse(source)
     printed = set()
     for node in ast.walk(tree):
@@ -119,16 +251,17 @@ def classify(source):
                 printed.update(HEX40.findall(s))
     all_ids = set(HEX40.findall(source))
     documented = all_ids - printed
-    low = source.lower()
-    digest = any(tok in low for tok in DIGEST_TOKENS)
+    calls = _digest_calls(tree)
+    names = _digest_names(tree, calls)
+    compared = _digest_compared(tree, calls, names)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
-    return sorted(printed), sorted(documented), digest, reads
+    return sorted(printed), sorted(documented), bool(calls), compared, reads
 
 
-def label(printed, documented, digest, reads):
+def label(printed, documented, digest, compared, reads):
     if printed:
         if digest:
-            return PRINTED_WITH_DIGEST
+            return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED
         return PRINTED_UNCHECKED if reads else PRINTED_PROVENANCE_ONLY
     if documented:
         return DOCUMENTED_WITH_DIGEST if digest else DOCUMENTED_UNCHECKED
@@ -179,11 +312,11 @@ def main(argv):
             unparsed.append('%s: unreadable (%s)' % (f, exc.__class__.__name__))
             continue
         try:
-            printed, documented, digest, reads = classify(src)
+            printed, documented, digest, compared, reads = classify(src)
         except SyntaxError as exc:
             unparsed.append('%s: will not parse (line %s)' % (f, exc.lineno))
             continue
-        rows.append((f, label(printed, documented, digest, reads),
+        rows.append((f, label(printed, documented, digest, compared, reads),
                      printed, documented, digest))
 
     if not files:
@@ -202,7 +335,8 @@ def main(argv):
         counts[lab] = counts.get(lab, 0) + 1
     print()
     print('SCANNED %d file(s) over %d root(s)' % (len(rows), len(roots)))
-    for lab in (PRINTED_UNCHECKED, PRINTED_PROVENANCE_ONLY, PRINTED_WITH_DIGEST,
+    for lab in (PRINTED_UNCHECKED, PRINTED_DIGEST_UNCOMPARED,
+                PRINTED_PROVENANCE_ONLY, PRINTED_WITH_DIGEST,
                 DOCUMENTED_UNCHECKED, DOCUMENTED_WITH_DIGEST, NO_ID):
         print('  %-24s %d' % (lab, counts.get(lab, 0)))
 
@@ -216,19 +350,36 @@ def main(argv):
         return 2
 
     bad = counts.get(PRINTED_UNCHECKED, 0)
+    loose = counts.get(PRINTED_DIGEST_UNCOMPARED, 0)
     print()
-    print('RESULT=%s' % ('DEFECT' if bad else 'CLEAN'))
+    if bad:
+        verdict = 'DEFECT'
+    elif loose:
+        # MAAT, 2026-12-18: `RESULT=CLEAN` over a proxy is a stronger word than
+        # the evidence carries. Her suggested name was CLEAN_WITH_PROXY; her own
+        # arm tests `not startswith('RESULT=CLEAN')`, which that name still
+        # passes, so the word here is one her arm can tell apart.
+        verdict = 'DIGEST_UNCOMPARED'
+    else:
+        verdict = 'CLEAN'
+    print('RESULT=%s' % verdict)
     if bad:
         print('  %d file(s) print a 40-hex identity, resolve a subject from' % bad)
         print('  outside themselves, and compute no digest of it, so the identity')
         print('  they publish has no path by which it can be wrong.')
-    print('PROXY: PRINTED_WITH_DIGEST means a digest is computed somewhere in')
-    print('  the file. It is NOT a claim that the digest is compared against the')
-    print('  printed identifier, nor that the comparison gates the verdict.')
+    if loose:
+        print('  %d file(s) print a 40-hex identity and compute a digest whose' % loose)
+        print('  value this file never compares to anything, so the identity they')
+        print('  publish has no path by which it can be wrong either. Read each')
+        print('  one: a digest bound in a helper module or a subprocess is')
+        print('  invisible to this check and lands here too.')
+    print('PROXY: PRINTED_WITH_DIGEST means a computed digest reaches a')
+    print('  comparison in this file. It is NOT a claim that the comparison is')
+    print('  against the printed identifier, nor that it gates the verdict.')
     print('PROXY: PRINTED_PROVENANCE_ONLY means no subject-resolving token was')
     print('  found, so the printed identity describes where the file came from')
     print('  rather than what the run read. Read the file before trusting that.')
-    return 1 if bad else 0
+    return 1 if (bad or loose) else 0
 
 
 if __name__ == '__main__':
