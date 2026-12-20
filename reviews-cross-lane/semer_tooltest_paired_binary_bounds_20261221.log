@@ -1,0 +1,24 @@
+KILLED  _require_int | type(value) is not int or value < minimum -> value < minimum
+KILLED  _require_int | type(value) is not int or value < minimum -> type(value) is not int
+SURVIVED _require_population_id | not value.strip() -> not value
+KILLED  marginal_bounds | if n_a != n_b: -> if False:
+KILLED  marginal_bounds | if id_a != id_b: -> if False:
+SURVIVED marginal_bounds | if a > n or b > n: -> if b > n:
+SURVIVED marginal_bounds | if a > n or b > n: -> if a > n:
+KILLED  marginal_bounds | overlap_min = max(0, a + b - n) -> overlap_min = a + b - n
+KILLED  marginal_bounds | overlap_min = max(0, a + b - n) -> overlap_min = 0
+KILLED  paired_counts | if set(a_by_id) != set(b_by_id): -> if len(a_by_id) != len(b_by_id):
+KILLED  paired_counts | if not a_by_id: -> if False:
+KILLED  paired_counts | value not in (0, 1) -> False
+KILLED  paired_counts | type(value) is not int or  -> 
+SURVIVED paired_counts | not isinstance(item_id, str) or not item_id.strip() -> not isinstance(item_id, str)
+SURVIVED paired_counts | not isinstance(a_by_id, Mapping) or not isinstance(b_by_id, Mapping) -> False
+SURVIVED _run_payload | if not isinstance(a, dict) or not isinstance(b, dict): -> if False:
+KILLED  main | return 2 -> return 1
+PROBE blank population_id: (2, 0.0, 0, 'ERROR: population_id_a must be a non-empty string')
+PROBE blank paired id: (2, 0.0, 0, 'ERROR: a IDs must be non-empty strings')
+PROBE non-mapping paired: (2, 0.0, 0, 'ERROR: paired outcomes must be mappings from item ID to binary value')
+PROBE null marginal sides: (2, 0.0, 0, 'ERROR: marginal mode requires object fields a and b')
+PROBE size n=2000 a=b=n/2: rc=0 0.0s stdout=12303 bytes; children maxrss so far=18 MB
+PROBE size n=200000 a=b=n/2: rc=0 0.3s stdout=1578319 bytes; children maxrss so far=36 MB
+PROBE size n=2000000 a=b=n/2: rc=0 1.9s stdout=17778327 bytes; children maxrss so far=229 MB
