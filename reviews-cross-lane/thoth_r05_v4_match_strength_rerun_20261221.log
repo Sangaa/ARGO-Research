@@ -1,0 +1,22 @@
+research=4a3c495aef9f2ccda5fd4cae5008e2ba1463f502 lib163=c1a984c03c9f198cf68e8ca8c3a48091470555f2 (163 cards) live=3a681a8b5f80c23d4b81101cd884fa68fb4a4b01 (197 cards)
+A pass1 decision=NO_EXPERIENCE returned=5 eligible=2 scope=CALLER_CARDS:163
+   1. robust-berth-weighted-gap-costs-20261127-r03 score=5 status=SOURCE_ONLY matched=['log', 'order', 'scheduling']
+   2. hash-input-must-match-persisted-representation-20261216 score=4 status=VERIFIED_BOUNDED matched=['log']
+   3. port-channel-scheduling-candidate-independence-gate-20261128 score=4 status=VERIFIED_BOUNDED matched=['scheduling']
+   4. robust-berth-buffer-placement-20261127-r01 score=4 status=SOURCE_ONLY matched=['order', 'scheduling']
+   5. robust-berth-vessel-specific-caps-20261127-r02 score=4 status=SOURCE_ONLY matched=['order', 'scheduling']
+A pass2 version=4 decision=FOUND selected=hash-input-must-match-persisted-representation-20261216 selected_matched=['log'] match_strength=WEAK_MATCH relevance=NOT_ASSESSED
+A O1 tied VERIFIED_BOUNDED rows at the selected score: ['port-channel-scheduling-candidate-independence-gate-20261128']
+KILL (ARGO's expectation on the frozen 163-card corpus): PASS
+C1 threshold 2->1 gives MULTI_TOKEN: FIRED
+C2 negative control returned=0 decision=NO_EXPERIENCE match_strength=None: FIRED
+C3 decision word is FOUND, not a strength word: FIRED
+B pass1 decision=NO_EXPERIENCE returned=5 eligible=3 scope=CALLER_CARDS:197
+   1. a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218 score=7 status=SOURCE_ONLY matched=['key', 'log']
+   2. a-found-decision-on-an-unnamed-query-is-not-relevance-20261218 score=6 status=VERIFIED_BOUNDED matched=['dict', 'log', 'order', 'reproducible', 'scheduling', 'thread']
+   3. a-mutant-found-by-text-order-names-the-wrong-guard-20261218 score=5 status=VERIFIED_BOUNDED matched=['order']
+   4. robust-berth-weighted-gap-costs-20261127-r03 score=5 status=SOURCE_ONLY matched=['log', 'order', 'scheduling']
+   5. hash-input-must-match-persisted-representation-20261216 score=4 status=VERIFIED_BOUNDED matched=['log']
+B pass2 version=4 decision=FOUND selected=a-found-decision-on-an-unnamed-query-is-not-relevance-20261218 selected_matched=['dict', 'log', 'order', 'reproducible', 'scheduling', 'thread'] match_strength=MULTI_TOKEN relevance=NOT_ASSESSED
+B O1 tied VERIFIED_BOUNDED rows at the selected score: none
+RESULT=PASS
