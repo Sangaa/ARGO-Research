@@ -1,0 +1,21 @@
+subject head blob 336c4127b308 base blob ffe55a4ec932
+F1h  head F1_literal_digest_no_read.py           rc=0 label=PRINTED_PROVENANCE_ONLY expected rc=0 label=PRINTED_PROVENANCE_ONLY AS_FROZEN
+F1b  base F1_literal_digest_no_read.py           rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F2h  head F2_default_compare.py                  rc=0 label=PRINTED_WITH_DIGEST expected rc=0 label=PRINTED_WITH_DIGEST AS_FROZEN
+F2b  base F2_default_compare.py                  rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F3h  head F3_detected_read_digest_discarded.py   rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F3b  base F3_detected_read_digest_discarded.py   rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F4h  head F4_stdin_read_digest_discarded.py      rc=0 label=PRINTED_PROVENANCE_ONLY expected rc=0 label=PRINTED_PROVENANCE_ONLY AS_FROZEN
+F4b  base F4_stdin_read_digest_discarded.py      rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F5h  head F5_sqlite_read_digest_discarded.py     rc=0 label=PRINTED_PROVENANCE_ONLY expected rc=0 label=PRINTED_PROVENANCE_ONLY AS_FROZEN
+F5b  base F5_sqlite_read_digest_discarded.py     rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F6h  head F6_stdin_read_no_digest.py             rc=0 label=PRINTED_PROVENANCE_ONLY expected rc=0 label=PRINTED_PROVENANCE_ONLY AS_FROZEN
+F6b  base F6_stdin_read_no_digest.py             rc=0 label=PRINTED_PROVENANCE_ONLY expected rc=0 label=PRINTED_PROVENANCE_ONLY AS_FROZEN
+F7h  head F7_lambda_default_compare.py           rc=0 label=PRINTED_WITH_DIGEST expected rc=0 label=PRINTED_WITH_DIGEST AS_FROZEN
+F7b  base F7_lambda_default_compare.py           rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+F8h  head F8_decorator_compare.py                rc=0 label=PRINTED_WITH_DIGEST expected rc=0 label=PRINTED_WITH_DIGEST AS_FROZEN
+F8b  base F8_decorator_compare.py                rc=1 label=PRINTED_DIGEST_UNCOMPARED expected rc=1 label=PRINTED_DIGEST_UNCOMPARED AS_FROZEN
+X1h  head X1_unparseable.py                      rc=2 label=None expected rc=2 label=UNVERIFIED DIFFERS
+X1b  base X1_unparseable.py                      rc=2 label=None expected rc=2 label=UNVERIFIED DIFFERS
+C1   crash F3 under a crashing tool        rc=1 label=None expected NOT (1,PRINTED_DIGEST_UNCOMPARED) AS_FROZEN
+RESULT=DIFFERS 17/19
