@@ -62,7 +62,7 @@ LINE = re.compile(r"^(test_\w+) \([\w.]+\)\s*\.\.\.\s*(ok|FAIL|ERROR|skipped.*|e
 RAN = re.compile(r"^Ran (\d+) tests? in ", re.M)
 
 
-def build(work, edits):
+def build(work, edits, test_edits=()):
     for src in (ARCHIVE, DELTA):
         for item in src.iterdir():
             if item.name == "__pycache__":
@@ -72,6 +72,13 @@ def build(work, edits):
                 shutil.copytree(item, dest, dirs_exist_ok=True)
             elif item.suffix != ".md":
                 shutil.copy2(item, dest)
+    tests = work / "test_receipt_contract.py"
+    ttext = tests.read_text()
+    for old, new in test_edits:  # used only by the _validate script, never by ARMS
+        if ttext.count(old) != 1:
+            raise LookupError("test replacement not found exactly once: %r" % old[:60])
+        ttext = ttext.replace(old, new)
+    tests.write_text(ttext)
     target = work / SUBJECT
     text = target.read_text()
     before = ast.dump(ast.parse(text))
@@ -83,10 +90,10 @@ def build(work, edits):
     return text, before, after
 
 
-def run(name, edits):
+def run(name, edits, test_edits=()):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        text, before, after = build(work, edits)
+        text, before, after = build(work, edits, test_edits)
         neutral = name.startswith(("B0", "N_"))
         if neutral and before != after:
             raise LookupError("%s changed the AST" % name)

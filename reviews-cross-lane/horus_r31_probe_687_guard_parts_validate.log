@@ -1,0 +1,5 @@
+V1_weak_test_survives_M2   BEHAVES rc=0 red=0
+V2_wrong_test_named        BEHAVES red=['test_registered_blob_whose_card_names_another_id_is_refused']
+V3_crash_not_a_kill        BEHAVES red=12 kinds=['ERROR', 'FAIL']
+V4_absent_edit_refused     BEHAVES 
+VALIDATE PASS (4 of 4)

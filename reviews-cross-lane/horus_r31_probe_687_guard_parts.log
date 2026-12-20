@@ -1,0 +1,8 @@
+B0_baseline              rc=0 ran=42 red=0 kinds=-  -> AS_FROZEN
+N_neutral_parens         rc=0 ran=42 red=0 kinds=-  -> AS_FROZEN
+M1_L38_disabled          rc=1 ran=42 red=1 kinds=FAIL test_one_extra_byte_in_search_source_is_refused:FAIL -> AS_FROZEN
+M2_blob_part_removed     rc=1 ran=42 red=1 kinds=FAIL test_edited_card_with_the_same_id_is_refused:FAIL -> AS_FROZEN
+M3_id_part_removed       rc=1 ran=42 red=1 kinds=FAIL test_registered_blob_whose_card_names_another_id_is_refused:FAIL -> AS_FROZEN
+M4_both_parts_removed    rc=1 ran=42 red=2 kinds=FAIL test_edited_card_with_the_same_id_is_refused:FAIL;test_registered_blob_whose_card_names_another_id_is_refused:FAIL -> AS_FROZEN
+C_crash_control          rc=1 ran=42 red=12 kinds=ERROR,FAIL (12 tests) -> AS_FROZEN
+RESULT PASS (7 of 7 arms as frozen)
