@@ -1,0 +1,32 @@
+tools: 59 | validators: 27 | no *_validate.py: 34
+  themselves a probe/arm/test/demo: 13
+  real subjects without a validator: 21
+
+subject                              armed where                        in gate?
+absence_claim                        tests/ suite                       -
+claim_check                          tests/ suite                       -
+claim_check_detection                tests/ suite                       -
+house_closure_triage                 tools/test_*.py (run-time discovery) -
+house_triage_delta                   tools/test_*.py (run-time discovery) -
+install_session_kernel               tests/ suite                       -
+merge_execution_witness              tests/ suite                       -
+paired_binary_bounds                 tests/ suite                       -
+pell_search                          tests/ suite                       -
+rebuild_pinned_package               its own --self-test                gate
+review_scope_delta                   tests/ suite                       -
+run_portable_session_pilot           tests/ suite                       -
+session_checkpoint_resume            tests/ suite                       -
+session_checkpoint_store             tests/ suite                       -
+session_command_receipt              tests/ suite                       -
+session_cycle_guard                  tests/ suite                       -
+session_decision                     tests/ suite                       -
+session_experience_applicability     tests/ suite                       -
+session_receipt_review               tests/ suite                       -
+session_recovery_route               tests/ suite                       -
+state_projection_audit               tests/ suite                       -
+
+  its own --self-test                1
+  tests/ suite                       18
+  tools/test_*.py (run-time discovery) 2
+
+RESULT=EVERY_SUBJECT_ARMED_SOMEWHERE

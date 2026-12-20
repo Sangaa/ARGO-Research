@@ -85,12 +85,43 @@ FIXTURES = {
     'comment_only.py': (
         'DOCUMENTED_UNCHECKED',
         "# pinned at %s\nprint('nothing')\n" % ID),
+    # This fixture now RESOLVES A SUBJECT. Before 2026-12-21 it computed a
+    # digest of a literal and read nothing, and the digest branch ran before the
+    # provenance-only test, so it was labelled PRINTED_WITH_DIGEST. With the
+    # exemption restored to its documented place, a file that reads nothing is
+    # provenance whatever it hashes -- so the fixture for the COMPARED class has
+    # to read something, like the real certificates it stands for.
     'printed_with_digest.py': (
         'PRINTED_WITH_DIGEST',
-        "import hashlib\n"
-        "d = hashlib.sha1(b'x').hexdigest()\n"
+        "import hashlib, sys\n"
+        "from pathlib import Path\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
         "assert d == '%s'\n"
         "print('head %s verified')\n" % (ID2, ID)),
+    # The Codex reviewer's shape on #690 (comment 4995284494): a self-contained
+    # script that prints its source revision and computes an unrelated digest of
+    # literal data. It reads nothing, so it cannot be wrong about what it read,
+    # and it must not be the new failing class.
+    'provenance_only_with_digest.py': (
+        'PRINTED_PROVENANCE_ONLY',
+        "from fractions import Fraction\n"
+        "import hashlib\n"
+        "d = hashlib.sha256(b'fixed fixture').hexdigest()\n"
+        "print('derived from blob %s', Fraction(1, 3), d[:8])\n" % ID),
+    # The Codex reviewer's shape on #694 (comment 4995411519): a default
+    # argument is evaluated in the enclosing scope, so this IS a real binding
+    # even though the parameter reuses the digest's name.
+    'digest_compared_in_default.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "pin = '%s'\n"
+        "d = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "\n"
+        "def check(d=(d == pin)):\n"
+        "    return d\n"
+        "\n"
+        "print('head %s', check())\n" % (ID2, ID)),
     # MAAT, family-B tool test, 2026-12-18, fixture `pic/digest_discarded`:
     # one computed-and-thrown-away digest turned RESULT=DEFECT into
     # RESULT=CLEAN, exit 0. Her fixture, kept verbatim in shape, is the arm.
@@ -277,7 +308,9 @@ def main():
     clean.mkdir()
     for name in ('no_identity.py', 'docstring_only.py', 'printed_with_digest.py',
                  'provenance_only.py', 'digest_compared_via_names.py',
-                 'digest_compared_in_function.py'):
+                 'digest_compared_in_function.py',
+                 'provenance_only_with_digest.py',
+                 'digest_compared_in_default.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)

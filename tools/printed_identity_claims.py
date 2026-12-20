@@ -216,13 +216,55 @@ def _params(node):
     return out
 
 
+def _enclosing_evaluated(scope):
+    """The parts of a nested def that run in the scope AROUND it.
+
+    A default argument and a decorator are evaluated where the `def` statement
+    sits, not inside the function, so `def check(d=(d == pin))` genuinely
+    compares the enclosing `d`. Reported by the Codex reviewer on #694 (comment
+    4995411519) and reproduced before this repair: parameter shadowing hid that
+    comparison and the file read as PRINTED_DIGEST_UNCOMPARED.
+    """
+    out = []
+    a = getattr(scope, 'args', None)
+    if a is not None:
+        out.extend(d for d in a.defaults if d is not None)
+        out.extend(d for d in a.kw_defaults if d is not None)
+    out.extend(getattr(scope, 'decorator_list', None) or ())
+    return out
+
+
 def _own_statements(node):
     """This scope's nodes, NOT descending into a nested function or lambda."""
     for child in ast.iter_child_nodes(node):
         if isinstance(child, SCOPES):
+            for part in _enclosing_evaluated(child):
+                yield part
+                yield from _own_statements(part)
             continue
         yield child
         yield from _own_statements(child)
+
+
+def _child_scopes(scope):
+    """Immediate lexical child scopes, each reached once.
+
+    `ast.walk` returns every descendant function, so recursing over it visits a
+    chain of nested functions once per ancestor: measured on #694's head, a file
+    with 16 nested functions took 0.749s against 0.037s at 4, doubling per
+    level. Reported by the Codex reviewer on #694 (comment 4995411511).
+    """
+    found = []
+
+    def visit(node):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, SCOPES):
+                found.append(child)
+            else:
+                visit(child)
+
+    visit(scope)
+    return found
 
 
 def _digest_names(scope, calls, inherited):
@@ -317,10 +359,9 @@ def _digest_compared(tree, calls):
         names = _digest_names(scope, calls, inherited)
         if _compared_in_scope(scope, calls, names):
             return True
-        for node in ast.walk(scope):
-            if isinstance(node, SCOPES) and node is not scope:
-                if walk(node, names):
-                    return True
+        for child in _child_scopes(scope):
+            if walk(child, names):
+                return True
         return False
 
     return walk(tree, set())
@@ -344,9 +385,19 @@ def classify(source):
 
 def label(printed, documented, digest, compared, reads):
     if printed:
+        # The provenance-only exemption is tested BEFORE the digest, since
+        # 2026-12-21. A run that resolves nothing outside itself cannot be wrong
+        # about what it read, whatever digest it computes -- that is the class
+        # six of this tool's first nine reported defects turned out to be. While
+        # the digest branch came first, a self-contained script that printed its
+        # source revision and computed any digest of literal data exited 1 as
+        # PRINTED_DIGEST_UNCOMPARED. Reported by the Codex reviewer on #690
+        # (comment 4995284494) and reproduced before this repair.
+        if not reads:
+            return PRINTED_PROVENANCE_ONLY
         if digest:
             return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED
-        return PRINTED_UNCHECKED if reads else PRINTED_PROVENANCE_ONLY
+        return PRINTED_UNCHECKED
     if documented:
         return DOCUMENTED_WITH_DIGEST if digest else DOCUMENTED_UNCHECKED
     return NO_ID
