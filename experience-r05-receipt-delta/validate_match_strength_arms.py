@@ -1,6 +1,6 @@
-"""E5 (r5) mutation arms for the match-strength fields. SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud).
+"""E5 (r5, r6) mutation arms for the match-strength fields. SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud).
 Run from anywhere: python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py
-Each arm must load (ran=47) and turn red with exactly its expected tests; N0 (same AST) must stay
+Each arm must load (ran=EXPECTED_RAN) and turn red with exactly its expected tests; N0 (same AST) must stay
 green, and the unmutated baseline must be green first. Exit 0 = RESULT=ARMS_FIRE; exit 1 = any
 mismatch (Codex on #691: r5 printed outcomes and always exited 0). Exit 2 = setup error.
 """
@@ -8,27 +8,37 @@ import shutil, subprocess, sys, re, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 SRC = (R/'experience-r05-receipt-delta/library_search_receipt.py').read_text()
-EXPECTED_RAN = 47
+EXPECTED_RAN = 52  # r6: 47 + 5 ArabicQueryWords
 ONE = 'test_one_token_found_is_weak_and_relevance_unassessed'
+AR1 = 'test_one_word_with_article_is_weak'
+AR2 = 'test_two_words_with_article_are_multi'
+AR3 = 'test_concept_marker_never_counts_on_its_own'
+AR4 = 'test_article_pair_inside_the_query_folds_to_one_word'
+AR5 = 'test_two_words_of_one_alias_concept_fold_to_one'
+AR_WEAK = {AR1, AR3, AR4, AR5}
 EXPECT = {  # arm -> exact set of red tests
  'B0 baseline (unmutated)': set(),
- 'A1 threshold 2->1': {ONE, 'test_repeated_token_counts_once'},
- 'A2 >= -> >': {'test_repeated_token_counts_once', 'test_two_tokens_is_the_boundary'},
+ 'A1 threshold 2->1': {ONE, 'test_repeated_token_counts_once'} | AR_WEAK,
+ 'A2 >= -> >': {'test_repeated_token_counts_once', 'test_two_tokens_is_the_boundary', AR2},
  'A3 no set()': {'test_repeated_token_counts_once'},
  'A4 relevance constant': {ONE, 'test_multi_token_is_still_not_relevance',
-                           'test_no_selection_has_no_strength_even_when_other_rows_matched'},
+                           'test_no_selection_has_no_strength_even_when_other_rows_matched'} | AR_WEAK | {AR2},
  'A5 strength from rows[0]': {'test_no_selection_has_no_strength_even_when_other_rows_matched'},
- 'A6 decision word WEAK_MATCH': {ONE},
+ 'A6 decision word WEAK_MATCH': {ONE} | AR_WEAK,
+ 'A7 count expanded tokens (r5 rule)': {'test_repeated_token_counts_once', AR1, AR3, AR4, AR5},
+ 'A8 no folding of words': {AR4, AR5},
  'N0 neutral (parens)': set(),
 }
 ARMS = {
  'B0 baseline (unmutated)': None,
  'A1 threshold 2->1': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = 1'),
  'A2 >= -> >': ('>= MIN_MATCH_TOKENS', '> MIN_MATCH_TOKENS'),
- 'A3 no set()': ('len(set(selected["matched"]))', 'len(selected["matched"])'),
+ 'A3 no set()': ('len(set(words))', 'len(words)'),
  'A4 relevance constant': ('"relevance":"NOT_ASSESSED"', '"relevance":"APPLIES"'),
- 'A5 strength from rows[0]': ('"match_strength":match_strength_of(selected)', '"match_strength":match_strength_of(selected or (rows[0] if rows else None))'),
- 'A6 decision word WEAK_MATCH': ('"decision":"FOUND" if selected else', '"decision":("FOUND" if match_strength_of(selected)=="MULTI_TOKEN" else "WEAK_MATCH") if selected else'),
+ 'A5 strength from rows[0]': ('"match_strength":match_strength_of(selected, words)', '"match_strength":match_strength_of(selected or (rows[0] if rows else None), words)'),
+ 'A6 decision word WEAK_MATCH': ('"decision":"FOUND" if selected else', '"decision":("FOUND" if match_strength_of(selected, words)=="MULTI_TOKEN" else "WEAK_MATCH") if selected else'),
+ 'A7 count expanded tokens (r5 rule)': ('len(set(words))', 'len(set(selected["matched"]))'),
+ 'A8 no folding of words': ('joined = [g for g in groups if g[1] & forms]', 'joined = []'),
  'N0 neutral (parens)': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = (2)'),
 }
 def main():
