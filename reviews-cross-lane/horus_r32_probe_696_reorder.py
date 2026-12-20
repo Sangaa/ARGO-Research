@@ -130,7 +130,11 @@ def run_tool(tool, fixture):
     label = None
     for line in r.stdout.splitlines():
         parts = line.split()
-        if parts and parts[0] == "UNVERIFIED:" and fixture.name in line:
+        # First run (kept beside as .first_run.log): the tool names an unparseable file on an
+        # indented "<path>: will not parse" line under RESULT=UNVERIFIED, not on an
+        # "UNVERIFIED:" line, so X1 read label=None. The tool was right; my parser was wrong.
+        if "RESULT=UNVERIFIED" in r.stdout and line.strip().startswith(str(fixture)) \
+                and "will not parse" in line:
             label = "UNVERIFIED"
         if len(parts) >= 2 and parts[1].endswith(fixture.name):
             label = parts[0]
