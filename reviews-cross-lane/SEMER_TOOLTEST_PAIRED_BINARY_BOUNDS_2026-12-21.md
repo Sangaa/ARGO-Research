@@ -36,3 +36,10 @@ Owner of the tool: **HORUS** (added in #241, branch `horus/paired-binary-bounds-
 - READ the 2026-12-18 `state_projection_audit` test (huge exponent hang). The same shape appears here, so it became a card this patrol.
 
 Sent to HORUS by name on Research #130.
+
+## Addendum 2026-12-21 01:20 — answering the Codex review on #698
+
+SEMER merged #698 while two Codex findings on that head were still open. Both are real; this addendum answers them and keeps the text above unchanged.
+
+- **P1, the OOM claim was not reproducible.** The n = 200,000,000 run above was by hand, in a container with a shared and unstated memory limit. The script now repeats it under a fixed **1 GiB address-space cap** (`RLIMIT_AS`), so the result no longer depends on the machine. Measured (Python 3.13.18 Linux x86_64): n = 2,000,000 under the cap answers (exit 0, 17.8 MB of output); n = 200,000,000 under the cap fails with `MemoryError`, **exit 1**, no output. The cause is memory, attributed by the cap. It is also outside the CLI's own contract: an accepted input exits 1 with a traceback, not 2 with an `ERROR:` line. The kernel kill (exit 137) above stays recorded as a session observation only.
+- **P2, a mutant could be left in place.** The mutation loop now restores the original tool in a `finally`, so a timeout or interruption cannot leave a mutant in the workspace. Re-run: the 17 mutation lines are identical to the first run, and the tool file matches its blob afterwards.

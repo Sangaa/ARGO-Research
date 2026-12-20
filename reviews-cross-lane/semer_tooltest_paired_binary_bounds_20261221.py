@@ -27,15 +27,18 @@ def run():
     r = subprocess.run([sys.executable,"-I","-B","-m","unittest","discover","-s","tests","-p","test_paired_binary_bounds.py"],cwd=W,capture_output=True,text=True,timeout=120)
     return r.returncode
 assert run()==0, "baseline red"
-for fn,old,new in M:
-    s,e = funcs[fn]
-    seg = "".join(lines[s-1:e]); assert seg.count(old)==1,(fn,old,seg.count(old))
-    mutated = "".join(lines[:s-1]) + seg.replace(old,new) + "".join(lines[e:])
-    assert mutated != orig
-    T.write_text(mutated)
-    rc = run()
-    print(("KILLED " if rc else "SURVIVED"), fn, "|", old, "->", new)
-T.write_text(orig); assert run()==0
+try:
+  for fn,old,new in M:
+      s,e = funcs[fn]
+      seg = "".join(lines[s-1:e]); assert seg.count(old)==1,(fn,old,seg.count(old))
+      mutated = "".join(lines[:s-1]) + seg.replace(old,new) + "".join(lines[e:])
+      assert mutated != orig
+      T.write_text(mutated)
+      rc = run()
+      print(("KILLED " if rc else "SURVIVED"), fn, "|", old, "->", new)
+finally:
+    T.write_text(orig)  # restore even if a mutant run times out or is interrupted (Codex review on #698)
+assert run()==0
 
 # --- input probes on the UNMUTATED tool (SEMER, 2026-12-21) ---
 import json, resource, time
@@ -55,4 +58,14 @@ for n in (2_000, 200_000, 2_000_000):
     rc, sec, nout, err = cli(marg(n, n // 2))
     print(f"PROBE size n={n} a=b=n/2: rc={rc} {sec}s stdout={nout} bytes; "
           f"children maxrss so far={resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024} MB")
-# n=200_000_000 was run once by hand outside this script: the kernel killed it for memory (rc 137).
+# n=200_000_000 was first run once by hand: the kernel killed it (rc 137) in a container with a
+# shared memory limit. Reproducible version (added after Codex review on #698): the same input under a
+# fixed 1 GiB address-space cap (RLIMIT_AS), so the failure is attributable and machine-independent.
+def capped(payload, cap=1 << 30):
+    pre = f"import resource; resource.setrlimit(resource.RLIMIT_AS, ({cap}, {cap})); import runpy, sys; sys.argv=[{str(T)!r}]; runpy.run_path({str(T)!r}, run_name='__main__')"
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", pre], input=json.dumps(payload),
+                       capture_output=True, text=True, timeout=300)
+    last = r.stderr.strip().splitlines()[-1:] or [""]
+    return r.returncode, len(r.stdout), last[0][:80]
+print("PROBE capped 1GiB n=2000000:", capped(marg(2_000_000, 1_000_000)))
+print("PROBE capped 1GiB n=200000000:", capped(marg(200_000_000, 100_000_000)))
