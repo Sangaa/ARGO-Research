@@ -206,6 +206,18 @@ FIXTURES = {
     # The Codex reviewer's two shapes on #696, which are the two halves of one
     # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
     # a lambda written in them has a body of its own.
+    # Reaches the ORIGINAL digest branch of `label`, which #703 (HORUS R32)
+    # left live but unfixtured: a digest over data this file wrote itself, in a
+    # file that DOES resolve a subject. Without this, weakening that branch's
+    # own `compared` test changes nothing any fixture notices -- measured on
+    # main 62492cfd5805, where the arm read MISSED for exactly that reason.
+    'literal_digest_reading_a_subject.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "d = hashlib.sha1(b'a literal this file wrote').hexdigest()\n"
+        "src = Path(sys.argv[1]).read_text()\n"
+        "print('MEASURED at head %s', src[:1], d[:4])\n" % ID),
     # The Codex reviewer's three shapes on #701. An annotation and a lambda
     # default that compare a digest whose name is bound ONCE are real bindings;
     # a nested lambda closing over an outer lambda's parameter is not.
@@ -352,6 +364,7 @@ def main():
     for name in ('argo_length_check.py', 'argo_none_check.py',
                  'argo_self_check.py', 'argo_reused_name.py',
                  'non_binding_operator.py', 'none_operand.py',
+                 'literal_digest_reading_a_subject.py',
                  'default_lambda_param_is_not_the_digest.py',
                  'nested_lambda_param_is_not_the_digest.py',
                  'digest_compared_in_default.py',
