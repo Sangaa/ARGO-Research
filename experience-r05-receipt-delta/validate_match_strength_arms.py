@@ -1,12 +1,28 @@
 """E5 (r5) mutation arms for the match-strength fields. SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud).
 Run from anywhere: python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py
-Each arm must load (ran=47) and turn red with its own tests; N0 (same AST) must stay green.
+Each arm must load (ran=47) and turn red with exactly its expected tests; N0 (same AST) must stay
+green, and the unmutated baseline must be green first. Exit 0 = RESULT=ARMS_FIRE; exit 1 = any
+mismatch (Codex on #691: r5 printed outcomes and always exited 0). Exit 2 = setup error.
 """
 import shutil, subprocess, sys, re, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 SRC = (R/'experience-r05-receipt-delta/library_search_receipt.py').read_text()
+EXPECTED_RAN = 47
+ONE = 'test_one_token_found_is_weak_and_relevance_unassessed'
+EXPECT = {  # arm -> exact set of red tests
+ 'B0 baseline (unmutated)': set(),
+ 'A1 threshold 2->1': {ONE, 'test_repeated_token_counts_once'},
+ 'A2 >= -> >': {'test_repeated_token_counts_once', 'test_two_tokens_is_the_boundary'},
+ 'A3 no set()': {'test_repeated_token_counts_once'},
+ 'A4 relevance constant': {ONE, 'test_multi_token_is_still_not_relevance',
+                           'test_no_selection_has_no_strength_even_when_other_rows_matched'},
+ 'A5 strength from rows[0]': {'test_no_selection_has_no_strength_even_when_other_rows_matched'},
+ 'A6 decision word WEAK_MATCH': {ONE},
+ 'N0 neutral (parens)': set(),
+}
 ARMS = {
+ 'B0 baseline (unmutated)': None,
  'A1 threshold 2->1': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = 1'),
  'A2 >= -> >': ('>= MIN_MATCH_TOKENS', '> MIN_MATCH_TOKENS'),
  'A3 no set()': ('len(set(selected["matched"]))', 'len(selected["matched"])'),
@@ -15,15 +31,35 @@ ARMS = {
  'A6 decision word WEAK_MATCH': ('"decision":"FOUND" if selected else', '"decision":("FOUND" if match_strength_of(selected)=="MULTI_TOKEN" else "WEAK_MATCH") if selected else'),
  'N0 neutral (parens)': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = (2)'),
 }
-for name, (a, b) in ARMS.items():
-    assert SRC.count(a) == 1, name
-    mut = SRC.replace(a, b); assert mut != SRC
-    with tempfile.TemporaryDirectory() as t:
-        w = Path(t)/'r'; shutil.copytree(R/'experience-r05', w)
-        shutil.copy(R/'experience-r05-receipt-delta/test_receipt_contract.py', w)
-        (w/'library_search_receipt.py').write_text(mut)
-        p = subprocess.run([sys.executable,'-I','-B','-m','unittest','discover'],cwd=w,capture_output=True,text=True)
-        ran = re.findall(r'Ran (\d+)', p.stderr)
-        bad = sorted(set(re.findall(r'^(?:FAIL|ERROR): (\w+)', p.stderr, re.M)))
-        tail = p.stderr.strip().splitlines()[-1]
-        print(f'{name:28} rc={p.returncode} ran={ran} {tail} {bad}')
+def main():
+    bad_arms = []
+    for name, pair in ARMS.items():
+        if pair is None:
+            mut = SRC
+        else:
+            a, b = pair
+            if SRC.count(a) != 1:
+                print('RESULT=UNVERIFIED -- arm target not found once: %s' % name); return 2
+            mut = SRC.replace(a, b)
+            if mut == SRC:
+                print('RESULT=UNVERIFIED -- arm did not change the file: %s' % name); return 2
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)/'r'; shutil.copytree(R/'experience-r05', w)
+            shutil.copy(R/'experience-r05-receipt-delta/test_receipt_contract.py', w)
+            (w/'library_search_receipt.py').write_text(mut)
+            p = subprocess.run([sys.executable,'-I','-B','-m','unittest','discover'],cwd=w,capture_output=True,text=True)
+        ran = re.findall(r'^Ran (\d+) tests? in ', p.stderr, re.M)
+        ran = int(ran[-1]) if ran else 0
+        red = set(re.findall(r'^(?:FAIL|ERROR): (\w+)', p.stderr, re.M))
+        want = EXPECT[name]
+        ok = ran == EXPECTED_RAN and red == want and (p.returncode == 0) == (not want)
+        print('%-28s rc=%d ran=%d red=%s %s' % (name, p.returncode, ran, sorted(red), 'OK' if ok else 'MISMATCH'))
+        if not ok:
+            bad_arms.append(name)
+            if name.startswith('B0'):
+                print('RESULT=UNVERIFIED -- unmutated baseline is not green with %d tests' % EXPECTED_RAN); return 2
+    print('RESULT=%s' % ('ARMS_FIRE' if not bad_arms else 'ARMS_MISMATCH:' + ','.join(bad_arms)))
+    return 1 if bad_arms else 0
+
+if __name__ == '__main__':
+    sys.exit(main())

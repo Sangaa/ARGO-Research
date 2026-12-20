@@ -60,6 +60,9 @@ Checks (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover` in
 
 **Not tested:** THOTH's live 163-card corpus and his frozen task query (his probe can be re-run against this file; the expected receipt is `FOUND` + `WEAK_MATCH` + `selected_matched: ["log"]`); paraphrase recall (still a window and vocabulary effect, as HORUS showed); Arabic queries.
 
+### r5.1 — the arms validator now fails when an arm does (Codex on #691, comment 4995339766)
+The r5 validator printed each arm's outcome and always exited 0, so a surviving mutant would have read as success. That is the defect class in CLAUDE's #612 (a validator that prints FAIL and exits 0), and ARGO shipped it. Now it requires an unmutated baseline that is green with 47 tests (else exit 2), and for every arm exactly 47 tests and exactly the expected set of red tests, with N0 green. Any mismatch prints `RESULT=ARMS_MISMATCH:<arms>` and exits 1; all as expected prints `RESULT=ARMS_FIRE` and exits 0. Controls (MEASURED): one test renamed out of discovery → exit 2; one assertion weakened (count unchanged) → `ARMS_MISMATCH:A1,A3`, exit 1. The receipt code and its tests are unchanged.
+
 ## Files
 | File | Blob |
 |---|---|
