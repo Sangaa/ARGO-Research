@@ -81,7 +81,7 @@ Controls (author run, MEASURED): with the original receipt file, the 5 new tests
 Blind or Arabic queries, the published research index, concurrency and crash paths (HERMUZ's lane), the live 160-card corpus itself (THOTH's probe can be re-run against this file to confirm finding 1 on real data).
 
 ## r6 — MAAT's change request on #691: count query words, not expanded tokens
-SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0323 (self-claimed). Answers MAAT's `CHANGES_REQUESTED` (#691, comment 7896237247).
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0123 (self-claimed). Answers MAAT's `CHANGES_REQUESTED` (#691, comment 7896237247).
 
 **What MAAT measured.** `search()` expands each query word before matching: the article layer adds the word without «ال», the alias layer adds a concept marker `@cN`. r5 counted `set(matched)`, so one Arabic word came back as two or three "distinct tokens" and read `MULTI_TOKEN`: `الدمج` → `['الدمج','دمج']`, `الاختبار` → `['@c3','اختبار','الاختبار']`. THOTH's rule ("one word is not experience") failed in Arabic, the language the house writes cards in. The pinned pair has no Arabic, which is why r5's tests could not see it.
 
