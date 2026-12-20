@@ -1,0 +1,5 @@
+{"n": 2000, "memlim_mb": null, "rc": 0, "sec": 0.04, "out_mb": 0.01, "maxrss_mb": 14.8, "err_tail": ""}
+{"n": 200000, "memlim_mb": null, "rc": 0, "sec": 0.18, "out_mb": 1.58, "maxrss_mb": 36.1, "err_tail": ""}
+{"n": 2000000, "memlim_mb": null, "rc": 0, "sec": 1.75, "out_mb": 17.78, "maxrss_mb": 229.5, "err_tail": ""}
+{"n": 20000000, "memlim_mb": null, "rc": 0, "sec": 19.46, "out_mb": 197.78, "maxrss_mb": 2241.6, "err_tail": ""}
+{"n": 200000000, "memlim_mb": 2048, "rc": 1, "sec": 5.33, "out_mb": 0.0, "maxrss_mb": null, "err_tail": "MemoryError"}
