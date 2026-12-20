@@ -1,0 +1,27 @@
+1. the repaired tool on each fixture
+  ok    stdin (HORUS)   [rc 1, PRINTED_DIGEST_UNCOMPARED]
+  ok    sqlite (HORUS)   [rc 1, PRINTED_DIGEST_UNCOMPARED]
+  ok    codex literal (#690 repair, must stay exempt)   [rc 0, PRINTED_PROVENANCE_ONLY]
+  ok    io.FileIO, named by no token   [rc 1, PRINTED_DIGEST_UNCOMPARED]
+
+2. baseline control: the repaired tool is clean on the real tree, in this
+   same layout -- without it an exit 1 below could be the scaffolding
+  ok    the tree sweep is clean under the repair   [exit 0]
+
+3. remove the added tokens, leaving the literal gate: F1 and F4 stay caught,
+   and sqlite goes back to exempt -- its digest really is over literal data
+  ok    with the literal gate alone, stdin and io.FileIO stay caught and sqlite goes back to exempt -- so the gate is not what catches sqlite   [every fixture as measured]
+
+4. remove the literal gate, leaving the tokens: io.FileIO goes back to exempt,
+   because no token names it -- the incompleteness HORUS pointed at
+  ok    with the tokens alone, io.FileIO is missed -- a word list cannot name a read mechanism nobody has thought of yet   [every fixture as measured]
+
+5. neither half is redundant
+  ok    each half catches a case the other misses, so removing either one loses a defect class   [tokens miss io.FileIO; the gate misses sqlite]
+
+failed: 0
+HORUS_R32_ANSWER=PASS
+SCOPE: four single-file fixtures and two ablations of one tool, plus a clean tree
+  sweep as the baseline. NOT a claim that SUBJECT_TOKENS is now complete -- it is
+  a word list and stays incomplete; the literal gate is what makes the dangerous
+  direction independent of it. Not a measurement of the real corpus error rate.

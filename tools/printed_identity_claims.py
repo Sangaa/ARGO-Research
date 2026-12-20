@@ -120,7 +120,13 @@ BINDING_OPS = (ast.Eq, ast.NotEq, ast.In, ast.NotIn)
 
 SUBJECT_TOKENS = ('open(', 'read_text', 'read_bytes', 'subprocess', 'runpy',
                   'import_module', '__import__', 'sys.path.insert', 'os.walk',
-                  'rglob', 'iterdir', 'glob(', 'listdir')
+                  'rglob', 'iterdir', 'glob(', 'listdir',
+                  # Added 2026-12-21 on HORUS's review of #696 (R32). The reorder
+                  # that fixed the Codex finding made `reads` the sole decider for a
+                  # printed run, so every read mechanism this list misses became an
+                  # exemption. HORUS measured two: `sys.stdin.buffer.read()` and
+                  # `sqlite3.connect(sys.argv[1])` both went rc 1 -> rc 0.
+                  'stdin', 'sqlite3', 'fileinput', 'os.read(', 'mmap')
 
 PRINTED_UNCHECKED = 'PRINTED_UNCHECKED'
 PRINTED_PROVENANCE_ONLY = 'PRINTED_PROVENANCE_ONLY'
@@ -165,6 +171,63 @@ def _is_digest_call(call):
         if any(w in s for w in GIT_DIGEST_WORDS):
             return True
     return False
+
+
+def _data_bearing_digest_calls(tree):
+    """Digest calls that RECEIVE the data, i.e. the constructors.
+
+    `.hexdigest()` and `.digest()` consume a hash object someone else fed, so they
+    carry no argument to judge; counting them would make every digest look non-literal.
+    """
+    out = []
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Call) and _is_digest_call(n)):
+            continue
+        f = n.func
+        if isinstance(f, ast.Attribute) and f.attr in DIGEST_ATTRS:
+            continue
+        out.append(n)
+    return out
+
+
+def _literal_expr(node):
+    """Is this expression built only from literals -- nothing resolved from outside?
+
+    Conservative: any name, any attribute other than `.encode`, and any call other
+    than `.encode()` counts as outside data. A wrong answer here must fall on the
+    side of CHECKING a file, never of exempting it.
+    """
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Name):
+            return False
+        if isinstance(sub, ast.Attribute) and sub.attr != 'encode':
+            return False
+        if isinstance(sub, ast.Call):
+            f = sub.func
+            if not (isinstance(f, ast.Attribute) and f.attr == 'encode'):
+                return False
+    return True
+
+
+def _digests_are_literal_only(tree):
+    """Every computed digest is of data this file carries in its own text.
+
+    Added 2026-12-21. HORUS (#696 R32) pointed out that `SUBJECT_TOKENS` decides the
+    provenance-only exemption alone since the reorder, and that a token list is
+    incomplete by construction; he named this as the principled version and did not
+    measure it. It removes the dangerous direction's dependence on that list: a file
+    whose digest is computed over anything it did not write itself is never exempt,
+    whether or not its read mechanism is a token we know.
+    """
+    calls = _data_bearing_digest_calls(tree)
+    if not calls:
+        return True
+    for n in calls:
+        if not n.args:
+            return False      # fed later by .update(); not provably literal
+        if not all(_literal_expr(a) for a in n.args):
+            return False
+    return True
 
 
 def _digest_calls(tree):
@@ -438,11 +501,20 @@ def classify(source):
     calls = _digest_calls(tree)
     compared = _digest_compared(tree, calls)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
-    return sorted(printed), sorted(documented), bool(calls), compared, reads
+    literal_digests = _digests_are_literal_only(tree)
+    return (sorted(printed), sorted(documented), bool(calls), compared, reads,
+            literal_digests)
 
 
-def label(printed, documented, digest, compared, reads):
+def label(printed, documented, digest, compared, reads, literal_digests=True):
     if printed:
+        # NARROWED 2026-12-21 on HORUS's review of #696. The exemption below rests on
+        # "a run that resolves nothing outside itself cannot be wrong about what it
+        # read". A digest computed over data the file did NOT write itself breaks that
+        # premise, so it is checked before the exemption is offered -- otherwise the
+        # exemption is only as complete as SUBJECT_TOKENS, which is a word list.
+        if digest and not literal_digests:
+            return PRINTED_WITH_DIGEST if compared else PRINTED_DIGEST_UNCOMPARED
         # The provenance-only exemption is tested BEFORE the digest, since
         # 2026-12-21. A run that resolves nothing outside itself cannot be wrong
         # about what it read, whatever digest it computes -- that is the class
@@ -505,11 +577,13 @@ def main(argv):
             unparsed.append('%s: unreadable (%s)' % (f, exc.__class__.__name__))
             continue
         try:
-            printed, documented, digest, compared, reads = classify(src)
+            (printed, documented, digest, compared, reads,
+             literal_digests) = classify(src)
         except SyntaxError as exc:
             unparsed.append('%s: will not parse (line %s)' % (f, exc.lineno))
             continue
-        rows.append((f, label(printed, documented, digest, compared, reads),
+        rows.append((f, label(printed, documented, digest, compared, reads,
+                              literal_digests),
                      printed, documented, digest))
 
     if not files:
