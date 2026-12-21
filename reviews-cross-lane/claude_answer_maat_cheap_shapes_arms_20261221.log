@@ -1,0 +1,9 @@
+BASELINE in the same layout: exit=0 VALIDATED=True
+M1 same-digest intersection (MAAT N2)            exit=1 broke=1  FIRES
+M2 counterpart can carry identity (MAAT N3, D2)  exit=1 broke=2  FIRES
+M3 discarded expression statement (MAAT D1)      exit=1 broke=1  FIRES
+M4 constant-test dead branch (MAAT D6)           exit=1 broke=1  FIRES
+M5 the skip set is consulted (D1 + D6)           exit=1 broke=2  FIRES
+M6 containers: blanket refusal                   exit=1 broke=1  FIRES
+M7 constants: blanket refusal                    exit=1 broke=3  FIRES
+RESULT=ALL_ARMS_FIRE

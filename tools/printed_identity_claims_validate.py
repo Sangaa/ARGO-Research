@@ -369,6 +369,78 @@ FIXTURES = {
     'documented_with_digest.py': (
         'DOCUMENTED_WITH_DIGEST',
         "# pinned at %s\nimport hashlib\nprint(hashlib.sha1(b'y').hexdigest())\n" % ID),
+    # MAAT's five shapes, 2026-12-21, measured on main 9ca4d928 and reproduced
+    # here on 6d5d3e3296 before the repair -- probes
+    # `reviews-cross-lane/maat_probe_694_printed_identity_20261221.py` (N2, N3)
+    # and `..._cheap_shapes_...py` (D1, D2, D6). Every one turned
+    # DIGEST_UNCOMPARED into CLEAN, exit 0: the over-crediting direction this
+    # tool exists to remove. Kept by her names so the finding cannot come back.
+    #
+    # N2 and N3: the comparison is real and its other side binds no subject.
+    'maat_lowercase_sanity.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h == _h.lower()\n"
+        "print('head %s')\n" % ID),
+    'maat_nonempty_sanity.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h != ''\n"
+        "print('head %s')\n" % ID),
+    'maat_empty_membership.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h not in []\n"
+        "print('head %s')\n" % ID),
+    # D1 and D6: the comparison binds correctly and its OUTCOME goes nowhere.
+    'maat_discarded_compare.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "_h == '%s'\n"
+        "print('head %s')\n" % (ID2, ID)),
+    'maat_dead_branch_compare.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if False:\n"
+        "    assert _h == sys.argv[2]\n"
+        "print('head %s')\n" % ID),
+    # The controls for those five repairs, and the reason they are here: each
+    # new clause refuses a comparison, so each could be strengthened into a
+    # blanket refusal that no arm above would notice -- every arm above expects
+    # DIGEST_UNCOMPARED, which a blanket refusal also produces. These three
+    # fixtures fail in that direction, so the clauses stay narrow.
+    'membership_in_a_pin_list.py': (          # a NON-empty container binds
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h in ['%s', '%s']\n"
+        "print('head %s')\n" % (ID2, ID2[::-1], ID)),
+    'two_digests_of_different_data.py': (     # other side carries ANOTHER digest
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "_p = hashlib.sha1(Path(sys.argv[2]).read_bytes()).hexdigest()\n"
+        "assert _h == _p\n"
+        "print('head %s')\n" % ID),
+    'compare_used_as_an_argument.py': (       # not the statement's OWN value
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "print('bound', _h == sys.argv[2])\n"
+        "print('head %s')\n" % ID),
     'no_identity.py': (
         'NO_ID',
         "print('a verdict with nothing pinned to it')\n"),
