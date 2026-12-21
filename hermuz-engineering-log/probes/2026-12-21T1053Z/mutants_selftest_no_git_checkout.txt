@@ -1,0 +1,31 @@
+  M1 drop exit after gate refusal probe stderr tail: ^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.
+M1 drop exit after gate refusal          probe=NOT_RUN rc=1 test_gate=green  bad_arms=[]
+  M2 frozen identity ignored probe stderr tail: ^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.
+M2 frozen identity ignored               probe=NOT_RUN rc=1 test_gate=RED    bad_arms=[]
+  M3 drop exit on protocol-blob mismatch probe stderr tail: ^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.
+M3 drop exit on protocol-blob mismatch   probe=NOT_RUN rc=1 test_gate=green  bad_arms=[]
+  M4 drop exit on receipt-sha mismatch probe stderr tail: ^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.
+M4 drop exit on receipt-sha mismatch     probe=NOT_RUN rc=1 test_gate=green  bad_arms=[]
+  M5 status check off probe stderr tail: ^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.
+M5 status check off                      probe=NOT_RUN rc=1 test_gate=RED    bad_arms=[]
+rc=1

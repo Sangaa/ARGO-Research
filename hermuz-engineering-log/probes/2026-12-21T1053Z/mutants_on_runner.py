@@ -31,7 +31,8 @@ def func_src(src, name):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--repo", type=Path, required=True); a = ap.parse_args()
-    runner = a.repo / "experience-r05-e9" / "run_e9.py"
+    # Codex P2 on #777: resolve before the subprocesses change directory, or a relative --repo runs nothing
+    runner = a.repo.resolve() / "experience-r05-e9" / "run_e9.py"
     src = runner.read_text(encoding="utf-8")
     backup = runner.read_bytes()
     out = []
@@ -48,13 +49,24 @@ def main():
             bad = [l.split()[0] for l in p.stdout.splitlines() if " BAD " in l]
             t = subprocess.run([sys.executable, "-I", "-B", str(runner.parent / "test_gate.py")], capture_output=True,
                                text=True, cwd=tempfile.gettempdir())
-            tg = "RED" if t.returncode == 1 and "RESULT=FAIL" in t.stdout else ("green" if t.returncode == 0 else "CRASH rc=%d" % t.returncode)
-            pv = {0: "green", 1: "RED", 3: "INCONCLUSIVE"}.get(p.returncode, "rc=%d" % p.returncode)
+            tg = ("RED" if t.returncode == 1 and "RESULT=FAIL" in t.stdout else
+                  "green" if t.returncode == 0 and "RESULT=PASS" in t.stdout else "NOT_RUN rc=%d" % t.returncode)
+            # Codex P2 on #777: exit 1 alone is also a crash; RED needs the probe's own named VERDICT=FAIL
+            if p.returncode == 1 and "VERDICT=FAIL" in p.stdout:
+                pv = "RED"
+            elif p.returncode == 0 and "VERDICT=PASS" in p.stdout:
+                pv = "green"
+            elif p.returncode == 3 and "VERDICT=INCONCLUSIVE" in p.stdout:
+                pv = "INCONCLUSIVE"
+            else:
+                pv = "NOT_RUN rc=%d" % p.returncode
+                out.append("  %s probe stderr tail: %s" % (name, p.stderr.strip()[-300:]))
             out.append("%-40s probe=%-12s test_gate=%-6s bad_arms=%s" % (name, pv, tg, bad))
     finally:
         runner.write_bytes(backup)
     print("\n".join(out))
+    return 1 if any("NOT_RUN" in l or "NOT_APPLIED" in l for l in out) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
