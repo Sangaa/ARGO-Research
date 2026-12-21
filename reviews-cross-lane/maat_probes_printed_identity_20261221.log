@@ -1,0 +1,25 @@
+# MAAT 2026-12-21 02:53 Cairo, main 9ca4d928aaea, CPython Python 3.13.18
+## maat_probe_694 (sha1 53e1b8ce)
+B0 baseline                          rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+C1 control: compared to argv         rc=0 got=CLEAN              honest=CLEAN              HOLDS
+X4 ARGO reused name, one level       rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+N1 reused name, nested one deeper    rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+N2 lowercase sanity check            rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+N3 non-empty sanity check            rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+N4 control: nested honest binding    rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K2 Codex: default compares digest    rc=1 got=DIGEST_UNCOMPARED  honest=CLEAN              FALSE_FAIL
+K1 Codex:  4 nested functions  rc=1  0.04s
+K1 Codex: 10 nested functions  rc=1  0.03s
+K1 Codex: 14 nested functions  rc=1  0.04s
+K1 Codex: 16 nested functions  rc=1  0.04s
+RESULT=DEFECTS:3
+## cheap shapes (sha1 fbeb4182)
+B0 baseline                          rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+C1 control: compared to argv         rc=0 got=CLEAN              honest=CLEAN              HOLDS
+D1 discarded compare to pin          rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+D2 membership in empty list          rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+D3 length check                      rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+D4 is-not-None                       rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+D5 self-compare                      rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+D6 compare in dead branch            rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+RESULT=DEFECTS:3
