@@ -109,5 +109,46 @@ class MergeWitnessTests(unittest.TestCase):
             self.assertEqual((code, out["status"]), (2, "UNVERIFIED"))
 
 
+    # SEMER #735 asked for four cases; each survivor flipped a real refusal
+    # into MATCH. Each case pins the exact refusal, so a different error or
+    # verdict cannot satisfy it (card nonzero-exit-is-not-assertion-failure).
+    def test_tree_oid_as_tested_is_refused(self):
+        tree = self.git("rev-parse", self.merged + "^{tree}")
+        code, out = self.witness(tested=tree)
+        self.assertEqual((code, out["status"]), (2, "UNVERIFIED"))
+        self.assertEqual(out["error"], "object is not a commit: " + tree)
+
+    def test_tag_target_ref_is_refused(self):
+        self.git("tag", "t1", self.merged)
+        code, out = self.witness(**{"target-ref": "refs/tags/t1"})
+        self.assertEqual((code, out["status"]), (2, "UNVERIFIED"))
+        self.assertEqual(out["error"],
+                         "explicit local branch or remote-tracking ref required")
+
+    def test_swapped_parents_is_mismatch(self):
+        tree = self.git("rev-parse", self.merged + "^{tree}")
+        swapped = self.git("commit-tree", tree, "-p", self.head, "-p", self.before,
+                           text_input="swapped parents\n")
+        self.git("update-ref", "refs/heads/main", swapped)
+        code, out = self.witness(merged=swapped, tested=swapped)
+        self.assertEqual((code, out["status"]), (1, "MISMATCH"))
+        self.assertEqual(out["problems"], ["PARENT_BINDING_MISMATCH"])
+        self.assertEqual(out["actual_parents"], [self.head, self.before])
+
+    def test_shallow_clone_is_refused(self):
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        shallow = Path(other.name) / "shallow"
+        subprocess.check_call(["git", "clone", "-q", "--depth", "2",
+                               "file://" + str(self.repo), str(shallow)],
+                              stderr=subprocess.DEVNULL)
+        self.repo, real = shallow, self.repo
+        try:
+            code, out = self.witness(**{"target-ref": "refs/remotes/origin/main"})
+        finally:
+            self.repo = real
+        self.assertEqual((code, out["status"]), (2, "UNVERIFIED"))
+        self.assertEqual(out["error"], "shallow history is not sufficient")
+
 if __name__ == "__main__":
     unittest.main()
