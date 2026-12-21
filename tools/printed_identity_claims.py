@@ -628,6 +628,11 @@ def _loop_turns_at_most_once(node):
         return False
     it = node.iter
     if isinstance(it, (ast.List, ast.Tuple, ast.Set)):
+        # A starred element has unknown cardinality: `[*range(2)]` is ONE ast
+        # element and two trips. Reported by the Codex reviewer on #763
+        # (comment 4997296353) with a working gate that this turned red.
+        if any(isinstance(e, ast.Starred) for e in it.elts):
+            return False
         return len(it.elts) <= 1
     if (isinstance(it, ast.Call) and isinstance(it.func, ast.Name)
             and it.func.id == 'range' and len(it.args) == 1
@@ -659,6 +664,25 @@ def _jumps_out_of_single_trip(body):
             continue
         return False
     return True
+
+
+def _result_escapes_the_branch(test):
+    """Does this test hand its own answer to something outside the branch?
+
+    `if (mismatch := _h != pin): break` reaches the comparison, and the branch
+    really can only break -- but the ANSWER leaves through the assignment
+    expression and can gate publication further down. Reported by the Codex
+    reviewer on #763 (comment 4997296349), reproduced in
+    `reviews-cross-lane/claude_answer_codex_763_false_alarms_20261221.log`: a
+    working gate that this module turned red, which is the one direction it
+    must not move in.
+
+    Decided on syntax and in the keeping direction: ANY named expression in
+    the test is enough, whether or not the name is read again. Proving the
+    capture unused is a liveness question, and the cheap wrong answer to it
+    costs a red verdict over correct code.
+    """
+    return any(isinstance(n, ast.NamedExpr) for n in ast.walk(test))
 
 
 def _trailing_if_that_only_leaves(loop):
@@ -870,15 +894,17 @@ def _unreachable_or_discarded(tree):
             if (_loop_turns_at_most_once(node)
                     and _is_noop_body(node.orelse)):
                 inner = _trailing_if_that_only_leaves(node)
-                if inner is not None:
+                if inner is not None and not _result_escapes_the_branch(inner.test):
                     mark(inner.test)
         elif isinstance(node, (ast.If, ast.While, ast.IfExp)):
             test = node.test
             mark_fixed_parts(test)
-            if (isinstance(node, ast.If) and _is_noop_body(node.body)
+            inert = not _result_escapes_the_branch(test)
+            if (inert and isinstance(node, ast.If) and _is_noop_body(node.body)
                     and _is_noop_body(node.orelse)):
                 mark(test)                       # the answer goes nowhere
-            if (isinstance(node, ast.While) and _loop_cannot_act(node.body)
+            if (inert and isinstance(node, ast.While)
+                    and _loop_cannot_act(node.body)
                     and _is_noop_body(node.orelse)):
                 mark(test)                       # MAAT on #736: `while cmp: break`
             fixed = _fixed_truth(test)
@@ -926,10 +952,21 @@ def _published_before_the_check(tree, inside):
         return set()
     if any(id(n) in inside for n in prints):
         return set()
-    last_print = max(n.lineno for n in prints)
+    # The call's own arguments are evaluated BEFORE it prints, whatever line
+    # they stand on. A multiline `print('head ...' if _h == pin else exit(1))`
+    # puts the comparison one line BELOW the call's lineno and is a working
+    # gate: reported by the Codex reviewer on #763 (comment 4997296346) and
+    # reproduced. So the boundary is the end of the last printing call, and
+    # nothing inside one of them is ever filtered.
+    within = set()
+    for call in prints:
+        for sub in ast.walk(call):
+            within.add(id(sub))
+    last_print = max(getattr(n, 'end_lineno', None) or n.lineno for n in prints)
     return {id(n) for n in ast.walk(tree)
             if isinstance(n, (ast.Compare, ast.Call))
-            and id(n) not in inside and n.lineno > last_print}
+            and id(n) not in inside and id(n) not in within
+            and n.lineno > last_print}
 
 
 def _digest_compared(tree, calls, names, inside=frozenset()):

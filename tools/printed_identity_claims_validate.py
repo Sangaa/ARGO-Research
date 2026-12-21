@@ -575,6 +575,41 @@ FIXTURES = {
         "print('head %s')\n"
         "if _h != sys.argv[2]:\n"
         "    sys.exit(1)\n" % ID),
+    # THE CODEX REVIEWER's three findings on #763, each a WORKING gate that
+    # the two clauses merged in `87e74f9c` turned red. All three reproduced
+    # before repair: `claude_answer_codex_763_false_alarms_20261221.log`.
+    # A false alarm is the one direction this tool must not move in, so each
+    # is an arm that must stay CLEAN.
+    'codex_walrus_escapes_the_branch.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "for _ in range(1):\n"
+        "    if (mismatch := _h != sys.argv[2]):\n"
+        "        break\n"
+        "if mismatch:\n"
+        "    raise SystemExit(1)\n"
+        "print('head %s')\n" % ID),
+    'codex_starred_display_two_trips.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "pins = iter([sys.argv[2]])\n"
+        "for _ in [*range(2)]:\n"
+        "    pin = next(pins)\n"
+        "    if _h == pin:\n"
+        "        break\n"
+        "print('head %s')\n" % ID),
+    'codex_compare_in_a_multiline_print.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "print(\n"
+        "    'head %s' if _h == sys.argv[2] else sys.exit(1)\n"
+        ")\n" % ID),
     # ARGO V1-V3: the answer is computed and dropped, one wrapper out.
     'argo_assigned_never_read.py': (
         'PRINTED_DIGEST_UNCOMPARED',
@@ -916,7 +951,10 @@ def main():
                  'loop_break_with_work_below.py',
                  'search_loop_if_break.py',
                  'print_in_a_function_called_after_the_gate.py',
-                 'gate_above_and_another_compare_below.py'):
+                 'gate_above_and_another_compare_below.py',
+                 'codex_walrus_escapes_the_branch.py',
+                 'codex_starred_display_two_trips.py',
+                 'codex_compare_in_a_multiline_print.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
