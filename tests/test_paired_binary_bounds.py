@@ -74,6 +74,40 @@ class MarginalBoundsTests(unittest.TestCase):
                 paired_binary_bounds.marginal_bounds(*args)
 
 
+    def test_large_population_answers_in_closed_form(self):
+        # SEMER, Research #698: n = 200,000,000 with a = b = n/2 exhausted memory.
+        # Run in a child under a 1 GiB address-space cap, so a regression to
+        # enumeration fails here instead of exhausting the test runner.
+        n = 200_000_000
+        code = (
+            "import importlib.util,json,sys;"
+            "s=importlib.util.spec_from_file_location('pbb',sys.argv[1]);"
+            "m=importlib.util.module_from_spec(s);sys.modules['pbb']=m;s.loader.exec_module(m);"
+            "n=int(sys.argv[2]);r=m.marginal_bounds(n,n//2,'p',n,n//2,'p');"
+            "print(json.dumps([r.gains,r.losses,r.discordant,r.overlap,r.pair_count]))"
+        )
+
+        def cap_memory():
+            import resource
+            resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code, str(MODULE_PATH), str(n)],
+            text=True, capture_output=True, check=False, timeout=60, preexec_fn=cap_memory,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr[-500:])
+        self.assertEqual(json.loads(result.stdout), [[0, n // 2], [0, n // 2], [0, n], [0, n // 2], n // 2 + 1])
+
+    def test_rejects_whitespace_only_population_label(self):
+        with self.assertRaises(ValueError) as caught:
+            paired_binary_bounds.marginal_bounds(6, 2, "  ", 6, 4, "  ")
+        self.assertIn("population_id_a must be a non-empty string", str(caught.exception))
+
+    def test_rejects_success_count_above_population_with_its_own_message(self):
+        with self.assertRaises(ValueError) as caught:
+            paired_binary_bounds.marginal_bounds(6, 2, "same", 6, 7, "same")
+        self.assertIn("success count exceeds population size", str(caught.exception))
+
+
 class PairedCountsTests(unittest.TestCase):
     def test_matched_ids_are_counted_directly(self):
         result = paired_binary_bounds.paired_counts(
@@ -101,12 +135,24 @@ class PairedCountsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             paired_binary_bounds.paired_counts({}, {})
 
+    def test_rejects_whitespace_only_item_id(self):
+        with self.assertRaises(ValueError) as caught:
+            paired_binary_bounds.paired_counts({" ": 1}, {" ": 0})
+        self.assertIn("a IDs must be non-empty strings", str(caught.exception))
+
 
 class CommandLineTests(unittest.TestCase):
-    def run_cli(self, payload):
+    def run_cli(self, payload, limit_memory=False):
+        # The large-n cases run under a fixed 1 GiB address-space cap and a
+        # timeout, so a regression to enumeration fails the test the same way
+        # on every machine instead of depending on the container's memory.
+        def cap_memory():
+            import resource
+            resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
         return subprocess.run(
             [sys.executable, "-I", str(MODULE_PATH)],
             input=json.dumps(payload), text=True, capture_output=True, check=False,
+            timeout=60, preexec_fn=cap_memory if limit_memory else None,
         )
 
     def test_marginal_cli_labels_conditional_bounds(self):
@@ -143,6 +189,57 @@ class CommandLineTests(unittest.TestCase):
         output = json.loads(result.stdout)
         self.assertEqual((output["gains_a_over_b"], output["losses_a_under_b"], output["ties"]), (1, 0, 2))
         self.assertEqual(output["mode"], "observed_pairs")
+
+    def marginal(self, n, a, b):
+        return self.run_cli({
+            "mode": "marginal",
+            "a": {"population_id": "lookup-7", "population_size": n, "successes": a},
+            "b": {"population_id": "lookup-7", "population_size": n, "successes": b},
+        }, limit_memory=True)
+
+    def test_large_population_cli_answers_and_counts_what_it_did_not_list(self):
+        n = 200_000_000
+        result = self.marginal(n, n // 2, n // 2)
+        self.assertEqual(result.returncode, 0, result.stderr[-500:])
+        self.assertLess(len(result.stdout), 4096)
+        output = json.loads(result.stdout)
+        self.assertEqual(output["gain_count_bounds"], [0, n // 2])
+        self.assertEqual(output["discordant_count_bounds"], [0, n])
+        self.assertEqual(output["overlap_count_bounds"], [0, n // 2])
+        self.assertEqual(output["attainable_pair_count"], n // 2 + 1)
+        self.assertEqual(output["attainable_pairs_listed"], 0)
+        self.assertEqual(output["attainable_pairs_not_listed"], n // 2 + 1)
+        self.assertIsNone(output["attainable_gain_loss_pairs"])
+
+    def test_pair_list_cap_boundary(self):
+        cap = paired_binary_bounds.PAIR_LIST_CAP
+        # a = b = cap - 1 on n = 2(cap - 1): overlap 0..cap-1, exactly cap pairs.
+        at_cap = json.loads(self.marginal(2 * (cap - 1), cap - 1, cap - 1).stdout)
+        self.assertEqual(at_cap["attainable_pair_count"], cap)
+        self.assertEqual(len(at_cap["attainable_gain_loss_pairs"]), cap)
+        self.assertEqual((at_cap["attainable_pairs_listed"], at_cap["attainable_pairs_not_listed"]), (cap, 0))
+        above = json.loads(self.marginal(2 * cap, cap, cap).stdout)
+        self.assertEqual(above["attainable_pair_count"], cap + 1)
+        self.assertIsNone(above["attainable_gain_loss_pairs"])
+        self.assertEqual((above["attainable_pairs_listed"], above["attainable_pairs_not_listed"]), (0, cap + 1))
+
+    def test_small_cli_lists_every_pair(self):
+        output = json.loads(self.marginal(6, 2, 4).stdout)
+        self.assertEqual(output["attainable_gain_loss_pairs"], [[0, 2], [1, 3], [2, 4]])
+        self.assertEqual(output["attainable_pair_count"], 3)
+        self.assertEqual(output["overlap_count_bounds"], [0, 2])
+
+    def test_cli_rejects_non_mapping_paired_input_with_exit_2(self):
+        result = self.run_cli({"mode": "paired", "a": ["task-1"], "b": ["task-1"]})
+        self.assertEqual(result.returncode, 2, result.stderr[-500:])
+        self.assertIn("ERROR: paired outcomes must be mappings", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_rejects_null_marginal_sides_with_exit_2(self):
+        result = self.run_cli({"mode": "marginal", "a": None, "b": None})
+        self.assertEqual(result.returncode, 2, result.stderr[-500:])
+        self.assertIn("ERROR: marginal mode requires object fields a and b", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

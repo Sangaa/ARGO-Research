@@ -4,6 +4,12 @@
 The marginal mode assumes both supplied counts refer to the same labelled
 population. It bounds possible couplings; it does not recover the actual
 pairing, estimate sampling uncertainty, or identify a causal mechanism.
+
+The bounds are computed in closed form, so their cost does not grow with the
+population. The full list of attainable (gains, losses) pairs grows with it
+(one pair per attainable overlap), so the CLI lists it only up to
+PAIR_LIST_CAP pairs and otherwise reports how many it left out
+(HORUS R33, 2026-12-21, after SEMER's NEEDS_FIX on Research #698).
 """
 from __future__ import annotations
 
@@ -11,7 +17,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import json
 import sys
-from typing import TextIO
+from typing import Iterator, TextIO
+
+# Largest pair list the CLI prints in full. Above it, the list is omitted and
+# its length is still reported, together with the overlap range that
+# regenerates it exactly.
+PAIR_LIST_CAP = 10_000
 
 
 @dataclass(frozen=True)
@@ -24,11 +35,27 @@ class MarginalBounds:
     gains: tuple[int, int]
     losses: tuple[int, int]
     discordant: tuple[int, int]
-    gain_loss_pairs: tuple[tuple[int, int], ...]
+    overlap: tuple[int, int]
 
     @property
     def mode(self) -> str:
         return "conditional_marginal_bounds"
+
+    @property
+    def pair_count(self) -> int:
+        """How many (gains, losses) pairs are attainable: one per overlap value."""
+        return self.overlap[1] - self.overlap[0] + 1
+
+    def iter_gain_loss_pairs(self) -> Iterator[tuple[int, int]]:
+        """Yield every attainable pair, largest overlap first, without storing them."""
+        a, b = self.successes_a, self.successes_b
+        for t in range(self.overlap[1], self.overlap[0] - 1, -1):
+            yield (a - t, b - t)
+
+    @property
+    def gain_loss_pairs(self) -> tuple[tuple[int, int], ...]:
+        """All attainable pairs. Its length is pair_count: opt-in, it grows with n."""
+        return tuple(self.iter_gain_loss_pairs())
 
 
 @dataclass(frozen=True)
@@ -87,13 +114,13 @@ def marginal_bounds(
 
     # Let overlap t be the count succeeding under both methods. Every integer
     # t in [max(0, a+b-n), min(a,b)] is attainable. Gains=a-t and losses=b-t.
+    # Gains, losses and discordant (a+b-2t) all fall as t rises, so each bound
+    # is read at an end of the overlap range: closed form, no enumeration.
     overlap_min = max(0, a + b - n)
     overlap_max = min(a, b)
-    pairs = tuple((a - t, b - t) for t in range(overlap_max, overlap_min - 1, -1))
-    gains = (min(g for g, _ in pairs), max(g for g, _ in pairs))
-    losses = (min(l for _, l in pairs), max(l for _, l in pairs))
-    discordant_values = tuple(g + l for g, l in pairs)
-    discordant = (min(discordant_values), max(discordant_values))
+    gains = (a - overlap_max, a - overlap_min)
+    losses = (b - overlap_max, b - overlap_min)
+    discordant = (a + b - 2 * overlap_max, a + b - 2 * overlap_min)
     return MarginalBounds(
         population_id=id_a,
         population_size=n,
@@ -102,7 +129,7 @@ def marginal_bounds(
         gains=gains,
         losses=losses,
         discordant=discordant,
-        gain_loss_pairs=pairs,
+        overlap=(overlap_min, overlap_max),
     )
 
 
@@ -157,6 +184,8 @@ def _run_payload(payload: object) -> dict[str, object]:
             b.get("successes"),
             b.get("population_id"),
         )
+        count = result.pair_count
+        listed = list(map(list, result.iter_gain_loss_pairs())) if count <= PAIR_LIST_CAP else None
         return {
             "mode": result.mode,
             "population_id": result.population_id,
@@ -167,7 +196,15 @@ def _run_payload(payload: object) -> dict[str, object]:
             "loss_count_bounds": list(result.losses),
             "direction_convention": "gains=A-only (A=1,B=0); losses=B-only (A=0,B=1)",
             "discordant_count_bounds": list(result.discordant),
-            "attainable_gain_loss_pairs": [list(pair) for pair in result.gain_loss_pairs],
+            "overlap_count_bounds": list(result.overlap),
+            "attainable_pair_count": count,
+            "attainable_pairs_listed": count if listed is not None else 0,
+            "attainable_pairs_not_listed": 0 if listed is not None else count,
+            "attainable_gain_loss_pairs": listed,
+            "attainable_pairs_rule": (
+                "exactly (successes_a - t, successes_b - t) for every integer t in overlap_count_bounds; "
+                f"listed in full only when attainable_pair_count <= {PAIR_LIST_CAP}"
+            ),
             "interpretation": (
                 "Sharp bounds conditional on the supplied common-population margins; "
                 "the actual coupling, sampling uncertainty, and causal mechanism are not inferred."
