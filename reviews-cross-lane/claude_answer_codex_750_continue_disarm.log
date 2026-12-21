@@ -1,0 +1,17 @@
+# must-fail arms for the Codex #750 narrowing, run 2026-12-21T03:32Z
+# subject: tools/printed_identity_claims.py on branch claude/20261221-0530-codex-continue-and-rng
+
+=== A0 unmutated baseline, same layout ===
+RESULT=VALIDATED
+
+=== D5 ast.Continue put back into LOOP_EXIT_STMTS: the two Codex arms must FAIL ===
+FAIL  codex_while_continue_next.py expected PRINTED_WITH_DIGEST      got PRINTED_DIGEST_UNCOMPARED
+FAIL  codex_while_continue_walrus.py expected PRINTED_WITH_DIGEST      got PRINTED_DIGEST_UNCOMPARED
+FAIL  codex_while_continue_next.py         stays CLEAN, exit 0 (got 1)
+FAIL  codex_while_continue_walrus.py       stays CLEAN, exit 0 (got 1)
+RESULT=VALIDATOR_FAILED
+
+=== D6 the whole while rule disarmed (and False): MAAT's arm must FAIL, Codex's must still pass ===
+FAIL  maat_while_break.py          expected PRINTED_DIGEST_UNCOMPARED got PRINTED_WITH_DIGEST
+FAIL  maat_while_break.py              exits 1 and is not CLEAN (got 0)
+RESULT=VALIDATOR_FAILED
