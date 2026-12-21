@@ -1,0 +1,34 @@
+subject library_search_receipt.py sha256=c82ee31ada88ed465746ac95d397369035040dcf8f2d4c0e690b963fab17a91d
+subject test_receipt_contract.py sha256=86da26f86686196a18afee629b669f768ce16f1aa5548486eea75fde0c4c43f0
+B0 baseline                              ran=57 rc=0 red=[] -> SURVIVED
+M1 entered_on_tie score clause -> True   ran=57 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs from the unmutated one: 1 [('MIX', '-m0-20261221')]
+M2 cut_on_tie id clause -> True          ran=57 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs from the unmutated one: 12 [('ALL7', '-a1-20261221'), ('ALL7', '-a2-20261221'), ('ALL7', '-a3-20261221')]
+M3 cut_on_tie without edge_tie           ran=57 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs from the unmutated one: 1 [('SCORECUT', '-s6-20261221')]
+M4 edge tie on rows[0]                   ran=57 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs from the unmutated one: 7 [('MIX', '-m0-20261221'), ('MIX', '-m1-20261221'), ('MIX', '-m2-20261221')]
+M5 next_score from the row itself        ran=57 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs from the unmutated one: 0 []
+K  ARGO A12 (control, must fire)         ran=57 rc=1 red=['test_pick_at_the_edge_entered_on_a_tie'] -> CAUGHT
+N  neutral parens (must stay green)      ran=57 rc=0 red=[] -> SURVIVED
+--- Q1 truth check (unmutated receipt vs full-ranking truth)
+MISMATCH ALL7 requested=thoth-r7-a1-20261221 field=selected_tied_with receipt=["thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221"] truth=["thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221", "thoth-r7-a7-20261221"]
+MISMATCH ALL7 requested=thoth-r7-a2-20261221 field=selected_tied_with receipt=["thoth-r7-a1-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221"] truth=["thoth-r7-a1-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221", "thoth-r7-a7-20261221"]
+MISMATCH ALL7 requested=thoth-r7-a3-20261221 field=selected_tied_with receipt=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221"] truth=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a4-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221", "thoth-r7-a7-20261221"]
+MISMATCH ALL7 requested=thoth-r7-a4-20261221 field=selected_tied_with receipt=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221"] truth=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a5-20261221", "thoth-r7-a6-20261221", "thoth-r7-a7-20261221"]
+MISMATCH ALL7 requested=thoth-r7-a5-20261221 field=selected_tied_with receipt=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a6-20261221"] truth=["thoth-r7-a1-20261221", "thoth-r7-a2-20261221", "thoth-r7-a3-20261221", "thoth-r7-a4-20261221", "thoth-r7-a6-20261221", "thoth-r7-a7-20261221"]
+MISMATCH ALL7 requested=thoth-r7-a7-20261221 field=requested_cut_on_tie receipt=false truth=true
+MISMATCH MIX requested=thoth-r7-m1-20261221 field=selected_tied_with receipt=["thoth-r7-m2-20261221", "thoth-r7-m3-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221"] truth=["thoth-r7-m2-20261221", "thoth-r7-m3-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221", "thoth-r7-m6-20261221"]
+MISMATCH MIX requested=thoth-r7-m2-20261221 field=selected_tied_with receipt=["thoth-r7-m1-20261221", "thoth-r7-m3-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221"] truth=["thoth-r7-m1-20261221", "thoth-r7-m3-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221", "thoth-r7-m6-20261221"]
+MISMATCH MIX requested=thoth-r7-m3-20261221 field=selected_tied_with receipt=["thoth-r7-m1-20261221", "thoth-r7-m2-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221"] truth=["thoth-r7-m1-20261221", "thoth-r7-m2-20261221", "thoth-r7-m4-20261221", "thoth-r7-m5-20261221", "thoth-r7-m6-20261221"]
+MISMATCH MIX requested=thoth-r7-m4-20261221 field=selected_tied_with receipt=["thoth-r7-m1-20261221", "thoth-r7-m2-20261221", "thoth-r7-m3-20261221", "thoth-r7-m5-20261221"] truth=["thoth-r7-m1-20261221", "thoth-r7-m2-20261221", "thoth-r7-m3-20261221", "thoth-r7-m5-20261221", "thoth-r7-m6-20261221"]
+MISMATCH MIX requested=thoth-r7-m6-20261221 field=requested_cut_on_tie receipt=false truth=true
+Q1 rows=15 field_mismatches=11
+--- Q2 survivors: [('M1 entered_on_tie score clause -> True', 'GAP'), ('M2 cut_on_tie id clause -> True', 'GAP'), ('M3 cut_on_tie without edge_tie', 'GAP'), ('M4 edge tie on rows[0]', 'GAP'), ('M5 next_score from the row itself', 'UNDECIDED_NOT_OBSERVED')]
+    note: the fixtures observe the four tie fields only, not next_score, so a survivor with no differing fixture is undecided, not equivalent
+--- checked fix for the Q1 mismatches (applied to a copy only)
+FIX alone            ran=57 red=['test_pick_at_the_edge_entered_on_a_tie'] fixture_rows=15 field_mismatches=0
+FIX + test line      ran=57 red=[] fixture_rows=15 field_mismatches=0
+RESULT=FINDINGS q1_mismatches=11 q2_gaps=4
