@@ -1,0 +1,13 @@
+tool    /home/claude/argo-research/tools/printed_identity_claims.py
+blob    e06672800c2c
+
+A_if_exit_zero             MISMATCH printed=False rc=0   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen
+B_while_exit_zero          MISMATCH printed=False rc=0   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen
+C_while_raise_systemexit   MISMATCH printed=False rc=0   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen
+D_single_trip_loop_break   MISMATCH printed=True  rc=0   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen  <-- FALSE PASS
+E_gate_after_print         MISMATCH printed=True  rc=1   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen  <-- FALSE PASS
+P_while_break_control      MISMATCH printed=True  rc=0   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED NOT AS FROZEN
+W_working_gate             MISMATCH printed=False rc=1   | MATCH printed=True  rc=0   | PRINTED_WITH_DIGEST      as frozen
+
+arms as frozen: 6, not as frozen: 1
+EVIDENCE CLASS: MEASURED (seven arms, this interpreter, this blob)
