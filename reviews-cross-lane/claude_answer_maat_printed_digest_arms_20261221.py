@@ -73,8 +73,8 @@ MUTATIONS = [
      '    if ast.dump(left) == ast.dump(right) and False:',
      "ARGO's `_h == _h` reads as a binding comparison again"),
     ('bound_once_rule', 'printed_identity_claims.py',
-     '                if bindings.get(name, 0) == 1 and name not in names:',
-     '                if bindings.get(name, 0) >= 1 and name not in names:',
+     '                if (bindings.get(name, 0) == 1 and name not in names',
+     '                if (bindings.get(name, 0) >= 1 and name not in names',
      'a shadowed name is credited as the digest again (ARGO and Codex shapes)'),
     ('parameters_counted', 'printed_identity_claims.py',
      '                for arg in (list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)):\n'
@@ -82,21 +82,29 @@ MUTATIONS = [
      '                for arg in []:\n'
      '                    bind(arg.arg)',
      'a parameter no longer shadows, so a lambda argument reads as the digest'),
-    ('defaults_bind_outward', 'printed_identity_claims.py',
+    ('outward_parts_stay_outside', 'printed_identity_claims.py',
      '            for part in outward:\n'
-     '                stack.append((part, scope))',
+     '                stack.append((part, within))',
      '            for part in outward:\n'
-     '                stack.append((part, child))',
-     'a walrus in a default binds inside the function again'),
+     '                stack.append((part, True))',
+     'a default, annotation or decorator counts as inside the body again'),
+    ('function_bodies_are_inside', 'printed_identity_claims.py',
+     '                if sub is not args and sub not in outward:\n'
+     '                    stack.append((sub, True))',
+     '                if sub is not args and sub not in outward:\n'
+     '                    stack.append((sub, within))',
+     "a binding inside a function body is credited again (Codex's #705/#712 shapes)"),
     ('per_file_recursion_guard', 'printed_identity_claims.py',
      "            unparsed.append('%s: too deeply nested to analyse (RecursionError)' % f)\n"
      '            continue',
      '            raise',
      'one unanalysable file ends the whole census again'),
-    ('binding_region', 'printed_identity_claims.py',
-     '    return _visible_from(owner.get(id(node)), names[node.id], parent)',
-     '    return True',
-     "a digest bound inside a helper is credited to a module-level name again"),
+    ('binding_must_be_outside_a_body', 'printed_identity_claims.py',
+     '                if (bindings.get(name, 0) == 1 and name not in names\n'
+     '                        and id(node) not in inside):',
+     '                if (bindings.get(name, 0) == 1 and name not in names\n'
+     '                        and True):',
+     'a digest bound inside a helper is credited to an outer name again'),
     ('names_not_propagated', 'printed_identity_claims.py',
      '        if isinstance(sub, ast.Name) and sub.id in names:',
      '        if isinstance(sub, ast.Name) and sub.id in names and False:',

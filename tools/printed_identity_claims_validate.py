@@ -206,6 +206,33 @@ FIXTURES = {
     # The Codex reviewer's two shapes on #696, which are the two halves of one
     # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
     # a lambda written in them has a body of its own.
+    # The Codex reviewer's two shapes on #712: a function directly containing
+    # another, whose inner local was credited to the outer scope (a false pass);
+    # and an annotated *args, whose annotation runs where the `def` stands.
+    'nested_def_local_is_not_outer.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib\n"
+        "from pathlib import Path\n"
+        "\n"
+        "def outer():\n"
+        "    def inner():\n"
+        "        hash = hashlib.sha1(Path(__file__).read_bytes()).hexdigest()\n"
+        "        return hash[:8]\n"
+        "    assert hash != 0\n"
+        "    return inner\n"
+        "\n"
+        "print('MEASURED at head %s', outer())\n" % ID),
+    'variadic_annotation_binds_outward.py': (
+        'PRINTED_WITH_DIGEST',
+        "import hashlib\n"
+        "from pathlib import Path\n"
+        "EXPECTED = '%s'\n"
+        "digest = hashlib.sha1(Path(__file__).read_bytes()).hexdigest()\n"
+        "\n"
+        "def helper(*args: digest == EXPECTED):\n"
+        "    return args\n"
+        "\n"
+        "print('MEASURED at head %s', helper())\n" % (ID2, ID)),
     # The Codex reviewer's walrus shape on #707 (comment 4995712175): a default
     # is evaluated where the `def` stands, so `:=` inside one binds in the
     # ENCLOSING scope and the module-level comparison is real.
@@ -312,10 +339,14 @@ FIXTURES = {
         "    return cb\n"
         "\n"
         "print('head %s', check())\n" % (ID2, ID)),
-    # The other direction: a digest genuinely bound inside a function must still
-    # read as compared, or scoping would turn honest bindings red.
+    # EXPECTATION CHANGED 2026-12-21, the THIRD documented conservative miss.
+    # A digest computed AND compared entirely inside one function is no longer
+    # credited: the scope map that used to allow it produced a false pass in two
+    # successive rounds (#705, #712), so credit now requires the binding to sit
+    # outside every function body. The comparison here is real and this tool
+    # says "go read it" rather than "verified". The trade is in the record.
     'digest_compared_in_function.py': (
-        'PRINTED_WITH_DIGEST',
+        'PRINTED_DIGEST_UNCOMPARED',
         "import sys, hashlib\n"
         "from pathlib import Path\n"
         "\n"
@@ -393,6 +424,7 @@ def main():
     for name in ('argo_length_check.py', 'argo_none_check.py',
                  'argo_self_check.py', 'argo_reused_name.py',
                  'non_binding_operator.py', 'none_operand.py',
+                 'digest_compared_in_function.py',
                  'literal_digest_reading_a_subject.py',
                  'local_digest_module_level_name.py',
                  'default_lambda_param_is_not_the_digest.py',
@@ -428,11 +460,11 @@ def main():
     clean.mkdir()
     for name in ('no_identity.py', 'docstring_only.py', 'printed_with_digest.py',
                  'provenance_only.py', 'digest_compared_via_names.py',
-                 'digest_compared_in_function.py',
                  'provenance_only_with_digest.py',
                  'digest_compared_in_annotation.py',
                  'digest_compared_in_lambda_default.py',
-                 'walrus_in_a_default_binds_outward.py'):
+                 'walrus_in_a_default_binds_outward.py',
+                 'variadic_annotation_binds_outward.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)
