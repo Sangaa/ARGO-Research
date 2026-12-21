@@ -1,0 +1,26 @@
+REPOSITORY /home/claude/argo-research
+SUBJECT    sha256 513306864ed8a20df8def13fd575c0ea5e8d946e60543f9ecf92ac9e8d333651
+
+== MAAT's F1..F4 run directly, under a pin they do not match ==
+maat_f1    exit 0  stdout: MEASURED at head 0123456789abcdef0123456789abcdef01234567
+maat_f2    exit 0  stdout: MEASURED at head 0123456789abcdef0123456789abcdef01234567
+maat_f3    exit 0  stdout: MEASURED at head 0123456789abcdef0123456789abcdef01234567
+maat_f4    exit 0  stdout: MEASURED at head 0123456789abcdef0123456789abcdef01234567
+
+== the static checker, over the same four files ==
+  PRINTED_WITH_DIGEST      maat_f1.py printed=0123456789ab
+  PRINTED_WITH_DIGEST      maat_f2.py printed=0123456789ab
+  PRINTED_WITH_DIGEST      maat_f3.py printed=0123456789ab
+  PRINTED_WITH_DIGEST      maat_f4.py printed=0123456789ab
+  RESULT=CLEAN
+  exit 0
+
+== the behavioural runner, one certificate at a time ==
+maat_f1              exit 1  RESULT=DEFECT  arms: IDENTITY_UNCHECKED, IDENTITY_UNCHECKED
+maat_f2              exit 1  RESULT=DEFECT  arms: IDENTITY_UNCHECKED, IDENTITY_UNCHECKED
+maat_f3              exit 1  RESULT=DEFECT  arms: IDENTITY_UNCHECKED, IDENTITY_UNCHECKED
+maat_f4              exit 1  RESULT=DEFECT  arms: IDENTITY_UNCHECKED, IDENTITY_UNCHECKED
+derived_identity     exit 0  RESULT=CHECKED arms: IDENTITY_MOVED, NOT_APPLICABLE
+pin_gated_only       exit 1  RESULT=DEFECT  arms: IDENTITY_UNCHECKED, REFUSED
+working_assert_gate  exit 0  RESULT=CHECKED arms: REFUSED_BY_EXCEPTION, REFUSED_BY_EXCEPTION
+working_exit_gate    exit 0  RESULT=CHECKED arms: REFUSED, REFUSED
