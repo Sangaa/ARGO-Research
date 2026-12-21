@@ -1,0 +1,14 @@
+research main 0fa0a8aa2740a1c30d40349ee1b8a2aa66ad7bf9
+target blob b4293d67a89881e9a395374851c945053bb947ba
+Python 3.13.18
+2026-12-21T08:56:06Z
+target: reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
+CONTROL unmutated selftest: PASS (   SELFTEST=ALL_PASS)
+M1 [main] removes lower created_at bound of the CLAUDE marker scan (the Codex P2 fix): selftest PASS -> SURVIVED; stubbed commands: 0
+M2 [main] removes lower created_at bound of the HERMUZ #931 scan: selftest PASS -> SURVIVED; stubbed commands: 0
+M3 [gh] removes refusal of a comment path without since= (the Codex P1 bounded-read fix): selftest FAIL -> CAUGHT; stubbed commands: 1
+M4 [classify] removes scheduled-round classification: selftest FAIL -> CAUGHT; stubbed commands: 0
+M5 [main] removes label-instead-of-body in the printed marker line (the Codex P1 privacy fix): selftest PASS -> SURVIVED; stubbed commands: 0
+PAIR M1+M2: selftest PASS -> SURVIVED
+SUMMARY: 2 caught, 3 not caught, of 5
+rc=0
