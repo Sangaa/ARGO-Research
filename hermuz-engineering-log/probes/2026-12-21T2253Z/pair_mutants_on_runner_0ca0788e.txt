@@ -1,0 +1,3 @@
+P1 M3 + gate ignores protocol blob       VERDICT=FAIL bad_arms=["refuse:fresh:meta from another protocol blob BAD effects=[['git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-attempt3-20261222']] end=EFFECT: git push ", 'refuse:reuse:other protocol blob']
+P2 M4 + gate ignores engine blobs        VERDICT=FAIL bad_arms=['refuse:fresh:meta from other engine files', 'refuse:reuse:other engine files']
+P0 gate ignores protocol blob alone      VERDICT=FAIL bad_arms=["refuse:fresh:meta from another protocol blob BAD effects=[['git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-attempt3-20261222']] end=EFFECT: git push "]

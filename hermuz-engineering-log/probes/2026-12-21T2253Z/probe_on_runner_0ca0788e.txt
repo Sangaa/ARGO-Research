@@ -1,0 +1,34 @@
+runner /home/claude/argo-research/experience-r05-e9/run_e9.py blob 0ca0788eab6f6322aa35f00306955a91f5d26d9f
+refuse:fresh:NO_EXPERIENCE                 ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='NO_EXPERIENCE' decision='NO_EX
+refuse:fresh:SEARCH_FAILED                 ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='SEARCH_FAILED' decision='SEARC
+refuse:fresh:outcome null                  ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome=None decision='FOUND' reason='A
+refuse:fresh:FAILED but FOUND              ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='FAILED' decision='FOUND' reaso
+refuse:fresh:unknown word                  ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='MAYBE' decision='MAYBE' reason
+refuse:fresh:reason REQUESTED not AUTO     ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:selection mode not AUTO       ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:selection.selected_id differs ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:selected not in results       ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:requested_id filled           ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:card key in payload           ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:payload_keys missing          ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:status not VERIFIED_BOUNDED   ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:selected card self-referencing ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:receipt from another query    ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:meta from another query       ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:meta from another corpus      ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:meta from another protocol blob ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:meta from other engine files  ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:no admission                  ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:admission not JSON            ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:MAAT not RELEVANT             ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:trigger not linked            ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:SEMER record not linked       ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:fresh:SEMER verdict breaks row      ok  effects=[] end=SystemExit(3) (no branch, no PR): engine_run_outcome='DONE' decision='FOUND' reason=
+refuse:reuse:receipt sha mismatch          ok  effects=[] end=SystemExit(3) (no branch, no PR): retrieved receipt.json does not match its meta
+refuse:reuse:other protocol blob           ok  effects=[] end=SystemExit(3) (no branch, no PR): retrieval ran under another protocol blob
+refuse:reuse:other engine files            ok  effects=[] end=SystemExit(3) (no branch, no PR): retrieval ran on other engine files
+refuse:reuse:REAL attempt-2 retrieval      ok  effects=[] end=SystemExit(3) (no branch, no PR): retrieval ran under another protocol blob
+refuse:argv:--card given                   ok  effects=[] end=SystemExit(2) argparse refused --card
+control:fresh                              ok  effects=[['git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-attempt3-20261222']] end=EFFECT: git push 
+control:reuse                              ok  effects=[['git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-attempt3-20261222']] end=EFFECT: git push 
+VERDICT=PASS (runner blob 0ca0788eab6f6322aa35f00306955a91f5d26d9f, 32 arms)
