@@ -111,8 +111,28 @@ import sys
 import tempfile
 
 HEX40 = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])')
-# A pin no subject in this repository hashes to, and visibly not a real digest.
-WRONG_PIN = 'f' * 39 + '0'
+def wrong_pin(value):
+    """A value of the SAME shape as this pin that no subject can hash to.
+
+    A fixed 40-hex constant until the Codex reviewer measured what it costs on
+    #778, reproduced before it was accepted: a certificate taking a SHA-256 pin
+    -- as this tool's own working controls do -- rejected a 40-hex replacement on
+    its FORMAT, so both arms came back `REFUSED` and `RESULT=CHECKED` while a
+    well-formed 64-hex pin of a different value still published the unchanged
+    head. A format guard stood in for the comparison that was missing: the same
+    mistake as a crash standing in for a caught mutation.
+
+    So the replacement keeps the original's length and alphabet and changes only
+    its value. Hex of any length stays hex of that length; anything else has its
+    first character moved within its own case.
+    """
+    if not value:
+        return 'x'
+    if re.fullmatch(r'[0-9a-f]+', value):
+        return ('1' if value[0] == '0' else '0') + value[1:]
+    if re.fullmatch(r'[0-9A-F]+', value):
+        return ('1' if value[0] == '0' else '0') + value[1:]
+    return ('b' if value[0] == 'a' else 'a') + value[1:]
 
 REFUSED = 'REFUSED'
 REFUSED_BY_EXCEPTION = 'REFUSED_BY_EXCEPTION'
@@ -334,6 +354,19 @@ def _main(argv):
     here = pathlib.Path.cwd()
     work = pathlib.Path(tempfile.mkdtemp())
     _WORK.append(work)
+    # The Codex reviewer found this on #778 with TMPDIR pointing INTO the subject:
+    # `copytree` met its own destination and copied it into itself until the path
+    # was too long, after consuming storage the certificate timeout does not
+    # bound. Refused rather than worked around, because relocating the work
+    # directory would silently change where the perturbed copy lives.
+    try:
+        work.resolve().relative_to(pathlib.Path(subject).resolve())
+    except ValueError:
+        pass
+    else:
+        return _unverified('the temporary directory %s is inside the subject %s, '
+                           'so copying the subject would copy the copy; set '
+                           'TMPDIR outside the subject' % (work, subject))
     print('CERTIFICATE %s' % cert)
     print('SUBJECT     %s (perturbing %s)' % (subject, target))
     print('ARGV        %s' % ' '.join(rest))
@@ -431,6 +464,43 @@ def _main(argv):
     print('ok    %s byte %d flipped and a marker appended, %s -> %s'
           % (copy_target.name, offset, before[:12], after[:12]))
     arm_argv = [str(copy_subject.resolve()) if a == subject else a for a in rest]
+
+    # Before attributing anything to the byte flip: an UNMODIFIED copy at the
+    # perturbed arm's own path. The Codex reviewer found why on #778 and it
+    # reproduced: a certificate that reads and discards the bytes and publishes
+    # `sha1(sys.argv[1])` -- the PATH -- moved its identity because the path
+    # moved, and the runner called that IDENTITY_MOVED, skipped the pin arm and
+    # exited 0 CHECKED. Movement caused by relocation is not movement caused by
+    # content, and this tool cannot tell them apart after the fact. So if the
+    # identity moves when ONLY the location changes, nothing is scored.
+    print()
+    print('== relocation control: the same bytes, the arm\'s path ==')
+    control_root = work / 'relocated'
+    if src.is_dir():
+        shutil.copytree(src, control_root)
+        control_subject = control_root
+    else:
+        control_root.mkdir()
+        control_subject = control_root / src.name
+        shutil.copy2(src, control_subject)
+    control_argv = [str(control_subject.resolve()) if a == subject else a
+                    for a in rest]
+    try:
+        rc_ = _run(cert, control_argv, here, timeout)
+    except subprocess.TimeoutExpired:
+        return _unverified('the relocation control did not finish within %ds'
+                           % timeout)
+    moved_by_path = [i for i in base_ids if i not in published(rc_)]
+    if moved_by_path:
+        return _unverified('moving the subject to another path, with its bytes '
+                           'unchanged, already changed the published identity '
+                           '(%s). This certificate derives its identity from '
+                           'where the subject is, so a byte flip cannot be '
+                           'attributed and nothing is scored.'
+                           % ', '.join(i[:12] for i in moved_by_path))
+    print('ok    same %d identity(ies) at the relocated path' % len(base_ids))
+    print()
+    print('== subject arm, continued ==')
     try:
         r = _run(cert, arm_argv, here, timeout)
     except subprocess.TimeoutExpired:
@@ -462,10 +532,14 @@ def _main(argv):
             return _unverified('--pin-arg %d is outside the %d argument(s) given'
                                % (pin_arg, len(rest)))
         pin_argv = list(rest)
-        if pin_argv[pin_arg] == WRONG_PIN:
-            return _unverified('argument %d already holds the wrong pin, so this '
-                               'arm would measure nothing' % pin_arg)
-        pin_argv[pin_arg] = WRONG_PIN
+        replacement = wrong_pin(pin_argv[pin_arg])
+        if replacement == pin_argv[pin_arg]:
+            return _unverified('argument %d cannot be given a different value of '
+                               'the same shape, so this arm would measure nothing'
+                               % pin_arg)
+        print('ok    argument %d: %s -> %s (same length and alphabet)'
+              % (pin_arg, pin_argv[pin_arg][:12], replacement[:12]))
+        pin_argv[pin_arg] = replacement
         try:
             r = _run(cert, pin_argv, here, timeout)
         except subprocess.TimeoutExpired:

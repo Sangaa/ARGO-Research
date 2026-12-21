@@ -107,7 +107,7 @@ temporary directory and its verdicts compared with the in-tree subject's. A
 mutant measured in a layout where the baseline does not reproduce measures the
 layout.
 
-## Seven findings the Codex reviewer made on #778, all real, all repaired
+## Ten findings the Codex reviewer made on #778, all real, all repaired
 
 Reproduced before either was accepted; both reproductions are in the log.
 
@@ -175,22 +175,50 @@ Reproduced before either was accepted; both reproductions are in the log.
    limit is named: a certificate reading a middle slice that skips byte 0, whose
    caller does not move the offset, is still outside this tool.
 
-Both are arms by name, `codex_stderr_identity` and the three directory
-assertions, plus the symlink, the leak, the prefix and the offset past the end. The validator is now 14 constructed certificates and 6 weakened
+### His fifth round
+
+8. **A false PASS on a path-derived identity.** A certificate that reads and
+   discards the bytes and publishes `sha1(sys.argv[1])` — the PATH — moved its
+   identity because the arm moved the subject, and that read as
+   `IDENTITY_MOVED`, pin arm skipped, exit 0 `CHECKED`. Movement caused by
+   relocation is not movement caused by content, and nothing after the fact can
+   separate them. There is now a **relocation control**: an unmodified copy at
+   the arm's own path, run before anything is attributed to the byte flip. If
+   the identity moves when only the location changes, nothing is scored —
+   `UNVERIFIED`.
+9. **A format guard standing in for the comparison.** `WRONG_PIN` was a fixed
+   40-hex constant, so a certificate taking a SHA-256 pin — as this tool's own
+   working controls do — rejected it on its *format*, both arms came back
+   `REFUSED`, and `CHECKED` was published while a well-formed 64-hex pin of a
+   different value still republished the head. The replacement now keeps the
+   original's length and alphabet and changes only its value.
+10. **A directory copied into itself.** With `TMPDIR` pointing inside the subject,
+    `copytree` met its own destination and recursed until the path was too long,
+    consuming storage the certificate timeout does not bound. Refused with
+    `UNVERIFIED` before any copy.
+
+Finding 9 is the one to read twice: a format guard passing for a comparison is
+the same shape as a crash passing for a caught mutation, and it was in the
+replacement VALUE this tool generates — the one part of the measurement the tool
+itself authors.
+
+All of them are arms by name: `codex_stderr_identity`, `codex_path_derived`,
+`codex_pin_format_only`, the three directory assertions, the symlink, the leak,
+the prefix, the offset past the end, and TMPDIR inside the subject. The validator is now 14 constructed certificates and 6 weakened
 guards, `RESULT=VALIDATED`.
 
 The pattern across his findings is one thing: I measured the channel I happened
 to be looking at — the first token, the stdout stream, a file I picked, a path I
 resolved, a byte range I appended past, a directory I created — instead of the
 thing being claimed. That is the same error the tool was written to catch,
-committed repeatedly inside the tool. Five of the seven are false alarms or
-false passes about WHICH bytes or WHICH stream, and not one touched the
-before-and-after comparison. So the hard part of a behavioural instrument is not
+committed repeatedly inside the tool. Eight of the ten are false alarms or false
+passes about WHICH bytes, WHICH stream, WHICH path or WHICH replacement value,
+and not one touched the before-and-after comparison. So the hard part of a behavioural instrument is not
 the differential: it is establishing that the perturbation reached the subject
 and that the answer was read off the whole channel. The Library card was revised
 the same cycle to say that, because the first version of it did not.
 
-The most serious of the seven is the first: a tool written to
+The most serious of the ten is the first: a tool written to
 answer a false pass shipped with a false pass of its own, on the very shape it
 was written for, and a reviewer found it rather than its own controls.
 
@@ -205,13 +233,15 @@ scanned` (38 before this change).
 
 - Interpreters other than CPython 3; one run per arm, so a certificate whose
   output varies between runs is outside this tool's reach and it says so.
-- Any real certificate in this repository. The runner has been run on 14
+- Any real certificate in this repository. The runner has been run on 16
   constructed certificates only. Pointing it at the 11 real printed-identity
   rows is the obvious next step and it is **not** done here.
 - Perturbations other than the two implemented. A certificate whose gate covers
   neither the subject bytes nor a named pin is not measured by this tool at all.
 - Whether a `--perturb` file the caller names is in fact the file the certificate
   reads. That is the caller's assertion, recorded and not checked.
+- A certificate reading a middle slice that skips byte 0, whose caller does not
+  move `--perturb-offset`.
 - Subject layouts beyond a regular file, a one-file directory and a directory
   with a named file or symlink inside it. Anything whose mapped path is not a
   regular file in the copy is `UNVERIFIED`, which is a refusal and not coverage.

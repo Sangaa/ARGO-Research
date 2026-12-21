@@ -56,6 +56,7 @@ Exit 0 VALIDATED, 1 VALIDATOR_FAILED, 2 UNVERIFIED (the subject is absent, an
 anchor moved, or the baseline does not reproduce in the mutant's layout).
 """
 import hashlib
+import os
 import pathlib
 import subprocess
 import sys
@@ -170,6 +171,28 @@ print('MEASURED at head %s')
 """ % (REAL, ID, ID), 'DEFECT', 1,
         'an identity routed to stderr is still published to the reader'),
 
+    # His fifth round, kept by name. A certificate that reads and discards the
+    # bytes and publishes `sha1(sys.argv[1])` -- the PATH -- moved its identity
+    # because the arm moved the subject, and that read as IDENTITY_MOVED,
+    # CHECKED, exit 0. The relocation control makes it UNVERIFIED.
+    'codex_path_derived': ("""import hashlib, sys, pathlib
+pathlib.Path(sys.argv[1]).read_bytes()
+print('MEASURED at head %%s' %% hashlib.sha1(sys.argv[1].encode()).hexdigest())
+""", 'UNVERIFIED', 2,
+        'an identity derived from the PATH moves when the path does, so nothing '
+        'can be attributed to the bytes'),
+    # And a 64-hex pin checked only for its FORMAT: a fixed 40-hex replacement
+    # was rejected as malformed and both arms read REFUSED.
+    'codex_pin_format_only': ("""import hashlib, sys, pathlib, re
+_h = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+if _h != '%s':
+    sys.exit(1)
+if not re.fullmatch(r'[0-9a-f]{64}', sys.argv[2]):
+    sys.exit(1)
+print('MEASURED at head %s')
+""" % (REAL, ID), 'DEFECT', 1,
+        'a format guard on the pin is not a comparison of the pin'),
+
     # Nothing measured is never a pass.
     'prints_no_identity': ("""import sys
 open(sys.argv[1], 'rb').read()
@@ -197,6 +220,7 @@ sys.exit(3)
 
 # The pin each fixture must be handed for its BASELINE to publish.
 PIN = {
+    'codex_pin_format_only': REAL,
     'working_exit_gate': REAL,
     'working_assert_gate': REAL,
     'codex_iterator_gate': REAL,
@@ -367,6 +391,20 @@ def main():
     expect(r.returncode == 2 and 'past the end' in r.stdout,
            'an offset past the end of the file is UNVERIFIED (got %d)'
            % r.returncode)
+
+    print()
+    print('== the work directory is never inside the subject ==')
+    inner = tmp / 'inner'
+    inner.mkdir()
+    (inner / 'only.bin').write_bytes(b'only\n')
+    env = dict(os.environ, TMPDIR=str(inner))
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT),
+                        str(bed / 'derived_identity.py'), '--subject',
+                        str(inner), '--', str(inner)],
+                       capture_output=True, text=True, timeout=180, env=env)
+    expect(r.returncode == 2 and 'inside the subject' in r.stdout,
+           'TMPDIR inside the subject is UNVERIFIED, not a recursive copy '
+           '(got %d)' % r.returncode)
 
     print()
     print('== the copied subject does not stay on disk ==')
