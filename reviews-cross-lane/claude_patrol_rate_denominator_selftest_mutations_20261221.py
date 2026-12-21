@@ -99,15 +99,41 @@ MUTANTS = [
     ('M5 [main]      print the class, not the body',
      "{classify(c['body'])}\")",
      "{c['body'][:60]}\")"),
-    ('M6 [in_window] the shared predicate itself',
-     'return W0 <= c["created_at"] < W1',
-     'return c["created_at"] < W1'),
+    ('M6 [in_window_ts] the shared bound, lower side',
+     'return W0 <= ts < W1',
+     'return ts < W1'),
     # Codex P2 on #788 (5005196051): deleting the whole marker loop left A4
     # all-true, because its non-vacuity check matched the `by_class` summary.
     ('M7 [main]      the marker record loop, deleted whole',
      '    for c in pts:\n'
      '        print(f"      {c[\'created_at\']}  id={c[\'id\']}  {classify(c[\'body\'])}")\n',
      ''),
+    # HERMUZ's second probe, Research #788, 2026-12-21T18:55Z. All four of
+    # these survived ALL_PASS on the file his first probe produced: M8 and M9
+    # because section 1 wrote the window bound a second time, inline, where
+    # dropping the lower bound doubled his numerator to 6 and his rate to 6.00
+    # with no arm looking at either; M10 and M11 because the fixture had
+    # nothing past W1 and no merged branch that was not his, so those two
+    # conjuncts had nothing to decide. His names are kept beside mine.
+    ('M8 [in_window_ts] the shared bound, upper side (HERMUZ M2/M8)',
+     'return W0 <= ts < W1',
+     'return W0 <= ts'),
+    ('M9 [main]      the merge census window filter (HERMUZ M7)',
+     'inside = [r for r in rows if in_window_ts(r[0])]',
+     'inside = [r for r in rows if r[0]]'),
+    ('M10 [main]     the hermuz/ prefix filter (HERMUZ M9)',
+     'if ref.startswith("hermuz/"):',
+     'if ref.startswith("hermuz/") or True:'),
+    ('M11 [main]     the merge census bound, lower side (HERMUZ M7)',
+     '        inside = [r for r in rows if in_window_ts(r[0])]\n',
+     '        inside = [r for r in rows if r[0] < W1]\n'),
+    # M12 exists because of a check, not a finding. A4's per-seat check was
+    # true under every one of HERMUZ's four mutants, so nothing had shown it
+    # can fail -- an assertion no mutant falsifies measures nothing. This is
+    # the weakening it is for.
+    ('M12 [main]     the per-seat breakdown of section 1',
+     'per = Counter(ref.split("/")[0] for _, ref, _ in inside)',
+     'per = Counter()'),
 ]
 
 
@@ -195,7 +221,7 @@ def main():
         print('  %d caught, %d not caught, %d inert, of %d'
               % (caught, survived, inert, len(MUTANTS)))
         print('SCOPE: one run per mutant, this runtime only, selftest() alone. '
-              'ALL_CAUGHT means these seven weakenings were noticed -- NOT that '
+              'ALL_CAUGHT means these twelve weakenings were noticed -- NOT that '
               'the subject has no other unguarded behaviour, and not that a '
               'second run agrees.')
         return 0 if survived == 0 and inert == 0 else 1
