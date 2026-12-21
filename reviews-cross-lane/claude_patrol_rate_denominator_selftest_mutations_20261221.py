@@ -25,20 +25,56 @@ self-test notices. The discipline, every rule from a measured error of this seat
   * a guard is disabled in its BODY with its name kept, so the module still
     imports; a mutant that will not parse is INERT and a run that prints no
     `SELFTEST=` line counts as NOT CAUGHT, never as caught;
-  * only `selftest()` is executed, never `main()`, so no arm touches the network.
+  * only `selftest()` is executed, never `main()` -- and that alone was NOT
+    enough to keep the harness offline. Codex P1 on #790 (5005671637),
+    reproduced before it was accepted: M3 disables the bounded-retrieval guard's
+    body, and A2 then calls the REAL `gh()`, which ran
+    `gh api repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100 --paginate`
+    against a private channel with no `since` -- the exact unbounded retrieval
+    `AGENTS.md` section 1 forbids, issued BY the arm that exists to forbid it,
+    and reproduction made to depend on credentials. Every mutant now runs with a
+    PATH shim whose `gh` is a stub that prints `[]`, so the transport is stubbed
+    BEFORE the guard is disabled. Verified rather than assumed: the harness as
+    merged in #790, run under a shim that LOGS what it is called with, recorded
+    `api repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100 --paginate`.
+    What remains are local, non-network invocations of `gh --version` and
+    `date`, from A4's run of `main()`;
+  * each mutant gets its OWN file name, and every run uses `-B`. Codex P2 on
+    #790 (5005671656): all mutants shared one path, so two of the same byte
+    length written inside the same timestamp second let the import loader reuse
+    the first one's cached bytecode -- the harness would report seven measured
+    mutants while never executing one of their sources. `compile()` above checks
+    syntax and does not invalidate that cache. Reproduced before being accepted:
+    M1 and M2 both come to 15,848 bytes, and written to one path with one mtime,
+    M2's run failed A4's `edited-in CLAUDE marker` check -- M1's signature --
+    while with `-B` and no prior cache it failed its own `edited-in #931
+    comment` check instead.
 
     python3 -I reviews-cross-lane/claude_patrol_rate_denominator_selftest_mutations_20261221.py
 
 Exit 0 when every mutant is caught, 1 when any survived or was inert, 2 when the
 baseline did not reproduce and nothing was scored.
 """
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 SUBJECT = HERE / 'claude_patrol_rate_denominator_20261221.py'
-MUTANT = HERE / '_mutant_claude_patrol_rate_denominator.py'
+
+
+def mutant_path(tag):
+    """One file name per mutant, so no two share a bytecode cache entry."""
+    return HERE / ('_mutant_%s_claude_patrol_rate_denominator.py' % tag)
+
+
+# A `gh` that answers nothing, on PATH ahead of the real one. With the
+# bounded-retrieval guard's body disabled, A2 reaches the transport; this makes
+# the transport a stub instead of the network.
+GH_STUB = '#!/bin/sh\nprintf "[]\\n"\n'
 
 RUNNER = '''import importlib.util, sys
 spec = importlib.util.spec_from_file_location("subj", sys.argv[1])
@@ -75,9 +111,10 @@ MUTANTS = [
 ]
 
 
-def run(path, runner):
-    p = subprocess.run([sys.executable, '-I', str(runner), str(path)],
-                       capture_output=True, text=True, timeout=180, cwd=str(HERE))
+def run(path, runner, env):
+    p = subprocess.run([sys.executable, '-I', '-B', str(runner), str(path)],
+                       capture_output=True, text=True, timeout=180,
+                       cwd=str(HERE), env=env)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -88,15 +125,21 @@ def main():
     src = SUBJECT.read_text(encoding='utf-8')
     runner = HERE / '_mutation_runner.py'
     runner.write_text(RUNNER, encoding='utf-8')
+    shim = pathlib.Path(tempfile.mkdtemp(prefix='gh-stub-'))
+    (shim / 'gh').write_text(GH_STUB, encoding='utf-8')
+    (shim / 'gh').chmod(0o755)
+    env = dict(os.environ, PATH='%s:%s' % (shim, os.environ.get('PATH', '')))
+    written = []
     try:
         print('== ENVIRONMENT')
         print('python  ', sys.version.split()[0], sys.platform)
         print('subject ', SUBJECT.name, len(src), 'bytes')
         print('utc now ', subprocess.run(['date', '-u', '+%Y-%m-%dT%H:%M:%SZ'],
                                          capture_output=True, text=True).stdout.strip())
+        print('gh      ', 'stubbed on PATH, prints [] (no network, no credentials)')
         print()
         print('== BASELINE: the unmutated subject, in its own directory, selftest only')
-        rc, out, err = run(SUBJECT, runner)
+        rc, out, err = run(SUBJECT, runner, env)
         base_ok = 'SELFTEST=ALL_PASS' in out
         print('  ', [l.strip() for l in out.splitlines() if 'SELFTEST=' in l],
               'exit', rc)
@@ -112,6 +155,9 @@ def main():
         print('== MUTANTS: one guard weakened at a time')
         caught = survived = inert = 0
         for name, old, new in MUTANTS:
+            tag = name.split()[0].lower()
+            MUTANT = mutant_path(tag)
+            written.append(MUTANT)
             n = src.count(old)
             if n != 1:
                 print('   %-56s -> INERT (the pattern occurs %d times)' % (name, n))
@@ -130,7 +176,7 @@ def main():
                       % (name, exc.msg))
                 inert += 1
                 continue
-            rc, out, err = run(MUTANT, runner)
+            rc, out, err = run(MUTANT, runner, env)
             if 'SELFTEST=' not in out:
                 print('   %-56s -> NOT CAUGHT (no SELFTEST line, exit %d: %s)'
                       % (name, rc, (err.strip().splitlines() or [''])[-1][:70]))
@@ -154,8 +200,10 @@ def main():
               'second run agrees.')
         return 0 if survived == 0 and inert == 0 else 1
     finally:
-        MUTANT.unlink(missing_ok=True)
+        for q in written:
+            q.unlink(missing_ok=True)
         runner.unlink(missing_ok=True)
+        shutil.rmtree(shim, ignore_errors=True)
 
 
 if __name__ == '__main__':
