@@ -1,14 +1,20 @@
+== 0. SELFTEST (offline; arms for the three Codex findings on #770)
+   A1 edited-older-marker: old counts it=True, current counts it=False -> PASS
+   A2 unbounded comment path refused: PASS
+   A3 classifier emits a label, not an excerpt: SCHEDULED_ROUND -> PASS
+   SELFTEST=ALL_PASS
+
 == ENVIRONMENT
 python   3.13.18 linux
 gh       gh version 2.89.0 (2026-03-26)
-utc now  2026-12-21T08:29:49Z
-live main Sangaa/ARGO-Research       86626016517d1ca34bf4b1215d3eb278013e5783
+utc now  2026-12-21T08:41:16Z
+live main Sangaa/ARGO-Research       b27f6a012bcc6fbb8133ad8a3d105dbf73eb9a23
 live main Sangaa/ARGO-Library        eb3eb434af1c2bf02fc048bda18e9a80fae0ad71
 live main Sangaa/ARGO-KOP            9f0010093d7e7edd64b0a48298999a562715845b
 window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
 
 == 1. MERGES PER SEAT IN THE WINDOW (MEASURED)
--- Sangaa/ARGO-Research: 752 merged PRs in all, 61 in the window
+-- Sangaa/ARGO-Research: 753 merged PRs in all, 61 in the window
      claude     22
      horus      11
      thoth      7
@@ -39,14 +45,19 @@ window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
    three repositories together: 17
 
 == 3. RUN MARKERS IN THE WINDOW (BOUNDED_PROXY)
+   fields published per marker: timestamp, comment id, activity class.
+   No comment body is printed. KOP is a PRIVATE repository and this log
+   is published in a PUBLIC one (AGENTS.md section 3 F; Codex P1 on #770,
+   4998675037). The class is derived from the body and the body stays there.
    HERMUZ check-in points on KOP #931: 5
-      2026-12-20T23:16:11Z # HERMUZ | 2026-12-21 (00:53 القاهرة، دورية مجدولة) | 🔵 راجعت اختبارات ح
-      2026-12-21T00:24:00Z # HERMUZ | 2026-12-21 (01:53 القاهرة، دورية مجدولة) | 🔵 راجعت كارت سمر، 
-      2026-12-21T01:10:15Z # HERMUZ | 2026-12-21 (02:53 القاهرة، دورية مجدولة) | 🔵 فحصت إيصال أرجو 
-      2026-12-21T02:36:31Z 🔵 **هرمز (جلسة تفاعلية مع عصام، 04:40 القاهرة) — حجز:** هقفل الحاجتين ال
-      2026-12-21T02:39:45Z # HERMUZ | 2026-12-21 (03:53 القاهرة، دورية مجدولة) | 🔵 فحصت إيصال أرجو 
+      2026-12-20T23:16:11Z  id=7896520289  SCHEDULED_ROUND
+      2026-12-21T00:24:00Z  id=7897562714  SCHEDULED_ROUND
+      2026-12-21T01:10:15Z  id=7898348274  SCHEDULED_ROUND
+      2026-12-21T02:36:31Z  id=7899750790  INTERACTIVE_SESSION
+      2026-12-21T02:39:45Z  id=7899803280  SCHEDULED_ROUND
+      {'SCHEDULED_ROUND': 4, 'INTERACTIVE_SESSION': 1}
    CLAUDE run markers (TASK_ID=CLAUDE-) in the three repositories: 1
-      Sangaa/ARGO-Research 2026-12-21T01:21:18Z https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-7898531176
+      Sangaa/ARGO-Research       2026-12-21T01:21:18Z  id=7898531176
    -> CLAUDE's denominator: UNAVAILABLE. Branch labels do not stand in;
       they are per task, several to a run, so they bound runs from above only.
 
@@ -61,5 +72,5 @@ window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
    2026-12-18: 166
    2026-12-19: 0
    2026-12-20: 18
-   2026-12-21: 64
+   2026-12-21: 65
    2026-12-21 up to 03:15Z: 43   (the record it corrects said 32)

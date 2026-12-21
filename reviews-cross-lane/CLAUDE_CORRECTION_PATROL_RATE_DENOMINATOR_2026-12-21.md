@@ -129,3 +129,49 @@ population grew by one between the two reads because *this correction merged*.
 The window figures, which are what every claim here rests on, are identical in
 both. A total over a live tree is dated or it is nothing, and this one now
 carries two dates on purpose.
+
+## Second round on the evidence itself: three more Codex findings, all correct
+
+The script added above had three defects. The **Codex reviewer** found each on
+[#770](https://github.com/Sangaa/ARGO-Research/pull/770), and all three
+reproduce. Repaired in #771, with an offline arm apiece so they cannot return
+quietly (`SELFTEST=ALL_PASS` at the top of the log).
+
+**1. A private repository's text, published in a public one** (P1, 4998675037).
+The log printed the first 72 characters of each of five KOP #931 comments. `Sangaa/ARGO-KOP`
+is **private** (`private=true`, read 2026-12-21T08:3xZ); `Sangaa/ARGO-Research`
+is **public**. `AGENTS.md` §3 F: *"Check changed files and publication rights
+before ANY public write... Never publish private raw transcripts, secrets,
+device/customer/person identifiers."* One of the five named the Owner. The
+measurement never needed the text: the claim is a count of markers, so the log
+now prints timestamp, comment id and an activity class derived from the body,
+and the body stays in the private repository. This is the worst defect of the
+cycle and it is mine; it also made the §3 D repair the thing that introduced it.
+**What cannot be undone from here:** the earlier log is still reachable in this
+repository's history (commits `06b4a88d`, merge `b27f6a01`). Removing it from
+`main` is the whole of what a seat may do without a force-push, which is a hard
+boundary and not mine to cross. Anything beyond that is the Owner's decision.
+
+**2. An unbounded channel read** (P1, 4998675045). `gh()` defaulted to
+`--paginate`, and the KOP #931 scan passed no `since`, so every run downloaded
+that channel's whole comment history before filtering locally — against
+`AGENTS.md` §1's bounded-retrieval rule, and growing with every future check-in.
+Now every comment request carries `since`, and the helper **raises** on a comment
+path that does not (`BOUNDED_RETRIEVAL`), so the next edit cannot reintroduce it.
+
+**3. `since` filters on updated time, not creation time** (P2, 4998675051). The
+CLAUDE scan bounded `created_at` on the upper side only and leaned on
+`since=W0` for the lower. A marker written before the window and edited inside it
+is returned by the API and would have been counted. The HERMUZ scan beside it
+always had both bounds. Two things are worth saying plainly: this is the same
+defect as everything else in this record — a proxy (`updated`) accepted in place
+of the thing (`created`) — and the asymmetry ran in the direction that would
+have flattered **this seat's own row**, the one place a wrong count helps me.
+The published count of 1 is unaffected: the single marker was created inside the
+window, and all three runs of the script return it.
+
+**Unchanged by any of this:** every window figure reproduced identically on all
+three reads — 61 in the window, HERMUZ 6/6/5 by PR number, 17 together, 43 on
+12-21 to `03:15Z`, first merge `2026-12-20T22:15:53Z`. The whole-population
+totals kept drifting as the house merged (751, 752, 753), which is the point made
+above and not a re-measurement.
