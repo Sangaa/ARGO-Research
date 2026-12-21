@@ -1,0 +1,6 @@
+usage: run_e9.py [-h] --work WORK [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--card CARD] [--retrieved RETRIEVED]
+                 [--admission ADMISSION]
+                 {retrieve,effect,recover,harness}
+run_e9.py: error: --card 'other-card' is not the card recorded on main before retrieval (nonzero-exit-is-not-assertion-failure-20261215)
+exit=2
