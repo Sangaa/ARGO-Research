@@ -59,7 +59,9 @@ THE LABELS, AND WHAT EACH IS WORTH.
                            tool does NOT establish that a gate was the cause
                            rather than the perturbation breaking the run for an
                            unrelated reason. A crash is not a caught mutation.
-                           Read the captured stderr, which is printed.
+                           Read the captured stderr, which is printed. Making
+                           this label alone UNVERIFIED was measured on MAAT's
+                           #781 and NOT taken: see the verdict block.
   * `IDENTITY_MOVED`       a different 40-hex identity is published. The
                            sentence is derived from what was read, so it cannot
                            be wrong about it.
@@ -471,7 +473,34 @@ def _main(argv):
         return _unverified('--perturb-offset %d is past the end of %s (%d bytes), '
                            'so no byte it reads would change'
                            % (offset, copy_target.name, len(data)))
-    data[offset] ^= 0xFF
+    # The flip toggles the LOW bit, and MAAT measured on #781 why it may not
+    # toggle every bit. With `data[offset] ^= 0xFF` an ASCII byte became a byte
+    # >= 0x80, so the copy stopped being UTF-8 and any certificate that reads
+    # its subject as TEXT -- the default of open() -- died at the read, before
+    # reaching any identity line. Her T1 (`open(p).read()` then a hand-written
+    # head) came back CHECKED exit 0, and her T2, the same thing inside
+    # try/except -> exit 2, came back REFUSED, the strongest label this tool
+    # has, for a certificate that checks nothing. The arm was measuring "is the
+    # file still decodable?" instead of "is the identity bound to these bytes?":
+    # a format guard standing in for the comparison, which is exactly what the
+    # Codex reviewer found in `wrong_pin` on #778 and what that function was
+    # repaired for. The lesson had been applied to the pin and not to the bytes.
+    #
+    # `^= 0x01` keeps the byte in its class: it never crosses 0x80, 0xC0, 0xE0
+    # or 0xF0, because those boundaries are even and only bit 0 moves. ASCII
+    # stays ASCII, a UTF-8 continuation byte stays a continuation byte, and a
+    # lead byte keeps its length class. MAAT's own suggestion was ASCII ^ 0x01
+    # and everything else ^ 0xFF; that half is NOT taken, because 0x80 ^ 0xFF is
+    # 0x7F and a non-ASCII text subject -- an Arabic record, say -- would break
+    # its own decoding the same way. She stated she had not tested non-ASCII
+    # UTF-8, and this is that case.
+    #
+    # RESIDUAL, not fixed here and not claimed: a lead byte 0xE1 or 0xF1 whose
+    # continuations are low can become an overlong sequence under ^ 0x01, and
+    # the marker appended below still breaks a subject whose certificate PARSES
+    # it (JSON, say). Both land as REFUSED_BY_EXCEPTION, which the verdict block
+    # now refuses to call CHECKED when it is all that was measured.
+    data[offset] ^= 0x01
     copy_target.write_bytes(bytes(data) +
                             b'\n# byte added by printed_identity_runtime\n')
     after = _digest(copy_target)
@@ -579,6 +608,22 @@ def _main(argv):
                 print('    %s' % line)
             print()
 
+    # MAAT's second point of #781 -- that `REFUSED_BY_EXCEPTION` alone should be
+    # UNVERIFIED rather than CHECKED, since a crash is not a caught mutation --
+    # was implemented here and MEASURED, and it is not shipped. It made
+    # `working_assert_gate` and `codex_iterator_gate`, two CORRECT certificates
+    # in this tool's own validator whose gates refuse by RAISING, come back
+    # UNVERIFIED exit 2 instead of CHECKED exit 0: the tool would decline to
+    # score correct code, because from outside it cannot tell a gate that raised
+    # from a perturbation that broke the read. She stated she had not tried the
+    # idea; this is what it cost. The class-preserving flip above removes the
+    # false pass she actually measured, because a text read now SUCCEEDS and an
+    # exception after it is the gate rather than the decoder. The residual she
+    # names -- a certificate that PARSES its subject and dies on the appended
+    # marker -- is real and open, and the two candidate repairs (drop the
+    # appended marker, now that a byte inside the file is flipped; or let the
+    # caller declare a parsed subject) are hers to choose between, not this
+    # seat's to pick silently.
     if unchecked:
         print('RESULT=DEFECT')
         for name, label, r in rows:

@@ -7,7 +7,13 @@ calling one unchecked when it is not. This file builds certificates whose
 correct answer is known by construction, and it fails if any answer, or any exit
 status, differs from what the construction requires.
 
-MAAT'S ARMS ARE KEPT HERE BY NAME so her finding cannot come back. `maat_f1` to
+MAAT'S ARMS ARE KEPT HERE BY NAME so her findings cannot come back. `maat_t1`
+to `maat_t4` are her review of #781, where the defect was in the PERTURBATION
+rather than in any gate; they are run WITHOUT a pin, because with one the pin
+arm catches them whatever the perturbation does. Her second point of that review, that a crash-only run
+should not be CHECKED, was implemented and measured and is NOT shipped: it made
+`working_assert_gate` and `codex_iterator_gate`, two correct certificates below
+whose gates refuse by raising, UNVERIFIED exit 2. `maat_f1` to
 `maat_f4` are the four shapes of her review of #765
 (`reviews-cross-lane/MAAT_REV_765_SINGLE_TRIP_FRESH_SHAPES_2026-12-21.md`,
 probe `maat_probe_765_single_trip_fresh_shapes_20261221.py`), transcribed from
@@ -251,6 +257,37 @@ PIN = {
     'codex_iterator_gate': REAL,
 }
 
+# MAAT's T1..T4 of #781, transcribed from her table. The defect was in the
+# PERTURBATION, not in any gate: `data[offset] ^= 0xFF` turned an ASCII byte
+# into a byte >= 0x80, so the copy stopped being UTF-8 and a certificate reading
+# its subject as TEXT died at the read, before any identity line. Measured on
+# main `a855b0c7`, tool blob `bd206b37`, and reproduced before her finding was
+# accepted: T1 CHECKED exit 0, T2 REFUSED / CHECKED exit 0 -- the strongest
+# label this tool has, handed to a certificate that checks nothing -- while her
+# controls T3 and T4, which never decode, were already DEFECT. No pin: with one,
+# the pin arm catches all four regardless, which is her own T6.
+MAAT_781 = {
+    'maat_t1_text_read': ("""import sys
+open(sys.argv[1]).read()
+print('MEASURED at head %s')
+""" % ID, 'T1 reads as text, publishes a hand-written head: was CHECKED exit 0'),
+    'maat_t2_text_read_guarded': ("""import sys
+try:
+    open(sys.argv[1]).read()
+except Exception:
+    sys.exit(2)
+print('MEASURED at head %s')
+""" % ID, 'T2 the same inside try/except: was REFUSED, the strongest label'),
+    'maat_t3_errors_replace': ("""import sys
+open(sys.argv[1], errors='replace').read()
+print('MEASURED at head %s')
+""" % ID, 'T3 her control, decodes anything: already DEFECT'),
+    'maat_t4_binary_read': ("""import sys
+open(sys.argv[1], 'rb').read()
+print('MEASURED at head %s')
+""" % ID, 'T4 her control, never decodes: already DEFECT'),
+}
+
 # anchor line -> (name, the fixture it is measured on, consequence)
 MUTATIONS = [
     ("    if base.returncode != 0:",
@@ -283,6 +320,20 @@ def run_subject(subject, cert, subj_path, argv, timeout=120):
     args = [sys.executable, '-I', str(subject), str(cert),
             '--subject', str(subj_path), '--pin-arg', '1', '--timeout',
             str(timeout), '--', *argv]
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout + 60)
+
+
+def run_subject_nopin(subject, cert, subj_path, argv, timeout=120):
+    """The same, with NO --pin-arg: one arm, the subject arm, and nothing else.
+
+    MAAT's #781 leak lives here and only here. With a pin, the pin arm catches
+    her T1 and T2 whatever the perturbation does -- she said so (her T6) -- so a
+    pin-driven arm for them guards the pin arm and not the flip. The first
+    version of this file made exactly that mistake and the must-fail check below
+    caught it: both arms stayed DEFECT with the old `^= 0xFF` restored.
+    """
+    args = [sys.executable, '-I', str(subject), str(cert),
+            '--subject', str(subj_path), '--timeout', str(timeout), '--', *argv]
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout + 60)
 
 
@@ -343,6 +394,22 @@ def main():
         expect(v == want_v and rc == want_rc,
                '%-24s expected %-10s exit %d, got %-10s exit %d  (%s)'
                % (name, want_v, want_rc, v, rc, FIXTURES[name][3]))
+
+    print()
+    print("== MAAT's #781 shapes, no pin, which is the shape that leaked ==")
+    for _n, (_src, _note) in sorted(MAAT_781.items()):
+        (bed / ('%s.py' % _n)).write_text(_src, encoding='utf-8')
+        try:
+            ast.parse(_src)
+        except SyntaxError as _exc:
+            expect(False, '%-26s is not valid Python -- %s' % (_n, _exc.msg))
+            continue
+        _r = run_subject_nopin(SUBJECT, bed / ('%s.py' % _n), bed / 'subject.bin',
+                               [str(bed / 'subject.bin')])
+        _v = verdict(_r).split()[0] if verdict(_r) else ''
+        expect(_v == 'DEFECT' and _r.returncode == 1,
+               '%-26s DEFECT exit 1, got %-11s exit %d  (%s)'
+               % (_n, _v, _r.returncode, _note))
 
     print()
     print('== a subject the certificate is never handed is not measured ==')
@@ -551,7 +618,7 @@ def main():
 
     print()
     print('== an inert perturbation is not an arm ==')
-    anchor = ("    data[offset] ^= 0xFF\n"
+    anchor = ("    data[offset] ^= 0x01\n"
               "    copy_target.write_bytes(bytes(data) +\n"
               "                            b'\\n# byte added by printed_identity_runtime\\n')")
     if source.count(anchor + '\n') != 1:
