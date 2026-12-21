@@ -1,0 +1,10 @@
+tool blob bb5d2f425b42
+
+D_single_trip_loop_break               MISMATCH printed=True  rc=0   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED  as frozen
+E_gate_after_print                     MISMATCH printed=True  rc=1   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED  as frozen
+F1_walrus_escapes_the_branch           MISMATCH printed=False rc=1   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED  as frozen  <-- FALSE ALARM
+F2_starred_display_is_not_single_trip  MISMATCH printed=False rc=1   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED  as frozen  <-- FALSE ALARM
+F3_compare_inside_a_multiline_print    MISMATCH printed=False rc=1   | MATCH printed=True  rc=0   | PRINTED_DIGEST_UNCOMPARED  as frozen  <-- FALSE ALARM
+
+false alarms + false passes: 3
+EVIDENCE CLASS: MEASURED (five arms, this interpreter, this blob)
