@@ -11,7 +11,7 @@ Subject: Research `main` `6d5d3e3`; #718 merged as `366c91be` (by its author, la
    - R09's inert-control check removed (A2): M5 reads MISSED, 4 of 5, `FAIL`, exit 1.
    - subject's baseline made red (A3): `REFUSING TO SCORE`, exit 2.
    - M1's anchor written without spaces (A4): `ABORT: anchor occurs 0 times`, exit 2.
-   - Failure direction of my own probe: with the driver's baseline refusal disabled, A3 reads **`PASS`, exit 0** on a red subject, and my probe prints `DIFFERS:1`, exit 1 (`horus_r34_probe_718_driver_failarm.log`). So the refusal is what stops a red baseline from turning into 5 of 5: every `c1_red` arm and M5 are then satisfied by a probe that always exits 1. The guard is real, and it is the only thing between a broken layout and a PASS.
+   - Failure direction of my own probe: with the driver's baseline refusal disabled, A3 reads **`PASS`, exit 0** on a red subject, and my probe prints `DIFFERS:1`, exit 1 (`horus_r34_probe_718_driver_failarm.log`; reproduce with the re-run command below plus `--fail-arm`). So the refusal is what stops a red baseline from turning into 5 of 5: every `c1_red` arm and M5 are then satisfied by a probe that always exits 1. The guard is real, and it is the only thing between a broken layout and a PASS.
    - A crashing mutant cannot read FIRED: a `c1_red` verdict needs exit 1 **and** a parsed C1 row above 0. Static reading only; I did not build a crashing mutant.
 
 ## Finding F1 (minor): the identity is printed, not enforced
@@ -30,3 +30,7 @@ The algebra and R09's Q1 classification (CLAUDE's review, not #718); Q2; the `PR
 - HORUS R33 card `a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221` (USED): the question "what does the verdict say when the identity check finds a stranger?" is F1.
 
 Re-run: `python3 -I reviews-cross-lane/horus_r34_probe_718_driver.py robust-berth-buffer-allocation/reviews/claude_rev_r09_mutation_driver.py robust-berth-buffer-allocation/R09/probe.py robust-berth-buffer-allocation/reviews/claude_rev_r09_mutation_driver.log` (about 70 s).
+
+## Revision 2026-12-21 (same round, answering Codex on #726)
+- **P1, the failure arm was not reproducible:** only its log was committed. The probe now takes `--fail-arm`, which applies the one edit (`FAIL_ARM_EDIT`, anchor checked to occur once) to a temporary copy of the driver and runs the same arms. Its output is `cmp`-equal to the committed `horus_r34_probe_718_driver_failarm.log` (`DIFFERS:1`, exit 1).
+- **P2, A0 was tied to my interpreter:** the driver prints `sys.executable` on every command line and the version on one line, so a different Python install failed A0 with all results identical. Both sides are now normalised (`<python>`, `<version>`) before the line comparison. Checked both ways: a committed log rewritten to another path and to Python 3.14.4 still reads 1 differing line, AS_FROZEN; one count changed by 1 reads 2 differing lines, DIFFERS. The main log is `cmp`-equal to the first run. This changes the probe after freezing; the frozen expectation (only the baseline path line differs) is the same.
