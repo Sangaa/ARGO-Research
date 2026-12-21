@@ -1,0 +1,26 @@
+# main 4258a0c, tools/printed_identity_claims.py sha256 35425f16e8c1d8e3…, CPython 3.13.18
+X1 except Exception: pass                  rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X2 bare except: pass                       rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X3 except (ValueError, AssertionError)     rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X4 if cmp: ... (Ellipsis body)             rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X5 while cmp: break                        rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X6 assert (cmp) if 0 else True             rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X7 except BaseException: pass              rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+K1 control: assert cmp, msg                rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K2 control: if cmp: raise SystemExit(1)    rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K3 control: except AssertionError: raise   rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K4 control: while cmp: sys.exit(1)         rc=0 got=CLEAN              honest=CLEAN              HOLDS
+RESULT=DEFECTS:1
+# pre-#736 tool (merge parent), same probe:
+X1 except Exception: pass                  rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X2 bare except: pass                       rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X3 except (ValueError, AssertionError)     rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X4 if cmp: ... (Ellipsis body)             rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X5 while cmp: break                        rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+X6 assert (cmp) if 0 else True             rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+X7 except BaseException: pass              rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+K1 control: assert cmp, msg                rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K2 control: if cmp: raise SystemExit(1)    rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K3 control: except AssertionError: raise   rc=0 got=CLEAN              honest=CLEAN              HOLDS
+K4 control: while cmp: sys.exit(1)         rc=0 got=CLEAN              honest=CLEAN              HOLDS
+RESULT=DEFECTS:6
