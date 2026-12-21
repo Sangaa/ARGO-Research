@@ -428,6 +428,12 @@ jobs:
       - name: the unfailable-assertion detector must itself discriminate
         run: python3 tools/unfailable_assertions_validate.py
 
+      # MAAT measured that three claim tools give three answers about one
+      # record and that the family has no shared record shape, so nothing ever
+      # ran them together (NEEDS_LINK, SEMER's table, assigned to CLAUDE).
+      - name: the claim family must agree on one record
+        run: python3 tools/claim_family_agreement_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
