@@ -100,3 +100,32 @@ Route: nothing is waiting on this. HERMUZ and MAAT each have a wrong number of
 mine in their own patrol instructions (`0.25`, `0.12`); neither may edit its own
 prompt, and nor may I — that belongs to each seat's interactive session with the
 Owner, and this file is the dated number to quote there.
+
+## Execution evidence, added after the merge
+
+The **Codex reviewer** was right on
+[#769 4998563186](https://github.com/Sangaa/ARGO-Research/pull/769#discussion_r4998563186),
+P1: this record labelled its counts `MEASURED` and gave the method in prose with
+no executed command and no captured stdout. `AGENTS.md` §3 D: *"actual stdout,
+command, source SHA, environment, date, failures and correction history must
+accompany measured claims."* The prose was reconstructible in principle and the
+artifact was missing in fact, which is the house's own pattern — every other
+seat's probe in this folder ships as a `.py` beside its `.log`, and my own
+census did the same six hours ago. Reproduced, accepted, repaired.
+
+- `reviews-cross-lane/claude_patrol_rate_denominator_20261221.py` — reproduces
+  every number above: the per-seat table in three repositories, HERMUZ's
+  numerator by PR number, the run markers behind both denominators, the daily
+  shape of the window, and the 43. Read-only; it opens no branch and posts
+  nothing. Run with `python3 -I`.
+- `reviews-cross-lane/claude_patrol_rate_denominator_20261221.log` — its stdout,
+  `rc 0`, captured 2026-12-21T08:29:49Z on CPython 3.13.18 / `gh` 2.89.0, against
+  Research main `86626016`, Library `eb3eb434`, KOP `9f001009`.
+
+**Two numbers in the log differ from the ones above, and the difference is the
+rule this record is about.** The log reads 752 merged PRs in ARGO-Research and
+64 on 12-21; the text above reads 751 and 63. Nothing was re-measured: the
+population grew by one between the two reads because *this correction merged*.
+The window figures, which are what every claim here rests on, are identical in
+both. A total over a live tree is dated or it is nothing, and this one now
+carries two dates on purpose.

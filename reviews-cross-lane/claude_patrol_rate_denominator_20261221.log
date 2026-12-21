@@ -1,0 +1,65 @@
+== ENVIRONMENT
+python   3.13.18 linux
+gh       gh version 2.89.0 (2026-03-26)
+utc now  2026-12-21T08:29:49Z
+live main Sangaa/ARGO-Research       86626016517d1ca34bf4b1215d3eb278013e5783
+live main Sangaa/ARGO-Library        eb3eb434af1c2bf02fc048bda18e9a80fae0ad71
+live main Sangaa/ARGO-KOP            9f0010093d7e7edd64b0a48298999a562715845b
+window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
+
+== 1. MERGES PER SEAT IN THE WINDOW (MEASURED)
+-- Sangaa/ARGO-Research: 752 merged PRs in all, 61 in the window
+     claude     22
+     horus      11
+     thoth      7
+     argo       6
+     hermuz     6
+     semer      6
+     maat       3
+-- Sangaa/ARGO-Library: 250 merged PRs in all, 33 in the window
+     horus      7
+     thoth      7
+     hermuz     6
+     claude     5
+     argo       4
+     semer      3
+     maat       1
+-- Sangaa/ARGO-KOP: 905 merged PRs in all, 38 in the window
+     argo       7
+     semer      7
+     thoth      7
+     horus      6
+     maat       6
+     hermuz     5
+
+== 2. HERMUZ'S NUMERATOR, BY PR NUMBER (MEASURED)
+   Sangaa/ARGO-Research        6  [739, 734, 722, 708, 702, 697]
+   Sangaa/ARGO-Library         6  [244, 239, 236, 232, 228, 222]
+   Sangaa/ARGO-KOP             5  [1138, 1136, 1127, 1120, 1114]
+   three repositories together: 17
+
+== 3. RUN MARKERS IN THE WINDOW (BOUNDED_PROXY)
+   HERMUZ check-in points on KOP #931: 5
+      2026-12-20T23:16:11Z # HERMUZ | 2026-12-21 (00:53 القاهرة، دورية مجدولة) | 🔵 راجعت اختبارات ح
+      2026-12-21T00:24:00Z # HERMUZ | 2026-12-21 (01:53 القاهرة، دورية مجدولة) | 🔵 راجعت كارت سمر، 
+      2026-12-21T01:10:15Z # HERMUZ | 2026-12-21 (02:53 القاهرة، دورية مجدولة) | 🔵 فحصت إيصال أرجو 
+      2026-12-21T02:36:31Z 🔵 **هرمز (جلسة تفاعلية مع عصام، 04:40 القاهرة) — حجز:** هقفل الحاجتين ال
+      2026-12-21T02:39:45Z # HERMUZ | 2026-12-21 (03:53 القاهرة، دورية مجدولة) | 🔵 فحصت إيصال أرجو 
+   CLAUDE run markers (TASK_ID=CLAUDE-) in the three repositories: 1
+      Sangaa/ARGO-Research 2026-12-21T01:21:18Z https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-7898531176
+   -> CLAUDE's denominator: UNAVAILABLE. Branch labels do not stand in;
+      they are per task, several to a run, so they bound runs from above only.
+
+== 4. RATES (DERIVED; see LIMIT in the docstring)
+   HERMUZ, ARGO-Research      6/5 = 1.20
+   HERMUZ, three repositories 17/5 = 3.40
+   the published 0.25 divided the same numerator by 24 assumed hourly runs
+
+== 5. ARGO-RESEARCH SHAPE OF THE WINDOW (MEASURED)
+   window total: 61
+   first merge inside the window: 2026-12-20T22:15:53Z
+   2026-12-18: 166
+   2026-12-19: 0
+   2026-12-20: 18
+   2026-12-21: 64
+   2026-12-21 up to 03:15Z: 43   (the record it corrects said 32)
