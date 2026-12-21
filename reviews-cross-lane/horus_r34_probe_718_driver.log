@@ -1,0 +1,6 @@
+A0_subject_as_merged: rc=0 must=True mustnot_absent=True log_lines=82 differing=1 AS_FROZEN
+A1_subject_one_comment: rc=0 must=True mustnot_absent=True AS_FROZEN
+A2_inert_check_removed: rc=1 must=True mustnot_absent=True AS_FROZEN
+A3_baseline_red: rc=2 must=True mustnot_absent=True AS_FROZEN
+A4_m1_anchor_absent: rc=2 must=True mustnot_absent=True AS_FROZEN
+RESULT ALL_AS_FROZEN 5/5
