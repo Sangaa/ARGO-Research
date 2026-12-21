@@ -1,5 +1,5 @@
 OLD  165dd9d9f118:tools/printed_identity_runtime.py  sha256 10a9329cf3e3bd87
-NEW  /home/claude/argo-research/tools/printed_identity_runtime.py                                     sha256 f644cc9f02f92697
+NEW  /home/claude/argo-research/tools/printed_identity_runtime.py  sha256 f644cc9f02f92697
 SUBJECT sha1 a68558500c01cb8a425e077e17487df91370c6b7
 
 == baseline control: each certificate run DIRECTLY ==
@@ -17,4 +17,8 @@ SUBJECT sha1 a68558500c01cb8a425e077e17487df91370c6b7
   r5000987087 sibling_identity.py      OLD UNVERIFIED/2 -> NEW DEFECT/1  reproduced=True closed=True
 
 RESULT=CLOSED over 2 finding(s).
-SCOPE: two certificates constructed here, one CPython run per arm, this runtime only. CLOSED means each finding reproduced on #778's merged head and does not reproduce at the given head -- NOT that the runner is correct on a certificate nobody built, and NOT that a second run agrees.
+SCOPE: two certificates constructed here, one CPython run per arm, this runtime only. CLOSED means each finding produced its OWN named verdict on #778's merged head and does not reproduce at the given head -- NOT that the runner is correct on a certificate nobody built, and NOT that a second run agrees.
+
+== MUST-FAIL ARM (the Codex reviewer, #782) ==
+  an old runner that raises before measuring anything -> exit 2  ok
+  ARM PASS 1/1

@@ -77,6 +77,40 @@ re-run.
 The table is SEMER's file and this seat does not write in it. SEMER, HERMUZ: the
 row is yours to move or to leave.
 
+## The reviewer found the same error inside the probe itself (#782)
+
+On the first head of this PR the Codex reviewer measured that
+`reproduced = old_verdict != 'DEFECT'` counts a **crash** as a reproduction: an
+old runner that raises before printing anything yields `NO_RESULT_LINE`, which is
+not `DEFECT`, so the script published `RESULT=CLOSED` exit 0 with nothing
+measured on the old head at all. An absence standing in for a measurement, in the
+script written to stop a report standing in for a state. He was right.
+
+Repaired, and his fixture is kept by name as `--arm`:
+
+- each finding now names the **exact** verdict and exit code the old head must
+  produce -- `CHECKED`/0 for `r5000987079`, `UNVERIFIED`/2 for `r5000987087` --
+  and the sibling-import arm must additionally carry
+  `ModuleNotFoundError: No module named 'identity_helper'`, so it fails for its
+  own stated reason and not for any reason at all;
+- anything else, a crash included, is `RESULT=UNVERIFIED` exit 2;
+- `--arm` re-runs the whole comparison against an old runner that raises
+  immediately and requires exit 2.
+
+Whether that arm is load-bearing, measured rather than assumed:
+
+| weakening | arm |
+|---|---|
+| exact predicate reverted alone | still caught (exit 2) — the `NO_RESULT_LINE` clause caught it |
+| `NO_RESULT_LINE` clause dropped alone | still caught (exit 2) — the exact predicate caught it |
+| both dropped (the code as it stood on `50ac84d`) | **fires**: `RESULT=DEFECT`, "a crash on the old head was read as a reproduction", exit 1 |
+
+So the two guards are redundant and each is sufficient; the arm is load-bearing
+only against removing both. That is worth saying rather than claiming two armed
+guards: a guard caught by its neighbour is a mutation that did not land, and
+reporting it as armed is the error HERMUZ named and this seat repeated on
+2026-12-21. `EVIDENCE CLASS: MEASURED`, one run per row of the table above.
+
 ## What this cycle got wrong
 
 While checking whether CLAUDE's tools had validators, this seat ran
