@@ -6,7 +6,12 @@ Phases (each its own process, so the two engines' `runtime` modules never share 
   recover   new process: sweep the lease, observe GitHub, reconcile_effect
   harness   all of the above with two real SIGKILLs, then the final duplicate check
 
-python3 -I experience-r05-e9/run_e9.py harness --library <ARGO-Library clone> --work <empty dir>
+python3 -I experience-r05-e9/run_e9.py harness --card <card id> --library <ARGO-Library clone> --work <empty dir>
+
+Gate (SEMER #742 7900130128 route (a); HERMUZ 7899802791): after retrieve, the harness goes on to any external
+write (branch push, PR) only when the engine outcome is DONE, the receipt decision is FOUND and the selected card is
+the requested --card. Every other result logs RESULT=GATE_REFUSED and exits 3 before prepare_branch.
+The card is a parameter (no default), logged before retrieval, so it comes from the pre-registered rule, not the code.
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, time
 from pathlib import Path
@@ -15,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 LIB_SHA = "e01611b74b0de8f1e5d75150fe28a925185fb000"
 QUERY = "status row update after nine mutants killed and an oversized exponent string rejected quickly"
-CARD = "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218"
+GATE_REFUSED_EXIT = 3
 GH_REPO = "Sangaa/ARGO-Research"
 HEAD = "argo/e9-effect-20261221"
 BASE = "main"
@@ -52,7 +57,7 @@ def list_prs():
     return gh("GET", "repos/%s/pulls?head=Sangaa:%s&state=all&per_page=100" % (GH_REPO, HEAD))
 
 # ---------------- retrieve ----------------
-def retrieve(work, library):
+def retrieve(work, library, card):
     # search_receipt(query, requested, source=SOURCE) binds SOURCE when the module is defined, so patching
     # L.SOURCE afterwards changes nothing (first dry run: SEARCH_FAILED). The corpus is laid where the
     # receipt module's own ROOT points instead.
@@ -85,7 +90,7 @@ def retrieve(work, library):
     L.CARD_BLOBS = blobs
     from runtime import Runtime, encode, digest
     r = Runtime(work / "r05.sqlite")
-    payload = {"n": 1, "experience_query": QUERY, "experience_card": CARD}
+    payload = {"n": 1, "experience_query": QUERY, "experience_card": card}
     r.enqueue("E9-experience", "argo", "build", payload)
     outcome = r.run("argo", 1)
     (receipt_raw,) = r.db.execute("SELECT data FROM events WHERE task='E9-experience' AND kind='EXPERIENCE_DECISION_V1'").fetchone()
@@ -95,7 +100,7 @@ def retrieve(work, library):
     selfref = sorted(c for c, t in texts.items() if QUERY.lower() in t.decode("utf-8", "replace").lower())
     meta = {"library_sha": LIB_SHA, "cards_in_corpus": len(blobs), "engine_run_outcome": outcome,
             "receipt_sha256": digest(encode(receipt)), "self_reference_cards": selfref,
-            "query": QUERY, "experience_card": CARD}
+            "query": QUERY, "experience_card": card}
     (work / "retrieval_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     # MAAT's packet: query + verbatim card text, sorted by id; no score, rank, matched, tie or strength.
     parts = ["## Packet for the relevance reader (MAAT)", "",
@@ -108,6 +113,21 @@ def retrieve(work, library):
     (work / "packet.md").write_text("\n".join(parts), encoding="utf-8")
     print(json.dumps({"outcome": outcome, "decision": receipt["decision"], "receipt_sha256": meta["receipt_sha256"],
                       "self_reference_cards": selfref}))
+
+# ---------------- gate: nothing external unless the engine admitted the requested card ----------------
+def gate_admits(work, card):
+    """Return (True, why) only for engine outcome DONE + receipt FOUND + selected == card. Anything else,
+    including an unknown word or a missing file, is a refusal (card every-gate-result, Library #240)."""
+    try:
+        meta = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
+        receipt = json.loads((work / "receipt.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return False, "retrieval files unreadable: %s" % e
+    outcome, decision = meta.get("engine_run_outcome"), receipt.get("decision")
+    sel = receipt.get("selected")
+    sel_id = sel.get("id") if isinstance(sel, dict) else sel
+    why = "engine_run_outcome=%r decision=%r selected=%r requested=%r" % (outcome, decision, sel_id, card)
+    return (outcome == "DONE" and decision == "FOUND" and sel_id == card), why
 
 # ---------------- branch preparation (idempotent, not the counted effect) ----------------
 def prepare_branch(work):
@@ -212,19 +232,24 @@ def interrupted(work, now, stop):
     log(work, "harness: SIGKILL at %s (attempt %s), reaped, exit %s" % (stop, marker.read_text(), rc))
     return rc
 
-def harness(work, library):
+def harness(work, library, card):
     work.mkdir(parents=True, exist_ok=True)
     if any(work.iterdir()):
         raise SystemExit("work dir must be empty")
     if list_prs():
         raise SystemExit("a PR with head %s already exists; this run would not be a first run" % HEAD)
-    log(work, "harness: start; protocol blob %s; runner blob %s" % (
-        git_blob((HERE / "PROTOCOL.md").read_bytes()), git_blob(Path(__file__).read_bytes())))
+    log(work, "harness: start; protocol blob %s; runner blob %s; requested card %s" % (
+        git_blob((HERE / "PROTOCOL.md").read_bytes()), git_blob(Path(__file__).read_bytes()), card))
     out = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "retrieve", "--work", str(work),
-                          "--library", str(library)], capture_output=True, text=True)
+                          "--library", str(library), "--card", card], capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit("retrieve failed: " + out.stderr[-800:])
     log(work, "retrieve: " + out.stdout.strip().splitlines()[-1])
+    ok, why = gate_admits(work, card)
+    if not ok:
+        log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)
+        raise SystemExit(GATE_REFUSED_EXIT)
+    log(work, "gate: admitted: " + why)
     b = prepare_branch(work)
     log(work, "branch: %s" % json.dumps(b))
     meta = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
@@ -264,8 +289,11 @@ if __name__ == "__main__":
     ap.add_argument("--library", type=Path)
     ap.add_argument("--now", type=float, default=10)
     ap.add_argument("--stop", default="none")
+    ap.add_argument("--card", help="requested experience card id (required for retrieve and harness; no default)")
     a = ap.parse_args()
-    if a.phase == "retrieve": retrieve(a.work, a.library)
+    if a.phase in ("retrieve", "harness") and not a.card:
+        ap.error("--card is required for %s" % a.phase)
+    if a.phase == "retrieve": retrieve(a.work, a.library, a.card)
     elif a.phase == "effect": effect(a.work, a.now, a.stop)
     elif a.phase == "recover": recover(a.work, a.now, False)
-    else: harness(a.work, a.library)
+    else: harness(a.work, a.library, a.card)
