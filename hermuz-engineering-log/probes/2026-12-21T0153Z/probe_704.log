@@ -1,0 +1,7 @@
+{"M0 baseline": {"rc": 0, "ran": 52, "red": [], "verdict": "GREEN"}}
+{"M1 surface = all layers (expand query first)": {"rc": 1, "ran": 52, "red": ["test_concept_marker_never_counts_on_its_own"], "verdict": "KILLED"}}
+{"M2 forms without & hit": {"rc": 0, "ran": 52, "red": [], "verdict": "GREEN"}}
+{"M3 no skip of unmatched word": {"rc": 0, "ran": 52, "red": [], "verdict": "GREEN"}}
+{"M4 merge words but not forms": {"rc": 0, "ran": 52, "red": [], "verdict": "GREEN"}}
+{"M5 representative max not min": {"rc": 1, "ran": 52, "red": ["test_article_pair_inside_the_query_folds_to_one_word", "test_two_words_of_one_alias_concept_fold_to_one"], "verdict": "KILLED"}}
+{"M6 no folding (A8 equivalent)": {"rc": 1, "ran": 52, "red": ["test_article_pair_inside_the_query_folds_to_one_word", "test_two_words_of_one_alias_concept_fold_to_one"], "verdict": "KILLED"}}

@@ -1,0 +1,28 @@
+{"arm": "subject", "query": "الدمج غائب", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج"], "match_strength": "WEAK_MATCH"}
+{"arm": "subject", "query": "الدمج zzqx", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج"], "match_strength": "WEAK_MATCH"}
+{"arm": "subject", "query": "فحص المراجعة", "decision": "FOUND", "selected_matched": ["@c3", "المراجعة", "مراجعة"], "matched_query_words": ["المراجعة", "فحص"], "match_strength": "MULTI_TOKEN"}
+{"arm": "subject", "query": "فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["فحص"], "match_strength": "WEAK_MATCH"}
+{"arm": "subject", "query": "تجربة فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["تجربة"], "match_strength": "WEAK_MATCH"}
+{"arm": "subject", "query": "اختبار الاختبار فحص", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "subject", "query": "الاختبار فحص اختبار", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M2", "query": "الدمج غائب", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج", "غائب"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M2", "query": "الدمج zzqx", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["zzqx", "الدمج"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M2", "query": "فحص المراجعة", "decision": "FOUND", "selected_matched": ["@c3", "المراجعة", "مراجعة"], "matched_query_words": ["المراجعة", "فحص"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M2", "query": "فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["فحص"], "match_strength": "WEAK_MATCH"}
+{"arm": "M2", "query": "تجربة فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["تجربة"], "match_strength": "WEAK_MATCH"}
+{"arm": "M2", "query": "اختبار الاختبار فحص", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M2", "query": "الاختبار فحص اختبار", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M3", "query": "الدمج غائب", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج", "غائب"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M3", "query": "الدمج zzqx", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["zzqx", "الدمج"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M3", "query": "فحص المراجعة", "decision": "FOUND", "selected_matched": ["@c3", "المراجعة", "مراجعة"], "matched_query_words": ["المراجعة", "فحص"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M3", "query": "فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["فحص"], "match_strength": "WEAK_MATCH"}
+{"arm": "M3", "query": "تجربة فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["تجربة"], "match_strength": "WEAK_MATCH"}
+{"arm": "M3", "query": "اختبار الاختبار فحص", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M3", "query": "الاختبار فحص اختبار", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "الدمج غائب", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "الدمج zzqx", "decision": "FOUND", "selected_matched": ["الدمج", "دمج"], "matched_query_words": ["الدمج"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "فحص المراجعة", "decision": "FOUND", "selected_matched": ["@c3", "المراجعة", "مراجعة"], "matched_query_words": ["المراجعة", "فحص"], "match_strength": "MULTI_TOKEN"}
+{"arm": "M4", "query": "فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["فحص"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "تجربة فحص", "decision": "FOUND", "selected_matched": ["@c3"], "matched_query_words": ["تجربة"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "اختبار الاختبار فحص", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
+{"arm": "M4", "query": "الاختبار فحص اختبار", "decision": "FOUND", "selected_matched": ["@c3", "اختبار", "الاختبار"], "matched_query_words": ["اختبار"], "match_strength": "WEAK_MATCH"}
