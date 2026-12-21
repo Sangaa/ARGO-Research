@@ -34,7 +34,10 @@ ROOT = pathlib.Path(sys.argv[1]).resolve()
 TOOL = ROOT / 'tools/printed_identity_claims.py'
 VALIDATOR = ROOT / 'tools/printed_identity_claims_validate.py'
 
-# (name, file, exact text to weaken, arms that MUST go FAIL)
+# (name, file, exact text to weaken, arms that MUST go FAIL[, explicit replacement])
+# The optional fifth element is for a clause whose weakened form is not ` and
+# False`: a predicate whose PERMISSIVE answer is True is weakened by `True or`,
+# and getting that direction wrong measures nothing (see M8).
 MUTATIONS = [
     ('M1 same-digest intersection (MAAT N2)', 'tool',
      'if _digest_sources(left, calls, names) & _digest_sources(right, calls, names):',
@@ -60,16 +63,31 @@ MUTATIONS = [
     ('M7 constants: blanket refusal', 'tool',
      'return bool(HEX_RUN.search(value))',
      ['printed_with_digest.py', 'digest_compared_via_names.py']),
+    # HORUS's literal-gate repair, R33 review of #703. Weakening it means
+    # restoring the answer it replaced -- "no constructor seen, so literal" --
+    # which is `True`, not `False`. The first version of this arm appended
+    # `False and`, making the gate STRICTER, and read MISSED because the fixtures
+    # were still flagged. A mutation in the wrong direction is an inert
+    # measurement, not a gap; it is named here because this driver published it.
+    ('M8 consumed digest with no constructor seen (HORUS A1, A2)', 'tool',
+     '        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)',
+     ['horus_file_digest_spelling.py', 'horus_aliased_constructor.py'],
+     '        return True or not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)'),
 ]
 
 
 def weaken(text, needle):
-    """Append ` and False` to a condition, or `and False` to a returned test."""
+    """Weaken one condition: ` and False` on an `if`, `False and` on a `return`."""
     assert text.count(needle) == 1, 'needle not unique: %r' % needle
     if needle.endswith(':'):
         return text.replace(needle, needle[:-1] + ' and False:')
-    assert needle.startswith('return ')
-    return text.replace(needle, needle + ' and False')
+    stripped = needle.strip()
+    assert stripped.startswith('return '), needle
+    # A `return` whose expression continues on the next line: `and False` must
+    # bind the WHOLE expression, so it is appended after the continuation, not
+    # inside it. `return not any(... )` -> `return False and not any(... )`
+    # keeps the file parseable and every other clause alive.
+    return text.replace(needle, needle.replace('return ', 'return False and ', 1))
 
 
 def failing_arms(stdout):
@@ -114,10 +132,16 @@ def main():
     assert not base_fails, base_fails
 
     bad = 0
-    for name, which, needle, must_break in MUTATIONS:
+    for entry in MUTATIONS:
+        name, which, needle, must_break = entry[:4]
+        replacement = entry[4] if len(entry) > 4 else None
         assert which == 'tool'
         try:
-            mutated = weaken(base_text, needle)
+            if replacement is not None:
+                assert base_text.count(needle) == 1, 'needle not unique: %r' % needle
+                mutated = base_text.replace(needle, replacement)
+            else:
+                mutated = weaken(base_text, needle)
         except AssertionError as exc:
             print('%-48s NEEDLE_GONE (%s)' % (name, exc))
             bad += 1

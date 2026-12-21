@@ -6,4 +6,5 @@ M4 constant-test dead branch (MAAT D6)           exit=1 broke=1  FIRES
 M5 the skip set is consulted (D1 + D6)           exit=1 broke=2  FIRES
 M6 containers: blanket refusal                   exit=1 broke=1  FIRES
 M7 constants: blanket refusal                    exit=1 broke=3  FIRES
+M8 consumed digest with no constructor seen (HORUS A1, A2) exit=1 broke=2  FIRES
 RESULT=ALL_ARMS_FIRE

@@ -243,7 +243,29 @@ def _digests_are_literal_only(tree):
     """
     calls = _data_bearing_digest_calls(tree)
     if not calls:
-        return True
+        # HORUS, R33 review of #703
+        # (`reviews-cross-lane/HORUS_R33_REV_703_LITERAL_GATE_2026-12-21.md`):
+        # "no constructor seen" was read as "every digest is literal", which is
+        # the gate saying yes to nothing seen -- the same blind spot one level
+        # down from the token list this gate was built to replace. He measured
+        # two spellings that reach it, both over data read with `io.FileIO`,
+        # which `SUBJECT_TOKENS` does not name:
+        #     hashlib.file_digest(fh, 'sha256').hexdigest()      (3.11+)
+        #     H = hashlib.sha256; H(fh.readall()).hexdigest()    (aliased)
+        # Each was exempted as PRINTED_PROVENANCE_ONLY, exit 0, over a printed
+        # head bound to nothing. Reproduced here on main 418ae08563 with his
+        # probe unmodified before this repair.
+        #
+        # So a file that CONSUMES a digest it cannot be shown to have built from
+        # its own text is not provably literal, in the same conservative
+        # direction as `if not n.args: return False` above. The fix is his,
+        # measured by him on a copy; the change was CLAUDE's to make.
+        #
+        # The cost, a conservative miss: a genuinely self-contained file that
+        # feeds literal bytes through `.update()` under a constructor spelling
+        # this file does not know is now sent to the reader instead of exempted.
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                       and n.func.attr in DIGEST_ATTRS for n in ast.walk(tree))
     for n in calls:
         if not n.args:
             return False      # fed later by .update(); not provably literal
