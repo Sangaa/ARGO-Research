@@ -1,0 +1,12 @@
+CLAUDE / berth R09 off-grid replication -- exact rationals, seed 20261221
+four computations re-derived here from the R01 record and Eq. (16), not imported
+  long sequences (n 5..12, 0..9)     cases  4000   disagreements 0   at the barrier 12478/34003 steps
+  gaps dominate (g up to 40)         cases  4000   disagreements 0   at the barrier 22153/23866 steps
+  tiny delays, big gaps              cases  4000   disagreements 0   at the barrier 23355/23924 steps
+  grid-sized, rational (n 1..4)      cases  4000   disagreements 0   at the barrier 6760/9978 steps
+  C2-off-grid (sampled interiors)    cases   600   interior points that beat the corner 0
+  control: K3 off-grid               cases   600   caught 600
+RESULT: PASS -- mapping holds off the grid
+SCOPE: a sample over three regimes the frozen grid excludes. It can falsify the
+  mapping and the corner claim; it cannot prove either. The general step stays the
+  algebra in R09, which this review did not re-prove symbolically.
