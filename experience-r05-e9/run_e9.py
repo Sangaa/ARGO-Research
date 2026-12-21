@@ -163,7 +163,11 @@ def gate_admits(work, card):
     why = ("engine_run_outcome=%r decision=%r selected=%r requested=%r status=%r maat=%r trigger=%r semer=%r%s" % (
         outcome, decision, sel_id, card, status, adm.get("maat_verdict"), adm.get("trigger_ref"), verdict,
         (" " + adm["_error"]) if "_error" in adm else ""))
-    ok = (outcome == "DONE" and decision == "FOUND" and sel_id == card and status == "VERIFIED_BOUNDED"
+    # Codex P2 on #774: the retrieval must be this frozen experiment's, not another query's or corpus's.
+    frozen = (meta.get("query") == QUERY and receipt.get("query") == QUERY and meta.get("library_sha") == LIB_SHA
+              and meta.get("experience_card") == card and receipt.get("requested_id") == card)
+    why += " frozen_identity=%r" % frozen
+    ok = (frozen and outcome == "DONE" and decision == "FOUND" and sel_id == card and status == "VERIFIED_BOUNDED"
           and adm.get("maat_verdict") == "RELEVANT" and _url(adm.get("maat_ref")) and _url(adm.get("trigger_ref"))
           and _url(adm.get("semer_ref")) and isinstance(verdict, str) and verdict.strip() != ""
           and "|" not in verdict and "\n" not in verdict)
@@ -293,6 +297,9 @@ def harness(work, library, card, retrieved=None, admission=None):
         m = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
         if sha((work / "receipt.json").read_bytes()) != m.get("receipt_file_sha256"):
             log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieved receipt.json does not match its meta")
+            raise SystemExit(GATE_REFUSED_EXIT)
+        if m.get("protocol_blob") != git_blob((HERE / PROTOCOL).read_bytes()):
+            log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieval ran under another protocol blob")
             raise SystemExit(GATE_REFUSED_EXIT)
         log(work, "retrieve: reused %s, receipt_sha256 %s" % (retrieved, m.get("receipt_sha256")))
     else:
