@@ -82,6 +82,17 @@ MUTATIONS = [
      '                for arg in []:\n'
      '                    bind(arg.arg)',
      'a parameter no longer shadows, so a lambda argument reads as the digest'),
+    ('defaults_bind_outward', 'printed_identity_claims.py',
+     '            for part in outward:\n'
+     '                stack.append((part, scope))',
+     '            for part in outward:\n'
+     '                stack.append((part, child))',
+     'a walrus in a default binds inside the function again'),
+    ('per_file_recursion_guard', 'printed_identity_claims.py',
+     "            unparsed.append('%s: too deeply nested to analyse (RecursionError)' % f)\n"
+     '            continue',
+     '            raise',
+     'one unanalysable file ends the whole census again'),
     ('binding_region', 'printed_identity_claims.py',
      '    return _visible_from(owner.get(id(node)), names[node.id], parent)',
      '    return True',
