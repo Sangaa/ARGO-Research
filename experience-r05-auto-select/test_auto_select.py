@@ -122,6 +122,19 @@ class Item5TieIsReportedNotResolved(Fixture):
         self.assertEqual(self.receipt()['selection']['tied_eligible'], [])
 
 
+class Item5WeakTwinIsNotTiedEligible(Fixture):
+    """HERMUZ #785 7919848928 note 1: a VERIFIED_BOUNDED twin with the same score but one query word breaks
+    only the strength condition, so dropping that condition from tied_eligible turns this red."""
+    WT = 'argo-e9a3-c4-verified-one-word-tied-20261221'   # mech zzbeta (3) + body zzbeta (1) = 4, one word
+    extra = {WT: ('VERIFIED_BOUNDED', ['zzbeta'], 'x', 'zzbeta')}
+
+    def test_weak_twin_is_tied_but_not_eligible(self):
+        r = self.receipt()
+        self.assertEqual(r['selected']['id'], VB_TWO)
+        self.assertEqual(r['selected_tied_with'], [self.WT])
+        self.assertEqual(r['selection']['tied_eligible'], [])
+
+
 class Item6NoEligibleCard(Fixture):
     def test_only_source_only_and_weak_rows(self):
         r = self.receipt('zzalpha')

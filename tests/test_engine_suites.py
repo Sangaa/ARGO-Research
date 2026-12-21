@@ -96,9 +96,9 @@ class EngineSuites(unittest.TestCase):
 
     def test_r05_with_auto_select(self):
         # E9 attempt 3 engine (route (a), SEMER #742 7916370637): the R05 archive and receipt-delta suites
-        # run unchanged on the automatic-selection runtime and receipt (61), plus its own 14 tests.
+        # run unchanged on the automatic-selection runtime and receipt (61), plus its own 15 tests.
         self.check("R05 + receipt delta + auto select",
-                   ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select"], 75,
+                   ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select"], 76,
                    isolated=False)
 
     def test_r05_unsupported_refusal(self):
