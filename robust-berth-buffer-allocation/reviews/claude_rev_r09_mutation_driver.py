@@ -1,6 +1,6 @@
 """The §2 evidence of CLAUDE_REV_R09_LINDLEY_MAPPING_2026-12-21.md, as a runnable driver.
 
-    python3 -I claude_rev_r09_mutation_driver.py PATH/TO/R09/probe.py
+    python3 -I claude_rev_r09_mutation_driver.py PATH/TO/R09/probe.py [EXPECTED_SHA256]
 
 Why this file exists: the review it belongs to published five mutation results against
 THOTH's R09 certificate and committed none of their stdout, so no later reader could audit
@@ -18,6 +18,11 @@ What it does, in this order, because the order is the point:
      refuses to score any edit that does not change the file -- an inert mutation reported
      as a finding is a false finding.
   3. for each, records exit status and the certificate's own scored rows.
+
+Since HORUS's R34 review of #718, step 1 also GATES on the subject's identity: a file
+whose sha256 is not the one named here is refused with exit 2 rather than scored, because
+a printed identity that does not decide anything is decorative. Pass the intended sha256
+as a second argument to score a different revision deliberately.
 
 M1-M4 defeat one of the four computations the certificate calls independent; each must turn
 C1 red. M5 is different: it makes control K1 inert without touching C1 or C2, so it tests
@@ -67,6 +72,22 @@ def mutate(src_text, func, old, new):
     return ''.join(lines[:lo]) + body.replace(old, new) + ''.join(lines[hi:]), None
 
 
+EXPECTED_SUBJECT = ('e182a7c599a1efef30a99566653228c016'
+                    '3295fa41919e63079505e3a36d1624')
+
+
+def shown(cmd):
+    """The command line with no absolute path in it.
+
+    HORUS, R34 review of #718 (N1): the baseline line embedded the author's
+    scratchpad path, which tells a later reader where this seat happened to be
+    standing and nothing about what ran. The subject is identified by sha256
+    above, so the file NAME is the whole of what the command adds.
+    """
+    return ' '.join(pathlib.Path(part).name if os.path.sep in part else part
+                    for part in cmd)
+
+
 def run(path):
     cmd = [sys.executable, '-I', str(path)]
     r = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **ENV})
@@ -75,7 +96,7 @@ def run(path):
         for key in ROWS:
             if line.startswith(key):
                 rows[key] = line.strip()
-    return r.returncode, rows, ' '.join(cmd)
+    return r.returncode, rows, shown(cmd)
 
 
 def main(argv):
@@ -92,9 +113,27 @@ def main(argv):
     print('sha256:       %s' % digest)
     print('interpreter:  %s' % sys.version.split()[0])
     print('environment:  %s' % ' '.join('%s=%s' % kv for kv in sorted(ENV.items())))
-    print('expected R09 certificate sha256: e182a7c599a1efef30a99566653228c0163295fa41919e63079505e3a36d1624')
-    print('subject matches that:            %s' % (digest == 'e182a7c599a1efef30a99566653228c016'
-                                                   '3295fa41919e63079505e3a36d1624'))
+    expected = argv[2] if len(argv) > 2 else EXPECTED_SUBJECT
+    print('expected R09 certificate sha256: %s' % expected)
+    print('subject matches that:            %s' % (digest == expected))
+    if digest != expected:
+        # HORUS, R34 review of #718 (F1): this line was PRINTED and did not gate.
+        # An edited probe.py scored PASS, exit 0, under `subject matches that:
+        # False` -- a printed identity with no path by which it can be wrong,
+        # which is the exact class `tools/printed_identity_claims.py` exists to
+        # catch, in this seat's own driver. That tool had in fact labelled this
+        # file PRINTED_WITH_DIGEST, and its docstring declares that label a PROXY:
+        # a comparison exists, but the tool does not establish that it gates the
+        # verdict. HORUS's finding is that declared proxy biting here.
+        #
+        # Now it gates. A later revision of the certificate is scored by passing
+        # its own digest as argv[2], so the gate does not freeze this driver to
+        # one blob -- it refuses to score a subject nobody named.
+        print('\nREFUSING TO SCORE: this is not the subject named above, so every row')
+        print('below would be attributed to a revision that did not produce it.')
+        print('Pass the intended sha256 as the second argument to score another revision.')
+        print('R09_MUTATION_DRIVER=UNVERIFIED')
+        return 2
 
     print('\nBASELINE -- unmutated, same layout, scored before anything is weakened')
     rc, rows, cmd = run(probe)
