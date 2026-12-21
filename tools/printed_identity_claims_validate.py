@@ -668,6 +668,29 @@ FIXTURES = {
         "    print('mismatch')\n"
         "    break\n"
         "print('head %s')\n" % ID),
+    # The Codex reviewer, #750 comment 4996609564, refuting the FIRST version of
+    # the rule above on the same day it landed: a `continue` is not a `break`.
+    # The test is re-evaluated on every turn, so a test that can PROGRESS makes
+    # the loop a working gate. Both fixtures are must-PASS arms: each is a
+    # correct check, and marking either would be a red verdict over working code.
+    'codex_while_continue_next.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "pins = iter(sys.argv[2:])\n"
+        "while _h != next(pins):\n"
+        "    continue\n"
+        "print('head %s')\n" % ID),
+    'codex_while_continue_walrus.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "pins = iter(sys.argv[2:])\n"
+        "while _h != (p := next(pins)):\n"
+        "    continue\n"
+        "print('head %s')\n" % ID),
     # HORUS, review of #741, the escape he NAMED and did not measure: a digest
     # attribute spelled `'hexd' + 'igest'` falls outside this tool's vocabulary,
     # so neither the call detector nor the stray detector sees it. Measured
@@ -775,7 +798,9 @@ def main():
                  'catching_handler_that_exits.py',
                  'or_of_two_real_comparisons.py',
                  'while_break_else_raises.py',
-                 'while_body_prints_then_breaks.py'):
+                 'while_body_prints_then_breaks.py',
+                 'codex_while_continue_next.py',
+                 'codex_while_continue_walrus.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
