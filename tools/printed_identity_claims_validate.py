@@ -606,6 +606,28 @@ FIXTURES = {
         "fh = io.FileIO(sys.argv[1])\n"
         "H = hashlib.sha256\n"
         "h = H(fh.readall()).hexdigest()\n" % ID),
+    # HORUS's two shapes, R35 review of #729, 2026-12-21 (comment 7899424989):
+    # the literal gate #729 added is only ASKED when `_digest_calls` sees a
+    # CALLED `.hexdigest`, and neither of these calls one in place -- one hands
+    # the bound method on, the other spells the attribute as a string. Both read
+    # a real file with `io.FileIO`, printed a 40-hex identity over a digest of
+    # it, and exited 0 as PRINTED_PROVENANCE_ONLY. Kept as arms under his name;
+    # the fix below them is his, measured on his own copy before I took it.
+    'horus_bound_method_hexdigest.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib, io, sys\n"
+        "print('built at revision %s')\n"
+        "fh = io.FileIO(sys.argv[1])\n"
+        "H = hashlib.sha256\n"
+        "d = H(fh.readall()).hexdigest\n"
+        "h = d()\n" % ID),
+    'horus_getattr_hexdigest.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib, io, sys\n"
+        "print('built at revision %s')\n"
+        "fh = io.FileIO(sys.argv[1])\n"
+        "H = hashlib.sha256\n"
+        "h = getattr(H(fh.readall()), 'hexdigest')()\n" % ID),
     'no_identity.py': (
         'NO_ID',
         "print('a verdict with nothing pinned to it')\n"),
@@ -677,7 +699,9 @@ def main():
 
     print()
     print("== nine shapes that reached a gate and could not fail ==")
-    for name in ('maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
+    for name in ('horus_bound_method_hexdigest.py',
+                 'horus_getattr_hexdigest.py',
+                 'maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
                  'maat_swallowed_assert.py', 'maat_noop_branch.py',
                  'argo_assigned_never_read.py', 'argo_boolop_statement.py',
                  'argo_list_statement.py', 'argo_not_true_branch.py',
