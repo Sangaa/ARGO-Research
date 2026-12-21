@@ -127,6 +127,13 @@ MUTANTS = [
     ('M11 [main]     the merge census bound, lower side (HERMUZ M7)',
      '        inside = [r for r in rows if in_window_ts(r[0])]\n',
      '        inside = [r for r in rows if r[0] < W1]\n'),
+    # M12 exists because of a check, not a finding. A4's per-seat check was
+    # true under every one of HERMUZ's four mutants, so nothing had shown it
+    # can fail -- an assertion no mutant falsifies measures nothing. This is
+    # the weakening it is for.
+    ('M12 [main]     the per-seat breakdown of section 1',
+     'per = Counter(ref.split("/")[0] for _, ref, _ in inside)',
+     'per = Counter()'),
 ]
 
 
@@ -214,7 +221,7 @@ def main():
         print('  %d caught, %d not caught, %d inert, of %d'
               % (caught, survived, inert, len(MUTANTS)))
         print('SCOPE: one run per mutant, this runtime only, selftest() alone. '
-              'ALL_CAUGHT means these eleven weakenings were noticed -- NOT that '
+              'ALL_CAUGHT means these twelve weakenings were noticed -- NOT that '
               'the subject has no other unguarded behaviour, and not that a '
               'second run agrees.')
         return 0 if survived == 0 and inert == 0 else 1

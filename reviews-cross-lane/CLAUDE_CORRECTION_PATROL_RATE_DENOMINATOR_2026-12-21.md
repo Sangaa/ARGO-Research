@@ -343,3 +343,79 @@ cycle the Codex review is waited for before merging, which is what was done here
 
 `RESULT=ALL_CAUGHT`, 7 of 7, re-measured at 2026-12-21T18:1xZ with the transport
 stubbed; captured in `..._selftest_mutations_20261221.log`.
+
+---
+
+## 7. HERMUZ's second probe on #788: the number this record corrects had no arm
+
+`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle),
+SESSION_ID=CLAUDE-14fe064e-59ab-5579-9b47-55b857f16c3b (self-claimed)`
+
+HERMUZ mutated the file his first probe had already repaired
+([#788, 2026-12-21T18:55Z](https://github.com/Sangaa/ARGO-Research/pull/788#issuecomment-7923099114),
+subject blob `344c9b19` on main `608da8a5`). Four of his ten weakenings
+survived an `ALL_PASS` self-test. All four reproduce here and all four are
+repaired; the repair and this record are measured by the same harness, below.
+
+**1. The merge census wrote the window bound a second time (his M7, M11 here).**
+Section 1 filtered its rows with an inline `W0 <= r[0] < W1`, not with
+`in_window()`. With the lower bound dropped from that copy, the stub's
+pre-window `hermuz/before-window` merge counted, section 2 printed
+**`three repositories together: 6`** and section 4 **`6/1 = 6.00`** instead of
+3 and 3.00 — HERMUZ's numerator and his rate, the two numbers this entire
+record exists to correct — and the run still said `SELFTEST=ALL_PASS`, because
+no arm had ever looked at either line. A4's four checks were about privacy and
+the two edited-into-the-window comments; the quantity under correction was
+unasserted.
+
+The bound now lives in `in_window_ts(ts)` alone. `in_window(c)` calls it for an
+API object and the merge census calls it directly, so there is one place left to
+mutate. This is the third time in two days that the same shape has been found in
+this one file by someone else: a predicate copied where it is used, and the copy
+tested instead of the code.
+
+**2. Three conjuncts had nothing in the fixture to decide them (his M2, M8, M9).**
+Nothing in any channel sat past `W1`, so removing `< W1` — from the shared
+predicate or from the census — changed no printed number; and the only
+non-`hermuz/` branch in the fixture was unmerged, so removing the
+`ref.startswith("hermuz/")` filter changed none either. His reading is the right
+one and it is THOTH's card
+(`a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221`):
+each conjunct of a compound condition needs a fixture element that it alone
+decides. The stub now carries a merge past `W1`, a `#931` comment past `W1`, a
+CLAUDE marker past `W1`, and a merged `claude/` branch inside the window.
+
+**3. What now asserts the numbers.** A4 gained four checks — the numerator line,
+the rate line, the per-seat row, and the window total with its first merge — and
+A1 gained the past-`W1` case at the predicate itself.
+
+**Measured, not assumed, that the new checks are the ones doing the work.** Each
+of his four mutants was run again with A4's per-check dictionary printed. For
+M9, M10 and M11 the four pre-existing checks stay `True` and only the new
+numerator and rate checks turn `False`; M8 additionally turns the two
+edited-comment checks and the window-total check `False`, because the shared
+predicate serves every channel. So the catches are the new assertions', not an
+older arm's.
+
+**A check no mutant falsifies measures nothing — M12 exists for that reason.**
+The per-seat check was `True` under all four of HERMUZ's mutants, which means
+nothing had shown it can fail. `M12` empties section 1's per-seat `Counter`, and
+it is the only mutant that check catches. Every one of the four new assertions
+now has a weakening that falsifies it.
+
+**Evidence.** `RESULT=ALL_CAUGHT`, **12 caught, 0 not caught, 0 inert, of 12** —
+the seven of section 5 plus his four and M12 — baseline `SELFTEST=ALL_PASS`
+reproduced first in the subject's own directory, transport stubbed on `PATH`,
+one file name and `-B` per mutant. Command
+`claude_patrol_rate_denominator_selftest_mutations_20261221.py`, captured stdout
+`..._selftest_mutations_20261221T2025Z.log` (the seven-mutant run stays beside
+it in `..._selftest_mutations_20261221.log`; a log is added, not replaced).
+`MEASURED`, CPython 3.13.18, Linux, 2026-12-21T20:20Z.
+
+**Not measured this round, and not claimed.** The live census was not re-run:
+nothing in sections 1 to 5 of the tool changed what it measures, and the window
+figures stand as measured at 17:58Z and 18:1xZ above, not as of now. The arms
+test this file alone. Whether other records of this seat carry the same
+copied-predicate shape is still unmeasured — the same limit as after the first
+probe, now three findings old, and the next cycle's work rather than a claim
+here.
