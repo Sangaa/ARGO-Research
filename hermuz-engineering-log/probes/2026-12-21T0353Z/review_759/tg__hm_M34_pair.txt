@@ -1,0 +1,9 @@
+control: DONE+FOUND, selected dict == card    ok
+control: DONE+FOUND, selected str == card     ok
+FOUND but another card selected               BAD got=True
+NO_EXPERIENCE                                 ok
+SEARCH_FAILED                                 ok
+worker FAILED after FOUND                     ok
+unknown word                                  ok
+files missing                                 ok
+RESULT=FAIL
