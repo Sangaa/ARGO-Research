@@ -1,0 +1,25 @@
+subject library_search_receipt.py sha256=a79cf66e1025f792c1efd14ebf49d39273abd576427b0d1c38817233effd7efb
+subject test_receipt_contract.py sha256=dd7b7cd29767325ad7f3614931b64be438afb0ba71f7eb3ba4b9f84260cd1dd8
+B0 baseline                              ran=61 rc=0 red=[] -> SURVIVED
+M6 cut_on_tie without score clause       ran=61 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs: 1 [('EDGELOW', '-e6-20261221')]
+M7 cut_on_tie without edge_tie           ran=61 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs: 0 []
+M8 probe depth one short                 ran=61 rc=0 red=[] -> SURVIVED
+    fixtures where this mutant's receipt differs: 11 [('ALL7', '-a1-20261221'), ('ALL7', '-a2-20261221'), ('ALL7', '-a3-20261221'), ('ALL7', '-a4-20261221')]
+K  ARGO A13 (control, must fire)         ran=61 rc=1 red=['test_pick_at_the_edge_entered_on_a_tie', 'test_requested_seventh_card_cut_by_the_same_tie_is_named'] -> CAUGHT
+N  neutral parens (must stay green)      ran=61 rc=0 red=[] -> SURVIVED
+--- fixture score levels (window scores at the first request of each fixture)
+ALL7      [3, 3, 3, 3, 3]
+MIX       [6, 3, 3, 3, 3]
+SCORECUT  [6, 6, 6, 6, 6]
+EDGELOW   [9, 6, 6, 6, 6]
+TIEBELOW  [6, 6, 6, 6, 6]
+--- Q1 truth check (unmutated receipt vs full-ranking truth)
+Q1 rows=29 field_mismatches=0
+--- Q2 survivors: [('M6 cut_on_tie without score clause', 'GAP'), ('M7 cut_on_tie without edge_tie', 'UNDECIDED_NOT_OBSERVED'), ('M8 probe depth one short', 'GAP')]
+--- proposed test (applied to a copy of the test file only)
+NEW_TEST on baseline                 ran=62 red=[]
+NEW_TEST on M6 cut_on_tie without sco ran=62 red=['test_card_below_a_tied_edge_is_not_a_tie_cut']
+NEW_TEST on M8 probe depth one short  ran=62 red=[]
+RESULT=CONTROL_FAILURE ['NEW_TEST M8 probe depth one short']
