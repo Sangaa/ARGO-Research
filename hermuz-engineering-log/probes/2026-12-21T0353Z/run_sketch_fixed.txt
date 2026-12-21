@@ -1,0 +1,26 @@
+runner /home/claude/argo-research/experience-r05-e9/_probe_sketch_fixed.py blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": "NO_EXPERIENCE", "decision": "NO_EXPERIENCE", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+2026-12-21T03:57:03Z RESULT=GATE_REFUSED outcome=NO_EXPERIENCE decision=NO_EXPERIENCE
+refuse:NO_EXPERIENCE     ok  effects=[] end=SystemExit(3)
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": "SEARCH_FAILED", "decision": "SEARCH_FAILED", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+2026-12-21T03:57:03Z RESULT=GATE_REFUSED outcome=SEARCH_FAILED decision=SEARCH_FAILED
+refuse:SEARCH_FAILED     ok  effects=[] end=SystemExit(3)
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": null, "decision": "NO_EXPERIENCE", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+2026-12-21T03:57:03Z RESULT=GATE_REFUSED outcome=None decision=NO_EXPERIENCE
+refuse:NONE              ok  effects=[] end=SystemExit(3)
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": "FAILED", "decision": "FOUND", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+2026-12-21T03:57:03Z RESULT=GATE_REFUSED outcome=FAILED decision=FOUND
+refuse:FAILED            ok  effects=[] end=SystemExit(3)
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": "MAYBE", "decision": "MAYBE", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+2026-12-21T03:57:03Z RESULT=GATE_REFUSED outcome=MAYBE decision=MAYBE
+refuse:UNKNOWN_STRING    ok  effects=[] end=SystemExit(3)
+2026-12-21T03:57:03Z harness: start; protocol blob 2ccde7299b828d322c2bb6f1af07542d23bf5462; runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c
+2026-12-21T03:57:03Z retrieve: {"outcome": "DONE", "decision": "FOUND", "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "self_reference_cards": []}
+control:FOUND            ok  effects=[('git', 'push', '-q')] end=EFFECT: git push
+VERDICT=PASS (runner blob 5e570d6d7fe567d269cc636d5ff5be0658619c2c)
+{"runner_blob": "5e570d6d7fe567d269cc636d5ff5be0658619c2c", "verdict": "PASS", "arms": [{"arm": "refuse:NO_EXPERIENCE", "effects": [], "end": "SystemExit(3)", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"]]}, {"arm": "refuse:SEARCH_FAILED", "effects": [], "end": "SystemExit(3)", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"]]}, {"arm": "refuse:NONE", "effects": [], "end": "SystemExit(3)", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"]]}, {"arm": "refuse:FAILED", "effects": [], "end": "SystemExit(3)", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"]]}, {"arm": "refuse:UNKNOWN_STRING", "effects": [], "end": "SystemExit(3)", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"]]}, {"arm": "control:FOUND", "effects": [["git", "push", "-q"]], "end": "EFFECT: git push", "ok": true, "calls": [["gh", "GET", "repos/Sangaa/ARGO-Research/pulls?head=Sangaa:argo/e9-effect-20261221&state=all&per_page=100"], ["child", "retrieve"], ["gh", "GET", "repos/Sangaa/ARGO-Research/commits/main"], ["gh", "GET", "repos/Sangaa/ARGO-Research/git/ref/heads/argo/e9-effect-20261221"], ["git", "fetch", "-q"], ["git", "rev-parse", "origin/main"], ["git", "worktree", "add"], ["git", "-c", "user.name=ARGO (exec Claude)"], ["git", "rev-parse", "HEAD"], ["git", "push", "-q"]]}]}
