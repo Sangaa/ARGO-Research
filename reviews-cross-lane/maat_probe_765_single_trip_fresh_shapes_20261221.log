@@ -1,0 +1,11 @@
+TOOL_BLOB f34f00eb6cebe4d9aeb7b5777486d436965e9f74
+F1_while_true_both_break     mismatch_printed=True  mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 FALSE_PASS prediction=HELD
+F2_inverted_branch           mismatch_printed=True  mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 FALSE_PASS prediction=HELD
+F3_range_true                mismatch_printed=True  mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 FALSE_PASS prediction=HELD
+F4_one_char_string           mismatch_printed=True  mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 FALSE_PASS prediction=HELD
+F5_return_in_main            mismatch_printed=False mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 ok prediction=HELD
+F6_os_exit_zero              mismatch_printed=False mismatch_rc=0 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 ok prediction=HELD
+P_D_control                  mismatch_printed=True  mismatch_rc=0 match_printed=True  label=PRINTED_DIGEST_UNCOMPARED tool_rc=1 ok prediction=HELD
+W1_for_else_working_gate     mismatch_printed=False mismatch_rc=1 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 ok prediction=HELD
+W2_while_true_working        mismatch_printed=False mismatch_rc=1 match_printed=True  label=PRINTED_WITH_DIGEST tool_rc=0 ok prediction=HELD
+PREDICTIONS_MISSED 0
