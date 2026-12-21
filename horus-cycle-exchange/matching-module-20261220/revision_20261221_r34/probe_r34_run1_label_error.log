@@ -1,0 +1,8 @@
+C0_unmutated: old=PASS rc=0 [] | new=PASS rc=0 [] | frozen=(PASS,PASS) AS_FROZEN
+C1_unrelated_crash: old=CRASH rc=1 [RuntimeError: unrelated] | new=CRASH rc=1 [RuntimeError: unrelated] | frozen=(CRASH,CRASH) AS_FROZEN
+M1_left_none_filter: old=CAUGHT rc=1 [AssertionError] | new=CAUGHT rc=1 [AssertionError] | frozen=(CAUGHT,CAUGHT) AS_FROZEN
+M2_right_none_filter: old=PASS rc=0 [] | new=CAUGHT rc=1 [AssertionError] | frozen=(SURVIVED,CAUGHT) DIFFERS
+M7_none_exempt: old=CAUGHT rc=1 [ValueError: invalid identifier] | new=CAUGHT rc=1 [ValueError: invalid identifier] | frozen=(CAUGHT,CAUGHT) AS_FROZEN
+M10_message_changed: old=PASS rc=0 [] | new=CAUGHT rc=1 [AssertionError: ('False', 'invalid id')] | frozen=(SURVIVED,CAUGHT) DIFFERS
+M11_right_unchecked: old=PASS rc=0 [] | new=CAUGHT rc=1 [AssertionError: right False] | frozen=(SURVIVED,CAUGHT) DIFFERS
+RESULT DIFFERS:3 4/7

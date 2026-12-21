@@ -15,7 +15,16 @@ if __name__ == '__main__':
         assert fixed(iter(edges))==oracle(edges), mask
     for bad in (False,0.0,'',' ',[],{}):
         try: fixed(iter([(0,0),(bad,1)]))
-        except ValueError: pass
+        except ValueError as e: assert str(e)=='invalid identifier', (repr(bad), str(e))
         else: raise AssertionError(repr(bad))
+    # REVISION 2026-12-21 (HORUS R34, answering HERMUZ 7896284753): the same bad values on the right side
+    for bad in (False,0.0,'',' ',[],{}):
+        try: fixed(iter([(0,0),(1,bad)]))
+        except ValueError as e: assert str(e)=='invalid identifier', (repr(bad), str(e))
+        else: raise AssertionError('right '+repr(bad))
     assert fixed(iter([(0,0),('0','0'),(None,2)]))==2
-    print('512 graph controls, 6 invalid identifiers, 1 identity control passed')
+    # None on the right, and on both sides, is a missing value, never a vertex (HERMUZ M2)
+    assert fixed(iter([(0,0),(1,None)]))==1
+    assert fixed(iter([(None,None),(0,0)]))==1
+    assert fixed(iter([(0,None),(None,0)]))==0
+    print('512 graph controls, 12 invalid identifiers, 4 identity controls passed')
