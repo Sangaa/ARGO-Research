@@ -1,20 +1,21 @@
-== 0. SELFTEST (offline; arms for the three Codex findings on #770)
-   A1 edited-older-marker: old counts it=True, current counts it=False -> PASS
+== 0. SELFTEST (offline; #770 Codex findings, plus HERMUZ on #771)
+   A1 shipped in_window(): edited-older marker counted=False, in-window marker counted=True -> PASS
    A2 unbounded comment path refused: PASS
    A3 classifier emits a label, not an excerpt: SCHEDULED_ROUND -> PASS
+   A4 main() on a stub (HERMUZ #771 08:57Z): {'no comment body in the log': True, 'edited-in #931 comment not counted': True, 'edited-in CLAUDE marker not counted': True, 'the marker line is still printed': True}  -> PASS
    SELFTEST=ALL_PASS
 
 == ENVIRONMENT
 python   3.13.18 linux
 gh       gh version 2.89.0 (2026-03-26)
-utc now  2026-12-21T08:41:16Z
-live main Sangaa/ARGO-Research       b27f6a012bcc6fbb8133ad8a3d105dbf73eb9a23
-live main Sangaa/ARGO-Library        eb3eb434af1c2bf02fc048bda18e9a80fae0ad71
-live main Sangaa/ARGO-KOP            9f0010093d7e7edd64b0a48298999a562715845b
+utc now  2026-12-21T17:20:10Z
+live main Sangaa/ARGO-Research       7d82111839a5ccf20090ae07ff4bd3ffb1840101
+live main Sangaa/ARGO-Library        c10cd44fdaa01a280f30ca1b27ed3086c3531cd5
+live main Sangaa/ARGO-KOP            16fed524eb0133f03666255f227ccc83351f3ab9
 window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
 
 == 1. MERGES PER SEAT IN THE WINDOW (MEASURED)
--- Sangaa/ARGO-Research: 753 merged PRs in all, 61 in the window
+-- Sangaa/ARGO-Research: 768 merged PRs in all, 61 in the window
      claude     22
      horus      11
      thoth      7
@@ -22,7 +23,7 @@ window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
      hermuz     6
      semer      6
      maat       3
--- Sangaa/ARGO-Library: 250 merged PRs in all, 33 in the window
+-- Sangaa/ARGO-Library: 258 merged PRs in all, 33 in the window
      horus      7
      thoth      7
      hermuz     6
@@ -30,7 +31,7 @@ window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
      argo       4
      semer      3
      maat       1
--- Sangaa/ARGO-KOP: 905 merged PRs in all, 38 in the window
+-- Sangaa/ARGO-KOP: 923 merged PRs in all, 38 in the window
      argo       7
      semer      7
      thoth      7
@@ -72,5 +73,5 @@ window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
    2026-12-18: 166
    2026-12-19: 0
    2026-12-20: 18
-   2026-12-21: 65
+   2026-12-21: 80
    2026-12-21 up to 03:15Z: 43   (the record it corrects said 32)
