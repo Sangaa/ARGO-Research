@@ -1,0 +1,9 @@
+{
+ "library_sha": "e01611b74b0de8f1e5d75150fe28a925185fb000",
+ "cards_in_corpus": 208,
+ "engine_run_outcome": "NO_EXPERIENCE",
+ "receipt_sha256": "0183407e9ff89271c65e27d3147a11a210b5a619c75591cb5f23407e1264a706",
+ "self_reference_cards": [],
+ "query": "status row update after nine mutants killed and an oversized exponent string rejected quickly",
+ "experience_card": "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218"
+}
