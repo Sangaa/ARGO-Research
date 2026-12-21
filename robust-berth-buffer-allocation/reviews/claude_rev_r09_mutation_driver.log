@@ -1,0 +1,82 @@
+subject:      probe.py
+sha256:       e182a7c599a1efef30a99566653228c0163295fa41919e63079505e3a36d1624
+interpreter:  3.13.18
+environment:  PYTHONHASHSEED=7 TZ=Asia/Tokyo
+expected R09 certificate sha256: e182a7c599a1efef30a99566653228c0163295fa41919e63079505e3a36d1624
+subject matches that:            True
+
+BASELINE -- unmutated, same layout, scored before anything is weakened
+  $ /usr/local/bin/python3 -I /tmp/claude-0/-home-claude/ee8fabfb-2b50-5c86-8a7f-daa564f2bbe5/scratchpad/r09/robust-berth-buffer-allocation/R09/probe.py
+    C1 disagreements among four computations: 0
+    C2 worst case != formula at (A,B): 0
+    K1 drop -a_i, instances that disagree: 153378
+    K2 min for max, instances that disagree: 181218
+    K3 u from k+1, instances that disagree: 164104
+    RESULT: PASS
+  exit 0
+
+M1 (r01_recursion) -- the reference recursion loses the idle gap
+     'max(a[i], d - g[i])' -> 'max(a[i], d)'
+  $ /usr/local/bin/python3 -I <tmp>/probe_M1.py
+    C1 disagreements among four computations: 163680
+    C2 worst case != formula at (A,B): 4944
+    K1 drop -a_i, instances that disagree: 172104
+    K2 min for max, instances that disagree: 183858
+    K3 u from k+1, instances that disagree: 180104
+    RESULT: FAIL
+  exit 1
+  FIRED C1 red (163680 disagreements), exit 1
+
+M2 (lindley_chain) -- the Lindley chain loses its reflecting barrier
+     'v = max(v + x, 0)' -> 'v = v + x'
+  $ /usr/local/bin/python3 -I <tmp>/probe_M2.py
+    C1 disagreements among four computations: 111408
+    C2 worst case != formula at (A,B): 0
+    K1 drop -a_i, instances that disagree: 169470
+    K2 min for max, instances that disagree: 181218
+    K3 u from k+1, instances that disagree: 164104
+    RESULT: FAIL
+  exit 1
+  FIRED C1 red (111408 disagreements), exit 1
+
+M3 (eq16_closed) -- Eq. (16)'s partial-sum difference becomes a sum
+     's[i] - s[k]' -> 's[i] + s[k]'
+  $ /usr/local/bin/python3 -I <tmp>/probe_M3.py
+    C1 disagreements among four computations: 181218
+    C2 worst case != formula at (A,B): 0
+    K1 drop -a_i, instances that disagree: 153378
+    K2 min for max, instances that disagree: 111408
+    K3 u from k+1, instances that disagree: 164104
+    RESULT: FAIL
+  exit 1
+  FIRED C1 red (181218 disagreements), exit 1
+
+M4 (r01_unrolled) -- R01's closed form sums the gaps from k
+     'sum(g[k + 1:i + 1])' -> 'sum(g[k:i + 1])'
+  $ /usr/local/bin/python3 -I <tmp>/probe_M4.py
+    C1 disagreements among four computations: 101871
+    C2 worst case != formula at (A,B): 3204
+    K1 drop -a_i, instances that disagree: 153378
+    K2 min for max, instances that disagree: 181218
+    K3 u from k+1, instances that disagree: 171946
+    RESULT: FAIL
+  exit 1
+  FIRED C1 red (101871 disagreements), exit 1
+
+M5 (lindley_chain) -- control K1 is made INERT, leaving C1 and C2 untouched
+     '(0 if drop_a else a[i])' -> 'a[i]'
+  $ /usr/local/bin/python3 -I <tmp>/probe_M5.py
+    C1 disagreements among four computations: 0
+    C2 worst case != formula at (A,B): 0
+    K1 drop -a_i, instances that disagree: 0
+    K2 min for max, instances that disagree: 181218
+    K3 u from k+1, instances that disagree: 164104
+    RESULT: FAIL
+  exit 1
+  FIRED C1 and C2 untouched at 0, K1 fell to 0, exit 1 anyway -- the inert-control refusal holds
+
+5 of 5 mutations behaved as the review states.
+R09_MUTATION_DRIVER=PASS
+SCOPE: that each of the four computations is load-bearing and that the
+  inert-control refusal is real, on this subject in this layout. Not that the
+  certificate is complete, not the algebra, and nothing about R09's Q2.
