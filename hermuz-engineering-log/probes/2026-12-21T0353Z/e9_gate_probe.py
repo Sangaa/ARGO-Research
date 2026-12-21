@@ -26,11 +26,15 @@ verdict-20261221): with --expect-blob and a mismatch, exit 2 UNVERIFIED_SUBJECT.
 
 usage: python3 -I -B e9_gate_probe.py --runner <path/run_e9.py> [--expect-blob <sha1>] [--extra "--card X"]
 exit 0 = PASS (all refuse arms 0 effects, control reached one); 1 = FAIL (some refuse arm reached an effect);
-     2 = UNVERIFIED_SUBJECT; 3 = INCONCLUSIVE (control reached none).
+     2 = UNVERIFIED_SUBJECT; 3 = INCONCLUSIVE (control reached none, or a refuse arm crashed without deciding).
+Revision 2026-12-21 03:57Z after the first run (INCONCLUSIVE: the fake `git worktree add` made no tree, so every arm
+crashed before the push and five refuse arms read "0 effects"): local git now runs for real (worktree, commit);
+only push and fetch are intercepted; gh's commits/main returns the local origin/main sha; a crash is never a pass.
 """
 import argparse, hashlib, json, os, runpy, shlex, subprocess as _real, sys, tempfile, types
 from pathlib import Path
 
+REAL_MAIN = [None]
 CARD = "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218"
 
 
@@ -83,7 +87,7 @@ def make_fake_subprocess(calls, work_of, outcome, decision):
             if "/pulls" in path:
                 return textify(cp(args, "[]"), text)
             if "/commits/" in path:
-                return textify(cp(args, json.dumps({"sha": "f" * 40})), text)
+                return textify(cp(args, json.dumps({"sha": REAL_MAIN[0]})), text)
             if "/git/ref" in path:
                 return textify(cp(args, "", rc=1), text)  # branch does not exist yet
             return textify(cp(args, "{}"), text)
@@ -91,9 +95,9 @@ def make_fake_subprocess(calls, work_of, outcome, decision):
             calls.append(("git",) + tuple(args[1:3]))
             if "push" in args:
                 raise Effect("git push")
-            if "rev-parse" in args:
-                return textify(cp(args, "f" * 40), text)
-            return textify(cp(args, ""), text)
+            if "fetch" in args:  # network; the local origin/main stands in for live main
+                return textify(cp(args, ""), text)
+            return _real.run(args, *a, **kw)  # local git (worktree add, commit) is real, so the runner reaches its push
         if any(str(x) == "retrieve" for x in args):
             calls.append(("child", "retrieve"))
             return textify(cp(args, fake_retrieve_files(work_of[0], outcome, decision) + "\n"), text)
@@ -150,6 +154,9 @@ def run_arm(runner, outcome, decision, extra):
         sys.modules["subprocess"] = saved_mod
         sys.argv = saved_argv
         os.environ["PATH"] = saved_path
+    import shutil
+    shutil.rmtree(tmp, ignore_errors=True)  # removes the arm's worktree dir; main() prunes the registration
+    _real.run(["git", "worktree", "prune"], cwd=runner.parent.parent, capture_output=True)
     effects = [c for c in calls if (c[0] == "git" and "push" in c) or (c[0] == "gh" and c[1] != "GET")
                or (c[0] == "child" and c[1] != "retrieve")]
     return {"end": end, "effects": effects, "calls": calls}
@@ -168,7 +175,9 @@ def main():
         print("VERDICT=UNVERIFIED_SUBJECT expected blob %s" % a.expect_blob)
         return 2
     extra = shlex.split(a.extra)
-    rows, refuse_hit, control_hit = [], False, False
+    rows, refuse_hit, control_hit, crash_arms = [], False, False, []
+    repo = a.runner.resolve().parent.parent
+    REAL_MAIN[0] = _real.run(["git", "rev-parse", "origin/main"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
     for name, outcome, decision, is_control in ARMS:
         r = run_arm(a.runner.resolve(), outcome, decision, extra)
         hit = bool(r["effects"])
@@ -176,11 +185,17 @@ def main():
             control_hit = hit
         elif hit:
             refuse_hit = True
-        ok = hit if is_control else not hit
+        crashed = r["end"].startswith("CRASH")
+        if crashed and not hit:
+            crash_arms.append(name)
+        ok = hit if is_control else (not hit and not crashed)
         rows.append({"arm": name, "effects": r["effects"], "end": r["end"], "ok": ok,
                      "calls": [list(c) for c in r["calls"]]})
         print("%-24s %s effects=%s end=%s" % (name, "ok " if ok else "BAD", r["effects"], r["end"]))
-    verdict = "FAIL" if refuse_hit else ("PASS" if control_hit else "INCONCLUSIVE")
+    # a crash with no effect is not a refusal: the runner never decided (first run of this probe: every arm crashed
+    # in the fake worktree, and only the control arm exposed it)
+    verdict = "FAIL" if refuse_hit else ("PASS" if control_hit and not crash_arms else "INCONCLUSIVE")
+    _real.run(["git", "worktree", "prune"], cwd=repo, capture_output=True)
     print("VERDICT=%s (runner blob %s)" % (verdict, b))
     print(json.dumps({"runner_blob": b, "verdict": verdict, "arms": rows}, ensure_ascii=False))
     return {"PASS": 0, "FAIL": 1, "INCONCLUSIVE": 3}[verdict]
