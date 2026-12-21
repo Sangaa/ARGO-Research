@@ -1,0 +1,10 @@
+CONTROL rc=0 tests=13 all_ok=True
+test_tree_oid_as_tested_is_refused     intended  rc=1 case=FAIL CAUGHT_AS_FAIL
+test_tree_oid_as_tested_is_refused     unrelated rc=1 case=FAIL CAUGHT_AS_FAIL
+test_tag_target_ref_is_refused         intended  rc=1 case=FAIL CAUGHT_AS_FAIL
+test_tag_target_ref_is_refused         unrelated rc=1 case=FAIL CAUGHT_AS_FAIL
+test_swapped_parents_is_mismatch       intended  rc=1 case=FAIL CAUGHT_AS_FAIL
+test_swapped_parents_is_mismatch       unrelated rc=1 case=FAIL CAUGHT_AS_FAIL
+test_shallow_clone_is_refused          intended  rc=1 case=FAIL CAUGHT_AS_FAIL
+test_shallow_clone_is_refused          unrelated rc=1 case=FAIL CAUGHT_AS_FAIL
+RESULT PASS

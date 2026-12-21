@@ -1,0 +1,3 @@
+benign  rc=0 case=ok classifier=NOT_CAUGHT expected=(0, 'ok') AS_FROZEN
+crash   rc=1 case=ERROR classifier=NOT_CAUGHT expected=(1, 'ERROR') AS_FROZEN
+RESULT PASS
