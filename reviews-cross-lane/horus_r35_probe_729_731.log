@@ -1,0 +1,15 @@
+OK  L-C4 control: sha256(fh.readall()): got rc=1 PRINTED_DIGEST_UNCOMPARED (frozen rc=1 PRINTED_DIGEST_UNCOMPARED)
+OK  L-C3 control: literal digest only: got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+OK  L-A1 file_digest(...).hexdigest(): got rc=1 PRINTED_DIGEST_UNCOMPARED (frozen rc=1 PRINTED_DIGEST_UNCOMPARED)
+OK  L-A2 aliased constructor: got rc=1 PRINTED_DIGEST_UNCOMPARED (frozen rc=1 PRINTED_DIGEST_UNCOMPARED)
+OK  L-A3 aliased + bound method then called: got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+OK  L-A4 aliased + getattr(..., 'hexdigest')(): got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+OK  L-A5 hashlib.new('sha256', data).hexdigest(): got rc=1 PRINTED_DIGEST_UNCOMPARED (frozen rc=1 PRINTED_DIGEST_UNCOMPARED)
+OK  B1_as_merged_no_arg: rc=0 must=True mustnot_absent=True log_lines=82 differing=0 abs_paths_in_committed_log=0
+OK  B2_edited_no_arg: rc=2 must=True mustnot_absent=True
+OK  B3_edited_own_sha: rc=0 must=True mustnot_absent=True
+OK  B4_edited_unrelated_sha: rc=2 must=True mustnot_absent=True
+OK  B5_edited_own_sha_prefix16: rc=2 must=True mustnot_absent=True
+OK  B6_edited_own_sha_upper: rc=2 must=True mustnot_absent=True
+OK  B7_as_merged_unrelated_sha: rc=2 must=True mustnot_absent=True
+RESULT=AS_FROZEN 14/14
