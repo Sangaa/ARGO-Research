@@ -110,7 +110,7 @@ import subprocess
 import sys
 import tempfile
 
-HEX40 = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])')
+HEX40 = re.compile(r'(?<![0-9a-fA-F])[0-9a-fA-F]{40}(?![0-9a-fA-F])')
 def wrong_pin(value):
     """A value of the SAME shape as this pin that no subject can hash to.
 
@@ -141,9 +141,19 @@ IDENTITY_UNCHECKED = 'IDENTITY_UNCHECKED'
 
 
 def printed_identities(text):
-    """The 40-hex tokens this run actually emitted, in order, without repeats."""
+    """The 40-hex tokens this run emitted, lowercased, in order, without repeats.
+
+    Both cases are matched and every token is NORMALISED, and the Codex reviewer
+    on #778 measured why both halves are needed. A certificate that published a
+    lowercase head for the honest subject and the SAME head in uppercase for the
+    perturbed one was `REFUSED`, `RESULT=CHECKED`, exit 0 -- a false pass bought
+    by a format string. Matching uppercase without lowercasing would have moved
+    it to `IDENTITY_MOVED`, which is a different wrong answer: a case change is
+    formatting, not a different identity.
+    """
     out = []
     for tok in HEX40.findall(text):
+        tok = tok.lower()
         if tok not in out:
             out.append(tok)
     return out
@@ -211,7 +221,14 @@ def _run(cert, argv, cwd, timeout):
     temp dir. The perturbed copy still lives in a temporary directory and is
     handed over as an absolute path.
     """
-    return subprocess.run([sys.executable, '-I', str(cert), *argv],
+    # `-B` but NOT `-I`. Isolated mode implies `-P`, so the certificate's own
+    # directory is not on `sys.path` and a certificate importing a sibling helper
+    # dies at the import -- its baseline fails and nothing is scored. The Codex
+    # reviewer found it on #778 and reproduced it; worse, this repository had
+    # ALREADY measured the same mistake in `tools/check_rerun_stability.py`,
+    # where `-I` turned 15 of 17 pairs into "exits 1/1". A checker reporting its
+    # own runner flag as the subject's defect, twice, in the same repository.
+    return subprocess.run([sys.executable, '-B', str(cert), *argv],
                           capture_output=True, text=True, timeout=timeout,
                           cwd=cwd)
 

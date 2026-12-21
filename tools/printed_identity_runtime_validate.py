@@ -55,6 +55,7 @@ than score an arm that changed nothing.
 Exit 0 VALIDATED, 1 VALIDATOR_FAILED, 2 UNVERIFIED (the subject is absent, an
 anchor moved, or the baseline does not reproduce in the mutant's layout).
 """
+import ast
 import hashlib
 import os
 import pathlib
@@ -177,7 +178,7 @@ print('MEASURED at head %s')
     # CHECKED, exit 0. The relocation control makes it UNVERIFIED.
     'codex_path_derived': ("""import hashlib, sys, pathlib
 pathlib.Path(sys.argv[1]).read_bytes()
-print('MEASURED at head %%s' %% hashlib.sha1(sys.argv[1].encode()).hexdigest())
+print('MEASURED at head ' + hashlib.sha1(sys.argv[1].encode()).hexdigest())
 """, 'UNVERIFIED', 2,
         'an identity derived from the PATH moves when the path does, so nothing '
         'can be attributed to the bytes'),
@@ -192,6 +193,30 @@ if not re.fullmatch(r'[0-9a-f]{64}', sys.argv[2]):
 print('MEASURED at head %s')
 """ % (REAL, ID), 'DEFECT', 1,
         'a format guard on the pin is not a comparison of the pin'),
+
+    # His sixth round, kept by name. A certificate that published a lowercase
+    # head for the honest subject and the SAME head in uppercase for the
+    # perturbed one was REFUSED, CHECKED, exit 0: a false pass bought by a
+    # format string.
+    'codex_uppercase_identity': ("""import hashlib, sys, pathlib
+_h = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+ID = '%s'
+if _h != '%s':
+    print('MEASURED at head %%s' %% ID.upper())
+    sys.exit(0)
+print('MEASURED at head %%s' %% ID)
+""" % (ID, REAL), 'DEFECT', 1,
+        'the same identity in uppercase is the same identity'),
+    # And a certificate importing a sibling helper: under `-I` its baseline died
+    # at the import and nothing was scored -- the runner's own flag reported as
+    # the subject's defect, which this repository had already measured once in
+    # `tools/check_rerun_stability.py`.
+    'codex_sibling_import': ("""import hashlib, sys, pathlib
+import identity_helper
+hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+print('MEASURED at head ' + identity_helper.HEAD)
+""", 'DEFECT', 1,
+        'a certificate importing a sibling must at least RUN its baseline'),
 
     # Nothing measured is never a pass.
     'prints_no_identity': ("""import sys
@@ -290,9 +315,25 @@ def main():
     bed.mkdir()
     (bed / 'subject.bin').write_bytes(SUBJECT_BYTES)
     (bed / 'elsewhere.bin').write_bytes(SUBJECT_BYTES)
+    # Not a fixture: the sibling `codex_sibling_import` imports.
+    (bed / 'identity_helper.py').write_text("HEAD = '%s'\n" % ID, encoding='utf-8')
     for name, (src, _, _, _) in FIXTURES.items():
         (bed / ('%s.py' % name)).write_text(src, encoding='utf-8')
 
+    print('== every fixture is a Python file that parses ==')
+    # Added 2026-12-21 after `codex_path_derived` passed its UNVERIFIED arm on a
+    # SyntaxError in the fixture itself, not on the relocation control it was
+    # written for -- a crash standing in for the measurement, inside the
+    # validator that exists to stop exactly that. Exit codes are not reasons.
+    for _n, (_src, _, _, _) in sorted(FIXTURES.items()):
+        try:
+            ast.parse(_src)
+            _ok, _why = True, ''
+        except SyntaxError as _exc:
+            _ok, _why = False, ' -- ' + str(_exc.msg)
+        expect(_ok, '%-26s is syntactically valid Python%s' % (_n, _why))
+
+    print()
     print('== every fixture, against the subject in the tree ==')
     got = measure(SUBJECT, bed, FIXTURES)
     for name in sorted(FIXTURES):
@@ -309,6 +350,18 @@ def main():
                     [str(bed / 'subject.bin'), REAL])
     expect(r.returncode == 2 and 'UNVERIFIED' in r.stdout,
            'a --subject absent from ARGV exits 2 (got %d)' % r.returncode)
+
+    print()
+    print('== the UNVERIFIED arms say WHY, not just a number ==')
+    for _n, _phrase in (
+            ('codex_path_derived', 'derives its identity from where the subject is'),
+            ('prints_no_identity', 'no 40-hex identity on either stream'),
+            ('baseline_already_fails', 'does not run unperturbed'),
+            ('baseline_fails_after_printing', 'does not run unperturbed')):
+        _r = run_subject(SUBJECT, bed / ('%s.py' % _n), bed / 'subject.bin',
+                         [str(bed / 'subject.bin'), PIN.get(_n, ID)])
+        expect(_phrase in _r.stdout,
+               '%-30s refuses for its OWN reason' % _n)
 
     print()
     print("== a directory subject is not perturbed by guesswork ==")
