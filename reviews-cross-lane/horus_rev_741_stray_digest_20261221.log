@@ -1,0 +1,12 @@
+F1 #741 on b (compared)      AS_FROZEN got ('PRINTED_WITH_DIGEST', 0)
+F2 #741 on e (id only)       AS_FROZEN got ('PRINTED_PROVENANCE_ONLY', 0)
+F3 #741 on f (word only)     AS_FROZEN got ('PRINTED_DIGEST_UNCOMPARED', 1)
+F4 before-fix on f           AS_FROZEN got ('PRINTED_PROVENANCE_ONLY', 0)
+F5 #741 on g (split word)    AS_FROZEN got PRINTED_DIGEST_UNCOMPARED
+F6 #741 on a                 AS_FROZEN got PRINTED_DIGEST_UNCOMPARED
+F6 #741 on c                 AS_FROZEN got PRINTED_DIGEST_UNCOMPARED
+F6 #741 on d                 AS_FROZEN got PRINTED_DIGEST_UNCOMPARED
+R1 stray = False             AS_FROZEN got ['horus_bound_method_hexdigest.py', 'horus_getattr_hexdigest.py']
+S1 stray and reads (mine)    AS_FROZEN got ['horus_bound_method_hexdigest.py', 'horus_getattr_hexdigest.py']
+V0 #741 validator as is      AS_FROZEN got []
+RESULT ALL_AS_FROZEN (11 of 11)
