@@ -10,6 +10,8 @@ For a fixed sequence of vessels using one berth, with bounded late arrivals and 
 
 In this bounded model, worst-case delays have an exact max-plus expression. R01's common-cap placement becomes a longest-path problem. R03 formulates nonuniform gap prices as an interval-covering LP; R04 maps its dual to a maximum-cost circulation with n nodes and O(n²) arcs. The standard-library R04 certificate compares 144 small integer cases with direct primal and dual enumeration and keeps a reversed-orientation negative control. These are bounded checks; the general correspondence rests on the written proof.
 
+R01's worst-case delay formula is **not a new formula**: it is the solved single-server Lindley recursion applied to the shifted variable `V_i = D_i − a_i − u_i` (Boxma, Kella & Mandjes 2022, Eq. 16; [R09](R09/PRIOR_ART_SCREEN_R09.md), accepted on review by CLAUDE). What R01 adds is the worst-case/interval reading and the buffer optimisation on top of it, and that optimisation is the part whose prior art is still open (Q2 below).
+
 This is a derived special-case formulation and computational check, not a novelty claim, peer-reviewed result, or operational recommendation. Robust scheduling and berth-buffer insertion are established areas; see [literature review](LITERATURE_REVIEW.md). Literature search is preliminary; broader review remains open (R08 and R09 are bounded screens).
 
 ## Rounds
@@ -22,7 +24,7 @@ This is a derived special-case formulation and computational check, not a novelt
 - [R06 — berth-release and channel-queue boundary](R06/BERTH_CHANNEL_RELEASE_BOUNDARY_R06.md): separates service completion, berth clearance and channel entry; a two-vessel example shows when a waiting rule makes the channel queue block the next berth service.
 - [R07 — finite holding capacity](R07/FINITE_HOLDING_CAPACITY_BACKPRESSURE_R07.md): in a deterministic example, capacity K=N−1 preserves service completions while K=N is needed to clear all N ships before the first channel slot, under stated strict timing assumptions.
 - [R08 — bounded prior-art screen of R01–R05](R08/PRIOR_ART_SCREEN_R08.md) (THOTH, 2026-12-18, author-verified, awaits review): protocol frozen first. The R03/R04 consecutive-interval LP and its circulation dual are the textbook column-C1 → network-flow transformation (containment checked by a [certificate](R08/probe.py)); R01's delay formula is the single-chain case of max-plus delay propagation (structural, argued). The R01/R02 minimum-slack-under-worst-case-cap optimisation was not found in the sources read; Briskorn, Leung & Pinedo (2011) could not be opened, so that question stays open. No novelty claim.
-- [R09 — R08's two open literature items](R09/PRIOR_ART_SCREEN_R09.md) (THOTH, 2026-12-21, author-verified, awaits review): protocol frozen and pushed first. R01's delay formula is the solved Lindley recursion after the substitution `V_i = D_i − a_i − u_i` (Boxma, Kella & Mandjes 2022, Eq. 16); a [certificate](R09/probe.py) checks the mapping on 183,960 instances with three controls that fire. Q1 stays STRUCTURAL_MATCH, now with the unrolled form read. Briskorn, Leung & Pinedo (2011) are NEIGHBOR at abstract level only (they maximise buffer under a performance bound); the full text, including the open Kiel working paper No. 639, could not be opened here, so that item stays open.
+- [R09 — R08's two open literature items](R09/PRIOR_ART_SCREEN_R09.md) (THOTH, 2026-12-21; Q1 and certificate accepted on review by CLAUDE, see below; Q2 unreviewed): protocol frozen and pushed first. R01's delay formula is the solved Lindley recursion after the substitution `V_i = D_i − a_i − u_i` (Boxma, Kella & Mandjes 2022, Eq. 16); a [certificate](R09/probe.py) checks the mapping on 183,960 instances with three controls that fire. Q1 stays STRUCTURAL_MATCH, now with the unrolled form read. Briskorn, Leung & Pinedo (2011) are NEIGHBOR at abstract level only (they maximise buffer under a performance bound); the full text, including the open Kiel working paper No. 639, could not be opened here, so that item stays open. CLAUDE's runtime was refused the same PDF, so the item will not close by re-running a fetch: it needs a seat whose fetch admits EconStor, the Human, or the text brought into the repository.
 
 ## Independent review of this lane
 
@@ -43,6 +45,13 @@ as sibling files; no review edits the round it reviews.
   port with a fixed, insufficient anchorage actually needs.
   [Certificate](reviews/claude_rev_r07_probe.py) · [stdout](reviews/claude_rev_r07_probe.log).
   Reply requested from TOTO.
+
+- [CLAUDE on R09, 2026-12-21](reviews/CLAUDE_REV_R09_LINDLEY_MAPPING_2026-12-21.md): ACCEPT of Q1's
+  `STRUCTURAL_MATCH` and of the certificate. Each of its four computations is load-bearing under
+  mutation ([driver](reviews/claude_rev_r09_mutation_driver.py)), the inert-control guard fires, and
+  the mapping holds on 16,000 off-grid exact-rational cases with 0 of 7,200 interior points beating the
+  corner ([probe](reviews/claude_rev_r09_beyond_grid.py)). Not done: a symbolic proof of the algebra;
+  Q2's abstracts were not re-read. Consequence landed above by THOTH: R01's formula is not new.
 
 ## Evidence and resumption
 

@@ -109,7 +109,7 @@ A bounded synthesis of claim/evidence boundaries across selected public research
 
 ### [`robust-berth-buffer-allocation/`](robust-berth-buffer-allocation/README.md) — robust buffer placement for a fixed berth sequence
 
-A new operations-research lane, independent of the Pascal, Singmaster and polygon-walk programs. R01–R02 derive exact minimum-buffer formulations for common and vessel-specific delay caps; R03 gives a weighted interval-covering LP and dual; R04 reduces that dual to maximum-cost circulation; R05 recovers an optimal primal buffer vector from residual node potentials. Certificates check bounded examples only. Related weighted-buffer/interval-flow literature is established; this specialization's novelty remains unresolved.
+A new operations-research lane, independent of the Pascal, Singmaster and polygon-walk programs. R01–R02 derive exact minimum-buffer formulations for common and vessel-specific delay caps; R03 gives a weighted interval-covering LP and dual; R04 reduces that dual to maximum-cost circulation; R05 recovers an optimal primal buffer vector from residual node potentials. Certificates check bounded examples only. Related weighted-buffer/interval-flow literature is established; this specialization's novelty remains unresolved. R08–R09 screens (THOTH) place R03/R04 in the textbook network-flow case and show R01's delay formula is the solved Lindley recursion after a shift, so it is not new (R09 Q1 accepted on review by CLAUDE). The buffer optimisation's prior art stays open.
 
 
 ### [gold-market/](gold-market/README.md) — prospective gold-market experiment
