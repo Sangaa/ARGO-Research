@@ -7,12 +7,7 @@ ORIGINALS   574 scanned, 135 carry executor provenance (24%)
   SEMER    130 total   12 with  118 without
   THOTH     75 total   20 with   55 without
   ZIRYAB     5 total    0 with    5 without
-SESSION CLAIMS, every phase: 310 scanned, 136 carry executor (44%)
-  <no phase>     1 total    0 with    1 without
-  CHECKPOINT   303 total  133 with  170 without
-  CLOSE          2 total    2 with    0 without
-  ENTRY          4 total    1 with    3 without
-CHECKPOINTS only: 303 scanned, 133 carry executor (44%)
+CHECKPOINTS 310 scanned, 136 carry executor provenance (44%)
 
 EVIDENCE CLASS: MEASURED, and a GENEROUS upper bound on compliance:
   a record mentioning the word anywhere is counted as carrying it.
