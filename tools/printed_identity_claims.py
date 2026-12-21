@@ -539,6 +539,101 @@ def _binds(left, right, calls, names):
     return True
 
 
+NOOP_STMTS = (ast.Pass,)
+
+
+def _is_noop_body(body):
+    """Is this statement list incapable of doing anything?
+
+    `pass`, `...` and a bare string are no-ops. Anything else -- including
+    `continue`, a call, a `raise` -- is not, and is treated as real work so the
+    bound errs toward CHECKING the comparison above it.
+    """
+    for stmt in body:
+        if isinstance(stmt, NOOP_STMTS):
+            continue
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+            continue
+        return False
+    return True
+
+
+def _fixed_truth(node):
+    """The truth value this expression is forced to by literal syntax, or None.
+
+    Generalises the `isinstance(test, ast.Constant)` test this module used until
+    2026-12-21, which ARGO's `V4 if not True:` and `V5 if 0 > 1:` walked past
+    (test of #727, comment 7898656125). Decided on literal syntax only: no name
+    is resolved and nothing is evaluated.
+
+      * a constant      -> its own truthiness
+      * `not X`         -> the inverse of X's fixed value
+      * `A or B`        -> True if any operand is fixed True; False if ALL are
+                           fixed False; otherwise unknown
+      * `A and B`       -> False if any operand is fixed False; True if ALL are
+                           fixed True; otherwise unknown
+      * a comparison between constants only -> evaluated on the constants
+
+    Anything else is None, meaning `could depend on something real`.
+    """
+    if isinstance(node, ast.Constant):
+        return bool(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+        inner = _fixed_truth(node.operand)
+        return None if inner is None else (not inner)
+    if isinstance(node, ast.BoolOp):
+        vals = [_fixed_truth(v) for v in node.values]
+        if isinstance(node.op, ast.Or):
+            if any(v is True for v in vals):
+                return True
+            return False if all(v is False for v in vals) else None
+        if all(v is True for v in vals):
+            return True
+        return False if any(v is False for v in vals) else None
+    if isinstance(node, ast.Compare):
+        operands = [node.left] + list(node.comparators)
+        if not all(isinstance(o, ast.Constant) for o in operands):
+            return None
+        try:
+            return bool(eval(  # noqa: S307 -- constants only, no names, no calls
+                compile(ast.Expression(body=node), '<fixed>', 'eval'),
+                {'__builtins__': {}}, {}))
+        except Exception:
+            return None
+    return None
+
+
+def _swallowing_try(node):
+    """Does this `try` catch AssertionError and do nothing with it?
+
+    MAAT's `W3`, 2026-12-21: an `assert` whose failure is caught and dropped
+    cannot stop a verdict, so the comparison in its test decides nothing. Handler
+    types are matched by NAME on literal syntax -- a bare `except:`, or one
+    naming AssertionError, Exception or BaseException -- and the handler body
+    must be a no-op. `except (ValueError, AssertionError)` is matched through the
+    tuple; an alias or a dotted spelling of AssertionError is not, and is treated
+    as real handling.
+    """
+    catching = {'AssertionError', 'Exception', 'BaseException'}
+
+    def names(expr):
+        if expr is None:
+            return catching                      # bare `except:` catches it
+        if isinstance(expr, ast.Name):
+            return {expr.id}
+        if isinstance(expr, ast.Tuple):
+            out = set()
+            for e in expr.elts:
+                out |= names(e)
+            return out
+        return set()
+
+    for handler in node.handlers:
+        if names(handler.type) & catching and _is_noop_body(handler.body):
+            return True
+    return False
+
+
 def _unreachable_or_discarded(tree):
     """Node ids whose comparison could not have decided anything.
 
@@ -549,20 +644,51 @@ def _unreachable_or_discarded(tree):
     detector asked whether a binding comparison EXISTS; these two ask whether it
     could have changed the verdict, which is the question the tool means.
 
-    Two shapes only, both decided on literal syntax:
+    WIDENED THE SAME DAY, by two reviews of the first repair. ARGO found five
+    shapes one syntactic wrapper outside it (#727, comment 7898656125) and MAAT
+    found four gates that the comparison REACHES and that still cannot fail
+    (Research #732, probe
+    `reviews-cross-lane/maat_probe_vacuous_gate_printed_identity_20261221.py`).
+    Every one of the nine turned `PRINTED_DIGEST_UNCOMPARED` into `CLEAN`,
+    exit 0, and each is reproduced as a named arm in the validator beside this
+    file. The shapes now decided, all on literal syntax:
 
-      * DISCARDED -- the comparison is the whole value of an expression
-        statement. `print(_h == pin)` and `assert _h == pin` are NOT discarded,
-        because the comparison is an argument or an assert's test, not the
-        statement's own value.
-      * DEAD -- an `if`/`while` whose test is a constant literal. The falsy
-        branch's body, or a constant-true `if`'s `else`, cannot run.
+      * DISCARDED -- the value of an expression statement, in WHOLE, unless that
+        value is a call. `_h == pin`, `(_h == pin) or None` (ARGO V2) and
+        `[_h == pin]` (ARGO V3) all compute an answer the statement drops;
+        `print(_h == pin)` is a call, whose effect may be the point, and is kept.
+      * ASSIGNED AND NEVER READ -- `_unused = (_h == pin)` where that name occurs
+        nowhere else in the file (ARGO V1).
+      * DEAD -- an `if`/`while`/`ifexp` branch the test cannot take, with the
+        test's truth decided by `_fixed_truth`, which covers `if not True:`
+        (ARGO V4) and `if 0 > 1:` (ARGO V5) as well as a bare constant.
+      * A TEST FIXED BY CONSTANTS -- the largest part of an `assert`/`if`/`while`
+        test whose truth `_fixed_truth` already settles, so the comparison under
+        it moves nothing: `assert (cmp) or True` (MAAT W1) and
+        `assert cmp or 1` (MAAT W2).
+      * A BRANCH THAT DOES NOTHING -- `if cmp: pass` with no `else`, or with an
+        `else` that is also a no-op (MAAT W4). With real work on either side the
+        comparison decides something and is kept.
+      * A SWALLOWED ASSERT -- an `assert` inside a `try` whose handler catches
+        AssertionError and drops it (MAAT W3). See `_swallowing_try`.
 
-    BOUNDED: no evaluation and no flow analysis. `if CONFIG_OFF:` with a falsy
-    name, an early `return`, a `sys.exit()` above the comparison, a function
-    never called -- each is dead too and is not detected here. The bound errs
-    toward CHECKING the comparison, so a miss here keeps the old behaviour and
-    never invents a pass.
+    BOUNDED: no evaluation of anything but constants, and no flow analysis.
+    `if CONFIG_OFF:` with a falsy name, an early `return`, a `sys.exit()` above
+    the comparison, a function never called, a name assigned once here and read
+    by an importer -- each goes nowhere too and is not detected. The bound errs
+    toward CHECKING the comparison, so a miss keeps the old behaviour and never
+    invents a pass; where it refuses an honest file the row says read the file,
+    which is what a `PRINTED_DIGEST_UNCOMPARED` row has always meant.
+
+    WHAT IS STILL NOT DECIDED, and cannot be from syntax. These clauses settle
+    that a gate is not neutralised ON THE PAGE. They do not establish that the
+    gate can fail WHEN RUN: a test behind a falsy configuration name, a handler
+    that catches an alias of AssertionError, a gate in a function nothing calls,
+    each reads as a live gate here. MAAT's reading on #732 is recorded as the
+    standing limit of this clause: reaching a gate is syntax and failing is
+    behaviour, so any list of shapes loses to one more wrapper, and the only
+    closure is to run the certificate against a wrong digest and require it to
+    fail. This tool does not run its subjects, and says so.
     """
     out = set()
 
@@ -570,19 +696,54 @@ def _unreachable_or_discarded(tree):
         for sub in ast.walk(node):
             out.add(id(sub))
 
+    name_counts = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            name_counts[node.id] = name_counts.get(node.id, 0) + 1
+
+    def mark_fixed_parts(test):
+        """Mark every maximal subexpression of a test whose truth is fixed."""
+        if _fixed_truth(test) is not None:
+            mark(test)
+            return
+        if isinstance(test, ast.BoolOp):
+            for value in test.values:
+                mark_fixed_parts(value)
+        elif isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            mark_fixed_parts(test.operand)
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Expr):
-            out.add(id(node.value))              # the value itself, not its parts
+            if isinstance(node.value, ast.Call):
+                out.add(id(node.value))          # the call's value, not its args
+            else:
+                mark(node.value)                 # WIDENED: the whole value
+        elif isinstance(node, ast.Assign):
+            targets = node.targets
+            if (len(targets) == 1 and isinstance(targets[0], ast.Name)
+                    and name_counts.get(targets[0].id, 0) == 1):
+                mark(node.value)
+        elif isinstance(node, ast.Assert):
+            mark_fixed_parts(node.test)
+        elif isinstance(node, ast.Try):
+            if _swallowing_try(node):
+                for stmt in node.body:
+                    for sub in ast.walk(stmt):
+                        if isinstance(sub, ast.Assert):
+                            mark(sub.test)
         elif isinstance(node, (ast.If, ast.While, ast.IfExp)):
             test = node.test
-            if not isinstance(test, ast.Constant):
+            mark_fixed_parts(test)
+            if (isinstance(node, ast.If) and _is_noop_body(node.body)
+                    and _is_noop_body(node.orelse)):
+                mark(test)                       # the answer goes nowhere
+            fixed = _fixed_truth(test)
+            if fixed is None:
                 continue
-            dead = (node.orelse if test.value
-                    else getattr(node, 'body', None))
             if isinstance(node, ast.IfExp):
-                dead = node.orelse if test.value else node.body
-                mark(dead)
+                mark(node.orelse if fixed else node.body)
                 continue
+            dead = node.orelse if fixed else getattr(node, 'body', None)
             if dead is None:
                 continue
             for stmt in (dead if isinstance(dead, list) else [dead]):
