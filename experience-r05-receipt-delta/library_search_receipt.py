@@ -24,6 +24,11 @@ ELIGIBLE_STATUS = "VERIFIED_BOUNDED"
 # keys its policy on FOUND / NO_EXPERIENCE (HERMUZ, #532). HORUS R26 measured that a token count
 # is still lexical, so relevance stays NOT_ASSESSED here whatever the strength: a reader judges it.
 MIN_MATCH_TOKENS = 2
+# r7 (THOTH #695 obs. 1; SEMER's E9 field 5; Library card a-top-k-hit-won-on-an-id-tie-break-is-not-a-
+# retrieval-success-20261218): search.py breaks score ties by card id, so a card can enter the top-5 window
+# only because its name sorts first. The receipt asks for one row more than the window (LIMIT + 1), keeps
+# the window as before, and records the cut row and every tie that touches the pick.
+LIMIT = 5
 
 # r6 (MAAT, #691 review 7896237247): search() expands each query word before matching -- the
 # article layer adds the word without "al", the alias layer adds a concept marker @cN -- so one
@@ -90,19 +95,25 @@ def search_receipt(query, requested, source=SOURCE):
             cards[card_id] = card
             manifest[rel] = {"git_blob": expected, "sha256": sha(card_raw)}
         layers = sorted(module.DEFAULT_LAYERS)
-        result = module.search(query, root=root, limit=5, layers=layers, with_concepts=True)
+        probe = module.search(query, root=root, limit=LIMIT + 1, layers=layers, with_concepts=True)
+        result, cut = probe[:LIMIT], probe[LIMIT:]
         for rel, record in manifest.items():
             if sha((root / rel).read_bytes()) != record["sha256"]:
                 raise ValueError("corpus changed during search")
         if set(p.relative_to(root).as_posix() for p in (root/"cards").glob("*.json")) != set(manifest):
             raise ValueError("corpus files changed during search")
         rows = []
-        for score, card, matched in result:
+        for score, card, matched in result + cut:
             cid = card["id"]
             if cid not in cards or encode(card) != encode(cards[cid]):
                 raise ValueError("search result not bound to corpus")
             rows.append({"id":cid,"score":score,"matched":matched,"status":card["status"],
                          "card_sha256":manifest["cards/"+cid+".json"]["sha256"]})
+        # r7: each row carries the score of the rank after it; the row past the window is kept apart.
+        for i, r in enumerate(rows):
+            r["next_score"] = rows[i+1]["score"] if i + 1 < len(rows) else None
+        beyond = {"id":rows[LIMIT]["id"],"score":rows[LIMIT]["score"]} if len(rows) > LIMIT else None
+        rows = rows[:LIMIT]
     selected = next((r for r in rows if r["id"]==requested), None)
     rejected = selected if selected and selected["status"] != ELIGIBLE_STATUS else None
     if rejected:
@@ -117,9 +128,14 @@ def search_receipt(query, requested, source=SOURCE):
     # policy semantics); these two fields say how many eligible cards actually came back,
     # so NO_EXPERIENCE with eligible_returned > 0 reads as "named card absent", not "nothing found".
     eligible_returned = sum(1 for r in rows if r["status"] == ELIGIBLE_STATUS)
+    # r7: a tie is reported, never resolved. selected_tied_with lists every other card (inside the window
+    # or the cut one) with the selected card's score, i.e. whose order against it the id decided.
+    edge_tie = beyond is not None and rows[-1]["score"] == beyond["score"]
+    tied_with = sorted(r["id"] for r in rows + ([beyond] if beyond else [])
+                       if selected and r["id"] != selected["id"] and r["score"] == selected["score"])
     words = matched_query_words(query, selected["matched"], module.tokens, layers) if selected else []
     return {
-        "version":5,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
+        "version":6,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
         "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":library_revision,
         "library_revision_verified":pinned,
         "corpus_scope":scope,"corpus_manifest":manifest,
@@ -132,6 +148,9 @@ def search_receipt(query, requested, source=SOURCE):
         "matched_query_words":words,
         "match_strength":match_strength_of(selected, words),"min_match_tokens":MIN_MATCH_TOKENS,
         "relevance":"NOT_ASSESSED",
+        "beyond_window":beyond,"window_edge_tie":edge_tie,"selected_tied_with":tied_with,
+        "selected_entered_on_tie":bool(selected) and edge_tie and selected["score"] == beyond["score"],
+        "requested_cut_on_tie":edge_tie and beyond["id"] == requested,
         "worker_dispatched_at_decision":False,
     }
 

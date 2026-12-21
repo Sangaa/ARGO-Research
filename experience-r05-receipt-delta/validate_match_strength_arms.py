@@ -1,4 +1,4 @@
-"""E5 (r5, r6) mutation arms for the match-strength fields. SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud).
+"""E5 (r5, r6, r7) mutation arms for the match-strength fields. SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud).
 Run from anywhere: python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py
 Each arm must load (ran=EXPECTED_RAN) and turn red with exactly its expected tests; N0 (same AST) must stay
 green, and the unmutated baseline must be green first. Exit 0 = RESULT=ARMS_FIRE; exit 1 = any
@@ -8,14 +8,20 @@ import shutil, subprocess, sys, re, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 SRC = (R/'experience-r05-receipt-delta/library_search_receipt.py').read_text()
-EXPECTED_RAN = 52  # r6: 47 + 5 ArabicQueryWords
+EXPECTED_RAN = 57  # r7: 52 + 1 absent-word test + 4 TieAtPick
 ONE = 'test_one_token_found_is_weak_and_relevance_unassessed'
 AR1 = 'test_one_word_with_article_is_weak'
 AR2 = 'test_two_words_with_article_are_multi'
 AR3 = 'test_concept_marker_never_counts_on_its_own'
 AR4 = 'test_article_pair_inside_the_query_folds_to_one_word'
 AR5 = 'test_two_words_of_one_alias_concept_fold_to_one'
-AR_WEAK = {AR1, AR3, AR4, AR5}
+ABS = 'test_absent_query_word_does_not_count'
+# r7: ABS is also a one-word WEAK_MATCH receipt through the same helper, so every arm that breaks
+# the one-word case (A1, A4, A6, A7) turns it red too. Added after the first r7 run showed it.
+AR_WEAK = {AR1, AR3, AR4, AR5, ABS}
+T_CUT = 'test_window_keeps_five_and_names_the_cut_row'
+T_EDGE = 'test_pick_at_the_edge_entered_on_a_tie'
+T_REQ = 'test_requested_card_cut_by_the_tie_is_named'
 EXPECT = {  # arm -> exact set of red tests
  'B0 baseline (unmutated)': set(),
  'A1 threshold 2->1': {ONE, 'test_repeated_token_counts_once'} | AR_WEAK,
@@ -24,9 +30,13 @@ EXPECT = {  # arm -> exact set of red tests
  'A4 relevance constant': {ONE, 'test_multi_token_is_still_not_relevance',
                            'test_no_selection_has_no_strength_even_when_other_rows_matched'} | AR_WEAK | {AR2},
  'A5 strength from rows[0]': {'test_no_selection_has_no_strength_even_when_other_rows_matched'},
- 'A6 decision word WEAK_MATCH': {ONE} | AR_WEAK,
- 'A7 count expanded tokens (r5 rule)': {'test_repeated_token_counts_once', AR1, AR3, AR4, AR5},
+ 'A6 decision word WEAK_MATCH': {ONE, T_EDGE} | AR_WEAK,  # T_EDGE asserts FOUND on a one-word pick
+ 'A7 count expanded tokens (r5 rule)': {'test_repeated_token_counts_once', AR1, AR3, AR4, AR5, ABS},
  'A8 no folding of words': {AR4, AR5},
+ 'A9 absent word kept (no & hit)': {ABS},
+ 'A10 absent-word skip disabled': {ABS},
+ 'A11 no probe row (limit=LIMIT)': {T_CUT, T_EDGE, T_REQ},
+ 'A12 cut row left out of the ties': {T_EDGE},
  'N0 neutral (parens)': set(),
 }
 ARMS = {
@@ -39,6 +49,10 @@ ARMS = {
  'A6 decision word WEAK_MATCH': ('"decision":"FOUND" if selected else', '"decision":("FOUND" if match_strength_of(selected, words)=="MULTI_TOKEN" else "WEAK_MATCH") if selected else'),
  'A7 count expanded tokens (r5 rule)': ('len(set(words))', 'len(set(selected["matched"]))'),
  'A8 no folding of words': ('joined = [g for g in groups if g[1] & forms]', 'joined = []'),
+ 'A9 absent word kept (no & hit)': ('forms = tokens(word, layers) & hit', 'forms = tokens(word, layers)'),
+ 'A10 absent-word skip disabled': ('if not forms:', 'if False:'),
+ 'A11 no probe row (limit=LIMIT)': ('limit=LIMIT + 1', 'limit=LIMIT'),
+ 'A12 cut row left out of the ties': ('for r in rows + ([beyond] if beyond else [])', 'for r in rows'),
  'N0 neutral (parens)': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = (2)'),
 }
 def main():

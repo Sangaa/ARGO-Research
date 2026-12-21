@@ -91,7 +91,7 @@ class EngineSuites(unittest.TestCase):
         self.check("R05 archive", ["experience-r05"], 34, isolated=False)
 
     def test_r05_with_receipt_delta(self):
-        self.check("R05 + receipt delta", ["experience-r05", "experience-r05-receipt-delta"], 52,
+        self.check("R05 + receipt delta", ["experience-r05", "experience-r05-receipt-delta"], 57,
                    isolated=False)
 
     def test_r05_unsupported_refusal(self):

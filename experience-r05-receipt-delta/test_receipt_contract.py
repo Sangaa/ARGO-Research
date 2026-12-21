@@ -74,7 +74,7 @@ class MatchStrength(unittest.TestCase):
         self.assertEqual(r['match_strength'], 'WEAK_MATCH')
         self.assertEqual(r['min_match_tokens'], 2)
         self.assertEqual(r['relevance'], 'NOT_ASSESSED')
-        self.assertEqual(r['version'], 5)
+        self.assertEqual(r['version'], 6)
 
     def test_two_tokens_is_the_boundary(self):
         r = L.search_receipt('coercion guard', HIT)
@@ -152,6 +152,65 @@ class ArabicQueryWords(unittest.TestCase):
         r = self.receipt('اختبار فحص')
         self.assertEqual(r['matched_query_words'], ['اختبار'])
         self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+
+    def test_absent_query_word_does_not_count(self):
+        # r7, HERMUZ on #704 (7897120497): every query above uses words the card has, so the
+        # skip for an absent word had no test (Library card a-fixture-of-present-words-cannot-
+        # test-the-skip-for-absent-ones-20261221). Without the skip, 'غائب' is counted too.
+        r = self.receipt('الدمج غائب')
+        self.assertEqual(r['matched_query_words'], ['الدمج'])
+        self.assertEqual(r['match_strength'], 'WEAK_MATCH')
+
+class TieAtPick(unittest.TestCase):
+    """r7: THOTH's observation 1 on #695 and SEMER's E9 field 5. search.py breaks score ties by
+    card id, so with seven cards of one score the top-5 window is decided by the names alone.
+    The receipt must say so: the cut row, the edge tie, and every tie that touches the pick."""
+    IDS = ['argo-r7-tie-card-%d-20261221' % i for i in range(1, 8)]
+    def setUp(self):
+        self.saved = dict(L.CARD_BLOBS)
+        self.addCleanup(lambda: (L.CARD_BLOBS.clear(), L.CARD_BLOBS.update(self.saved)))
+        self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
+        shutil.copytree(L.SOURCE, self.tmp / 'src'); self.src = self.tmp / 'src'
+        for cid in self.IDS:
+            card = {'id': cid, 'status': 'VERIFIED_BOUNDED', 'mechanisms': ['zzedgeword'],
+                    'title': 'tie fixture', 'problem': 'x', 'failure': 'x',
+                    'correction': 'x', 'transfer': 'x'}
+            raw = json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n'
+            (self.src / 'cards' / (cid + '.json')).write_bytes(raw)
+            L.CARD_BLOBS[cid] = L.git_blob(raw)
+
+    def receipt(self, requested):
+        return L.search_receipt('zzedgeword', requested, source=self.src)
+
+    def test_window_keeps_five_and_names_the_cut_row(self):
+        r = self.receipt(self.IDS[0])
+        self.assertEqual([x['id'] for x in r['results']], self.IDS[:5])
+        self.assertEqual(r['returned_count'], 5)
+        self.assertEqual(r['beyond_window']['id'], self.IDS[5])
+        self.assertEqual(r['results'][-1]['next_score'], r['beyond_window']['score'])
+        self.assertTrue(r['window_edge_tie'])
+
+    def test_pick_at_the_edge_entered_on_a_tie(self):
+        r = self.receipt(self.IDS[4])
+        self.assertEqual(r['decision'], 'FOUND')
+        self.assertTrue(r['selected_entered_on_tie'])
+        self.assertEqual(r['selected_tied_with'], sorted(self.IDS[:4] + [self.IDS[5]]))
+
+    def test_requested_card_cut_by_the_tie_is_named(self):
+        r = self.receipt(self.IDS[5])
+        self.assertEqual((r['decision'], r['reason']), ('NO_EXPERIENCE', 'SELECTED_CARD_NOT_RETRIEVED'))
+        self.assertTrue(r['requested_cut_on_tie'])
+        self.assertFalse(r['selected_entered_on_tie'])
+
+    def test_clear_pick_on_the_pinned_pair_is_not_a_tie(self):
+        L.CARD_BLOBS.clear(); L.CARD_BLOBS.update(self.saved)
+        r = L.search_receipt(QUERY, HIT)
+        self.assertEqual(r['decision'], 'FOUND')
+        self.assertIsNone(r['beyond_window'])
+        self.assertFalse(r['window_edge_tie'])
+        self.assertFalse(r['selected_entered_on_tie'])
+        self.assertFalse(r['requested_cut_on_tie'])
+        self.assertEqual(r['selected_tied_with'], [])
 
 class GuardParts(unittest.TestCase):
     """HERMUZ on #597 (7841117596): 7 of 8 guard parts in search_receipt() could be removed with
