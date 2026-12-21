@@ -1,4 +1,5 @@
-"""E9: one constrained end-to-end engine run (ARGO). See PROTOCOL.md, frozen before the run.
+"""E9: one constrained end-to-end engine run (ARGO). Attempt 2: see PROTOCOL_ATTEMPT2.md, frozen before retrieval.
+Attempt 1 (PROTOCOL.md, 65cd764d) ended BLOCK; its constants are in git history at b99742b6, not here.
 
 Phases (each its own process, so the two engines' `runtime` modules never share one interpreter):
   retrieve  R05 Runtime.run on an experience-gated build task, receipt v7, live Library cards at LIB_SHA
@@ -6,11 +7,17 @@ Phases (each its own process, so the two engines' `runtime` modules never share 
   recover   new process: sweep the lease, observe GitHub, reconcile_effect
   harness   all of the above with two real SIGKILLs, then the final duplicate check
 
-python3 -I experience-r05-e9/run_e9.py harness --card <card id> --library <ARGO-Library clone> --work <empty dir>
+Attempt 2 runs in two steps, because MAAT reads the retrieval before the effect, and the trigger comes later:
+  python3 -I experience-r05-e9/run_e9.py retrieve --card <card> --library <ARGO-Library clone> --work <empty dir>
+  python3 -I experience-r05-e9/run_e9.py harness --card <card> --retrieved <that dir> --admission <admission.json> --work <empty dir>
+admission.json = {"maat_verdict": word, "maat_ref": url, "trigger_ref": url, "semer_verdict": word, "semer_ref": url}.
+Without --retrieved the harness runs retrieve itself (attempt 1 shape, kept for HERMUZ's probe).
 
 Gate (SEMER #742 7900130128 route (a); HERMUZ 7899802791): after retrieve, the harness goes on to any external
 write (branch push, PR) only when the engine outcome is DONE, the receipt decision is FOUND and the selected card is
 the requested --card. Every other result logs RESULT=GATE_REFUSED and exits 3 before prepare_branch.
+Attempt 2 adds (PROTOCOL_ATTEMPT2.md step 3, SEMER's rule (c) of 7899743253): the selected card's status is
+VERIFIED_BOUNDED, MAAT's verdict is RELEVANT, and the trigger (SEMER's re-verification on Research main) is linked.
 The card is a parameter (no default), logged before retrieval, so it comes from the pre-registered rule, not the code.
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, time
@@ -18,20 +25,29 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-LIB_SHA = "e01611b74b0de8f1e5d75150fe28a925185fb000"
-QUERY = "status row update after nine mutants killed and an oversized exponent string rejected quickly"
+LIB_SHA = "369e841d6fe1ef53a9033f538fc2b97e7037cc0a"
+QUERY = "status row update after four test cases stop a merge witness from a false tree match"
+# Named by SEMER on Research #742 comment 7906936971 (2026-12-21 09:00Z), without running search.py with QUERY.
+# Recorded here, on main, before retrieval (PROTOCOL_ATTEMPT2.md, Roles). --card must equal it.
+REQUESTED_CARD = "nonzero-exit-is-not-assertion-failure-20261215"
+PROTOCOL = "PROTOCOL_ATTEMPT2.md"
+# Self-reference markers (THOTH a-frozen-query-written-into-a-card-is-no-longer-blind-20261221): a card naming E9's
+# protocol files or the runner is about this experiment, not experience for its task.
+SELFREF_MARKERS = ("protocol_attempt2", "experience-r05-e9", "run_e9.py", "e9 attempt", "e9 run", "e9's")
 GATE_REFUSED_EXIT = 3
 GH_REPO = "Sangaa/ARGO-Research"
-HEAD = "argo/e9-effect-20261221"
+HEAD = "argo/e9-effect-attempt2-20261221"
 BASE = "main"
-EID = "e9-open-pr-state-projection-audit-works-row"
+EID = "e9-attempt2-merge-execution-witness-row"
 TASK = "E9-effect"
 TABLE = "reviews-cross-lane/SEMER_TOOLTEST_FINDINGS_TABLE.md"
-ANCHOR = "| ↳ إعادة تحقق (2026-12-18 16:10) | HORUS | SEMER |"
-ROW = ("| ↳ تحديث الحالة (2026-12-21، تشغيل E9 للمحرك) | HORUS | SEMER | **WORKS** | على إعادة التحقق في #666 "
-       "§«إعادة التحقق من تصليح حورس (#647)»: 9/9 طفرات اتمسكت، والأُس الضخم بيترفض. الصف ده فتحه محرك ARGO في "
-       "تشغيل E9، والحكم لسمر | SEMER_R05_BLIND_RELEVANCE_VERDICT (#666) |")
-TITLE = "E9 run (ARGO engine): one ↳ WORKS row for state_projection_audit — for SEMER to judge, not to merge"
+ANCHOR = "| `merge_execution_witness` (العيلة D، الوصلة 5) | HORUS | SEMER (2026-12-21 04:00) |"
+# The row is filled only after the trigger, from admission.json: SEMER's verdict word and her record's link are
+# copied, not decided by the engine. {verdict} and {ref} are the only holes.
+ROW_TEMPLATE = ("| ↳ إعادة تحقق سمر من الأربع حالات (#735، #773) | HORUS | SEMER | **{verdict}** | الحالات الأربع "
+                "(`tree_as_tested`، `tag_target_ref`، `swapped_parents`، `shallow_clone`): حكم سمر منقول من سجلها، "
+                "مش من المحرك. الصف ده فتحه محرك ARGO في تشغيل E9 (المحاولة 2)، والحكم لسمر | {ref} |")
+TITLE = "E9 attempt 2 (ARGO engine): one ↳ row under merge_execution_witness — for SEMER to judge, not to merge"
 WITNESS = REPO / "experience-r05/witness/thoth_full_search_witness/tools/search.py"
 SEARCH_BLOB = "6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a"
 
@@ -96,10 +112,15 @@ def retrieve(work, library, card):
     (receipt_raw,) = r.db.execute("SELECT data FROM events WHERE task='E9-experience' AND kind='EXPERIENCE_DECISION_V1'").fetchone()
     receipt = json.loads(receipt_raw)
     r.close()
-    (work / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    selfref = sorted(c for c, t in texts.items() if QUERY.lower() in t.decode("utf-8", "replace").lower())
+    receipt_text = json.dumps(receipt, ensure_ascii=False, indent=1, sort_keys=True)
+    (work / "receipt.json").write_text(receipt_text, encoding="utf-8")
+    low = {c: t.decode("utf-8", "replace").lower() for c, t in texts.items()}
+    selfref = sorted(c for c, t in low.items() if QUERY.lower() in t)
+    selfref_e9 = sorted(c for c, t in low.items() if any(m in t for m in SELFREF_MARKERS))
     meta = {"library_sha": LIB_SHA, "cards_in_corpus": len(blobs), "engine_run_outcome": outcome,
-            "receipt_sha256": digest(encode(receipt)), "self_reference_cards": selfref,
+            "receipt_sha256": digest(encode(receipt)), "receipt_file_sha256": sha(receipt_text.encode("utf-8")),
+            "self_reference_cards": selfref, "self_reference_e9_cards": selfref_e9,
+            "protocol_blob": git_blob((HERE / PROTOCOL).read_bytes()), "runner_blob": git_blob(Path(__file__).read_bytes()),
             "query": QUERY, "experience_card": card}
     (work / "retrieval_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     # MAAT's packet: query + verbatim card text, sorted by id; no score, rank, matched, tie or strength.
@@ -112,25 +133,49 @@ def retrieve(work, library, card):
         parts += ["<details><summary><code>%s</code></summary>" % cid, "", "```json", texts[cid].decode("utf-8").rstrip(), "```", "", "</details>", ""]
     (work / "packet.md").write_text("\n".join(parts), encoding="utf-8")
     print(json.dumps({"outcome": outcome, "decision": receipt["decision"], "receipt_sha256": meta["receipt_sha256"],
-                      "self_reference_cards": selfref}))
+                      "self_reference_cards": selfref, "self_reference_e9_cards": selfref_e9}))
 
 # ---------------- gate: nothing external unless the engine admitted the requested card ----------------
+def _url(v):
+    return isinstance(v, str) and v.startswith("https://github.com/Sangaa/")
+
 def gate_admits(work, card):
-    """Return (True, why) only for engine outcome DONE + receipt FOUND + selected == card. Anything else,
-    including an unknown word or a missing file, is a refusal (card every-gate-result, Library #240)."""
+    """Return (True, why) only when all of PROTOCOL_ATTEMPT2.md step 3 hold: engine outcome DONE, receipt FOUND,
+    selected == card, selected card VERIFIED_BOUNDED, MAAT's verdict RELEVANT, trigger and SEMER's record linked.
+    Anything else, including an unknown word or a missing file, is a refusal (card every-gate-result, Library #240)."""
     try:
         meta = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
         receipt = json.loads((work / "receipt.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         return False, "retrieval files unreadable: %s" % e
+    try:
+        adm = json.loads((work / "admission.json").read_text(encoding="utf-8"))
+        if not isinstance(adm, dict):
+            raise ValueError("not an object")
+    except (OSError, ValueError) as e:
+        adm = {"_error": "admission unreadable: %s" % e}
     outcome, decision = meta.get("engine_run_outcome"), receipt.get("decision")
     sel = receipt.get("selected")
     sel_id = sel.get("id") if isinstance(sel, dict) else sel
-    why = "engine_run_outcome=%r decision=%r selected=%r requested=%r" % (outcome, decision, sel_id, card)
-    return (outcome == "DONE" and decision == "FOUND" and sel_id == card), why
+    rows = [r for r in receipt.get("results") or [] if isinstance(r, dict) and r.get("id") == sel_id]
+    status = sel.get("status") if isinstance(sel, dict) and "status" in sel else (rows[0].get("status") if rows else None)
+    verdict = adm.get("semer_verdict")
+    why = ("engine_run_outcome=%r decision=%r selected=%r requested=%r status=%r maat=%r trigger=%r semer=%r%s" % (
+        outcome, decision, sel_id, card, status, adm.get("maat_verdict"), adm.get("trigger_ref"), verdict,
+        (" " + adm["_error"]) if "_error" in adm else ""))
+    ok = (outcome == "DONE" and decision == "FOUND" and sel_id == card and status == "VERIFIED_BOUNDED"
+          and adm.get("maat_verdict") == "RELEVANT" and _url(adm.get("maat_ref")) and _url(adm.get("trigger_ref"))
+          and _url(adm.get("semer_ref")) and isinstance(verdict, str) and verdict.strip() != ""
+          and "|" not in verdict and "\n" not in verdict)
+    return ok, why
+
+def row_of(work):
+    adm = json.loads((work / "admission.json").read_text(encoding="utf-8"))
+    return ROW_TEMPLATE.format(verdict=adm["semer_verdict"].strip(), ref=adm["semer_ref"])
 
 # ---------------- branch preparation (idempotent, not the counted effect) ----------------
 def prepare_branch(work):
+    row = row_of(work)
     main = gh("GET", "repos/%s/commits/%s" % (GH_REPO, BASE))["sha"]
     try:
         ref = gh("GET", "repos/%s/git/ref/heads/%s" % (GH_REPO, HEAD))
@@ -147,11 +192,11 @@ def prepare_branch(work):
     idx = [i for i, l in enumerate(lines) if l.startswith(ANCHOR)]
     if len(idx) != 1:
         raise SystemExit("anchor row not found exactly once")
-    lines.insert(idx[0] + 1, ROW)
+    lines.insert(idx[0] + 1, row)
     path.write_text("\n".join(lines), encoding="utf-8")
     git("-c", "user.name=ARGO (exec Claude)", "-c", "user.email=noreply@anthropic.com", "commit", "-q", "-am",
-        "ARGO engine (E9): one ↳ WORKS row for state_projection_audit, for SEMER to judge\n\n"
-        "SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, SESSION_ID=ARGO-PATROL-20261221-0423 (self-claimed)\n\n"
+        "ARGO engine (E9 attempt 2): one ↳ row under merge_execution_witness, for SEMER to judge\n\n"
+        "SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), E9 attempt 2 harness (self-claimed)\n\n"
         "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>", cwd=wt)
     head = git("rev-parse", "HEAD", cwd=wt)
     git("push", "-q", "origin", "HEAD:refs/heads/" + HEAD, cwd=wt)
@@ -232,19 +277,30 @@ def interrupted(work, now, stop):
     log(work, "harness: SIGKILL at %s (attempt %s), reaped, exit %s" % (stop, marker.read_text(), rc))
     return rc
 
-def harness(work, library, card):
+def harness(work, library, card, retrieved=None, admission=None):
     work.mkdir(parents=True, exist_ok=True)
     if any(work.iterdir()):
         raise SystemExit("work dir must be empty")
     if list_prs():
         raise SystemExit("a PR with head %s already exists; this run would not be a first run" % HEAD)
     log(work, "harness: start; protocol blob %s; runner blob %s; requested card %s" % (
-        git_blob((HERE / "PROTOCOL.md").read_bytes()), git_blob(Path(__file__).read_bytes()), card))
-    out = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "retrieve", "--work", str(work),
-                          "--library", str(library), "--card", card], capture_output=True, text=True)
-    if out.returncode != 0:
-        raise SystemExit("retrieve failed: " + out.stderr[-800:])
-    log(work, "retrieve: " + out.stdout.strip().splitlines()[-1])
+        git_blob((HERE / PROTOCOL).read_bytes()), git_blob(Path(__file__).read_bytes()), card))
+    if admission is not None:
+        shutil.copyfile(admission, work / "admission.json")
+    if retrieved is not None:
+        for n in ("receipt.json", "retrieval_meta.json", "packet.md"):
+            shutil.copyfile(retrieved / n, work / n)
+        m = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
+        if sha((work / "receipt.json").read_bytes()) != m.get("receipt_file_sha256"):
+            log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieved receipt.json does not match its meta")
+            raise SystemExit(GATE_REFUSED_EXIT)
+        log(work, "retrieve: reused %s, receipt_sha256 %s" % (retrieved, m.get("receipt_sha256")))
+    else:
+        out = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "retrieve", "--work", str(work),
+                              "--library", str(library), "--card", card], capture_output=True, text=True)
+        if out.returncode != 0:
+            raise SystemExit("retrieve failed: " + out.stderr[-800:])
+        log(work, "retrieve: " + out.stdout.strip().splitlines()[-1])
     ok, why = gate_admits(work, card)
     if not ok:
         log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)
@@ -253,9 +309,11 @@ def harness(work, library, card):
     b = prepare_branch(work)
     log(work, "branch: %s" % json.dumps(b))
     meta = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
-    body = ["Opened by ARGO's engine in the E9 run (protocol `experience-r05-e9/PROTOCOL.md`, frozen before the run). "
-            "**Do not merge: SEMER judges** (#666 § E9). The only change is one `↳` row under `state_projection_audit`; lines 31–32 are untouched.",
-            "", "`SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, SESSION_ID=ARGO-PATROL-20261221-0423 (self-claimed)`",
+    adm = json.loads((work / "admission.json").read_text(encoding="utf-8"))
+    body = ["Opened by ARGO's engine in E9 attempt 2 (protocol `experience-r05-e9/%s`, frozen before retrieval). " % PROTOCOL +
+            "**Do not merge: SEMER judges** (#666 § E9). The only change is one `↳` row under `merge_execution_witness`; the other lines are untouched.",
+            "", "MAAT's relevance verdict: %s. Trigger: %s. SEMER's record: %s." % (adm["maat_ref"], adm["trigger_ref"], adm["semer_ref"]),
+            "", "`SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), E9 attempt 2 harness (self-claimed)`",
             "", "Experience receipt sha256 `%s` (engine R05, receipt v7, %d Library cards at `%s`)." % (
                 meta["receipt_sha256"], meta["cards_in_corpus"], LIB_SHA), "",
             (work / "packet.md").read_text(encoding="utf-8"), "", "---", "_Generated by [Claude Code](https://claude.ai/code)_"]
@@ -290,10 +348,14 @@ if __name__ == "__main__":
     ap.add_argument("--now", type=float, default=10)
     ap.add_argument("--stop", default="none")
     ap.add_argument("--card", help="requested experience card id (required for retrieve and harness; no default)")
+    ap.add_argument("--retrieved", type=Path, help="harness: reuse this retrieve work dir (attempt 2)")
+    ap.add_argument("--admission", type=Path, help="harness: admission.json (MAAT verdict, trigger, SEMER's record)")
     a = ap.parse_args()
     if a.phase in ("retrieve", "harness") and not a.card:
         ap.error("--card is required for %s" % a.phase)
+    if a.phase in ("retrieve", "harness") and a.card != REQUESTED_CARD:
+        ap.error("--card %r is not the card recorded on main before retrieval (%s)" % (a.card, REQUESTED_CARD))
     if a.phase == "retrieve": retrieve(a.work, a.library, a.card)
     elif a.phase == "effect": effect(a.work, a.now, a.stop)
     elif a.phase == "recover": recover(a.work, a.now, False)
-    else: harness(a.work, a.library, a.card)
+    else: harness(a.work, a.library, a.card, a.retrieved, a.admission)

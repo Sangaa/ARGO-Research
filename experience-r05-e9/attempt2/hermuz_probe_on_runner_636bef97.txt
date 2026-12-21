@@ -1,0 +1,7 @@
+refuse:NO_EXPERIENCE     ok  effects=[] refused=True end=SystemExit(3)
+refuse:SEARCH_FAILED     ok  effects=[] refused=True end=SystemExit(3)
+refuse:NONE              ok  effects=[] refused=True end=SystemExit(3)
+refuse:FAILED            ok  effects=[] refused=True end=SystemExit(3)
+refuse:UNKNOWN_STRING    ok  effects=[] refused=True end=SystemExit(3)
+control:FOUND            BAD effects=[] refused=True end=SystemExit(3)
+VERDICT=INCONCLUSIVE (runner blob 636bef978d8fab1495605cd201cd071df9f442af)
