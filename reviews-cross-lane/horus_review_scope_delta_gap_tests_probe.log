@@ -1,0 +1,9 @@
+BASELINE 0 []
+NEUTRAL rc 0 failed [] expected 0 [] AS_EXPECTED
+M12 rc 1 failed ['test_mode_only_outside_scope'] expected 1 ['test_mode_only_outside_scope'] AS_EXPECTED
+M07 rc 1 failed ['test_symlink_scope_refused'] expected 1 ['test_symlink_scope_refused'] AS_EXPECTED
+M05 rc 1 failed ['test_duplicate_inputs_refused'] expected 1 ['test_duplicate_inputs_refused'] AS_EXPECTED
+M06 rc 1 failed ['test_duplicate_inputs_refused'] expected 1 ['test_duplicate_inputs_refused'] AS_EXPECTED
+M06a rc 1 failed ['test_duplicate_inputs_refused'] expected 1 ['test_duplicate_inputs_refused'] AS_EXPECTED
+M06b rc 1 failed ['test_duplicate_inputs_refused'] expected 1 ['test_duplicate_inputs_refused'] AS_EXPECTED
+PROBE PASS

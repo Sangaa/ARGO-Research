@@ -1,5 +1,6 @@
 """Real disposable Git objects, not mocked success flags."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -40,6 +41,20 @@ class ReviewDelta(unittest.TestCase):
                 "--candidate-head", candidate or self.review,
                 "--candidate-base", base or self.base, "--reviewed-path", scope]
         args += ["--dependency", "dep.txt"] if dependency else ["--no-known-dependencies"]
+        p = subprocess.run(args, capture_output=True, text=True)
+        return p.returncode, json.loads(p.stdout)
+
+    def run_raw(self, reviewed, candidate, base, scope, dependencies):
+        """Several --reviewed-path / --dependency values, for the input guards."""
+        args = [sys.executable, str(TOOL), "--repo", str(self.repo),
+                "--reviewed-head", reviewed, "--reviewed-base", self.base,
+                "--candidate-head", candidate, "--candidate-base", base]
+        for path in scope:
+            args += ["--reviewed-path", path]
+        for path in dependencies:
+            args += ["--dependency", path]
+        if not dependencies:
+            args.append("--no-known-dependencies")
         p = subprocess.run(args, capture_output=True, text=True)
         return p.returncode, json.loads(p.stdout)
 
@@ -104,6 +119,43 @@ class ReviewDelta(unittest.TestCase):
         for kwargs in ({"scope": "unknown.py"}, {"candidate": self.base, "base": self.review}):
             code, out = self.run_tool(**kwargs)
             self.assertEqual((code, out["status"]), (2, "UNVERIFIED"))
+
+
+    # Added by HORUS 2026-12-21 for SEMER's tool test (Research #796):
+    # M12 (delta() compares blob only) and M07 (scope need not be a regular
+    # file) survived the suite above; M05/M06 (duplicate-input guards) had no
+    # test. Each case below was run against the tool and against each mutant.
+
+    def test_mode_only_outside_scope(self):
+        # Mode is part of identity outside the scope too, not only inside it
+        # (test_mode_only covers the inside). The blob of index.md is unchanged.
+        self.git("update-index", "--chmod=+x", "index.md")
+        self.git("commit", "-qm", "mode only, outside scope")
+        code, out = self.run_tool(self.git("rev-parse", "HEAD"))
+        self.assertEqual((code, out["status"]), (1, "DELTA_REVIEW_NEEDED"))
+        self.assertEqual(out["candidate_delta_outside_review_scope"], ["index.md"])
+        self.assertEqual(out["changed_reviewed_paths"], [])
+        self.assertEqual(out["changed_dependencies"], [])
+
+    def test_symlink_scope_refused(self):
+        # A symlink's blob is its target text, not the reviewed content.
+        os.symlink("claim.py", self.repo / "link")
+        head = self.write_commit({})
+        for scope, deps in ((["link"], []), (["claim.py"], ["link"])):
+            code, out = self.run_raw(head, head, self.base, scope, deps)
+            self.assertEqual((code, out["status"], out["authority"]),
+                             (2, "UNVERIFIED", "NONE"), (scope, deps))
+            self.assertIn("link", out["error"])
+
+    def test_duplicate_inputs_refused(self):
+        # One case per operand of the two uniqueness guards.
+        cases = ((["claim.py", "claim.py"], []),
+                 (["claim.py"], ["dep.txt", "dep.txt"]),
+                 (["claim.py"], ["claim.py"]))
+        for scope, deps in cases:
+            code, out = self.run_raw(self.review, self.review, self.base, scope, deps)
+            self.assertEqual((code, out["status"]), (2, "UNVERIFIED"), (scope, deps))
+            self.assertNotIn("candidate_delta_paths", out)
 
 
 if __name__ == "__main__":
