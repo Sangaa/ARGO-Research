@@ -921,52 +921,35 @@ def _unreachable_or_discarded(tree):
     return out
 
 
-def _published_before_the_check(tree, inside):
-    """Node ids of comparisons that every printed identity has already outrun.
-
-    Found by CLAUDE's own arm `E_gate_after_print` while measuring MAAT's four
-    shapes on #750, and measured in the same log: the gate she wrote, moved one
-    line BELOW the print, publishes the identity under a wrong digest and the
-    tool still said CLEAN. A comparison that happens after the claim is on
-    stdout cannot have gated the claim -- the reader has already been told.
-
-    BOUNDED HARD, because the cost of a wrong answer here is a red verdict over
-    an honest file. Decided only when both halves sit at MODULE level, where
-    execution follows the page:
-
-      * every identity-printing call is at module level. If even one is inside
-        a function body, nothing is decided: a `def` that prints can be called
-        from anywhere, before or after the gate, and the line it stands on says
-        nothing about when it runs.
-      * the comparisons considered are module-level too. One inside a function
-        is left alone for the same reason, in the direction that keeps it.
-
-    A loop at module level whose body prints and then compares still answers
-    YES, correctly: the first trip publishes the identity before the first
-    comparison, and that is the claim this tool is about.
-    """
-    prints = [n for n in ast.walk(tree)
-              if isinstance(n, ast.Call) and _is_print(n)
-              and any(HEX40.search(s) for s in _string_constants(n))]
-    if not prints:
-        return set()
-    if any(id(n) in inside for n in prints):
-        return set()
-    # The call's own arguments are evaluated BEFORE it prints, whatever line
-    # they stand on. A multiline `print('head ...' if _h == pin else exit(1))`
-    # puts the comparison one line BELOW the call's lineno and is a working
-    # gate: reported by the Codex reviewer on #763 (comment 4997296346) and
-    # reproduced. So the boundary is the end of the last printing call, and
-    # nothing inside one of them is ever filtered.
-    within = set()
-    for call in prints:
-        for sub in ast.walk(call):
-            within.add(id(sub))
-    last_print = max(getattr(n, 'end_lineno', None) or n.lineno for n in prints)
-    return {id(n) for n in ast.walk(tree)
-            if isinstance(n, (ast.Compare, ast.Call))
-            and id(n) not in inside and id(n) not in within
-            and n.lineno > last_print}
+# THE PUBLICATION-ORDER CLAUSE WAS REMOVED, 2026-12-21, after two rounds.
+#
+# It asked whether a check happened BEFORE the identity was published, decided
+# from line numbers. Added on #763, patched on #764, retired here:
+#
+#   v1  `n.lineno > print.lineno`  -> FALSE ALARM. A comparison inside a
+#       multiline print has a larger lineno than the call and is evaluated
+#       first (Codex 4997296346).
+#   v2  `end_lineno` as the boundary, everything inside a printing call exempt
+#       -> FALSE PASS, an `assert` on the call's CLOSING line shares that line
+#       (Codex 4997349579); FALSE PASS, a generator-expression argument is
+#       exempt as a descendant although `print` never runs its body
+#       (Codex 4997393305).
+#
+# One false alarm and two false passes, each repair right about the case in
+# front of it. Publication order IS evaluation order: it needs line, column,
+# deferred bodies, calls versus definitions, loops and branches, and each is
+# one more wrapper. This module does no flow analysis, and that clause was
+# flow analysis wearing line numbers. The scope map in `_inside_a_function_body`
+# was settled the same way the same day -- deleted after two rounds of false
+# passes, not patched a third time.
+#
+# THE COST, stated rather than left silent: a gate BELOW the print is a false
+# pass this tool knowingly accepts. `claude_gate_after_print.py`,
+# `codex_assert_on_the_closing_line.py` and `codex_generator_argument.py` in
+# the validator pin that behaviour, so a reader meets a documented limit
+# instead of an unnoticed gap. The standing closure is unchanged and is the
+# only real one: run the certificate against a wrong digest and require it to
+# fail. This tool does not run its subjects.
 
 
 def _digest_compared(tree, calls, names, inside=frozenset()):
@@ -983,8 +966,7 @@ def _digest_compared(tree, calls, names, inside=frozenset()):
     """
     if not calls or not (names or calls):
         return False
-    skip = _unreachable_or_discarded(tree) | _published_before_the_check(
-        tree, inside)
+    skip = _unreachable_or_discarded(tree)
     for node in ast.walk(tree):
         if id(node) in skip:
             continue

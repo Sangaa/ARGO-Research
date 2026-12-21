@@ -29,23 +29,42 @@ for f in sorted(glob.glob('Memory/Family_House/*/Original_Events/*.json')):
     ex += has
     r = rows.setdefault(seat, [0, 0]); r[0] += 1; r[1] += has
 
+# CORRECTED 2026-12-21 by the Codex reviewer on KOP #1155 (comment
+# 4997359534): the first version counted EVERY record in Session_Claims as a
+# checkpoint and reported 310/136. That directory holds four phases. Measured
+# on KOP main 260606b41c3b: 303 CHECKPOINT (133 with), 4 ENTRY (1), 2 CLOSE
+# (2), 1 with no phase (0). The population label was wrong, not the arithmetic
+# -- which is the same defect as naming a count without its operational
+# definition. Both populations are printed now, each with its own name.
 ctot = cex = 0
+byphase = {}
 for f in sorted(glob.glob('Execution/Session_Lifecycle/Session_Claims/*.json')):
     try:
         d = json.load(open(f))
     except Exception:
         continue
+    has = (any(k.lower() == 'executor' for k in d)
+           or 'EXECUTOR' in json.dumps(d, ensure_ascii=False))
     ctot += 1
-    cex += (any(k.lower() == 'executor' for k in d)
-            or 'EXECUTOR' in json.dumps(d, ensure_ascii=False))
+    cex += has
+    r = byphase.setdefault(d.get('phase', '<no phase>'), [0, 0])
+    r[0] += 1
+    r[1] += has
 
 print('ORIGINALS   %d scanned, %d carry executor provenance (%.0f%%)'
       % (tot, ex, 100.0 * ex / tot if tot else 0))
 for s in sorted(rows):
     print('  %-8s %3d total  %3d with  %3d without' % (s, rows[s][0], rows[s][1],
                                                        rows[s][0] - rows[s][1]))
-print('CHECKPOINTS %d scanned, %d carry executor provenance (%.0f%%)'
+print('SESSION CLAIMS, every phase: %d scanned, %d carry executor (%.0f%%)'
       % (ctot, cex, 100.0 * cex / ctot if ctot else 0))
+for ph in sorted(byphase):
+    print('  %-12s %3d total  %3d with  %3d without'
+          % (ph, byphase[ph][0], byphase[ph][1],
+             byphase[ph][0] - byphase[ph][1]))
+chk = byphase.get('CHECKPOINT', [0, 0])
+print('CHECKPOINTS only: %d scanned, %d carry executor (%.0f%%)'
+      % (chk[0], chk[1], 100.0 * chk[1] / chk[0] if chk[0] else 0))
 print()
 print('EVIDENCE CLASS: MEASURED, and a GENEROUS upper bound on compliance:')
 print('  a record mentioning the word anywhere is counted as carrying it.')

@@ -496,15 +496,35 @@ FIXTURES = {
         "    if _h != sys.argv[2]:\n"
         "        continue\n"
         "print('head %s')\n" % ID),
-    # CLAUDE's own arm beside hers: her comparison, one line below the print.
+    # A GATE BELOW THE PRINT: an accepted, documented FALSE PASS since
+    # 2026-12-21. CLAUDE found it on #763 and the clause that caught it was
+    # retired after two rounds of its own defects -- see the note where
+    # `_published_before_the_check` used to stand. These three arms exist to
+    # PIN that limit: if one of them ever goes red, publication order is being
+    # decided from syntax again, and the history above says what that costs.
     'claude_gate_after_print.py': (
-        'PRINTED_DIGEST_UNCOMPARED',
+        'PRINTED_WITH_DIGEST',
         "import sys, hashlib\n"
         "from pathlib import Path\n"
         "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
         "print('head %s')\n"
         "if _h != sys.argv[2]:\n"
         "    sys.exit(1)\n" % ID),
+    'codex_assert_on_the_closing_line.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "print(\n"
+        "    'head %s'\n"
+        "); assert _h == sys.argv[2]\n" % ID),
+    'codex_generator_argument.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "print('head %s',\n"
+        "      (_h == sys.argv[2] for _ in [0]))\n" % ID),
     # The three of MAAT's four that MEASURED as working gates: the mismatch
     # branch ends the run before the print, so the identity is never published.
     # Exit 0 is all a caller reading the status sees, and that is a different
@@ -916,7 +936,7 @@ def main():
                '%-24s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
 
     print()
-    print("== fifteen shapes that reached a gate and could not fail ==")
+    print("== fourteen shapes that reached a gate and could not fail ==")
     for name in ('horus_bound_method_hexdigest.py',
                  'horus_getattr_hexdigest.py',
                  'maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
@@ -926,8 +946,7 @@ def main():
                  'argo_constant_compare_branch.py',
                  'maat_while_break.py',
                  'maat_single_trip_loop_break.py',
-                 'maat_single_trip_loop_continue.py',
-                 'claude_gate_after_print.py'):
+                 'maat_single_trip_loop_continue.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -954,7 +973,10 @@ def main():
                  'gate_above_and_another_compare_below.py',
                  'codex_walrus_escapes_the_branch.py',
                  'codex_starred_display_two_trips.py',
-                 'codex_compare_in_a_multiline_print.py'):
+                 'codex_compare_in_a_multiline_print.py',
+                 'claude_gate_after_print.py',
+                 'codex_assert_on_the_closing_line.py',
+                 'codex_generator_argument.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
