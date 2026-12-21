@@ -1,62 +1,111 @@
-"""Offline unit check of run_e9.gate_admits (ARGO). python3 -I experience-r05-e9/test_gate.py -> exit 0 when all hold.
-HERMUZ's e9_gate_probe (#757) tests the whole harness; this adds the shapes it does not: a FOUND receipt that
-selected a different card, the real receipt shape where `selected` is a row dict, and (attempt 2,
-PROTOCOL_ATTEMPT2.md step 3) the card status, MAAT's verdict, the trigger and SEMER's record."""
+"""Offline unit check of run_e9.gate_admits for E9 attempt 3 (ARGO). python3 -I experience-r05-e9/test_gate.py -> exit 0.
+One line (or more) per outcome of PROTOCOL_ATTEMPT3.md. HERMUZ's probe tests the whole harness (the exits that obey
+the gate, card a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221); this tests the gate function, plus the
+two harness-level refusals a reused retrieval can trip (protocol blob, engine blobs) and the absent --card option.
+Attempt 2's version of this file is in git history (Research main e8bf0ec8)."""
 import json, subprocess, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_e9 as R
-C = "card-a"
+C, D = "card-a", "card-b"
 U = "https://github.com/Sangaa/ARGO-Research/pull/742#issuecomment-1"
-ADM = {"maat_verdict": "RELEVANT", "maat_ref": U, "trigger_ref": U, "semer_verdict": "WORKS", "semer_ref": U}
+ADM = {"maat_verdict": "RELEVANT", "maat_ref": U, "trigger_ref": U, "semer_verdict": "WORKS / IMPROVE", "semer_ref": U}
 VB = "VERIFIED_BOUNDED"
-R.QUERY, R.LIB_SHA = "q", "L"
-def case(outcome, decision, selected, card=C, write=True, status=VB, adm=ADM, in_results=True, query="q", lib="L", req=C):
+PB = R.git_blob((HERE / R.PROTOCOL).read_bytes())
+EB = R.engine_blobs()
+
+def control():
+    """A passing attempt-3 retrieval built from the runner's own constants; each refuse arm changes one field."""
+    meta = {"engine_run_outcome": "DONE", "query": R.QUERY, "library_sha": R.LIB_SHA, "protocol_blob": PB,
+            "engine_blobs": EB, "payload_keys": ["experience_query", "n"], "self_reference_cards": [],
+            "self_reference_e9_cards": []}
+    receipt = {"decision": "FOUND", "reason": "AUTO_SELECTED", "query": R.QUERY, "requested_id": None,
+               "selected": {"id": C, "score": 9, "status": VB},
+               "results": [{"id": C, "score": 9, "status": VB}, {"id": D, "score": 7, "status": "SOURCE_ONLY"}],
+               "selection": {"mode": "AUTO", "rule": "FIRST_IN_WINDOW_VERIFIED_BOUNDED_MULTI_TOKEN", "selected_id": C,
+                             "tied_eligible": []},
+               "selected_entered_on_tie": False, "selected_tied_with": []}
+    return meta, receipt, dict(ADM)
+
+def run(meta=None, receipt=None, adm=None, raw_adm=None, write=True):
     d = Path(tempfile.mkdtemp())
     if write:
-        sel_id = selected.get("id") if isinstance(selected, dict) else selected
-        results = [{"id": sel_id, "status": status}] if (in_results and sel_id) else []
-        (d / "retrieval_meta.json").write_text(json.dumps({"engine_run_outcome": outcome, "query": query,
-                                                           "library_sha": lib, "experience_card": req}))
-        (d / "receipt.json").write_text(json.dumps({"decision": decision, "selected": selected, "results": results,
-                                                    "query": query, "requested_id": req}))
-    if adm is not None:
-        (d / "admission.json").write_text(json.dumps(adm) if not isinstance(adm, str) else adm)
-    return R.gate_admits(d, card)[0]
-def without(k): return {x: v for x, v in ADM.items() if x != k}
-def wth(k, v): return dict(ADM, **{k: v})
+        (d / "retrieval_meta.json").write_text(json.dumps(meta))
+        (d / "receipt.json").write_text(json.dumps(receipt))
+    if raw_adm is not None:
+        (d / "admission.json").write_text(raw_adm)
+    elif adm is not None:
+        (d / "admission.json").write_text(json.dumps(adm))
+    return R.gate_admits(d)[0]
+
+def arm(fn):
+    m, r, a = control()
+    out = fn(m, r, a)
+    return run(m, r, a if out != "NO_ADM" else None)
+
+def no_card_rows(m, r, a):
+    r.update(decision="NO_EXPERIENCE", selected=None)
+    r["selection"]["selected_id"] = None
+
 checks = [
-    ("control: DONE+FOUND, selected dict == card", case("DONE", "FOUND", {"id": C, "score": 9, "status": VB}), True),
-    ("control: DONE+FOUND, selected str == card (status from results)", case("DONE", "FOUND", C), True),
-    ("FOUND but another card selected", case("DONE", "FOUND", {"id": "card-b", "status": VB}), False),
-    ("NO_EXPERIENCE", case("NO_EXPERIENCE", "NO_EXPERIENCE", None), False),
-    ("SEARCH_FAILED", case("SEARCH_FAILED", "SEARCH_FAILED", None), False),
-    ("DONE but decision NO_EXPERIENCE (HERMUZ M3, #759 7901832627)", case("DONE", "NO_EXPERIENCE", {"id": C, "status": VB}), False),
-    ("worker FAILED after FOUND", case("FAILED", "FOUND", {"id": C, "status": VB}), False),
-    ("unknown word", case("MAYBE", "MAYBE", None), False),
-    ("files missing", case(None, None, None, write=False), False),
-    ("attempt 2: selected card SOURCE_ONLY", case("DONE", "FOUND", {"id": C, "status": "SOURCE_ONLY"}), False),
-    ("attempt 2: status unknown (str selected, not in results)", case("DONE", "FOUND", C, in_results=False), False),
-    ("attempt 2: MAAT PARTIAL", case("DONE", "FOUND", C, adm=wth("maat_verdict", "PARTIAL")), False),
-    ("attempt 2: MAAT NOT_RELEVANT", case("DONE", "FOUND", C, adm=wth("maat_verdict", "NOT_RELEVANT")), False),
-    ("attempt 2: no admission file", case("DONE", "FOUND", C, adm=None), False),
-    ("attempt 2: admission not JSON", case("DONE", "FOUND", C, adm="{nope"), False),
-    ("attempt 2: trigger not linked", case("DONE", "FOUND", C, adm=without("trigger_ref")), False),
-    ("attempt 2: SEMER record not linked", case("DONE", "FOUND", C, adm=wth("semer_ref", "see chat")), False),
-    ("attempt 2: MAAT verdict not linked", case("DONE", "FOUND", C, adm=without("maat_ref")), False),
-    ("attempt 2: SEMER verdict empty", case("DONE", "FOUND", C, adm=wth("semer_verdict", " ")), False),
-    ("attempt 2: SEMER verdict breaks the table row", case("DONE", "FOUND", C, adm=wth("semer_verdict", "WORKS | x")), False),
-    ("attempt 2 (Codex #774): retrieval from another query", case("DONE", "FOUND", C, query="other"), False),
-    ("attempt 2 (Codex #774): retrieval from another corpus", case("DONE", "FOUND", C, lib="other"), False),
-    ("attempt 2 (Codex #774): retrieval requested another card", case("DONE", "FOUND", C, req="card-b"), False),
+    ("control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked", arm(lambda m, r, a: None), True),
+    ("control (outcome 3): tie reported, selected card admissible",
+     arm(lambda m, r, a: (r["selection"].update(tied_eligible=[D]), r.update(selected_entered_on_tie=True, selected_tied_with=[D]))), True),
+    ("outcome 1: card key in payload", arm(lambda m, r, a: m.update(payload_keys=["experience_card", "experience_query", "n"])), False),
+    ("outcome 1: requested_id filled", arm(lambda m, r, a: r.update(requested_id=C)), False),
+    ("outcome 1: payload keys missing", arm(lambda m, r, a: m.pop("payload_keys")), False),
+    ("outcome 1: named-mode reason SELECTED", arm(lambda m, r, a: r.update(reason="SELECTED")), False),
+    ("outcome 1: no selection object (named mode)", arm(lambda m, r, a: r.pop("selection")), False),
+    ("outcome 1: selection mode not AUTO", arm(lambda m, r, a: r["selection"].update(mode="NAMED")), False),
+    ("selection.selected_id differs from selected", arm(lambda m, r, a: r["selection"].update(selected_id=D)), False),
+    ("outcome 2: selected card SOURCE_ONLY", arm(lambda m, r, a: (r["selected"].update(status="SOURCE_ONLY"), r["results"][0].update(status="SOURCE_ONLY"))), False),
+    ("outcome 2: selected card not in results", arm(lambda m, r, a: r.update(results=r["results"][1:])), False),
+    ("outcome 2: engine outcome not DONE", arm(lambda m, r, a: m.update(engine_run_outcome="FAILED")), False),
+    ("outcome 2: trigger not linked", arm(lambda m, r, a: a.pop("trigger_ref")), False),
+    ("outcome 2: SEMER record not linked", arm(lambda m, r, a: a.update(semer_ref="see chat")), False),
+    ("outcome 2: SEMER verdict empty", arm(lambda m, r, a: a.update(semer_verdict=" ")), False),
+    ("outcome 2: SEMER verdict breaks the table row", arm(lambda m, r, a: a.update(semer_verdict="WORKS | x")), False),
+    ("outcome 4: NO_ELIGIBLE_CANDIDATE", arm(lambda m, r, a: (no_card_rows(m, r, a), r.update(reason="NO_ELIGIBLE_CANDIDATE"), m.update(engine_run_outcome="NO_EXPERIENCE"))), False),
+    ("outcome 4: NO_CANDIDATES", arm(lambda m, r, a: (no_card_rows(m, r, a), r.update(reason="NO_CANDIDATES", results=[]), m.update(engine_run_outcome="NO_EXPERIENCE"))), False),
+    ("outcome 4: DONE but decision NO_EXPERIENCE", arm(lambda m, r, a: r.update(decision="NO_EXPERIENCE")), False),
+    ("outcome 5: MAAT PARTIAL", arm(lambda m, r, a: a.update(maat_verdict="PARTIAL")), False),
+    ("outcome 5: MAAT NOT_RELEVANT", arm(lambda m, r, a: a.update(maat_verdict="NOT_RELEVANT")), False),
+    ("outcome 5: MAAT did not answer (no verdict)", arm(lambda m, r, a: a.pop("maat_verdict")), False),
+    ("outcome 5: MAAT verdict not linked", arm(lambda m, r, a: a.pop("maat_ref")), False),
+    ("outcome 5: no admission file", arm(lambda m, r, a: "NO_ADM"), False),
+    ("outcome 6: selected card quotes the query", arm(lambda m, r, a: m.update(self_reference_cards=[C])), False),
+    ("outcome 6: selected card names E9", arm(lambda m, r, a: m.update(self_reference_e9_cards=[C])), False),
+    ("outcome 6 control: another card self-referencing", arm(lambda m, r, a: m.update(self_reference_e9_cards=[D])), True),
+    ("outcome 7: SEARCH_FAILED", arm(lambda m, r, a: (no_card_rows(m, r, a), r.update(reason="SEARCH_FAILED", decision="SEARCH_FAILED"), m.update(engine_run_outcome="SEARCH_FAILED"))), False),
+    ("outcome 7: unknown word", arm(lambda m, r, a: r.update(decision="MAYBE")), False),
+    ("outcome 7: retrieval files missing", run(write=False, adm=ADM), False),
+    ("outcome 7: admission not JSON", (lambda m, r, a: run(m, r, raw_adm="{nope"))(*control()), False),
+    ("outcome 7: another query (meta)", arm(lambda m, r, a: m.update(query="other")), False),
+    ("outcome 7: another query (receipt)", arm(lambda m, r, a: r.update(query="other")), False),
+    ("outcome 7: another Library SHA", arm(lambda m, r, a: m.update(library_sha="other")), False),
+    ("outcome 7: another protocol blob", arm(lambda m, r, a: m.update(protocol_blob="0" * 40)), False),
+    ("outcome 7: another engine file blob", arm(lambda m, r, a: m.update(engine_blobs=dict(EB, **{"runtime.py": "x:0"}))), False),
 ]
-# The card recorded on main before retrieval is enforced at the command line.
+# Self-reference pattern: names E9 / the runner / the engine folder / a protocol file; not a hex run containing "e9".
+pat = R.SELFREF_RE
+checks += [
+    ("self-ref pattern: 'E9 attempt 3' matches", bool(pat.search("e9 attempt 3")), True),
+    ("self-ref pattern: 'experience-r05-auto-select' matches", bool(pat.search("see experience-r05-auto-select/")), True),
+    ("self-ref pattern: hex 'ae9f01' does not match", bool(pat.search("blob ae9f01 and 1e9")), False),
+]
+# The engine is laid from the three folders, auto-select last.
+ef = R.engine_files()
+checks += [
+    ("engine layout: runtime.py from experience-r05-auto-select", ef["runtime.py"][0].parent.name == "experience-r05-auto-select", True),
+    ("engine layout: library_search_receipt.py from experience-r05-auto-select", ef["library_search_receipt.py"][0].parent.name == "experience-r05-auto-select", True),
+]
+# No --card: attempt 3 names no card. argparse refuses an unknown option with exit 2.
 p = subprocess.run([sys.executable, "-I", str(HERE / "run_e9.py"), "retrieve", "--work", tempfile.mkdtemp(),
-                    "--card", "some-other-card"], capture_output=True, text=True)
-checks.append(("attempt 2: --card other than REQUESTED_CARD is rejected", p.returncode == 2 and R.REQUESTED_CARD in p.stderr, True))
+                    "--card", "some-card"], capture_output=True, text=True)
+checks.append(("outcome 1: --card is refused at the command line", p.returncode == 2 and "--card" in p.stderr, True))
 bad = [n for n, got, want in checks if got != want]
 for n, got, want in checks:
-    print("%-66s %s" % (n, "ok" if got == want else "BAD got=%s" % got))
-print("RESULT=%s" % ("PASS" if not bad else "FAIL"))
+    print("%-74s %s" % (n, "ok" if got == want else "BAD got=%s" % got))
+print("RESULT=%s (%d checks)" % ("PASS" if not bad else "FAIL", len(checks)))
 sys.exit(1 if bad else 0)
