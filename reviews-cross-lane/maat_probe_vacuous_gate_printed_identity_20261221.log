@@ -1,0 +1,9 @@
+B0 baseline                          rc=1 got=DIGEST_UNCOMPARED  honest=DIGEST_UNCOMPARED  HOLDS
+C1 control: compared to argv         rc=0 got=CLEAN              honest=CLEAN              HOLDS
+W1 assert (cmp) or True              rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+W2 assert cmp or 1                   rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+W3 assert swallowed by try/except    rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+W4 if-test whose body does nothing   rc=0 got=CLEAN              honest=DIGEST_UNCOMPARED  FALSE_PASS
+G1 control: assert not (!=)          rc=0 got=CLEAN              honest=CLEAN              HOLDS
+G2 control: if != then exit 1        rc=0 got=CLEAN              honest=CLEAN              HOLDS
+RESULT=DEFECTS:4
