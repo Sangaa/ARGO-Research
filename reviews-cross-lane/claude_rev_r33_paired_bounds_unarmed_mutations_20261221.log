@@ -1,0 +1,10 @@
+BASELINE in the staged tree: exit=0 ran=20 failed=0
+U1 Frechet lower bound widened               CAUGHT  exit=1 ran=20 failing=test_exhaustive_small_populations_match_all_joint_tables
+U2 Frechet lower bound dropped to zero       CAUGHT  exit=1 ran=20 failing=test_exhaustive_small_populations_match_all_joint_tables
+U3 control: provably inert rewrite           INERT   (identical answers over 220 grid cells: nothing to catch)
+U7 overlap upper bound raised by one         CAUGHT  exit=1 ran=20 failing=test_equal_margins_allow_full_turnover_at_half,test_exhaustive_small_populations_match_all_joint_tables,test_large_population_answers_in_closed_form...
+U8 overlap upper bound reads the larger margin CAUGHT  exit=1 ran=20 failing=test_exhaustive_small_populations_match_all_joint_tables,test_marginal_cli_labels_conditional_bounds,test_small_cli_lists_every_pair...
+U4 gains closed form reads the wrong margin  CAUGHT  exit=1 ran=20 failing=test_exhaustive_small_populations_match_all_joint_tables,test_marginal_cli_labels_conditional_bounds,test_unequal_margins_keep_gain_loss_coupled
+U5 observed gains/losses swapped             CAUGHT  exit=1 ran=20 failing=test_matched_ids_are_counted_directly,test_paired_cli_reports_observed_counts,test_single_item_direction_is_explicit
+U6 equal-denominator check off               CAUGHT  exit=1 ran=20 failing=test_rejects_different_denominators_and_invalid_counts
+RESULT=ALL_UNARMED_CAUGHT

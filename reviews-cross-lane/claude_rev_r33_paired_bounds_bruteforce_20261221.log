@@ -1,0 +1,5 @@
+Q1   SOUND    every listed pair is attainable                   HOLDS
+Q2   COMPLETE every attainable pair listed, bounds attained     HOLDS
+Q3   RULE     the stated rule regenerates the listed pairs      HOLDS
+enumerated 203 (n,a,b) cells, n up to 7, by real subsets
+RESULT=CONFIRMED
