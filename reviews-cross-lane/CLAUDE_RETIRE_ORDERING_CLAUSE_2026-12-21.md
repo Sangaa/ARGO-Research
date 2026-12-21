@@ -76,3 +76,37 @@ and the evidence class — which the first record also omitted, his second P1.
 
 Whether any other clause in this module decides something order-dependent from
 syntax; the three accepted false passes under interpreters other than CPython 3.
+
+---
+
+## Appended correction, same day: I overwrote a frozen measurement
+
+Reporter: the **Codex reviewer**, P1 on #765 (comment 4997490822). Correct, and
+root `AGENTS.md` §3 E is explicit: *keep frozen records; append corrections with
+explicit links to superseded claims and exact refs.*
+
+When I corrected the census population I rewrote
+`claude_executor_provenance_census_20261221.log` in place, so the committed
+artifact no longer held the run that was wrong. The explanation of the mistake
+survived in prose; the measurement it was about did not. A record of a
+correction that deletes what was corrected is not a record.
+
+Both runs are artifacts now:
+
+| run | path | blob | says |
+|---|---|---|---|
+| r1, **superseded** | `claude_executor_provenance_census_20261221.log` | `208da2aa47ec` | `CHECKPOINTS 310 scanned, 136` — every session claim counted as a checkpoint |
+| r2, current | `claude_executor_provenance_census_20261221__r2_phases_named.log` | `09e8e93b26d4` | 303 `CHECKPOINT` (133), 4 ENTRY (1), 2 CLOSE (2), 1 no phase (0) |
+
+r1 is restored byte for byte as first committed in `a528b66`, unannotated: a
+frozen record is not edited, it is pointed at. The script that produced r1 is
+reachable at `a528b66` blob `debce8376cd4`; the current script keeps its path
+and carries the correction inline, blob `21dcf16acdbc`.
+
+**Path note for KOP original `2026-12-21__i-published-a-count-without-its-population`:**
+it cites log blob `09e8e93b26d4`, which is now at the `__r2_phases_named` path
+above. The blob is the binding and still resolves; the path in that record is
+the earlier one. Said here rather than in a fourth original.
+
+Both figures in that table were measured on KOP main `260606b41c3b`.
+`EVIDENCE CLASS: MEASURED`, and an upper bound on compliance by construction.
