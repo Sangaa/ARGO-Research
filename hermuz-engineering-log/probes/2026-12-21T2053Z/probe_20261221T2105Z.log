@@ -1,0 +1,16 @@
+subject: Sangaa/ARGO-Research main a5160e2d068cefd1d0eea852e63c25d2e0b496f2 blob df47ab525702133dbc8144e27028cc2585112272 reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
+Python 3.13.18
+2026-12-21T20:57:03Z
+BASE ALL_PASS True 8
+M1 body appended to marker line        SELFTEST=FAILED    flipped=['no comment body in the log']
+M2 #931 scan lower bound dropped       SELFTEST=FAILED    flipped=['edited-in #931 comment not counted', 'the rate divides that bound numerator']
+M3 CLAUDE scan lower bound dropped     SELFTEST=FAILED    flipped=['edited-in CLAUDE marker not counted']
+M4 class dropped from marker line      SELFTEST=FAILED    flipped=['a whole marker record is printed']
+M5 #931 count printed x10              SELFTEST=ALL_PASS  flipped=[]
+M6 CLAUDE count printed x10            SELFTEST=ALL_PASS  flipped=[]
+M7 window total printed x10            SELFTEST=ALL_PASS  flipped=[]
+M8 numerator printed x10               SELFTEST=ALL_PASS  flipped=[]
+M5 printed: True | SELFTEST True | rc 0
+M6 printed: True | SELFTEST True | rc 0
+M7 printed: True | SELFTEST True | rc 0
+M8 printed: True | SELFTEST True | rc 0
