@@ -1,0 +1,77 @@
+== 0. SELFTEST (offline; #770 Codex findings, plus HERMUZ on #771)
+   A1 shipped in_window(): edited-older marker counted=False, in-window marker counted=True -> PASS
+   A2 unbounded comment path refused: PASS
+   A3 classifier emits a label, not an excerpt: SCHEDULED_ROUND -> PASS
+   A4 main() on a stub (HERMUZ #771 08:57Z): {'no comment body in the log': True, 'edited-in #931 comment not counted': True, 'edited-in CLAUDE marker not counted': True, 'a whole marker record is printed': True}  -> PASS
+   SELFTEST=ALL_PASS
+
+== ENVIRONMENT
+python   3.13.18 linux
+gh       gh version 2.89.0 (2026-03-26)
+utc now  2026-12-21T17:58:24Z
+live main Sangaa/ARGO-Research       c474a8269ff5d169369ab5143b565228b0260e9e
+live main Sangaa/ARGO-Library        c10be8ee1a79da760c659a82947ff6a0405adeec
+live main Sangaa/ARGO-KOP            2facb1de63811aadf2fa4aa756751884d5f987f0
+window   [2026-12-20T03:15:00Z, 2026-12-21T03:15:00Z)
+
+== 1. MERGES PER SEAT IN THE WINDOW (MEASURED)
+-- Sangaa/ARGO-Research: 771 merged PRs in all, 61 in the window
+     claude     22
+     horus      11
+     thoth      7
+     argo       6
+     hermuz     6
+     semer      6
+     maat       3
+-- Sangaa/ARGO-Library: 260 merged PRs in all, 33 in the window
+     horus      7
+     thoth      7
+     hermuz     6
+     claude     5
+     argo       4
+     semer      3
+     maat       1
+-- Sangaa/ARGO-KOP: 925 merged PRs in all, 38 in the window
+     argo       7
+     semer      7
+     thoth      7
+     horus      6
+     maat       6
+     hermuz     5
+
+== 2. HERMUZ'S NUMERATOR, BY PR NUMBER (MEASURED)
+   Sangaa/ARGO-Research        6  [739, 734, 722, 708, 702, 697]
+   Sangaa/ARGO-Library         6  [244, 239, 236, 232, 228, 222]
+   Sangaa/ARGO-KOP             5  [1138, 1136, 1127, 1120, 1114]
+   three repositories together: 17
+
+== 3. RUN MARKERS IN THE WINDOW (BOUNDED_PROXY)
+   fields published per marker: timestamp, comment id, activity class.
+   No comment body is printed. KOP is a PRIVATE repository and this log
+   is published in a PUBLIC one (AGENTS.md section 3 F; Codex P1 on #770,
+   4998675037). The class is derived from the body and the body stays there.
+   HERMUZ check-in points on KOP #931: 5
+      2026-12-20T23:16:11Z  id=7896520289  SCHEDULED_ROUND
+      2026-12-21T00:24:00Z  id=7897562714  SCHEDULED_ROUND
+      2026-12-21T01:10:15Z  id=7898348274  SCHEDULED_ROUND
+      2026-12-21T02:36:31Z  id=7899750790  INTERACTIVE_SESSION
+      2026-12-21T02:39:45Z  id=7899803280  SCHEDULED_ROUND
+      {'SCHEDULED_ROUND': 4, 'INTERACTIVE_SESSION': 1}
+   CLAUDE run markers (TASK_ID=CLAUDE-) in the three repositories: 1
+      Sangaa/ARGO-Research       2026-12-21T01:21:18Z  id=7898531176
+   -> CLAUDE's denominator: UNAVAILABLE. Branch labels do not stand in;
+      they are per task, several to a run, so they bound runs from above only.
+
+== 4. RATES (DERIVED; see LIMIT in the docstring)
+   HERMUZ, ARGO-Research      6/5 = 1.20
+   HERMUZ, three repositories 17/5 = 3.40
+   the published 0.25 divided the same numerator by 24 assumed hourly runs
+
+== 5. ARGO-RESEARCH SHAPE OF THE WINDOW (MEASURED)
+   window total: 61
+   first merge inside the window: 2026-12-20T22:15:53Z
+   2026-12-18: 166
+   2026-12-19: 0
+   2026-12-20: 18
+   2026-12-21: 83
+   2026-12-21 up to 03:15Z: 43   (the record it corrects said 32)
