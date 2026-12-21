@@ -1,0 +1,8 @@
+C1 instances (n<=4, a,u,g in 0..2): 183960
+C1 disagreements among four computations: 0
+C2 boxes (n<=3, A,B,g in 0..2): 6813
+C2 worst case != formula at (A,B): 0
+K1 drop -a_i, instances that disagree: 153378
+K2 min for max, instances that disagree: 181218
+K3 u from k+1, instances that disagree: 164104
+RESULT: PASS
