@@ -1,0 +1,26 @@
+control: DONE+FOUND, selected dict == card                         ok
+control: DONE+FOUND, selected str == card (status from results)    ok
+FOUND but another card selected                                    ok
+NO_EXPERIENCE                                                      ok
+SEARCH_FAILED                                                      ok
+DONE but decision NO_EXPERIENCE (HERMUZ M3, #759 7901832627)       ok
+worker FAILED after FOUND                                          ok
+unknown word                                                       ok
+files missing                                                      ok
+attempt 2: selected card SOURCE_ONLY                               ok
+attempt 2: status unknown (str selected, not in results)           ok
+attempt 2: MAAT PARTIAL                                            ok
+attempt 2: MAAT NOT_RELEVANT                                       ok
+attempt 2: no admission file                                       ok
+attempt 2: admission not JSON                                      ok
+attempt 2: trigger not linked                                      ok
+attempt 2: SEMER record not linked                                 ok
+attempt 2: MAAT verdict not linked                                 ok
+attempt 2: SEMER verdict empty                                     ok
+attempt 2: SEMER verdict breaks the table row                      ok
+attempt 2 (Codex #774): retrieval from another query               ok
+attempt 2 (Codex #774): retrieval from another corpus              ok
+attempt 2 (Codex #774): retrieval requested another card           ok
+attempt 2: --card other than REQUESTED_CARD is rejected            ok
+RESULT=PASS
+exit=0

@@ -1,0 +1,60 @@
+"""HERMUZ: apply single-part mutants to run_e9.py (located by enclosing function with ast), confirm each took effect,
+then run the v2 probe and ARGO's test_gate.py on each. A mutant is 'caught' by an instrument only on a decided red
+(probe exit 1 FAIL; test_gate exit 1 with RESULT=FAIL), never on a crash.
+usage: python3 -I -B mutants_on_runner.py --repo <ARGO-Research checkout>"""
+import argparse, ast, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# (name, enclosing function, exact old source line fragment, replacement)
+MUTANTS = [
+    ("M1 drop exit after gate refusal", "harness",
+     '        log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)\n        raise SystemExit(GATE_REFUSED_EXIT)\n',
+     '        log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)\n'),
+    ("M2 frozen identity ignored", "gate_admits", "    ok = (frozen and outcome", "    ok = (True and outcome"),
+    ("M3 drop exit on protocol-blob mismatch", "harness",
+     'retrieval ran under another protocol blob")\n            raise SystemExit(GATE_REFUSED_EXIT)\n',
+     'retrieval ran under another protocol blob")\n'),
+    ("M4 drop exit on receipt-sha mismatch", "harness",
+     'does not match its meta")\n            raise SystemExit(GATE_REFUSED_EXIT)\n', 'does not match its meta")\n'),
+    ("M5 status check off", "gate_admits", 'status == "VERIFIED_BOUNDED"', 'True'),
+]
+
+
+def func_src(src, name):
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.FunctionDef) and n.name == name:
+            lines = src.splitlines(keepends=True)
+            return "".join(lines[n.lineno - 1:n.end_lineno])
+    raise SystemExit("function %s not found" % name)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--repo", type=Path, required=True); a = ap.parse_args()
+    runner = a.repo / "experience-r05-e9" / "run_e9.py"
+    src = runner.read_text(encoding="utf-8")
+    backup = runner.read_bytes()
+    out = []
+    try:
+        for name, fn, old, new in MUTANTS:
+            body = func_src(src, fn)
+            if body.count(old) != 1:
+                out.append("%s: NOT_APPLIED (fragment found %d times in %s)" % (name, body.count(old), fn)); continue
+            mutated = src.replace(body, body.replace(old, new))
+            assert mutated != src and func_src(mutated, fn) != body  # the mutation took effect, in that function
+            runner.write_text(mutated, encoding="utf-8")
+            p = subprocess.run([sys.executable, "-I", "-B", str(HERE / "e9_gate_probe_attempt2.py"), "--runner", str(runner)],
+                               capture_output=True, text=True, cwd=tempfile.gettempdir())
+            bad = [l.split()[0] for l in p.stdout.splitlines() if " BAD " in l]
+            t = subprocess.run([sys.executable, "-I", "-B", str(runner.parent / "test_gate.py")], capture_output=True,
+                               text=True, cwd=tempfile.gettempdir())
+            tg = "RED" if t.returncode == 1 and "RESULT=FAIL" in t.stdout else ("green" if t.returncode == 0 else "CRASH rc=%d" % t.returncode)
+            pv = {0: "green", 1: "RED", 3: "INCONCLUSIVE"}.get(p.returncode, "rc=%d" % p.returncode)
+            out.append("%-40s probe=%-12s test_gate=%-6s bad_arms=%s" % (name, pv, tg, bad))
+    finally:
+        runner.write_bytes(backup)
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()
