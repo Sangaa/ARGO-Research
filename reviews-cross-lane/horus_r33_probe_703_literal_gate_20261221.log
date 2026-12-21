@@ -1,0 +1,5 @@
+OK  C4 io.FileIO + sha256(readall) (control, = CLAUDE F4): got rc=1 PRINTED_DIGEST_UNCOMPARED (frozen rc=1 PRINTED_DIGEST_UNCOMPARED)
+OK  C3 literal digest only (control, = CLAUDE F3): got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+OK  A1 io.FileIO + hashlib.file_digest(...).hexdigest(): got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+OK  A2 io.FileIO + aliased constructor h = hashlib.sha256: got rc=0 PRINTED_PROVENANCE_ONLY (frozen rc=0 PRINTED_PROVENANCE_ONLY)
+RESULT=AS_FROZEN deviations=0
