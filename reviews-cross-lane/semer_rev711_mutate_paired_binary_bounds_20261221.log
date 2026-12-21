@@ -1,0 +1,13 @@
+M1 overlap_min loses max(0,..): rc=1 ran=20 KILLED failed=['test_exhaustive_small_populations_match_all_joint_tables']
+M2 listed always count: rc=1 ran=20 KILLED failed=['test_large_population_cli_answers_and_counts_what_it_did_not_list', 'test_pair_list_cap_boundary']
+M3 pair_count loses +1: rc=1 ran=20 KILLED failed=['test_large_population_answers_in_closed_form', 'test_large_population_cli_answers_and_counts_what_it_did_not_list', 'test_pair_list_cap_boundary', 'test_small_cli_lists_every_pair']
+M4 denominator guard off: rc=1 ran=20 KILLED failed=['test_rejects_different_denominators_and_invalid_counts']
+M5 label guard off: rc=1 ran=20 KILLED failed=['test_cli_rejects_incompatible_populations', 'test_rejects_different_population_labels']
+M6 id-set guard off: rc=1 ran=20 KILLED failed=['test_rejects_mismatched_ids_and_nonbinary_values']
+M7 empty guard off: rc=1 ran=20 KILLED failed=['test_rejects_mismatched_ids_and_nonbinary_values']
+M8 binary range part off: rc=1 ran=20 KILLED failed=['test_rejects_mismatched_ids_and_nonbinary_values']
+M9 binary type part off: rc=1 ran=20 KILLED failed=['test_rejects_mismatched_ids_and_nonbinary_values']
+M10 int type part off: rc=1 ran=20 KILLED failed=['test_rejects_different_denominators_and_invalid_counts']
+M11 int minimum part off: rc=1 ran=20 KILLED failed=['test_rejects_different_denominators_and_invalid_counts']
+C0 control: unchanged unparse: rc=0 ran=20 GREEN failed=[]
+RESULT ALL_AS_EXPECTED
