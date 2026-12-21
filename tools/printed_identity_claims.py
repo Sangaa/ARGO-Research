@@ -87,6 +87,28 @@ not to assume a defect. `PRINTED_WITH_DIGEST` is still a proxy in the other
 direction: a comparison exists, but this tool does not establish that it
 compares the digest to the PRINTED identifier, nor that it gates the verdict.
 
+WHAT MAAT BROKE AGAIN, 2026-12-21, and the one question the check was not
+asking. Two probes on main `9ca4d928`
+(`reviews-cross-lane/maat_probe_694_printed_identity_20261221.py` and
+`..._cheap_shapes_...py`) found FIVE shapes that turned
+`PRINTED_DIGEST_UNCOMPARED` into `CLEAN`, exit 0 -- all five reproduced here on
+`6d5d3e3296` before any repair:
+
+    N2  assert _h == _h.lower()          a digest compared to itself, derived
+    N3  assert _h != ''                  compared to something no subject can be
+    D2  assert _h not in []              membership in a container with no member
+    D1  _h == '<pin>'                    binding, and the answer is dropped
+    D6  if False: assert _h == argv[2]   binding, and it never runs
+
+They are one mistake in two halves. `digest_compared` asked whether a comparison
+involving the digest EXISTS; N2, N3 and D2 satisfy that with an other-side that
+can bind no subject, and D1 and D6 satisfy it with a comparison whose outcome
+could not have reached the verdict. Both halves are now decided -- see
+`_can_carry_identity`, `_digest_sources` and `_unreachable_or_discarded`, each
+carrying the arm it exists for. Measured over this repository the same day: the
+five refusals changed no label on any of the 11 real printed-identity rows, so
+they removed false passes and cost no real file.
+
 THE STANDING RULE IT OBEYS. A verdict needs something to have been read.
 Nothing scanned, a named root that contributed no file, or a file that will not
 parse is `UNVERIFIED` with exit 2 -- never a pass. A clean population cannot be
@@ -412,6 +434,70 @@ def _is_digest_operand(node, calls, names):
     return isinstance(node, ast.Name) and node.id in names
 
 
+HEX_RUN = re.compile(r'[0-9a-fA-F]{7,}')
+
+
+def _digest_sources(node, calls, names):
+    """WHICH digest this expression carries: credited names, and digest call ids.
+
+    Added 2026-12-21 for MAAT's `N2 lowercase sanity check`
+    (`reviews-cross-lane/maat_probe_694_printed_identity_20261221.py`). Comparing
+    a digest to a FUNCTION OF ITSELF binds it to nothing -- `_h == _h.lower()`
+    asserts that a hex digest is lowercase, which it is by construction. The
+    `ast.dump` equality this replaced caught only the literally identical shape.
+
+    Two digests of two DIFFERENT things are a real binding, so the test is an
+    intersection of sources rather than "the other side carries a digest": the
+    comparison is refused only when both sides draw on the SAME digest.
+    """
+    out = set()
+    for sub in ast.walk(node):
+        if id(sub) in calls:
+            out.add(id(sub))
+        elif isinstance(sub, ast.Name) and sub.id in names:
+            out.add(sub.id)
+    return out
+
+
+def _can_carry_identity(node):
+    """Could this operand hold a subject identity at all?
+
+    Added 2026-12-21 for MAAT's `N3 non-empty sanity check` and `D2 membership in
+    an empty list`. `_h != ''` and `_h not in []` each put the digest in an
+    equality or membership test whose other side cannot name any subject, so the
+    test holds for every subject and binds nothing.
+
+    A non-constant operand (a name, a call, `sys.argv[2]`) is accepted without
+    inspection -- this tool cannot evaluate it and must not exempt a file on a
+    guess. A CONSTANT is accepted only when it could be an identifier: a str or
+    bytes carrying a run of at least seven hex characters, which admits a pin
+    (`'a1b2...'`), an abbreviation (`'a1b2c3d4'`) and a prefixed form
+    (`'sha1:a1b2c3d4'`), and refuses `''`, `0`, `1`, `None` and `'x'`.
+
+    CONSERVATIVE MISS, stated where it falls: a comparison to a constant shorter
+    than seven hex characters -- `d[:4] == 'ab12'` -- is no longer credited, and
+    the file is sent to the reader. Four hex characters bind a subject weakly
+    enough that this is the direction to err in.
+    """
+    if isinstance(node, ast.Constant):
+        value = node.value
+        if isinstance(value, bytes):
+            try:
+                value = value.decode('ascii', 'ignore')
+            except Exception:                    # noqa: BLE001
+                return False
+        if not isinstance(value, str):
+            return False                          # None, numbers, bools
+        return bool(HEX_RUN.search(value))
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        # `_h not in []` has no element that could name a subject. A non-empty
+        # literal container binds if ANY element could.
+        return any(_can_carry_identity(e) for e in node.elts)
+    if isinstance(node, ast.Dict):
+        return any(k is not None and _can_carry_identity(k) for k in node.keys)
+    return True
+
+
 def _binds(left, right, calls, names):
     """Does comparing these two operands bind the digest to anything?"""
     if not _is_digest_operand(left, calls, names):
@@ -419,25 +505,87 @@ def _binds(left, right, calls, names):
     # `_h == _h` compares the digest with itself and binds nothing.
     if ast.dump(left) == ast.dump(right):
         return False
+    # `_h == _h.lower()`: the other side is derived from the SAME digest.
+    if _digest_sources(left, calls, names) & _digest_sources(right, calls, names):
+        return False
     # `_h == None` / `_h != None`: existence, not identity of content.
     if isinstance(right, ast.Constant) and right.value is None:
         return False
+    # `_h != ''`, `_h not in []`: the other side can name no subject.
+    if not _can_carry_identity(right):
+        return False
     return True
+
+
+def _unreachable_or_discarded(tree):
+    """Node ids whose comparison could not have decided anything.
+
+    Added 2026-12-21 for MAAT's `D1 discarded compare to pin` and `D6 compare in
+    a dead branch`. Both put a correct, binding comparison in the file where its
+    OUTCOME goes nowhere: `_h == '<pin>'` as a statement of its own computes the
+    answer and drops it, and `if False: assert _h == sys.argv[2]` never runs. The
+    detector asked whether a binding comparison EXISTS; these two ask whether it
+    could have changed the verdict, which is the question the tool means.
+
+    Two shapes only, both decided on literal syntax:
+
+      * DISCARDED -- the comparison is the whole value of an expression
+        statement. `print(_h == pin)` and `assert _h == pin` are NOT discarded,
+        because the comparison is an argument or an assert's test, not the
+        statement's own value.
+      * DEAD -- an `if`/`while` whose test is a constant literal. The falsy
+        branch's body, or a constant-true `if`'s `else`, cannot run.
+
+    BOUNDED: no evaluation and no flow analysis. `if CONFIG_OFF:` with a falsy
+    name, an early `return`, a `sys.exit()` above the comparison, a function
+    never called -- each is dead too and is not detected here. The bound errs
+    toward CHECKING the comparison, so a miss here keeps the old behaviour and
+    never invents a pass.
+    """
+    out = set()
+
+    def mark(node):
+        for sub in ast.walk(node):
+            out.add(id(sub))
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Expr):
+            out.add(id(node.value))              # the value itself, not its parts
+        elif isinstance(node, (ast.If, ast.While, ast.IfExp)):
+            test = node.test
+            if not isinstance(test, ast.Constant):
+                continue
+            dead = (node.orelse if test.value
+                    else getattr(node, 'body', None))
+            if isinstance(node, ast.IfExp):
+                dead = node.orelse if test.value else node.body
+                mark(dead)
+                continue
+            if dead is None:
+                continue
+            for stmt in (dead if isinstance(dead, list) else [dead]):
+                mark(stmt)
+    return out
 
 
 def _digest_compared(tree, calls, names):
     """Does a digest value reach a BINDING comparison anywhere in this file?
 
     Binding means all of: the digest is a direct operand (not nested inside a
-    call), the other operand is a different expression and not None, and the
-    operator tests equality or membership rather than identity.
+    call), the other operand is a different expression that does not draw on the
+    same digest and could name a subject, the operator tests equality or
+    membership rather than identity, and the comparison's own outcome is not
+    discarded or unreachable.
 
     BOUNDED: only this file's AST. A digest compared inside a helper module or
     a subprocess is invisible here and reports as uncompared.
     """
     if not calls or not (names or calls):
         return False
+    skip = _unreachable_or_discarded(tree)
     for node in ast.walk(tree):
+        if id(node) in skip:
+            continue
         if isinstance(node, ast.Compare):
             operands = [node.left] + list(node.comparators)
             for i, op in enumerate(node.ops):
