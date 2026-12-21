@@ -165,6 +165,24 @@ def _digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
+MARKER = b'\n# byte added by printed_identity_runtime\n'
+
+
+def _decodes(data):
+    """Whether these bytes are valid UTF-8 -- what `open(p).read()` needs.
+
+    MAAT asked for this control on #789 and WASL named it on KOP #959: a
+    perturbed copy that no longer decodes makes every certificate that reads its
+    subject as TEXT die at the read, so the arm measures whether the copy is
+    still readable rather than whether the identity is bound to its bytes.
+    """
+    try:
+        data.decode('utf-8')
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def _perturb_target(subject, named=None):
     """Which file's bytes this tool will change, or None with a reason.
 
@@ -314,6 +332,7 @@ def _main(argv):
     cert = subject = perturb = None
     pin_arg = None
     offset = 0
+    offset_named = False
     timeout = 120
     rest = []
     i = 0
@@ -337,6 +356,7 @@ def _main(argv):
                                    % argv[i + 1])
             if offset < 0:
                 return _unverified('--perturb-offset must not be negative')
+            offset_named = True
             i += 2
         elif a == '--perturb' and i + 1 < len(argv):
             perturb = argv[i + 1]
@@ -495,14 +515,74 @@ def _main(argv):
     # its own decoding the same way. She stated she had not tested non-ASCII
     # UTF-8, and this is that case.
     #
-    # RESIDUAL, not fixed here and not claimed: a lead byte 0xE1 or 0xF1 whose
-    # continuations are low can become an overlong sequence under ^ 0x01, and
-    # the marker appended below still breaks a subject whose certificate PARSES
-    # it (JSON, say). Both land as REFUSED_BY_EXCEPTION, which the verdict block
-    # now refuses to call CHECKED when it is all that was measured.
-    data[offset] ^= 0x01
-    copy_target.write_bytes(bytes(data) +
-                            b'\n# byte added by printed_identity_runtime\n')
+    # RESIDUAL of that flip, which MAAT MEASURED on #789 before this paragraph
+    # was rewritten: keeping the byte's CLASS is not keeping the SEQUENCE valid
+    # (WASL's sentence, KOP #959). A lead byte whose flip crosses one of UTF-8's
+    # range rules leaves a copy that no longer decodes -- EC -> ED in front of a
+    # continuation >= A0 is a surrogate, E1 -> E0 in front of a low continuation
+    # is overlong, F1 -> F0 and F5 -> F4 the same way. Her T1 on a Korean
+    # subject starting 제 (ec a0 9c) came back REFUSED_BY_EXCEPTION,
+    # RESULT=CHECKED, exit 0, and her T2 came back REFUSED, the strongest label
+    # here, for a certificate that publishes a hand-written head: the same false
+    # pass #789 was opened to close, moved from ASCII to Hangul. An earlier
+    # version of this comment claimed the verdict block refuses to call that
+    # CHECKED. It does not, and the paragraph above the verdict says so -- the
+    # claim was wrong, not the code, and she was right to read the code instead.
+    #
+    # So the flip is CONTROLLED, which is the control WASL named: if the subject
+    # decodes as UTF-8, the perturbed copy must still decode, or the arm has
+    # measured "is this still readable as text?" instead of "is the identity
+    # bound to these bytes?". The first byte in the window whose flip keeps the
+    # copy decodable is the one used -- byte `offset` itself for ASCII and for
+    # any lead that stays in range, byte `offset + 1` for those boundary leads,
+    # because a continuation byte's low bit never leaves the range its lead
+    # requires. A subject that did not decode to begin with is not held to the
+    # rule. A caller who named --perturb-offset keeps that byte and is told when
+    # it breaks the decoding, rather than having their offset moved silently.
+    #
+    # The window is bounded at 8 bytes for a reason of the same kind: the byte
+    # is flipped at the front because every read of any PREFIX covers it, and a
+    # flip that wandered far into the file could sit past a certificate's
+    # `fh.read(6)` and come back IDENTITY_UNCHECKED over correct code. For UTF-8
+    # text the search stops at offset or offset+1, so the bound is slack, not a
+    # limit reached in practice.
+    #
+    # STILL open and NOT claimed closed: the marker appended below breaks a
+    # subject whose certificate PARSES it (JSON, say). That lands as
+    # REFUSED_BY_EXCEPTION, which the verdict block DOES call CHECKED, and the
+    # two candidate repairs are named in the paragraph above the verdict.
+    window = ([offset] if offset_named
+              else range(offset, min(len(data), offset + 8)))
+    decoded = _decodes(bytes(data))
+    landed = None
+    for cand in window:
+        trial = bytearray(data)
+        trial[cand] ^= 0x01
+        if decoded and not _decodes(bytes(trial) + MARKER):
+            continue
+        landed, data = cand, trial
+        break
+    if landed is None:
+        if offset_named:
+            return _unverified('flipping byte %d of %s stops it decoding as '
+                               'UTF-8 while the subject itself decodes, so this '
+                               'arm would measure whether the copy is still '
+                               'readable as text, not whether the identity is '
+                               'bound to these bytes (MAAT, #789). Name another '
+                               '--perturb-offset: a continuation byte of the '
+                               'same character keeps the sequence valid'
+                               % (offset, copy_target.name))
+        return _unverified('no byte from offset %d to %d of %s can be flipped '
+                           'with the copy still decoding as UTF-8, so every '
+                           'perturbation available here would break the read '
+                           'instead of the binding, and nothing is scored'
+                           % (offset, min(len(data), offset + 8) - 1,
+                              copy_target.name))
+    if landed != offset:
+        print('ok    byte %d kept %s decodable; byte %d did not (MAAT #789)'
+              % (landed, copy_target.name, offset))
+    offset = landed
+    copy_target.write_bytes(bytes(data) + MARKER)
     after = _digest(copy_target)
     if after == before:
         return _unverified('the perturbation of %s did not change its bytes, so '

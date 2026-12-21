@@ -329,12 +329,26 @@ def selftest():
     finally:
         globals()["gh"] = real_gh
 
+    # HERMUZ, Research #788 (7926327842) and his probe of 2026-12-21T2053Z,
+    # reproduced here before it was accepted: four of these checks read a number
+    # as a SUBSTRING, so "KOP #931: 1" is satisfied by "KOP #931: 10". He
+    # multiplied each printed number by 10 and the self-test still said
+    # ALL_PASS, on all four (his M5-M8), after confirming the printed number had
+    # actually changed. A number checked as a substring establishes what the
+    # number STARTS WITH. So every number below is now read the way the per-seat
+    # row already was -- the whole line, split into tokens, compared for
+    # equality -- which is his own proposed repair.
+    def line(*tokens):
+        return any(ln.split() == list(tokens) for ln in out.splitlines())
+
     checks = {
         "no comment body in the log": crash is None and PRIV not in out,
         "edited-in #931 comment not counted":
-            "KOP #931: 1" in out and "id=12" not in out,
+            line("HERMUZ", "check-in", "points", "on", "KOP", "#931:", "1")
+            and "id=12" not in out,
         "edited-in CLAUDE marker not counted":
-            "three repositories: 3" in out and "id=22" not in out,
+            line("CLAUDE", "run", "markers", "(TASK_ID=CLAUDE-)", "in", "the",
+                 "three", "repositories:", "3") and "id=22" not in out,
         # Codex P2 on #788 (5005196051), reproduced before being accepted: the
         # first version of this check looked for "SCHEDULED_ROUND" anywhere in
         # the output, and that token is also in the `by_class` summary line --
@@ -356,9 +370,9 @@ def selftest():
         # inside the window per repository, three together, over one check-in
         # point.
         "the numerator is window- and prefix-bound":
-            "three repositories together: 3" in out,
+            line("three", "repositories", "together:", "3"),
         "the rate divides that bound numerator":
-            "HERMUZ, three repositories 3/1 = 3.00" in out,
+            line("HERMUZ,", "three", "repositories", "3/1", "=", "3.00"),
         # The non-hermuz merge inside the window is counted once in section 1
         # and never in section 2 -- the prefix filter had nothing to decide
         # while the fixture's only other branch was unmerged (his M9).
@@ -367,8 +381,9 @@ def selftest():
         # The element past W1 is what makes the upper bound falsifiable; before
         # it, removing `< W1` changed no printed number (his M2 and M8).
         "the window total and its first merge are bound":
-            "window total: 2" in out
-            and "first merge inside the window: 2026-12-20T04:00:00Z" in out,
+            line("window", "total:", "2")
+            and line("first", "merge", "inside", "the", "window:",
+                     "2026-12-20T04:00:00Z"),
     }
     a4 = crash is None and all(checks.values())
     print(f"   A4 main() on a stub (HERMUZ #771 08:57Z): "
