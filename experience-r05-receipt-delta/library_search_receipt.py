@@ -28,6 +28,10 @@ MIN_MATCH_TOKENS = 2
 # retrieval-success-20261218): search.py breaks score ties by card id, so a card can enter the top-5 window
 # only because its name sorts first. The receipt asks for one row more than the window (LIMIT + 1), keeps
 # the window as before, and records the cut row and every tie that touches the pick.
+# r8 (THOTH #724 F1/F2, review 7898177554; HERMUZ 7898127504; Library card
+# a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221): a tie can run past
+# row LIMIT+1, so a k+1 probe said "not cut on a tie" for a 7th card cut by the same tie. The corpus is
+# local and pinned, so the probe now fetches all of it for tie accounting; the window is unchanged.
 LIMIT = 5
 
 # r6 (MAAT, #691 review 7896237247): search() expands each query word before matching -- the
@@ -95,7 +99,7 @@ def search_receipt(query, requested, source=SOURCE):
             cards[card_id] = card
             manifest[rel] = {"git_blob": expected, "sha256": sha(card_raw)}
         layers = sorted(module.DEFAULT_LAYERS)
-        probe = module.search(query, root=root, limit=LIMIT + 1, layers=layers, with_concepts=True)
+        probe = module.search(query, root=root, limit=max(LIMIT + 1, len(CARD_BLOBS)), layers=layers, with_concepts=True)
         result, cut = probe[:LIMIT], probe[LIMIT:]
         for rel, record in manifest.items():
             if sha((root / rel).read_bytes()) != record["sha256"]:
@@ -112,7 +116,8 @@ def search_receipt(query, requested, source=SOURCE):
         # r7: each row carries the score of the rank after it; the row past the window is kept apart.
         for i, r in enumerate(rows):
             r["next_score"] = rows[i+1]["score"] if i + 1 < len(rows) else None
-        beyond = {"id":rows[LIMIT]["id"],"score":rows[LIMIT]["score"]} if len(rows) > LIMIT else None
+        cut_rows = [{"id":r["id"],"score":r["score"]} for r in rows[LIMIT:]]
+        beyond = cut_rows[0] if cut_rows else None
         rows = rows[:LIMIT]
     selected = next((r for r in rows if r["id"]==requested), None)
     rejected = selected if selected and selected["status"] != ELIGIBLE_STATUS else None
@@ -129,13 +134,15 @@ def search_receipt(query, requested, source=SOURCE):
     # so NO_EXPERIENCE with eligible_returned > 0 reads as "named card absent", not "nothing found".
     eligible_returned = sum(1 for r in rows if r["status"] == ELIGIBLE_STATUS)
     # r7: a tie is reported, never resolved. selected_tied_with lists every other card (inside the window
-    # or the cut one) with the selected card's score, i.e. whose order against it the id decided.
+    # or cut) with the selected card's score, i.e. whose order against it the id decided.
+    # r8: "cut" means every row past the window, not only the first one.
     edge_tie = beyond is not None and rows[-1]["score"] == beyond["score"]
-    tied_with = sorted(r["id"] for r in rows + ([beyond] if beyond else [])
+    cut_on_tie = [r["id"] for r in cut_rows if edge_tie and r["score"] == rows[-1]["score"]]
+    tied_with = sorted(r["id"] for r in rows + cut_rows
                        if selected and r["id"] != selected["id"] and r["score"] == selected["score"])
     words = matched_query_words(query, selected["matched"], module.tokens, layers) if selected else []
     return {
-        "version":6,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
+        "version":7,"mode":"FULL_LIBRARY_MODULE","full_library_module_executed":True,
         "source_blob":BLOB,"executed_sha256":sha(raw),"library_revision":library_revision,
         "library_revision_verified":pinned,
         "corpus_scope":scope,"corpus_manifest":manifest,
@@ -150,7 +157,7 @@ def search_receipt(query, requested, source=SOURCE):
         "relevance":"NOT_ASSESSED",
         "beyond_window":beyond,"window_edge_tie":edge_tie,"selected_tied_with":tied_with,
         "selected_entered_on_tie":bool(selected) and edge_tie and selected["score"] == beyond["score"],
-        "requested_cut_on_tie":edge_tie and beyond["id"] == requested,
+        "requested_cut_on_tie":requested in cut_on_tie,
         "worker_dispatched_at_decision":False,
     }
 

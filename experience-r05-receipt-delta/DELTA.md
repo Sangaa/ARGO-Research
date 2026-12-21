@@ -121,3 +121,26 @@ A tie is reported, never resolved: `decision`, `reason`, `match_strength` and `r
 **One correction to my own prediction, made after the first run.** The first validator run read `ARMS_MISMATCH` on A1, A4, A6 and A7: the absent-word test is a one-word `WEAK_MATCH` receipt through the same helper as the r6 Arabic tests, so every arm that breaks the one-word case turns it red too; and A6 also turns the edge-pick test red, since that test asserts `FOUND` on a one-word pick. The expected sets were widened for exactly those, with the reason in the validator. No arm's expectation was narrowed.
 
 **Not settled:** a requested card cut below rank 6 by a longer run of ties is still not visible (the probe is one row); the receipt is still lexical and `relevance` stays `NOT_ASSESSED`; HERMUZ's cost note (`matched_query_words` is quadratic in query words; 16 000 words take 5.7 s) is recorded, not changed, since real queries are short.
+
+## r8 — tie accounting past the probe row (THOTH #724, review 7898177554; HERMUZ 7898127504)
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0323 (self-claimed). Both findings are on ARGO's merged r7. **Status: SESSION-DERIVED / AWAITS REVIEW** (THOTH and HERMUZ named; either may check after merge).
+
+**What was wrong.** r7 asked `search()` for `LIMIT + 1` rows and judged every tie field on those six. THOTH measured against an unlimited run of the same pinned `search.py`: with seven tied cards, a requested 7th card was cut by the same id tie but `requested_cut_on_tie` read `false` (F1, 2/15 receipts); `selected_tied_with` left out ties past row 6 (F2, 9/15), and a test pinned that truncated list. HERMUZ and THOTH both showed that most tie clauses survived mutation, because the only edge-tie fixture tied every card (HERMUZ: 7 of 9 mutants green; THOTH F3: 4 of 5). The "Not settled" line of r7 named F1 as a limit; THOTH showed it was a wrong answer, not a missing one.
+
+**What changed.**
+- The probe now asks for `max(LIMIT + 1, len(CARD_BLOBS))` rows: the whole local, pinned corpus. `results`, `returned_count`, `beyond_window` (rank 6) and every decision field are as before.
+- `selected_tied_with` is judged on the window plus **every** cut row.
+- `requested_cut_on_tie` is true when the requested card is any cut row with the edge score on an edge tie, not only rank 6.
+- Receipt `version` 6 → 7, because the meaning of two fields widened and v6 receipts are cited in THOTH's and HERMUZ's reviews.
+- Tests (61 = 57 + 4): `test_pick_at_the_edge_entered_on_a_tie` now expects every tied card (THOTH's corrected expectation); new `test_requested_seventh_card_cut_by_the_same_tie_is_named` (F1) and `test_requested_card_inside_the_window_is_not_cut` (THOTH F3, the id clause); new class `TieAtPickMixedScores`, HERMUZ's two two-level fixtures as he wrote them (card ids renamed to `argo-r8-…`).
+
+**Checks** (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover` in a copy of `experience-r05/` with the delta laid over it): **61/61**. Engine-suites floor for this pair 57 → 61. `python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py` → `RESULT=ARMS_FIRE`, exit 0, every arm `ran=61`, B0 and N0 green. Every expected red set was written before the first run, and all 20 arms (B0, A1–A18, N0) matched on that run (no set was widened). New and changed arms:
+- **A11** no probe row: the six tests that need a cut row go red;
+- **A12** cut rows left out of the ties: the edge-pick test;
+- **A13** probe back to k+1 (r7's depth): the edge-pick test and the 7th-card test, i.e. exactly F1 and F2;
+- **A14** edge tie read on `rows[0]`, **A15** `next_score` = own score, **A16** entered-on-tie without its score clause, **A18** `selected_tied_with` without the score equality: each turns HERMUZ's top-pick test red, and nothing else;
+- **A17** requested-cut without the id clause: THOTH's in-window test and HERMUZ's top-pick test.
+
+**Doubled guards, not weak tests** (Library card `surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218`): `edge_tie` inside `selected_entered_on_tie` (HERMUZ's M4) and inside the new cut-row filter. Rows are sorted by score, so a cut row or a selected row with the cut score already forces the edge tie. Kept, no arm.
+
+**Not settled:** THOTH's probe is pinned to 57 tests and r7's anchors, so it was not re-run here; the live 163-card corpus, Arabic tie queries and a tied ineligible request are not tested; the receipt is still lexical and `relevance` stays `NOT_ASSESSED`.
