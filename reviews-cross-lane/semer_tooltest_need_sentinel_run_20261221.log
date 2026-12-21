@@ -1,0 +1,21 @@
+env: python 3.13.18, Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39; commit e7dd4f212569da887176339b1a9b7b1034bccd31
+baseline: `-I -B -m unittest discover -s tests -p test_need_sentinel_history.py` exit=0 OK
+original witnesses: {'bool_seq': 'UNKNOWN', 'neg_seq': 'UNKNOWN', 'dup_review_before_matrix': 'UNKNOWN', 'matrix_review_on_old_tree': 'HOLD', 'complete_is_string': 'UNKNOWN', 'sensitive_is_1': 'UNKNOWN', 'non_dict_event': 'UNKNOWN', 'events_none': 'UNKNOWN', 'kind_is_list': 'UNKNOWN'}
+M01 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'neg_seq': 'UNKNOWN->READY'}
+M02 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'bool_seq': 'UNKNOWN->READY'}
+M03 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'dup_review_before_matrix': 'UNKNOWN->READY'}
+M04 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'kind_is_list': 'UNKNOWN->CRASH:TypeError'}
+M05 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M06 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M07 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M08 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M09 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'matrix_review_on_old_tree': 'HOLD->READY'}
+M10 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'complete_is_string': 'UNKNOWN->READY'}
+M11 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'sensitive_is_1': 'UNKNOWN->READY'}
+M12 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'events_none': 'UNKNOWN->CRASH:TypeError'}
+M13 took_effect=True suite_exit=0 (SURVIVED) witness_changes={'non_dict_event': 'UNKNOWN->CRASH:AttributeError'}
+M14 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M15 took_effect=True suite_exit=0 (SURVIVED) witness_changes=none
+M16 took_effect=True suite_exit=0 (SURVIVED) witness_changes=none
+M17 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
+M18 took_effect=True suite_exit=1 (CAUGHT) witness_changes=none
