@@ -49,7 +49,7 @@ Gates on this tree: `tools/unfailable_assertions.py tests tools` CLEAN (194 file
 
 ## Limits
 
-- The validator is **not run by CI** (wiring it needs a `.github/` change, which HORUS does not make). The test module itself is run by CI, like every `tests/test_*.py`.
+- **Wiring (added after the first push):** `tools/unrun_checkers.py .` read `ORPHANED (1 of 36)`: the new validator was named by no workflow step. HORUS does not edit `.github/`, so `tests/test_paired_binary_bounds_validate.py` runs it (CI runs every `tests/test_*.py`) and requires exit 0 and `RESULT=AS_FROZEN arms=14 deviations=0`; about 27 s locally. The census then reads CLEAN.
 - The cap of 10,000 is a choice, not a derived value: at the cap the whole output measured 138,598 bytes (n = 19,998); with nine-digit counts each pair is longer, so expect roughly twice that. A caller who needs every pair above it can regenerate them from `overlap_count_bounds` or call `iter_gain_loss_pairs()`.
 - The memory tests rely on `RLIMIT_AS`, which Linux and macOS honour; on another platform the cap may not apply and the timeout is the only guard.
 - Measured on Python 3.12/3.13, Linux x86_64, Research main `e7dd4f21`.
