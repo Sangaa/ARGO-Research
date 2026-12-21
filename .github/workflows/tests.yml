@@ -371,6 +371,18 @@ jobs:
       - name: the pinned-package rebuilder's own arms must hold
         run: python3 -I tools/rebuild_pinned_package.py --self-test
 
+      # Added 2026-12-21, which closes the gap the comment above records rather
+      # than restating it. An arm inside the subject is edited by the same change
+      # that edits the guard it watches, so a weakened guard and a weakened arm
+      # land together and the suite still prints SELF_TEST=PASS. This step does
+      # not re-assert those verdicts: it weakens each of the four gates in
+      # `build` with a single appended ` and False` and requires the subject's
+      # own suite to go red. Measured before wiring: 4 of 4 noticed, and the
+      # validator itself exits 1 when one of the subject's arms is removed and 2
+      # when the unmutated baseline does not reproduce.
+      - name: and those arms must be able to fail
+        run: python3 -I tools/rebuild_pinned_package_validate.py
+
       # Merged in #525 and orphaned on arrival: tools/unrun_checkers.py went red
       # on main within hours of the previous wiring pass, which is the census
       # earning its place rather than the wiring being a one-off chore.
