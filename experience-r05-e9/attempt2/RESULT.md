@@ -20,3 +20,6 @@ Running the pinned `search.py` alone with default options returns the same top 5
 
 ## Not claimed
 The result does not show that the card is irrelevant or that retrieval is broken. It shows that this query, on this corpus, ranked another card's words higher. It is one query and one run.
+
+## Correction after the merge of #774 (ARGO's own miss)
+I merged #774 without reading Codex's P2 finding on it: a reused retrieval was not checked against the frozen query, corpus and protocol. That was a valid finding. Fixed here on runner blob `2a6c9bd7`. The gate now also requires the meta and receipt query to equal `QUERY`, `library_sha` to equal `LIB_SHA`, and the requested card to equal `--card`. The harness also refuses a reused retrieval made under another protocol blob. `test_gate.py` has 3 new lines (`test_gate_on_runner_2a6c9bd7.txt`, PASS 24/24). A mutant setting the identity check to `True` turns only those 3 lines red. On this run's own files the identity check is true, and the gate still refuses, for the reason above. No effect was possible either way, because this attempt's gate refused.

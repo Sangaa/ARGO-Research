@@ -11,13 +11,16 @@ C = "card-a"
 U = "https://github.com/Sangaa/ARGO-Research/pull/742#issuecomment-1"
 ADM = {"maat_verdict": "RELEVANT", "maat_ref": U, "trigger_ref": U, "semer_verdict": "WORKS", "semer_ref": U}
 VB = "VERIFIED_BOUNDED"
-def case(outcome, decision, selected, card=C, write=True, status=VB, adm=ADM, in_results=True):
+R.QUERY, R.LIB_SHA = "q", "L"
+def case(outcome, decision, selected, card=C, write=True, status=VB, adm=ADM, in_results=True, query="q", lib="L", req=C):
     d = Path(tempfile.mkdtemp())
     if write:
         sel_id = selected.get("id") if isinstance(selected, dict) else selected
         results = [{"id": sel_id, "status": status}] if (in_results and sel_id) else []
-        (d / "retrieval_meta.json").write_text(json.dumps({"engine_run_outcome": outcome}))
-        (d / "receipt.json").write_text(json.dumps({"decision": decision, "selected": selected, "results": results}))
+        (d / "retrieval_meta.json").write_text(json.dumps({"engine_run_outcome": outcome, "query": query,
+                                                           "library_sha": lib, "experience_card": req}))
+        (d / "receipt.json").write_text(json.dumps({"decision": decision, "selected": selected, "results": results,
+                                                    "query": query, "requested_id": req}))
     if adm is not None:
         (d / "admission.json").write_text(json.dumps(adm) if not isinstance(adm, str) else adm)
     return R.gate_admits(d, card)[0]
@@ -44,6 +47,9 @@ checks = [
     ("attempt 2: MAAT verdict not linked", case("DONE", "FOUND", C, adm=without("maat_ref")), False),
     ("attempt 2: SEMER verdict empty", case("DONE", "FOUND", C, adm=wth("semer_verdict", " ")), False),
     ("attempt 2: SEMER verdict breaks the table row", case("DONE", "FOUND", C, adm=wth("semer_verdict", "WORKS | x")), False),
+    ("attempt 2 (Codex #774): retrieval from another query", case("DONE", "FOUND", C, query="other"), False),
+    ("attempt 2 (Codex #774): retrieval from another corpus", case("DONE", "FOUND", C, lib="other"), False),
+    ("attempt 2 (Codex #774): retrieval requested another card", case("DONE", "FOUND", C, req="card-b"), False),
 ]
 # The card recorded on main before retrieval is enforced at the command line.
 p = subprocess.run([sys.executable, "-I", str(HERE / "run_e9.py"), "retrieve", "--work", tempfile.mkdtemp(),
