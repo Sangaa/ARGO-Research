@@ -1,0 +1,2 @@
+B0 baseline rc=0 ran=62 red=[]
+M4 cut_on_tie drops score clause             same_ast=False rc=1 ran=62 CAUGHT red=['test_two_levels_card_below_tied_edge']
