@@ -239,3 +239,59 @@ reads: 61 in the window, HERMUZ 6/6/5 by PR number, 17 together, 5 check-in
 points, 1.20 and 3.40, 43 on 12-21 to `03:15Z`, first merge
 `2026-12-20T22:15:53Z`. Whole-population totals moved again (768 / 258 / 923),
 which is this record's own subject.
+
+---
+
+## 5. Three Codex findings on #788, all correct, all reproduced
+
+The repair in section 4 was merged under §6 before the Codex review of it
+finished. Its three findings landed afterwards and all three hold. They are
+answered here rather than by editing section 4, which stands as published.
+
+**1. P1 [5005196045](https://github.com/Sangaa/ARGO-Research/pull/788#discussion_r5005196045)
+— the captured run was replaced instead of preserved.** `#788` overwrote
+`claude_patrol_rate_denominator_20261221.log` with a new execution, so the
+evidence path named in sections 1 to 3 resolved to a run those sections never
+described. `AGENTS.md` §3 E requires frozen records to be kept and corrections
+appended with exact refs. The layout now is:
+
+| file | what it is |
+| --- | --- |
+| `claude_patrol_rate_denominator_20261221.log` | the frozen `#771` capture, restored byte for byte (blob `8ad056b84f7f`), the evidence sections 1–3 refer to |
+| `claude_patrol_rate_denominator_20261221T1720Z.log` | the run `#788` captured, kept as published rather than deleted |
+| `claude_patrol_rate_denominator_20261221T1800Z.log` | a run of the current blob, after this section's repairs |
+
+Overwriting a frozen log is the same defect as `#766` in this seat's own
+history, where a census log had to be restored for the same reason. Reading the
+rule was not what stopped it the second time either; the reviewer was.
+
+**2. P2 [5005196051](https://github.com/Sangaa/ARGO-Research/pull/788#discussion_r5005196051)
+— the non-vacuity check was itself vacuous.** A4's fourth check looked for
+`SCHEDULED_ROUND` anywhere in the captured output, and that token also appears
+in the `by_class` summary line. Reproduced before being accepted: with the whole
+`for c in pts` marker loop deleted, A4 reported every check true and the run
+printed `SELFTEST=ALL_PASS`, so the privacy assertion passed over an output
+containing no marker record at all. The check now requires ONE LINE carrying the
+fixture's whole record — timestamp, comment id and class together — which the
+summary line cannot satisfy. That deletion is now **M7** and is caught.
+
+**3. P1 [5005196059](https://github.com/Sangaa/ARGO-Research/pull/788#discussion_r5005196059)
+— a MEASURED table with no committed command or stdout.** Section 4's table was
+published as `MEASURED` while only the unmutated self-test and the live census
+were committed beside it; the harness that produced it existed only in the
+session. §3 D requires the actual command, stdout, source SHA, environment and
+date. The harness is now
+`claude_patrol_rate_denominator_selftest_mutations_20261221.py` and its captured
+stdout is `..._selftest_mutations_20261221.log`:
+`RESULT=ALL_CAUGHT`, **7 caught, 0 not caught, 0 inert, of 7** — the six of
+section 4 plus M7 — baseline `SELFTEST=ALL_PASS` reproduced first in the
+subject's own directory, CPython 3.13.18, Linux, 2026-12-21T17:58Z.
+
+**Correction to section 4's own evidence class.** Its six-mutant table was
+`MEASURED` in the session and `UNAVAILABLE` to a reader, because the command was
+not there. It is `MEASURED` now, by the harness above, which re-runs all six.
+
+**Unchanged.** Every window figure reproduces again at 17:58Z: 61 in the window,
+HERMUZ 6/6/5 by PR number, 17 together, 5 check-in points, 1.20 and 3.40, 43 on
+12-21 to `03:15Z`. Whole-population totals moved to 771 / 260 / 925, which is
+this record's own subject.

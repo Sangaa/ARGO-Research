@@ -1,0 +1,20 @@
+== ENVIRONMENT
+python   3.13.18 linux
+subject  claude_patrol_rate_denominator_20261221.py 15771 bytes
+utc now  2026-12-21T17:58:04Z
+
+== BASELINE: the unmutated subject, in its own directory, selftest only
+   ['SELFTEST=ALL_PASS'] exit 0
+
+== MUTANTS: one guard weakened at a time
+   M1 [main]      lower created_at bound, CLAUDE marker scan -> CAUGHT by ['A4 main() on a stub (HERMUZ #771 08']
+   M2 [main]      lower created_at bound, HERMUZ #931 scan  -> CAUGHT by ['A4 main() on a stub (HERMUZ #771 08']
+   M3 [gh]        refuse a comment path with no since=      -> CAUGHT by ['A2 unbounded comment path refused']
+   M4 [classify]  scheduled-round classification            -> CAUGHT by ['A3 classifier emits a label, not an excerpt', 'A4 main() on a stub (HERMUZ #771 08']
+   M5 [main]      print the class, not the body             -> CAUGHT by ['A4 main() on a stub (HERMUZ #771 08']
+   M6 [in_window] the shared predicate itself               -> CAUGHT by ['A1 shipped in_window()', 'A4 main() on a stub (HERMUZ #771 08']
+   M7 [main]      the marker record loop, deleted whole     -> CAUGHT by ['A4 main() on a stub (HERMUZ #771 08']
+
+RESULT=ALL_CAUGHT
+  7 caught, 0 not caught, 0 inert, of 7
+SCOPE: one run per mutant, this runtime only, selftest() alone. ALL_CAUGHT means these seven weakenings were noticed -- NOT that the subject has no other unguarded behaviour, and not that a second run agrees.

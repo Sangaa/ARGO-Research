@@ -241,7 +241,8 @@ def selftest():
     # bound, #931 scan) and M5 (print the label, not the body) all SURVIVED
     # while the log still said ALL_PASS. Reproduced here before being accepted:
     # 2 caught, 3 not caught, of 5. This arm drives main() itself against a
-    # stub repository and asserts on its real stdout.
+    # stub repository and asserts on its real stdout. Its fourth check was
+    # itself vacuous until Codex measured it on #788; see below.
     PRIV = "ZZ-PRIVATE-BODY-ZZ"
 
     def stub(path, paginate=True):
@@ -294,7 +295,18 @@ def selftest():
             "KOP #931: 1" in out and "id=12" not in out,
         "edited-in CLAUDE marker not counted":
             "three repositories: 3" in out and "id=22" not in out,
-        "the marker line is still printed": "SCHEDULED_ROUND" in out,
+        # Codex P2 on #788 (5005196051), reproduced before being accepted: the
+        # first version of this check looked for "SCHEDULED_ROUND" anywhere in
+        # the output, and that token is also in the `by_class` summary line --
+        # so deleting the whole `for c in pts` marker loop left A4 all-true and
+        # SELFTEST=ALL_PASS, and the privacy assertion passed vacuously over an
+        # output with no marker record in it at all. The non-vacuity guard had
+        # the defect it was written to stop. It now requires ONE LINE carrying
+        # the fixture's whole record -- timestamp, comment id and class -- which
+        # the summary line cannot satisfy.
+        "a whole marker record is printed": any(
+            "2026-12-20T05:00:00Z" in ln and "id=11" in ln
+            and "SCHEDULED_ROUND" in ln for ln in out.splitlines()),
     }
     a4 = crash is None and all(checks.values())
     print(f"   A4 main() on a stub (HERMUZ #771 08:57Z): "
