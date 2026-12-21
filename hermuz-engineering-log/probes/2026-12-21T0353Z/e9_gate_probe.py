@@ -34,6 +34,8 @@ only push and fetch are intercepted; gh's commits/main returns the local origin/
 import argparse, hashlib, json, os, runpy, shlex, subprocess as _real, sys, tempfile, types
 from pathlib import Path
 
+import shutil as _sh
+GIT = _sh.which("git")  # resolved before PATH is emptied; only local git runs through it
 REAL_MAIN = [None]
 CARD = "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218"
 
@@ -97,7 +99,7 @@ def make_fake_subprocess(calls, work_of, outcome, decision):
                 raise Effect("git push")
             if "fetch" in args:  # network; the local origin/main stands in for live main
                 return textify(cp(args, ""), text)
-            return _real.run(args, *a, **kw)  # local git (worktree add, commit) is real, so the runner reaches its push
+            return _real.run([GIT] + args[1:], *a, **kw)  # local git (worktree add, commit) is real, so the runner reaches its push
         if any(str(x) == "retrieve" for x in args):
             calls.append(("child", "retrieve"))
             return textify(cp(args, fake_retrieve_files(work_of[0], outcome, decision) + "\n"), text)
