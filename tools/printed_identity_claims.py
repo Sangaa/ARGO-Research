@@ -574,21 +574,37 @@ def _is_noop_body(body):
     return True
 
 
-LOOP_EXIT_STMTS = (ast.Break, ast.Continue)
+LOOP_EXIT_STMTS = (ast.Break,)
 
 
 def _loop_cannot_act(body):
-    """Can this `while` body do nothing except leave the loop?
+    """Can this `while` body do nothing except leave the loop on its first turn?
 
     MAAT's one remaining shape on her review of #736
     (`reviews-cross-lane/MAAT_REV_736_VACUOUS_GATE_2026-12-21.md`, probe
     `maat_probe_vacuous_gate_736_20261221.py`): `while _h != pin: break` REACHES
-    the comparison, turns at most once, and cannot fail. `break` and `continue`
-    only move control inside a loop that does nothing else, so the comparison's
-    answer goes nowhere -- the same reason `if cmp: pass` is marked below, and
-    the reason `_is_noop_body` alone does not catch it (`break` is not a no-op,
-    it is a jump). Any other statement is real work and is left alone, `raise`
-    and `sys.exit` among them, and so is a loop whose `else` clause can act.
+    the comparison, turns at most once, and cannot fail. `break` is the whole of
+    the rule, and it is why `_is_noop_body` alone does not catch the shape: a
+    `break` is not a no-op, it is a jump, and a body that jumps out at once makes
+    the test's answer go nowhere. Any other statement is real work and is left
+    alone, `raise` and `sys.exit` among them, and so is a loop whose `else`
+    clause can act.
+
+    NARROWED the same day, before it had run anywhere but here. The first version
+    accepted `continue` as well, reasoning that a loop that only continues can
+    only spin. The Codex reviewer refuted it on #750 (comment 4996609564) and the
+    refutation reproduces: `pins = iter(sys.argv[2:]); while _h != next(pins):
+    continue` is a WORKING gate -- the test is re-evaluated each turn, `next`
+    advances, and a digest matching none of the pins raises `StopIteration`
+    before the identity is printed. Measured: that file was PRINTED_WITH_DIGEST
+    exit 0 before this rule and PRINTED_DIGEST_UNCOMPARED exit 1 after it, a
+    false alarm on correct code, which is the one direction this tool must not
+    move in. A `continue` re-enters a test that may progress; only `break`
+    guarantees the body cannot act. The cost of the narrowing is named: `while
+    _h != pin: continue`, whose test CANNOT progress, is no longer marked. It
+    decides nothing either, but nothing in the syntax separates it from the
+    working gate above, and a missed vacuous loop is cheaper than a red verdict
+    over a gate that works.
     """
     for stmt in body:
         if isinstance(stmt, LOOP_EXIT_STMTS):

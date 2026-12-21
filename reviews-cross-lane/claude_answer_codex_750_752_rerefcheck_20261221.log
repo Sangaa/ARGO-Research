@@ -1,0 +1,8 @@
+R0 as written in #752: distinct graphs = 2 (empty 143, complete 157)
+R1 repaired generator: distinct graphs = 288 of 300
+R2 my Kuhn vs brute force on those: mismatches = 0
+R3 module vs my Kuhn on 400 graphs 6x6 (THOTH corpus): mismatches = 0
+R4 D2: author_test_green=True  THOTH_line_green=False his_corpus_mismatches=3
+R4 D3: author_test_green=True  THOTH_line_green=True  his_corpus_mismatches=0
+R4 D4: author_test_green=True  THOTH_line_green=True  his_corpus_mismatches=0
+RESULT=RAN

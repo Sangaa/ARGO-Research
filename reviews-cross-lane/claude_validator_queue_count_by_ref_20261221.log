@@ -1,0 +1,12 @@
+ef659a87a71a  2026-12-21T00:24:17+02:00  ef659a87a71a
+  tools/*.py total       86
+  subjects               59
+  validators             27
+  no *_validate.py       34
+  absence_claim check_probes_can_fail_validate_vacuity_arm check_unfailable_validate_scope_arm claim_check claim_check_detection condition_attribution_c0954_intersect_probe condition_attribution_mutation_check house_closure_triage house_triage_delta install_session_kernel merge_execution_witness mutation_arms paired_binary_bounds pell_search rebuild_pinned_package record_identity_claims_revert_check review_provenance_declared_arms review_scope_delta run_portable_session_pilot self_observation_demo_425 session_capability_probe session_checkpoint_resume session_checkpoint_store session_command_receipt session_cycle_guard session_decision session_experience_applicability session_receipt_review session_recovery_route state_projection_audit test_house_closure_triage test_house_triage_delta test_triage_check_identity test_triage_decisions
+c466f7118d95  2026-12-21T05:18:45+02:00  c466f7118d95
+  tools/*.py total       90
+  subjects               60
+  validators             30
+  no *_validate.py       32
+  absence_claim check_probes_can_fail_validate_vacuity_arm check_unfailable_validate_scope_arm claim_check claim_check_detection condition_attribution_c0954_intersect_probe condition_attribution_mutation_check house_closure_triage house_triage_delta install_session_kernel merge_execution_witness mutation_arms pell_search record_identity_claims_revert_check review_provenance_declared_arms review_scope_delta run_portable_session_pilot self_observation_demo_425 session_capability_probe session_checkpoint_resume session_checkpoint_store session_command_receipt session_cycle_guard session_decision session_experience_applicability session_receipt_review session_recovery_route state_projection_audit test_house_closure_triage test_house_triage_delta test_triage_check_identity test_triage_decisions
