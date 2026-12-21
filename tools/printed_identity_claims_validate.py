@@ -206,6 +206,20 @@ FIXTURES = {
     # The Codex reviewer's two shapes on #696, which are the two halves of one
     # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
     # a lambda written in them has a body of its own.
+    # The Codex reviewer's walrus shape on #707 (comment 4995712175): a default
+    # is evaluated where the `def` stands, so `:=` inside one binds in the
+    # ENCLOSING scope and the module-level comparison is real.
+    'walrus_in_a_default_binds_outward.py': (
+        'PRINTED_WITH_DIGEST',
+        "import hashlib\n"
+        "from pathlib import Path\n"
+        "EXPECTED = '%s'\n"
+        "\n"
+        "def helper(value=(digest := hashlib.sha1(Path(__file__).read_bytes()).hexdigest())):\n"
+        "    return value\n"
+        "\n"
+        "assert digest == EXPECTED\n"
+        "print('MEASURED at head %s', helper())\n" % (ID2, ID)),
     # The Codex reviewer's shape on #705 (comment 4995599307), and the one that
     # refuted the bound-once rule's claim to under-credit only: a digest bound
     # in a helper, and a module-level comparison of the BUILTIN of the same
@@ -417,11 +431,40 @@ def main():
                  'digest_compared_in_function.py',
                  'provenance_only_with_digest.py',
                  'digest_compared_in_annotation.py',
-                 'digest_compared_in_lambda_default.py'):
+                 'digest_compared_in_lambda_default.py',
+                 'walrus_in_a_default_binds_outward.py'):
         (clean / name).write_text(FIXTURES[name][1], encoding='utf-8')
     r2 = run([str(clean)])
     expect(r2.returncode == 0, 'a clean corpus exits 0 (got %d)' % r2.returncode)
     expect('RESULT=CLEAN' in r2.stdout, 'a clean corpus reports RESULT=CLEAN')
+
+    print()
+    print('== one unanalysable file does not end the census ==')
+    deep = tmp / 'deep'
+    deep.mkdir()
+    (deep / 'ordinary.py').write_text(FIXTURES['no_identity.py'][1], encoding='utf-8')
+    (deep / 'valid_but_deep.py').write_text(
+        'x = ' + ' + '.join(['1'] * 1200) + '\n', encoding='utf-8')
+    rD = run([str(deep)])
+    expect('Traceback' not in rD.stdout + rD.stderr,
+           'a valid but deeply nested file does not crash the scan')
+    expect(rD.returncode == 0,
+           'and a deep file with no identity is not a defect (got %d)' % rD.returncode)
+
+    pathological = tmp / 'pathological'
+    pathological.mkdir()
+    (pathological / 'ordinary.py').write_text(FIXTURES['no_identity.py'][1],
+                                              encoding='utf-8')
+    (pathological / 'too_deep.py').write_text(
+        'x = ' + ' + '.join(['1'] * 60000) + '\n', encoding='utf-8')
+    rP = run([str(pathological)])
+    expect(rP.returncode == 2,
+           'a file too deep to analyse is UNVERIFIED, exit 2, not 1 (got %d)'
+           % rP.returncode)
+    expect('RESULT=UNVERIFIED' in rP.stdout and 'Traceback' not in rP.stdout + rP.stderr,
+           'and the census still reports, naming the file it could not read')
+    expect('SCANNED' in rP.stdout,
+           'and the files it COULD read still get their rows')
 
     print()
     print('== nothing read is never a pass ==')

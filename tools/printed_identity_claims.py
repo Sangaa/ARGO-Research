@@ -334,19 +334,42 @@ def _scope_map(tree):
     question: is this reference inside the region the binding lives in?
     """
     owner, parent = {}, {}
-
-    def visit(node, scope):
+    parent[id(tree)] = None
+    owner[id(tree)] = id(tree)
+    # An explicit stack, not Python recursion. A VALID file with a deep enough
+    # expression (measured: `x = 1 + 1 + …`, 1200 terms) raised RecursionError
+    # from the recursive version and ABORTED the whole census -- no per-file
+    # rows, no UNVERIFIED, and exit 1, which is the DEFECT code, so a caller
+    # reading the status alone would record a verdict never reached. Reported by
+    # the Codex reviewer on #707 (comment 4995712176).
+    stack = [(tree, tree)]
+    while stack:
+        node, scope = stack.pop()
         owner[id(node)] = id(scope)
         for child in ast.iter_child_nodes(node):
-            if isinstance(child, SCOPES):
-                parent[id(child)] = id(scope)
-                owner[id(child)] = id(scope)
-                visit(child, child)
-            else:
-                visit(child, scope)
-
-    parent[id(tree)] = None
-    visit(tree, tree)
+            if not isinstance(child, SCOPES):
+                stack.append((child, scope))
+                continue
+            parent[id(child)] = id(scope)
+            owner[id(child)] = id(scope)
+            # A default, an annotation and a decorator are evaluated where the
+            # `def` stands, so a binding made in one -- a walrus -- belongs to
+            # the ENCLOSING scope, not to the function. Codex on #707, comment
+            # 4995712175.
+            args = getattr(child, 'args', None)
+            outward = list(getattr(child, 'decorator_list', None) or ())
+            if args is not None:
+                outward += [d for d in args.defaults if d is not None]
+                outward += [d for d in args.kw_defaults if d is not None]
+                outward += [a.annotation for a in
+                            (list(args.posonlyargs) + list(args.args)
+                             + list(args.kwonlyargs))
+                            if a.annotation is not None]
+            for part in outward:
+                stack.append((part, scope))
+            for sub in ast.iter_child_nodes(child):
+                if sub is not args and sub not in outward:
+                    stack.append((sub, child))
     return owner, parent
 
 
@@ -544,6 +567,20 @@ def main(argv):
              literal_digests) = classify(src)
         except SyntaxError as exc:
             unparsed.append('%s: will not parse (line %s)' % (f, exc.lineno))
+            continue
+        except RecursionError:
+            # One file must never end the census. Before 2026-12-21 a VALID file
+            # with a deep expression aborted the run with a traceback and exit 1
+            # -- the DEFECT code -- so a caller reading only the status recorded
+            # a verdict nothing had reached. The scope pass is iterative now;
+            # this catch is the belt, because `ast.parse` and `ast.dump` recurse
+            # too, and the next pathological file must degrade THIS ONE ROW to
+            # UNVERIFIED rather than the whole population. Reported by the Codex
+            # reviewer on #707 (comment 4995712176).
+            unparsed.append('%s: too deeply nested to analyse (RecursionError)' % f)
+            continue
+        except Exception as exc:                 # noqa: BLE001 -- see above
+            unparsed.append('%s: not analysed (%s)' % (f, exc.__class__.__name__))
             continue
         rows.append((f, label(printed, documented, digest, compared, reads,
                               literal_digests),
