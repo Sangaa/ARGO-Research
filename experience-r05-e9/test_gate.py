@@ -18,12 +18,13 @@ checks = [
     ("FOUND but another card selected", case("DONE", "FOUND", {"id": "card-b"}), False),
     ("NO_EXPERIENCE", case("NO_EXPERIENCE", "NO_EXPERIENCE", None), False),
     ("SEARCH_FAILED", case("SEARCH_FAILED", "SEARCH_FAILED", None), False),
+    ("DONE but decision NO_EXPERIENCE (HERMUZ M3, #759 7901832627)", case("DONE", "NO_EXPERIENCE", {"id": C}), False),
     ("worker FAILED after FOUND", case("FAILED", "FOUND", {"id": C}), False),
     ("unknown word", case("MAYBE", "MAYBE", None), False),
     ("files missing", case(None, None, None, write=False), False),
 ]
 bad = [n for n, got, want in checks if got != want]
 for n, got, want in checks:
-    print("%-45s %s" % (n, "ok" if got == want else "BAD got=%s" % got))
+    print("%-62s %s" % (n, "ok" if got == want else "BAD got=%s" % got))
 print("RESULT=%s" % ("PASS" if not bad else "FAIL"))
 sys.exit(1 if bad else 0)
