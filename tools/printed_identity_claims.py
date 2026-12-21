@@ -615,6 +615,83 @@ def _loop_cannot_act(body):
     return True
 
 
+def _loop_turns_at_most_once(node):
+    """Can this `for` run its body at most once, decided on literal syntax?
+
+    `for _ in range(1)` and `for _ in (x,)` / `[x]` / `{x}` turn once; an empty
+    display or `range(0)` turns none. Nothing is evaluated and no name is
+    resolved, so `for _ in range(n)` and `for x in items` are both unknown and
+    answer False. Only `for` is decided: no `while` header is known to be
+    single-trip from its syntax.
+    """
+    if not isinstance(node, ast.For):
+        return False
+    it = node.iter
+    if isinstance(it, (ast.List, ast.Tuple, ast.Set)):
+        return len(it.elts) <= 1
+    if (isinstance(it, ast.Call) and isinstance(it.func, ast.Name)
+            and it.func.id == 'range' and len(it.args) == 1
+            and isinstance(it.args[0], ast.Constant)
+            and isinstance(it.args[0].value, int)
+            and not isinstance(it.args[0].value, bool)
+            and it.args[0].value <= 1):
+        return True
+    return False
+
+
+SINGLE_TRIP_JUMPS = (ast.Break, ast.Continue)
+
+
+def _jumps_out_of_single_trip(body):
+    """In a loop that turns at most once, can this body only leave it?
+
+    `break` and `continue` both end the only trip there is, so in a single-trip
+    loop they go to the same place: the statement after the loop. Outside a
+    single-trip loop `continue` is NOT a jump out -- it re-enters a test that
+    may progress, which is the refutation the Codex reviewer measured on #750 --
+    so this helper is only ever asked about a loop `_loop_turns_at_most_once`
+    has already settled.
+    """
+    for stmt in body:
+        if isinstance(stmt, SINGLE_TRIP_JUMPS):
+            continue
+        if _is_noop_body([stmt]):
+            continue
+        return False
+    return True
+
+
+def _trailing_if_that_only_leaves(loop):
+    """The `if` at the end of a single-trip loop whose branch only leaves it.
+
+    MAAT's fifth shape, on her review of #750 (comment 7901699921):
+
+        for _ in range(1):
+            if _h != sys.argv[2]:
+                break
+        print('head <identity>')
+
+    The comparison is REACHED and the identity is published anyway, measured:
+    `reviews-cross-lane/claude_answer_maat_exit_zero_gate_20261221.log`, arm
+    `D_single_trip_loop_break`, printed under MISMATCH with the tool saying
+    CLEAN. It is `while cmp: break` (#736) wearing a `for` and an `if`, and it
+    needs the same answer.
+
+    The `if` must be the LAST acting statement of the loop body, because a
+    `break` with real work below it skips that work and so decides something.
+    The loop must have no acting `else`, for the same reason `while cmp: break`
+    requires one.
+    """
+    body = [s for s in loop.body if not _is_noop_body([s])]
+    if not body:
+        return None
+    last = body[-1]
+    if (isinstance(last, ast.If) and _jumps_out_of_single_trip(last.body)
+            and _is_noop_body(last.orelse)):
+        return last
+    return None
+
+
 def _fixed_truth(node):
     """The truth value this expression is forced to by literal syntax, or None.
 
@@ -788,6 +865,13 @@ def _unreachable_or_discarded(tree):
                     for sub in ast.walk(stmt):
                         if isinstance(sub, ast.Assert):
                             mark(sub.test)
+        elif isinstance(node, ast.For):
+            # MAAT on #750: a single-trip loop ending in `if cmp: break`.
+            if (_loop_turns_at_most_once(node)
+                    and _is_noop_body(node.orelse)):
+                inner = _trailing_if_that_only_leaves(node)
+                if inner is not None:
+                    mark(inner.test)
         elif isinstance(node, (ast.If, ast.While, ast.IfExp)):
             test = node.test
             mark_fixed_parts(test)
@@ -811,7 +895,44 @@ def _unreachable_or_discarded(tree):
     return out
 
 
-def _digest_compared(tree, calls, names):
+def _published_before_the_check(tree, inside):
+    """Node ids of comparisons that every printed identity has already outrun.
+
+    Found by CLAUDE's own arm `E_gate_after_print` while measuring MAAT's four
+    shapes on #750, and measured in the same log: the gate she wrote, moved one
+    line BELOW the print, publishes the identity under a wrong digest and the
+    tool still said CLEAN. A comparison that happens after the claim is on
+    stdout cannot have gated the claim -- the reader has already been told.
+
+    BOUNDED HARD, because the cost of a wrong answer here is a red verdict over
+    an honest file. Decided only when both halves sit at MODULE level, where
+    execution follows the page:
+
+      * every identity-printing call is at module level. If even one is inside
+        a function body, nothing is decided: a `def` that prints can be called
+        from anywhere, before or after the gate, and the line it stands on says
+        nothing about when it runs.
+      * the comparisons considered are module-level too. One inside a function
+        is left alone for the same reason, in the direction that keeps it.
+
+    A loop at module level whose body prints and then compares still answers
+    YES, correctly: the first trip publishes the identity before the first
+    comparison, and that is the claim this tool is about.
+    """
+    prints = [n for n in ast.walk(tree)
+              if isinstance(n, ast.Call) and _is_print(n)
+              and any(HEX40.search(s) for s in _string_constants(n))]
+    if not prints:
+        return set()
+    if any(id(n) in inside for n in prints):
+        return set()
+    last_print = max(n.lineno for n in prints)
+    return {id(n) for n in ast.walk(tree)
+            if isinstance(n, (ast.Compare, ast.Call))
+            and id(n) not in inside and n.lineno > last_print}
+
+
+def _digest_compared(tree, calls, names, inside=frozenset()):
     """Does a digest value reach a BINDING comparison anywhere in this file?
 
     Binding means all of: the digest is a direct operand (not nested inside a
@@ -825,7 +946,8 @@ def _digest_compared(tree, calls, names):
     """
     if not calls or not (names or calls):
         return False
-    skip = _unreachable_or_discarded(tree)
+    skip = _unreachable_or_discarded(tree) | _published_before_the_check(
+        tree, inside)
     for node in ast.walk(tree):
         if id(node) in skip:
             continue
@@ -858,7 +980,7 @@ def classify(source):
     calls = _digest_calls(tree)
     inside = _inside_a_function_body(tree)
     names = _digest_names(tree, calls, _all_bindings(tree), inside)
-    compared = _digest_compared(tree, calls, names)
+    compared = _digest_compared(tree, calls, names, inside)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
     literal_digests = _digests_are_literal_only(tree)
     # HORUS R35, 2026-12-21 (#729, comment 7899424989), measured fix taken as he

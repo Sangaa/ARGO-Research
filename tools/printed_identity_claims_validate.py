@@ -469,6 +469,112 @@ FIXTURES = {
         "if _h != sys.argv[2]:\n"
         "    pass\n"
         "print('head %s')\n" % ID),
+    # MAAT's FOUR EXIT-ZERO SHAPES, on her review of #750 (comment
+    # 7901699921), measured before any repair in
+    # `reviews-cross-lane/claude_answer_maat_exit_zero_gate_20261221.log`.
+    # Her claim was that none of the four can fail. Running each one under a
+    # WRONG pin split them: three never let the identity reach stdout, so the
+    # gate does act on the claim and CLEAN is the right word (they are in the
+    # must-stay-CLEAN list below); the fourth publishes the identity anyway and
+    # was the false pass. Her name is on the one that reproduced, and on the
+    # three that did not -- both halves are her finding.
+    'maat_single_trip_loop_break.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "for _ in range(1):\n"
+        "    if _h != sys.argv[2]:\n"
+        "        break\n"
+        "print('head %s')\n" % ID),
+    'maat_single_trip_loop_continue.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "for _ in [0]:\n"
+        "    if _h != sys.argv[2]:\n"
+        "        continue\n"
+        "print('head %s')\n" % ID),
+    # CLAUDE's own arm beside hers: her comparison, one line below the print.
+    'claude_gate_after_print.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "print('head %s')\n"
+        "if _h != sys.argv[2]:\n"
+        "    sys.exit(1)\n" % ID),
+    # The three of MAAT's four that MEASURED as working gates: the mismatch
+    # branch ends the run before the print, so the identity is never published.
+    # Exit 0 is all a caller reading the status sees, and that is a different
+    # question from the one this tool asks.
+    'maat_exit_zero_before_print.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if _h != sys.argv[2]:\n"
+        "    sys.exit(0)\n"
+        "print('head %s')\n" % ID),
+    'maat_while_exit_zero.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "while _h != sys.argv[2]:\n"
+        "    sys.exit(0)\n"
+        "print('head %s')\n" % ID),
+    'maat_while_raise_systemexit.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "while _h != sys.argv[2]:\n"
+        "    raise SystemExit(0)\n"
+        "print('head %s')\n" % ID),
+    # Controls the two new clauses must not take with them.
+    'loop_break_with_work_below.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "for _ in range(1):\n"
+        "    if _h != sys.argv[2]:\n"
+        "        break\n"
+        "    sys.stderr.write('matched\\n')\n"
+        "print('head %s')\n" % ID),
+    'search_loop_if_break.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "for _pin in sys.argv[2:]:\n"
+        "    if _h == _pin:\n"
+        "        break\n"
+        "else:\n"
+        "    raise SystemExit(1)\n"
+        "print('head %s')\n" % ID),
+    'print_in_a_function_called_after_the_gate.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "def report():\n"
+        "    print('head %s')\n"
+        "if _h != sys.argv[2]:\n"
+        "    sys.exit(1)\n"
+        "report()\n" % ID),
+    'gate_above_and_another_compare_below.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if _h != sys.argv[2]:\n"
+        "    sys.exit(1)\n"
+        "print('head %s')\n"
+        "if _h != sys.argv[2]:\n"
+        "    sys.exit(1)\n" % ID),
     # ARGO V1-V3: the answer is computed and dropped, one wrapper out.
     'argo_assigned_never_read.py': (
         'PRINTED_DIGEST_UNCOMPARED',
@@ -775,7 +881,7 @@ def main():
                '%-24s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
 
     print()
-    print("== twelve shapes that reached a gate and could not fail ==")
+    print("== fifteen shapes that reached a gate and could not fail ==")
     for name in ('horus_bound_method_hexdigest.py',
                  'horus_getattr_hexdigest.py',
                  'maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
@@ -783,7 +889,10 @@ def main():
                  'argo_assigned_never_read.py', 'argo_boolop_statement.py',
                  'argo_list_statement.py', 'argo_not_true_branch.py',
                  'argo_constant_compare_branch.py',
-                 'maat_while_break.py'):
+                 'maat_while_break.py',
+                 'maat_single_trip_loop_break.py',
+                 'maat_single_trip_loop_continue.py',
+                 'claude_gate_after_print.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -792,7 +901,7 @@ def main():
                '%-32s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
 
     print()
-    print("== and the controls those nine must not take with them ==")
+    print("== and the controls those shapes must not take with them ==")
     for name in ('assigned_and_then_read.py', 'noop_branch_with_a_real_else.py',
                  'handler_does_not_catch_assertion.py',
                  'catching_handler_that_exits.py',
@@ -800,7 +909,14 @@ def main():
                  'while_break_else_raises.py',
                  'while_body_prints_then_breaks.py',
                  'codex_while_continue_next.py',
-                 'codex_while_continue_walrus.py'):
+                 'codex_while_continue_walrus.py',
+                 'maat_exit_zero_before_print.py',
+                 'maat_while_exit_zero.py',
+                 'maat_while_raise_systemexit.py',
+                 'loop_break_with_work_below.py',
+                 'search_loop_if_break.py',
+                 'print_in_a_function_called_after_the_gate.py',
+                 'gate_above_and_another_compare_below.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
