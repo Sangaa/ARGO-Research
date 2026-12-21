@@ -801,8 +801,29 @@ def classify(source):
     compared = _digest_compared(tree, calls, names)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
     literal_digests = _digests_are_literal_only(tree)
-    return (sorted(printed), sorted(documented), bool(calls), compared, reads,
-            literal_digests)
+    # HORUS R35, 2026-12-21 (#729, comment 7899424989), measured fix taken as he
+    # wrote it. The literal gate added in #729 is only ever ASKED when
+    # `_digest_calls` sees a CALLED `.hexdigest`. His two shapes never call one
+    # in place: `d = H(fh.readall()).hexdigest; h = d()` hands the bound method
+    # on, and `getattr(H(...), 'hexdigest')()` spells the attribute as a string.
+    # With `digest` False the gate is skipped and the word-list exemption
+    # decides, so both printed a 40-hex identity over a digest of a file they
+    # read and exited 0 as PRINTED_PROVENANCE_ONLY. A `.hexdigest`/`.digest`
+    # attribute that is not the function of a recognised digest call, or the
+    # name spelled as a constant, is now a digest this tool cannot vouch for:
+    # it sets `digest` and clears the literal exemption, which routes the file
+    # to the compared/uncompared question instead of to an exemption.
+    #
+    # BOUNDED, and in the refusing direction: any file that merely mentions the
+    # word `hexdigest` in a constant -- this tool among them -- is read as
+    # computing a digest. That costs a DOCUMENTED row, never a printed pass.
+    recognised = {id(n.func) for n in ast.walk(tree) if id(n) in calls}
+    stray = any((isinstance(n, ast.Attribute) and n.attr in DIGEST_ATTRS
+                 and id(n) not in recognised)
+                or (isinstance(n, ast.Constant) and n.value in DIGEST_ATTRS)
+                for n in ast.walk(tree))
+    return (sorted(printed), sorted(documented), bool(calls) or stray, compared,
+            reads, literal_digests and not stray)
 
 
 def label(printed, documented, digest, compared, reads, literal_digests=True):
