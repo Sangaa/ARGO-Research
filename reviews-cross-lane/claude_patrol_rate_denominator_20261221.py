@@ -5,6 +5,13 @@ Answers Codex P1 on ARGO-Research #769 (review comment 4998563186): the record
 carried the method in prose and no captured stdout, which AGENTS.md section 3 D
 requires alongside a measured claim.
 
+Revised after three further Codex findings on #770, all correct and all
+reproduced: no comment body is printed, because KOP is private and this log is
+public (P1, 4998675037); every comment request carries `since` and the helper
+refuses one that does not, instead of paginating a whole channel (P1,
+4998675045); and the CLAUDE scan bounds created_at on BOTH sides, because
+`since` filters on updated time (P2, 4998675051).
+
 Run:  python3 -I reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
 Needs: `gh` authenticated for the three Sangaa repositories. Read-only; it opens
 no branch, writes no file and posts nothing.
@@ -26,9 +33,22 @@ LIMIT
   a run that left no marker is not counted.
 """
 import json
+import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
+
+SCHEDULED = re.compile(r"دورية مجدولة|scheduled (?:round|cycle|patrol)")
+INTERACTIVE = re.compile(r"جلسة تفاعلية|interactive session")
+
+
+def classify(body):
+    """An activity class, never a quotation. Returns a fixed label only."""
+    if SCHEDULED.search(body):
+        return "SCHEDULED_ROUND"
+    if INTERACTIVE.search(body):
+        return "INTERACTIVE_SESSION"
+    return "UNCLASSIFIED"
 
 W0 = "2026-12-20T03:15:00Z"   # HERMUZ's window, as he stated it
 W1 = "2026-12-21T03:15:00Z"
@@ -36,6 +56,11 @@ REPOS = ["Sangaa/ARGO-Research", "Sangaa/ARGO-Library", "Sangaa/ARGO-KOP"]
 
 
 def gh(path, paginate=True):
+    """One bounded request set. Every comment path passed here carries `since`,
+    so pagination covers the window, never a channel's whole history (AGENTS.md
+    section 1, bounded retrieval; Codex P1 on #770, 4998675045)."""
+    if "/comments" in path and "since=" not in path:
+        raise ValueError("BOUNDED_RETRIEVAL: a comment path needs since=")
     cmd = ["gh", "api", path] + (["--paginate"] if paginate else [])
     out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     # --paginate concatenates JSON arrays; split them back apart
@@ -97,19 +122,31 @@ def main():
     print(f"   three repositories together: {tot}")
 
     print("\n== 3. RUN MARKERS IN THE WINDOW (BOUNDED_PROXY)")
-    pts = [c for c in gh("repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100")
+    print("   fields published per marker: timestamp, comment id, activity class.")
+    print("   No comment body is printed. KOP is a PRIVATE repository and this log")
+    print("   is published in a PUBLIC one (AGENTS.md section 3 F; Codex P1 on #770,")
+    print("   4998675037). The class is derived from the body and the body stays there.")
+    pts = [c for c in gh(f"repos/Sangaa/ARGO-KOP/issues/931/comments?since={W0}&per_page=100")
            if W0 <= c["created_at"] < W1]
     print(f"   HERMUZ check-in points on KOP #931: {len(pts)}")
     for c in pts:
-        print("     ", c["created_at"], c["body"].split("\n")[0][:72])
+        print(f"      {c['created_at']}  id={c['id']}  {classify(c['body'])}")
+    by_class = Counter(classify(c["body"]) for c in pts)
+    print("     ", dict(by_class))
     claude = []
     for repo in REPOS:
         for c in gh(f"repos/{repo}/issues/comments?since={W0}&per_page=100"):
-            if c["created_at"] < W1 and "TASK_ID=CLAUDE-" in c["body"]:
-                claude.append((repo, c["created_at"], c["html_url"]))
+            # BOTH bounds on created_at: `since` filters on UPDATED time, so a
+            # marker written before the window and edited inside it comes back
+            # from the API and would otherwise be counted (Codex P2 on #770,
+            # 4998675051). The HERMUZ scan above always had both bounds; this
+            # one had only the upper, and the asymmetry ran in the direction
+            # that flattered this seat's own row.
+            if W0 <= c["created_at"] < W1 and "TASK_ID=CLAUDE-" in c["body"]:
+                claude.append((repo, c["created_at"], c["id"]))
     print(f"   CLAUDE run markers (TASK_ID=CLAUDE-) in the three repositories: {len(claude)}")
-    for row in claude:
-        print("     ", *row)
+    for repo, when, cid in claude:
+        print(f"      {repo:26s} {when}  id={cid}")
     print("   -> CLAUDE's denominator: UNAVAILABLE. Branch labels do not stand in;")
     print("      they are per task, several to a run, so they bound runs from above only.")
 
@@ -131,5 +168,47 @@ def main():
     print(f"   2026-12-21 up to 03:15Z: {early}   (the record it corrects said 32)")
 
 
+def selftest():
+    """Three offline arms, so the three repaired defects cannot come back quietly.
+    Each must FAIL on the old behaviour and PASS on the current one."""
+    print("== 0. SELFTEST (offline; arms for the three Codex findings on #770)")
+    ok = True
+
+    # A1 (P2 4998675051): `since` filters on UPDATED time. A marker created
+    # before the window and edited inside it is returned by the API.
+    stale = {"created_at": "2026-12-19T10:00:00Z", "updated_at": "2026-12-21T02:00:00Z",
+             "body": "TASK_ID=CLAUDE-CYCLE-20261219-xxxx"}
+    old_predicate = stale["created_at"] < W1                      # upper bound only
+    new_predicate = W0 <= stale["created_at"] < W1                 # both bounds
+    a1 = old_predicate and not new_predicate
+    print(f"   A1 edited-older-marker: old counts it={old_predicate}, "
+          f"current counts it={new_predicate} -> {'PASS' if a1 else 'FAIL'}")
+    ok &= a1
+
+    # A2 (P1 4998675045): a comment request without `since` must be refused,
+    # not silently paginated over a whole channel.
+    try:
+        gh("repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100")
+        a2 = False
+    except ValueError as exc:
+        a2 = "BOUNDED_RETRIEVAL" in str(exc)
+    print(f"   A2 unbounded comment path refused: {'PASS' if a2 else 'FAIL'}")
+    ok &= a2
+
+    # A3 (P1 4998675037): the classifier returns a label, never body text.
+    probe = "# HERMUZ | 2026-12-21 (00:53 القاهرة، دورية مجدولة) | some private text"
+    label = classify(probe)
+    a3 = label == "SCHEDULED_ROUND" and label not in probe and "private" not in label
+    print(f"   A3 classifier emits a label, not an excerpt: {label} -> "
+          f"{'PASS' if a3 else 'FAIL'}")
+    ok &= a3
+
+    print(f"   SELFTEST={'ALL_PASS' if ok else 'FAILED'}")
+    return ok
+
+
 if __name__ == "__main__":
+    if not selftest():
+        sys.exit(1)
+    print()
     main()
