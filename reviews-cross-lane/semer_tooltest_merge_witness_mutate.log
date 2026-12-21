@@ -1,0 +1,14 @@
+BASELINE 0 OK
+M01_parent_binding KILLED | FAILED (failures=1)
+M02_first_parent KILLED | FAILED (failures=2)
+M03_already_present KILLED | FAILED (failures=1)
+M04_ref_moved SURVIVED | OK
+M05_shallow SURVIVED | OK
+M06_ref_prefix SURVIVED | OK
+M07_check_ref_format SURVIVED | OK
+M08_tree_match KILLED | FAILED (failures=1)
+M09_oid_regex KILLED | FAILED (failures=1)
+M10_object_type SURVIVED | OK
+M11_parent_order SURVIVED | OK
+M12_any_ancestry KILLED | FAILED (failures=1)
+M13_ancestor_err SURVIVED | OK
