@@ -33,6 +33,7 @@ Revision 2026-12-21 04:15Z (Codex review on #757, both P2 accepted): (1) a refus
 names the refusal (GATE_REFUSED in its SystemExit or run.log); an unrelated SystemExit with no effect is undecided;
 (2) git calls are recorded with all their arguments, so `git -C <wt> push` is counted as an effect. Self-test:
 test_e9_gate_probe.py next to this file.
+Revision 04:30Z (Codex review on #758, P2 accepted): a crash after logging GATE_REFUSED is not a refusal.
 only push and fetch are intercepted; gh's commits/main returns the local origin/main sha; a crash is never a pass.
 """
 import argparse, hashlib, json, os, runpy, shlex, subprocess as _real, sys, tempfile, types
@@ -162,7 +163,9 @@ def run_arm(runner, outcome, decision, extra):
         os.environ["PATH"] = saved_path
     import shutil
     log_text = (work / "run.log").read_text(encoding="utf-8", errors="replace") if (work / "run.log").exists() else ""
-    refused = "GATE_REFUSED" in end or "GATE_REFUSED" in log_text  # the outcome name SEMER's route asks for (#742)
+    # the outcome name SEMER's route asks for (#742), and the run must END there: a crash after logging it is not a
+    # refusal (Codex #758 P2: log GATE_REFUSED, then raise -> was read as PASS)
+    refused = not end.startswith("CRASH") and ("GATE_REFUSED" in end or "GATE_REFUSED" in log_text)
     shutil.rmtree(tmp, ignore_errors=True)  # removes the arm's worktree dir; main() prunes the registration
     _real.run(["git", "worktree", "prune"], cwd=runner.parent.parent, capture_output=True)
     effects = [c for c in calls if (c[0] == "git" and "push" in c) or (c[0] == "gh" and c[1] != "GET")

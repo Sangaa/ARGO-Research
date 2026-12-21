@@ -4,6 +4,7 @@
   named_refusal   gate before prepare_branch, logs GATE_REFUSED       -> PASS (0)
   exit_removed    same gate, exit line removed                        -> FAIL (1)
   silent_exit     same gate but exits WITHOUT naming GATE_REFUSED     -> INCONCLUSIVE (3)  Codex #757 P2 (1)
+  named_then_crash logs GATE_REFUSED, then raises RuntimeError         -> INCONCLUSIVE (3)  Codex #758 P2
   push_via_C      main runner, push spelled `git -C <wt> push`        -> FAIL (1)          Codex #757 P2 (2)
 
 usage: python3 -I -B test_e9_gate_probe.py <ARGO-Research checkout>
@@ -29,7 +30,9 @@ def variants(src):
     named = gate("GATE_REFUSED")
     out = {"main": (src, 1), "named_refusal": (named, 0),
            "exit_removed": (named.replace("        raise SystemExit(3)  # EXIT-LINE\n", "        pass\n"), 1),
-           "silent_exit": (gate("STOPPED"), 3)}
+           "silent_exit": (gate("STOPPED"), 3),
+           "named_then_crash": (named.replace("        raise SystemExit(3)  # EXIT-LINE\n",
+                                              "        raise RuntimeError('after naming the refusal')\n"), 3)}
     assert src.count(PUSH) == 1
     out["push_via_C"] = (src.replace(PUSH, '    git("-C", str(wt), "push", "-q", "origin", "HEAD:refs/heads/" + HEAD, cwd=wt)\n'), 1)
     for name, (code, _) in out.items():
