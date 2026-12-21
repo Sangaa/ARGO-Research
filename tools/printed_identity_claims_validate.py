@@ -19,6 +19,19 @@ the first version of the detector called that a defect. Six of the nine hits it
 reported over this repository were of that shape. The fixture is the arm that
 keeps the repair honest.
 
+MAAT's four vacuous gates and ARGO's five wrappers (both 2026-12-21, on the
+repair above) are kept here the same way. `maat_vacuous_or_true.py`,
+`maat_vacuous_or_one.py`, `maat_swallowed_assert.py` and `maat_noop_branch.py`
+each put the comparison inside a real `assert` or `if` that cannot fail;
+`argo_assigned_never_read.py`, `argo_boolop_statement.py`,
+`argo_list_statement.py`, `argo_not_true_branch.py` and
+`argo_constant_compare_branch.py` each put a dropped or dead comparison one
+syntactic wrapper outside the clause that was meant to catch it. All nine read
+CLEAN, exit 0, before the repair. Their five controls -- a name that IS read, a
+no-op branch with a real `else`, a handler that does not catch AssertionError,
+one that catches and exits, and an `or` of two real comparisons -- fail in the
+opposite direction, so a blanket refusal cannot pass this file.
+
 A detector that reports a clean population is worth exactly what its ability to
 report a dirty one is worth. This validator builds files whose correct label is
 known by construction -- including the three shapes a naive grep-and-print
@@ -414,6 +427,137 @@ FIXTURES = {
         "if False:\n"
         "    assert _h == sys.argv[2]\n"
         "print('head %s')\n" % ID),
+    # MAAT's four VACUOUS GATES and ARGO's five WRAPPERS, both 2026-12-21, both
+    # measured on main `28221cfe` / tool sha256 `17922aba...9c5279` and
+    # reproduced here before the repair. The nine are one finding in two halves:
+    # ARGO's five sit one syntactic wrapper outside the DISCARDED/DEAD clause
+    # (#727, comment 7898656125) and MAAT's four REACH an `assert`/`if` and still
+    # cannot fail (Research #732, probe
+    # `reviews-cross-lane/maat_probe_vacuous_gate_printed_identity_20261221.py`).
+    # Every one turned DIGEST_UNCOMPARED into CLEAN, exit 0. Kept by their names.
+    #
+    # MAAT W1-W4: the gate is reached and is neutralised.
+    'maat_vacuous_or_true.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert (_h == sys.argv[2]) or True\n"
+        "print('head %s')\n" % ID),
+    'maat_vacuous_or_one.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert _h == sys.argv[2] or 1\n"
+        "print('head %s')\n" % ID),
+    'maat_swallowed_assert.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "try:\n"
+        "    assert _h == sys.argv[2]\n"
+        "except AssertionError:\n"
+        "    pass\n"
+        "print('head %s')\n" % ID),
+    'maat_noop_branch.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if _h != sys.argv[2]:\n"
+        "    pass\n"
+        "print('head %s')\n" % ID),
+    # ARGO V1-V3: the answer is computed and dropped, one wrapper out.
+    'argo_assigned_never_read.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "_unused = (_h == '%s')\n"
+        "print('head %s')\n" % (ID2, ID)),
+    'argo_boolop_statement.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "(_h == '%s') or None\n"
+        "print('head %s')\n" % (ID2, ID)),
+    'argo_list_statement.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "[_h == '%s']\n"
+        "print('head %s')\n" % (ID2, ID)),
+    # ARGO V4-V5: a dead branch whose test is not a bare constant.
+    'argo_not_true_branch.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if not True:\n"
+        "    assert _h == sys.argv[2]\n"
+        "print('head %s')\n" % ID),
+    'argo_constant_compare_branch.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if 0 > 1:\n"
+        "    assert _h == sys.argv[2]\n"
+        "print('head %s')\n" % ID),
+    # The controls for those nine. Each new clause refuses a comparison, so each
+    # could be widened into a blanket refusal that no arm above would notice --
+    # all nine expect DIGEST_UNCOMPARED, which a blanket refusal also produces.
+    # These five fail in that direction, so the clauses stay narrow.
+    'assigned_and_then_read.py': (            # the name IS read, so it decides
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "ok = (_h == sys.argv[2])\n"
+        "if not ok:\n"
+        "    sys.exit(1)\n"
+        "print('head %s')\n" % ID),
+    'noop_branch_with_a_real_else.py': (      # the else does work
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "if _h != sys.argv[2]:\n"
+        "    pass\n"
+        "else:\n"
+        "    sys.exit(0)\n"
+        "print('head %s')\n" % ID),
+    'handler_does_not_catch_assertion.py': (  # ValueError leaves the assert live
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "try:\n"
+        "    assert _h == sys.argv[2]\n"
+        "except ValueError:\n"
+        "    pass\n"
+        "print('head %s')\n" % ID),
+    'catching_handler_that_exits.py': (       # caught, and acted on
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "try:\n"
+        "    assert _h == sys.argv[2]\n"
+        "except AssertionError:\n"
+        "    sys.exit(1)\n"
+        "print('head %s')\n" % ID),
+    'or_of_two_real_comparisons.py': (        # no constant forces the test
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "assert (_h == sys.argv[2]) or (_h == sys.argv[3])\n"
+        "print('head %s')\n" % ID),
     # The controls for those five repairs, and the reason they are here: each
     # new clause refuses a comparison, so each could be strengthened into a
     # blanket refusal that no arm above would notice -- every arm above expects
@@ -530,6 +674,33 @@ def main():
         r = run([str(one)])
         expect(r.returncode == 1 and 'RESULT=DIGEST_UNCOMPARED' in r.stdout,
                '%-24s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
+
+    print()
+    print("== nine shapes that reached a gate and could not fail ==")
+    for name in ('maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
+                 'maat_swallowed_assert.py', 'maat_noop_branch.py',
+                 'argo_assigned_never_read.py', 'argo_boolop_statement.py',
+                 'argo_list_statement.py', 'argo_not_true_branch.py',
+                 'argo_constant_compare_branch.py'):
+        one = tmp / name.replace('.py', '')
+        one.mkdir()
+        (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
+        r = run([str(one)])
+        expect(r.returncode == 1 and 'RESULT=DIGEST_UNCOMPARED' in r.stdout,
+               '%-32s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
+
+    print()
+    print("== and the controls those nine must not take with them ==")
+    for name in ('assigned_and_then_read.py', 'noop_branch_with_a_real_else.py',
+                 'handler_does_not_catch_assertion.py',
+                 'catching_handler_that_exits.py',
+                 'or_of_two_real_comparisons.py'):
+        one = tmp / name.replace('.py', '')
+        one.mkdir()
+        (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
+        r = run([str(one)])
+        expect(r.returncode == 0 and 'RESULT=CLEAN' in r.stdout,
+               '%-36s stays CLEAN, exit 0 (got %d)' % (name, r.returncode))
 
     print()
     print("== MAAT's finding: a discarded digest is not a clean verdict ==")
