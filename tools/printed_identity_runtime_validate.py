@@ -342,6 +342,33 @@ def main():
         print('note  this filesystem does not make symlinks, so the arm did not run')
 
     print()
+    print('== a certificate that reads only a prefix is not accused ==')
+    pre = tmp / 'prefix'
+    pre.mkdir()
+    (pre / 'subject.bin').write_bytes(b'PREFIXtail-ignored\n')
+    prefixcert = pre / 'prefixcert.py'
+    prefixcert.write_text(
+        'import hashlib, sys\n'
+        "with open(sys.argv[1], 'rb') as fh:\n"
+        '    _h = hashlib.sha1(fh.read(6)).hexdigest()\n'
+        "print('MEASURED at head %s' % _h)\n", encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(prefixcert),
+                        '--subject', str(pre / 'subject.bin'), '--',
+                        str(pre / 'subject.bin')],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 0 and 'RESULT=CHECKED' in r.stdout,
+           'a correct certificate reading a 6-byte prefix is CHECKED, not '
+           'accused (got %d)' % r.returncode)
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(prefixcert),
+                        '--subject', str(pre / 'subject.bin'),
+                        '--perturb-offset', '9999', '--',
+                        str(pre / 'subject.bin')],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 2 and 'past the end' in r.stdout,
+           'an offset past the end of the file is UNVERIFIED (got %d)'
+           % r.returncode)
+
+    print()
     print('== the copied subject does not stay on disk ==')
     tdir = pathlib.Path(tempfile.gettempdir())
     before = set(q.name for q in tdir.iterdir())
@@ -433,14 +460,18 @@ def main():
 
     print()
     print('== an inert perturbation is not an arm ==')
-    anchor = "        fh.write(b'\\n# behaviour-neutral byte added by printed_identity_runtime\\n')"
+    anchor = ("    data[offset] ^= 0xFF\n"
+              "    copy_target.write_bytes(bytes(data) +\n"
+              "                            b'\\n# byte added by printed_identity_runtime\\n')")
     if source.count(anchor + '\n') != 1:
         missing.append('inert_perturbation')
         print('FAIL  the perturbation write is not in the subject exactly once')
     else:
         inert = tmp / 'mutant_inert.py'
-        inert.write_text(source.replace(anchor + '\n', "        fh.write(b'')\n", 1),
-                         encoding='utf-8')
+        inert.write_text(
+            source.replace(anchor + '\n',
+                           '    copy_target.write_bytes(bytes(data))\n', 1),
+            encoding='utf-8')
         for fixture in ('maat_f1', 'working_exit_gate'):
             r = run_subject(inert, bed / ('%s.py' % fixture), bed / 'subject.bin',
                             [str(bed / 'subject.bin'), PIN.get(fixture, ID)])

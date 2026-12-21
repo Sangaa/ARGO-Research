@@ -107,7 +107,7 @@ temporary directory and its verdicts compared with the in-tree subject's. A
 mutant measured in a layout where the baseline does not reproduce measures the
 layout.
 
-## Six findings the Codex reviewer made on #778, all real, all repaired
+## Seven findings the Codex reviewer made on #778, all real, all repaired
 
 Reproduced before either was accepted; both reproductions are in the log.
 
@@ -163,19 +163,34 @@ Reproduced before either was accepted; both reproductions are in the log.
    timeout. Removed on every exit path now, UNVERIFIED and timeout included, and
    two completed runs leaving nothing behind is an assertion in the validator.
 
+### His fourth round
+
+7. **A false ALARM on a certificate that reads a prefix.** The perturbation only
+   APPENDED a marker, so a certificate publishing `sha1(fh.read(6))` had every
+   byte it reads left untouched and came back `IDENTITY_UNCHECKED` exit 1. In
+   his words, and this is the sentence worth keeping: *the whole-file digest
+   establishes that the file changed, not that the certificate's input changed.*
+   A byte inside the file is now flipped as well, at offset 0 because every read
+   of any prefix covers it, with `--perturb-offset` to move it. The remaining
+   limit is named: a certificate reading a middle slice that skips byte 0, whose
+   caller does not move the offset, is still outside this tool.
+
 Both are arms by name, `codex_stderr_identity` and the three directory
-assertions, plus the symlink and the leak. The validator is now 14 constructed certificates and 6 weakened
+assertions, plus the symlink, the leak, the prefix and the offset past the end. The validator is now 14 constructed certificates and 6 weakened
 guards, `RESULT=VALIDATED`.
 
 The pattern across his findings is one thing: I measured the channel I happened
 to be looking at — the first token, the stdout stream, a file I picked, a path I
-resolved, a directory I created — instead of the thing being claimed. That is
-the same error the tool was written to catch, committed repeatedly inside the
-tool. Four of the six are false alarms or false passes about WHICH bytes or
-WHICH stream, which says the hard part of a behavioural instrument is not the
-measurement, it is establishing that the measurement touched the subject.
+resolved, a byte range I appended past, a directory I created — instead of the
+thing being claimed. That is the same error the tool was written to catch,
+committed repeatedly inside the tool. Five of the seven are false alarms or
+false passes about WHICH bytes or WHICH stream, and not one touched the
+before-and-after comparison. So the hard part of a behavioural instrument is not
+the differential: it is establishing that the perturbation reached the subject
+and that the answer was read off the whole channel. The Library card was revised
+the same cycle to say that, because the first version of it did not.
 
-The most serious of the six is the first: a tool written to
+The most serious of the seven is the first: a tool written to
 answer a false pass shipped with a false pass of its own, on the very shape it
 was written for, and a reviewer found it rather than its own controls.
 

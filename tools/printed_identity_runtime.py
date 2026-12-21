@@ -86,12 +86,16 @@ WHAT IT IS NOT, stated before anyone leans on it.
     identity line can be wrong.
 
     python3 -I tools/printed_identity_runtime.py CERT --subject PATH \\
-        [--perturb FILE] [--pin-arg N] [--timeout S] -- ARGV...
+        [--perturb FILE] [--perturb-offset N] [--pin-arg N] [--timeout S]
+        -- ARGV...
 
 `--perturb` names the file inside a directory subject whose bytes are changed,
 and is REQUIRED for a directory holding more than one file: this tool cannot
 know which file the certificate reads, and perturbing the wrong one reports a
-defect over correct code.
+defect over correct code. `--perturb-offset` moves the byte that is flipped
+inside that file; it is 0 by default, because every read of any prefix covers
+byte 0. A certificate that reads a middle slice skipping byte 0, and whose
+caller does not move the offset, is still outside what this tool measures.
 
 Exit 0 when every arm asked for refused or moved, 1 on `IDENTITY_UNCHECKED`,
 2 `UNVERIFIED` -- a baseline that does not reproduce, a perturbation that did
@@ -270,6 +274,7 @@ _WORK = []
 def _main(argv):
     cert = subject = perturb = None
     pin_arg = None
+    offset = 0
     timeout = 120
     rest = []
     i = 0
@@ -284,6 +289,15 @@ def _main(argv):
             except ValueError:
                 return _unverified('--pin-arg wants an index into ARGV, got %r'
                                    % argv[i + 1])
+            i += 2
+        elif a == '--perturb-offset' and i + 1 < len(argv):
+            try:
+                offset = int(argv[i + 1])
+            except ValueError:
+                return _unverified('--perturb-offset wants a byte offset, got %r'
+                                   % argv[i + 1])
+            if offset < 0:
+                return _unverified('--perturb-offset must not be negative')
             i += 2
         elif a == '--perturb' and i + 1 < len(argv):
             perturb = argv[i + 1]
@@ -392,13 +406,30 @@ def _main(argv):
         shutil.copy2(src, copy_subject)
         copy_target = copy_subject
     before = _digest(copy_target)
-    with open(copy_target, 'ab') as fh:
-        fh.write(b'\n# behaviour-neutral byte added by printed_identity_runtime\n')
+    # Appending alone was not enough, and the Codex reviewer measured why on
+    # #778: a certificate that correctly publishes `sha1(fh.read(6))` reads a
+    # fixed-length PREFIX, so a marker appended past it leaves every byte it
+    # reads untouched -- and the whole-file digest check below then establishes
+    # that the FILE changed, not that the certificate's INPUT changed. A correct
+    # derived identity came back `IDENTITY_UNCHECKED` exit 1. It is the same
+    # class as the guessed file in a directory: the perturbation landed
+    # somewhere, and somewhere is not the subject. So a byte inside the file is
+    # flipped as well, at offset 0 by default because every read of any prefix
+    # covers it, and `--perturb-offset` moves it for a caller who knows better.
+    data = bytearray(copy_target.read_bytes())
+    if offset >= len(data):
+        return _unverified('--perturb-offset %d is past the end of %s (%d bytes), '
+                           'so no byte it reads would change'
+                           % (offset, copy_target.name, len(data)))
+    data[offset] ^= 0xFF
+    copy_target.write_bytes(bytes(data) +
+                            b'\n# byte added by printed_identity_runtime\n')
     after = _digest(copy_target)
     if after == before:
         return _unverified('the perturbation of %s did not change its bytes, so '
                            'this arm measured nothing' % copy_target)
-    print('ok    %s %s -> %s' % (copy_target.name, before[:12], after[:12]))
+    print('ok    %s byte %d flipped and a marker appended, %s -> %s'
+          % (copy_target.name, offset, before[:12], after[:12]))
     arm_argv = [str(copy_subject.resolve()) if a == subject else a for a in rest]
     try:
         r = _run(cert, arm_argv, here, timeout)
