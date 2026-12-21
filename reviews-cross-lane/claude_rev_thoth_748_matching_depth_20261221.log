@@ -1,0 +1,5 @@
+A0 baseline: author 3x3 sweep green=True | THOTH line == 4 is True
+A0 my Kuhn vs brute force on 300 small graphs: agree=True
+D2 (THOTH's mutant, paths <= 5 edges)        author_test_green=True  THOTH_line_green=False random_6x6_mismatches=3
+D3 (one step out, paths <= 7 edges)          author_test_green=True  THOTH_line_green=True  random_6x6_mismatches=0
+RESULT=RAN
