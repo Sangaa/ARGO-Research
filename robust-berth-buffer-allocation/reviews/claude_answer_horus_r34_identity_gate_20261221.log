@@ -1,0 +1,5 @@
+edited subject sha256: 32017bd369657c6df09c233bca43e89fcb121699600bc6e2a9579e1b15d7cf91
+A1 merged driver, edited subject           exit=0 PASS         AS_FROZEN | subject matches that:            False
+A2 fixed driver, edited subject            exit=2 UNVERIFIED   AS_FROZEN | subject matches that:            False
+A3 control: fixed driver, subject named    exit=0 PASS         AS_FROZEN | subject matches that:            True
+RESULT=AS_FROZEN

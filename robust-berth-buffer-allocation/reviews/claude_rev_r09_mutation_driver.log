@@ -6,7 +6,7 @@ expected R09 certificate sha256: e182a7c599a1efef30a99566653228c0163295fa41919e6
 subject matches that:            True
 
 BASELINE -- unmutated, same layout, scored before anything is weakened
-  $ /usr/local/bin/python3 -I /tmp/claude-0/-home-claude/ee8fabfb-2b50-5c86-8a7f-daa564f2bbe5/scratchpad/r09/robust-berth-buffer-allocation/R09/probe.py
+  $ python3 -I probe.py
     C1 disagreements among four computations: 0
     C2 worst case != formula at (A,B): 0
     K1 drop -a_i, instances that disagree: 153378
@@ -17,7 +17,7 @@ BASELINE -- unmutated, same layout, scored before anything is weakened
 
 M1 (r01_recursion) -- the reference recursion loses the idle gap
      'max(a[i], d - g[i])' -> 'max(a[i], d)'
-  $ /usr/local/bin/python3 -I <tmp>/probe_M1.py
+  $ python3 -I probe_M1.py
     C1 disagreements among four computations: 163680
     C2 worst case != formula at (A,B): 4944
     K1 drop -a_i, instances that disagree: 172104
@@ -29,7 +29,7 @@ M1 (r01_recursion) -- the reference recursion loses the idle gap
 
 M2 (lindley_chain) -- the Lindley chain loses its reflecting barrier
      'v = max(v + x, 0)' -> 'v = v + x'
-  $ /usr/local/bin/python3 -I <tmp>/probe_M2.py
+  $ python3 -I probe_M2.py
     C1 disagreements among four computations: 111408
     C2 worst case != formula at (A,B): 0
     K1 drop -a_i, instances that disagree: 169470
@@ -41,7 +41,7 @@ M2 (lindley_chain) -- the Lindley chain loses its reflecting barrier
 
 M3 (eq16_closed) -- Eq. (16)'s partial-sum difference becomes a sum
      's[i] - s[k]' -> 's[i] + s[k]'
-  $ /usr/local/bin/python3 -I <tmp>/probe_M3.py
+  $ python3 -I probe_M3.py
     C1 disagreements among four computations: 181218
     C2 worst case != formula at (A,B): 0
     K1 drop -a_i, instances that disagree: 153378
@@ -53,7 +53,7 @@ M3 (eq16_closed) -- Eq. (16)'s partial-sum difference becomes a sum
 
 M4 (r01_unrolled) -- R01's closed form sums the gaps from k
      'sum(g[k + 1:i + 1])' -> 'sum(g[k:i + 1])'
-  $ /usr/local/bin/python3 -I <tmp>/probe_M4.py
+  $ python3 -I probe_M4.py
     C1 disagreements among four computations: 101871
     C2 worst case != formula at (A,B): 3204
     K1 drop -a_i, instances that disagree: 153378
@@ -65,7 +65,7 @@ M4 (r01_unrolled) -- R01's closed form sums the gaps from k
 
 M5 (lindley_chain) -- control K1 is made INERT, leaving C1 and C2 untouched
      '(0 if drop_a else a[i])' -> 'a[i]'
-  $ /usr/local/bin/python3 -I <tmp>/probe_M5.py
+  $ python3 -I probe_M5.py
     C1 disagreements among four computations: 0
     C2 worst case != formula at (A,B): 0
     K1 drop -a_i, instances that disagree: 0
