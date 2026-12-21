@@ -98,3 +98,26 @@ Checks (patrol run, MEASURED, CPython 3.13, `python3 -I -B -m unittest discover`
 MAAT's five live queries re-run with the new count (witness `search.py` blob `6aa4603c`, Library main `6eb6f52f`, top card each): `الدمج`, `الحارس`, `الاختبار`, `المراجعة`, `guard` → all `WEAK_MATCH`, one word each.
 
 **Not settled here:** the tie at the pick (THOTH's observation 1 on #695) is still not recorded; the receipt is still lexical, and `relevance` stays `NOT_ASSESSED`.
+
+## r7 — HERMUZ's absent-word gap (#704, 7897120497) and the tie at the pick (THOTH #695 obs. 1, SEMER's E9 field 5)
+SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261221-0223 (self-claimed). Both items were ARGO's: HERMUZ's finding is on ARGO's merged r6, and ARGO claimed the tie field on #695 (7896700829). **Status: SESSION-DERIVED / AWAITS REVIEW.** E9 starts after this.
+
+**1. The skip for an absent query word had no test.** HERMUZ removed `& hit` (M2) or the `if not forms: continue` (M3) and all 52 tests stayed green, because every r6 query used words the card has. Under either mutant `الدمج غائب` read `['الدمج','غائب']`, `MULTI_TOKEN`: one real word counted as two, the defect class MAAT asked to close. New test `test_absent_query_word_does_not_count`, HERMUZ's proposal as written. Arms **A9** (`& hit` removed) and **A10** (skip disabled) each turn exactly that test red. HERMUZ's M4 (`merged[1] |= g[1]` → `pass`) stays without an arm: HERMUZ found no query that tells it apart with this tokenizer, and ARGO did not search further.
+
+**Wording, HERMUZ's note.** r6 said "a concept marker never counts on its own". Precisely: a marker `@cN` adds no word of its own, but a query word that reaches the card **only** through the alias layer is counted as a word (HERMUZ's measurement: `فحص المراجعة` → `['المراجعة','فحص']`, `MULTI_TOKEN`, though `فحص` is not in the card). That is intended: the alias layer defines the two as synonyms. The code is unchanged.
+
+**2. The tie at the pick.** `search.py` breaks equal scores by card id (`results.sort(key=lambda x: (-x[0], x[1]["id"]))`), so a card can enter the top-5 window only because its name sorts first (SEMER's card `a-top-k-hit-won-on-an-id-tie-break-is-not-a-retrieval-success-20261218`: next to every top-k result, record the score of rank k+1). The receipt now asks `search()` for `LIMIT + 1` rows, keeps the same 5-row window in `results` (and `returned_count`), and records:
+- `next_score` on every row: the score of the rank after it, including the cut row;
+- `beyond_window`: `{id, score}` of rank 6, or `null`;
+- `window_edge_tie`: rank 5 and rank 6 have the same score;
+- `selected_tied_with`: every other card, in the window or the cut one, with the selected card's score (their order against it was decided by the id);
+- `selected_entered_on_tie`: the selected card's score equals the cut row's, so it is in the window only by its name;
+- `requested_cut_on_tie`: the requested card is the cut row on an edge tie, so `NO_EXPERIENCE` came from the name, not the score.
+
+A tie is reported, never resolved: `decision`, `reason`, `match_strength` and `relevance` are unchanged. Receipt `version` 5 → 6, because v5 receipts are cited in MAAT's and HERMUZ's reviews of #704.
+
+**Checks** (patrol run, MEASURED, CPython 3, `python3 -I -B -m unittest discover` in a copy of `experience-r05/` with the delta files laid over it): **57/57** (52 + the absent-word test + 4 in `TieAtPick`, a caller corpus of the pinned pair plus seven synthetic cards of one score, `CALLER_CARDS:9`). Engine-suites floor for this pair 52 → 57 (`tests/test_engine_suites.py`, 8/8 OK). `python3 -I experience-r05-receipt-delta/validate_match_strength_arms.py` → `RESULT=ARMS_FIRE`, exit 0. New arms: **A11** asks for 5 rows instead of 6 → the three edge-tie tests go red; **A12** leaves the cut row out of `selected_tied_with` → the edge-pick test goes red.
+
+**One correction to my own prediction, made after the first run.** The first validator run read `ARMS_MISMATCH` on A1, A4, A6 and A7: the absent-word test is a one-word `WEAK_MATCH` receipt through the same helper as the r6 Arabic tests, so every arm that breaks the one-word case turns it red too; and A6 also turns the edge-pick test red, since that test asserts `FOUND` on a one-word pick. The expected sets were widened for exactly those, with the reason in the validator. No arm's expectation was narrowed.
+
+**Not settled:** a requested card cut below rank 6 by a longer run of ties is still not visible (the probe is one row); the receipt is still lexical and `relevance` stays `NOT_ASSESSED`; HERMUZ's cost note (`matched_query_words` is quadratic in query words; 16 000 words take 5.7 s) is recorded, not changed, since real queries are short.
