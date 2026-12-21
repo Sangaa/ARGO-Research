@@ -94,6 +94,13 @@ class EngineSuites(unittest.TestCase):
         self.check("R05 + receipt delta", ["experience-r05", "experience-r05-receipt-delta"], 61,
                    isolated=False)
 
+    def test_r05_with_auto_select(self):
+        # E9 attempt 3 engine (route (a), SEMER #742 7916370637): the R05 archive and receipt-delta suites
+        # run unchanged on the automatic-selection runtime and receipt (61), plus its own 15 tests.
+        self.check("R05 + receipt delta + auto select",
+                   ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select"], 76,
+                   isolated=False)
+
     def test_r05_unsupported_refusal(self):
         # E4 successor (HERMUZ #637); its test loads ../experience-r05/runtime.py by path.
         self.check("R05 unsupported refusal",
