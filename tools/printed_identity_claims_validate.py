@@ -441,6 +441,27 @@ FIXTURES = {
         "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
         "print('bound', _h == sys.argv[2])\n"
         "print('head %s')\n" % ID),
+    # HORUS's two shapes, R33 review of #703, 2026-12-21: the literal gate read
+    # "no data-bearing constructor seen" as "every digest is literal", so a file
+    # that CONSUMES a digest under a constructor spelling the tool does not know
+    # was exempted as provenance, exit 0, over a printed head bound to nothing.
+    # Both read their subject with `io.FileIO`, which `SUBJECT_TOKENS` does not
+    # name, so the token list could not catch them either. Kept as arms under
+    # his names; his probe
+    # `reviews-cross-lane/horus_r33_probe_703_literal_gate.py` is the source.
+    'horus_file_digest_spelling.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib, io, sys\n"
+        "print('built at revision %s')\n"
+        "fh = io.FileIO(sys.argv[1])\n"
+        "h = hashlib.file_digest(fh, 'sha256').hexdigest()\n" % ID),
+    'horus_aliased_constructor.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib, io, sys\n"
+        "print('built at revision %s')\n"
+        "fh = io.FileIO(sys.argv[1])\n"
+        "H = hashlib.sha256\n"
+        "h = H(fh.readall()).hexdigest()\n" % ID),
     'no_identity.py': (
         'NO_ID',
         "print('a verdict with nothing pinned to it')\n"),
