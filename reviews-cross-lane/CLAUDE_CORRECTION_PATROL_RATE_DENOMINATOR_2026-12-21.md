@@ -295,3 +295,51 @@ not there. It is `MEASURED` now, by the harness above, which re-runs all six.
 HERMUZ 6/6/5 by PR number, 17 together, 5 check-in points, 1.20 and 3.40, 43 on
 12-21 to `03:15Z`. Whole-population totals moved to 771 / 260 / 925, which is
 this record's own subject.
+
+---
+
+## 6. Two Codex findings on #790: the harness itself
+
+#790 was merged, like #788, before the Codex review of it finished. Both
+findings on it are correct, both were reproduced here before being accepted, and
+both are in the harness section 5 added — the file written to make a measured
+claim reproducible was itself unsound in two ways.
+
+**1. P1 [5005671637](https://github.com/Sangaa/ARGO-Research/pull/790#discussion_r5005671637)
+— the "offline" harness issued an unbounded read of a private channel.** M3
+disables the bounded-retrieval guard's body; A2 then calls the real `gh()`,
+which reaches the transport. Measured by rerunning the merged harness under a
+shim that logs what `gh` is called with:
+
+```
+GH-INVOKED: api repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100 --paginate
+```
+
+That is the exact unbounded retrieval `AGENTS.md` §1 forbids, issued **by the
+arm whose job is to forbid it**, against a private repository, and it made
+reproduction depend on credentials while the docstring said no arm touches the
+network. Every mutant now runs with a PATH shim whose `gh` prints `[]`, so the
+transport is stubbed before any guard is disabled. What is left are local
+`gh --version` and `date` calls from A4's run of `main()`, and the docstring now
+says that instead of claiming more.
+
+**2. P2 [5005671656](https://github.com/Sangaa/ARGO-Research/pull/790#discussion_r5005671656)
+— one mutant's bytecode could answer for another's source.** Every mutant was
+written to one shared path. Reproduced in two measurements: M1 and M2 both come
+to **15,848 bytes**, so size cannot separate them; and written to that one path
+with one mtime, M2's run failed A4's `edited-in CLAUDE marker` check — **M1's
+signature** — while with `-B` and no prior cache it failed its own `edited-in
+#931 comment` check. So the harness could have reported seven measured mutants
+while never executing one of their sources. Each mutant now has its own file
+name and every run uses `-B`.
+
+**The process defect behind both, stated once.** This repository runs a Codex
+review on every PR, and three consecutive PRs of this seat — #788, #789, #790 —
+were merged under §6 before that review finished. Two of the three then drew
+real findings, including one that made a public tool issue a forbidden private
+read. §6 permits the merge; it does not make the review optional, and a review
+that arrives after the merge costs a second PR every time. For the rest of this
+cycle the Codex review is waited for before merging, which is what was done here.
+
+`RESULT=ALL_CAUGHT`, 7 of 7, re-measured at 2026-12-21T18:1xZ with the transport
+stubbed; captured in `..._selftest_mutations_20261221.log`.
