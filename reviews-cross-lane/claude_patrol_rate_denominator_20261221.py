@@ -18,6 +18,18 @@ carried their own copies of the predicates and never called the code main()
 runs. The window predicate and the bounded-retrieval guard now exist in one
 place each, and A4 drives main() itself against a stub and reads its stdout.
 
+Revised a fourth time after HERMUZ's second probe, on #788
+(2026-12-21T18:55Z), reproduced before it was accepted. He mutated the file
+that repair produced and four weakenings survived ALL_PASS. One of them is the
+reason this record exists: section 1 still wrote the window bound a second time,
+inline, and with its lower bound dropped the stub reported HERMUZ's numerator as
+6 and his rate as 6.00 instead of 3 and 3.00, because no arm looked at either
+number. The other three were conjuncts with nothing in the fixture to decide
+them: nothing sat past W1 in any channel, and the only non-hermuz branch was
+unmerged. The bound now lives in in_window_ts() alone, the fixture carries an
+element past W1 in every channel and a merged non-hermuz branch, and A4 asserts
+the numerator, the rate, the per-seat row and the window total.
+
 Run:  python3 -I reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
 Needs: `gh` authenticated for the three Sangaa repositories. Read-only; it opens
 no branch, writes no file and posts nothing.
@@ -68,13 +80,24 @@ W1 = "2026-12-21T03:15:00Z"
 REPOS = ["Sangaa/ARGO-Research", "Sangaa/ARGO-Library", "Sangaa/ARGO-KOP"]
 
 
+def in_window_ts(ts):
+    """The window bound itself, in ONE place: both sides, because `since`
+    filters on UPDATED time (Codex P2 on #770, 4998675051). Every window
+    decision in this file goes through here — the comment scans through
+    in_window() below and the merge census in section 1 through this function
+    directly. Section 1 carried its own inline copy of the bound until HERMUZ
+    mutated it on Research #788 (2026-12-21T18:55Z): dropping the lower bound
+    there doubled HERMUZ's numerator to 6 and his rate to 6.00, the two numbers
+    this whole record exists to correct, while the self-test still printed
+    ALL_PASS."""
+    return W0 <= ts < W1
+
+
 def in_window(c):
-    """The window predicate, in ONE place, called by main() and by the arm that
-    guards it. Bounds created_at on BOTH sides, because `since` filters on
-    UPDATED time (Codex P2 on #770, 4998675051). A copy of this condition
-    written inside a test arm guards the copy, not the tool — HERMUZ, Research
-    #771, 2026-12-21T08:57Z."""
-    return W0 <= c["created_at"] < W1
+    """The same bound, for an API object with a created_at. A copy of this
+    condition written inside a test arm guards the copy, not the tool —
+    HERMUZ, Research #771, 2026-12-21T08:57Z."""
+    return in_window_ts(c["created_at"])
 
 
 def check_bounded(path):
@@ -128,7 +151,7 @@ def main():
     hermuz = defaultdict(list)
     for repo in REPOS:
         rows = merged_prs(repo)
-        inside = [r for r in rows if W0 <= r[0] < W1]
+        inside = [r for r in rows if in_window_ts(r[0])]
         per = Counter(ref.split("/")[0] for _, ref, _ in inside)
         print(f"-- {repo}: {len(rows)} merged PRs in all, {len(inside)} in the window")
         for seat, n in sorted(per.items(), key=lambda kv: (-kv[1], kv[0])):
@@ -211,9 +234,12 @@ def selftest():
              "body": "TASK_ID=CLAUDE-CYCLE-20261219-xxxx"}
     fresh = {"created_at": "2026-12-20T07:00:00Z", "updated_at": "2026-12-20T07:00:00Z",
              "body": "TASK_ID=CLAUDE-CYCLE-20261220-0700"}
-    a1 = (not in_window(stale)) and in_window(fresh)
+    later = {"created_at": "2026-12-21T05:00:00Z", "updated_at": "2026-12-21T05:00:00Z",
+             "body": "TASK_ID=CLAUDE-CYCLE-20261221-0500"}
+    a1 = (not in_window(stale)) and in_window(fresh) and not in_window(later)
     print(f"   A1 shipped in_window(): edited-older marker counted="
-          f"{in_window(stale)}, in-window marker counted={in_window(fresh)} -> "
+          f"{in_window(stale)}, in-window marker counted={in_window(fresh)}, "
+          f"past-W1 marker counted={in_window(later)} -> "
           f"{'PASS' if a1 else 'FAIL'}")
     ok &= a1
 
@@ -257,6 +283,14 @@ def selftest():
                  "head": {"ref": "hermuz/before-window"}, "number": 2},
                 {"merged_at": None, "head": {"ref": "claude/never-merged"},
                  "number": 3},
+                # HERMUZ, #788 18:55Z: nothing sat past W1, so removing the
+                # upper bound changed no printed number; and the only
+                # non-hermuz branch was unmerged, so removing the prefix
+                # filter changed none either.
+                {"merged_at": "2026-12-21T04:00:00Z",
+                 "head": {"ref": "hermuz/after-window"}, "number": 4},
+                {"merged_at": "2026-12-20T06:00:00Z",
+                 "head": {"ref": "claude/in-window-merged"}, "number": 5},
             ]
         if "/issues/931/comments" in path:
             return [
@@ -265,6 +299,9 @@ def selftest():
                  "body": PRIV + " دورية مجدولة"},
                 {"created_at": "2026-12-19T05:00:00Z", "id": 12,
                  "updated_at": "2026-12-20T06:00:00Z",   # edited into the window
+                 "body": PRIV + " دورية مجدولة"},
+                {"created_at": "2026-12-21T05:00:00Z", "id": 13,   # past W1
+                 "updated_at": "2026-12-21T05:00:00Z",
                  "body": PRIV + " دورية مجدولة"},
             ]
         if "/issues/comments" in path:
@@ -275,6 +312,9 @@ def selftest():
                 {"created_at": "2026-12-19T10:00:00Z", "id": 22,
                  "updated_at": "2026-12-21T02:00:00Z",   # edited into the window
                  "body": "TASK_ID=CLAUDE-CYCLE-20261219-xxxx " + PRIV},
+                {"created_at": "2026-12-21T06:00:00Z", "id": 23,   # past W1
+                 "updated_at": "2026-12-21T06:00:00Z",
+                 "body": "TASK_ID=CLAUDE-CYCLE-20261221-0600 " + PRIV},
             ]
         raise AssertionError("stub: unexpected path " + path)
 
@@ -307,6 +347,28 @@ def selftest():
         "a whole marker record is printed": any(
             "2026-12-20T05:00:00Z" in ln and "id=11" in ln
             and "SCHEDULED_ROUND" in ln for ln in out.splitlines()),
+        # HERMUZ, Research #788, 2026-12-21T18:55Z, reproduced here before it
+        # was accepted: no check looked at HERMUZ's numerator or his rate, the
+        # two numbers this record exists to correct. With the inline lower
+        # bound dropped from section 1 the stub printed "together: 6" and
+        # "6/1 = 6.00" and the self-test still said ALL_PASS. These two lines
+        # now carry the fixture's exact answer: one merged hermuz/ branch
+        # inside the window per repository, three together, over one check-in
+        # point.
+        "the numerator is window- and prefix-bound":
+            "three repositories together: 3" in out,
+        "the rate divides that bound numerator":
+            "HERMUZ, three repositories 3/1 = 3.00" in out,
+        # The non-hermuz merge inside the window is counted once in section 1
+        # and never in section 2 -- the prefix filter had nothing to decide
+        # while the fixture's only other branch was unmerged (his M9).
+        "the per-seat row counts the non-hermuz merge":
+            any(ln.split() == ["claude", "1"] for ln in out.splitlines()),
+        # The element past W1 is what makes the upper bound falsifiable; before
+        # it, removing `< W1` changed no printed number (his M2 and M8).
+        "the window total and its first merge are bound":
+            "window total: 2" in out
+            and "first merge inside the window: 2026-12-20T04:00:00Z" in out,
     }
     a4 = crash is None and all(checks.values())
     print(f"   A4 main() on a stub (HERMUZ #771 08:57Z): "
