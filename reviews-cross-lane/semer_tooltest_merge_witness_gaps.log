@@ -1,0 +1,4 @@
+M10_object_type: tested = tree OID of the merge: original=(2, 'UNVERIFIED') mutant=(0, 'MERGE_EFFECT_AND_TREE_MATCH')
+M06_ref_prefix: target = a tag ref: original=(2, 'UNVERIFIED') mutant=(0, 'MERGE_EFFECT_AND_TREE_MATCH')
+M11_parent_order: merge with parents [head, before]: original=(1, 'MISMATCH') mutant=(0, 'MERGE_EFFECT_AND_TREE_MATCH')
+M05_shallow: depth-2 clone: original=(2, 'UNVERIFIED') mutant=(0, 'MERGE_EFFECT_AND_TREE_MATCH')
