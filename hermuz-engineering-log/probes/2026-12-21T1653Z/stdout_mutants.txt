@@ -1,0 +1,21 @@
+$ python3 -I -B probe_785_mutants.py <worktree at 43792ab8751dd6726a7211f094798f742ab3da07>
+neutral                                in search_receipt       ran=75 unit=OK                           parity=OK
+auto: drop status                      in search_receipt       ran=75 unit=FAILED (failures=4)          parity=OK
+auto: drop strength                    in search_receipt       ran=75 unit=FAILED (failures=6)          parity=OK
+auto: take last                        in search_receipt       ran=75 unit=FAILED (failures=3)          parity=OK
+reason: NO_ELIGIBLE->NO_CANDIDATES     in search_receipt       ran=75 unit=FAILED (failures=3)          parity=OK
+tied: drop id!=                        in search_receipt       ran=75 unit=FAILED (failures=2)          parity=OK
+tied: drop score==                     in search_receipt       ran=75 unit=FAILED (failures=1)          parity=OK
+tied: drop status                      in search_receipt       ran=75 unit=FAILED (failures=1)          parity=OK
+tied: drop strength                    in search_receipt       ran=75 unit=OK                           parity=OK
+requested_id := selected               in search_receipt       ran=75 unit=FAILED (failures=2)          parity=OK
+selection on named too                 in search_receipt       ran=75 unit=FAILED (failures=5, errors=24) parity=FAILED (errors=1)
+runtime: drop type check               in _commit_experience   ran=75 unit=FAILED (errors=3)            parity=OK
+runtime: drop strip check              in _commit_experience   ran=75 unit=FAILED (failures=2)          parity=OK
+runtime: blank=auto                    in _commit_experience   ran=75 unit=FAILED (failures=4)          parity=OK
+child: drop card key                   in complete             ran=75 unit=FAILED (errors=1)            parity=FAILED (failures=1)
+exit=0
+
+$ python3 -I -B probe_785_selection_nocrash.py <same>
+selection on named (no crash)          in search_receipt       ran=75 unit=FAILED (failures=2)          parity=FAILED (failures=2)
+exit=0
