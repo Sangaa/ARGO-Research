@@ -8,7 +8,7 @@ import shutil, subprocess, sys, re, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 SRC = (R/'experience-r05-receipt-delta/library_search_receipt.py').read_text()
-EXPECTED_RAN = 57  # r7: 52 + 1 absent-word test + 4 TieAtPick
+EXPECTED_RAN = 61  # r7: 52 + 1 absent-word test + 4 TieAtPick; r8: + 2 TieAtPick + 2 TieAtPickMixedScores
 ONE = 'test_one_token_found_is_weak_and_relevance_unassessed'
 AR1 = 'test_one_word_with_article_is_weak'
 AR2 = 'test_two_words_with_article_are_multi'
@@ -22,6 +22,11 @@ AR_WEAK = {AR1, AR3, AR4, AR5, ABS}
 T_CUT = 'test_window_keeps_five_and_names_the_cut_row'
 T_EDGE = 'test_pick_at_the_edge_entered_on_a_tie'
 T_REQ = 'test_requested_card_cut_by_the_tie_is_named'
+# r8 (THOTH #724, HERMUZ 7898127504)
+T_REQ7 = 'test_requested_seventh_card_cut_by_the_same_tie_is_named'
+T_IN = 'test_requested_card_inside_the_window_is_not_cut'
+M_TOP = 'test_clear_top_pick_above_a_tied_edge'
+M_SC = 'test_requested_card_cut_without_a_tie_is_not_a_tie_cut'
 EXPECT = {  # arm -> exact set of red tests
  'B0 baseline (unmutated)': set(),
  'A1 threshold 2->1': {ONE, 'test_repeated_token_counts_once'} | AR_WEAK,
@@ -35,8 +40,14 @@ EXPECT = {  # arm -> exact set of red tests
  'A8 no folding of words': {AR4, AR5},
  'A9 absent word kept (no & hit)': {ABS},
  'A10 absent-word skip disabled': {ABS},
- 'A11 no probe row (limit=LIMIT)': {T_CUT, T_EDGE, T_REQ},
- 'A12 cut row left out of the ties': {T_EDGE},
+ 'A11 no probe row (limit=LIMIT)': {T_CUT, T_EDGE, T_REQ, T_REQ7, M_TOP, M_SC},
+ 'A12 cut rows left out of the ties': {T_EDGE},
+ 'A13 probe back to k+1 (r7 depth)': {T_EDGE, T_REQ7},
+ 'A14 edge tie read on rows[0]': {M_TOP},
+ 'A15 next_score = own score': {M_TOP},
+ 'A16 entered-on-tie without score clause': {M_TOP},
+ 'A17 requested-cut without id clause': {T_IN, M_TOP},
+ 'A18 tied_with without score equality': {M_TOP},
  'N0 neutral (parens)': set(),
 }
 ARMS = {
@@ -51,8 +62,14 @@ ARMS = {
  'A8 no folding of words': ('joined = [g for g in groups if g[1] & forms]', 'joined = []'),
  'A9 absent word kept (no & hit)': ('forms = tokens(word, layers) & hit', 'forms = tokens(word, layers)'),
  'A10 absent-word skip disabled': ('if not forms:', 'if False:'),
- 'A11 no probe row (limit=LIMIT)': ('limit=LIMIT + 1', 'limit=LIMIT'),
- 'A12 cut row left out of the ties': ('for r in rows + ([beyond] if beyond else [])', 'for r in rows'),
+ 'A11 no probe row (limit=LIMIT)': ('limit=max(LIMIT + 1, len(CARD_BLOBS))', 'limit=LIMIT'),
+ 'A12 cut rows left out of the ties': ('for r in rows + cut_rows', 'for r in rows'),
+ 'A13 probe back to k+1 (r7 depth)': ('limit=max(LIMIT + 1, len(CARD_BLOBS))', 'limit=LIMIT + 1'),
+ 'A14 edge tie read on rows[0]': ('rows[-1]["score"] == beyond["score"]', 'rows[0]["score"] == beyond["score"]'),
+ 'A15 next_score = own score': ('r["next_score"] = rows[i+1]["score"]', 'r["next_score"] = r["score"]'),
+ 'A16 entered-on-tie without score clause': ('edge_tie and selected["score"] == beyond["score"]', 'edge_tie'),
+ 'A17 requested-cut without id clause': ('"requested_cut_on_tie":requested in cut_on_tie', '"requested_cut_on_tie":bool(cut_on_tie)'),
+ 'A18 tied_with without score equality': ('r["id"] != selected["id"] and r["score"] == selected["score"])', 'r["id"] != selected["id"])'),
  'N0 neutral (parens)': ('MIN_MATCH_TOKENS = 2', 'MIN_MATCH_TOKENS = (2)'),
 }
 def main():
