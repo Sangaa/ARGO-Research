@@ -1,0 +1,12 @@
+matching.py blob b7ab1b4a
+R0 reference vs brute force, 300 graphs <=3x4: mismatches 0
+P1 400 graphs 6x6 int ids: mismatches 0 | max size 6
+P2 str ids, 3 row orders, PYTHONHASHSEED=0: mismatches 0 of 1200
+P2 str ids, 3 row orders, PYTHONHASHSEED=1: mismatches 0 of 1200
+P2 str ids, 3 row orders, PYTHONHASHSEED=4242: mismatches 0 of 1200
+P3 mutant D: author 3x3 oracle catches=False | P1 mismatches=3
+P3 mutant G: author 3x3 oracle catches=True | P1 mismatches=187
+P4 NFC vs NFD      one name, two spellings -> size 2 (one spelling -> 1)
+P4 trailing space  one name, two spellings -> size 2 (one spelling -> 1)
+P4 int vs str      one name, two spellings -> size 2 (one spelling -> 1)
+RESULT=RAN
