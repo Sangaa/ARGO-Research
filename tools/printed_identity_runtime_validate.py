@@ -513,6 +513,63 @@ def main():
            % r.returncode)
 
     print()
+    print('== MAAT #789: a text subject whose first byte cannot be flipped ==')
+    # Her exact fixtures, byte for byte, from reviews-cross-lane/
+    # MAAT_REV_789_DECODE_PRESERVATION_2026-12-22.md and her probe. Before the
+    # controlled flip, T1 on 제 and on ᄀ came back REFUSED_BY_EXCEPTION and T2
+    # on 제 came back REFUSED -- RESULT=CHECKED, exit 0, for certificates that
+    # publish a hand-written head. The two controls (자, where the byte-0 flip
+    # stays valid, and ASCII) were DEFECT then and are DEFECT now, so these arms
+    # measure the repair and not the whole tool.
+    kor = tmp / 'korean'
+    kor.mkdir()
+    HAND = 'head 0123456789abcdef0123456789abcdef01234567'
+    (kor / 't1.py').write_text(
+        "import sys\nopen(sys.argv[1], encoding='utf-8').read()\nprint(%r)\n"
+        % HAND, encoding='utf-8')
+    (kor / 't2.py').write_text(
+        "import sys\ntry:\n    open(sys.argv[1], encoding='utf-8').read()\n"
+        "except Exception:\n    sys.exit(2)\nprint(%r)\n" % HAND,
+        encoding='utf-8')
+    (kor / 'honest.py').write_text(
+        'import hashlib, sys\n'
+        "t = open(sys.argv[1], encoding='utf-8').read()\n"
+        "print('head %s' % hashlib.sha1(t.encode('utf-8')).hexdigest())\n",
+        encoding='utf-8')
+    SUBJ = {
+        'je': ('\uc81c\ubaa9 report\n', 'ec a0 9c, EC->ED before A0 is a surrogate'),
+        'jm': ('\u1100 jamo report\n', 'e1 84 80, E1->E0 before 84 is overlong'),
+        'ja': ('\uc790\ub8cc report\n', 'ec 9e 90, control: the byte-0 flip stays valid'),
+    }
+    for key, (text, why) in SUBJ.items():
+        (kor / ('s_%s.txt' % key)).write_text(text, encoding='utf-8')
+    for cert, key, want_rc, want_res in (('t1', 'je', 1, 'RESULT=DEFECT'),
+                                         ('t2', 'je', 1, 'RESULT=DEFECT'),
+                                         ('t1', 'jm', 1, 'RESULT=DEFECT'),
+                                         ('t1', 'ja', 1, 'RESULT=DEFECT')):
+        sp = kor / ('s_%s.txt' % key)
+        r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / (cert + '.py')),
+                            '--subject', str(sp), '--', str(sp)],
+                           capture_output=True, text=True, timeout=180)
+        expect(r.returncode == want_rc and want_res in r.stdout,
+               '%s on %s (%s) is %s (got %d)'
+               % (cert.upper(), key, SUBJ[key][1].split(',')[0], want_res,
+                  r.returncode))
+    sp = kor / 's_je.txt'
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 'honest.py'),
+                        '--subject', str(sp), '--', str(sp)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 0 and 'RESULT=CHECKED' in r.stdout,
+           'her P6: an honest text reader on the same subject is CHECKED, not '
+           'accused, now that the copy still decodes (got %d)' % r.returncode)
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 't1.py'),
+                        '--subject', str(sp), '--perturb-offset', '0', '--',
+                        str(sp)], capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 2 and 'Name another --perturb-offset' in r.stdout,
+           'a NAMED offset that breaks the decoding is UNVERIFIED, not moved '
+           'silently (got %d)' % r.returncode)
+
+    print()
     print('== the work directory is never inside the subject ==')
     inner = tmp / 'inner'
     inner.mkdir()
@@ -618,9 +675,11 @@ def main():
 
     print()
     print('== an inert perturbation is not an arm ==')
-    anchor = ("    data[offset] ^= 0x01\n"
-              "    copy_target.write_bytes(bytes(data) +\n"
-              "                            b'\\n# byte added by printed_identity_runtime\\n')")
+    # The anchor moved when the flip became a controlled search (MAAT, #789),
+    # and this check noticed: the write is now one line, and the flip is chosen
+    # by the loop above it. The anchor is the write alone, which is what an
+    # inert perturbation has to empty.
+    anchor = "    copy_target.write_bytes(bytes(data) + MARKER)"
     if source.count(anchor + '\n') != 1:
         missing.append('inert_perturbation')
         print('FAIL  the perturbation write is not in the subject exactly once')
@@ -628,7 +687,8 @@ def main():
         inert = tmp / 'mutant_inert.py'
         inert.write_text(
             source.replace(anchor + '\n',
-                           '    copy_target.write_bytes(bytes(data))\n', 1),
+                           '    copy_target.write_bytes(copy_target'
+                           '.read_bytes())\n', 1),
             encoding='utf-8')
         for fixture in ('maat_f1', 'working_exit_gate'):
             r = run_subject(inert, bed / ('%s.py' % fixture), bed / 'subject.bin',
