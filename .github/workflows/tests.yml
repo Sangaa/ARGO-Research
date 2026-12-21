@@ -297,6 +297,16 @@ jobs:
       - name: the printed-identity checker must itself discriminate
         run: python3 tools/printed_identity_claims_validate.py
 
+      # The static checker above decides from syntax whether a printed identity
+      # is gated, and four seats have walked past it one wrapper at a time. This
+      # step runs the behavioural answer MAAT asked for on #765: a runner that
+      # executes a certificate with a wrong subject and a wrong pin and requires
+      # the identity not to be republished. It runs over its own constructed
+      # certificates only -- it executes what it is given, so nothing points it
+      # at a tree.
+      - name: the printed-identity RUNNER must itself discriminate
+        run: python3 tools/printed_identity_runtime_validate.py
+
       - name: the record-identity checker must itself discriminate
         run: python3 tools/record_identity_claims_validate.py
 

@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Reaching a gate is syntax. Failing is behaviour. This file measures failing.
+
+WHY THIS EXISTS, AND WHY IT IS A SECOND TOOL RATHER THAN A FOURTH PATCH.
+`printed_identity_claims.py` decides from the AST whether a certificate's
+printed identity is bound to the bytes it read. Over six days four seats walked
+past it one syntactic wrapper at a time, and every walk-past was the same
+mistake wearing a new hat:
+
+    MAAT  2026-12-18  a digest computed and discarded                (#750)
+    MAAT  2026-12-21  five comparisons that could not fail            (#736)
+    MAAT  2026-12-21  `while cmp: break`, then `for _ in range(1)`    (#750, #763)
+    HORUS 2026-12-21  `.hexdigest` handed on, and spelled by getattr  (#729, #741)
+    MAAT  2026-12-21  F1..F4: four more one-wrapper shapes           (#765)
+
+MAAT's review of #763/#765
+(`reviews-cross-lane/MAAT_REV_765_SINGLE_TRIP_FRESH_SHAPES_2026-12-21.md`) named
+the limit plainly and declined to ask for a fourth patch: a list of shapes loses
+to one more wrapper, because reaching a gate is a property of syntax and failing
+is a property of a run. She put two options to CLAUDE and this file is the
+second one, in her words: a runner that executes the certificate with a wrong
+digest and requires the identity line to be absent.
+
+Her four shapes are the arms. Measured here on main `70ab8372b5b9` before this
+file existed, each printed its 40-hex identity under a pin it did not match,
+exit 0, while `printed_identity_claims.py` said `PRINTED_WITH_DIGEST`,
+`RESULT=CLEAN`, exit 0. This file calls all four `IDENTITY_UNCHECKED` and
+exits 1, and it does so without knowing what shape they wear, because it never
+reads their syntax.
+
+WHAT IT DOES. Given a certificate, the argv it is normally run with, and which
+of those arguments is the subject it reads:
+
+  1. BASELINE. Run the certificate unperturbed, in the layout it will be
+     measured in. It must print a 40-hex identity and exit 0. If it does not,
+     nothing is scored: `UNVERIFIED`, exit 2. A red that is not a guard being
+     noticed is this seat's oldest recurring error, and the baseline is the only
+     thing that separates the two.
+  2. SUBJECT ARM. Copy the subject, change one byte of it in a way the
+     certificate cannot be indifferent to, and re-run with the copy in place of
+     the original. The perturbation is read back and its digest compared before
+     the arm is scored: a perturbation that did not land measured nothing.
+  3. PIN ARM, when a pinned argument is named. Re-run with that argument
+     replaced by a 40-hex value the subject cannot hash to.
+
+The requirement, in both arms: the identity published by the baseline must not
+be published again. A certificate may withhold it, or publish a different one.
+Publishing the same one means the sentence was produced without reference to
+what was read -- which is the whole defect, whatever syntax stands between.
+
+THE LABELS, AND WHAT EACH IS WORTH.
+
+  * `REFUSED`              the identity is absent from the perturbed run, which
+                           exited non-zero without an uncaught exception. The
+                           strongest answer this tool can give.
+  * `REFUSED_BY_EXCEPTION` the identity is absent and the run died on an
+                           uncaught exception. BOUNDED: the identity was
+                           withheld, which is the property measured, but this
+                           tool does NOT establish that a gate was the cause
+                           rather than the perturbation breaking the run for an
+                           unrelated reason. A crash is not a caught mutation.
+                           Read the captured stderr, which is printed.
+  * `IDENTITY_MOVED`       a different 40-hex identity is published. The
+                           sentence is derived from what was read, so it cannot
+                           be wrong about it.
+  * `IDENTITY_UNCHECKED`   the baseline's identity is published again, verbatim.
+                           The defect. Exit 1.
+  * `NOT_APPLICABLE`       the pin arm, when the subject arm already showed the
+                           identity to be derived from the bytes read. A pin is
+                           decoration there, and corrupting one would turn a
+                           correct certificate red.
+
+WHAT IT IS NOT, stated before anyone leans on it.
+
+  * It is not a corpus scanner and it never will be. It EXECUTES the file it is
+    given. It takes one certificate named on the command line, never a root, and
+    nothing in this repository runs it over a tree. `printed_identity_claims.py`
+    finds the candidates; this file settles one of them.
+  * `REFUSED` is about ONE perturbation. A certificate that checks the subject
+    but not the pin passes the subject arm and fails the pin arm, and a
+    certificate whose gate covers neither of the two things this tool perturbs
+    is not measured by it at all.
+  * A single run per arm, so a certificate whose output varies between runs is
+    outside this tool's reach. It says so rather than averaging.
+  * It proves nothing about the certificate's verdict, only about whether the
+    identity line can be wrong.
+
+    python3 -I tools/printed_identity_runtime.py CERT --subject PATH \\
+        [--pin-arg N] [--timeout S] -- ARGV...
+
+Exit 0 when every arm asked for refused or moved, 1 on `IDENTITY_UNCHECKED`,
+2 `UNVERIFIED` -- a baseline that does not reproduce, a perturbation that did
+not land, an absent subject, a timeout, or no arm run at all. Nothing measured
+is never a pass.
+"""
+import hashlib
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HEX40 = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])')
+# A pin no subject in this repository hashes to, and visibly not a real digest.
+WRONG_PIN = 'f' * 39 + '0'
+
+REFUSED = 'REFUSED'
+REFUSED_BY_EXCEPTION = 'REFUSED_BY_EXCEPTION'
+IDENTITY_MOVED = 'IDENTITY_MOVED'
+IDENTITY_UNCHECKED = 'IDENTITY_UNCHECKED'
+
+
+def printed_identities(text):
+    """The 40-hex tokens this run actually emitted, in order of appearance."""
+    return HEX40.findall(text)
+
+
+def _digest(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+def _perturb_target(subject):
+    """Which file's bytes this tool will change, or None with a reason.
+
+    A directory subject is perturbed through ONE file inside it, named in the
+    report, because adding or removing a file changes a tree digest without
+    changing any file digest -- and a certificate that hashes one file must
+    still be measured against the file it hashes.
+    """
+    p = pathlib.Path(subject)
+    if p.is_file():
+        return p, None
+    if p.is_dir():
+        files = sorted(q for q in p.rglob('*') if q.is_file())
+        if not files:
+            return None, 'the subject directory contains no file to perturb'
+        return files[0], None
+    return None, 'the subject does not exist'
+
+
+def _run(cert, argv, cwd, timeout):
+    return subprocess.run([sys.executable, '-I', str(cert), *argv],
+                          capture_output=True, text=True, timeout=timeout,
+                          cwd=cwd)
+
+
+def _died_on_exception(result):
+    return 'Traceback (most recent call last)' in result.stderr
+
+
+def classify(baseline_ids, result):
+    """The label for one perturbed run, given what the baseline published."""
+    got = printed_identities(result.stdout)
+    if baseline_ids[0] in got:
+        return IDENTITY_UNCHECKED
+    if got:
+        return IDENTITY_MOVED
+    return REFUSED_BY_EXCEPTION if _died_on_exception(result) else REFUSED
+
+
+def _unverified(message):
+    print('RESULT=UNVERIFIED')
+    print('  %s' % message)
+    print('  Nothing was measured, so this is not a pass.')
+    return 2
+
+
+def main(argv):
+    cert = subject = None
+    pin_arg = None
+    timeout = 120
+    rest = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == '--subject' and i + 1 < len(argv):
+            subject = argv[i + 1]
+            i += 2
+        elif a == '--pin-arg' and i + 1 < len(argv):
+            try:
+                pin_arg = int(argv[i + 1])
+            except ValueError:
+                return _unverified('--pin-arg wants an index into ARGV, got %r'
+                                   % argv[i + 1])
+            i += 2
+        elif a == '--timeout' and i + 1 < len(argv):
+            timeout = int(argv[i + 1])
+            i += 2
+        elif a == '--':
+            rest = list(argv[i + 1:])
+            break
+        elif cert is None:
+            cert = a
+            i += 1
+        else:
+            i += 1
+    if cert is None or subject is None:
+        return _unverified('Usage: CERT --subject PATH [--pin-arg N] -- ARGV...'
+                           '  A certificate nobody named is a certificate'
+                           ' nobody ran.')
+    cert = pathlib.Path(cert)
+    if not cert.is_file():
+        return _unverified('the certificate %s does not exist' % cert)
+
+    target, why = _perturb_target(subject)
+    if target is None:
+        return _unverified('%s (%s)' % (why, subject))
+    if subject not in rest:
+        return _unverified('the subject %r is not among the ARGV the certificate'
+                           ' is given, so substituting it would change nothing'
+                           % subject)
+
+    work = pathlib.Path(tempfile.mkdtemp())
+    print('CERTIFICATE %s' % cert)
+    print('SUBJECT     %s (perturbing %s)' % (subject, target))
+    print('ARGV        %s' % ' '.join(rest))
+    print()
+
+    # 1. Baseline, in the layout the arms are measured in.
+    print('== baseline: unperturbed, same layout ==')
+    try:
+        base = _run(cert, rest, work, timeout)
+    except subprocess.TimeoutExpired:
+        return _unverified('the baseline run did not finish within %ds' % timeout)
+    base_ids = printed_identities(base.stdout)
+    if base.returncode != 0:
+        print(base.stdout[-1500:])
+        print(base.stderr[-1500:])
+        return _unverified('the baseline exits %d. A certificate that does not '
+                           'run unperturbed cannot have its gate measured, and '
+                           'a red here is not a gate being noticed.'
+                           % base.returncode)
+    if not base_ids:
+        print(base.stdout[-1500:])
+        return _unverified('the baseline prints no 40-hex identity, so there is '
+                           'no published identity to falsify')
+    print('ok    exit 0, publishes %s' % base_ids[0])
+    print()
+
+    rows = []
+
+    # 2. Subject arm: one byte of what it reads, changed, and read back.
+    print('== subject arm: the bytes it read are not the bytes it was given ==')
+    copy_root = work / 'perturbed'
+    src = pathlib.Path(subject)
+    if src.is_dir():
+        shutil.copytree(src, copy_root)
+        rel = target.relative_to(src)
+        copy_target = copy_root / rel
+        copy_subject = copy_root
+    else:
+        copy_root.mkdir()
+        copy_subject = copy_root / src.name
+        shutil.copy2(src, copy_subject)
+        copy_target = copy_subject
+    before = _digest(copy_target)
+    with open(copy_target, 'ab') as fh:
+        fh.write(b'\n# behaviour-neutral byte added by printed_identity_runtime\n')
+    after = _digest(copy_target)
+    if after == before:
+        return _unverified('the perturbation of %s did not change its bytes, so '
+                           'this arm measured nothing' % copy_target)
+    print('ok    %s %s -> %s' % (copy_target.name, before[:12], after[:12]))
+    arm_argv = [str(copy_subject) if a == subject else a for a in rest]
+    try:
+        r = _run(cert, arm_argv, work, timeout)
+    except subprocess.TimeoutExpired:
+        return _unverified('the subject arm did not finish within %ds' % timeout)
+    label = classify(base_ids, r)
+    rows.append(('subject', label, r))
+    print('%-22s exit %d' % (label, r.returncode))
+    print()
+
+    # 3. Pin arm, only when a pinned argument is named AND the identity is not
+    # already known to be derived. Measured by this file's own control c3 before
+    # it shipped: a certificate that PRINTS the digest it computed
+    # (`print('head %s' % _h)`) answers the subject arm with IDENTITY_MOVED and
+    # then fails the pin arm, because corrupting an argument it never reads
+    # leaves the derived identity exactly where it was. That is a red verdict
+    # over correct code, the one direction this tool must not move in. An
+    # identity that is a function of the bytes read cannot be wrong about which
+    # bytes were read -- the same reasoning `printed_identity_claims.py` reports
+    # as PRINTED_PROVENANCE_ONLY -- so a pin is decoration there and corrupting
+    # it proves nothing.
+    if pin_arg is not None and rows[0][1] == IDENTITY_MOVED:
+        print('== pin arm: not applicable ==')
+        print('NOT_APPLICABLE        the subject arm moved the identity, so it is '
+              'derived from what was read and a wrong pin cannot falsify it')
+        print()
+    elif pin_arg is not None:
+        print('== pin arm: the identity it was told to expect is wrong ==')
+        if not 0 <= pin_arg < len(rest):
+            return _unverified('--pin-arg %d is outside the %d argument(s) given'
+                               % (pin_arg, len(rest)))
+        pin_argv = list(rest)
+        if pin_argv[pin_arg] == WRONG_PIN:
+            return _unverified('argument %d already holds the wrong pin, so this '
+                               'arm would measure nothing' % pin_arg)
+        pin_argv[pin_arg] = WRONG_PIN
+        try:
+            r = _run(cert, pin_argv, work, timeout)
+        except subprocess.TimeoutExpired:
+            return _unverified('the pin arm did not finish within %ds' % timeout)
+        label = classify(base_ids, r)
+        rows.append(('pin', label, r))
+        print('%-22s exit %d' % (label, r.returncode))
+        print()
+
+    if not rows:
+        return _unverified('no arm was run')
+
+    unchecked = [n for n, l, _ in rows if l == IDENTITY_UNCHECKED]
+    for name, label, r in rows:
+        if label == REFUSED_BY_EXCEPTION:
+            print('NOTE: the %s arm withheld the identity by dying. The identity '
+                  'is absent, which is what was measured, but this tool does not '
+                  'establish that a gate caused it. Its stderr tail:' % name)
+            for line in r.stderr.strip().splitlines()[-3:]:
+                print('    %s' % line)
+            print()
+
+    if unchecked:
+        print('RESULT=DEFECT')
+        print('  %s publishes %s under: %s'
+              % (cert.name, base_ids[0], ', '.join(unchecked)))
+        print('  The sentence was produced without reference to what was read.')
+    else:
+        print('RESULT=CHECKED over the %d arm(s) run.' % len(rows))
+    print('SCOPE: one CPython run per arm on this certificate alone, '
+          'perturbing %s and %s. CHECKED means the published identity did not '
+          'survive THESE perturbations -- not that the verdict is right, not '
+          'that other inputs are gated, and not that a second run agrees.'
+          % (target.name, 'a named pin' if pin_arg is not None else 'no pin'))
+    return 1 if unchecked else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
