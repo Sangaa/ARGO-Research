@@ -1,0 +1,15 @@
+CONTROL rc=1 tests=0 all_ok=False DIFFERS
+M01_parent_binding rc=1 SURVIVED red=- kinds=- DIFFERS
+M02_first_parent rc=1 SURVIVED red=- kinds=- DIFFERS
+M03_already_present rc=1 SURVIVED red=- kinds=- DIFFERS
+M04_ref_moved rc=1 SURVIVED red=- kinds=- DIFFERS
+M05_shallow rc=1 SURVIVED red=- kinds=- DIFFERS
+M06_ref_prefix rc=1 SURVIVED red=- kinds=- DIFFERS
+M07_check_ref_format rc=1 SURVIVED red=- kinds=- DIFFERS
+M08_tree_match rc=1 SURVIVED red=- kinds=- DIFFERS
+M09_oid_regex rc=1 SURVIVED red=- kinds=- DIFFERS
+M10_object_type rc=1 SURVIVED red=- kinds=- DIFFERS
+M11_parent_order rc=1 SURVIVED red=- kinds=- DIFFERS
+M12_any_ancestry rc=1 SURVIVED red=- kinds=- DIFFERS
+M13_ancestor_err rc=1 SURVIVED red=- kinds=- DIFFERS
+RESULT 14_DIFFER

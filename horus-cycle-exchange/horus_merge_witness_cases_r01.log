@@ -1,0 +1,15 @@
+CONTROL rc=0 tests=13 all_ok=True AS_FROZEN
+M01_parent_binding rc=1 KILLED red=test_swapped_parents_is_mismatch,test_wrong_parent kinds=FAIL AS_FROZEN
+M02_first_parent rc=1 KILLED red=test_ref_not_containing_merge,test_side_branch_ancestry_not_target_history kinds=FAIL AS_FROZEN
+M03_already_present rc=1 KILLED red=test_already_merged_candidate kinds=FAIL AS_FROZEN
+M04_ref_moved rc=0 SURVIVED red=- kinds=- AS_FROZEN
+M05_shallow rc=1 KILLED red=test_shallow_clone_is_refused kinds=FAIL AS_FROZEN
+M06_ref_prefix rc=1 KILLED red=test_tag_target_ref_is_refused kinds=FAIL AS_FROZEN
+M07_check_ref_format rc=0 SURVIVED red=- kinds=- AS_FROZEN
+M08_tree_match rc=1 KILLED red=test_tested_tree_mismatch kinds=FAIL AS_FROZEN
+M09_oid_regex rc=1 KILLED red=test_invalid_objects_and_refs kinds=FAIL AS_FROZEN
+M10_object_type rc=1 KILLED red=test_tree_oid_as_tested_is_refused kinds=FAIL AS_FROZEN
+M11_parent_order rc=1 KILLED red=test_swapped_parents_is_mismatch kinds=FAIL AS_FROZEN
+M12_any_ancestry rc=1 KILLED red=test_side_branch_ancestry_not_target_history kinds=FAIL AS_FROZEN
+M13_ancestor_err rc=0 SURVIVED red=- kinds=- AS_FROZEN
+RESULT ALL_AS_FROZEN
