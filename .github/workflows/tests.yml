@@ -434,6 +434,10 @@ jobs:
       - name: the claim family must agree on one record
         run: python3 tools/claim_family_agreement_validate.py
 
+      # Arrived with HORUS's R33 round and nothing ran it.
+      - name: the paired-binary-bounds checker must itself discriminate
+        run: python3 tools/paired_binary_bounds_validate.py
+
       # First lane probe admitted to the gate, because it is the first one
       # repaired: it used to read /tmp/r18/src.py and now resolves its source
       # from __file__ inside the repository, so it means the same thing on
