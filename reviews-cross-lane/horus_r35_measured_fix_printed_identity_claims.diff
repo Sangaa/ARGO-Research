@@ -1,0 +1,20 @@
+diff --git a/tools/printed_identity_claims.py b/tools/printed_identity_claims.py
+index 06ee1d4..dbcdac6 100644
+--- a/tools/printed_identity_claims.py
++++ b/tools/printed_identity_claims.py
+@@ -640,8 +640,13 @@ def classify(source):
+     compared = _digest_compared(tree, calls, names)
+     reads = any(tok in source for tok in SUBJECT_TOKENS)
+     literal_digests = _digests_are_literal_only(tree)
+-    return (sorted(printed), sorted(documented), bool(calls), compared, reads,
+-            literal_digests)
++    recognised = {id(n.func) for n in ast.walk(tree) if id(n) in calls}
++    stray = any((isinstance(n, ast.Attribute) and n.attr in DIGEST_ATTRS
++                 and id(n) not in recognised)
++                or (isinstance(n, ast.Constant) and n.value in DIGEST_ATTRS)
++                for n in ast.walk(tree))
++    return (sorted(printed), sorted(documented), bool(calls) or stray, compared,
++            reads, literal_digests and not stray)
+ 
+ 
+ def label(printed, documented, digest, compared, reads, literal_digests=True):

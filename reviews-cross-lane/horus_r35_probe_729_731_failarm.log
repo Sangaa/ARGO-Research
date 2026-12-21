@@ -1,0 +1,9 @@
+OK  B1_as_merged_no_arg: rc=0 must=True mustnot_absent=True log_lines=82 differing=0 abs_paths_in_committed_log=0
+DEV B2_edited_no_arg: rc=0 must=False mustnot_absent=False
+OK  B3_edited_own_sha: rc=0 must=True mustnot_absent=True
+DEV B4_edited_unrelated_sha: rc=0 must=False mustnot_absent=False
+DEV B5_edited_own_sha_prefix16: rc=0 must=False mustnot_absent=False
+DEV B6_edited_own_sha_upper: rc=0 must=False mustnot_absent=False
+DEV B7_as_merged_unrelated_sha: rc=0 must=False mustnot_absent=False
+FAIL_ARM differing=['B2_edited_no_arg', 'B4_edited_unrelated_sha', 'B5_edited_own_sha_prefix16', 'B6_edited_own_sha_upper', 'B7_as_merged_unrelated_sha']
+RESULT=FAIL_ARM_AS_FROZEN
