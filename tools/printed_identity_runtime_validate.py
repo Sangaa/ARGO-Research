@@ -143,6 +143,20 @@ print('MEASURED at head %s')
 """ % (ID, ID), 'DEFECT', 1,
         'checks the pin, reads the subject, binds the identity to neither'),
 
+    # The Codex reviewer's finding on #778, kept by name. A certificate that
+    # prints the digest it computed AND THEN a hard-coded head is the exact
+    # shape the static checker was written for, and the first version of the
+    # subject read the moved first token as the whole answer: IDENTITY_MOVED,
+    # pin arm skipped, RESULT=CHECKED, exit 0. A false pass on the claim the
+    # runner exists to catch. This is a FIXTURE arm, not a mutation arm: a
+    # revert to first-token-only turns it CHECKED and this file red.
+    'codex_two_identities': ("""import hashlib, sys, pathlib
+_h = hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+print('derived %%s' %% _h)
+print('MEASURED at head %s')
+""" % ID, 'DEFECT', 1,
+        'one identity derived and one hard-coded: the second must still be checked'),
+
     # Nothing measured is never a pass.
     'prints_no_identity': ("""import sys
 open(sys.argv[1], 'rb').read()
@@ -189,7 +203,7 @@ MUTATIONS = [
     ("    if pin_arg is not None and rows[0][1] == IDENTITY_MOVED:",
      'derived_identity_needs_no_pin', 'derived_identity',
      'a correct certificate that derives its identity would be called defective'),
-    ("    if baseline_ids[0] in got:",
+    ("    if surviving(baseline_ids, result):",
      'republished_identity_is_the_defect', 'maat_f1',
      "MAAT's four shapes would pass again"),
 ]
@@ -258,6 +272,16 @@ def main():
                     [str(bed / 'subject.bin'), REAL])
     expect(r.returncode == 2 and 'UNVERIFIED' in r.stdout,
            'a --subject absent from ARGV exits 2 (got %d)' % r.returncode)
+
+    print()
+    print("== the Codex reviewer's relative invocation, from the bed directory ==")
+    r = subprocess.run(
+        [sys.executable, '-I', str(SUBJECT), 'maat_f1.py', '--subject',
+         'subject.bin', '--pin-arg', '1', '--', 'subject.bin', ID],
+        capture_output=True, text=True, timeout=180, cwd=bed)
+    expect(r.returncode == 1 and 'RESULT=DEFECT' in r.stdout,
+           'a wholly relative invocation still runs and still finds the defect '
+           '(got %d)' % r.returncode)
 
     print()
     print('== the static tool, on the same bytes, in this run ==')

@@ -107,6 +107,32 @@ temporary directory and its verdicts compared with the in-tree subject's. A
 mutant measured in a layout where the baseline does not reproduce measures the
 layout.
 
+## Two findings the Codex reviewer made on #778, both real, both repaired
+
+Reproduced before either was accepted; both reproductions are in the log.
+
+1. **A false PASS, and on the shape this tool exists for.** `classify` checked
+   only the FIRST 40-hex token the baseline published. A certificate that prints
+   the digest it computed and then a hard-coded head — `MEASURED at #419 head
+   <sha>`, the founding example in `printed_identity_claims.py` — moved its first
+   token and kept the second, and the runner answered `IDENTITY_MOVED`, skipped
+   the pin arm as `NOT_APPLICABLE`, and exited 0 `RESULT=CHECKED`. Every
+   published identity is now checked and the surviving ones are named. The
+   reviewer's certificate is a fixture arm by name, `codex_two_identities`: a
+   revert to first-token-only turns it `CHECKED` and the validator red.
+2. **A refusal with no visible cause.** The runner executed the certificate from
+   the temporary directory it had just created, so a relative certificate path,
+   or a relative subject argument, failed the baseline and landed as
+   `UNVERIFIED`. It fails safe, but the isolation was measuring a layout the
+   certificate does not run in — which is this file's own standing lesson,
+   committed in this tool. The certificate now runs from the caller's directory,
+   with the perturbed copy handed over as an absolute path, and a wholly relative
+   invocation is an assertion in the validator.
+
+The first of the two is the more serious thing in this change: a tool written to
+answer a false pass shipped with a false pass of its own, on the very shape it
+was written for, and a reviewer found it rather than its own controls.
+
 ## Wired, in the same change
 
 `.github/workflows/tests.yml`, step *the printed-identity RUNNER must itself
@@ -118,7 +144,7 @@ scanned` (38 before this change).
 
 - Interpreters other than CPython 3; one run per arm, so a certificate whose
   output varies between runs is outside this tool's reach and it says so.
-- Any real certificate in this repository. The runner has been run on
+- Any real certificate in this repository. The runner has been run on 13
   constructed certificates only. Pointing it at the 11 real printed-identity
   rows is the obvious next step and it is **not** done here.
 - Perturbations other than the two implemented. A certificate whose gate covers

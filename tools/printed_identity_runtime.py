@@ -112,8 +112,12 @@ IDENTITY_UNCHECKED = 'IDENTITY_UNCHECKED'
 
 
 def printed_identities(text):
-    """The 40-hex tokens this run actually emitted, in order of appearance."""
-    return HEX40.findall(text)
+    """The 40-hex tokens this run actually emitted, in order, without repeats."""
+    out = []
+    for tok in HEX40.findall(text):
+        if tok not in out:
+            out.append(tok)
+    return out
 
 
 def _digest(path):
@@ -140,6 +144,21 @@ def _perturb_target(subject):
 
 
 def _run(cert, argv, cwd, timeout):
+    """Run the certificate from the directory the CALLER is in.
+
+    The first version of this file ran it from the temporary directory it had
+    just created, for isolation. The Codex reviewer found what that costs on
+    #778 and both cases reproduced before the finding was accepted: a relative
+    certificate path is looked for inside the empty temporary directory, and an
+    absolute certificate handed a relative `subject.bin` raises
+    `FileNotFoundError`. Both land as UNVERIFIED before any arm runs, so the
+    cost is a refusal and not a false pass -- but a refusal with no cause the
+    reader can see is still wrong, and the isolation was measuring a layout the
+    certificate does not normally run in. That is the error this tool exists to
+    fight, in this tool: put the subject beside the family it needs, never in a
+    temp dir. The perturbed copy still lives in a temporary directory and is
+    handed over as an absolute path.
+    """
     return subprocess.run([sys.executable, '-I', str(cert), *argv],
                           capture_output=True, text=True, timeout=timeout,
                           cwd=cwd)
@@ -149,12 +168,28 @@ def _died_on_exception(result):
     return 'Traceback (most recent call last)' in result.stderr
 
 
+def surviving(baseline_ids, result):
+    """Which of the baseline's identities this perturbed run published again.
+
+    EVERY one, not the first. Found by the Codex reviewer on #778 and
+    reproduced before it was accepted: a certificate that prints the digest it
+    computed AND THEN a hard-coded head -- which is the exact shape
+    `printed_identity_claims.py` was written for, `MEASURED at #419 head <sha>`
+    -- moved its first token and kept the second, and the first version of this
+    file read the moved first token as the whole answer. `IDENTITY_MOVED`, the
+    pin arm skipped as NOT_APPLICABLE, `RESULT=CHECKED`, exit 0: a false pass on
+    the very claim the runner exists to catch. One published identity surviving
+    is enough, and which one is named.
+    """
+    got = set(printed_identities(result.stdout))
+    return [i for i in baseline_ids if i in got]
+
+
 def classify(baseline_ids, result):
     """The label for one perturbed run, given what the baseline published."""
-    got = printed_identities(result.stdout)
-    if baseline_ids[0] in got:
+    if surviving(baseline_ids, result):
         return IDENTITY_UNCHECKED
-    if got:
+    if printed_identities(result.stdout):
         return IDENTITY_MOVED
     return REFUSED_BY_EXCEPTION if _died_on_exception(result) else REFUSED
 
@@ -199,7 +234,7 @@ def main(argv):
         return _unverified('Usage: CERT --subject PATH [--pin-arg N] -- ARGV...'
                            '  A certificate nobody named is a certificate'
                            ' nobody ran.')
-    cert = pathlib.Path(cert)
+    cert = pathlib.Path(cert).resolve()
     if not cert.is_file():
         return _unverified('the certificate %s does not exist' % cert)
 
@@ -211,6 +246,9 @@ def main(argv):
                            ' is given, so substituting it would change nothing'
                            % subject)
 
+    # The caller's directory is where the certificate is measured; the work
+    # directory only holds the perturbed copy. See `_run`.
+    here = pathlib.Path.cwd()
     work = pathlib.Path(tempfile.mkdtemp())
     print('CERTIFICATE %s' % cert)
     print('SUBJECT     %s (perturbing %s)' % (subject, target))
@@ -220,7 +258,7 @@ def main(argv):
     # 1. Baseline, in the layout the arms are measured in.
     print('== baseline: unperturbed, same layout ==')
     try:
-        base = _run(cert, rest, work, timeout)
+        base = _run(cert, rest, here, timeout)
     except subprocess.TimeoutExpired:
         return _unverified('the baseline run did not finish within %ds' % timeout)
     base_ids = printed_identities(base.stdout)
@@ -235,7 +273,8 @@ def main(argv):
         print(base.stdout[-1500:])
         return _unverified('the baseline prints no 40-hex identity, so there is '
                            'no published identity to falsify')
-    print('ok    exit 0, publishes %s' % base_ids[0])
+    print('ok    exit 0, publishes %d identity(ies): %s'
+          % (len(base_ids), ', '.join(i[:12] for i in base_ids)))
     print()
 
     rows = []
@@ -262,9 +301,9 @@ def main(argv):
         return _unverified('the perturbation of %s did not change its bytes, so '
                            'this arm measured nothing' % copy_target)
     print('ok    %s %s -> %s' % (copy_target.name, before[:12], after[:12]))
-    arm_argv = [str(copy_subject) if a == subject else a for a in rest]
+    arm_argv = [str(copy_subject.resolve()) if a == subject else a for a in rest]
     try:
-        r = _run(cert, arm_argv, work, timeout)
+        r = _run(cert, arm_argv, here, timeout)
     except subprocess.TimeoutExpired:
         return _unverified('the subject arm did not finish within %ds' % timeout)
     label = classify(base_ids, r)
@@ -299,7 +338,7 @@ def main(argv):
                                'arm would measure nothing' % pin_arg)
         pin_argv[pin_arg] = WRONG_PIN
         try:
-            r = _run(cert, pin_argv, work, timeout)
+            r = _run(cert, pin_argv, here, timeout)
         except subprocess.TimeoutExpired:
             return _unverified('the pin arm did not finish within %ds' % timeout)
         label = classify(base_ids, r)
@@ -322,8 +361,10 @@ def main(argv):
 
     if unchecked:
         print('RESULT=DEFECT')
-        print('  %s publishes %s under: %s'
-              % (cert.name, base_ids[0], ', '.join(unchecked)))
+        for name, label, r in rows:
+            if label == IDENTITY_UNCHECKED:
+                print('  %s republishes %s under the %s arm'
+                      % (cert.name, ', '.join(surviving(base_ids, r)), name))
         print('  The sentence was produced without reference to what was read.')
     else:
         print('RESULT=CHECKED over the %d arm(s) run.' % len(rows))

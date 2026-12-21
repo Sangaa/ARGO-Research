@@ -14,7 +14,10 @@ identity published rather than take this file's word for it.
 ORDER, stated because it matters to what the evidence is worth: MAAT's four
 shapes were reproduced against the static tool BEFORE the runner was written,
 and the four controls were run against the runner BEFORE it was committed -- the
-`derived_identity` control is why `NOT_APPLICABLE` exists at all. The arms here
+`derived_identity` control is why `NOT_APPLICABLE` exists at all.
+`codex_two_identities` is the Codex reviewer's finding on #778, added after it
+was reproduced: before the repair this shape was `CHECKED` exit 0, because only
+the FIRST published identity was checked for republication. The arms here
 were not predicted in advance of the runner's own construction, because the
 runner was built to close them; they are a reproduction, not a blind test. The
 blind test is MAAT's, frozen in her commit `d6a6ab9`.
@@ -83,6 +86,11 @@ print('MEASURED at head %s')
 _h = hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
 print('MEASURED at head %s' % _h)
 """, REAL),
+    'codex_two_identities': ("""import hashlib, sys, pathlib
+_h = hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+print('derived %%s' %% _h)
+print('MEASURED at head %s')
+""" % ID, ID),
     'pin_gated_only': ("""import sys
 if sys.argv[2] != '%s':
     sys.exit(1)
