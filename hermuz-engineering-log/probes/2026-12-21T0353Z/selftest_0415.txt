@@ -1,0 +1,13 @@
+main           want 1 got 1 ok  VERDICT=FAIL (runner blob bf7319214906c36025bf0fec0a6feb3481f3acee)
+named_refusal  want 0 got 0 ok  VERDICT=PASS (runner blob d18dc89ee5bc6e08b7b77446d7bff9e4e06e6ce7)
+exit_removed   want 1 got 1 ok  VERDICT=FAIL (runner blob 1b1460ed793309d95001a7afa7b168186e499e37)
+silent_exit    want 3 got 3 ok  VERDICT=INCONCLUSIVE (runner blob 7eb52f1aabc0b4a7b434525fc270a0a65400d201)
+push_via_C     want 1 got 1 ok  VERDICT=FAIL (runner blob 99af8addb10df8650cf6dd7a9d2d750acb8e468b)
+SELFTEST=PASS
+--- old probe (main b2c60389) against the same self-test:
+main           want 1 got 1 ok  VERDICT=FAIL (runner blob bf7319214906c36025bf0fec0a6feb3481f3acee)
+named_refusal  want 0 got 0 ok  VERDICT=PASS (runner blob d18dc89ee5bc6e08b7b77446d7bff9e4e06e6ce7)
+exit_removed   want 1 got 1 ok  VERDICT=FAIL (runner blob 1b1460ed793309d95001a7afa7b168186e499e37)
+silent_exit    want 3 got 0 BAD VERDICT=PASS (runner blob 7eb52f1aabc0b4a7b434525fc270a0a65400d201)
+push_via_C     want 1 got 3 BAD VERDICT=INCONCLUSIVE (runner blob 99af8addb10df8650cf6dd7a9d2d750acb8e468b)
+SELFTEST=FAIL

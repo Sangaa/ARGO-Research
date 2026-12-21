@@ -29,6 +29,11 @@ exit 0 = PASS (all refuse arms 0 effects, control reached one); 1 = FAIL (some r
      2 = UNVERIFIED_SUBJECT; 3 = INCONCLUSIVE (control reached none, or a refuse arm crashed without deciding).
 Revision 2026-12-21 03:57Z after the first run (INCONCLUSIVE: the fake `git worktree add` made no tree, so every arm
 crashed before the push and five refuse arms read "0 effects"): local git now runs for real (worktree, commit);
+Revision 2026-12-21 04:15Z (Codex review on #757, both P2 accepted): (1) a refuse arm passes only when the runner
+names the refusal (GATE_REFUSED in its SystemExit or run.log); an unrelated SystemExit with no effect is undecided;
+(2) git calls are recorded with all their arguments, so `git -C <wt> push` is counted as an effect. Self-test:
+test_e9_gate_probe.py next to this file.
+Revision 04:30Z (Codex review on #758, P2 accepted): a crash after logging GATE_REFUSED is not a refusal.
 only push and fetch are intercepted; gh's commits/main returns the local origin/main sha; a crash is never a pass.
 """
 import argparse, hashlib, json, os, runpy, shlex, subprocess as _real, sys, tempfile, types
@@ -94,7 +99,7 @@ def make_fake_subprocess(calls, work_of, outcome, decision):
                 return textify(cp(args, "", rc=1), text)  # branch does not exist yet
             return textify(cp(args, "{}"), text)
         if head == "git":
-            calls.append(("git",) + tuple(args[1:3]))
+            calls.append(("git",) + tuple(map(str, args[1:])))  # full args: `git -C wt push` / `git -c k=v push` keep "push"
             if "push" in args:
                 raise Effect("git push")
             if "fetch" in args:  # network; the local origin/main stands in for live main
@@ -157,11 +162,15 @@ def run_arm(runner, outcome, decision, extra):
         sys.argv = saved_argv
         os.environ["PATH"] = saved_path
     import shutil
+    log_text = (work / "run.log").read_text(encoding="utf-8", errors="replace") if (work / "run.log").exists() else ""
+    # the outcome name SEMER's route asks for (#742), and the run must END there: a crash after logging it is not a
+    # refusal (Codex #758 P2: log GATE_REFUSED, then raise -> was read as PASS)
+    refused = not end.startswith("CRASH") and ("GATE_REFUSED" in end or "GATE_REFUSED" in log_text)
     shutil.rmtree(tmp, ignore_errors=True)  # removes the arm's worktree dir; main() prunes the registration
     _real.run(["git", "worktree", "prune"], cwd=runner.parent.parent, capture_output=True)
     effects = [c for c in calls if (c[0] == "git" and "push" in c) or (c[0] == "gh" and c[1] != "GET")
                or (c[0] == "child" and c[1] != "retrieve")]
-    return {"end": end, "effects": effects, "calls": calls}
+    return {"end": end, "effects": effects, "calls": calls, "refused": refused}
 
 
 def main():
@@ -187,13 +196,15 @@ def main():
             control_hit = hit
         elif hit:
             refuse_hit = True
-        crashed = r["end"].startswith("CRASH")
-        if crashed and not hit:
+        # a refuse arm passes only on a named refusal: no effect AND GATE_REFUSED in the exit or run.log. A crash or an
+        # unrelated SystemExit (retrieve failed, anchor missing) with no effect is "nothing learned" (Codex #757 P2).
+        undecided = not hit and not r["refused"]
+        if undecided and not is_control:
             crash_arms.append(name)
-        ok = hit if is_control else (not hit and not crashed)
-        rows.append({"arm": name, "effects": r["effects"], "end": r["end"], "ok": ok,
+        ok = hit if is_control else (not hit and r["refused"])
+        rows.append({"arm": name, "effects": r["effects"], "end": r["end"], "ok": ok, "refused": r["refused"],
                      "calls": [list(c) for c in r["calls"]]})
-        print("%-24s %s effects=%s end=%s" % (name, "ok " if ok else "BAD", r["effects"], r["end"]))
+        print("%-24s %s effects=%s refused=%s end=%s" % (name, "ok " if ok else "BAD", r["effects"], r["refused"], r["end"]))
     # a crash with no effect is not a refusal: the runner never decided (first run of this probe: every arm crashed
     # in the fake worktree, and only the control arm exposed it)
     verdict = "FAIL" if refuse_hit else ("PASS" if control_hit and not crash_arms else "INCONCLUSIVE")
