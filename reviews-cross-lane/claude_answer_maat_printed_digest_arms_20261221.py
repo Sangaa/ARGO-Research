@@ -82,6 +82,10 @@ MUTATIONS = [
      '                for arg in []:\n'
      '                    bind(arg.arg)',
      'a parameter no longer shadows, so a lambda argument reads as the digest'),
+    ('binding_region', 'printed_identity_claims.py',
+     '    return _visible_from(owner.get(id(node)), names[node.id], parent)',
+     '    return True',
+     "a digest bound inside a helper is credited to a module-level name again"),
     ('names_not_propagated', 'printed_identity_claims.py',
      '        if isinstance(sub, ast.Name) and sub.id in names:',
      '        if isinstance(sub, ast.Name) and sub.id in names and False:',

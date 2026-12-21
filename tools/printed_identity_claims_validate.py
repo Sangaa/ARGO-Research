@@ -206,6 +206,21 @@ FIXTURES = {
     # The Codex reviewer's two shapes on #696, which are the two halves of one
     # mistake: a nested def's defaults are evaluated in the ENCLOSING scope, but
     # a lambda written in them has a body of its own.
+    # The Codex reviewer's shape on #705 (comment 4995599307), and the one that
+    # refuted the bound-once rule's claim to under-credit only: a digest bound
+    # in a helper, and a module-level comparison of the BUILTIN of the same
+    # name. Bound once, and visible from nowhere the comparison stands.
+    'local_digest_module_level_name.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import hashlib\n"
+        "from pathlib import Path\n"
+        "\n"
+        "def helper():\n"
+        "    hash = hashlib.sha1(Path(__file__).read_bytes()).hexdigest()\n"
+        "    return hash[:8]\n"
+        "\n"
+        "assert hash != 0\n"
+        "print('MEASURED at head %s', helper())\n" % ID),
     # Reaches the ORIGINAL digest branch of `label`, which #703 (HORUS R32)
     # left live but unfixtured: a digest over data this file wrote itself, in a
     # file that DOES resolve a subject. Without this, weakening that branch's
@@ -365,6 +380,7 @@ def main():
                  'argo_self_check.py', 'argo_reused_name.py',
                  'non_binding_operator.py', 'none_operand.py',
                  'literal_digest_reading_a_subject.py',
+                 'local_digest_module_level_name.py',
                  'default_lambda_param_is_not_the_digest.py',
                  'nested_lambda_param_is_not_the_digest.py',
                  'digest_compared_in_default.py',

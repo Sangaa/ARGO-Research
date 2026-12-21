@@ -319,13 +319,57 @@ def _all_bindings(tree):
     return counts
 
 
-def _digest_names(tree, calls, bindings):
-    """Names bound exactly once in the file, to a digest, propagated.
+def _scope_map(tree):
+    """For every node, the innermost scope holding it; and each scope's parent.
 
+    Added 2026-12-21. The bound-once rule alone credited a reference ANYWHERE in
+    the file to a binding made inside one function: a helper with a local
+    `hash = sha1(...).hexdigest()` plus a module-level `assert hash != 0` -- the
+    BUILTIN hash -- printed RESULT=CLEAN over a discarded digest. Reported by
+    the Codex reviewer on #705 (comment 4995599307) and reproduced before this
+    repair. It also refutes what that record claimed for the rule: that it only
+    ever under-credits. It over-credits too, and this is the repair for that.
+
+    No name resolution is modelled here -- only containment, which is the weaker
+    question: is this reference inside the region the binding lives in?
+    """
+    owner, parent = {}, {}
+
+    def visit(node, scope):
+        owner[id(node)] = id(scope)
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, SCOPES):
+                parent[id(child)] = id(scope)
+                owner[id(child)] = id(scope)
+                visit(child, child)
+            else:
+                visit(child, scope)
+
+    parent[id(tree)] = None
+    visit(tree, tree)
+    return owner, parent
+
+
+def _visible_from(ref_scope, binding_scope, parent):
+    """Is a binding made in `binding_scope` in scope at `ref_scope`?"""
+    seen = set()
+    cur = ref_scope
+    while cur is not None and cur not in seen:
+        if cur == binding_scope:
+            return True
+        seen.add(cur)
+        cur = parent.get(cur)
+    return False
+
+
+def _digest_names(tree, calls, bindings, owner):
+    """Names bound exactly once in the file, to a digest, with where.
+
+    Returns {name: id of the scope the binding was made in}.
     `h = sha1(b); d = h.hexdigest(); short = d[:12]` all count. A name bound
     more than once anywhere does not, whatever it was bound to.
     """
-    names = set()
+    names = {}
     changed = True
     while changed:
         changed = False
@@ -334,16 +378,16 @@ def _digest_names(tree, calls, bindings):
                                      ast.NamedExpr)):
                 continue
             value = getattr(node, 'value', None)
-            if value is None or not _carries_digest(value, calls, names):
+            if value is None or not _carries_digest(value, calls, set(names)):
                 continue
             for name in _assigned_names(node):
                 if bindings.get(name, 0) == 1 and name not in names:
-                    names.add(name)
+                    names[name] = owner.get(id(node), id(tree))
                     changed = True
     return names
 
 
-def _is_digest_operand(node, calls, names):
+def _is_digest_operand(node, calls, names, owner=None, parent=None):
     """Is this expression ITSELF the digest, rather than merely containing it?
 
     `len(_h)` contains the digest and is not the digest: comparing it to 40
@@ -354,12 +398,16 @@ def _is_digest_operand(node, calls, names):
         node = node.value
     if id(node) in calls:
         return True
-    return isinstance(node, ast.Name) and node.id in names
+    if not (isinstance(node, ast.Name) and node.id in names):
+        return False
+    if owner is None or parent is None:          # containment not asked for
+        return True
+    return _visible_from(owner.get(id(node)), names[node.id], parent)
 
 
-def _binds(left, right, calls, names):
+def _binds(left, right, calls, names, owner=None, parent=None):
     """Does comparing these two operands bind the digest to anything?"""
-    if not _is_digest_operand(left, calls, names):
+    if not _is_digest_operand(left, calls, names, owner, parent):
         return False
     # `_h == _h` compares the digest with itself and binds nothing.
     if ast.dump(left) == ast.dump(right):
@@ -370,7 +418,7 @@ def _binds(left, right, calls, names):
     return True
 
 
-def _digest_compared(tree, calls, names):
+def _digest_compared(tree, calls, names, owner, parent):
     """Does a digest value reach a BINDING comparison anywhere in this file?
 
     Binding means all of: the digest is a direct operand (not nested inside a
@@ -389,12 +437,14 @@ def _digest_compared(tree, calls, names):
                 if not isinstance(op, BINDING_OPS):
                     continue
                 a, b = operands[i], operands[i + 1]
-                if _binds(a, b, calls, names) or _binds(b, a, calls, names):
+                if (_binds(a, b, calls, names, owner, parent)
+                        or _binds(b, a, calls, names, owner, parent)):
                     return True
         elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
               and node.func.attr in COMPARE_ATTRS and node.args):
             recv, arg = node.func.value, node.args[0]
-            if _binds(recv, arg, calls, names) or _binds(arg, recv, calls, names):
+            if (_binds(recv, arg, calls, names, owner, parent)
+                    or _binds(arg, recv, calls, names, owner, parent)):
                 return True
     return False
 
@@ -410,8 +460,9 @@ def classify(source):
     all_ids = set(HEX40.findall(source))
     documented = all_ids - printed
     calls = _digest_calls(tree)
-    compared = _digest_compared(tree, calls, _digest_names(tree, calls,
-                                                           _all_bindings(tree)))
+    owner, parent = _scope_map(tree)
+    names = _digest_names(tree, calls, _all_bindings(tree), owner)
+    compared = _digest_compared(tree, calls, names, owner, parent)
     reads = any(tok in source for tok in SUBJECT_TOKENS)
     literal_digests = _digests_are_literal_only(tree)
     return (sorted(printed), sorted(documented), bool(calls), compared, reads,
