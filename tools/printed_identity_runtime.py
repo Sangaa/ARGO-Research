@@ -551,17 +551,38 @@ def _main(argv):
     # subject whose certificate PARSES it (JSON, say). That lands as
     # REFUSED_BY_EXCEPTION, which the verdict block DOES call CHECKED, and the
     # two candidate repairs are named in the paragraph above the verdict.
+    #
+    # The BIT is searched before the OFFSET, and the Codex reviewer measured on
+    # #802 why that order is the whole repair. The first version searched
+    # offsets only: on a subject starting with a boundary lead it moved the flip
+    # from byte 0 to byte 1, and a correct certificate publishing
+    # `sha1(fh.read(1))` then republished its head -- `IDENTITY_UNCHECKED`,
+    # `RESULT=DEFECT`, exit 1 over correct code, where the parent commit said
+    # CHECKED. Reproduced here before it was accepted. A byte outside the read
+    # is the guessed file in a directory all over again: the perturbation landed
+    # somewhere, and somewhere is not what the certificate was handed.
+    #
+    # So at the requested offset every single-bit mask is tried in turn, and
+    # another bit almost always keeps the sequence valid where bit 0 did not:
+    # EC ^ 0x02 is EE, a lead whose continuations may be 80..BF, so 제 becomes a
+    # different three-byte character IN PLACE, and E1 ^ 0x02 is E3 the same way.
+    # 0x80 is left out because it crosses the ASCII boundary, which the decode
+    # check would refuse anyway. The offset only moves when no bit at all works
+    # there, and then the arm is not allowed to accuse -- see the subject arm.
     window = ([offset] if offset_named
               else range(offset, min(len(data), offset + 8)))
     decoded = _decodes(bytes(data))
     landed = None
     for cand in window:
-        trial = bytearray(data)
-        trial[cand] ^= 0x01
-        if decoded and not _decodes(bytes(trial) + MARKER):
-            continue
-        landed, data = cand, trial
-        break
+        for mask in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40):
+            trial = bytearray(data)
+            trial[cand] ^= mask
+            if decoded and not _decodes(bytes(trial) + MARKER):
+                continue
+            landed, used_mask, data = cand, mask, trial
+            break
+        if landed is not None:
+            break
     if landed is None:
         if offset_named:
             return _unverified('flipping byte %d of %s stops it decoding as '
@@ -572,23 +593,26 @@ def _main(argv):
                                '--perturb-offset: a continuation byte of the '
                                'same character keeps the sequence valid'
                                % (offset, copy_target.name))
-        return _unverified('no byte from offset %d to %d of %s can be flipped '
-                           'with the copy still decoding as UTF-8, so every '
+        return _unverified('no single-bit change to any byte from offset %d to '
+                           '%d of %s leaves the copy decoding as UTF-8, so every '
                            'perturbation available here would break the read '
                            'instead of the binding, and nothing is scored'
                            % (offset, min(len(data), offset + 8) - 1,
                               copy_target.name))
+    moved_from = None
     if landed != offset:
-        print('ok    byte %d kept %s decodable; byte %d did not (MAAT #789)'
-              % (landed, copy_target.name, offset))
+        moved_from = offset
+        print('ok    no bit of byte %d kept %s decodable, so byte %d was changed '
+              'instead (MAAT #789); this arm may not accuse'
+              % (offset, copy_target.name, landed))
     offset = landed
     copy_target.write_bytes(bytes(data) + MARKER)
     after = _digest(copy_target)
     if after == before:
         return _unverified('the perturbation of %s did not change its bytes, so '
                            'this arm measured nothing' % copy_target)
-    print('ok    %s byte %d flipped and a marker appended, %s -> %s'
-          % (copy_target.name, offset, before[:12], after[:12]))
+    print('ok    %s byte %d changed by ^ 0x%02x and a marker appended, %s -> %s'
+          % (copy_target.name, offset, used_mask, before[:12], after[:12]))
     arm_argv = [str(copy_subject.resolve()) if a == subject else a for a in rest]
 
     # Before attributing anything to the byte flip: an UNMODIFIED copy at the
@@ -632,6 +656,25 @@ def _main(argv):
     except subprocess.TimeoutExpired:
         return _unverified('the subject arm did not finish within %ds' % timeout)
     label = classify(base_ids, r)
+    if label == IDENTITY_UNCHECKED and moved_from is not None:
+        # The Codex reviewer's #802 finding, as a rule rather than a patch: when
+        # the change had to move off the byte the caller asked for, a republished
+        # identity has two readings this tool cannot tell apart from outside --
+        # the sentence ignores what was read, or it is derived from a prefix that
+        # ends before the byte that moved. Accusing on the first reading is a red
+        # over correct code, which is the one direction this tool must not move
+        # in, so nothing is scored.
+        return _unverified('the change had to move from byte %d to byte %d to '
+                           'keep %s decodable, and %s then republished %s. Either '
+                           'the sentence ignores what was read, or it is derived '
+                           'from a prefix that ends before byte %d -- a '
+                           'certificate reading fewer bytes of that character '
+                           'than this. This tool cannot tell those apart, so '
+                           'nothing is scored. Name the byte with '
+                           '--perturb-offset if you know the read covers it.'
+                           % (moved_from, offset, copy_target.name, cert.name,
+                              ', '.join(i[:12] for i in surviving(base_ids, r)),
+                              offset))
     rows.append(('subject', label, r))
     print('%-22s exit %d' % (label, r.returncode))
     print()

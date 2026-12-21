@@ -565,9 +565,51 @@ def main():
     r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 't1.py'),
                         '--subject', str(sp), '--perturb-offset', '0', '--',
                         str(sp)], capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 1 and 'RESULT=DEFECT' in r.stdout,
+           'a NAMED offset on this subject is honoured, because another bit of '
+           'byte 0 keeps it decodable (got %d)' % r.returncode)
+
+    print()
+    print('== Codex #802: the change stays on the byte a prefix reader reads ==')
+    # His finding, reproduced before it was accepted: when the offset SEARCH ran
+    # before the bit search, byte 0 of 제 broke the decoding, the change moved to
+    # byte 1, and a correct certificate publishing sha1(fh.read(1)) republished
+    # its head -- IDENTITY_UNCHECKED, RESULT=DEFECT, exit 1 over correct code,
+    # where the parent commit said CHECKED. The bit search keeps it on byte 0.
+    (kor / 'onebyte.py').write_text(
+        'import hashlib, sys\n'
+        "with open(sys.argv[1], 'rb') as fh:\n"
+        '    _h = hashlib.sha1(fh.read(1)).hexdigest()\n'
+        "print('MEASURED at head %s' % _h)\n", encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 'onebyte.py'),
+                        '--subject', str(sp), '--', str(sp)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 0 and 'RESULT=CHECKED' in r.stdout,
+           'a correct certificate reading ONE byte of a boundary-lead subject is '
+           'CHECKED, not accused (got %d)' % r.returncode)
+    expect('byte 0 changed by ^ 0x02' in r.stdout,
+           'and the change stayed on byte 0, by another bit')
+
+    print()
+    print('== a change that had to move may not accuse ==')
+    # U+10FFFF (f4 8f bf bf) is the case where no single bit of byte 0 keeps the
+    # sequence valid: F5/F6 are out of range, F0 wants 90..BF, and E4/D4/B4 leave
+    # orphan continuations. The change then moves to byte 1, and an identity
+    # republished after a MOVED change has two readings this tool cannot separate.
+    mx = kor / 's_max.txt'
+    mx.write_text('\U0010ffff max report\n', encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 't1.py'),
+                        '--subject', str(mx), '--', str(mx)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 2 and 'had to move from byte 0 to byte 1' in r.stdout,
+           'a republished identity after a MOVED change is UNVERIFIED, not DEFECT '
+           '(got %d)' % r.returncode)
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(kor / 't1.py'),
+                        '--subject', str(mx), '--perturb-offset', '0', '--',
+                        str(mx)], capture_output=True, text=True, timeout=180)
     expect(r.returncode == 2 and 'Name another --perturb-offset' in r.stdout,
-           'a NAMED offset that breaks the decoding is UNVERIFIED, not moved '
-           'silently (got %d)' % r.returncode)
+           'a NAMED offset where no bit keeps it decodable is UNVERIFIED, not '
+           'moved silently (got %d)' % r.returncode)
 
     print()
     print('== the work directory is never inside the subject ==')
