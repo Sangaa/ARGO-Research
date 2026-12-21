@@ -1,0 +1,39 @@
+$ (layers of 43792ab8) python3 -B witness_785_ties.py   # original code
+
+EDGE [('a-source-only-three-words-20261221', 9), ('b-verified-one-word-20261221', 6), ('w1-weak-filler-20261221', 6), ('w2-weak-filler-20261221', 6), ('c-verified-two-words-20261221', 4)] beyond= {'id': 'argo-e9a3-c2-verified-two-words-twin-20261221', 'score': 4} sel= c-verified-two-words-20261221 tied_eligible= [] tied_with= ['argo-e9a3-c2-verified-two-words-twin-20261221'] entered_on_tie= True
+.
+WEAK [('a-source-only-three-words-20261221', 9), ('b-verified-one-word-20261221', 6), ('c-verified-two-words-20261221', 4), ('c4-verified-one-word-tied-20261221', 4), ('d-verified-two-words-low-20261221', 2)] c-verified-two-words-20261221 tied_eligible= [] tied_with= ['argo-e9a3-c4-verified-one-word-tied-20261221']
+.
+----------------------------------------------------------------------
+Ran 2 tests in 0.021s
+
+OK
+exit=0
+
+$ same, after removing c["match_strength"] == "MULTI_TOKEN" from tied_eligible
+
+EDGE [('a-source-only-three-words-20261221', 9), ('b-verified-one-word-20261221', 6), ('w1-weak-filler-20261221', 6), ('w2-weak-filler-20261221', 6), ('c-verified-two-words-20261221', 4)] beyond= {'id': 'argo-e9a3-c2-verified-two-words-twin-20261221', 'score': 4} sel= c-verified-two-words-20261221 tied_eligible= [] tied_with= ['argo-e9a3-c2-verified-two-words-twin-20261221'] entered_on_tie= True
+.
+WEAK [('a-source-only-three-words-20261221', 9), ('b-verified-one-word-20261221', 6), ('c-verified-two-words-20261221', 4), ('c4-verified-one-word-tied-20261221', 4), ('d-verified-two-words-low-20261221', 2)] c-verified-two-words-20261221 tied_eligible= ['argo-e9a3-c4-verified-one-word-tied-20261221'] tied_with= ['argo-e9a3-c4-verified-one-word-tied-20261221']
+F
+======================================================================
+FAIL: test_weak_twin_not_tied_eligible (__main__.WeakTwin.test_weak_twin_not_tied_eligible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/argo-research/hermuz-engineering-log/probes/2026-12-21T1653Z/witness_785_ties.py", line 11, in test_weak_twin_not_tied_eligible
+    self.assertEqual(r['selection']['tied_eligible'], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['argo-e9a3-c4-verified-one-word-tied-20261221'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'argo-e9a3-c4-verified-one-word-tied-20261221'
+
+- ['argo-e9a3-c4-verified-one-word-tied-20261221']
++ []
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.016s
+
+FAILED (failures=1)
+exit=1
