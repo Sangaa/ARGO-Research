@@ -1,0 +1,16 @@
+B0 baseline validator in its own layout: VALIDATED (rc 0)
+maat_while_break.py                    AFTER want=PRINTED_DIGEST_UNCOMPARED  got=PRINTED_DIGEST_UNCOMPARED  rc=1  AS_FROZEN
+                                       BEFORE want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+control_while_exit.py                  AFTER want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+                                       BEFORE want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+control_while_raise.py                 AFTER want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+                                       BEFORE want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+control_while_break_else_raises.py     AFTER want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+                                       BEFORE want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+control_while_body_acts.py             AFTER want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+                                       BEFORE want=PRINTED_WITH_DIGEST        got=PRINTED_WITH_DIGEST        rc=0  AS_FROZEN
+horus_f3_word_only.py                  AFTER want=PRINTED_DIGEST_UNCOMPARED  got=PRINTED_DIGEST_UNCOMPARED  rc=1  AS_FROZEN
+                                       BEFORE want=PRINTED_DIGEST_UNCOMPARED  got=PRINTED_DIGEST_UNCOMPARED  rc=1  AS_FROZEN
+horus_split_spelling.py                AFTER want=PRINTED_UNCHECKED          got=PRINTED_UNCHECKED          rc=1  AS_FROZEN
+                                       BEFORE want=PRINTED_PROVENANCE_ONLY    got=PRINTED_PROVENANCE_ONLY    rc=0  AS_FROZEN
+ALL_AS_FROZEN 14 of 14

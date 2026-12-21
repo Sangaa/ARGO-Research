@@ -148,7 +148,23 @@ SUBJECT_TOKENS = ('open(', 'read_text', 'read_bytes', 'subprocess', 'runpy',
                   # printed run, so every read mechanism this list misses became an
                   # exemption. HORUS measured two: `sys.stdin.buffer.read()` and
                   # `sqlite3.connect(sys.argv[1])` both went rc 1 -> rc 0.
-                  'stdin', 'sqlite3', 'fileinput', 'os.read(', 'mmap')
+                  'stdin', 'sqlite3', 'fileinput', 'os.read(', 'mmap',
+                  # Added 2026-12-21 on HORUS's review of #741. He named the
+                  # blind spot while testing a remedy of his own: narrowing the
+                  # stray digest by `reads` REOPENED the hole his R35 shapes came
+                  # through, because `reads` does not see `io.FileIO`, which is
+                  # what those shapes read with (his S1, measured on his copy
+                  # before he sent it). Fixing the list is the precondition he
+                  # named; measured here, it closes one escape on its own -- a
+                  # file that reads with `io.FileIO` and spells the digest
+                  # attribute as `'hexd' + 'igest'`, outside this tool's
+                  # vocabulary, was PRINTED_PROVENANCE_ONLY exit 0 and is now
+                  # PRINTED_UNCHECKED exit 1. The NARROWING itself is refused:
+                  # `stray and bool(reads)` would still rest on this word list,
+                  # and a word list deciding an exemption is the defect class
+                  # R32 and R35 both found. Refusing costs a red; the narrowing
+                  # would cost a pass.
+                  'FileIO(', 'readall')
 
 PRINTED_UNCHECKED = 'PRINTED_UNCHECKED'
 PRINTED_PROVENANCE_ONLY = 'PRINTED_PROVENANCE_ONLY'
@@ -558,6 +574,31 @@ def _is_noop_body(body):
     return True
 
 
+LOOP_EXIT_STMTS = (ast.Break, ast.Continue)
+
+
+def _loop_cannot_act(body):
+    """Can this `while` body do nothing except leave the loop?
+
+    MAAT's one remaining shape on her review of #736
+    (`reviews-cross-lane/MAAT_REV_736_VACUOUS_GATE_2026-12-21.md`, probe
+    `maat_probe_vacuous_gate_736_20261221.py`): `while _h != pin: break` REACHES
+    the comparison, turns at most once, and cannot fail. `break` and `continue`
+    only move control inside a loop that does nothing else, so the comparison's
+    answer goes nowhere -- the same reason `if cmp: pass` is marked below, and
+    the reason `_is_noop_body` alone does not catch it (`break` is not a no-op,
+    it is a jump). Any other statement is real work and is left alone, `raise`
+    and `sys.exit` among them, and so is a loop whose `else` clause can act.
+    """
+    for stmt in body:
+        if isinstance(stmt, LOOP_EXIT_STMTS):
+            continue
+        if _is_noop_body([stmt]):
+            continue
+        return False
+    return True
+
+
 def _fixed_truth(node):
     """The truth value this expression is forced to by literal syntax, or None.
 
@@ -737,6 +778,9 @@ def _unreachable_or_discarded(tree):
             if (isinstance(node, ast.If) and _is_noop_body(node.body)
                     and _is_noop_body(node.orelse)):
                 mark(test)                       # the answer goes nowhere
+            if (isinstance(node, ast.While) and _loop_cannot_act(node.body)
+                    and _is_noop_body(node.orelse)):
+                mark(test)                       # MAAT on #736: `while cmp: break`
             fixed = _fixed_truth(test)
             if fixed is None:
                 continue
@@ -816,7 +860,15 @@ def classify(source):
     #
     # BOUNDED, and in the refusing direction: any file that merely mentions the
     # word `hexdigest` in a constant -- this tool among them -- is read as
-    # computing a digest. That costs a DOCUMENTED row, never a printed pass.
+    # computing a digest. CORRECTED 2026-12-21 on HORUS's review of #741 (F3,
+    # `reviews-cross-lane/HORUS_REV_741_STRAY_DIGEST_2026-12-21.md`), which
+    # measured what the cost actually is: a file that only DOCUMENTS an identity
+    # costs a DOCUMENTED row, but a file that PRINTS one and reads nothing moves
+    # from PRINTED_PROVENANCE_ONLY exit 0 to PRINTED_DIGEST_UNCOMPARED exit 1 --
+    # a red verdict, not a row. The direction is still refusing and never a
+    # printed pass, which is why the cost is accepted; the earlier wording
+    # understated it. Narrowing the stray by `reads` was measured and refused:
+    # see the note on SUBJECT_TOKENS.
     recognised = {id(n.func) for n in ast.walk(tree) if id(n) in calls}
     stray = any((isinstance(n, ast.Attribute) and n.attr in DIGEST_ATTRS
                  and id(n) not in recognised)

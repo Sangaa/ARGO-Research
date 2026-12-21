@@ -97,11 +97,19 @@ def label_of(tool, name, src, workdir):
     (d / 'subject.txt').write_text('subject\n', encoding='utf-8')
     r = run(tool, [str(d)])
     out = r.stdout + r.stderr
-    found = [w for w in ('PRINTED_DIGEST_UNCOMPARED', 'PRINTED_WITH_DIGEST',
-                         'PRINTED_PROVENANCE_ONLY', 'PRINTED_UNCHECKED',
-                         'DOCUMENTED_WITH_DIGEST', 'DOCUMENTED_UNCHECKED',
-                         'NO_ID') if w in out]
-    return (found[0] if found else 'NO_LABEL'), r.returncode, out
+    # REPAIRED after the first run, which scored the instrument and not the
+    # tool: scanning the whole output for a label matched the SUMMARY LEGEND
+    # the tool prints for every scan, so eleven of fourteen arms read
+    # PRINTED_DIGEST_UNCOMPARED whatever the verdict was. The per-file row is
+    # the only place the verdict is stated. The frozen predictions are
+    # unchanged; the first log is kept as `_first.log`.
+    label = 'NO_LABEL'
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1].endswith('/' + name):
+            label = parts[0]
+            break
+    return label, r.returncode, out
 
 
 def main(argv):
