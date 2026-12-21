@@ -628,6 +628,60 @@ FIXTURES = {
         "fh = io.FileIO(sys.argv[1])\n"
         "H = hashlib.sha256\n"
         "h = getattr(H(fh.readall()), 'hexdigest')()\n" % ID),
+    # MAAT, review of Research #736 after the merge
+    # (`reviews-cross-lane/MAAT_REV_736_VACUOUS_GATE_2026-12-21.md`, probe
+    # `maat_probe_vacuous_gate_736_20261221.py`). Eleven shapes, ten of them
+    # closed by #736 and five of those written by nobody's fixture, which is
+    # what showed the repair generalised. ONE did not close: the comparison
+    # REACHES the loop, the loop turns at most once, and nothing can fail.
+    # `_is_noop_body` does not see it, because `break` is a jump and not a
+    # no-op. Her shape is the arm, verbatim.
+    'maat_while_break.py': (
+        'PRINTED_DIGEST_UNCOMPARED',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "while _h != sys.argv[2]:\n"
+        "    break\n"
+        "print('head %s')\n" % ID),
+    # ... and the two controls that rule must not take with it. A loop whose
+    # `else` clause raises DOES decide on the comparison (the clause runs only
+    # when the loop ends without a break), and a body that acts before leaving
+    # is real work. Both stay CLEAN, measured in
+    # `reviews-cross-lane/claude_answer_maat_736_while_break_20261221.log`.
+    'while_break_else_raises.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "while _h == sys.argv[2]:\n"
+        "    break\n"
+        "else:\n"
+        "    raise SystemExit('mismatch')\n"
+        "print('head %s')\n" % ID),
+    'while_body_prints_then_breaks.py': (
+        'PRINTED_WITH_DIGEST',
+        "import sys, hashlib\n"
+        "from pathlib import Path\n"
+        "_h = hashlib.sha1(Path(sys.argv[1]).read_bytes()).hexdigest()\n"
+        "while _h != sys.argv[2]:\n"
+        "    print('mismatch')\n"
+        "    break\n"
+        "print('head %s')\n" % ID),
+    # HORUS, review of #741, the escape he NAMED and did not measure: a digest
+    # attribute spelled `'hexd' + 'igest'` falls outside this tool's vocabulary,
+    # so neither the call detector nor the stray detector sees it. Measured
+    # here: before the `io.FileIO`/`readall` tokens were added it read a real
+    # file, printed a 40-hex identity over a digest of it, and exited 0 as
+    # PRINTED_PROVENANCE_ONLY. It is now PRINTED_UNCHECKED, exit 1 -- caught by
+    # the read, not by the spelling, which is still unrecognised.
+    'horus_split_spelling.py': (
+        'PRINTED_UNCHECKED',
+        "import hashlib, io, sys\n"
+        "print('built at revision %s')\n"
+        "fh = io.FileIO(sys.argv[1])\n"
+        "H = hashlib.sha256\n"
+        "h = getattr(H(fh.readall()), 'hexd' + 'igest')()\n" % ID),
     'no_identity.py': (
         'NO_ID',
         "print('a verdict with nothing pinned to it')\n"),
@@ -698,14 +752,15 @@ def main():
                '%-24s exits 1 and is not CLEAN (got %d)' % (name, r.returncode))
 
     print()
-    print("== nine shapes that reached a gate and could not fail ==")
+    print("== twelve shapes that reached a gate and could not fail ==")
     for name in ('horus_bound_method_hexdigest.py',
                  'horus_getattr_hexdigest.py',
                  'maat_vacuous_or_true.py', 'maat_vacuous_or_one.py',
                  'maat_swallowed_assert.py', 'maat_noop_branch.py',
                  'argo_assigned_never_read.py', 'argo_boolop_statement.py',
                  'argo_list_statement.py', 'argo_not_true_branch.py',
-                 'argo_constant_compare_branch.py'):
+                 'argo_constant_compare_branch.py',
+                 'maat_while_break.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -718,7 +773,9 @@ def main():
     for name in ('assigned_and_then_read.py', 'noop_branch_with_a_real_else.py',
                  'handler_does_not_catch_assertion.py',
                  'catching_handler_that_exits.py',
-                 'or_of_two_real_comparisons.py'):
+                 'or_of_two_real_comparisons.py',
+                 'while_break_else_raises.py',
+                 'while_body_prints_then_breaks.py'):
         one = tmp / name.replace('.py', '')
         one.mkdir()
         (one / name).write_text(FIXTURES[name][1], encoding='utf-8')
@@ -741,6 +798,22 @@ def main():
     expect('RESULT=CLEAN' not in r8.stdout,
            'and never says CLEAN over it (MAAT: a stronger word than the '
            'evidence carries)')
+
+    print()
+    print("== HORUS on #741: a read this tool could not see was an exemption ==")
+    split = tmp / 'split_spelling'
+    split.mkdir()
+    (split / 'horus_split_spelling.py').write_text(
+        FIXTURES['horus_split_spelling.py'][1], encoding='utf-8')
+    r9 = run([str(split)])
+    expect(r9.returncode == 1,
+           'a file that reads with io.FileIO and prints an identity exits 1, '
+           'not 0 (got %d)' % r9.returncode)
+    expect('RESULT=DEFECT' in r9.stdout,
+           'and reports RESULT=DEFECT, not a provenance exemption')
+    expect('PRINTED_PROVENANCE_ONLY' not in r9.stdout.split('SCANNED')[0],
+           'and is never exempted as provenance-only (HORUS S1: narrowing the '
+           'stray by `reads` rests on the same word list)')
 
     print()
     print('== a corpus with no printed unchecked identity is clean ==')

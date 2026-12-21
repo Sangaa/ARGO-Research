@@ -1,0 +1,48 @@
+# must-fail arms for the #736/#741 answer, run 2026-12-21T03:10Z
+# subject: tools/printed_identity_claims.py on branch claude/20261221-0505-maat-736-while-break
+# each disarm WEAKENS a condition at body level (' and False' / ' or True'); none replaces it.
+
+=== D1 the while rule disarmed: maat_while_break must FAIL ===
+FAIL  maat_while_break.py          expected PRINTED_DIGEST_UNCOMPARED got PRINTED_WITH_DIGEST
+ok    that corpus reports RESULT=DEFECT
+FAIL  maat_while_break.py              exits 1 and is not CLEAN (got 0)
+ok    and reports RESULT=DIGEST_UNCOMPARED
+ok    and reports RESULT=DEFECT, not a provenance exemption
+ok    a clean corpus reports RESULT=CLEAN
+RESULT=VALIDATOR_FAILED
+
+=== D2 the io.FileIO/readall tokens removed: horus_split_spelling must FAIL ===
+FAIL  horus_split_spelling.py      expected PRINTED_UNCHECKED        got PRINTED_PROVENANCE_ONLY
+ok    that corpus reports RESULT=DEFECT
+ok    and reports RESULT=DIGEST_UNCOMPARED
+FAIL  a file that reads with io.FileIO and prints an identity exits 1, not 0 (got 0)
+FAIL  and reports RESULT=DEFECT, not a provenance exemption
+FAIL  and is never exempted as provenance-only (HORUS S1: narrowing the stray by `reads` rests on the same word list)
+ok    a clean corpus reports RESULT=CLEAN
+RESULT=VALIDATOR_FAILED
+  FAILED: and reports RESULT=DEFECT, not a provenance exemption
+
+=== D3 the loop-body check made to accept any body: the acting-body control must FAIL ===
+FAIL  while_body_prints_then_breaks.py expected PRINTED_WITH_DIGEST      got PRINTED_DIGEST_UNCOMPARED
+ok    that corpus reports RESULT=DEFECT
+FAIL  while_body_prints_then_breaks.py     stays CLEAN, exit 0 (got 1)
+ok    and reports RESULT=DIGEST_UNCOMPARED
+ok    and reports RESULT=DEFECT, not a provenance exemption
+ok    a clean corpus reports RESULT=CLEAN
+RESULT=VALIDATOR_FAILED
+
+=== D4 the else-clause check made to accept any else: the raising-else control must FAIL ===
+FAIL  while_break_else_raises.py   expected PRINTED_WITH_DIGEST      got PRINTED_DIGEST_UNCOMPARED
+ok    that corpus reports RESULT=DEFECT
+FAIL  while_break_else_raises.py           stays CLEAN, exit 0 (got 1)
+ok    and reports RESULT=DIGEST_UNCOMPARED
+ok    and reports RESULT=DEFECT, not a provenance exemption
+ok    a clean corpus reports RESULT=CLEAN
+RESULT=VALIDATOR_FAILED
+
+=== A0 unmutated baseline, same layout ===
+ok    that corpus reports RESULT=DEFECT
+ok    and reports RESULT=DIGEST_UNCOMPARED
+ok    and reports RESULT=DEFECT, not a provenance exemption
+ok    a clean corpus reports RESULT=CLEAN
+RESULT=VALIDATED
