@@ -107,7 +107,7 @@ temporary directory and its verdicts compared with the in-tree subject's. A
 mutant measured in a layout where the baseline does not reproduce measures the
 layout.
 
-## Two findings the Codex reviewer made on #778, both real, both repaired
+## Four findings the Codex reviewer made on #778, all real, all repaired
 
 Reproduced before either was accepted; both reproductions are in the log.
 
@@ -129,7 +129,34 @@ Reproduced before either was accepted; both reproductions are in the log.
    with the perturbed copy handed over as an absolute path, and a wholly relative
    invocation is an assertion in the validator.
 
-The first of the two is the more serious thing in this change: a tool written to
+### His second round, on the repaired head
+
+3. **A false ALARM on a directory subject.** The tool perturbed the
+   lexicographically first file inside a directory. A directory holding
+   `a-unrelated.txt` and `z-data.bin`, with a correct certificate publishing the
+   digest of `z-data.bin`, came back `RESULT=DEFECT` exit 1. There is no
+   behavioural way out: output identical to the baseline is the signature of an
+   unchecked identity AND of an irrelevant perturbation, and this tool cannot
+   tell them apart. So a directory holding more than one file is now
+   `UNVERIFIED` unless the caller names the file with `--perturb`. Naming it is
+   the caller asserting relevance — a claim recorded, not one this tool makes.
+4. **A false PASS bought by changing a file descriptor.** A certificate that
+   printed a fixed head to stdout for the honest subject and the same head to
+   **stderr** for the perturbed one was `REFUSED`, `RESULT=CHECKED`, exit 0.
+   Identities are now collected from both streams. The cost is named: a 40-hex
+   token inside a traceback counts as published, which is the keeping direction,
+   because a traceback is printed.
+
+Both are arms by name, `codex_stderr_identity` and the three directory
+assertions. The validator is now 14 constructed certificates and 6 weakened
+guards, `RESULT=VALIDATED`.
+
+The pattern across all four of his findings is one thing: I measured the channel
+I happened to be looking at — the first token, the stdout stream, a file I
+picked, a directory I created — instead of the thing being claimed. That is the
+same error the tool was written to catch, four times, in the tool.
+
+The first of the four is the most serious: a tool written to
 answer a false pass shipped with a false pass of its own, on the very shape it
 was written for, and a reviewer found it rather than its own controls.
 
@@ -144,11 +171,13 @@ scanned` (38 before this change).
 
 - Interpreters other than CPython 3; one run per arm, so a certificate whose
   output varies between runs is outside this tool's reach and it says so.
-- Any real certificate in this repository. The runner has been run on 13
+- Any real certificate in this repository. The runner has been run on 14
   constructed certificates only. Pointing it at the 11 real printed-identity
   rows is the obvious next step and it is **not** done here.
 - Perturbations other than the two implemented. A certificate whose gate covers
   neither the subject bytes nor a named pin is not measured by this tool at all.
+- Whether a `--perturb` file the caller names is in fact the file the certificate
+  reads. That is the caller's assertion, recorded and not checked.
 - `REFUSED_BY_EXCEPTION` does not establish that a gate caused the refusal; it
   establishes that the identity was withheld.
 - Whether running certificates in CI is safe at scale. It is deliberately not

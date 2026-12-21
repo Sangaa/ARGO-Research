@@ -157,6 +157,19 @@ print('MEASURED at head %s')
 """ % ID, 'DEFECT', 1,
         'one identity derived and one hard-coded: the second must still be checked'),
 
+    # His second round, also kept by name. A fixed head on stdout for the
+    # honest subject and the SAME head on stderr for the perturbed one was
+    # `REFUSED`, `RESULT=CHECKED`, exit 0 before the repair: a false pass bought
+    # by changing a file descriptor.
+    'codex_stderr_identity': ("""import hashlib, sys, pathlib
+_h = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+if _h != '%s':
+    sys.stderr.write('MEASURED at head %s' + chr(10))
+    sys.exit(1)
+print('MEASURED at head %s')
+""" % (REAL, ID, ID), 'DEFECT', 1,
+        'an identity routed to stderr is still published to the reader'),
+
     # Nothing measured is never a pass.
     'prints_no_identity': ("""import sys
 open(sys.argv[1], 'rb').read()
@@ -272,6 +285,38 @@ def main():
                     [str(bed / 'subject.bin'), REAL])
     expect(r.returncode == 2 and 'UNVERIFIED' in r.stdout,
            'a --subject absent from ARGV exits 2 (got %d)' % r.returncode)
+
+    print()
+    print("== a directory subject is not perturbed by guesswork ==")
+    tree = tmp / 'tree'
+    tree.mkdir()
+    (tree / 'a-unrelated.txt').write_bytes(b'unrelated\n')
+    (tree / 'z-data.bin').write_bytes(b'the real input\n')
+    dircert = tmp / 'dircert.py'
+    dircert.write_text(
+        'import hashlib, sys, pathlib\n'
+        "_h = hashlib.sha1((pathlib.Path(sys.argv[1]) / 'z-data.bin')"
+        '.read_bytes()).hexdigest()\n'
+        "print('MEASURED at head %s' % _h)\n", encoding='utf-8')
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(dircert),
+                        '--subject', str(tree), '--', str(tree)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 2 and 'cannot know which the certificate reads' in r.stdout,
+           'a multi-file directory with no --perturb is UNVERIFIED, not accused '
+           '(got %d)' % r.returncode)
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(dircert),
+                        '--subject', str(tree), '--perturb',
+                        str(tree / 'z-data.bin'), '--', str(tree)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 0 and 'RESULT=CHECKED' in r.stdout,
+           'and with --perturb on the file it reads, the correct certificate is '
+           'CHECKED (got %d)' % r.returncode)
+    r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(dircert),
+                        '--subject', str(tree), '--perturb',
+                        str(bed / 'subject.bin'), '--', str(tree)],
+                       capture_output=True, text=True, timeout=180)
+    expect(r.returncode == 2 and 'not inside the subject' in r.stdout,
+           'a --perturb outside the subject is UNVERIFIED (got %d)' % r.returncode)
 
     print()
     print("== the Codex reviewer's relative invocation, from the bed directory ==")

@@ -86,7 +86,12 @@ WHAT IT IS NOT, stated before anyone leans on it.
     identity line can be wrong.
 
     python3 -I tools/printed_identity_runtime.py CERT --subject PATH \\
-        [--pin-arg N] [--timeout S] -- ARGV...
+        [--perturb FILE] [--pin-arg N] [--timeout S] -- ARGV...
+
+`--perturb` names the file inside a directory subject whose bytes are changed,
+and is REQUIRED for a directory holding more than one file: this tool cannot
+know which file the certificate reads, and perturbing the wrong one reports a
+defect over correct code.
 
 Exit 0 when every arm asked for refused or moved, 1 on `IDENTITY_UNCHECKED`,
 2 `UNVERIFIED` -- a baseline that does not reproduce, a perturbation that did
@@ -124,21 +129,44 @@ def _digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def _perturb_target(subject):
+def _perturb_target(subject, named=None):
     """Which file's bytes this tool will change, or None with a reason.
 
-    A directory subject is perturbed through ONE file inside it, named in the
-    report, because adding or removing a file changes a tree digest without
-    changing any file digest -- and a certificate that hashes one file must
-    still be measured against the file it hashes.
+    A directory subject is perturbed through ONE file inside it, because adding
+    or removing a file changes a tree digest without changing any file digest --
+    and a certificate that hashes one file must still be measured against the
+    file it hashes. WHICH file cannot be guessed. The first version took the
+    lexicographically first, and the Codex reviewer found the cost on #778,
+    reproduced before it was accepted: a directory holding `a-unrelated.txt` and
+    `z-data.bin`, and a correct certificate that publishes the digest of
+    `z-data.bin`, was `RESULT=DEFECT` exit 1 -- a red verdict over correct code,
+    the one direction this tool must not move in, bought by perturbing a file
+    nothing read.
+
+    There is no behavioural way out of it either: output identical to the
+    baseline is the signature of an unchecked identity AND the signature of an
+    irrelevant perturbation, and this tool cannot tell them apart. So a
+    directory holding more than one file is `UNVERIFIED` unless the caller names
+    the file with `--perturb`. Naming it is the caller asserting relevance,
+    which is a claim this tool records rather than one it makes.
     """
     p = pathlib.Path(subject)
+    if named is not None:
+        q = pathlib.Path(named)
+        if not q.is_file():
+            return None, 'the named --perturb file %s does not exist' % named
+        return q, None
     if p.is_file():
         return p, None
     if p.is_dir():
         files = sorted(q for q in p.rglob('*') if q.is_file())
         if not files:
             return None, 'the subject directory contains no file to perturb'
+        if len(files) > 1:
+            return None, ('the subject directory holds %d files and this tool '
+                          'cannot know which the certificate reads; perturbing '
+                          'the wrong one reports a defect over correct code. '
+                          'Name it with --perturb <path>' % len(files))
         return files[0], None
     return None, 'the subject does not exist'
 
@@ -181,15 +209,33 @@ def surviving(baseline_ids, result):
     the very claim the runner exists to catch. One published identity surviving
     is enough, and which one is named.
     """
-    got = set(printed_identities(result.stdout))
+    got = set(published(result))
     return [i for i in baseline_ids if i in got]
+
+
+def published(result):
+    """Every identity this run put in front of a reader, on EITHER stream.
+
+    stdout only, until the Codex reviewer found what that costs on #778 and it
+    reproduced: a certificate that prints a fixed head to stdout for the honest
+    subject and the SAME head to stderr for the perturbed one was `REFUSED`,
+    `RESULT=CHECKED`, exit 0. A false pass bought by changing a stream. A reader
+    of a certificate reads both, and the question this tool asks is whether the
+    sentence reached them, not which file descriptor carried it.
+
+    The cost is named: a 40-hex token inside a traceback now counts as published.
+    That is the keeping direction -- a traceback is printed, so it was published
+    -- and it is why a refusal that happens to echo the identity in its error is
+    `IDENTITY_UNCHECKED` here and not `REFUSED`.
+    """
+    return printed_identities(result.stdout + '\n' + result.stderr)
 
 
 def classify(baseline_ids, result):
     """The label for one perturbed run, given what the baseline published."""
     if surviving(baseline_ids, result):
         return IDENTITY_UNCHECKED
-    if printed_identities(result.stdout):
+    if published(result):
         return IDENTITY_MOVED
     return REFUSED_BY_EXCEPTION if _died_on_exception(result) else REFUSED
 
@@ -202,7 +248,7 @@ def _unverified(message):
 
 
 def main(argv):
-    cert = subject = None
+    cert = subject = perturb = None
     pin_arg = None
     timeout = 120
     rest = []
@@ -218,6 +264,9 @@ def main(argv):
             except ValueError:
                 return _unverified('--pin-arg wants an index into ARGV, got %r'
                                    % argv[i + 1])
+            i += 2
+        elif a == '--perturb' and i + 1 < len(argv):
+            perturb = argv[i + 1]
             i += 2
         elif a == '--timeout' and i + 1 < len(argv):
             timeout = int(argv[i + 1])
@@ -238,7 +287,7 @@ def main(argv):
     if not cert.is_file():
         return _unverified('the certificate %s does not exist' % cert)
 
-    target, why = _perturb_target(subject)
+    target, why = _perturb_target(subject, perturb)
     if target is None:
         return _unverified('%s (%s)' % (why, subject))
     if subject not in rest:
@@ -261,7 +310,7 @@ def main(argv):
         base = _run(cert, rest, here, timeout)
     except subprocess.TimeoutExpired:
         return _unverified('the baseline run did not finish within %ds' % timeout)
-    base_ids = printed_identities(base.stdout)
+    base_ids = published(base)
     if base.returncode != 0:
         print(base.stdout[-1500:])
         print(base.stderr[-1500:])
@@ -271,8 +320,8 @@ def main(argv):
                            % base.returncode)
     if not base_ids:
         print(base.stdout[-1500:])
-        return _unverified('the baseline prints no 40-hex identity, so there is '
-                           'no published identity to falsify')
+        return _unverified('the baseline prints no 40-hex identity on either '
+                           'stream, so there is no published identity to falsify')
     print('ok    exit 0, publishes %d identity(ies): %s'
           % (len(base_ids), ', '.join(i[:12] for i in base_ids)))
     print()
@@ -285,9 +334,18 @@ def main(argv):
     src = pathlib.Path(subject)
     if src.is_dir():
         shutil.copytree(src, copy_root)
-        rel = target.relative_to(src)
+        try:
+            rel = target.resolve().relative_to(src.resolve())
+        except ValueError:
+            return _unverified('--perturb %s is not inside the subject %s, so '
+                               'changing it would not change what the certificate '
+                               'is handed' % (target, subject))
         copy_target = copy_root / rel
         copy_subject = copy_root
+    elif target.resolve() != src.resolve():
+        return _unverified('--perturb %s is not the subject file %s, so changing '
+                           'it would not change what the certificate is handed'
+                           % (target, subject))
     else:
         copy_root.mkdir()
         copy_subject = copy_root / src.name
