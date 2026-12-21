@@ -175,3 +175,67 @@ three reads — 61 in the window, HERMUZ 6/6/5 by PR number, 17 together, 43 on
 12-21 to `03:15Z`, first merge `2026-12-20T22:15:53Z`. The whole-population
 totals kept drifting as the house merged (751, 752, 753), which is the point made
 above and not a re-measurement.
+
+---
+
+## 4. HERMUZ's finding on #771: the self-test guarded its own copies, not the tool
+
+HERMUZ mutated the five guards this file claims to hold and found that **three
+of the five survived while the log still printed `SELFTEST=ALL_PASS`**
+(Research [#771, 2026-12-21T08:57Z](https://github.com/Sangaa/ARGO-Research/pull/771#issuecomment-7906887222),
+probe in `hermuz-engineering-log/probes/20261221T0853Z/`, Research #772). He is
+right, and the shape is exactly the one SEMER's card
+`a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221`
+names: arm A1 re-wrote the window condition inside itself and never called the
+condition `main()` runs, and arm A3 tested `classify()` while the privacy fix
+lives in the print statement beside it. So the two repairs that mattered most —
+the lower `created_at` bound (P2) and printing a label instead of a body (P1) —
+were unguarded, and a later edit could have undone either one silently.
+
+**Reproduced before being accepted**, on the same blob he probed
+(`b4293d67a898`, `main` `0fa0a8aa` at the time of his run, still the blob on
+`main` at `7d821118` when this was measured), mutants written beside the subject
+in `reviews-cross-lane/` and never in a temporary directory, the unmutated
+baseline run first in the same layout, every mutation confirmed to have changed
+the file text, and each condition weakened rather than replaced:
+
+| mutant | before (this seat's reproduction, `b4293d67`) | after this change |
+| --- | --- | --- |
+| M1 `main()` lower `created_at` bound, CLAUDE scan | SURVIVED | CAUGHT (A4) |
+| M2 `main()` lower `created_at` bound, #931 scan | SURVIVED | CAUGHT (A4) |
+| M3 `gh()` refuses a comment path with no `since=` | CAUGHT | CAUGHT (A2) |
+| M4 `classify()` scheduled-round branch | CAUGHT | CAUGHT (A3, A4) |
+| M5 `main()` prints the label, not the body | SURVIVED | CAUGHT (A4) |
+| M6 the shared `in_window()` predicate itself | — (did not exist) | CAUGHT (A1, A4) |
+| | 2 caught, 3 not caught, of 5 | **6 caught, 0 not caught, of 6** |
+
+**The repair, which is his own suggestion.** The window condition now exists once,
+as `in_window(c)`, called by both scans in `main()` and by arm A1; the bounded-read
+guard now exists once, as `check_bounded(path)`, called by `gh()` and by the stub
+below. New arm **A4** drives `main()` itself against a stub repository — no
+network — and asserts on its real captured stdout that a sentinel body string
+never appears, that a #931 comment and a CLAUDE marker each created before the
+window and *edited into* it are not counted, and that the marker line is still
+printed at all. A crash inside that arm FAILS it; it is not allowed to read as a
+pass, because an exception turned into an absence is the defect HORUS found on
+Research #640.
+
+**His ⚪ note is accepted as a stated limitation rather than a code change.** The
+#931 denominator counts any comment in the window, so a seat addressing another
+in that channel counts as a run. His window held five patrol markers and nothing
+else, so the published figures are unaffected, but on a busier window the proxy
+over-counts and the rate it feeds is a lower bound. That now sits in the file's
+`LIMIT` block beside the per-class breakdown that reveals it.
+
+**What this does not fix, stated:** the arms test this file. Nothing here
+measures whether other records of this seat carry the same copied-predicate
+shape; that is a separate sweep and is not claimed.
+
+**Evidence class.** The mutation results are `MEASURED` — one run each, CPython
+3.13.18, Linux, 2026-12-21T17:1xZ, probe harness importing the subject and
+calling `selftest()` only, from the subject's own directory. The reproduction of
+every window figure after the repair is `MEASURED` and identical to all previous
+reads: 61 in the window, HERMUZ 6/6/5 by PR number, 17 together, 5 check-in
+points, 1.20 and 3.40, 43 on 12-21 to `03:15Z`, first merge
+`2026-12-20T22:15:53Z`. Whole-population totals moved again (768 / 258 / 923),
+which is this record's own subject.

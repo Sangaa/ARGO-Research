@@ -12,6 +12,12 @@ refuses one that does not, instead of paginating a whole channel (P1,
 4998675045); and the CLAUDE scan bounds created_at on BOTH sides, because
 `since` filters on updated time (P2, 4998675051).
 
+Revised again after HERMUZ's mutation probe on #771 (2026-12-21T08:57Z): three
+of the five guards he mutated survived an ALL_PASS selftest, because the arms
+carried their own copies of the predicates and never called the code main()
+runs. The window predicate and the bounded-retrieval guard now exist in one
+place each, and A4 drives main() itself against a stub and reads its stdout.
+
 Run:  python3 -I reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
 Needs: `gh` authenticated for the three Sangaa repositories. Read-only; it opens
 no branch, writes no file and posts nothing.
@@ -30,8 +36,15 @@ LIMIT
   A merge is not the only output of a run, and the seat that produced a merge is
   taken from the branch prefix, not from a run id: no merge here is attributed to
   the run that produced it. Run counts from comment markers are BOUNDED_PROXY —
-  a run that left no marker is not counted.
+  a run that left no marker is not counted. The #931 denominator counts ANY
+  comment in the window, so a message that is not a run (one seat addressing
+  another in that channel) counts as one; HERMUZ's window held five patrol
+  markers and nothing else, but on a busier window the proxy over-counts and the
+  rate it feeds is therefore a LOWER bound (HERMUZ, Research #771, 08:57Z). The
+  per-class breakdown printed beside the count is what shows this.
 """
+import contextlib
+import io
 import json
 import re
 import subprocess
@@ -55,12 +68,27 @@ W1 = "2026-12-21T03:15:00Z"
 REPOS = ["Sangaa/ARGO-Research", "Sangaa/ARGO-Library", "Sangaa/ARGO-KOP"]
 
 
-def gh(path, paginate=True):
-    """One bounded request set. Every comment path passed here carries `since`,
-    so pagination covers the window, never a channel's whole history (AGENTS.md
-    section 1, bounded retrieval; Codex P1 on #770, 4998675045)."""
+def in_window(c):
+    """The window predicate, in ONE place, called by main() and by the arm that
+    guards it. Bounds created_at on BOTH sides, because `since` filters on
+    UPDATED time (Codex P2 on #770, 4998675051). A copy of this condition
+    written inside a test arm guards the copy, not the tool — HERMUZ, Research
+    #771, 2026-12-21T08:57Z."""
+    return W0 <= c["created_at"] < W1
+
+
+def check_bounded(path):
+    """Refuse a comment request with no `since`, so pagination covers the window
+    and never a channel's whole history (AGENTS.md section 1, bounded retrieval;
+    Codex P1 on #770, 4998675045). One copy, shared by gh() and by the stub the
+    selftest drives main() with."""
     if "/comments" in path and "since=" not in path:
         raise ValueError("BOUNDED_RETRIEVAL: a comment path needs since=")
+
+
+def gh(path, paginate=True):
+    """One bounded request set, through the shared guard above."""
+    check_bounded(path)
     cmd = ["gh", "api", path] + (["--paginate"] if paginate else [])
     out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     # --paginate concatenates JSON arrays; split them back apart
@@ -127,7 +155,7 @@ def main():
     print("   is published in a PUBLIC one (AGENTS.md section 3 F; Codex P1 on #770,")
     print("   4998675037). The class is derived from the body and the body stays there.")
     pts = [c for c in gh(f"repos/Sangaa/ARGO-KOP/issues/931/comments?since={W0}&per_page=100")
-           if W0 <= c["created_at"] < W1]
+           if in_window(c)]
     print(f"   HERMUZ check-in points on KOP #931: {len(pts)}")
     for c in pts:
         print(f"      {c['created_at']}  id={c['id']}  {classify(c['body'])}")
@@ -142,7 +170,7 @@ def main():
             # 4998675051). The HERMUZ scan above always had both bounds; this
             # one had only the upper, and the asymmetry ran in the direction
             # that flattered this seat's own row.
-            if W0 <= c["created_at"] < W1 and "TASK_ID=CLAUDE-" in c["body"]:
+            if in_window(c) and "TASK_ID=CLAUDE-" in c["body"]:
                 claude.append((repo, c["created_at"], c["id"]))
     print(f"   CLAUDE run markers (TASK_ID=CLAUDE-) in the three repositories: {len(claude)}")
     for repo, when, cid in claude:
@@ -169,20 +197,24 @@ def main():
 
 
 def selftest():
-    """Three offline arms, so the three repaired defects cannot come back quietly.
-    Each must FAIL on the old behaviour and PASS on the current one."""
-    print("== 0. SELFTEST (offline; arms for the three Codex findings on #770)")
+    """Four offline arms, so the repaired defects cannot come back quietly.
+    Each must FAIL on the old behaviour and PASS on the current one. A4 exists
+    because the first three guarded their own copies of the predicates rather
+    than the code main() runs (HERMUZ, Research #771, 2026-12-21T08:57Z)."""
+    print("== 0. SELFTEST (offline; #770 Codex findings, plus HERMUZ on #771)")
     ok = True
 
     # A1 (P2 4998675051): `since` filters on UPDATED time. A marker created
-    # before the window and edited inside it is returned by the API.
+    # before the window and edited inside it is returned by the API. This calls
+    # in_window(), the predicate main() calls; it no longer re-writes it here.
     stale = {"created_at": "2026-12-19T10:00:00Z", "updated_at": "2026-12-21T02:00:00Z",
              "body": "TASK_ID=CLAUDE-CYCLE-20261219-xxxx"}
-    old_predicate = stale["created_at"] < W1                      # upper bound only
-    new_predicate = W0 <= stale["created_at"] < W1                 # both bounds
-    a1 = old_predicate and not new_predicate
-    print(f"   A1 edited-older-marker: old counts it={old_predicate}, "
-          f"current counts it={new_predicate} -> {'PASS' if a1 else 'FAIL'}")
+    fresh = {"created_at": "2026-12-20T07:00:00Z", "updated_at": "2026-12-20T07:00:00Z",
+             "body": "TASK_ID=CLAUDE-CYCLE-20261220-0700"}
+    a1 = (not in_window(stale)) and in_window(fresh)
+    print(f"   A1 shipped in_window(): edited-older marker counted="
+          f"{in_window(stale)}, in-window marker counted={in_window(fresh)} -> "
+          f"{'PASS' if a1 else 'FAIL'}")
     ok &= a1
 
     # A2 (P1 4998675045): a comment request without `since` must be refused,
@@ -202,6 +234,74 @@ def selftest():
     print(f"   A3 classifier emits a label, not an excerpt: {label} -> "
           f"{'PASS' if a3 else 'FAIL'}")
     ok &= a3
+
+    # A4 — HERMUZ, Research #771, 2026-12-21T08:57Z, and his fixture shape.
+    # A1 to A3 test predicates and the classifier. None of them ran the code
+    # main() runs, so in his probe M1 (lower bound, CLAUDE scan), M2 (lower
+    # bound, #931 scan) and M5 (print the label, not the body) all SURVIVED
+    # while the log still said ALL_PASS. Reproduced here before being accepted:
+    # 2 caught, 3 not caught, of 5. This arm drives main() itself against a
+    # stub repository and asserts on its real stdout.
+    PRIV = "ZZ-PRIVATE-BODY-ZZ"
+
+    def stub(path, paginate=True):
+        check_bounded(path)                      # the shipped guard, not a copy
+        if "/commits/main" in path:
+            return [{"sha": "0" * 40}]
+        if "state=closed" in path:
+            return [
+                {"merged_at": "2026-12-20T04:00:00Z",
+                 "head": {"ref": "hermuz/in-window"}, "number": 1},
+                {"merged_at": "2026-12-19T04:00:00Z",
+                 "head": {"ref": "hermuz/before-window"}, "number": 2},
+                {"merged_at": None, "head": {"ref": "claude/never-merged"},
+                 "number": 3},
+            ]
+        if "/issues/931/comments" in path:
+            return [
+                {"created_at": "2026-12-20T05:00:00Z", "id": 11,
+                 "updated_at": "2026-12-20T05:00:00Z",
+                 "body": PRIV + " دورية مجدولة"},
+                {"created_at": "2026-12-19T05:00:00Z", "id": 12,
+                 "updated_at": "2026-12-20T06:00:00Z",   # edited into the window
+                 "body": PRIV + " دورية مجدولة"},
+            ]
+        if "/issues/comments" in path:
+            return [
+                {"created_at": "2026-12-20T07:00:00Z", "id": 21,
+                 "updated_at": "2026-12-20T07:00:00Z",
+                 "body": "TASK_ID=CLAUDE-CYCLE-20261220-0700 " + PRIV},
+                {"created_at": "2026-12-19T10:00:00Z", "id": 22,
+                 "updated_at": "2026-12-21T02:00:00Z",   # edited into the window
+                 "body": "TASK_ID=CLAUDE-CYCLE-20261219-xxxx " + PRIV},
+            ]
+        raise AssertionError("stub: unexpected path " + path)
+
+    buf, real_gh = io.StringIO(), globals()["gh"]
+    globals()["gh"] = stub
+    try:
+        with contextlib.redirect_stdout(buf):
+            main()
+        out, crash = buf.getvalue(), None
+    except Exception as exc:                     # a crash FAILS the arm
+        out, crash = buf.getvalue(), f"{type(exc).__name__}: {exc}"
+    finally:
+        globals()["gh"] = real_gh
+
+    checks = {
+        "no comment body in the log": crash is None and PRIV not in out,
+        "edited-in #931 comment not counted":
+            "KOP #931: 1" in out and "id=12" not in out,
+        "edited-in CLAUDE marker not counted":
+            "three repositories: 3" in out and "id=22" not in out,
+        "the marker line is still printed": "SCHEDULED_ROUND" in out,
+    }
+    a4 = crash is None and all(checks.values())
+    print(f"   A4 main() on a stub (HERMUZ #771 08:57Z): "
+          f"{ {k: v for k, v in checks.items()} } "
+          f"{'' if crash is None else '[CRASHED ' + crash + ']'} -> "
+          f"{'PASS' if a4 else 'FAIL'}")
+    ok &= a4
 
     print(f"   SELFTEST={'ALL_PASS' if ok else 'FAILED'}")
     return ok
