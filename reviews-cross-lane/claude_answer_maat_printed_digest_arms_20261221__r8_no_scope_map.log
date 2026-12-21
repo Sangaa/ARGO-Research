@@ -1,0 +1,19 @@
+BASELINE ok     rc=0 in the same layout the mutations use
+compared_ignored         FIRED  rc=1 | MAAT's discarded digest reads as compared again
+compared_ignored_literal_branch FIRED  rc=1 | the #703 branch's own compared test is ignored
+verdict_word             FIRED  rc=1 | the verdict says CLEAN over the proxy again
+uncompared_not_counted   FIRED  rc=1 | a discarded digest exits 0 again
+word_is_a_digest         FIRED  rc=1 | the word sha256 in a dict key passes as a computed digest again
+provenance_exemption_order FIRED  rc=1 | a self-contained script that hashes a literal exits 1 again
+operand_nesting          FIRED  rc=1 | ARGO's `len(_h) == 40` reads as a comparison of the digest again
+self_comparison          FIRED  rc=1 | ARGO's `_h == _h` reads as a binding comparison again
+bound_once_rule          FIRED  rc=1 | a shadowed name is credited as the digest again (ARGO and Codex shapes)
+parameters_counted       FIRED  rc=1 | a parameter no longer shadows, so a lambda argument reads as the digest
+outward_parts_stay_outside FIRED  rc=1 | a default, annotation or decorator counts as inside the body again
+function_bodies_are_inside FIRED  rc=1 | a binding inside a function body is credited again (Codex's #705/#712 shapes)
+per_file_recursion_guard FIRED  rc=1 | one unanalysable file ends the whole census again
+binding_must_be_outside_a_body FIRED  rc=1 | a digest bound inside a helper is credited to an outer name again
+names_not_propagated     FIRED  rc=1 | a digest compared through two assignments reads as uncompared
+RESTORED ok     rc=0 (every mutation was put back)
+ARMS 15 fired of 15
+RESULT=ARMS_FIRE
