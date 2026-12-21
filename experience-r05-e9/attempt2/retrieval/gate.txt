@@ -1,0 +1,1 @@
+RESULT=GATE_REFUSED (no branch, no PR) engine_run_outcome='NO_EXPERIENCE' decision='NO_EXPERIENCE' selected=None requested='nonzero-exit-is-not-assertion-failure-20261215' status=None maat=None trigger=None semer=None admission unreadable: [Errno 2] No such file or directory: '<work>/admission.json'

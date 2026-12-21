@@ -1,0 +1,16 @@
+{
+ "library_sha": "369e841d6fe1ef53a9033f538fc2b97e7037cc0a",
+ "cards_in_corpus": 221,
+ "engine_run_outcome": "NO_EXPERIENCE",
+ "receipt_sha256": "ba855995071afcdf1640ba76fb5f621deac98843719db27960008ada9782bfe3",
+ "receipt_file_sha256": "4c4654a17fd168b075244a065e93a95d56440b44e48af809c6133a1776db2911",
+ "self_reference_cards": [],
+ "self_reference_e9_cards": [
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221"
+ ],
+ "protocol_blob": "a012284feb9a62e8c7bcf89d1f30517614042fc7",
+ "runner_blob": "636bef978d8fab1495605cd201cd071df9f442af",
+ "query": "status row update after four test cases stop a merge witness from a false tree match",
+ "experience_card": "nonzero-exit-is-not-assertion-failure-20261215"
+}
