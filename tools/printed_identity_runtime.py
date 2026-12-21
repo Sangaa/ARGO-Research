@@ -248,6 +248,26 @@ def _unverified(message):
 
 
 def main(argv):
+    """Parse, then measure, then always take the copied subject away again.
+
+    The copy is removed on EVERY exit path, UNVERIFIED and timeout included. The
+    Codex reviewer measured the cost of not doing so on #778: `mkdtemp()` cleans
+    up nothing, and two completed runs left two whole copies of the subject
+    behind, so a repeated check of a large subject fills the temporary
+    filesystem while every certificate finishes inside its timeout.
+    """
+    try:
+        return _main(argv)
+    finally:
+        for d in _WORK:
+            shutil.rmtree(d, ignore_errors=True)
+        _WORK.clear()
+
+
+_WORK = []
+
+
+def _main(argv):
     cert = subject = perturb = None
     pin_arg = None
     timeout = 120
@@ -299,6 +319,7 @@ def main(argv):
     # directory only holds the perturbed copy. See `_run`.
     here = pathlib.Path.cwd()
     work = pathlib.Path(tempfile.mkdtemp())
+    _WORK.append(work)
     print('CERTIFICATE %s' % cert)
     print('SUBJECT     %s (perturbing %s)' % (subject, target))
     print('ARGV        %s' % ' '.join(rest))
@@ -334,13 +355,32 @@ def main(argv):
     src = pathlib.Path(subject)
     if src.is_dir():
         shutil.copytree(src, copy_root)
-        try:
-            rel = target.resolve().relative_to(src.resolve())
-        except ValueError:
+        # LITERALLY, not resolved. `copytree` dereferences a symlink into a
+        # regular file at the link's own path, so resolving the named path first
+        # picks the link's TARGET and perturbs a file the copied tree no longer
+        # reads through. The Codex reviewer found this on #778 with
+        # `link.bin -> data.bin` explicitly named: a correct certificate reading
+        # `link.bin` came back `IDENTITY_UNCHECKED` exit 1, a red over correct
+        # code with the caller having named exactly the right file.
+        rel = None
+        for base in (src, src.resolve()):
+            for cand in (target, target.resolve()):
+                try:
+                    rel = cand.relative_to(base)
+                except ValueError:
+                    continue
+                break
+            if rel is not None:
+                break
+        if rel is None:
             return _unverified('--perturb %s is not inside the subject %s, so '
                                'changing it would not change what the certificate '
                                'is handed' % (target, subject))
         copy_target = copy_root / rel
+        if not copy_target.is_file():
+            return _unverified('%s does not exist as a regular file in the copied '
+                               'subject, so this layout is not one this tool can '
+                               'perturb' % rel)
         copy_subject = copy_root
     elif target.resolve() != src.resolve():
         return _unverified('--perturb %s is not the subject file %s, so changing '

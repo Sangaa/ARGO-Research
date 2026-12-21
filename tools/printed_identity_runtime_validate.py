@@ -319,6 +319,43 @@ def main():
            'a --perturb outside the subject is UNVERIFIED (got %d)' % r.returncode)
 
     print()
+    print('== a symlink the caller names is the file the certificate reads ==')
+    link_tree = tmp / 'link_tree'
+    link_tree.mkdir()
+    (link_tree / 'data.bin').write_bytes(b'the real input\n')
+    try:
+        (link_tree / 'link.bin').symlink_to('data.bin')
+        linkcert = tmp / 'linkcert.py'
+        linkcert.write_text(
+            'import hashlib, sys, pathlib\n'
+            "_h = hashlib.sha1((pathlib.Path(sys.argv[1]) / 'link.bin')"
+            '.read_bytes()).hexdigest()\n'
+            "print('MEASURED at head %s' % _h)\n", encoding='utf-8')
+        r = subprocess.run([sys.executable, '-I', str(SUBJECT), str(linkcert),
+                            '--subject', str(link_tree), '--perturb',
+                            str(link_tree / 'link.bin'), '--', str(link_tree)],
+                           capture_output=True, text=True, timeout=180)
+        expect(r.returncode == 0 and 'RESULT=CHECKED' in r.stdout,
+               'a correct certificate reading a named symlink is CHECKED, not '
+               'accused (got %d)' % r.returncode)
+    except (OSError, NotImplementedError):
+        print('note  this filesystem does not make symlinks, so the arm did not run')
+
+    print()
+    print('== the copied subject does not stay on disk ==')
+    tdir = pathlib.Path(tempfile.gettempdir())
+    before = set(q.name for q in tdir.iterdir())
+    for _ in range(2):
+        subprocess.run([sys.executable, '-I', str(SUBJECT),
+                        str(bed / 'working_exit_gate.py'), '--subject',
+                        str(bed / 'subject.bin'), '--',
+                        str(bed / 'subject.bin'), REAL],
+                       capture_output=True, text=True, timeout=180)
+    leaked = set(q.name for q in tdir.iterdir()) - before
+    expect(not leaked, 'two completed runs leave no copy behind (found %d)'
+           % len(leaked))
+
+    print()
     print("== the Codex reviewer's relative invocation, from the bed directory ==")
     r = subprocess.run(
         [sys.executable, '-I', str(SUBJECT), 'maat_f1.py', '--subject',

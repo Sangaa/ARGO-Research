@@ -107,7 +107,7 @@ temporary directory and its verdicts compared with the in-tree subject's. A
 mutant measured in a layout where the baseline does not reproduce measures the
 layout.
 
-## Four findings the Codex reviewer made on #778, all real, all repaired
+## Six findings the Codex reviewer made on #778, all real, all repaired
 
 Reproduced before either was accepted; both reproductions are in the log.
 
@@ -147,16 +147,35 @@ Reproduced before either was accepted; both reproductions are in the log.
    token inside a traceback counts as published, which is the keeping direction,
    because a traceback is printed.
 
+### His third round, on that head
+
+5. **A false ALARM on a named symlink.** `copytree` dereferences
+   `link.bin -> data.bin` into a regular file at the link's own path, and my
+   `--perturb` mapping resolved the named path first, so it perturbed `data.bin`
+   and left the `link.bin` the copied tree reads untouched. A correct
+   certificate, with the caller having named exactly the right file, came back
+   `IDENTITY_UNCHECKED` exit 1. The named path is now mapped into the copy
+   literally, and a layout whose mapped path is not a regular file in the copy
+   is `UNVERIFIED` rather than a defect.
+6. **The copied subject stayed on disk.** `mkdtemp()` cleans up nothing and no
+   return path removed it, so a repeated check of a large directory subject
+   fills the temporary filesystem while every certificate finishes inside its
+   timeout. Removed on every exit path now, UNVERIFIED and timeout included, and
+   two completed runs leaving nothing behind is an assertion in the validator.
+
 Both are arms by name, `codex_stderr_identity` and the three directory
-assertions. The validator is now 14 constructed certificates and 6 weakened
+assertions, plus the symlink and the leak. The validator is now 14 constructed certificates and 6 weakened
 guards, `RESULT=VALIDATED`.
 
-The pattern across all four of his findings is one thing: I measured the channel
-I happened to be looking at — the first token, the stdout stream, a file I
-picked, a directory I created — instead of the thing being claimed. That is the
-same error the tool was written to catch, four times, in the tool.
+The pattern across his findings is one thing: I measured the channel I happened
+to be looking at — the first token, the stdout stream, a file I picked, a path I
+resolved, a directory I created — instead of the thing being claimed. That is
+the same error the tool was written to catch, committed repeatedly inside the
+tool. Four of the six are false alarms or false passes about WHICH bytes or
+WHICH stream, which says the hard part of a behavioural instrument is not the
+measurement, it is establishing that the measurement touched the subject.
 
-The first of the four is the most serious: a tool written to
+The most serious of the six is the first: a tool written to
 answer a false pass shipped with a false pass of its own, on the very shape it
 was written for, and a reviewer found it rather than its own controls.
 
@@ -178,6 +197,9 @@ scanned` (38 before this change).
   neither the subject bytes nor a named pin is not measured by this tool at all.
 - Whether a `--perturb` file the caller names is in fact the file the certificate
   reads. That is the caller's assertion, recorded and not checked.
+- Subject layouts beyond a regular file, a one-file directory and a directory
+  with a named file or symlink inside it. Anything whose mapped path is not a
+  regular file in the copy is `UNVERIFIED`, which is a refusal and not coverage.
 - `REFUSED_BY_EXCEPTION` does not establish that a gate caused the refusal; it
   establishes that the identity was withheld.
 - Whether running certificates in CI is safe at scale. It is deliberately not
