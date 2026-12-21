@@ -1,0 +1,18 @@
+M01|type(seq) is not int or seq < 0 or |type(seq) is not int or 
+M02|type(seq) is not int or |not isinstance(seq, int) or 
+M03|if kind not in REQUIRED or kind in by_kind:|if kind not in REQUIRED:
+M04|if kind not in REQUIRED or kind in by_kind:|if kind in by_kind:
+M05|        if event_attempt != attempt_id:|        if False:
+M06|        if event_checkpoint != checkpoint_id:|        if False:
+M07|    if len({event["seq"] for event in by_kind.values()}) != len(REQUIRED):|    if False:
+M08|        and target["subject_digest"] == tree_digest|        and True
+M09|matrix["subject_digest"] == review["subject_digest"] == tree_digest|matrix["subject_digest"] == review["subject_digest"]
+M10|    if complete is not True:|    if not complete:
+M11|    if request.get("decision_sensitive") is not True:|    if not request.get("decision_sensitive"):
+M12|    if not isinstance(events, list):|    if False:
+M13|        if not isinstance(event, dict):|        if False:
+M14|    if set(by_kind) != set(REQUIRED):|    if False:
+M15|        if not isinstance(event_attempt, str) or not event_attempt:|        if False:
+M16|        if not isinstance(event_checkpoint, str) or not event_checkpoint:|        if False:
+M17|        "review_before_target": review["seq"] < target["seq"],|        "review_before_target": True,
+M18|    if request.get("decision_sensitive") is False:|    if not request.get("decision_sensitive"):
