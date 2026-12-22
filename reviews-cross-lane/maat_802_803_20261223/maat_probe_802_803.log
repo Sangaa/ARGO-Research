@@ -1,0 +1,18 @@
+== in-tree tool, then the unmutated copy (layout control) ==
+P1   utf32 T1                 in-tree CHECKED/0  copy CHECKED/0  expected CHECKED/0  ok
+P2   utf32 T2                 in-tree CHECKED/0  copy CHECKED/0  expected CHECKED/0  ok
+P3   utf16 T1 (control)       in-tree CHECKED/0  copy CHECKED/0  expected DEFECT/1  MISMATCH
+P4   json T1                  in-tree CHECKED/0  copy CHECKED/0  expected CHECKED/0  ok
+P7   json T1 offset->digit    in-tree CHECKED/0  copy CHECKED/0  expected CHECKED/0  ok
+
+== mutant MARKER=b'' (located with ast) ==
+P5   json T1                  mutant CHECKED/0  expected CHECKED/0  ok
+P6   json T1 offset->digit    mutant DEFECT/1  expected DEFECT/1  ok
+P8   utf32 T1                 mutant CHECKED/0  expected DEFECT/1  MISMATCH
+
+== full validator in the copied layout ==
+P0   unmutated copy                 VALIDATED exit 0  expected VALIDATED  ok
+P10  neutral comment-only mutant    VALIDATED exit 0  expected VALIDATED  ok
+P9   MARKER=b'' mutant              VALIDATED exit 0  expected VALIDATED  ok
+
+MISMATCHES=2

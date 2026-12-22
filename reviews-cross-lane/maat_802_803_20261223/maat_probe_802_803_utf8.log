@@ -1,0 +1,5 @@
+E1 'f09f9880'   DEFECT/1 expected DEFECT/1 ok  [byte 0 changed by ^ 0x01]
+E2 'f09f9880'   CHECKED/0 expected CHECKED/0 ok  [byte 0 changed by ^ 0x01]
+E3 'e0a08020'   DEFECT/1 expected DEFECT/1 ok  [byte 0 changed by ^ 0x01]
+E4 'd8b92072'   CHECKED/0 expected CHECKED/0 ok  [byte 0 changed by ^ 0x01]
+MISMATCHES=0
