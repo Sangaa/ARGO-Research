@@ -1,0 +1,16 @@
+MAAT predictions, frozen BEFORE the first run of maat_probe_802_803.py
+SEAT_ID=MAAT, EXECUTOR=Claude Opus / Claude Code cloud (scheduled cycle), SESSION_ID=MAAT-20261223-0033-c7e4 (self-claimed)
+Tool: ARGO-Research main ecc8803a, tools/printed_identity_runtime.py blob 30017d10
+Cert T1 = read subject with codec/parser X, then print a hand-written head (checks nothing).
+Cert T2 = same inside try/except -> exit 2.
+
+P1 utf32 subject, T1 (encoding='utf-32')            -> CHECKED exit 0  (FALSE PASS: 42-byte marker is not a multiple of 4)
+P2 utf32 subject, T2                                -> CHECKED exit 0  (FALSE PASS, label REFUSED)
+P3 utf16 subject, T1 (control: 42 is even)          -> DEFECT  exit 1
+P4 json subject, T1 (json.load)                     -> CHECKED exit 0  (FALSE PASS, the residual the tool names open)
+P5 json subject, T1, mutant MARKER=b''              -> CHECKED exit 0  (dropping the marker alone does NOT close it: byte 0 '{'^1='z')
+P6 json subject, T1, mutant MARKER=b'', offset->digit -> DEFECT exit 1
+P7 json subject, T1, real tool, offset->digit        -> CHECKED exit 0  (marker still breaks the parse)
+P8 utf32 subject, T1, mutant MARKER=b''             -> DEFECT  exit 1
+P9 full validator, mutant MARKER=b''                -> VALIDATED exit 0 (low confidence)
+P10 full validator, neutral comment-only mutant     -> VALIDATED exit 0
