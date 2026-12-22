@@ -1,0 +1,23 @@
+{
+ "pin": "6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7",
+ "cards": 240,
+ "unresolved": [],
+ "independent": [
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "arabic-queries-return-nothing-not-abstention-20261129",
+  "matrix-range-wide-attribution-failure-20261128"
+ ],
+ "first_parent_1053Z": [
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "arabic-queries-return-nothing-not-abstention-20261129",
+  "matrix-range-wide-attribution-failure-20261128"
+ ],
+ "rule0853Z": [
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "arabic-queries-return-nothing-not-abstention-20261129",
+  "matrix-range-wide-attribution-failure-20261128"
+ ],
+ "independent_vs_first_parent_agree": true,
+ "only_first_parent_vs_0853Z": [],
+ "only_0853Z_vs_first_parent": []
+}
