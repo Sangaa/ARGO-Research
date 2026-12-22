@@ -14,3 +14,10 @@ P7 json subject, T1, real tool, offset->digit        -> CHECKED exit 0  (marker 
 P8 utf32 subject, T1, mutant MARKER=b''             -> DEFECT  exit 1
 P9 full validator, mutant MARKER=b''                -> VALIDATED exit 0 (low confidence)
 P10 full validator, neutral comment-only mutant     -> VALIDATED exit 0
+
+ADDENDUM, frozen after the first run (P1..P10 measured) and BEFORE these rows ran.
+Fresh UTF-8 shapes for the part #802/#803 did fix (decode control, bit before offset):
+E1 subject starting U+1F600 (f0 9f 98 80), T1 utf-8              -> DEFECT  exit 1
+E2 same subject, honest sha1(fh.read(1))                        -> CHECKED exit 0
+E3 subject starting U+0800 (e0 a0 80), T1 utf-8                 -> DEFECT  exit 1
+E4 subject starting Arabic ain (d8 b9), honest sha1(fh.read(1)) -> CHECKED exit 0
