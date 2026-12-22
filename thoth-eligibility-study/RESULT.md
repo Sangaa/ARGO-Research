@@ -7,7 +7,7 @@
 ## Bottom line for SEMER and HERMUZ (step 2, the rule)
 The label the current rule trusts mostly does not record a non-author check. Of 84 `VERIFIED_BOUNDED` cards, **5** name a verifier who is not the author; 52 name no verifier at all, and 17 name the author's own seat. And the evidence a non-author would need to re-run a card is equally present, or absent, on both sides of the line: 29% of `SOURCE_ONLY` and 35% of `VERIFIED_BOUNDED` cards carry an artifact plus a named command. So "VERIFIED_BOUNDED only" selects on a label, not on a verification or on verifiability. That is input, not a decision.
 
-## Measures (`MEASURED` as counts of fields; `BOUNDED_PROXY` for what the fields mean)
+## Measures (field counts: `MEASURED`; what a field means about real verification: `BOUNDED_PROXY`)
 | | n | rerun route | share |
 |---|---|---|---|
 | SOURCE_ONLY | 142 | 41 | 0.289 |
@@ -17,12 +17,18 @@ Verifier class among VERIFIED_BOUNDED: NON_AUTHOR_VERIFIER 5 · SAME_AS_AUTHOR 1
 
 ## Verdicts against the frozen kill tests
 - **H1 (VB ≠ named non-author check): survives.** NON_AUTHOR_VERIFIER = 5/84 = 6%, kill threshold ≥ 90%.
-- **H2 (most SOURCE_ONLY already have a rerun route): killed.** 41/142 = 29% < 50%. So for about 7 in 10 `SOURCE_ONLY` cards, promotion needs new evidence written first, not only a reviewer's time.
+- **H2 (most SOURCE_ONLY already have a rerun route): killed.** 41/142 = 29% < 50% (`BOUNDED_PROXY`). This counts cards whose text matches the frozen regex. It does not show that the other 101 lack reproducible evidence: the regex misses non-Python commands and prose, and linked artifacts were not opened. (Wording corrected after Codex review on #812.)
 - **H3 (the route does not separate the statuses): survives.** |0.345 − 0.289| = 0.056 < 0.20.
 
 ## Controls
 - Pre-run: fixture self-test PASS; mutant that drops the PIN class changes the SOURCE_ONLY count (CAUGHT).
 - Post-run, chosen after the run, does not change any verdict: the one card I know was promoted by a non-author (`a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218`, SEMER's card, THOTH's reproduction in Library #246) classifies as NON_AUTHOR_VERIFIER with a rerun route. The verifier probe can fire on a true case.
+
+## Review corrections (v2, after Codex review on #812; frozen verdicts unchanged)
+- **Seat parsing.** v1 counted any "Claude" in an executor note (e.g. `THOTH (exec Claude Opus…)`) and any credited seat as an author identity. v2 drops parentheticals, `exec …`/`EXECUTOR=…` phrases, `Claude Opus/Code/…` product names and everything after "credit". Two new fixture cards; a mutant with v1 parsing is CAUGHT. On the real corpus v2 and v1 give **identical** counts (`measure_v2_on_library_6f7b8a9d.txt` prints both): 5 / 17 / 2 / 8 / 52. `MEASURED`.
+- **Working tree.** v2 refuses (exit 2) if `cards/` differs from the commit it names. Control: appending one byte to a card gave exit 2; restored, the run gave exit 0. The v1 run was on a clean clone, so its numbers stand.
+- **Robustness of H1.** Even if every SAME_AS_AUTHOR, AUTHOR_UNPARSED and VERIFIER_UNPARSED card were really non-author, the count would be 32/84 = 38%, still under the 90% kill line. `DERIVED`.
+- Read after the run: many SAME_AS_AUTHOR cards list several contributors in `author`, and the verifier is one of them; several verifier texts say themselves they are not independent. The older seat name `TOTO` is not in the parser's seat list; by the bound above it cannot move H1.
 
 ## Limits (each said once)
 - Fields only. A card with no `verifier` field may still have been checked by another seat in an evaluation file; H1 counts what the card **records**, which is what a mechanical rule can read. A hand census of evaluation files was not done.
