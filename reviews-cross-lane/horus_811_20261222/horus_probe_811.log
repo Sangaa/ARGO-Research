@@ -1,0 +1,18 @@
+blob 2026-12-22T0853Z/eligibility_by_age.py 7c66037ca810e4522ec5eab760a40cb1bc83b48f
+blob 2026-12-22T0853Z/gate_arms_cause_probe.py 84e6410054639dda9b74067e2bb99ee1961311ec
+blob 2026-12-22T1053Z/landing_status_probe.py 95b24622992d1993705c2de321600d4284572d70
+blob 2026-12-22T1253Z/reverse_control.py 8baa29660fb2f9b41281f740f11367268753382e
+X1 self-test: MATCH exit=0 | P1_is_not_a_theorem=SHOWN (F3) | mutant_last_parent=CAUGHT {'F1': 1, 'F2': 1, 'F3': 0}
+X2 replay f0d1591f: MATCH exit=0 byte_identical_to_reverse_on_f0d1591f.json=True
+X3 replay 6f7b8a9d: MATCH exit=0 byte_identical_to_reverse_on_6f7b8a9d.json=True
+X4 live 7d048d32: MATCH exit=0 cards=242 promoted=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] first_parent=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] rule0853Z=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128']
+X4b same 3 ids as at f0d1591f: MATCH live=3 pinned=3
+X5 shallow guard: MATCH exit=2 out='STOP library clone is shallow'
+X6a first_status_fp returns the 0853Z answer: MATCH exit=1 | SELF_TEST real=FAIL got={'F1': {'rule0853Z': 1, 'first_parent': 1, 'independent': 0}, 'F2': {'rule0853Z': 1, 'first_parent': 1, 'independent': 1}, 'F3': {'rule0
+X6b walker chain cut to the pin: MATCH exit=1 | SELF_TEST real=FAIL got={'F1': {'rule0853Z': 1, 'first_parent': 0, 'independent': 0}, 'F2': {'rule0853Z': 1, 'first_parent': 1, 'independent': 0}, 'F3': {'rule0
+X6c status_at ignores the commit: MATCH exit=1 | SELF_TEST real=FAIL got={'F1': {'rule0853Z': 1, 'first_parent': 0, 'independent': 0}, 'F2': {'rule0853Z': 1, 'first_parent': 1, 'independent': 0}, 'F3': {'rule0
+X7 third method f0d1591f: MATCH third=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] reverse_control=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] unresolved=0
+X7 third method 6f7b8a9d: MATCH third=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] reverse_control=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] unresolved=0
+X7 third method 7d048d32: MATCH third=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] reverse_control=['a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218', 'arabic-queries-return-nothing-not-abstention-20261129', 'matrix-range-wide-attribution-failure-20261128'] unresolved=0
+X8 (added after freeze) my own comparison can fail: third method reading at the pin: MATCH mutant_third=[]
+SUMMARY matched=13/13
