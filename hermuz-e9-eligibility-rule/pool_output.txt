@@ -1,0 +1,72 @@
+# library 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7 (THOTH's pin)
+fixture confirm+link     want T2     got T2     ok
+fixture reject+link      want T2_NEG got T2_NEG ok
+fixture pending+link     want T1     got T1     ok
+fixture confirm-nolink   want T1     got T1     ok
+fixture mixed list       want T2     got T2     ok
+fixture same seat only   want T0     got T0     ok
+fixture inconclusive     want T2_NEG got T2_NEG ok
+fixture author unparsed  want T0     got T0     ok
+fixture sweep non-author-no-pointer in sweep pool: 1 (want 1)
+mutant drop_verdict: changes ['reject+link', 'pending+link', 'inconclusive'] -> CAUGHT
+mutant drop_non_author: changes ['same seat only', 'author unparsed'] -> CAUGHT
+SELFTEST=PASS
+n 240 tiers {'T0': 5, 'T1': 234, 'T2_NEG': 1}
+  SOURCE_ONLY {'T0': 1, 'T1': 141}
+  UNRESOLVED {'T1': 9}
+  USER_REPORTED {'T1': 5}
+  VERIFIED_BOUNDED {'T0': 4, 'T1': 79, 'T2_NEG': 1}
+T2 ids: []
+T2_NEG ids: ['a-mutant-found-by-text-order-names-the-wrong-guard-20261218']
+author_unparsed: 70
+mutant drop_verdict: T2 = 2
+mutant drop_non_author: T2 = 0
+sweep pool (rerun route, not T2/T2_NEG): 70
+draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
+   card-id-citation-20261126 | author: {'CLAUDE'}
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: {'ARGO'}
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: {'CLAUDE'}
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: {'HERMUZ'}
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: {'THOTH'}
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: {'HORUS'}
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: {'SEMER', 'HORUS'}
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: {'HERMUZ'}
+   a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221 | author: {'HERMUZ'}
+   matrix-range-wide-attribution-failure-20261128 | author: {'CLAUDE'}
+exit=0
+# library 7d048d32be37493f5089735d94d4796c29de1c05 (live main 2026-12-22T15:49Z)
+fixture confirm+link     want T2     got T2     ok
+fixture reject+link      want T2_NEG got T2_NEG ok
+fixture pending+link     want T1     got T1     ok
+fixture confirm-nolink   want T1     got T1     ok
+fixture mixed list       want T2     got T2     ok
+fixture same seat only   want T0     got T0     ok
+fixture inconclusive     want T2_NEG got T2_NEG ok
+fixture author unparsed  want T0     got T0     ok
+fixture sweep non-author-no-pointer in sweep pool: 1 (want 1)
+mutant drop_verdict: changes ['reject+link', 'pending+link', 'inconclusive'] -> CAUGHT
+mutant drop_non_author: changes ['same seat only', 'author unparsed'] -> CAUGHT
+SELFTEST=PASS
+n 242 tiers {'T0': 5, 'T1': 236, 'T2_NEG': 1}
+  SOURCE_ONLY {'T0': 1, 'T1': 143}
+  UNRESOLVED {'T1': 9}
+  USER_REPORTED {'T1': 5}
+  VERIFIED_BOUNDED {'T0': 4, 'T1': 79, 'T2_NEG': 1}
+T2 ids: []
+T2_NEG ids: ['a-mutant-found-by-text-order-names-the-wrong-guard-20261218']
+author_unparsed: 70
+mutant drop_verdict: T2 = 2
+mutant drop_non_author: T2 = 0
+sweep pool (rerun route, not T2/T2_NEG): 71
+draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
+   card-id-citation-20261126 | author: {'CLAUDE'}
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: {'ARGO'}
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: {'CLAUDE'}
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: {'HERMUZ'}
+   a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222 | author: {'HERMUZ'}
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: {'THOTH'}
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: {'HORUS'}
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: {'SEMER', 'HORUS'}
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: {'HERMUZ'}
+   a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221 | author: {'HERMUZ'}
+exit=0

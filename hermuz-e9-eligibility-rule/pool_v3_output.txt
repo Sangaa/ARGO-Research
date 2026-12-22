@@ -1,0 +1,76 @@
+# HERMUZ v3 measurement, regenerated after the sweep-pool fix (Codex P2 on 08a39a3f, WASL KOP #959 7964284601).
+# command (from a temp dir): python3 -I -B <Research>/hermuz-e9-eligibility-rule/pool_v3.py <Research>/thoth-eligibility-study/eligibility_routes.py measure <Library checkout>
+# CPython 3.13.18, Linux, one run. Library pin stays b5f0b41b (WASL: no move to a newer main).
+# dependency eligibility_routes.py: main after THOTH #818 = blob 8bbbbcf9 (run below). The #813 head before the merge had blob 9721abd5;
+# that run's output is byte-identical except its fingerprint line (cmp, MEASURED). The 6f7b8a9d run stays in git history at 08a39a3f.
+
+# library main b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26
+eligibility_routes.py git-blob 8bbbbcf92e3d13bbea3d40d7e96405d3e71fb343 sha256 a7139ae4604a73b55052a0c8d08f95cd26cf3e95bb401fe18b8fa023df7478d1
+fixture record confirmed       want T2     got T2     ok
+fixture record refuted         want T2_NEG got T2_NEG ok
+fixture record inconclusive    want T2_NEG got T2_NEG ok
+fixture record by author       want T1     got T1     ok
+fixture mixed: author+other    want T2     got T2     ok
+fixture confirm vs refute      want T2_NEG got T2_NEG ok
+fixture witness bare #N        want T1     got T1     ok
+fixture witness date           want T1     got T1     ok
+fixture witness other host     want T1     got T1     ok
+fixture witness commit url     want T2     got T2     ok
+fixture scope empty            want T1     got T1     ok
+fixture unknown seat           want T1     got T1     ok
+fixture author unparsed        want T1     got T1     ok
+fixture lowercase verdict      want T1     got T1     ok
+fixture wasl confirm+link      want T1     got T1     ok
+fixture wasl reject+link       want T1     got T1     ok
+fixture wasl pending+link      want T1     got T1     ok
+fixture wasl confirm-nolink    want T1     got T1     ok
+fixture maat did not confirm   want T1     got T1     ok
+fixture maat not yet confirmed want T1     got T1     ok
+fixture maat date as sha       want T1     got T1     ok
+fixture maat failures fixed    want T1     got T1     ok
+fixture wasl receipt           want T1     got T1     ok
+fixture wasl red expected      want T1     got T1     ok
+fixture no verifier            want T0     got T0     ok
+fixture scope with ;           want T2     got T2     ok
+fixture refute scope ;         want T2_NEG got T2_NEG ok
+fixture two on one line ;      want T1     got T1     ok
+fixture list verifier          want T2     got T2     ok
+fixture list confirm+refute    want T2_NEG got T2_NEG ok
+mutant drop_non_author: changes ['record by author', 'author unparsed'] -> CAUGHT
+mutant witness_any: changes ['witness bare #N', 'witness date', 'witness other host', 'scope empty', 'two on one line ;'] -> CAUGHT
+mutant drop_conflict: changes ['confirm vs refute', 'refute scope ;', 'list confirm+refute'] -> CAUGHT
+mutant prose_promotes: changes ['witness bare #N', 'witness date', 'witness other host', 'lowercase verdict', 'wasl confirm+link', 'maat did not confirm', 'maat not yet confirmed', 'maat date as sha', 'wasl receipt', 'two on one line ;'] -> CAUGHT
+mutant split_semicolon: changes ['scope with ;', 'refute scope ;', 'two on one line ;'] -> CAUGHT
+mutant list_on_one_line: changes ['list verifier', 'list confirm+refute'] -> CAUGHT
+pool    pool author record     want True  got True  ok
+pool    pool unknown seat      want True  got True  ok
+pool    pool author unparsed   want True  got True  ok
+pool    pool no record         want True  got True  ok
+pool    pool malformed         want True  got True  ok
+pool    pool T2                want False got False ok
+pool    pool T2_NEG            want False got False ok
+pool    pool no route          want False got False ok
+mutant pool_any_record: changes ['pool author record', 'pool unknown seat', 'pool author unparsed'] -> CAUGHT
+input guard missing path -> REFUSED (library path is not a directory)
+input guard empty cards/ -> REFUSED (cards/ holds no *.json)
+input guard no git HEAD  -> REFUSED (not a git checkout (no HEAD to pin))
+SELFTEST=PASS
+library HEAD b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26
+n 247 tiers {'T0': 5, 'T1': 242}
+T2 ids: []
+T2_NEG ids: []
+cards with a valid record: 0 | with a malformed record: 0
+legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 241, 'T2_NEG': 1}
+sweep pool (rerun route, tier not T2/T2_NEG): 75 | 08a39a3f predicate: 75 | same ids: True
+batch-1 (first 10 by sha256(id) of the pool at this library HEAD):
+   card-id-citation-20261126 | author: CLAUDE | triage: T1
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: ARGO | triage: T1
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: CLAUDE | triage: T1
+   a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222 | author: HERMUZ | triage: T1
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: HERMUZ | triage: T1
+   a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222 | author: HERMUZ | triage: T1
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: THOTH | triage: T1
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: HORUS | triage: T1
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: HORUS,SEMER | triage: T1
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: HERMUZ | triage: T1
+exit 0
