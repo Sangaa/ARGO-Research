@@ -1,0 +1,58 @@
+# library 37905b81d3362e8b19f0eaf928000b53ac8528e2 (main, 2026-12-22 16:5xZ)
+fixture record confirmed       want T2     got T2     ok
+fixture record refuted         want T2_NEG got T2_NEG ok
+fixture record inconclusive    want T2_NEG got T2_NEG ok
+fixture record by author       want T1     got T1     ok
+fixture mixed: author+other    want T2     got T2     ok
+fixture confirm vs refute      want T2_NEG got T2_NEG ok
+fixture witness bare #N        want T1     got T1     ok
+fixture witness date           want T1     got T1     ok
+fixture witness other host     want T1     got T1     ok
+fixture witness commit url     want T2     got T2     ok
+fixture scope empty            want T1     got T1     ok
+fixture unknown seat           want T1     got T1     ok
+fixture author unparsed        want T1     got T1     ok
+fixture lowercase verdict      want T1     got T1     ok
+fixture wasl confirm+link      want T1     got T1     ok
+fixture wasl reject+link       want T1     got T1     ok
+fixture wasl pending+link      want T1     got T1     ok
+fixture wasl confirm-nolink    want T1     got T1     ok
+fixture maat did not confirm   want T1     got T1     ok
+fixture maat not yet confirmed want T1     got T1     ok
+fixture maat date as sha       want T1     got T1     ok
+fixture maat failures fixed    want T1     got T1     ok
+fixture wasl receipt           want T1     got T1     ok
+fixture wasl red expected      want T1     got T1     ok
+fixture no verifier            want T0     got T0     ok
+mutant drop_non_author: changes ['record by author', 'author unparsed'] -> CAUGHT
+mutant witness_any: changes ['witness bare #N', 'witness date', 'witness other host', 'scope empty'] -> CAUGHT
+mutant drop_conflict: changes ['confirm vs refute'] -> CAUGHT
+mutant prose_promotes: changes ['witness bare #N', 'witness date', 'witness other host', 'lowercase verdict', 'wasl confirm+link', 'maat did not confirm', 'maat not yet confirmed', 'maat date as sha', 'wasl receipt'] -> CAUGHT
+SELFTEST=PASS
+n 246 tiers {'T0': 5, 'T1': 241}
+T2 ids: []
+T2_NEG ids: []
+cards with a valid record: 0 | with a malformed record: 0
+legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 240, 'T2_NEG': 1}
+sweep pool (rerun route, no valid record): 75
+draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
+   card-id-citation-20261126 | author: {'CLAUDE'} | triage: T1
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: {'ARGO'} | triage: T1
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: {'CLAUDE'} | triage: T1
+   a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222 | author: {'HERMUZ'} | triage: T1
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: {'HERMUZ'} | triage: T1
+   a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222 | author: {'HERMUZ'} | triage: T1
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: {'THOTH'} | triage: T1
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: {'HORUS'} | triage: T1
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: {'HORUS', 'SEMER'} | triage: T1
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: {'HERMUZ'} | triage: T1
+
+# library 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7 (THOTH's pin)
+SELFTEST=PASS
+n 240 tiers {'T0': 5, 'T1': 235}
+T2 ids: []
+T2_NEG ids: []
+cards with a valid record: 0 | with a malformed record: 0
+legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 234, 'T2_NEG': 1}
+sweep pool (rerun route, no valid record): 71
+draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
