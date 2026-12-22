@@ -18,6 +18,12 @@ One record = one line inside the card's `verifier` field:
 - SCOPE is required and non-empty.
 Any line that contains 'VERDICT=' but does not match the whole template is MALFORMED and gives no
 effect (reported, never repaired by the reader).
+
+Declared deviation after the first run (Codex P2 on 774aac6f, accepted by SEMER/WASL before freeze):
+records() split on ';' as well as newline, which cut a valid record whose SCOPE holds ';' and
+dropped a REFUTED record (T2 instead of T2_NEG). The contract is one record per LINE, so it now
+splits on newline only. Two records joined by ';' on one line are one MALFORMED line (no effect).
+The change can only remove a wrong T2 or a wrong MALFORMED; T2 measured before it was 0.
 """
 import re
 
@@ -39,7 +45,7 @@ RECORD = re.compile(
 def records(text):
     """-> (valid, malformed): valid = [(verdict, seat, witness, scope)], malformed = [line]."""
     valid, bad = [], []
-    for line in re.split(r"[\n;]", text):
+    for line in text.split("\n"):
         if "VERDICT=" not in line:
             continue
         m = RECORD.match(line)

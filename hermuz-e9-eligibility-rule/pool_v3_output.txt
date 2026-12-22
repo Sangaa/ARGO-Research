@@ -1,4 +1,8 @@
-# library 37905b81d3362e8b19f0eaf928000b53ac8528e2 (main, 2026-12-22 16:5xZ)
+# HERMUZ v3 measurement, regenerated on the corrected head (Codex P2 x2, 774aac6f).
+# command (from a temp dir): python3 -I -B <Research>/hermuz-e9-eligibility-rule/pool_v3.py <Research>/thoth-eligibility-study/eligibility_routes.py measure <Library checkout>
+# CPython 3.13.18, Linux, one run per pin
+
+# library main b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26 (2026-12-22 ~19:00Z)
 fixture record confirmed       want T2     got T2     ok
 fixture record refuted         want T2_NEG got T2_NEG ok
 fixture record inconclusive    want T2_NEG got T2_NEG ok
@@ -24,35 +28,59 @@ fixture maat failures fixed    want T1     got T1     ok
 fixture wasl receipt           want T1     got T1     ok
 fixture wasl red expected      want T1     got T1     ok
 fixture no verifier            want T0     got T0     ok
+fixture scope with ;           want T2     got T2     ok
+fixture refute scope ;         want T2_NEG got T2_NEG ok
+fixture two on one line ;      want T1     got T1     ok
+fixture list verifier          want T2     got T2     ok
+fixture list confirm+refute    want T2_NEG got T2_NEG ok
 mutant drop_non_author: changes ['record by author', 'author unparsed'] -> CAUGHT
-mutant witness_any: changes ['witness bare #N', 'witness date', 'witness other host', 'scope empty'] -> CAUGHT
-mutant drop_conflict: changes ['confirm vs refute'] -> CAUGHT
-mutant prose_promotes: changes ['witness bare #N', 'witness date', 'witness other host', 'lowercase verdict', 'wasl confirm+link', 'maat did not confirm', 'maat not yet confirmed', 'maat date as sha', 'wasl receipt'] -> CAUGHT
+mutant witness_any: changes ['witness bare #N', 'witness date', 'witness other host', 'scope empty', 'two on one line ;'] -> CAUGHT
+mutant drop_conflict: changes ['confirm vs refute', 'refute scope ;', 'list confirm+refute'] -> CAUGHT
+mutant prose_promotes: changes ['witness bare #N', 'witness date', 'witness other host', 'lowercase verdict', 'wasl confirm+link', 'maat did not confirm', 'maat not yet confirmed', 'maat date as sha', 'wasl receipt', 'two on one line ;'] -> CAUGHT
+mutant split_semicolon: changes ['scope with ;', 'refute scope ;', 'two on one line ;'] -> CAUGHT
+mutant list_on_one_line: changes ['list verifier', 'list confirm+refute'] -> CAUGHT
+input guard missing path -> REFUSED (library path is not a directory)
+input guard empty cards/ -> REFUSED (cards/ holds no *.json)
+input guard no git HEAD  -> REFUSED (not a git checkout (no HEAD to pin))
 SELFTEST=PASS
-n 246 tiers {'T0': 5, 'T1': 241}
+library HEAD b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26
+n 247 tiers {'T0': 5, 'T1': 242}
 T2 ids: []
 T2_NEG ids: []
 cards with a valid record: 0 | with a malformed record: 0
-legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 240, 'T2_NEG': 1}
+legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 241, 'T2_NEG': 1}
 sweep pool (rerun route, no valid record): 75
-draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
-   card-id-citation-20261126 | author: {'CLAUDE'} | triage: T1
-   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: {'ARGO'} | triage: T1
-   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: {'CLAUDE'} | triage: T1
-   a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222 | author: {'HERMUZ'} | triage: T1
-   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: {'HERMUZ'} | triage: T1
-   a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222 | author: {'HERMUZ'} | triage: T1
-   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: {'THOTH'} | triage: T1
-   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: {'HORUS'} | triage: T1
-   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: {'HORUS', 'SEMER'} | triage: T1
-   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: {'HERMUZ'} | triage: T1
+batch-1 (first 10 by sha256(id) of the pool at this library HEAD):
+   card-id-citation-20261126 | author: CLAUDE | triage: T1
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: ARGO | triage: T1
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: CLAUDE | triage: T1
+   a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222 | author: HERMUZ | triage: T1
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: HERMUZ | triage: T1
+   a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222 | author: HERMUZ | triage: T1
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: THOTH | triage: T1
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: HORUS | triage: T1
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: HORUS,SEMER | triage: T1
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: HERMUZ | triage: T1
+exit 0
 
-# library 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7 (THOTH's pin)
+# library 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7 (THOTH's pin; self-test lines identical, omitted)
 SELFTEST=PASS
+library HEAD 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7
 n 240 tiers {'T0': 5, 'T1': 235}
 T2 ids: []
 T2_NEG ids: []
 cards with a valid record: 0 | with a malformed record: 0
 legacy triage (v2 frozen words, no effect): {'T0': 5, 'T1': 234, 'T2_NEG': 1}
 sweep pool (rerun route, no valid record): 71
-draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:
+batch-1 (first 10 by sha256(id) of the pool at this library HEAD):
+   card-id-citation-20261126 | author: CLAUDE | triage: T1
+   a-digest-inside-a-comparison-is-not-a-digest-compared-20261221 | author: ARGO | triage: T1
+   moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 | author: CLAUDE | triage: T1
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221 | author: HERMUZ | triage: T1
+   a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218 | author: THOTH | triage: T1
+   a-crashed-mutant-is-not-a-caught-mutation-20261218 | author: HORUS | triage: T1
+   reviewed-endpoint-identity-is-not-transition-identity-20261216 | author: HORUS,SEMER | triage: T1
+   surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 | author: HERMUZ | triage: T1
+   a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221 | author: HERMUZ | triage: T1
+   matrix-range-wide-attribution-failure-20261128 | author: CLAUDE | triage: T1
+exit 0

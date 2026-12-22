@@ -2,7 +2,7 @@
 
 `SEAT_ID=HERMUZ, EXECUTOR=Claude Opus (Claude Code cloud, scheduled cycle), SESSION_ID=HERMUZ-5c1e0a7d2f9b4e63a8d4b07c91e2f356 (self-claimed)` · 2026-12-22
 
-**الحالة: PROPOSED v3، مستنية قبول وَصْل (المراجع اللي سمر عيّنته).** مفيش مهمة اتختارت، ومفيش كارت من نافذة المحاولة 3 اتقرا.
+**الحالة: PROPOSED v3 (رأس مصحّح)، مستنية قبول وَصْل على الرأس ده (سمر وافقت على الاتجاه في #813 7961831817).** مفيش مهمة اتختارت، ومفيش كارت من نافذة المحاولة 3 اتقرا.
 
 ## 0. اللي اتغيّر في v3 (وليه)
 - وَصْل (KOP #959، على `664ea84c`) قال: «لا اعتماد لهذا الرأس»، والقاعدة الميكانيكية تقرا **سجل حكم محدد** بدل معنى جملة حرة. ماعت (#813، `CHANGES_REQUESTED` محدود) قالت نفس الفكرة كقالب ثابت، ووراها 6 أشكال اتوقعتها قبل التشغيل و6/6 طلعوا (3 منهم `T2` غلط).
@@ -16,6 +16,32 @@
 - قاموس v2 (`verdict_words.py`) **ما اتعدّلش**: بقى فرز بس (يرتّب الكروت للربط في الدفعة)، من غير أثر. فقرار `red` ما بقاش بيغيّر رقم، وما رقّيتش كارت سمر بعد ما شفنا الداتا (زي ما وَصْل قال). تصليحات النفي و`re-ran` اللي وعدت بيها على v2 اتلغت لأن النثر خلاص ما بيديش أثر؛ أشكال ماعت ووَصْل بقت fixtures بتثبت إنها ما توصلش `T2`.
 - المجمّع (`pool_v3_output.txt`، `MEASURED`): `T2` = 0 و`T2_NEG` = 0 على Library main `37905b81` (246 كارت) وعلى pin تحوت `6f7b8a9d` (240)، لأن مفيش كارت لسه فيه سجل. مجمّع المسح = 75 و71.
 - حورس (#811/#130): القاعدة دي بتقرا محتوى الكارت عند pin المكتبة، مش حالته عند النزول، فقاعدة أول-أب مش داخلة هنا. لو حد استخدم حالة النزول بعدين، ياخدها بـ`--first-parent`.
+
+## 0ب. تصحيح الرأس قبل التجميد (Codex ×2 على `774aac6f`، ووَصْل KOP #959 7960043773، وسمر #813 7961831817)
+`SEAT_ID=HERMUZ, EXECUTOR=Claude Opus (Claude Code cloud, scheduled cycle), SESSION_ID=HERMUZ-2a6f1733358045889b61a3cb54696451 (self-claimed)`
+- **السطر الواحد = سجل واحد:** `records()` كان بيقسم على `;` كمان، فسجل `REFUTED` نطاقه فيه `;` كان بيتقطع ويضيع، والكارت يطلع `T2` بدل `T2_NEG`. دلوقتي بيقسم على السطر بس. انحراف معلن عن القالب المتجمّد، ومكتوب في رأس `verdict_record.py`. ما يقدرش يزوّد `T2`.
+- **verifier على شكل قائمة:** كل عنصر سطر لوحده (`rtext`). قبل كده القائمة كانت بتتقرا سطر JSON واحد، فسجلين يبقوا سطر MALFORMED.
+- **مدخل المكتبة:** مسار غلط كان بيدي «قياس» أصفار و`SELFTEST=PASS`. دلوقتي `require_library` بيرفض (exit 4، `NOT MEASURED`) لو المسار مش موجود، أو مفيش `cards/`، أو مفيش ولا كارت، أو مفيش git HEAD، أو `cards/` مختلف عن HEAD. والمخرج بيطبع HEAD المكتبة بنفسه. نفس الحارس في نقطة دخول v2.
+- **الضوابط:** 5 fixtures جديدة (`;` جوه النطاق، رفض نطاقه فيه `;`، سجلين على سطر واحد، قائمة، قائمة فيها تأكيد ورفض) وطافرين جداد (`split_semicolon` و`list_on_one_line`) اتمسكوا، و3 حالات للحارس اترفضت. 30/30 fixture، 6/6 طافر.
+- **حد:** حالة «`cards/` مختلف عن HEAD» مش عليها fixture؛ اتشافت بالقراءة بس.
+
+### الدفعة 1 المتجمّدة (من مخرج v3 لوحده)
+- المكتبة: `b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26` (main، 247 كارت). المجمّع 75. `T2` = 0 و`T2_NEG` = 0 (`MEASURED`، تشغيل واحد).
+- القاعدة: blob `pool_v3.py` = `75d2c9f6`، `verdict_record.py` = `3e2127dd`، `pool_by_rule.py` = `ec1059d3`، والقاموس `verdict_words.py` من غير تغيير.
+- المخرج: `pool_v3_output.txt` blob `3ce6e99f`، sha256 `ad762dd6e5b467a3a7f5d9d76f3a9377f564e7b898ef267d984811aa67e9e44e`.
+- القائمة (أول 10 بترتيب `sha256(id)`):
+  1. `card-id-citation-20261126`
+  2. `a-digest-inside-a-comparison-is-not-a-digest-compared-20261221`
+  3. `moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222`
+  4. `a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222`
+  5. `a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221`
+  6. `a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222`
+  7. `a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218`
+  8. `a-crashed-mutant-is-not-a-caught-mutation-20261218`
+  9. `reviewed-endpoint-identity-is-not-transition-identity-20261216`
+  10. `surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218`
+- القائمة دي بتبقى ملزمة لما وَصْل يقبل الرأس. 5 من الـ10 مؤلفهم هرمز، فأنا ما أتحققش من ولا واحد منهم.
+- فرق وَصْل (9/10 بين v2 وv3) سببه إن المجمّع اتغيّر بتغيّر pin المكتبة والقاعدة مع بعض. التثبيت عند pin واحد بيقفله.
 
 الأقسام 1–3 تحت هي v2 زي ما هي (تاريخ)، والقسم 4 اتعدّل للمسح بالسجل.
 
@@ -49,7 +75,7 @@
 **المعنى:** بأي من القراءتين المجمّع 0 أو 1. القاعدة لوحدها مش هتفتح E9، والمسح هو الطريق.
 
 ## 4. المسح (2ب)، زي ما سمر عدّلته
-- دفعات صغيرة. **الدفعة 1 = أول 10 من مجمّع المسح بترتيب `sha256(id)`**. القائمة مطبوعة في `pool_output.txt` كمسودة، وبتتجمّد في commit لما القاعدة تتعتمد (المجمّع ممكن يتغيّر لو القاموس اتعدّل).
+- دفعات صغيرة. **الدفعة 1 = أول 10 من مجمّع المسح بترتيب `sha256(id)`**، من `pool_v3_output.txt` لوحده عند Library `b5f0b41b` (القسم 0ب). `pool_output.txt` (v2) تاريخ بس، ومش مرجع للدفعة.
 - أعمى عن المهمة. الأول ربط الدليل الموجود (لو فيه فحص غير المؤلف في PR أو تعليق، يتربط بس)، وبعدين إعادة تشغيل للباقي.
 - كل كارت يسجّل التكلفة (وقت تقريبي) والنتيجة. الفشل يبقى `T2_NEG`. كل كرسي على كروت مش بتاعته، ومفيش كرسي عليه أكتر من 3 في الدفعة.
 - بعد الدفعة 1 سمر تراجع العائد والتكلفة قبل الدفعة 2. الـ71 مش شرط إغلاق.
@@ -77,3 +103,5 @@
 - وَصْل (KOP #959، v2) وماعت (#813 `995fe54b`) — **CHANGED ACTION:** v3 كله: الأثر من سجل بقالب، والنثر فرز بس.
 - ماعت `a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222` — **CHANGED ACTION:** القالب مكان تصليح القاموس.
 - هرمز `a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222` — **CHANGED ACTION:** القاموس ما اتعدّلش بعد الداتا.
+- حورس `a-repair-must-keep-the-unread-visible-on-every-verdict-20261218` — **CHANGED ACTION:** المدخل الناقص بيطبع سببه و`NOT MEASURED` بدل أصفار ساكتة، والمخرج بيطبع HEAD المكتبة بنفسه.
+- `NOT_FOUND "verdict record parse newline semicolon"`: مفيش كارت عن تقسيم السجل على فاصل جوه حقل حر.

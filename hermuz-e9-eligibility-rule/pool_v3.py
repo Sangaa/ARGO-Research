@@ -16,9 +16,9 @@ from prose, so a negated seat name in prose cannot count (MAAT's untested er.sea
 
 usage: pool_v3.py <eligibility_routes.py> selftest
        pool_v3.py <eligibility_routes.py> measure <library_dir>
-exit 0 ran; 3 self-test or a mutant not caught (nothing measured).
+exit 0 ran; 3 self-test or a mutant not caught (nothing measured); 4 library input refused (nothing measured).
 """
-import collections, hashlib, os, sys
+import collections, hashlib, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,12 +26,28 @@ import pool_by_rule as v2  # noqa: E402  (legacy triage only)
 import verdict_record as vr  # noqa: E402
 
 er = None
+
+
+def rtext(c):
+    """Text the record reader sees: one record per line. A list-valued verifier gives one line per
+    item (v2.vtext JSON-joins a list on one line, which would make two records one MALFORMED line)."""
+    v = c.get("verifier")
+    if isinstance(v, list):
+        return "\n".join(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in v)
+    return v2.vtext(c)
+
+
 W = "https://github.com/Sangaa/ARGO-Research/pull/812"
 
 
 def tier(c, mut=None):
     au = er.seats(c.get("author"))
-    valid, bad = vr.records(v2.vtext(c))
+    text = rtext(c)
+    if mut == "split_semicolon":  # the 774aac6f reader: ';' also ends a record
+        text = text.replace(";", "\n")
+    if mut == "list_on_one_line":  # read a list verifier through v2.vtext
+        text = v2.vtext(c)
+    valid, bad = vr.records(text)
     if mut == "witness_any":
         import re
         for line in bad:
@@ -98,6 +114,13 @@ FIX = [
     ("wasl receipt", card("w5", "THOTH confirmed receipt of the report, #812"), "T1"),
     ("wasl red expected", card("w6", "THOTH mutant red as expected, #812"), "T1"),
     ("no verifier", {"id": "z0", "author": "ARGO"}, "T0"),
+    # Codex P2 on 774aac6f: one record per LINE; ';' inside SCOPE is legal
+    ("scope with ;", card("s1", R("CONFIRMED_BOUNDED", scope="ran x.py; 12 pass")), "T2"),
+    ("refute scope ;", card("s2", R("CONFIRMED_BOUNDED") + "\n" +
+        R("REFUTED", seat="HORUS", scope="ran x.py; 2 failures")), "T2_NEG"),
+    ("two on one line ;", card("s3", R("CONFIRMED_BOUNDED") + "; " + R("CONFIRMED_BOUNDED", seat="HORUS")), "T1"),
+    ("list verifier", card("l1", [R("CONFIRMED_BOUNDED")]), "T2"),
+    ("list confirm+refute", card("l2", [R("CONFIRMED_BOUNDED"), R("REFUTED", seat="HORUS")]), "T2_NEG"),
 ]
 
 
@@ -107,10 +130,21 @@ def selftest():
         got = tier(c)
         print(f"fixture {name:22s} want {want:6s} got {got:6s} {'ok' if got == want else 'WRONG'}")
         ok &= got == want
-    for m in ("drop_non_author", "witness_any", "drop_conflict", "prose_promotes"):
+    for m in ("drop_non_author", "witness_any", "drop_conflict", "prose_promotes",
+              "split_semicolon", "list_on_one_line"):
         diff = [n for n, c, w in FIX if tier(c, m) != w]
         print(f"mutant {m}: changes {diff} -> {'CAUGHT' if diff else 'SURVIVED'}")
         ok &= bool(diff)
+    # Codex P2 on 774aac6f: unavailable input must refuse, never measure zeros
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "cards"))
+        empty = v2.require_library(d)[1]
+        open(os.path.join(d, "cards", "x.json"), "w").write("{}")
+        nogit = v2.require_library(d)[1]
+    for name, why in (("missing path", v2.require_library(os.path.join(HERE, "no-such-library"))[1]),
+                      ("empty cards/", empty), ("no git HEAD", nogit)):
+        print(f"input guard {name:12s} -> {'REFUSED (' + why + ')' if why else 'ACCEPTED WRONG'}")
+        ok &= bool(why)
     return ok
 
 
@@ -120,17 +154,17 @@ def measure(lib):
     print("n", len(cards), "tiers", dict(sorted(t.items())))
     for k in ("T2", "T2_NEG"):
         print(k, "ids:", sorted(c["id"] for c in cards if tier(c) == k))
-    nrec = sum(1 for c in cards if vr.records(v2.vtext(c))[0])
-    nbad = sum(1 for c in cards if vr.records(v2.vtext(c))[1])
+    nrec = sum(1 for c in cards if vr.records(rtext(c))[0])
+    nbad = sum(1 for c in cards if vr.records(rtext(c))[1])
     print("cards with a valid record:", nrec, "| with a malformed record:", nbad)
     tri = collections.Counter(v2.tier(c) for c in cards)
     print("legacy triage (v2 frozen words, no effect):", dict(sorted(tri.items())))
-    sp = [c for c in cards if er.rerun_route(c) and not vr.records(v2.vtext(c))[0]]
+    sp = [c for c in cards if er.rerun_route(c) and not vr.records(rtext(c))[0]]
     print("sweep pool (rerun route, no valid record):", len(sp))
     order = sorted(sp, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
-    print("draft batch-1 (first 10 by sha256(id)); frozen only when the rule is ADOPTED:")
+    print("batch-1 (first 10 by sha256(id) of the pool at this library HEAD):")
     for c in order[:10]:
-        print("  ", c["id"], "| author:", er.seats(c.get("author")) or "UNPARSED",
+        print("  ", c["id"], "| author:", ",".join(sorted(er.seats(c.get("author")))) or "UNPARSED",
               "| triage:", v2.tier(c))
 
 
@@ -143,6 +177,11 @@ def main():
         return 3
     print("SELFTEST=PASS")
     if len(sys.argv) > 3 and sys.argv[2] == "measure":
+        head, why = v2.require_library(sys.argv[3])
+        if why:
+            print("INPUT_REFUSED:", why, "; NOT MEASURED")
+            return 4
+        print("library HEAD", head)
         measure(sys.argv[3])
     return 0
 

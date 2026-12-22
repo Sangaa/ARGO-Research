@@ -18,7 +18,7 @@ seats non-empty, so a mixed list counts (Codex P2); sweep pool = rerun route and
 
 usage: pool_by_rule.py <eligibility_routes.py> selftest
        pool_by_rule.py <eligibility_routes.py> measure <library_dir>
-exit 0 ran; 3 self-test or a mutant not caught (nothing measured).
+exit 0 ran; 3 self-test or a mutant not caught (nothing measured); 4 library input refused (nothing measured).
 """
 import collections, hashlib, importlib.util, json, os, re, sys
 
@@ -105,6 +105,27 @@ def selftest():
     return ok
 
 
+def require_library(lib):
+    """-> (head_sha, None) or (None, reason). Codex P2 on 774aac6f: er.load() globs, so a wrong path
+    returned 0 cards and a 'measurement' of zeros. Refuse before measuring: the directory, cards/,
+    a git HEAD, cards/ clean against HEAD (THOTH's own precheck), and at least one card file."""
+    import glob, subprocess
+    if not os.path.isdir(lib):
+        return None, "library path is not a directory"
+    if not os.path.isdir(os.path.join(lib, "cards")):
+        return None, "no cards/ directory"
+    if not glob.glob(os.path.join(lib, "cards", "*.json")):
+        return None, "cards/ holds no *.json"
+    r = subprocess.run(["git", "-C", lib, "rev-parse", "--verify", "HEAD"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None, "not a git checkout (no HEAD to pin)"
+    d = subprocess.run(["git", "-C", lib, "status", "--porcelain", "--", "cards"],
+                       capture_output=True, text=True)
+    if d.returncode != 0 or d.stdout.strip():
+        return None, "cards/ differs from HEAD"
+    return r.stdout.strip(), None
+
+
 def measure(lib):
     cards = er.load(lib)
     t = collections.Counter(tier(c) for c in cards)
@@ -134,6 +155,11 @@ def main():
         return 3
     print("SELFTEST=PASS")
     if len(sys.argv) > 3 and sys.argv[2] == "measure":
+        head, why = require_library(sys.argv[3])
+        if why:
+            print("INPUT_REFUSED:", why, "; NOT MEASURED")
+            return 4
+        print("library HEAD", head)
         measure(sys.argv[3])
     return 0
 
