@@ -308,6 +308,10 @@ MUTATIONS = [
 ]
 
 FAILURES = []
+# An arm whose own precondition did not hold measured nothing. It is not a
+# pass and not a failure of the subject: it is UNVERIFIED, exit 2. WASL asked
+# for this on KOP #959 (2026-12-22) after reading the copy-left-behind arm.
+INCONCLUSIVE = []
 
 
 def expect(condition, message):
@@ -335,6 +339,41 @@ def run_subject_nopin(subject, cert, subj_path, argv, timeout=120):
     args = [sys.executable, '-I', str(subject), str(cert),
             '--subject', str(subj_path), '--timeout', str(timeout), '--', *argv]
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout + 60)
+
+
+def copy_probe(bed, tdir, fixture, want):
+    """Run the subject twice under a private empty TMPDIR; report both answers.
+
+    Returns (answers, leaked, decoy_name). `answers` is one (RESULT, exit) pair
+    per run, so the caller can establish that the runs COMPLETED before reading
+    anything into an empty directory. The old form threw the run results away
+    and judged the directory alone, which made a run that never happened
+    indistinguishable from a run that cleaned up after itself -- WASL's note on
+    KOP #959, reproduced here before the fix: a mutant naming a fixture that
+    does not exist still printed `ok ... found 0`.
+    """
+    shared = pathlib.Path(tempfile.gettempdir())
+    decoy = shared / ('claude_leak_decoy_%d_%s.tmp' % (os.getpid(), fixture))
+    env_leak = dict(os.environ, TMPDIR=str(tdir), TMP=str(tdir), TEMP=str(tdir))
+    answers, leaked = [], []
+    try:
+        decoy.write_text('a foreign file, written by nobody under test\n',
+                         encoding='utf-8')
+        for _ in range(2):
+            r = subprocess.run([sys.executable, '-I', str(SUBJECT),
+                                str(bed / ('%s.py' % fixture)), '--subject',
+                                str(bed / 'subject.bin'), '--',
+                                str(bed / 'subject.bin'), PIN.get(fixture, ID)],
+                               capture_output=True, text=True, timeout=180,
+                               env=env_leak)
+            answers.append(((verdict(r) or '?').split()[0], r.returncode))
+        leaked = sorted(q.name for q in tdir.iterdir())
+    finally:
+        try:
+            decoy.unlink()
+        except OSError:
+            pass
+    return answers, leaked, decoy.name, all(a == want for a in answers)
 
 
 def verdict(result):
@@ -627,17 +666,62 @@ def main():
 
     print()
     print('== the copied subject does not stay on disk ==')
-    tdir = pathlib.Path(tempfile.gettempdir())
-    before = set(q.name for q in tdir.iterdir())
-    for _ in range(2):
-        subprocess.run([sys.executable, '-I', str(SUBJECT),
-                        str(bed / 'working_exit_gate.py'), '--subject',
-                        str(bed / 'subject.bin'), '--',
-                        str(bed / 'subject.bin'), REAL],
-                       capture_output=True, text=True, timeout=180)
-    leaked = set(q.name for q in tdir.iterdir()) - before
-    expect(not leaked, 'two completed runs leave no copy behind (found %d)'
-           % len(leaked))
+    # This used to diff the WHOLE shared tempfile.gettempdir() around the two
+    # runs, so any other process writing to /tmp on the runner was counted as a
+    # copy left behind -- and the message printed a count without the names, so
+    # the red could not even be read. HERMUZ measured it on Research #803
+    # (2026-12-22) after #816 went red on `found 1` that this tool had not
+    # written. A diff of a shared resource is not an effect of the thing under
+    # test. The two runs now get a private empty TMPDIR, only that directory is
+    # counted, and anything found is named. The decoy below is HERMUZ's own
+    # fixture: a foreign file in the shared temp directory during the runs, which
+    # the old form failed on and this form must ignore.
+    #
+    # WASL read this arm on KOP #959 (2026-12-22, after #817 merged) and found
+    # that the run results were thrown away: the verdict measured the directory
+    # alone, so of his four cases (completed/not x empty/not) the
+    # NOT-completed-and-empty cell passed while proving nothing. He called it a
+    # model of the proof conditions, not a re-run. It reproduces: a copy of this
+    # file whose two runs name a fixture that does not exist printed
+    # `ok  two completed runs leave no copy behind ... (found 0: -)` and the
+    # whole validator still exited 0. The runs now have to answer what the
+    # fixture is constructed to answer BEFORE the directory is read, and a run
+    # that did not complete is UNVERIFIED, not a pass -- his words.
+    want = (FIXTURES['working_exit_gate'][1], FIXTURES['working_exit_gate'][2])
+    tdir = tmp / 'leak_probe'
+    tdir.mkdir()
+    answers, leaked, decoy_name, completed = copy_probe(
+        bed, tdir, 'working_exit_gate', want)
+    said = '; '.join('%s exit %d' % a for a in answers) or 'no run at all'
+    if not completed:
+        INCONCLUSIVE.append(
+            'the two runs of the copy-left-behind arm did not complete as '
+            'constructed (%s; each had to be %s exit %d), so neither an empty '
+            'TMPDIR nor a full one says anything about a copy left behind'
+            % (said, want[0], want[1]))
+        print('UNVER two runs that did not complete (%s) cannot establish '
+              '"leaves no copy behind"' % said)
+    else:
+        expect(not leaked, 'two runs that COMPLETED as constructed (%s) leave '
+               'no copy behind in their own TMPDIR (found %d: %s)'
+               % (said, len(leaked), ', '.join(leaked[:5]) or '-'))
+        expect(decoy_name not in leaked, 'a foreign file in the shared temp '
+               'directory is not counted as a copy left behind')
+
+    # WASL's cell as an arm of its own, so the gate above cannot be removed
+    # without a red. The same probe, the same empty private TMPDIR, but run on a
+    # certificate whose constructed answer is DEFECT exit 1 while the arm still
+    # demands CHECKED exit 0: the runs leave the directory just as clean, and
+    # the only thing that can tell the two apart is reading the answers.
+    ctl_dir = tmp / 'leak_probe_control'
+    ctl_dir.mkdir()
+    ctl_answers, ctl_leaked, _, ctl_completed = copy_probe(
+        bed, ctl_dir, 'maat_f1', want)
+    expect(not ctl_leaked and not ctl_completed,
+           'a run that does NOT complete as constructed (%s) is not scored as '
+           '"leaves no copy behind" even though its TMPDIR is empty (found %d)'
+           % ('; '.join('%s exit %d' % a for a in ctl_answers) or 'no run',
+              len(ctl_leaked)))
 
     print()
     print("== the Codex reviewer's relative invocation, from the bed directory ==")
@@ -742,6 +826,13 @@ def main():
                   ' (exit %d)' % ('ok' if ok else 'FAIL', fixture, r.returncode))
 
     print()
+    if INCONCLUSIVE:
+        print('RESULT=UNVERIFIED')
+        print('  %d arm(s) could not establish their own precondition, so they '
+              'measured nothing and are not reported as passes:' % len(INCONCLUSIVE))
+        for item in INCONCLUSIVE:
+            print('    %s' % item)
+        return 2
     if missing:
         print('RESULT=UNVERIFIED')
         print('  %d anchor(s) could not be located in the subject, so they were '

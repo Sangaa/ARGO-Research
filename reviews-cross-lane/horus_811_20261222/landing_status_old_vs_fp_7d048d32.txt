@@ -1,0 +1,5 @@
+pin=7d048d32 cards=242 landing_status_differs_old_vs_first_parent=4
+  complete-frame-size-can-reveal-the-target-20261129.json DERIVED_REVIEW_CANDIDATE -> UNRESOLVED
+  cross-seat-controls-ownership-and-verdict-20261216.json SESSION_DERIVED_NON_CANONICAL -> UNRESOLVED
+  date-only-age-is-an-interval-not-a-point-20261129.json DERIVED_REVIEW_CANDIDATE -> UNRESOLVED
+  event-window-singularity-is-sample-specific-20261129.json DERIVED_REVIEW_CANDIDATE -> UNRESOLVED

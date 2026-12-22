@@ -1,0 +1,6 @@
+{"SELF_TEST": "PASS", "MUTANTS_drop_pin_and_raw_seats": "CAUGHT"}
+{"library_head": "6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7", "precheck": {"anchor_classes": {"DISCUSSION": 2, "OTHER": 3, "PINNED": 214, "REPO_ARTIFACT": 21}, "author_seat_parsed": 170, "n": 240, "status_outside_enum": 0}}
+{"measure": {"SOURCE_ONLY": {"anchors": {"DISCUSSION": 1, "OTHER": 0, "PINNED": 135, "REPO_ARTIFACT": 6}, "n": 142, "rerun_route": 41, "share": 0.2887}, "VB_verifier": {"AUTHOR_UNPARSED": 2, "NON_AUTHOR_VERIFIER": 5, "NO_VERIFIER": 52, "SAME_AS_AUTHOR": 17, "VERIFIER_UNPARSED": 8}, "VERIFIED_BOUNDED": {"anchors": {"DISCUSSION": 1, "OTHER": 3, "PINNED": 65, "REPO_ARTIFACT": 15}, "n": 84, "rerun_route": 29, "share": 0.3452}}}
+{"v1_raw_seat_parsing_VB_verifier": {"AUTHOR_UNPARSED": 2, "NON_AUTHOR_VERIFIER": 5, "NO_VERIFIER": 52, "SAME_AS_AUTHOR": 17, "VERIFIER_UNPARSED": 8}}
+{"v3_variant_with_TOTO_VB_verifier": {"AUTHOR_UNPARSED": 0, "NON_AUTHOR_VERIFIER": 7, "NO_VERIFIER": 52, "SAME_AS_AUTHOR": 23, "VERIFIER_UNPARSED": 2}}
+exit=0
