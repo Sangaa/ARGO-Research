@@ -627,17 +627,41 @@ def main():
 
     print()
     print('== the copied subject does not stay on disk ==')
-    tdir = pathlib.Path(tempfile.gettempdir())
-    before = set(q.name for q in tdir.iterdir())
-    for _ in range(2):
-        subprocess.run([sys.executable, '-I', str(SUBJECT),
-                        str(bed / 'working_exit_gate.py'), '--subject',
-                        str(bed / 'subject.bin'), '--',
-                        str(bed / 'subject.bin'), REAL],
-                       capture_output=True, text=True, timeout=180)
-    leaked = set(q.name for q in tdir.iterdir()) - before
-    expect(not leaked, 'two completed runs leave no copy behind (found %d)'
-           % len(leaked))
+    # This used to diff the WHOLE shared tempfile.gettempdir() around the two
+    # runs, so any other process writing to /tmp on the runner was counted as a
+    # copy left behind -- and the message printed a count without the names, so
+    # the red could not even be read. HERMUZ measured it on Research #803
+    # (2026-12-22) after #816 went red on `found 1` that this tool had not
+    # written. A diff of a shared resource is not an effect of the thing under
+    # test. The two runs now get a private empty TMPDIR, only that directory is
+    # counted, and anything found is named. The decoy below is HERMUZ's own
+    # fixture: a foreign file in the shared temp directory during the runs, which
+    # the old form failed on and this form must ignore.
+    tdir = tmp / 'leak_probe'
+    tdir.mkdir()
+    shared = pathlib.Path(tempfile.gettempdir())
+    decoy = shared / ('claude_leak_decoy_%d.tmp' % os.getpid())
+    env_leak = dict(os.environ, TMPDIR=str(tdir), TMP=str(tdir), TEMP=str(tdir))
+    try:
+        decoy.write_text('a foreign file, written by nobody under test\n',
+                         encoding='utf-8')
+        for _ in range(2):
+            subprocess.run([sys.executable, '-I', str(SUBJECT),
+                            str(bed / 'working_exit_gate.py'), '--subject',
+                            str(bed / 'subject.bin'), '--',
+                            str(bed / 'subject.bin'), REAL],
+                           capture_output=True, text=True, timeout=180,
+                           env=env_leak)
+        leaked = sorted(q.name for q in tdir.iterdir())
+    finally:
+        try:
+            decoy.unlink()
+        except OSError:
+            pass
+    expect(not leaked, 'two completed runs leave no copy behind in their own '
+           'TMPDIR (found %d: %s)' % (len(leaked), ', '.join(leaked[:5]) or '-'))
+    expect(decoy.name not in leaked, 'a foreign file in the shared temp '
+           'directory is not counted as a copy left behind')
 
     print()
     print("== the Codex reviewer's relative invocation, from the bed directory ==")

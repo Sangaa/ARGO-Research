@@ -46,6 +46,25 @@ print('this validator is red before anything is mutated')
 sys.exit(1)
 '''
 
+# Same checks as VAL_ONE, with the source mtime pinned before the import.
+# CPython validates a cached .pyc against the source's (mtime, size). Two mutants
+# of one guard are often the SAME SIZE, so whether the stale .pyc is reused used
+# to depend on which mtime SECOND each write landed in, and A10 below -- which
+# requires the stale import to happen -- went red roughly once in five runs on
+# main with nobody having touched the tool. HERMUZ measured that on Research #606
+# (2026-12-22) and it cost #812 and #816 a red `tests` neither had caused.
+# Pinning one fixed mtime makes the stale-import condition deterministic, so A10
+# measures the purge and not the clock.
+VAL_ONE_PIN = '''import sys, os
+D = %r
+os.utime(os.path.join(D, 'subject.py'), (1000000000, 1000000000))
+sys.path.insert(0, D)
+from subject import ok
+bad = [c for c, want in (((1, 1), True), ((1, -1), False)) if ok(*c) is not want]
+print('FAILED' if bad else 'OK', bad)
+sys.exit(1 if bad else 0)
+'''
+
 
 SUBJECT_PRECEDENCE = '''def ok(a, b, c, d):
     return (a or b) and c and d
@@ -240,10 +259,21 @@ def arms(tool):
             mutant.write_text(src.replace(anchor, '', 1))
             assert hashlib.sha256(mutant.read_bytes()).hexdigest() != \
                 hashlib.sha256(tool.read_bytes()).hexdigest(), 'A10 mutation inert'
-            s2, v2 = write_case(d, SUBJECT, VAL_ONE)
+            s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
             arm('A10 mutant without the bytecode purge misreports A2 (load-bearing)',
                 lambda rc, o: '2 uncovered' in o,
                 *run_tool(mutant, s2, v2))
+
+        # A10b is A10's control, and it is what keeps A10 honest: the SAME pinned
+        # fixture against the real tool, where the purge must hold the stale
+        # import off and exactly one part reads uncovered. Without it, a fixture
+        # that stopped reaching the tool at all would still satisfy A10.
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
+            arm('A10b same pinned fixture, real tool -> purge holds, 1 uncovered',
+                lambda rc, o: rc == 1 and '1 uncovered' in o and 'a > 0' in o,
+                *run_tool(tool, s2, v2))
 
     # A11: MAAT F1. Precedence must be preserved, so an untested part reads
     # UNCOVERED instead of covered.
