@@ -1,0 +1,51 @@
+{
+ "library_sha": "b8123b0c2f22fa624de95753e863fe510a5dea40",
+ "cards_in_corpus": 232,
+ "engine_run_outcome": "DONE",
+ "receipt_sha256": "5ba5be655630343a9cafb05ceeef50a8b4922d14c3067e5320ccf425cee9d3fb",
+ "receipt_file_sha256": "020e81038532bb269045cd52188bba3b50cedcbcc1b5722dc9cdc00746a40d29",
+ "self_reference_cards": [],
+ "self_reference_e9_cards": [
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+  "an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221"
+ ],
+ "self_reference_in_window": [],
+ "protocol_blob": "47d420b29de939270bbdb772a13ef983f2c9543e",
+ "runner_blob": "0ca0788eab6f6322aa35f00306955a91f5d26d9f",
+ "engine_blobs": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-auto-select:00d35918958a5d1a218c55f60b34b5324001131a",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56"
+ },
+ "query": "status row update after testing a review scope delta tool against real merges",
+ "payload_keys": [
+  "experience_query",
+  "n"
+ ],
+ "reason": "AUTO_SELECTED",
+ "selected_id": "a-schema-nothing-runs-is-a-suggestion-20261129",
+ "ties": {
+  "tied_eligible": [
+   "test-your-own-adopted-wording-as-a-sufficient-condition-20261218"
+  ],
+  "selected_entered_on_tie": false,
+  "selected_tied_with": [
+   "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+   "test-your-own-adopted-wording-as-a-sufficient-condition-20261218"
+  ]
+ }
+}
