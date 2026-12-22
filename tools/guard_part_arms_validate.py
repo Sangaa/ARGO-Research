@@ -304,7 +304,10 @@ def arms(tool):
         # not satisfy this arm by accident, and the digest is compared so an
         # inert edit cannot pass for a weakening -- an inert mutation reported as
         # a gap is an error this house has published before.
-        pre = src.replace('            caches.append(root / rel)\n', '', 1)
+        pre = src.replace(
+            '            if mirror != src.parent.resolve():\n'
+            '                caches.append(mirror)\n',
+            '            pass\n', 1)
         if pre == src:
             arm('A10d mutant whose purge ignores the cache prefix reopens A10c',
                 lambda rc, o: False, 0,
@@ -327,6 +330,57 @@ def arms(tool):
                 arm('A10d mutant whose purge ignores the cache prefix reopens A10c',
                     lambda rc, o: rc == 1 and '; 2 uncovered,' in o,
                     pr.returncode, pr.stdout + pr.stderr)
+
+    # A10e/A10f: the Codex reviewer's finding on #824, kept by name. With
+    # `-X pycache_prefix=/` the mirrored cache directory resolves to the SOURCE
+    # DIRECTORY itself, and the glob `<stem>.*` -- every file sharing the stem --
+    # matched and DELETED `subject.py`. Reproduced on the parent commit before
+    # the finding was accepted: the file was gone, the baseline could not import
+    # it, and the tool answered UNVERIFIED over a source file it had destroyed.
+    #
+    # THE THREE PROTECTIONS ARE DELIBERATELY REDUNDANT, and this arm says so
+    # rather than pretending each is load-bearing: a mirror that is not a
+    # parallel tree is dropped, the glob names bytecode suffixes only, and the
+    # subject's own path is skipped. Any ONE of them stops this deletion, so a
+    # single-part mutant leaves the subject alive and would read as a gap that
+    # is not there -- the case HERMUZ's card
+    # surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218 names.
+    # Redundancy is the right shape for an irreversible action, so the pair is
+    # killed together instead: A10f restores the PARENT COMMIT's purge body
+    # verbatim and requires the subject to die. The two blocks are compared
+    # against the live tool, so neither can drift without this arm failing.
+    PURGE_NOW = "        src = subject.resolve()\n        caches = [src.parent / '__pycache__']\n        prefix = cache_prefix()\n        if prefix:\n            root = Path(prefix)\n            if not root.is_absolute():\n                root = Path(args.cwd or '.').resolve() / root\n            # <prefix>/<the source directory with its anchor stripped>/\n            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \\\n                else Path()\n            mirror = (root / rel).resolve()\n            # A prefix of `/` makes the mirror the SOURCE DIRECTORY itself, and\n            # the Codex reviewer measured on #824 what that cost before the two\n            # lines below existed: the glob matched `subject.py` and DELETED it,\n            # the baseline then failed to import it, and the tool answered\n            # UNVERIFIED over a source file it had destroyed. Reproduced here\n            # before his finding was accepted. A cache location that is not a\n            # PARALLEL tree is not a cache location, so it is dropped.\n            if mirror != src.parent.resolve():\n                caches.append(mirror)\n        # Only bytecode, and never the subject. The glob used to be `<stem>.*`,\n        # which is every file sharing the subject's stem -- the source itself,\n        # a `.json` fixture beside it, a `.md` note. Deleting a file this tool\n        # was asked to MEASURE is worse than any wrong verdict it could print,\n        # and it is the reason this loop names what it removes instead of\n        # trusting the directory it is pointed at.\n        for cache in caches:\n            if not cache.is_dir():\n                continue\n            for f in list(cache.glob(subject.stem + '.pyc')) + \\\n                    list(cache.glob(subject.stem + '.*.pyc')) + \\\n                    list(cache.glob(subject.stem + '.pyo')) + \\\n                    list(cache.glob(subject.stem + '.*.pyo')):\n                if f.resolve() == src:\n                    continue\n                try:\n                    f.unlink()\n                except OSError:\n                    pass\n"
+    PURGE_PARENT = "        src = subject.resolve()\n        caches = [src.parent / '__pycache__']\n        prefix = cache_prefix()\n        if prefix:\n            root = Path(prefix)\n            if not root.is_absolute():\n                root = Path(args.cwd or '.').resolve() / root\n            # <prefix>/<the source directory with its anchor stripped>/\n            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \\\n                else Path()\n            caches.append(root / rel)\n        for cache in caches:\n            if cache.is_dir():\n                for f in cache.glob(subject.stem + '.*'):\n                    try:\n                        f.unlink()\n                    except OSError:\n                        pass\n"
+    for name, make_mutant, must_survive in (
+            ('A10e real tool: a cache prefix of / leaves the subject on disk',
+             False, True),
+            ("A10f the parent commit's purge body deletes the subject (load-bearing)",
+             True, False)):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
+            run_on = tool
+            if make_mutant:
+                body = tool.read_text()
+                if body.count(PURGE_NOW) != 1 or PURGE_PARENT in body:
+                    arm(name, lambda rc, o: False, 0,
+                        "the purge body is not the one this arm was written "
+                        "against; re-derive both blocks before trusting A10e")
+                    continue
+                run_on = d / 'guard_part_arms_mutant_parent_purge.py'
+                run_on.write_text(body.replace(PURGE_NOW, PURGE_PARENT, 1))
+                assert hashlib.sha256(run_on.read_bytes()).hexdigest() != \
+                    hashlib.sha256(tool.read_bytes()).hexdigest(), 'A10f inert'
+            pr = subprocess.run(
+                [sys.executable, '-I', str(run_on), str(s2), '--validator',
+                 sys.executable, '-I', '-X', 'pycache_prefix=/', str(v2)],
+                capture_output=True, text=True, timeout=900)
+            alive = s2.exists()
+            arm(name, lambda rc, o, a=alive, w=must_survive: a is w,
+                pr.returncode,
+                'subject.py exists=%s (required %s) | %s'
+                % (alive, must_survive,
+                    ' | '.join(pr.stdout.strip().splitlines()[-1:])))
 
     # A11: MAAT F1. Precedence must be preserved, so an untested part reads
     # UNCOVERED instead of covered.

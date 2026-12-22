@@ -593,6 +593,61 @@ def main():
            '(got %d)' % _r.returncode)
 
     print()
+    print("== Codex #822: a prefix read INSIDE the mark is not accused ==")
+    # His finding, reproduced on blob `30017d10` before it was accepted: a
+    # certificate publishing `sha1(fh.read(n))` of a framed subject reads a
+    # prefix that lies ENTIRELY INSIDE the byte-order mark, so a flip started
+    # after the mark leaves every byte it reads untouched -- CHECKED on the
+    # parent, DEFECT once the mark was skipped. A red over correct code, in all
+    # three encodings. The frame probe is what separates it from MAAT's three,
+    # and the mutant below is what shows the probe is doing it: without it his
+    # certificate goes straight back to DEFECT while hers stay where they are.
+    prefix_cert = ('import hashlib, sys\n'
+                   "with open(sys.argv[1], 'rb') as fh:\n"
+                   '    _h = hashlib.sha1(fh.read(%d)).hexdigest()\n'
+                   "print('MEASURED at head %%s' %% _h)\n")
+    codex_822 = []
+    for _codec, _n in (('utf-16', 2), ('utf-32', 4), ('utf-8-sig', 3)):
+        _k = _codec.replace('-', '')
+        _c = framed / ('codex_prefix_%s.py' % _k)
+        _c.write_text(prefix_cert % _n, encoding='utf-8')
+        _sp = framed / ('s_prefix_%s.txt' % _k)
+        _sp.write_bytes('report of record\n'.encode(_codec))
+        codex_822.append((_codec, _c, _sp))
+        _r = run_subject_nopin(SUBJECT, _c, _sp, [str(_sp)])
+        _v = verdict(_r).split()[0] if verdict(_r) else ''
+        expect(_v == 'CHECKED' and _r.returncode == 0,
+               'a correct %s prefix reader inside the mark is CHECKED, not '
+               'accused (got %s exit %d)' % (_codec, _v, _r.returncode))
+    _src = SUBJECT.read_text(encoding='utf-8')
+    _anchor = "    if label == IDENTITY_UNCHECKED and frame_from is not None:"
+    if _src.count(_anchor + '\n') != 1:
+        FAILURES.append('frame_probe anchor is not in the subject exactly once')
+        print('FAIL  frame_probe anchor %r is not in the subject exactly once'
+              % _anchor.strip())
+    else:
+        _m = tmp / 'mutant_frame_probe.py'
+        _m.write_text(_src.replace(_anchor + '\n', _anchor[:-1] + ' and False:\n', 1),
+                      encoding='utf-8')
+        _codec, _c, _sp = codex_822[0]
+        _r = run_subject_nopin(_m, _c, _sp, [str(_sp)])
+        _v = verdict(_r).split()[0] if verdict(_r) else '?'
+        expect(_v == 'DEFECT' and _r.returncode == 1,
+               'frame_probe: the mutant accuses his %s prefix reader again, '
+               'which is the pre-repair answer (got %s exit %d)'
+               % (_codec, _v, _r.returncode))
+        # And the same mutant must leave MAAT's row where it is, or the probe is
+        # carrying her verdict rather than only his.
+        _r = run_subject_nopin(_m, framed / 'maat_821_utf16_t1.py',
+                               framed / 's_maat_821_utf16_t1.txt',
+                               [str(framed / 's_maat_821_utf16_t1.txt')])
+        _v = verdict(_r).split()[0] if verdict(_r) else '?'
+        expect(_v == 'DEFECT' and _r.returncode == 1,
+               "frame_probe: the same mutant leaves MAAT's P3 at DEFECT, so the "
+               'probe separates his certificate from hers rather than deciding '
+               'both (got %s exit %d)' % (_v, _r.returncode))
+
+    print()
     print('== and the frame guard has to be what does it ==')
     # One guard weakened by a single ` and False`, its name kept so the module
     # still imports; a mutant that will not import is a FAILED arm, not a passed

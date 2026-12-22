@@ -1,0 +1,29 @@
+# Codex P2 on Research #822: a prefix read that lies inside the byte-order mark.
+# python3 -I -B reviews-cross-lane/claude_codex_822_frame_prefix_reproduction.py \
+#     <tools/printed_identity_runtime.py at blob 30017d10> <the same with the repair>
+# Expectations frozen in the probe's docstring before the first run.
+utf-16    read(2) PRE  exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+utf-16    read(2) POST exit 1 | RESULT=DEFECT                              <- the regression
+utf-32    read(4) PRE  exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+utf-32    read(4) POST exit 1 | RESULT=DEFECT                              <- the regression
+utf-8-sig read(3) PRE  exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+utf-8-sig read(3) POST exit 1 | RESULT=DEFECT                              <- the regression
+# After the frame probe, the same command, same three subjects:
+utf-16    read(2) POST exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+utf-32    read(4) POST exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+utf-8-sig read(3) POST exit 0 | RESULT=CHECKED over the 1 arm(s) run.
+
+# Codex P1 on Research #824: the prefix purge deletes the subject.
+# python3 -I -B reviews-cross-lane/claude_codex_824_purge_deletes_subject_reproduction.py \
+#     tools/guard_part_arms.py
+# BEFORE the repair (blob 7d81edf2):
+exit 2
+subject.py still exists: False                                             <- the source was deleted
+validate.py still exists: True
+RESULT=UNVERIFIED
+  Validator is already failing at baseline (exit 1); it cannot tell you which part it covers.
+# AFTER the repair:
+exit 1
+subject.py still exists: True
+validate.py still exists: True
+RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 2 uncovered, 0 skipped.
