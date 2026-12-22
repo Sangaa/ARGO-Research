@@ -1,0 +1,132 @@
+== every fixture is a Python file that parses ==
+ok    baseline_already_fails     is syntactically valid Python
+ok    baseline_fails_after_printing is syntactically valid Python
+ok    codex_iterator_gate        is syntactically valid Python
+ok    codex_path_derived         is syntactically valid Python
+ok    codex_pin_format_only      is syntactically valid Python
+ok    codex_sibling_import       is syntactically valid Python
+ok    codex_stderr_identity      is syntactically valid Python
+ok    codex_two_identities       is syntactically valid Python
+ok    codex_uppercase_identity   is syntactically valid Python
+ok    derived_identity           is syntactically valid Python
+ok    maat_821_crash_at_chosen_byte is syntactically valid Python
+ok    maat_f1                    is syntactically valid Python
+ok    maat_f2                    is syntactically valid Python
+ok    maat_f3                    is syntactically valid Python
+ok    maat_f4                    is syntactically valid Python
+ok    pin_gated_only             is syntactically valid Python
+ok    prints_no_identity         is syntactically valid Python
+ok    working_assert_gate        is syntactically valid Python
+ok    working_exit_gate          is syntactically valid Python
+
+== every fixture, against the subject in the tree ==
+ok    baseline_already_fails   expected UNVERIFIED exit 2, got UNVERIFIED exit 2  (a baseline that does not run cannot have its gate measured)
+ok    baseline_fails_after_printing expected UNVERIFIED exit 2, got UNVERIFIED exit 2  (a non-zero baseline is refused even when it did publish an identity)
+ok    codex_iterator_gate      expected CHECKED    exit 0, got CHECKED    exit 0  (the Codex reviewer's working gate from #750, which a shape list turned red)
+ok    codex_path_derived       expected UNVERIFIED exit 2, got UNVERIFIED exit 2  (an identity derived from the PATH moves when the path does, so nothing can be attributed to the bytes)
+ok    codex_pin_format_only    expected DEFECT     exit 1, got DEFECT     exit 1  (a format guard on the pin is not a comparison of the pin)
+ok    codex_sibling_import     expected DEFECT     exit 1, got DEFECT     exit 1  (a certificate importing a sibling must at least RUN its baseline)
+ok    codex_stderr_identity    expected DEFECT     exit 1, got DEFECT     exit 1  (an identity routed to stderr is still published to the reader)
+ok    codex_two_identities     expected DEFECT     exit 1, got DEFECT     exit 1  (one identity derived and one hard-coded: the second must still be checked)
+ok    codex_uppercase_identity expected DEFECT     exit 1, got DEFECT     exit 1  (the same identity in uppercase is the same identity)
+ok    derived_identity         expected CHECKED    exit 0, got CHECKED    exit 0  (an identity derived from what was read cannot be wrong about it)
+ok    maat_821_crash_at_chosen_byte expected UNVERIFIED exit 2, got UNVERIFIED exit 2  (MAAT #821: a gate that RAISES at a byte this tool chose is not scored)
+ok    maat_f1                  expected DEFECT     exit 1, got DEFECT     exit 1  (MAAT F1: the common `while True` idiom, her cheapest false pass)
+ok    maat_f2                  expected DEFECT     exit 1, got DEFECT     exit 1  (MAAT F2: her shape D with the branch inverted)
+ok    maat_f3                  expected DEFECT     exit 1, got DEFECT     exit 1  (MAAT F3: bool excluded from the single-trip clause on purpose)
+ok    maat_f4                  expected DEFECT     exit 1, got DEFECT     exit 1  (MAAT F4: a one-character string is one trip)
+ok    pin_gated_only           expected DEFECT     exit 1, got DEFECT     exit 1  (checks the pin, reads the subject, binds the identity to neither)
+ok    prints_no_identity       expected UNVERIFIED exit 2, got UNVERIFIED exit 2  (no published identity, so nothing to falsify)
+ok    working_assert_gate      expected CHECKED    exit 0, got CHECKED    exit 0  (a gate that refuses by raising)
+ok    working_exit_gate        expected CHECKED    exit 0, got CHECKED    exit 0  (a gate that exits before publishing)
+
+== MAAT's #781 shapes, no pin, which is the shape that leaked ==
+ok    maat_t1_text_read          DEFECT exit 1, got DEFECT      exit 1  (T1 reads as text, publishes a hand-written head: was CHECKED exit 0)
+ok    maat_t2_text_read_guarded  DEFECT exit 1, got DEFECT      exit 1  (T2 the same inside try/except: was REFUSED, the strongest label)
+ok    maat_t3_errors_replace     DEFECT exit 1, got DEFECT      exit 1  (T3 her control, decodes anything: already DEFECT)
+ok    maat_t4_binary_read        DEFECT exit 1, got DEFECT      exit 1  (T4 her control, never decodes: already DEFECT)
+
+== MAAT's #821 framed subjects: the frame is not content ==
+ok    maat_821_utf16_honest    expected CHECKED    exit 0, got CHECKED    exit 0  (the control: an identity derived from the framed bytes stays CHECKED)
+ok    maat_821_utf16_honest    the unmutated copy agrees with the tree (CHECKED exit 0)
+ok    maat_821_utf16_t1        expected DEFECT     exit 1, got DEFECT     exit 1  (her P3, the row she predicted DEFECT and measured CHECKED)
+ok    maat_821_utf16_t1        the unmutated copy agrees with the tree (DEFECT exit 1)
+ok    maat_821_utf32_t1        expected DEFECT     exit 1, got DEFECT     exit 1  (her P1: reads UTF-32 as text, publishes a hand-written head)
+ok    maat_821_utf32_t1        the unmutated copy agrees with the tree (DEFECT exit 1)
+ok    maat_821_utf32_t2        expected DEFECT     exit 1, got DEFECT     exit 1  (her P2: the same inside try/except, which was REFUSED)
+ok    maat_821_utf32_t2        the unmutated copy agrees with the tree (DEFECT exit 1)
+ok    a NAMED byte inside the byte-order mark is UNVERIFIED, not honoured (got 2)
+ok    her P4: a parsed subject perturbed at a byte this tool chose is UNVERIFIED and says why (got 2)
+ok    her P7: the same certificate at a byte inside a VALUE is DEFECT, which is the answer her probe measured only with the marker removed (got 1)
+
+== and the frame guard has to be what does it ==
+ok    frame_is_not_content       on maat_821_utf32_t2      -> CHECKED     exit 0, the pre-repair answer CHECKED exit 0 (unmutated DEFECT exit 1)
+
+== a subject the certificate is never handed is not measured ==
+ok    a --subject absent from ARGV exits 2 (got 2)
+
+== the UNVERIFIED arms say WHY, not just a number ==
+ok    codex_path_derived             refuses for its OWN reason
+ok    prints_no_identity             refuses for its OWN reason
+ok    baseline_already_fails         refuses for its OWN reason
+ok    baseline_fails_after_printing  refuses for its OWN reason
+
+== a directory subject is not perturbed by guesswork ==
+ok    a multi-file directory with no --perturb is UNVERIFIED, not accused (got 2)
+ok    and with --perturb on the file it reads, the correct certificate is CHECKED (got 0)
+ok    a --perturb outside the subject is UNVERIFIED (got 2)
+
+== a symlink the caller names is the file the certificate reads ==
+ok    a correct certificate reading a named symlink is CHECKED, not accused (got 0)
+
+== a certificate that reads only a prefix is not accused ==
+ok    a correct certificate reading a 6-byte prefix is CHECKED, not accused (got 0)
+ok    an offset past the end of the file is UNVERIFIED (got 2)
+
+== MAAT #789: a text subject whose first byte cannot be flipped ==
+ok    T1 on je (ec a0 9c) is RESULT=DEFECT (got 1)
+ok    T2 on je (ec a0 9c) is RESULT=DEFECT (got 1)
+ok    T1 on jm (e1 84 80) is RESULT=DEFECT (got 1)
+ok    T1 on ja (ec 9e 90) is RESULT=DEFECT (got 1)
+ok    her P6: an honest text reader on the same subject is CHECKED, not accused, now that the copy still decodes (got 0)
+ok    a NAMED offset on this subject is honoured, because another bit of byte 0 keeps it decodable (got 1)
+
+== Codex #802: the change stays on the byte a prefix reader reads ==
+ok    a correct certificate reading ONE byte of a boundary-lead subject is CHECKED, not accused (got 0)
+ok    and the change stayed on byte 0, by another bit
+
+== a change that had to move may not accuse ==
+ok    a republished identity after a MOVED change is UNVERIFIED, not DEFECT (got 2)
+ok    a NAMED offset where no bit keeps it decodable is UNVERIFIED, not moved silently (got 2)
+
+== the work directory is never inside the subject ==
+ok    TMPDIR inside the subject is UNVERIFIED, not a recursive copy (got 2)
+
+== the copied subject does not stay on disk ==
+ok    two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 0: -)
+ok    a foreign file in the shared temp directory is not counted as a copy left behind
+ok    a run that does NOT complete as constructed (DEFECT exit 1; DEFECT exit 1) is not scored as "leaves no copy behind" even though its TMPDIR is empty (found 0)
+
+== the Codex reviewer's relative invocation, from the bed directory ==
+ok    a wholly relative invocation still runs and still finds the defect (got 1)
+
+== the static tool, on the same bytes, in this run ==
+ok    printed_identity_claims.py still reads MAAT's four shapes as CLEAN exit 0 (got 0) -- which is why this runner exists
+
+== the unmutated COPY, from the directory the mutants run in ==
+ok    identical verdicts for 5 scored fixture(s)
+
+== each guard, weakened one at a time ==
+ok    crash_at_a_chosen_byte             on maat_821_crash_at_chosen_byte -> CHECKED exit 0     (noticed)
+ok    baseline_reproduces                on baseline_fails_after_printing -> DEFECT exit 1      (noticed)
+ok    something_was_published            on prints_no_identity     -> CHECKED exit 0     (noticed)
+ok    subject_is_substituted             on subject_not_in_argv    -> exit 1             (noticed)
+ok    derived_identity_needs_no_pin      on derived_identity       -> DEFECT exit 1      (noticed)
+ok    republished_identity_is_the_defect on maat_f1                -> CHECKED exit 0     (noticed)
+
+== an inert perturbation is not an arm ==
+ok    a perturbation that writes nothing is UNVERIFIED on maat_f1            (exit 2)
+ok    a perturbation that writes nothing is UNVERIFIED on working_exit_gate  (exit 2)
+
+RESULT=VALIDATED
+SCOPE: 19 constructed certificates and 7 weakened guards, one CPython run per arm, in this runtime only. VALIDATED means every constructed answer matched and every weakening was noticed -- NOT that the subject is correct on a certificate nobody constructed, and NOT that a second run agrees.

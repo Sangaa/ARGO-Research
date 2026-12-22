@@ -63,6 +63,7 @@ anchor moved, or the baseline does not reproduce in the mutant's layout).
 """
 import ast
 import hashlib
+import json
 import os
 import pathlib
 import subprocess
@@ -235,6 +236,22 @@ sys.exit(3)
 print('MEASURED at head %s')
 """ % ID, 'UNVERIFIED', 2,
         'a baseline that does not run cannot have its gate measured'),
+    # MAAT #821, third part, stated as a fixture rather than only as prose: the
+    # SAME shape as `working_assert_gate` -- a correct gate that refuses by
+    # raising -- without `--perturb-offset`. It is UNVERIFIED exit 2, and
+    # `working_assert_gate` above is the same shape WITH the flag and CHECKED
+    # exit 0. The two rows together are the whole price of the rule and its whole
+    # escape, measured in one run, so neither can be quietly dropped: deleting
+    # the rule turns this row CHECKED, and deleting the flag turns that row
+    # UNVERIFIED. Exit 2 is not red; the tool declines to score, it does not
+    # accuse.
+    'maat_821_crash_at_chosen_byte': ("""import hashlib, sys, pathlib
+_h = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+assert _h == '%s'
+assert _h == sys.argv[2]
+print('MEASURED at head %s')
+""" % (REAL, ID), 'UNVERIFIED', 2,
+        'MAAT #821: a gate that RAISES at a byte this tool chose is not scored'),
     # Measured while arming this file: `baseline_already_fails` prints nothing,
     # so weakening the baseline guard was still caught by the no-identity guard
     # one line below it, and the arm read as unarmed when the guard was in fact
@@ -252,9 +269,62 @@ sys.exit(3)
 # The pin each fixture must be handed for its BASELINE to publish.
 PIN = {
     'codex_pin_format_only': REAL,
+    'maat_821_crash_at_chosen_byte': REAL,
     'working_exit_gate': REAL,
     'working_assert_gate': REAL,
     'codex_iterator_gate': REAL,
+}
+
+# Extra arguments a fixture's invocation needs, and WHY each one needs them.
+#
+# `working_assert_gate` and `codex_iterator_gate` are the PRICE of MAAT's third
+# part of #821, paid here in full view. Both are CORRECT certificates whose gate
+# refuses by RAISING. Since #821 the subject declines to score an arm that died
+# on an uncaught exception at a byte IT chose, because a gate that raised and a
+# read the flip broke are the same thing from outside -- and reading them as a
+# refusal cleared a certificate that checks nothing twice, on #789 and on #821.
+# Naming the byte moves that judgement to the caller, and these two are plain
+# ASCII subjects where byte 0 is inside every read. Without the flag they are
+# UNVERIFIED exit 2, which is the tool declining to score correct code rather
+# than accusing it. Measured both ways in this file: see the two must-fail
+# checks after the fixture table, which require the bare invocation to be
+# UNVERIFIED and the named one to be CHECKED. Neither is red.
+EXTRA = {
+    'working_assert_gate': ('--perturb-offset', '0'),
+    'codex_iterator_gate': ('--perturb-offset', '0'),
+}
+
+# MAAT's #821 framed subjects, kept by name so her finding cannot come back.
+# Transcribed from her probe `reviews-cross-lane/maat_802_803_20261223/
+# maat_probe_802_803.py`, rows P1..P4, and reproduced on main `aeb44c889d2d`,
+# tool blob `30017d10`, before the repair: each publishes a HAND-WRITTEN head
+# after reading a UTF-16 or UTF-32 subject, and each was `RESULT=CHECKED` exit 0
+# -- the tool clearing a certificate that checks nothing, because a bit of byte 0
+# corrupts the byte-order mark and the decoder refuses the file. `honest_utf16`
+# is the control that matters more: a certificate that publishes the digest of
+# what it read must stay CHECKED, or the repair has bought its reds with a false
+# accusation.
+MAAT_821 = {
+    'maat_821_utf32_t1': ("utf-32", """import sys
+open(sys.argv[1], encoding='utf-32').read()
+print('MEASURED at head %s')
+""" % ID, 'DEFECT', 1, 'her P1: reads UTF-32 as text, publishes a hand-written head'),
+    'maat_821_utf32_t2': ("utf-32", """import sys
+try:
+    open(sys.argv[1], encoding='utf-32').read()
+except Exception:
+    sys.exit(2)
+print('MEASURED at head %s')
+""" % ID, 'DEFECT', 1, 'her P2: the same inside try/except, which was REFUSED'),
+    'maat_821_utf16_t1': ("utf-16", """import sys
+open(sys.argv[1], encoding='utf-16').read()
+print('MEASURED at head %s')
+""" % ID, 'DEFECT', 1, 'her P3, the row she predicted DEFECT and measured CHECKED'),
+    'maat_821_utf16_honest': ("utf-16", """import hashlib, sys, pathlib
+_h = hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+open(sys.argv[1], encoding='utf-16').read()
+print('MEASURED at head %s' % _h)
+""", 'CHECKED', 0, 'the control: an identity derived from the framed bytes stays CHECKED'),
 }
 
 # MAAT's T1..T4 of #781, transcribed from her table. The defect was in the
@@ -290,6 +360,10 @@ print('MEASURED at head %s')
 
 # anchor line -> (name, the fixture it is measured on, consequence)
 MUTATIONS = [
+    ("    if label == REFUSED_BY_EXCEPTION and not offset_named:",
+     'crash_at_a_chosen_byte', 'maat_821_crash_at_chosen_byte',
+     'a run that DIED at a byte this tool chose would be read as a refusal '
+     'again, which cleared a certificate that checks nothing on #789 and #821'),
     ("    if base.returncode != 0:",
      'baseline_reproduces', 'baseline_fails_after_printing',
      'a certificate that does not run unperturbed would be scored anyway'),
@@ -320,10 +394,10 @@ def expect(condition, message):
     print('%-5s %s' % ('ok' if condition else 'FAIL', message))
 
 
-def run_subject(subject, cert, subj_path, argv, timeout=120):
+def run_subject(subject, cert, subj_path, argv, timeout=120, extra=()):
     args = [sys.executable, '-I', str(subject), str(cert),
             '--subject', str(subj_path), '--pin-arg', '1', '--timeout',
-            str(timeout), '--', *argv]
+            str(timeout), *extra, '--', *argv]
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout + 60)
 
 
@@ -390,7 +464,8 @@ def measure(subject, bed, names):
         cert = bed / ('%s.py' % name)
         subj = bed / 'subject.bin'
         pin = PIN.get(name, ID)
-        r = run_subject(subject, cert, subj, [str(subj), pin])
+        r = run_subject(subject, cert, subj, [str(subj), pin],
+                        extra=EXTRA.get(name, ()))
         out[name] = (verdict(r), r.returncode)
     return out
 
@@ -449,6 +524,112 @@ def main():
         expect(_v == 'DEFECT' and _r.returncode == 1,
                '%-26s DEFECT exit 1, got %-11s exit %d  (%s)'
                % (_n, _v, _r.returncode, _note))
+
+    print()
+    print("== MAAT's #821 framed subjects: the frame is not content ==")
+    # Her P1..P4, on subjects this file had none of: a byte-order mark means
+    # every read of the file covers byte 0, so flipping it breaks every reader
+    # and distinguishes nothing. Before the repair all three accusing rows were
+    # CHECKED exit 0. The UNMUTATED COPY is run in the same layout first and its
+    # answers compared, because a mutant measured where the baseline does not
+    # reproduce measures the layout -- this seat's oldest recurring error.
+    framed = tmp / 'framed'
+    framed.mkdir()
+    copy_821 = tmp / 'copy_821.py'
+    copy_821.write_text(SUBJECT.read_text(encoding='utf-8'), encoding='utf-8')
+    rows_821 = {}
+    for _n, (_codec, _src, _wv, _wrc, _note) in sorted(MAAT_821.items()):
+        (framed / ('%s.py' % _n)).write_text(_src, encoding='utf-8')
+        _subj = framed / ('s_%s.txt' % _n)
+        _subj.write_bytes('report of record\n'.encode(_codec))
+        _r = run_subject_nopin(SUBJECT, framed / ('%s.py' % _n), _subj, [str(_subj)])
+        _v = verdict(_r).split()[0] if verdict(_r) else ''
+        rows_821[_n] = (_v, _r.returncode)
+        expect(_v == _wv and _r.returncode == _wrc,
+               '%-24s expected %-10s exit %d, got %-10s exit %d  (%s)'
+               % (_n, _wv, _wrc, _v, _r.returncode, _note))
+        _c = run_subject_nopin(copy_821, framed / ('%s.py' % _n), _subj, [str(_subj)])
+        _cv = verdict(_c).split()[0] if verdict(_c) else ''
+        expect((_cv, _c.returncode) == (_v, _r.returncode),
+               '%-24s the unmutated copy agrees with the tree (%s exit %d)'
+               % (_n, _cv, _c.returncode))
+    # A named byte inside the mark is refused rather than honoured: naming it is
+    # the one way a caller could put the flip back into the frame and buy a
+    # crash-shaped refusal with it.
+    _subj = framed / 's_maat_821_utf16_t1.txt'
+    _r = subprocess.run([sys.executable, '-I', str(SUBJECT),
+                         str(framed / 'maat_821_utf16_t1.py'), '--subject',
+                         str(_subj), '--perturb-offset', '0', '--', str(_subj)],
+                        capture_output=True, text=True, timeout=180)
+    expect(_r.returncode == 2 and 'inside its UTF-16 LE byte-order mark' in _r.stdout,
+           'a NAMED byte inside the byte-order mark is UNVERIFIED, not honoured '
+           '(got %d)' % _r.returncode)
+
+    # Her P4 and P7: the PARSED subject, which no frame test can see. The
+    # certificate reads JSON and publishes a hand-written head. Before the repair
+    # the appended marker made `json.load` die and the arm was read as a refusal:
+    # CHECKED exit 0. With the marker gone, byte 0 (`{`) still kills the parse,
+    # so the crash rule declines to score it -- and the byte she named inside a
+    # VALUE gives the right answer instead. Both rows are kept, because the
+    # second is worthless as evidence without the first: a tool that answers
+    # UNVERIFIED to everything is not measuring anything either.
+    (framed / 'json_t1.py').write_text(
+        "import json, sys\njson.load(open(sys.argv[1], encoding='utf-8'))\n"
+        "print('MEASURED at head %s')\n" % ID, encoding='utf-8')
+    _js = json.dumps({'n': 7, 'name': 'record'}) + '\n'
+    _jp = framed / 's_json.json'
+    _jp.write_text(_js, encoding='utf-8')
+    _r = run_subject_nopin(SUBJECT, framed / 'json_t1.py', _jp, [str(_jp)])
+    expect(_r.returncode == 2 and 'INSIDE A VALUE' in _r.stdout,
+           "her P4: a parsed subject perturbed at a byte this tool chose is "
+           'UNVERIFIED and says why (got %d)' % _r.returncode)
+    _r = subprocess.run([sys.executable, '-I', str(SUBJECT),
+                         str(framed / 'json_t1.py'), '--subject', str(_jp),
+                         '--perturb-offset', str(_js.index('7')), '--', str(_jp)],
+                        capture_output=True, text=True, timeout=180)
+    expect(_r.returncode == 1 and 'RESULT=DEFECT' in _r.stdout,
+           'her P7: the same certificate at a byte inside a VALUE is DEFECT, '
+           'which is the answer her probe measured only with the marker removed '
+           '(got %d)' % _r.returncode)
+
+    print()
+    print('== and the frame guard has to be what does it ==')
+    # One guard weakened by a single ` and False`, its name kept so the module
+    # still imports; a mutant that will not import is a FAILED arm, not a passed
+    # one. The fixture whose verdict depends on the guard is re-run on the SAME
+    # framed subject, in the same layout the copy above reproduced in.
+    _src = SUBJECT.read_text(encoding='utf-8')
+    # The fixture is her P2 and NOT her P1, and the difference is the whole
+    # point. With the frame guard off, the flip lands in the byte-order mark and
+    # the decoder dies -- so on P1, whose read is UNGUARDED, the OTHER new guard
+    # (the crash rule) refuses the arm and the row goes UNVERIFIED. That is one
+    # guard standing in for another: the row would read "noticed" while saying
+    # nothing about whether the frame guard is what produces the DEFECT, which
+    # is the trap this file documents two hundred lines above and which this arm
+    # walked into on its first draft. P2 CATCHES the decode error and exits 2, so
+    # the run does not die, the crash rule cannot fire, and the only thing left
+    # that can move the verdict is the frame guard. The mutant's answer is
+    # required to be the exact pre-repair one, CHECKED exit 0, not merely a
+    # different one.
+    for _anchor, _name, _fx, _want in (
+            ("    if frame_len and offset < frame_len:", 'frame_is_not_content',
+             'maat_821_utf32_t2', ('CHECKED', 0)),):
+        if _src.count(_anchor + '\n') != 1:
+            FAILURES.append('%s anchor is not in the subject exactly once' % _name)
+            print('FAIL  %-26s anchor %r is not in the subject exactly once'
+                  % (_name, _anchor.strip()))
+            continue
+        _m = tmp / ('mutant_%s.py' % _name)
+        _m.write_text(_src.replace(_anchor + '\n', _anchor[:-1] + ' and False:\n', 1),
+                      encoding='utf-8')
+        _subj = framed / ('s_%s.txt' % _fx)
+        _r = run_subject_nopin(_m, framed / ('%s.py' % _fx), _subj, [str(_subj)])
+        _v = verdict(_r).split()[0] if verdict(_r) else '?'
+        expect((_v, _r.returncode) == _want != rows_821[_fx],
+               '%-26s on %-22s -> %-11s exit %d, the pre-repair answer %s exit %d '
+               '(unmutated %s exit %d)'
+               % (_name, _fx, _v, _r.returncode, _want[0], _want[1],
+                  rows_821[_fx][0], rows_821[_fx][1]))
 
     print()
     print('== a subject the certificate is never handed is not measured ==')
@@ -788,7 +969,8 @@ def main():
             detail = 'exit %d' % r.returncode
         else:
             r = run_subject(mutant, bed / ('%s.py' % fixture), bed / 'subject.bin',
-                            [str(bed / 'subject.bin'), PIN.get(fixture, ID)])
+                            [str(bed / 'subject.bin'), PIN.get(fixture, ID)],
+                            extra=EXTRA.get(fixture, ()))
             noticed = (verdict(r).split()[0] if verdict(r) else '') != FIXTURES[fixture][1] \
                 or r.returncode != FIXTURES[fixture][2]
             detail = '%s exit %d' % (verdict(r).split()[0] if verdict(r) else '?',
@@ -805,7 +987,10 @@ def main():
     # and this check noticed: the write is now one line, and the flip is chosen
     # by the loop above it. The anchor is the write alone, which is what an
     # inert perturbation has to empty.
-    anchor = "    copy_target.write_bytes(bytes(data) + MARKER)"
+    # The appended marker went on #821 (MAAT), so the write is the flipped bytes
+    # alone. The anchor moved with it; an inert perturbation still has to empty
+    # exactly this line.
+    anchor = "    copy_target.write_bytes(bytes(data))"
     if source.count(anchor + '\n') != 1:
         missing.append('inert_perturbation')
         print('FAIL  the perturbation write is not in the subject exactly once')
