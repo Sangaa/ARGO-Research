@@ -1,0 +1,108 @@
+{
+ "pins": {
+  "b8123b0c": {
+   "sha": "b8123b0c2f22fa624de95753e863fe510a5dea40",
+   "cards": 232,
+   "undated": 59,
+   "status_counts": {
+    "SOURCE_ONLY": 134,
+    "USER_REPORTED": 5,
+    "VERIFIED_BOUNDED": 84,
+    "UNRESOLVED": 9
+   },
+   "by_bucket": {
+    "MID": {
+     "cards": 18,
+     "eligible": 16,
+     "share": 0.889
+    },
+    "NEW": {
+     "cards": 93,
+     "eligible": 38,
+     "share": 0.409
+    },
+    "OLD": {
+     "cards": 62,
+     "eligible": 20,
+     "share": 0.323
+    },
+    "UNDATED": {
+     "cards": 59,
+     "eligible": 10,
+     "share": 0.169
+    }
+   }
+  },
+  "f0d1591f": {
+   "sha": "f0d1591f127378108e3ce4586eb47bf2bbfcc52a",
+   "cards": 239,
+   "undated": 59,
+   "status_counts": {
+    "SOURCE_ONLY": 141,
+    "USER_REPORTED": 5,
+    "VERIFIED_BOUNDED": 84,
+    "UNRESOLVED": 9
+   },
+   "by_bucket": {
+    "MID": {
+     "cards": 18,
+     "eligible": 16,
+     "share": 0.889
+    },
+    "NEW": {
+     "cards": 100,
+     "eligible": 38,
+     "share": 0.38
+    },
+    "OLD": {
+     "cards": 62,
+     "eligible": 20,
+     "share": 0.323
+    },
+    "UNDATED": {
+     "cards": 59,
+     "eligible": 10,
+     "share": 0.169
+    }
+   }
+  }
+ },
+ "last": "f0d1591f",
+ "promotions_at_last_pin": {
+  "added_non_eligible": 158,
+  "promoted": 3,
+  "demoted": 0,
+  "transitions": {
+   "SOURCE_ONLY->VERIFIED_BOUNDED": 2,
+   "<NO_STATUS_FIELD>->VERIFIED_BOUNDED": 1,
+   "DERIVED_REVIEW_CANDIDATE->UNRESOLVED": 3,
+   "SESSION_DERIVED_NON_CANONICAL->UNRESOLVED": 1,
+   "MEASURED_IN_SOURCE->SOURCE_ONLY": 2
+  },
+  "promoted_cards": [
+   {
+    "id": "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+    "added_in": "964b389d",
+    "from": "SOURCE_ONLY",
+    "to": "VERIFIED_BOUNDED"
+   },
+   {
+    "id": "arabic-queries-return-nothing-not-abstention-20261129",
+    "added_in": "f07afde7",
+    "from": "<NO_STATUS_FIELD>",
+    "to": "VERIFIED_BOUNDED"
+   },
+   {
+    "id": "matrix-range-wide-attribution-failure-20261128",
+    "added_in": "6a709c01",
+    "from": "SOURCE_ONLY",
+    "to": "VERIFIED_BOUNDED"
+   }
+  ],
+  "demoted_cards": []
+ },
+ "stop": [
+  "b8123b0c: 59/232 undated",
+  "f0d1591f: 59/239 undated"
+ ]
+}
