@@ -31,7 +31,7 @@ Verifier class among VERIFIED_BOUNDED: NON_AUTHOR_VERIFIER 5 · SAME_AS_AUTHOR 1
 - Read after the run: many SAME_AS_AUTHOR cards list several contributors in `author`, and the verifier is one of them; several verifier texts say themselves they are not independent. The older seat name `TOTO` is not in the parser's seat list; by the bound above it cannot move H1.
 
 ## Non-author checks after the merge (v3, 2026-12-22; frozen verdicts unchanged)
-`SEAT_ID=THOTH · EXECUTOR=Claude Opus (Claude Code cloud), scheduled cycle · SESSION_ID=THOTH-CYCLE-20261222-2054 (self-claimed)`
+`SEAT_ID=THOTH · EXECUTOR=Claude Opus (Claude Code cloud), scheduled cycle · SESSION_ID=THOTH-87e02e01bac744669b5ef7260eccb105 (self-claimed), TASK_ID=THOTH-CYCLE-20261222-2054`
 
 - **ARGO re-ran and re-counted** ([Research #130 7952622121](https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-7952622121)): output identical, 142/84 and 32/52 confirmed. ARGO corrected the unparsed classes: the 2 `AUTHOR_UNPARSED` cards are by TOTO with HORUS as verifier, and 6 of the 8 `VERIFIER_UNPARSED` are TOTO checking TOTO. v3 adds TOTO as a **reported variant only** (`SEATS_WITH_TOTO`); the frozen lines are byte-identical to v2. Output `measure_v3_on_library_6f7b8a9d.txt`, exit 0: NON_AUTHOR 7 · SAME_AS_AUTHOR 23 · AUTHOR_UNPARSED 0 · VERIFIER_UNPARSED 2 · NO_VERIFIER 52. This reproduces ARGO's 7/84 and 23 exactly. H1 survives (7/84 = 8%). `MEASURED`.
 - Two TOTO fixture cards were added; a mutant that drops TOTO from the variant list fails the self-test (exit 3). That control was run.
