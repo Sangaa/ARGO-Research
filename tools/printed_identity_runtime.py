@@ -59,9 +59,15 @@ THE LABELS, AND WHAT EACH IS WORTH.
                            tool does NOT establish that a gate was the cause
                            rather than the perturbation breaking the run for an
                            unrelated reason. A crash is not a caught mutation.
-                           Read the captured stderr, which is printed. Making
-                           this label alone UNVERIFIED was measured on MAAT's
-                           #781 and NOT taken: see the verdict block.
+                           Read the captured stderr, which is printed. Since
+                           MAAT's #821 this label on the SUBJECT arm is
+                           `UNVERIFIED` exit 2 unless the caller NAMED the byte
+                           with `--perturb-offset`, because reading it as a
+                           refusal cleared a certificate that checks nothing
+                           twice. The price is named there and at the subject
+                           arm: a correct gate that refuses by RAISING needs the
+                           flag, and without it this tool declines to score it
+                           rather than accusing it.
   * `IDENTITY_MOVED`       a different 40-hex identity is published. The
                            sentence is derived from what was read, so it cannot
                            be wrong about it.
@@ -165,7 +171,16 @@ def _digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-MARKER = b'\n# byte added by printed_identity_runtime\n'
+# A marker WAS appended here, and MAAT asked for it to go on #821 as one of
+# three parts of her choice. It was the ORIGINAL perturbation, from before a byte
+# inside the file was flipped; once the flip landed the append stopped closing
+# anything and stayed a SECOND, independent cause of a broken read. It breaks a
+# subject whose certificate PARSES it (JSON), and it breaks a UTF-32 subject on
+# its length alone, 42 bytes not being a multiple of four. Removing it leaves the
+# copy differing from the original by exactly one bit, which the read-back digest
+# check below still catches when it does not land. Measured by MAAT before she
+# asked: with the append gone the whole validator stayed `VALIDATED` exit 0, so
+# nothing in this file's own evidence rested on it.
 
 
 def _decodes(data):
@@ -181,6 +196,38 @@ def _decodes(data):
     except UnicodeDecodeError:
         return False
     return True
+
+
+BOMS = ((b'\xff\xfe\x00\x00', 'UTF-32 LE'), (b'\x00\x00\xfe\xff', 'UTF-32 BE'),
+        (b'\xff\xfe', 'UTF-16 LE'), (b'\xfe\xff', 'UTF-16 BE'),
+        (b'\xef\xbb\xbf', 'UTF-8 with BOM'))
+
+
+def _frame(data):
+    """The length and name of a byte-order mark at the front, or (0, None).
+
+    MAAT measured on #821 why this exists, and reproduced here on main
+    `aeb44c889d2d` with her own probe before it was accepted: a certificate that
+    reads a UTF-16 or UTF-32 subject as text and then publishes a HAND-WRITTEN
+    head was `RESULT=CHECKED` exit 0, the tool clearing a certificate that
+    checks nothing. Flipping a bit of byte 0 turns `FF FE` into `FE FE`, the
+    stream decoder refuses the file with `Stream does not start with BOM`, and
+    the certificate dies at the read -- so the arm measured whether the copy was
+    still READABLE, which is the #781 defect again, one encoding family over.
+    The `_decodes` control above could not see it, because it is written for
+    UTF-8 and these subjects are not UTF-8 at all.
+
+    The byte-order mark is the file's FRAME, not its content: every read of the
+    file covers it, so flipping a byte there breaks every reader and
+    distinguishes nothing. The flip therefore starts after it. The longer
+    UTF-32 marks are tested first, because the UTF-16 LE mark is a prefix of
+    the UTF-32 LE one and a 2-byte answer there would leave the flip inside the
+    frame.
+    """
+    for bom, name in BOMS:
+        if data[:len(bom)] == bom:
+            return len(bom), name
+    return 0, None
 
 
 def _perturb_target(subject, named=None):
@@ -547,10 +594,14 @@ def _main(argv):
     # text the search stops at offset or offset+1, so the bound is slack, not a
     # limit reached in practice.
     #
-    # STILL open and NOT claimed closed: the marker appended below breaks a
-    # subject whose certificate PARSES it (JSON, say). That lands as
-    # REFUSED_BY_EXCEPTION, which the verdict block DOES call CHECKED, and the
-    # two candidate repairs are named in the paragraph above the verdict.
+    # CLOSED on #821, and by MAAT's own choice between the two repairs this
+    # paragraph used to leave open. The marker that was appended here is gone,
+    # the flip never lands inside a byte-order mark, and a subject arm that DIED
+    # at a byte this tool chose is no longer scored at all. Her residual -- a
+    # certificate that PARSES its subject (JSON) and dies on the perturbation --
+    # is covered by the third of those, not by a parser-shaped rule: the tool
+    # says it cannot tell the two readings apart and asks for the byte. Measured
+    # on her own probe, rows P1..P4 and P7.
     #
     # The BIT is searched before the OFFSET, and the Codex reviewer measured on
     # #802 why that order is the whole repair. The first version searched
@@ -569,6 +620,24 @@ def _main(argv):
     # 0x80 is left out because it crosses the ASCII boundary, which the decode
     # check would refuse anyway. The offset only moves when no bit at all works
     # there, and then the arm is not allowed to accuse -- see the subject arm.
+    frame_len, frame_name = _frame(data)
+    if frame_len and offset < frame_len:
+        if offset_named:
+            return _unverified('byte %d of %s is inside its %s byte-order mark, '
+                               'which every read of the file covers: flipping it '
+                               'breaks every reader and distinguishes none '
+                               '(MAAT, #821). Name a byte inside a value -- the '
+                               'content starts at byte %d'
+                               % (offset, copy_target.name, frame_name,
+                                  frame_len))
+        print('ok    %s opens with a %s byte-order mark, so the flip starts at '
+              'byte %d instead of %d (MAAT #821)'
+              % (copy_target.name, frame_name, frame_len, offset))
+        offset = frame_len
+        if offset >= len(data):
+            return _unverified('%s is its %s byte-order mark and nothing else, '
+                               'so there is no value byte to change'
+                               % (copy_target.name, frame_name))
     window = ([offset] if offset_named
               else range(offset, min(len(data), offset + 8)))
     decoded = _decodes(bytes(data))
@@ -577,7 +646,7 @@ def _main(argv):
         for mask in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40):
             trial = bytearray(data)
             trial[cand] ^= mask
-            if decoded and not _decodes(bytes(trial) + MARKER):
+            if decoded and not _decodes(bytes(trial)):
                 continue
             landed, used_mask, data = cand, mask, trial
             break
@@ -606,12 +675,12 @@ def _main(argv):
               'instead (MAAT #789); this arm may not accuse'
               % (offset, copy_target.name, landed))
     offset = landed
-    copy_target.write_bytes(bytes(data) + MARKER)
+    copy_target.write_bytes(bytes(data))
     after = _digest(copy_target)
     if after == before:
         return _unverified('the perturbation of %s did not change its bytes, so '
                            'this arm measured nothing' % copy_target)
-    print('ok    %s byte %d changed by ^ 0x%02x and a marker appended, %s -> %s'
+    print('ok    %s byte %d changed by ^ 0x%02x, and nothing appended, %s -> %s'
           % (copy_target.name, offset, used_mask, before[:12], after[:12]))
     arm_argv = [str(copy_subject.resolve()) if a == subject else a for a in rest]
 
@@ -675,6 +744,36 @@ def _main(argv):
                            % (moved_from, offset, copy_target.name, cert.name,
                               ', '.join(i[:12] for i in surviving(base_ids, r)),
                               offset))
+    if label == REFUSED_BY_EXCEPTION and not offset_named:
+        # MAAT's third part of #821, and the one that costs something. When the
+        # perturbed run dies on an uncaught exception and the caller did NOT name
+        # the byte, this tool cannot tell a gate that raised from a read that the
+        # flip broke -- and it has now been wrong in that direction twice, on
+        # #789 and on #821, each time clearing a certificate that checks nothing.
+        # A crash is not a caught mutation, so nothing is scored.
+        #
+        # THE PRICE, measured here and not hidden: a CORRECT certificate whose
+        # gate refuses by RAISING -- `working_assert_gate` and
+        # `codex_iterator_gate` in this tool's own validator -- is no longer
+        # CHECKED on a bare invocation. It is UNVERIFIED exit 2 with the hint
+        # below, and `--perturb-offset` makes it scoreable again. That is exit 2
+        # and not red: the tool declines to score correct code rather than
+        # accusing it, which is the direction this tool is allowed to move in.
+        # The blanket version of this rule was measured on #781 and NOT shipped
+        # because it turned those two UNVERIFIED unconditionally; naming the byte
+        # is what makes the narrow version payable, and it is MAAT's wording.
+        return _unverified('%s withheld the identity by DYING on an uncaught '
+                           'exception, and byte %d was chosen by this tool rather '
+                           'than named. A gate that raised and a read that the '
+                           'flip broke look the same from outside -- a corrupted '
+                           'frame, a parse that now fails -- and scoring this as '
+                           'a refusal cleared a certificate that checks nothing '
+                           'twice (MAAT, #789 and #821). Name the byte with '
+                           '--perturb-offset, INSIDE A VALUE the certificate '
+                           'reads, and this arm is scored. Its stderr tail:%s'
+                           % (cert.name, offset,
+                              ''.join('\n      %s' % line
+                                      for line in r.stderr.strip().splitlines()[-3:])))
     rows.append(('subject', label, r))
     print('%-22s exit %d' % (label, r.returncode))
     print()
@@ -733,20 +832,17 @@ def _main(argv):
 
     # MAAT's second point of #781 -- that `REFUSED_BY_EXCEPTION` alone should be
     # UNVERIFIED rather than CHECKED, since a crash is not a caught mutation --
-    # was implemented here and MEASURED, and it is not shipped. It made
+    # was implemented here as a BLANKET rule, measured, and not shipped: it made
     # `working_assert_gate` and `codex_iterator_gate`, two CORRECT certificates
     # in this tool's own validator whose gates refuse by RAISING, come back
-    # UNVERIFIED exit 2 instead of CHECKED exit 0: the tool would decline to
-    # score correct code, because from outside it cannot tell a gate that raised
-    # from a perturbation that broke the read. She stated she had not tried the
-    # idea; this is what it cost. The class-preserving flip above removes the
-    # false pass she actually measured, because a text read now SUCCEEDS and an
-    # exception after it is the gate rather than the decoder. The residual she
-    # names -- a certificate that PARSES its subject and dies on the appended
-    # marker -- is real and open, and the two candidate repairs (drop the
-    # appended marker, now that a byte inside the file is flipped; or let the
-    # caller declare a parsed subject) are hers to choose between, not this
-    # seat's to pick silently.
+    # UNVERIFIED exit 2 instead of CHECKED exit 0. On #821 she measured that the
+    # false pass had survived anyway, one encoding family over, and put the rule
+    # back in a NARROW form: it applies to the subject arm only, and only when
+    # the caller did not name the byte. That version is shipped, at the subject
+    # arm above. Its price is the same two certificates on a bare invocation, and
+    # `--perturb-offset 0` is what they are given in the validator -- exit 2 and
+    # a hint, never a red. The PIN arm is deliberately left out of the rule: the
+    # byte there is a pin the caller named, not a byte this tool chose.
     if unchecked:
         print('RESULT=DEFECT')
         for name, label, r in rows:
@@ -761,6 +857,12 @@ def _main(argv):
           'survive THESE perturbations -- not that the verdict is right, not '
           'that other inputs are gated, and not that a second run agrees.'
           % (target.name, 'a named pin' if pin_arg is not None else 'no pin'))
+    if offset_named:
+        print('SCOPE: the perturbed byte was NAMED by the caller, so a subject '
+              'arm that died on an uncaught exception was still scored. Whether '
+              'that byte is inside a value the certificate reads, rather than '
+              'inside a frame or a syntax every read depends on, is the caller\'s '
+              'claim and not this tool\'s measurement (MAAT, #821).')
     return 1 if unchecked else 0
 
 
