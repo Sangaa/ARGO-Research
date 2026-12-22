@@ -14,6 +14,11 @@ Tiers (one per card; `status` is not read):
 Author with no parsed seat -> no T2 (author_unparsed). Record SEAT is read from the template, not
 from prose, so a negated seat name in prose cannot count (MAAT's untested er.seats case).
 
+Sweep pool (Codex P2 on 08a39a3f, WASL KOP #959 7964284601): a card with a rerun route whose tier
+is not T2 or T2_NEG. A valid record with no effect (author seat, unknown seat, unparsed author) keeps
+the card T1 and in the pool; it still needs its independent check. in_sweep() is the one predicate;
+measure() and the self-test both call it.
+
 usage: pool_v3.py <eligibility_routes.py> selftest
        pool_v3.py <eligibility_routes.py> measure <library_dir>
 exit 0 ran; 3 self-test or a mutant not caught (nothing measured); 4 library input refused (nothing measured).
@@ -76,6 +81,15 @@ def tier(c, mut=None):
     return "T0"
 
 
+def in_sweep(c, mut=None):
+    """The sweep pool predicate. Only an effective verdict (T2 or T2_NEG) takes a card out."""
+    if not er.rerun_route(c):
+        return False
+    if mut == "pool_any_record":  # the 08a39a3f predicate: any valid record took the card out
+        return not vr.records(rtext(c))[0]
+    return tier(c) not in ("T2", "T2_NEG")
+
+
 def card(i, verifier, author="ARGO"):
     return {"id": i, "author": author, "verifier": verifier}
 
@@ -124,6 +138,21 @@ FIX = [
 ]
 
 
+RR = {"source": {"url": "https://github.com/Sangaa/ARGO-Research/blob/main/tools/x.py"},
+      "correction": "rerun python3 tools/x.py"}  # anchor REPO_ARTIFACT + run hint -> rerun route
+
+POOL = [  # (name, card, in sweep?)  Codex P2 on 08a39a3f: an ineffective record keeps the card in
+    ("pool author record", dict(card("p1", R("CONFIRMED_BOUNDED", seat="ARGO")), **RR), True),
+    ("pool unknown seat", dict(card("p2", R("CONFIRMED_BOUNDED", seat="TOTO")), **RR), True),
+    ("pool author unparsed", dict(card("p3", R("CONFIRMED_BOUNDED"), author="someone"), **RR), True),
+    ("pool no record", dict(card("p4", "THOTH independently confirmed, #812"), **RR), True),
+    ("pool malformed", dict(card("p5", R("CONFIRMED_BOUNDED", w="#812")), **RR), True),
+    ("pool T2", dict(card("p6", R("CONFIRMED_BOUNDED")), **RR), False),
+    ("pool T2_NEG", dict(card("p7", R("REFUTED")), **RR), False),
+    ("pool no route", card("p8", R("CONFIRMED_BOUNDED", seat="ARGO")), False),
+]
+
+
 def selftest():
     ok = True
     for name, c, want in FIX:
@@ -135,6 +164,13 @@ def selftest():
         diff = [n for n, c, w in FIX if tier(c, m) != w]
         print(f"mutant {m}: changes {diff} -> {'CAUGHT' if diff else 'SURVIVED'}")
         ok &= bool(diff)
+    for name, c, want in POOL:
+        got = in_sweep(c)
+        print(f"pool    {name:22s} want {str(want):5s} got {str(got):5s} {'ok' if got == want else 'WRONG'}")
+        ok &= got == want
+    diff = [n for n, c, w in POOL if in_sweep(c, "pool_any_record") != w]
+    print(f"mutant pool_any_record: changes {diff} -> {'CAUGHT' if diff else 'SURVIVED'}")
+    ok &= bool(diff)
     # Codex P2 on 774aac6f: unavailable input must refuse, never measure zeros
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "cards"))
@@ -159,8 +195,10 @@ def measure(lib):
     print("cards with a valid record:", nrec, "| with a malformed record:", nbad)
     tri = collections.Counter(v2.tier(c) for c in cards)
     print("legacy triage (v2 frozen words, no effect):", dict(sorted(tri.items())))
-    sp = [c for c in cards if er.rerun_route(c) and not vr.records(rtext(c))[0]]
-    print("sweep pool (rerun route, no valid record):", len(sp))
+    sp = [c for c in cards if in_sweep(c)]
+    old = [c for c in cards if in_sweep(c, "pool_any_record")]
+    print("sweep pool (rerun route, tier not T2/T2_NEG):", len(sp),
+          "| 08a39a3f predicate:", len(old), "| same ids:", sorted(x["id"] for x in sp) == sorted(x["id"] for x in old))
     order = sorted(sp, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
     print("batch-1 (first 10 by sha256(id) of the pool at this library HEAD):")
     for c in order[:10]:
@@ -172,6 +210,9 @@ def main():
     global er
     v2.load_er(sys.argv[1])
     er = v2.er
+    raw = open(sys.argv[1], "rb").read()
+    print("eligibility_routes.py git-blob", hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(),
+          "sha256", hashlib.sha256(raw).hexdigest())
     if not selftest():
         print("SELFTEST=FAIL")
         return 3

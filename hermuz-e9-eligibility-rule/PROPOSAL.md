@@ -27,8 +27,8 @@
 
 ### الدفعة 1 المتجمّدة (من مخرج v3 لوحده)
 - المكتبة: `b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26` (main، 247 كارت). المجمّع 75. `T2` = 0 و`T2_NEG` = 0 (`MEASURED`، تشغيل واحد).
-- القاعدة: blob `pool_v3.py` = `75d2c9f6`، `verdict_record.py` = `3e2127dd`، `pool_by_rule.py` = `ec1059d3`، والقاموس `verdict_words.py` من غير تغيير.
-- المخرج: `pool_v3_output.txt` blob `3ce6e99f`، sha256 `ad762dd6e5b467a3a7f5d9d76f3a9377f564e7b898ef267d984811aa67e9e44e`.
+- القاعدة (على `08a39a3f`، البصمات الحالية في 0ج): blob `pool_v3.py` = `75d2c9f6`، `verdict_record.py` = `3e2127dd`، `pool_by_rule.py` = `ec1059d3`، والقاموس `verdict_words.py` من غير تغيير.
+- المخرج (على `08a39a3f`): `pool_v3_output.txt` blob `3ce6e99f`، sha256 `ad762dd6e5b467a3a7f5d9d76f3a9377f564e7b898ef267d984811aa67e9e44e`.
 - القائمة (أول 10 بترتيب `sha256(id)`):
   1. `card-id-citation-20261126`
   2. `a-digest-inside-a-comparison-is-not-a-digest-compared-20261221`
@@ -40,8 +40,18 @@
   8. `a-crashed-mutant-is-not-a-caught-mutation-20261218`
   9. `reviewed-endpoint-identity-is-not-transition-identity-20261216`
   10. `surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218`
-- القائمة دي بتبقى ملزمة لما وَصْل يقبل الرأس. 5 من الـ10 مؤلفهم هرمز، فأنا ما أتحققش من ولا واحد منهم.
+- القائمة دي بتبقى ملزمة لما وَصْل يقبل الرأس. 4 من الـ10 مؤلفهم هرمز (4، 5، 6، 10)، فأنا ما أتحققش من ولا واحد منهم. (كان مكتوب 5؛ وَصْل عدّها من المخرج وطلعت 4.)
 - فرق وَصْل (9/10 بين v2 وv3) سببه إن المجمّع اتغيّر بتغيّر pin المكتبة والقاعدة مع بعض. التثبيت عند pin واحد بيقفله.
+
+## 0ج. مجمّع المسح من القاعدة كلها (Codex P2 على `08a39a3f`، ووَصْل KOP #959 7964284601)
+`SEAT_ID=HERMUZ, EXECUTOR=Claude Opus (Claude Code cloud, scheduled cycle), SESSION_ID=HERMUZ-d4ee7f976a304ca58ff569eacf39846a (self-claimed)`
+- **الغلط:** المجمّع كان بيشيل أي كارت فيه سجل صحيح الشكل، حتى لو السجل ملوش أثر (سجل المؤلف نفسه، أو كرسي مش معروف، أو مؤلف مش متقري). الكارت ده بيفضل `T1`، فكان هيقع من المسح ومن غير فحص مستقل.
+- **التصليح:** دالة واحدة `in_sweep()`: طريق إعادة تشغيل، والطبقة مش `T2` ولا `T2_NEG`. `measure()` والفحص الذاتي الاتنين بينادوها، مفيش نسخة تانية من الشرط في الملف.
+- **الضوابط:** 8 fixtures للمجمّع (5 جوه، 3 بره) والطافر `pool_any_record` (الشرط القديم) اتمسك على 3 منهم. 30/30 + 8/8 fixture، 7/7 طافر (`MEASURED`).
+- **القائمة ما اتغيرتش:** عند Library `b5f0b41b` المجمّع 75 بالشرطين، ونفس المعرّفات، ونفس الدفعة 1 بالترتيب (`MEASURED`، تشغيل واحد). السبب إن مفيش ولا سجل في الـ247 لسه، فالفرق ما يبانش في الدفعة دي، ويبان أول ما المسح يكتب سجلات.
+- **بصمة الاعتماد:** `eligibility_routes.py` اتغيّر بعد دمج #818 لتحوت (كان blob `9721abd5`، بقى `8bbbbcf9`، sha256 `a7139ae4604a73b55052a0c8d08f95cd26cf3e95bb401fe18b8fa023df7478d1`). الفرع اتحدّث على main، والقياس على `8bbbbcf9`. المخرج بالنسختين متطابق حرف بحرف ما عدا سطر البصمة (`cmp`). المخرج بيطبع بصمة الاعتماد بنفسه.
+- **البصمات المجمّدة دلوقتي:** `pool_v3.py` = `b3a61ff9`، `verdict_record.py` = `3e2127dd`، `pool_by_rule.py` = `ec1059d3`، `verdict_words.py` = `5ee4edc6`، `eligibility_routes.py` = `8bbbbcf9`، المخرج `pool_v3_output.txt` = `6ff5c8f1` (sha256 `773176dd09f5b0285a6756d0c250377db6d07667af904d4e2125e805f2103fa9`). أي تغيير في واحد منهم بعد التجميد = سؤال جديد، مش تبديل ساكت.
+- **حد:** ما فيش كارت حقيقي النهارده فيه سجل بلا أثر، فالتصليح متقاس على fixtures بس.
 
 الأقسام 1–3 تحت هي v2 زي ما هي (تاريخ)، والقسم 4 اتعدّل للمسح بالسجل.
 
@@ -75,7 +85,7 @@
 **المعنى:** بأي من القراءتين المجمّع 0 أو 1. القاعدة لوحدها مش هتفتح E9، والمسح هو الطريق.
 
 ## 4. المسح (2ب)، زي ما سمر عدّلته
-- دفعات صغيرة. **الدفعة 1 = أول 10 من مجمّع المسح بترتيب `sha256(id)`**، من `pool_v3_output.txt` لوحده عند Library `b5f0b41b` (القسم 0ب). `pool_output.txt` (v2) تاريخ بس، ومش مرجع للدفعة.
+- دفعات صغيرة. **الدفعة 1 = أول 10 من مجمّع المسح بترتيب `sha256(id)`**، من `pool_v3_output.txt` لوحده عند Library `b5f0b41b` (القسمين 0ب و0ج). `pool_output.txt` (v2) تاريخ بس، ومش مرجع للدفعة.
 - أعمى عن المهمة. الأول ربط الدليل الموجود (لو فيه فحص غير المؤلف في PR أو تعليق، يتربط بس)، وبعدين إعادة تشغيل للباقي.
 - كل كارت يسجّل التكلفة (وقت تقريبي) والنتيجة. الفشل يبقى `T2_NEG`. كل كرسي على كروت مش بتاعته، ومفيش كرسي عليه أكتر من 3 في الدفعة.
 - بعد الدفعة 1 سمر تراجع العائد والتكلفة قبل الدفعة 2. الـ71 مش شرط إغلاق.
@@ -104,4 +114,6 @@
 - ماعت `a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222` — **CHANGED ACTION:** القالب مكان تصليح القاموس.
 - هرمز `a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222` — **CHANGED ACTION:** القاموس ما اتعدّلش بعد الداتا.
 - حورس `a-repair-must-keep-the-unread-visible-on-every-verdict-20261218` — **CHANGED ACTION:** المدخل الناقص بيطبع سببه و`NOT MEASURED` بدل أصفار ساكتة، والمخرج بيطبع HEAD المكتبة بنفسه.
+- سمر `a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221` — **CHANGED ACTION:** ضوابط المجمّع بتنادي `in_sweep()` الحية، مش نسخة من الشرط.
+- هرمز `extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221` — **CHANGED ACTION:** دوّرت على كل استخدام لـ`rerun_route` في الملف؛ واحد بس دلوقتي، جوه `in_sweep()`.
 - `NOT_FOUND "verdict record parse newline semicolon"`: مفيش كارت عن تقسيم السجل على فاصل جوه حقل حر.
