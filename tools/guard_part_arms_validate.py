@@ -261,7 +261,7 @@ def arms(tool):
                 hashlib.sha256(tool.read_bytes()).hexdigest(), 'A10 mutation inert'
             s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
             arm('A10 mutant without the bytecode purge misreports A2 (load-bearing)',
-                lambda rc, o: '2 uncovered' in o,
+                lambda rc, o: rc == 1 and '; 2 uncovered,' in o,
                 *run_tool(mutant, s2, v2))
 
         # A10b is A10's control, and it is what keeps A10 honest: the SAME pinned
@@ -272,8 +272,61 @@ def arms(tool):
             d = Path(t)
             s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
             arm('A10b same pinned fixture, real tool -> purge holds, 1 uncovered',
-                lambda rc, o: rc == 1 and '1 uncovered' in o and 'a > 0' in o,
+                lambda rc, o: rc == 1 and '; 1 uncovered,' in o and 'a > 0' in o,
                 *run_tool(tool, s2, v2))
+
+        # A10c is HORUS's P4 of #817 (comment 7969031116), kept by name. The same
+        # pinned fixture and the real tool, with the validator given a CACHE
+        # PREFIX -- the only shape that reaches past the sibling `__pycache__`
+        # the purge used to clear alone. Reproduced on the parent commit before
+        # his finding was accepted: exit 1 and `2 uncovered` where 1 is right,
+        # a false verdict against a sound author. `-I` is what makes it bite:
+        # this tool sets PYTHONDONTWRITEBYTECODE=1 and an isolated validator
+        # discards it, so the cache is written after all, and written where the
+        # purge was not looking. Not run through `run_tool`, which fixes the
+        # validator's own argv.
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
+            pc = d / 'pycache_prefix'
+            pc.mkdir()
+            cmd = [sys.executable, '-I', str(tool), str(s2), '--validator',
+                   sys.executable, '-I', '-X', 'pycache_prefix=%s' % pc, str(v2)]
+            pr = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            arm('A10c HORUS #817 P4: a validator with a cache prefix, 1 uncovered',
+                lambda rc, o: rc == 1 and '; 1 uncovered,' in o and 'a > 0' in o,
+                pr.returncode, pr.stdout + pr.stderr)
+
+        # And the prefix half of the purge has to be what does it: the same arm
+        # against a mutant whose purge clears the sibling cache only, which is
+        # the tool as it stood on the parent commit. The mutation is located by
+        # the list the purge iterates, so a mutant that still cleared both would
+        # not satisfy this arm by accident, and the digest is compared so an
+        # inert edit cannot pass for a weakening -- an inert mutation reported as
+        # a gap is an error this house has published before.
+        pre = src.replace('            caches.append(root / rel)\n', '', 1)
+        if pre == src:
+            arm('A10d mutant whose purge ignores the cache prefix reopens A10c',
+                lambda rc, o: False, 0,
+                'anchor for the prefix half of the purge not found')
+        else:
+            with tempfile.TemporaryDirectory() as t:
+                d = Path(t)
+                mutant = d / 'guard_part_arms_mutant_noprefix.py'
+                mutant.write_text(pre)
+                assert hashlib.sha256(mutant.read_bytes()).hexdigest() != \
+                    hashlib.sha256(tool.read_bytes()).hexdigest(), 'A10d inert'
+                s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
+                pc = d / 'pycache_prefix'
+                pc.mkdir()
+                cmd = [sys.executable, '-I', str(mutant), str(s2), '--validator',
+                       sys.executable, '-I', '-X', 'pycache_prefix=%s' % pc,
+                       str(v2)]
+                pr = subprocess.run(cmd, capture_output=True, text=True,
+                                    timeout=900)
+                arm('A10d mutant whose purge ignores the cache prefix reopens A10c',
+                    lambda rc, o: rc == 1 and '; 2 uncovered,' in o,
+                    pr.returncode, pr.stdout + pr.stderr)
 
     # A11: MAAT F1. Precedence must be preserved, so an untested part reads
     # UNCOVERED instead of covered.
