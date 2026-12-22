@@ -1,0 +1,52 @@
+{
+ "sha": "f0d1591f127378108e3ce4586eb47bf2bbfcc52a",
+ "cards": 239,
+ "shallow": false,
+ "unresolved": [],
+ "first_parent": {
+  "added_non_eligible": 158,
+  "promoted": 3,
+  "demoted": 0,
+  "transitions": {
+   "SOURCE_ONLY->VERIFIED_BOUNDED": 2,
+   "<NO_STATUS_FIELD>->VERIFIED_BOUNDED": 1,
+   "MEASURED_IN_SOURCE->SOURCE_ONLY": 2
+  },
+  "promoted_cards": [
+   {
+    "id": "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+    "added_in": "794326a6",
+    "from": "SOURCE_ONLY",
+    "to": "VERIFIED_BOUNDED"
+   },
+   {
+    "id": "arabic-queries-return-nothing-not-abstention-20261129",
+    "added_in": "f07afde7",
+    "from": "<NO_STATUS_FIELD>",
+    "to": "VERIFIED_BOUNDED"
+   },
+   {
+    "id": "matrix-range-wide-attribution-failure-20261128",
+    "added_in": "6a709c01",
+    "from": "SOURCE_ONLY",
+    "to": "VERIFIED_BOUNDED"
+   }
+  ],
+  "demoted_cards": []
+ },
+ "rule_0853Z": {
+  "added_non_eligible": 158,
+  "promoted": 3,
+  "demoted": 0,
+  "transitions": {
+   "SOURCE_ONLY->VERIFIED_BOUNDED": 2,
+   "<NO_STATUS_FIELD>->VERIFIED_BOUNDED": 1,
+   "DERIVED_REVIEW_CANDIDATE->UNRESOLVED": 3,
+   "SESSION_DERIVED_NON_CANONICAL->UNRESOLVED": 1,
+   "MEASURED_IN_SOURCE->SOURCE_ONLY": 2
+  }
+ },
+ "promoted_only_in_0853Z_rule": [],
+ "promoted_only_in_first_parent_rule": [],
+ "stop": []
+}
