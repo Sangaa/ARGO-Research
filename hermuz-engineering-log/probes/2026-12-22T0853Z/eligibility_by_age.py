@@ -59,8 +59,10 @@ def first_status(repo, pin, path):
     commits = git(repo, "log", "--format=%H", "--reverse", pin, "--", path).split()
     for c in commits:
         try:
-            return json.loads(git(repo, "show", f"{c}:{path}"))["status"], c
-        except subprocess.CalledProcessError:
+            # first run (pre-fix) crashed: some cards were added without a status field.
+            # Record that as its own value, never as eligible.
+            return json.loads(git(repo, "show", f"{c}:{path}")).get("status", "<NO_STATUS_FIELD>"), c
+        except (subprocess.CalledProcessError, json.JSONDecodeError):
             continue
     return None, None
 

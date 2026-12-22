@@ -1,0 +1,21 @@
+PINNED runner blob via git: 0ca0788eab6f6322aa35f00306955a91f5d26d9f
+PINNED gate_arms blob via git: be65401519a93e0fc23e4ab1200a5c4216ddbb28
+CONJUNCTS 15
+BASELINE (unparsed, unmutated) valid=True {'A_actual_PARTIAL': 'GATE_REFUSED', 'B_control_RELEVANT': 'ADMITS', 'C_no_admission': 'GATE_REFUSED'}
+SINGLE drop[00] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: frozen
+SINGLE drop[01] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: no_card
+SINGLE drop[02] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: auto
+SINGLE drop[03] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: outcome == "DONE"
+SINGLE drop[04] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: decision == "FOUND"
+SINGLE drop[05] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: status == "VERIFIED_BOUNDED"
+SINGLE drop[06] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: sel_id not in selfref
+SINGLE drop[07] valid=True rc=0 A=ADMITS B=ADMITS C=GATE_REFUSED :: adm.get("maat_verdict") == "RELEVANT"
+SINGLE drop[08] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: _url(adm.get("maat_ref"))
+SINGLE drop[09] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: _url(adm.get("trigger_ref"))
+SINGLE drop[10] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: _url(adm.get("semer_ref"))
+SINGLE drop[11] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: isinstance(verdict, str)
+SINGLE drop[12] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: verdict.strip() != ""
+SINGLE drop[13] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: "|" not in verdict
+SINGLE drop[14] valid=True rc=0 A=GATE_REFUSED B=ADMITS C=GATE_REFUSED :: "\n" not in verdict
+SINGLE_FLIPS_A [7]
+VERDICT ONE_CAUSE
