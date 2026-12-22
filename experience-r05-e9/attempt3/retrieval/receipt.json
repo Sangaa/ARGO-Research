@@ -1,0 +1,1152 @@
+{
+ "beyond_window": {
+  "id": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218",
+  "score": 9
+ },
+ "corpus_manifest": {
+  "cards/a-check-inside-a-pipeline-cannot-fail-the-thing-it-gates-20261201.json": {
+   "git_blob": "3f79e003ff5e12fdbfeca03d12df25f386fbed60",
+   "sha256": "a33335e36c7768fcb4a5dc7ad3131321e885575e48e92c811c9aa9309e842ab0"
+  },
+  "cards/a-clean-population-census-does-not-bound-a-new-rule-20261221.json": {
+   "git_blob": "d60d8390f2b25575634174022fd6c40e66cf562f",
+   "sha256": "e7e858fc0dd93afc7021711c02c1b9eca4ef66a2c116c58f5c80e7849511c9e3"
+  },
+  "cards/a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218.json": {
+   "git_blob": "fb3e179750b08097c7e04e74a559eca5ec53c02d",
+   "sha256": "275de39ad936a1f3e1af60db2ae939afb80b53d97f2e0d7a2a9812f7204b3424"
+  },
+  "cards/a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218.json": {
+   "git_blob": "77687fb0767c0b757e65f1b91be4ae5f947da0d3",
+   "sha256": "e664e3f70046a09a30431b22845b6ec44fa53e05665043d37014ac1cc1369cc3"
+  },
+  "cards/a-control-arm-that-depends-on-file-timestamps-flips-between-machines-20261218.json": {
+   "git_blob": "c5cd0035f928ea33992f718a6b799d8d6e081783",
+   "sha256": "ccea21cab410142e5c035423bab65359a8d665d9191d3230dfea8f20f1f70695"
+  },
+  "cards/a-control-cannot-fail-when-the-bound-it-tests-has-slack-20261218.json": {
+   "git_blob": "ea0839bbcc4ffec52986af5a6f49fdc3b978d0af",
+   "sha256": "5da766e289c26b50811ac033631fb673a5482cdb1cc1d0e2ead4a70b3cf7ebd3"
+  },
+  "cards/a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218.json": {
+   "git_blob": "dbaec7a805a0e883a2587a5e10a3a789c93173e0",
+   "sha256": "6c6a618c5e54bc134c5eabfb8a48c6a638a8928a8b5104dab25bdfb7d303be04"
+  },
+  "cards/a-crashed-mutant-is-not-a-caught-mutation-20261218.json": {
+   "git_blob": "ef5002dbfb53cad584ffb8d69476b11bbf605841",
+   "sha256": "c6f41392b4979ad8998f8cee3f219b412bde71a3d0c5faf5a6e50cf0a1733978"
+  },
+  "cards/a-digest-inside-a-comparison-is-not-a-digest-compared-20261221.json": {
+   "git_blob": "6dec680d8f762d15faf9f5fd1a5f39af3a50d25d",
+   "sha256": "82fffbf6e69d8ffc63713666a8a35d04aac8d7c0696da04c58f21fed05d95b25"
+  },
+  "cards/a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221.json": {
+   "git_blob": "2e74a481f078d8e3859d771d4a3a07ed4b673e10",
+   "sha256": "1d61b691f5eab83eeb02d4850366eda32bf03378b3f13b59813107214c9c4e2c"
+  },
+  "cards/a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221.json": {
+   "git_blob": "908bb28cdaf8a94ac6ef6b46407da7b9679130ca",
+   "sha256": "47ed2308a8393c4da34baf5280215ebc3e65c1d177ac4ddd94a4002dbb068f80"
+  },
+  "cards/a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218.json": {
+   "git_blob": "74da87ee6cb8d87dfa4f8feda3c61747ac914ef0",
+   "sha256": "4edec99dfb9204bd56309f673999f0b1d59386578cb95580ef5b9cc8cd49fcae"
+  },
+  "cards/a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221.json": {
+   "git_blob": "89f97ece67d46857e6d68e263c71d25c039e6346",
+   "sha256": "2928110d1804eddc21b09294c1c0861bb6563a0a96fb05f1e84c6b9961fb4a50"
+  },
+  "cards/a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221.json": {
+   "git_blob": "10709614824e418759ad2b2a3422ea240f6ab764",
+   "sha256": "e463fac3e6d287965ef6976a0f9c1fabc4e4c85436ccc49fb9df1162093a55ed"
+  },
+  "cards/a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221.json": {
+   "git_blob": "5356c3f828f31dbc10561a32fc8fd10cbb7c71d9",
+   "sha256": "32bddda0b32e2c9ed98319f535534b736770fc8924d30e0f07c2dba200c4916a"
+  },
+  "cards/a-found-decision-on-an-unnamed-query-is-not-relevance-20261218.json": {
+   "git_blob": "789a3da20275c6b267913ccc200fc9bc47702320",
+   "sha256": "02822484483994c3e27afa611dab761dfc4e66955457da38cc953078fdbb5c3f"
+  },
+  "cards/a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221.json": {
+   "git_blob": "e1b0de07ab2b00cacda4eeb4f507d18c984925ca",
+   "sha256": "0e7028f86b85ab733a1ea822408a42ffeb9dba6c52cc5cfdb5692ff4229a7eef"
+  },
+  "cards/a-frozen-query-written-into-a-card-is-no-longer-blind-20261221.json": {
+   "git_blob": "b70346f39a8b623a0fe3ebd50371d69d2d8ca896",
+   "sha256": "763f1b2bd00e4df9a3c62dcb3902fa84041f84575836614d89897b1fb8cf90f3"
+  },
+  "cards/a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221.json": {
+   "git_blob": "4ae4ec505dff5e34820757f131674bdb6003b8ca",
+   "sha256": "6ed0ca4708817b6db6580b2d87b9e1357e24fc584f363c862676bc9969657f53"
+  },
+  "cards/a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221.json": {
+   "git_blob": "d5dee824b2a1b868f28bbaf81f627af168181932",
+   "sha256": "bde9e8dffd785ebc2c28ba45f2a76e3dc01a320527f9620e7e779f02b16a09a1"
+  },
+  "cards/a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201.json": {
+   "git_blob": "71469bcefa90d681eb64993e837eb5211d9c004b",
+   "sha256": "66de7099ad47d90ea03f05fa21b2b8acc48045990b47792dfca4c5a7e96d7fcc"
+  },
+  "cards/a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218.json": {
+   "git_blob": "ea7c55222cfc8c50a3623e3694ceb57283b86b13",
+   "sha256": "f2e964f1195f817b5952246a279a5ffed730f01caebb7070d53722e303d57b33"
+  },
+  "cards/a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221.json": {
+   "git_blob": "644ebe294658e46e688e3d18d2588cc92747104d",
+   "sha256": "e620e989bcfc8bfddf375015f0ea8248d8742956ef0d5ae6c097256ef172e9a2"
+  },
+  "cards/a-live-mutation-can-be-committed-by-add-all-20261218.json": {
+   "git_blob": "cab760c8feafd46eb5a20b98e2b39e59c4c9e4f6",
+   "sha256": "e54b4aeb16d0170489302e0ec88a5931107799e8c89c9553c08585a11647272b"
+  },
+  "cards/a-match-threshold-over-expanded-tokens-counts-the-expansion-not-the-words-20261221.json": {
+   "git_blob": "aee3e4d0e8e70e3b0a72916e836fe48cf778c90d",
+   "sha256": "721fc037f03acac71142e64cb10f7424ff22b500082c46568b0fcaaa4bf87e34"
+  },
+  "cards/a-merged-prs-api-base-is-not-the-merge-first-parent-20261221.json": {
+   "git_blob": "57ee7a286a2d3372d856b7467adfde7a3140006c",
+   "sha256": "bf116ef84461a35f83f88e19f1ecf354282e934a3c7d6498c92d421922103171"
+  },
+  "cards/a-mutant-found-by-text-order-names-the-wrong-guard-20261218.json": {
+   "git_blob": "bf4ff2043ebb0604aa488183e73bcae4364422e9",
+   "sha256": "1c2b21e4f9f1bb88a057922f1d856d0f74fe803b57a2b9259a7ff2a15c50fa8e"
+  },
+  "cards/a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218.json": {
+   "git_blob": "c3980f9575a072d8b31d02b14b734928801de912",
+   "sha256": "d54a4f18da40be4af60818c34eed9113374ec7acf95a1e26f067bc14b744e5eb"
+  },
+  "cards/a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218.json": {
+   "git_blob": "37d793ec4bd8eead4793434686af0046c58e30f6",
+   "sha256": "3e957446d93f988d8a0e9e1bb7a6bcccf52e275181968176e30f32b70f6dddd2"
+  },
+  "cards/a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221.json": {
+   "git_blob": "f97b8856eab4882acd9c701e434f7a9705e90a25",
+   "sha256": "a0896267a0804756de976e69a75b32bc0b68a0b929e56a69bc19fddc6ae27273"
+  },
+  "cards/a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218.json": {
+   "git_blob": "9c58925589ff5cd46a3ce1b5cde2ee9b7e63f016",
+   "sha256": "4f627acd8c27e08bd4d6ee22316295d096da8b28d16e874a4a9c80b09ac4a8fd"
+  },
+  "cards/a-pass-on-a-raising-mutant-is-not-a-disabled-guard-20261218.json": {
+   "git_blob": "cb8754466eb30719fc482651cbaa509e18933337",
+   "sha256": "eac40ce728fc2e9413b3e8e4c9096db46c7212625f520eacd43e047f31e6dff8"
+  },
+  "cards/a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221.json": {
+   "git_blob": "7f18c6dd7abe27f3bf2ed11c9d18e1ed98f3c239",
+   "sha256": "28bf9bd3d6020a5f15f4357f93321176a18786a17131cd7143c9357e38fb525d"
+  },
+  "cards/a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218.json": {
+   "git_blob": "5de04a0d69d6c0a2b91f253fb8d23452ae964a50",
+   "sha256": "63c52d49aebb3a8dd1588c0cdf6653c665faa0199b82ba56c6cd704a836d44b9"
+  },
+  "cards/a-rate-needs-a-denominator-someone-actually-read-20261221.json": {
+   "git_blob": "01e3a29cc189c270891e967d2f2c5b873b344af9",
+   "sha256": "7fe996804cefad2bfdffb3ec49f4c3b6fb11c919b4594d21996fa5122cc7b258"
+  },
+  "cards/a-red-is-not-a-guard-being-noticed-20261218.json": {
+   "git_blob": "fe34e475fd9b0075bedc8446428b6c0f26d36a05",
+   "sha256": "ab5420dc6bcf51068e3a5b2e77d4dc6efc043998bdf7163d2dc879100adc05a1"
+  },
+  "cards/a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218.json": {
+   "git_blob": "746164cea895288039f36141909ed7469fe52d69",
+   "sha256": "c713042374b63118d4dc3810dc5adfb3bbdaa8ffbfe8a103e8ef7cca52f3c9a7"
+  },
+  "cards/a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221.json": {
+   "git_blob": "39aedddf9e7aa021112733a0120273d076f3be20",
+   "sha256": "d4092422aa15224833ceea70729f62177a08bf1b98a5413bd6b7d3daecaafcd3"
+  },
+  "cards/a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218.json": {
+   "git_blob": "2b110ac98a84b4bc410b44fc97554c36c579aab9",
+   "sha256": "4bba6d11aa54801b3b14db06fed39e7452e20f58ff5e65f46b4bb9e1eaf92c15"
+  },
+  "cards/a-repair-must-keep-the-unread-visible-on-every-verdict-20261218.json": {
+   "git_blob": "18b59438b15526e1d7aee6b11ba6c58100a2e7a0",
+   "sha256": "903c0094c7bcbed15d32a98a17cebf4b4ea2ff180d7c2d45f09351330398d675"
+  },
+  "cards/a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221.json": {
+   "git_blob": "386fbb06a55b7518e1222cae58d2dd0a7d4806e2",
+   "sha256": "538b116b8b3ac14e47af0592b418d92eab1d155722455c89f73be52bbd83173e"
+  },
+  "cards/a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221.json": {
+   "git_blob": "248c3e6ecd24ce6ad4c2edd93516578d93cf4478",
+   "sha256": "4a7125e304bab5af13df1b8878bc7c87454fbf2be7b12f540b6c5d766642501a"
+  },
+  "cards/a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221.json": {
+   "git_blob": "469fef88669849a42bac3c4881f7146d314396e4",
+   "sha256": "dcb84a5eaaee63e6f58aaa884a803c4ca44133f401e99519f29b92941e9b2d00"
+  },
+  "cards/a-root-check-does-not-pin-the-object-store-git-env-20261218.json": {
+   "git_blob": "f8c40eedc4173f162833f8baf8f84e87086da77c",
+   "sha256": "f67d5dd17d8dd71c522ca5fee6044f61859111efebdaed17f3394cce2817dfa8"
+  },
+  "cards/a-rule-that-swings-between-false-alarm-and-false-pass-is-removed-not-patched-again-20261221.json": {
+   "git_blob": "d5ee934c8ff6ead8fbbece18b7e2d14d43ebfe6c",
+   "sha256": "3dec4d5ae0c3b01f3f193266555a3f994bbc7b88a4ae5443c830e3e62c5cad6c"
+  },
+  "cards/a-schema-nothing-runs-is-a-suggestion-20261129.json": {
+   "git_blob": "fe81c24e65c65f7bc48fd3c7476263299ea4e82d",
+   "sha256": "c2af25495af9189113ce54e4d8efbb5fcaf0112d2c4bc6fc718b833ae2d12c3b"
+  },
+  "cards/a-seat-that-has-read-the-cards-cannot-write-blind-queries-20261218.json": {
+   "git_blob": "0741056cd93916046fbf8c70033c6faba27f05ff",
+   "sha256": "99611752b58436d6fa66657db97f5b1be88c198003497f3743f4262c429b61fc"
+  },
+  "cards/a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221.json": {
+   "git_blob": "1f324d3dabe5355e4ae47f8033f3b50a6a7ee8be",
+   "sha256": "fe4932641ce4a93a47ad5a6c1946304fab4daa7f90587220e7439f0f3b6f8f19"
+  },
+  "cards/a-shared-merge-account-does-not-name-the-actor-20261217.json": {
+   "git_blob": "84b22e562ddf06f367002a05d87b2288add981ae",
+   "sha256": "1d91f4756aa07dcd8a25a76d77b852a3bc0d727bd301f74212644880897b63fa"
+  },
+  "cards/a-test-count-floor-counts-skipped-tests-as-run-20261218.json": {
+   "git_blob": "c5ec48f7298e0239c3adea1ecd52a847a2bb6450",
+   "sha256": "9b1067bd488a69179ce1a49d66776a9e4470fac23d0652fd5dd7099581371159"
+  },
+  "cards/a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218.json": {
+   "git_blob": "896ec8bd3f76bbbeb9cf7593209c425dbf51ce64",
+   "sha256": "0d9e5e689466b0bda8bd143eda3f07009c30882ec59393b61a450faba6fe543f"
+  },
+  "cards/a-test-that-reads-its-own-path-from-argv-only-passes-one-way-20261212.json": {
+   "git_blob": "9caeff8a9b9d8144191b34b4d3966dafb24ad08f",
+   "sha256": "a12c467a733732a766b1a44f0b7c6427e15da90a0b0d7dd85dd71662fd54ad92"
+  },
+  "cards/a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221.json": {
+   "git_blob": "1a5e554f5c84a947256f7c4abe6804a2d41b5c4f",
+   "sha256": "93ce7fb38472b617c09f95cd7f20e248c80cb134453840a3651f60bdf140bc0d"
+  },
+  "cards/a-top-k-hit-won-on-an-id-tie-break-is-not-a-retrieval-success-20261218.json": {
+   "git_blob": "c7c5c0dc8d1a92a32b9e0b1ef7b644a14fdee659",
+   "sha256": "c2a2028a367824553ddb5efdd9c3b8f2240a413ae47d38fa1a1ff93a5d6d3a3d"
+  },
+  "cards/a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221.json": {
+   "git_blob": "0d75663cdc06017892314c7cbdab1962e3e62aeb",
+   "sha256": "7de927910090a35e8c195aae90cb6c889b12f9ca6eb488133191dde7c467f59f"
+  },
+  "cards/a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221.json": {
+   "git_blob": "102c4035630ffd0c65e3f3571777fd43b8307802",
+   "sha256": "4c6ee3bb93258681e224043bb646f98e3704831125e4ec1af066451a4bc4cbb3"
+  },
+  "cards/a-verdict-carries-the-conditions-that-produced-it-20261218.json": {
+   "git_blob": "1b7e2ea3457e5395bd2797dec61fb005e1590441",
+   "sha256": "95e8d8b96d2fcb31d1cfe7e00929366d350d492e632714597d5b95741632ee6a"
+  },
+  "cards/a-weakening-removes-the-part-its-precedence-binds-20261218.json": {
+   "git_blob": "f4ea0f696048415b1501266c9fcfd34952f8f4b2",
+   "sha256": "69b7c5acfe3fdc437350e76f5d68abb8421850d7e839b2cb3ce46d32201df272"
+  },
+  "cards/a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221.json": {
+   "git_blob": "b3fdf1549ac1894e6d9a8d78c37c44421fd943e7",
+   "sha256": "98a38317c9fd5e65839c1342a2c95fd4e3e5917338293b2d05d8ff62cc16c662"
+  },
+  "cards/a-window-scan-covers-only-the-coordinates-a-proved-tail-bound-closes-20261218.json": {
+   "git_blob": "e15d906cfe7c4313ab1aea7579ae85ab5ea86c92",
+   "sha256": "15f76a7c3aad2074e9ff17b27fb26c21c1140fdef45a513977dafb5f5e8ad926"
+  },
+  "cards/an-absence-is-bounded-by-its-channel-set-20261211.json": {
+   "git_blob": "e836d8812050e9984be0fb4ad06cf40fcca8c506",
+   "sha256": "1c34ab4a39d53e7b1f636560b1a46902033b267441d262e137aeaeb86fce329f"
+  },
+  "cards/an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221.json": {
+   "git_blob": "adf07120b0c9f63d8d245904c087fe72f3162a8a",
+   "sha256": "483cffb98bf084f24783f100d107e5119e0cb6c618915b05aadfc80c02db9bc5"
+  },
+  "cards/an-aged-pr-meets-the-rules-of-the-day-it-merges-not-the-day-it-opened-20261221.json": {
+   "git_blob": "e37ffefc9ee592df069e58894b93ed4b2864a190",
+   "sha256": "44e1249cc7139212fc750ee230502ffd0506c233ad9cc0646923ab9503961007"
+  },
+  "cards/an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221.json": {
+   "git_blob": "a953091e1c8b3115d4056f950cb0db12498e5a5f",
+   "sha256": "e0b8c14ac3738e45815dc01c127923f3246fda469977bc69267cbf7cac353dae"
+  },
+  "cards/an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218.json": {
+   "git_blob": "b1436bb3c210892e35a9ae0f2a9bab64a198aea5",
+   "sha256": "0050883bd4ce2bcad275d825750870a2fb523fad23ade3874000d572bcec5597"
+  },
+  "cards/an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221.json": {
+   "git_blob": "5b0da72446e7e93ecd6d156a6f661478ab0cd0a9",
+   "sha256": "3122fe90cc00e22c61edf46cdced42e4ab3cfb0d26b577f457a2d7e4451b55fa"
+  },
+  "cards/an-index-of-excerpts-cannot-find-what-is-deep-in-the-document-20261130.json": {
+   "git_blob": "93051722d852a6e238b792c3e0e56681a3a65988",
+   "sha256": "56f4591d15179c13a29fb64d280e9c906018a10e7725fbf6e88f7107cb4c65e2"
+  },
+  "cards/an-output-marker-names-a-message-not-the-site-that-raised-it-20261218.json": {
+   "git_blob": "15cd04e7405db3ca0614ff2ddb1b6df4771c048a",
+   "sha256": "a2b7acaa22e8d4fb7213392d3e29a67a98e35d5d8c6498982349710ac1273ef6"
+  },
+  "cards/apply-symmetric-evidence-standard-to-corrections-20261128.json": {
+   "git_blob": "7acedbee72b7f40a9c04ddfae678b38bba5f0c0f",
+   "sha256": "ffd950dd45278854ec0ae874e2358103d239373cec6035cb83a17ad358a00ec2"
+  },
+  "cards/arabic-article-blindness-20261126.json": {
+   "git_blob": "be56aef6fc9c495959dd5e42e63d4915b39fb644",
+   "sha256": "fb07ba803182273bb4735bd385773089f6c37aade8970194df58a726c6233f51"
+  },
+  "cards/arabic-queries-return-nothing-not-abstention-20261129.json": {
+   "git_blob": "7efb070664414f4b4407739b953000e7b3d2c66b",
+   "sha256": "0131be26ad8edf702a50eebb40d0d914452829b14c141168137e2e928ba12ce0"
+  },
+  "cards/ask-the-governing-question-not-the-repository-20261203.json": {
+   "git_blob": "e1102cf2278fd36a7d94ecb732bab1b0b60c44dd",
+   "sha256": "d32450397d152620d25de9c62f6cfa5b8ba0bc0e716901416b59d4aed045303d"
+  },
+  "cards/audit-frame-must-include-unregistered-events-20261128.json": {
+   "git_blob": "d4faf8eb1f7448d017388ca39e6da8128ec04401",
+   "sha256": "4cffa7468bda514ec2b46cb738450194d25df4d03fae8575584a8c5bb4995d39"
+  },
+  "cards/author-owned-closure-through-cross-seat-reuse-20261214.json": {
+   "git_blob": "17f27e1e15fb75d050064a3c1e0f2c955fbd0828",
+   "sha256": "0d267a7930bc243468089f2faa2414ba9fe37229d120fe890444678ff70897f0"
+  },
+  "cards/berth-release-event-boundary-channel-coupling-20261127-r06.json": {
+   "git_blob": "b63aa4e334abc7e6904326ccb2cdf8bd4a496923",
+   "sha256": "b00f90101ecf516e9e2ace22bbdc3e2b935c00f807f8bbafb318eccab3c01e1b"
+  },
+  "cards/bind-protection-evidence-to-target-repository-20261203.json": {
+   "git_blob": "dbceac8807e47b7344a1ccd9ac174ac0d804c06c",
+   "sha256": "7283358213d762e2afad775517fc3ea5603aaa5e4822df666e2b4347184fd67e"
+  },
+  "cards/bind-scheduled-execution-to-work-capable-session-20261201.json": {
+   "git_blob": "3bc6c77a1fe6967304a19f2cdc272491957c0789",
+   "sha256": "094d895eea4b43240b9b7207e4843188ee96c8c6a8100f139e859e32dd3ae1a3"
+  },
+  "cards/blind-structure-before-semantic-labels-20261128.json": {
+   "git_blob": "e5c3a5ee4cb26313f40dc6d74b282893d5582621",
+   "sha256": "6d59632bd1b47e0ce6831b236f16b396463acb0a287cd9b3da2c651020be7305"
+  },
+  "cards/bounded-api-projection.json": {
+   "git_blob": "f73cb56ae1bf108255fc3ad505b49e6c4bb7e723",
+   "sha256": "3e1eee743e11dba1cf8d6d89e1880f4fc1c65da79f01dd946b2ac360cb10522c"
+  },
+  "cards/bounded-capture-confidence-set-20261128-r02.json": {
+   "git_blob": "7acdabccb46d2742810b0c4aaed4a7061afa5faf",
+   "sha256": "6786f4b960c4b818d88247a541bbc2d4c9e36bda20385458f57db748792ba7eb"
+  },
+  "cards/bounded-retrieval-measurement.json": {
+   "git_blob": "1727f3dc19712f9ea1ce4efdbfde575421215a93",
+   "sha256": "c92e2ec9d190264240ee5ce131c63d49ff3dec8bb9f72d2e2290a5dca026b021"
+  },
+  "cards/candidate-membership-metrics-do-not-measure-rank-20261216.json": {
+   "git_blob": "90669b28391d2bdfb864523c2661b28148d4e3c5",
+   "sha256": "27b3380b953f5ec781c103f1ead09f16d194cfa9a076249107e123c362f5360a"
+  },
+  "cards/card-id-citation-20261126.json": {
+   "git_blob": "4a1c919dde010b98cf619638cb44691fc729a2ec",
+   "sha256": "c1c5af9d83c2a92f17cdd72b229bb32e4afdf0b377bb6ddc15850b232ee86e58"
+  },
+  "cards/codespaces-r45-breakpoint-count-correction-20261202.json": {
+   "git_blob": "dcc5bb7e3b4809322a200a6594c10bd8c644dc50",
+   "sha256": "8c92b504150c40f9e4acdd547dfadd99a0e3decda77fe60eeed7c50e3e229662"
+  },
+  "cards/codespaces-restricted-mode-terminal-gate-20261202.json": {
+   "git_blob": "982bb5fd9a16bd253f2c29fe12984405fe48bbad",
+   "sha256": "5eb6713140e9f81f9acf7403a5e7137315edc0710d96147bb84fe865239abe62"
+  },
+  "cards/codespaces-scoped-trust-dependency-fallback-20261202.json": {
+   "git_blob": "8af9cd923c9929cf93fdfca41b8823f37783b866",
+   "sha256": "c0d0a326ad22bc9e5a84d233400be7e6a401035a7eebcedf3b8adac3076767b4"
+  },
+  "cards/complete-frame-size-can-reveal-the-target-20261129.json": {
+   "git_blob": "f93d1038c910132cbbf471ce596ae319acee6200",
+   "sha256": "574993f874b8b01c213d04fcac6df918875523c4bf8a8612d7dc6da3fefc8f9d"
+  },
+  "cards/concurrent-disclosure-causal-identification-20261128-r51.json": {
+   "git_blob": "825269361aea01385f83bfe39dc0f7d874504230",
+   "sha256": "4a18c8a3dfcf9210fbd0d38f3998e48532f653264e2151164c27f2a67fa37f32"
+  },
+  "cards/container-retrieval-order-prior-art-gate-20261128.json": {
+   "git_blob": "1bb5af9d2c1fd4a726a21bcca42b202aac9047da",
+   "sha256": "c4d5c9b899706bb821c32273335e1e3b8fd6d1fec87fd4cfdba45da67ca3d4f4"
+  },
+  "cards/corroborate-empty-runtime-signals-20261128.json": {
+   "git_blob": "935fee189fc9b494a35ed26e9089dbed81c3b2f0",
+   "sha256": "23e6f26b15fae8efe8702df3738a21f39ca4efb7d8c7236b60d4d00a26cc2976"
+  },
+  "cards/cross-reference-before-branch-completeness-20261129.json": {
+   "git_blob": "3be655a78a76e3065982cb9875319791d76795bb",
+   "sha256": "c370976cf4cd45bf22a6c50cf0c903d6ac0b7cc543223502c4ef3e163aa1174c"
+  },
+  "cards/cross-seat-controls-ownership-and-verdict-20261216.json": {
+   "git_blob": "41c0fab092be5967050211a2b8602640a7a29aad",
+   "sha256": "ff78a1854ca549de2108aab6631c9ecf1a7adc363d7b225dd38d764354e71c41"
+  },
+  "cards/date-agreement-is-not-timestamp-agreement-20261129.json": {
+   "git_blob": "2216587acf5355c350008c2d07720c4a543e96dc",
+   "sha256": "791369eb4284eb45f5cb0001af406f32de687fbdee06d7bdf0b831196bdd410b"
+  },
+  "cards/date-only-age-is-an-interval-not-a-point-20261129.json": {
+   "git_blob": "c5b900978ad97214b52272e5aac53ccfb0acfb78",
+   "sha256": "054bd9996845542767799118625f6940f12b0c708ed832d54af2425167881b90"
+  },
+  "cards/date-only-interval-endpoints-reverse-the-lag-extrema-20261129.json": {
+   "git_blob": "50973ae270dd0e53862d2eea7e259a73d086ff77",
+   "sha256": "eefc56850f6790b08db2dde19947d397be30f418f4d1ba6600e11828d00cf523"
+  },
+  "cards/engine-crash-between-claim-and-prepare-wedges-the-task-20261218.json": {
+   "git_blob": "cc918fcbbfcb29c3ac4d09137e951b85ca3a1b7a",
+   "sha256": "c76c1c33adf701c0355fea852dc8e197bb8d5ffc57fbc3f18bd0845b1da118fd"
+  },
+  "cards/entry-guard-does-not-heal-rows-already-inside-20261218.json": {
+   "git_blob": "c1b3a6c15334db874af37849b0e4084fae923078",
+   "sha256": "8cc4675f9e51bde2d0bacc03656894ecfd6957ceae527856ef1af76815015be6"
+  },
+  "cards/enumerate-predicate-branches-before-fixing-20261128.json": {
+   "git_blob": "bb94ddedfc1fdfcf359f865e276e25b8d5064537",
+   "sha256": "e9ea7ee7dd78c22622ebf1a4a2092661c09591140edf23bf889abb9d93c96c54"
+  },
+  "cards/equivalent-projection-is-not-consumed-byte-identity-20261215.json": {
+   "git_blob": "89229d257b53135d606a94ce9cac7cf7d454cf20",
+   "sha256": "700ec09ce414ad85ba72c2fbd5aab6652e50bf8c7c69ab90cf230bda574fe1e3"
+  },
+  "cards/event-instant-capture-is-not-effect-capture-20261129.json": {
+   "git_blob": "119135ac58c2f8e411c81113c4e4ddbc1524ca87",
+   "sha256": "b963498b8d00b053ad8c5dfe21b98d58f0414aa453bc3f4c4dcb142b3c1c8e33"
+  },
+  "cards/event-separation-does-not-identify-20261129.json": {
+   "git_blob": "5cd013cf0d4f3423d60d0f6d7a3c6caca5acf55d",
+   "sha256": "0af8e1b2d90ab6764989973b190fd76e2c642eff133f9448f67bc68912e53295"
+  },
+  "cards/event-window-singularity-is-sample-specific-20261129.json": {
+   "git_blob": "f0d600e75f5608cd3dab637f85587a477a89ca1a",
+   "sha256": "0bf3f1293f800f5c75b3e2e1343b1c538ced6cfc29bd5c47b2093f473e9e305f"
+  },
+  "cards/evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221.json": {
+   "git_blob": "5e3f780fbe245ad4e35337b68fab03ea924d1c80",
+   "sha256": "33e1e0b2dad08e6d82370111b76e84009edb7616c766c03f2609e5bd513a8afa"
+  },
+  "cards/exact-return-temporary-augmentation-20261127.json": {
+   "git_blob": "db55316dfbfd06f8792c953988c7fcd2dfdda0db",
+   "sha256": "05344b5574c04fdfa2b7ba0d0f6f7b480a2b6885a114fea102fda91d2e4ddedb"
+  },
+  "cards/execution-report-before-observation-recurrence-20261215.json": {
+   "git_blob": "7f96334a002d7617b5e4d8d0c3a6ef1ad1f147d6",
+   "sha256": "ba2affd133af757cb6129f6d711c636aafe6fd899acee985adf60bd988b4a4a8"
+  },
+  "cards/extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221.json": {
+   "git_blob": "b12dd350fe2593628878b74968552fc601e24a51",
+   "sha256": "443973465a6e574d02bd7f414a0d925aa3c4ba6835d35304b07e85391595b04c"
+  },
+  "cards/failure-capture-vs-fulfillment-20261128-r01.json": {
+   "git_blob": "682dd2f767d7fa00b526cb643c4015123415b8ea",
+   "sha256": "f368286c787992ad477d284aed02a0afda670fc6890ac93d9e87b3c6961656f7"
+  },
+  "cards/fair-baseline-representation-vs-prediction-20261128.json": {
+   "git_blob": "4e23f9b68f4132d24b9a9f65bd7bbdc62bd92618",
+   "sha256": "f034092027bdc693987f7bc7569353658659582880749cdf298343d9d72f3ef1"
+  },
+  "cards/feedback-delay-recurrence-prior-art-20261128.json": {
+   "git_blob": "4bbaf51c66895ef9450d12f1858e87820436afff",
+   "sha256": "2969b44c768b3ac0b2db4a22113b1773d9db21d57eb37f62b5b5ead272e10124"
+  },
+  "cards/finite-holding-capacity-backpressure-20261127-r07.json": {
+   "git_blob": "e7532669cc8a52cc10e915646bdc802e92633836",
+   "sha256": "59aea3ab292e64e125d5d7fd5a9b38eb529079ef15c121a02823675de33b10e9"
+  },
+  "cards/frozen-record-pointer-errata-20261128.json": {
+   "git_blob": "741cb90f94c97169cc84bc133ed112a4c35c4d9b",
+   "sha256": "f643a0b63da93f36e5ba987f86d8e2fc28af6cdc78b0964eae28ae9e402c2956"
+  },
+  "cards/g03-r02-realized-fraction-vs-probability-bounds-20261128.json": {
+   "git_blob": "546b011f0e7d2917d073369ec40bed1ba66c4dd6",
+   "sha256": "5bc33e870078f5bce2539f8b4d6dfec8ad51daa862d9698ea9f226fde7f29b1b"
+  },
+  "cards/gh-api-read-method-and-page-must-be-explicit-20261203.json": {
+   "git_blob": "0957026a6d42c6444db51dfbb3c1a4219af549e0",
+   "sha256": "1d2605364c2dfec0f4c47c9582d93bcc9edb191af73db5b47b65d2c659eaeff5"
+  },
+  "cards/git-origin-local-path-vs-remote-20261128.json": {
+   "git_blob": "1c2dfe022ba5f9bb7f3198bff88731f94c7ce79b",
+   "sha256": "bc78e0555676402707c276392518481fbcd3ca69957e6941c489e03070ae2603"
+  },
+  "cards/git-repository-root-before-pinned-enumeration-20261210.json": {
+   "git_blob": "00bf4b835c9e8ec98774ed206d3a0794c67f01a5",
+   "sha256": "669e3acad401e070239117c67d2858b078cb8047f47df4f024ed4edc52501ff7"
+  },
+  "cards/github-approve-button-cannot-record-cross-seat-review-20261202.json": {
+   "git_blob": "b3b756203c0f78a15f30b0f5e7270e4ca5e2b155",
+   "sha256": "f8441592acea27ed246f1a661b097646b3dd16e8bca4ec9fa8ffa4130a424ba3"
+  },
+  "cards/gold-lab-p001-baseline-miss-and-attribution-boundary-20261127.json": {
+   "git_blob": "a9589fafe0b1880eccbdb92fa28327734ef4e7d2",
+   "sha256": "61dcaf385c01ab5224ece8331d6fa9b8922f93fb1790c1a207fff794c8ec86da"
+  },
+  "cards/gold-lab-verifier-mutation-coverage-20261127.json": {
+   "git_blob": "8d0af6639d51b32f655009c04c623dcaf04b8a5d",
+   "sha256": "13ba48569c645e661cd50ecda13aefd2cbb4e077d28d899b4d5ba683d2230379"
+  },
+  "cards/handoff-readback-is-not-behavioral-transfer-20261128.json": {
+   "git_blob": "fe80819456f3613cb285e7e835cfe507e4d25f1c",
+   "sha256": "f2f3cf8a3dd3edd0bf6e115df4f20fd3fde1923b5d9487b9ac4e00d9dee89bec"
+  },
+  "cards/hash-input-must-match-persisted-representation-20261216.json": {
+   "git_blob": "50ccd0514701bfc54ee7a74a7c89cbb8a6bdeb21",
+   "sha256": "44440723a98b40973c38d531051213f279a1811d10111865dc2c09397c0a0666"
+  },
+  "cards/heterogeneous-capture-unit-boundary-20261128-r03.json": {
+   "git_blob": "3b90d97e36e42e8914ddae69403e9d27857f0678",
+   "sha256": "bf012e782c1e09cbac4d59728889d2f62d2bd932b1cc84b406bdfee904747c20"
+  },
+  "cards/historical-merge-witness-is-not-current-effect-20261216.json": {
+   "git_blob": "5d6c063bfe317a16fa85846750e8c2b7c4cb1e68",
+   "sha256": "31ce4f2aac5c32f65acfd8ecdb03df9b24000ac9645926a6b04eff508aead323"
+  },
+  "cards/horus-internal-analytical-review-channel-robust-berth-r05-20261127.json": {
+   "git_blob": "15ab81384ec35a2fb043b708b6fa6ed61d40ad47",
+   "sha256": "a9e514d34852220ba44ed5040632399af3a75ad3862e8a94335f7755f12a2de3"
+  },
+  "cards/hourly-patrols-for-every-seat-can-spend-a-weekly-limit-in-two-days-20261221.json": {
+   "git_blob": "fc73d3f9c8b740f6cbdc0e0929a7bc45a70ebca0",
+   "sha256": "7505fa0cefff313a0d09767e2cafa304bf2554b99a7a5fad09e57eac8a09ae60"
+  },
+  "cards/invalid-retry-must-preserve-pending-recovery-20261216.json": {
+   "git_blob": "87e7445851c66e9f1272d09358a22efd9c700c5e",
+   "sha256": "11f6a5c7526e6e01ce6cc265a3633372beee01270c7f4b653435b9e2a62df4a1"
+  },
+  "cards/isolate-one-variable-and-assert-before-run-20261128.json": {
+   "git_blob": "adad60f35810e1b07cbfa1dc5470f96bd42f5d9e",
+   "sha256": "3e8d382df8c002614e6a4669f7a690861112c38886a138e8f3633ada216dbc44"
+  },
+  "cards/lexical-search-and-card-codes-fail-in-different-places-20261218.json": {
+   "git_blob": "69572b3530968fe8c05382fa5a684f8075663082",
+   "sha256": "ed12f7f13cdc11bccaaeed493926c0b77e1df41aafed6ae67983c4d62f21f9c0"
+  },
+  "cards/literature-review-adjacent-qualification-20261128.json": {
+   "git_blob": "719d29f5c2a29cfa92a219cb1c3db6cf9a1569c6",
+   "sha256": "5df8b087acb2d88711117d79d753cd04f7af48b56b82497b49b7a2c55b26a96d"
+  },
+  "cards/lock-name-is-not-storage-object-identity-20261216.json": {
+   "git_blob": "9f3aa93944f1763709f4832e74619b72792fa641",
+   "sha256": "4e140c1340cbd05990665fac43f64b61139f6e180d78a7a848b9ed7534a7d6e9"
+  },
+  "cards/match-command-question-before-claim-20261128.json": {
+   "git_blob": "d56e163eead190586ee5e99654a584bf6ea3bafc",
+   "sha256": "6075ad1473ff2193d10dc06b9350043b397608944f2f3cbbfc92fc8271e94364"
+  },
+  "cards/matrix-range-wide-attribution-failure-20261128.json": {
+   "git_blob": "7f6d78f473df9521938c3daf2c7db4f6249bab55",
+   "sha256": "9afdfb9d0f67c462e324906d85f44ff65d3fec91c5ea7990e34b65905bcd3ab6"
+  },
+  "cards/mergeability-snapshot-is-not-merge-refusal-20261215.json": {
+   "git_blob": "9e8aeef68ed1d4148fccdad3a223248b0c4fd64f",
+   "sha256": "9975b6b6105dfd674f428e82119295aafb1c1874fdf96ddf24e8dc588774e0fe"
+  },
+  "cards/mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221.json": {
+   "git_blob": "f56a14d6639586ecb735ac6904e8f7bb6d9403bb",
+   "sha256": "acc08afc0668969dee8ab56efedbdf414d12569eaf1b26f51d42a8fe7127cda6"
+  },
+  "cards/nonzero-exit-is-not-assertion-failure-20261215.json": {
+   "git_blob": "7d53659103e64530e560eab3a9838a05b1719562",
+   "sha256": "f8aeb8f69b6aec74461995c50f6a90f169f3feab01f1898c59d29b30cfd00a3b"
+  },
+  "cards/observable-equivalence-claim-audit-20261128-r01.json": {
+   "git_blob": "04d585c54a22beddcbf45fa3590a267dceab38d7",
+   "sha256": "489a344ac5c0ba810acaa2aaae83e23e64c126973514afdace7ea6cad43e0ce2"
+  },
+  "cards/ok-without-the-count-of-tests-run-is-not-a-verdict-20261217.json": {
+   "git_blob": "986ceacba44f9b8e7752ec51c9aef27cfddd9ac7",
+   "sha256": "873fa5a444d8ea3c4fc961b3701621350b7108c8206475d439711713202e2f5a"
+  },
+  "cards/pooled-support-does-not-say-where-the-support-is-20261201.json": {
+   "git_blob": "8f22e0096b7f5f3c0ba9d7355ad6ae6fe06c61f0",
+   "sha256": "9a2e700b8a5ba7deaae825b3cebdd6d3a3a123a28ae9ef29ffa56888bad03e0c"
+  },
+  "cards/port-channel-scheduling-candidate-independence-gate-20261128.json": {
+   "git_blob": "d385c0a0b13906d9215318e447eecd4b83c1152f",
+   "sha256": "807f0edf24df0c083527f42eaca09659801c6cfb93369e3b8907479bc8979893"
+  },
+  "cards/pr-main-diff-reconciliation-20261128.json": {
+   "git_blob": "83c651c87c31443b1363b9c6ce6fa7b58d83e2c4",
+   "sha256": "50f2dff09862bccdc7cadb72b65e1bf8831fe273c521252e28e6f6b14f717697"
+  },
+  "cards/preview-delete-set-before-removal-20261128.json": {
+   "git_blob": "25ce237c31a1f9caa600a24ad4c66e7c97ef42ea",
+   "sha256": "99fbefe771a764ffc9c5851ea894b2fd2702b5916b6ce9fd4f1d7144f529f961"
+  },
+  "cards/prewrite-ownership-claim-check-20261128.json": {
+   "git_blob": "c298f67b77690a685616f2112f8ff1e962e8bded",
+   "sha256": "162aa04403ca1cdd45de17b0ddf0b63f79c4be58c81a94c5471e16878d959b54"
+  },
+  "cards/probe-horizon-off-by-one-20261128-r49.json": {
+   "git_blob": "be8bf18fefb43f87964ca36e67e3a6bcb885671e",
+   "sha256": "a30b9ffb4c740cd9c433398012283d901b6254d7d6d62191529db252e8c21d88"
+  },
+  "cards/proxy-capability-20261126.json": {
+   "git_blob": "d9e42380d9bd68548b95040cbbe1282a07b7188d",
+   "sha256": "90442b80d82723fc87b926d54ac241351003f94d26731e2d3fe34a103c171727"
+  },
+  "cards/read-latest-task-verdict-before-resource-action-20261202.json": {
+   "git_blob": "538e50a357e630f74b2299a0b907e1ae8592e983",
+   "sha256": "3d8b2301b8016a17961231a264709aa21720fb3fbb4124abf3295946605f06cf"
+  },
+  "cards/read-prior-record-before-rederiving-20261128.json": {
+   "git_blob": "a8a84c6ef796bf041e9879938673a64edeb9150b",
+   "sha256": "a61aebfebd45296eef136f3d4c5cb620699d30c3ea9f497e040f0d524340b3af"
+  },
+  "cards/readback-escape-sensitive-repository-text-20261129.json": {
+   "git_blob": "2c47685c9509955baafa0bd0c13c5f8781665090",
+   "sha256": "0dc5856ab55c8d3cbfd3ce42df00c1ed3cbe90cf0cf5b89cc060f640284c50ec"
+  },
+  "cards/receipt-consistency-is-not-effect-reconciliation-20261216.json": {
+   "git_blob": "5aee3f427e3922e91a74fed13651cbc578231978",
+   "sha256": "d47ac426ade1b6e48a8932800548b0f498b9c6efc464266975887d50f48aebfb"
+  },
+  "cards/recheck-long-lived-worktrees-after-main-fix-20261128.json": {
+   "git_blob": "0e43560812bdc2c2ed48793ba3127d5e93bdef47",
+   "sha256": "76d19c06a3efe9a417179e912349f8fd95d6ab8eb361fde4937758079d26104e"
+  },
+  "cards/regression-test-red-before-green-20261128.json": {
+   "git_blob": "48694e9811feaaef395e7f945f75f74966d18b12",
+   "sha256": "80442dc1b2ac99c3e513a9e69d346abb49d4401b618943a7190f2ee703b5bc95"
+  },
+  "cards/rejection-control-must-isolate-cause-20261216.json": {
+   "git_blob": "a46b7084cf281661bc768ce062dc53e52bd30ba4",
+   "sha256": "bfa25a2b1bc520ccf1addb1c5be40d30f19cce60f1fbd6cabe2d04c9e4d91704"
+  },
+  "cards/reported-run-is-not-execution-evidence-until-observed-20261129.json": {
+   "git_blob": "a108e86ef0c038db6fac4fa8970be10dc5579552",
+   "sha256": "2e622e556f06754f096c0fc0ee0166cf5de9ec1b2a6feabbc9a6a6b4b97be6af"
+  },
+  "cards/research-index-surface-gap-20261128.json": {
+   "git_blob": "f621a5f5a3540dbdc9bac372f6b499a2d0a16e80",
+   "sha256": "21252ae9e5ee10b63ca48e5092311acdcf589d73285fe3426f5c4b531ddde844"
+  },
+  "cards/research-lane-subject-vs-path-20261127.json": {
+   "git_blob": "cb843352b2892cda39c7ff74e5c6e774729f7b24",
+   "sha256": "e231949635f86be31da7d29e09e3d6fea442812c2c8ba4bc35e07d3444a40793"
+  },
+  "cards/research-prior-art-lineage-novelty-gate-20261128.json": {
+   "git_blob": "5dd44fed73180989e7046972770664591baf012e",
+   "sha256": "6375a5d5748e378204b769d777c9f3272705e9fc988d7855b886e0794b4ec444"
+  },
+  "cards/research-probe-gap-indexing-error-20261127-r05.json": {
+   "git_blob": "347a2806e6639a32ac176d0f416b6edb9ebdecdd",
+   "sha256": "42352684b15b9758eceea62c0ba2fc46301f05dda2aac78cc413199769f683ec"
+  },
+  "cards/research-relocation-reference-checks-20261127.json": {
+   "git_blob": "703d5e698e721f08bd2f03e6115a23cd91478b72",
+   "sha256": "d51dc9b07676b4ecee0af890ac22927a30703ecb3e0ebfe6d166aaf1c9e7f00f"
+  },
+  "cards/research-route-checkpoint-precision-20261127-r04.json": {
+   "git_blob": "d4e18c9b362b5de7dc992ea10110477073174b0d",
+   "sha256": "df555c5e261600c504999782896fffd9527bb7ddab5779f92f51b07382e42e6c"
+  },
+  "cards/resolve-live-source-path-before-reading-20261128.json": {
+   "git_blob": "563970d3274c3afb4a0f1e35ea40793789358351",
+   "sha256": "f74fea9144a60df89255c73aff39748d2b8b9403d4cd81deb26aa88a35add553"
+  },
+  "cards/retrieval-selfderived-query-20261127.json": {
+   "git_blob": "06cc3bc11b009669e3eca38b52aee4a20ba56727",
+   "sha256": "8a44c0deb0dc9a3056079e0b73ac070ce3c7a7b12e345cc4e712d165986b51b1"
+  },
+  "cards/retrieval-vocabulary-coverage-not-language-alone-20261215.json": {
+   "git_blob": "96eefce18c80f23155c9178673209ed65c1b5d82",
+   "sha256": "fae0230b148ede1b58b863aead89d1cc91fcd33ddfb82d6806223b80c5de7b6f"
+  },
+  "cards/retrieved-freshness-guard-explains-unrelated-card-ci-failure-20261215.json": {
+   "git_blob": "e581ced78420e0684388d91415ca22418e12f9bc",
+   "sha256": "82476e50d09017a14b1108f749bdfd4f5e0718700383445c364bdd281937d68f"
+  },
+  "cards/review-independence-account-boundary-20261128.json": {
+   "git_blob": "b131d9d8169bc48ab09b12aecd87929da17d0d44",
+   "sha256": "926482377e9c9071f85c2f2cc6ed88082e010af54b5d801ccb0944354497dd83"
+  },
+  "cards/review-participant-provenance-20261127.json": {
+   "git_blob": "56591251a39ef70ed9708571437b16e3b6f4a4e1",
+   "sha256": "9eded36a186a50e7bd9e9ce99ba8f2b18b36bc085833317e4fcabee49e25b490"
+  },
+  "cards/reviewed-endpoint-identity-is-not-transition-identity-20261216.json": {
+   "git_blob": "d7d7d048da97648dafe7711522f0f772636e85a7",
+   "sha256": "dfbf09317b8c742f76dc96d0e0d9d0fe5e2e39a7262e445d517ae67725355d2a"
+  },
+  "cards/robust-berth-buffer-placement-20261127-r01.json": {
+   "git_blob": "8145555689f38631bdcae7c36890c132e048e694",
+   "sha256": "68d3f107f25de9ecd7803776baf65ea66bab73b7f51c1417a8dd1b81a1e7c6b9"
+  },
+  "cards/robust-berth-interval-circulation-20261127-r04.json": {
+   "git_blob": "78f1cc2e0daa217683453e9d461862b8bbb00175",
+   "sha256": "c9d7d0b97554f9a17d0b202e4bd556bfe643ac5b8d9d928cc2e210c6d439cad5"
+  },
+  "cards/robust-berth-potential-primal-recovery-20261127-r05.json": {
+   "git_blob": "759a8f227d2939de00327476f5f7ca18211a7cc7",
+   "sha256": "c44856f1c6563357d6264f43bb7712691b9568485ae30ec0c575a34f96a0bdf3"
+  },
+  "cards/robust-berth-vessel-specific-caps-20261127-r02.json": {
+   "git_blob": "00ddf76ed8bc26c1ebb3516aa09f69823797ca7d",
+   "sha256": "f162a11d7d2e019c698001818f4b1d9594839909ffb1758d254360bf0ae6d097"
+  },
+  "cards/robust-berth-weighted-gap-costs-20261127-r03.json": {
+   "git_blob": "ff49741e695be4297565d1c5e56e96b741e15b2f",
+   "sha256": "b2b934cba5932bd950afdde9ee382066e6501ecc41a7c999e94f0b92fb2c69ed"
+  },
+  "cards/scheduled-chat-session-without-work-evidence-20261201.json": {
+   "git_blob": "34d8be978cd8ce03e2d7bc60f1cb241255576de6",
+   "sha256": "4ea205ef21c841b69303aacb77d9b17335918152040805eaba1512e003aebcd2"
+  },
+  "cards/sealed-trace-integrity-is-not-effect-coverage-20261216.json": {
+   "git_blob": "9f063d117894eab7cd87a3a7ac2cedb0f4abe61c",
+   "sha256": "70b6b934fc70737707ee40e00de284a12ca6e8a03aadecc107c8f7e58767f28e"
+  },
+  "cards/searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130.json": {
+   "git_blob": "4cf2027a9476a62b998e3c5e4b84e5ba4a120ac0",
+   "sha256": "209fdc4052c599b75f692a735ace34256abd80c3d266c099f372712162eadfe2"
+  },
+  "cards/self-merge-moves-review-after-the-merge-20261218.json": {
+   "git_blob": "ca6264c890f571d2027bd59b88fc21496e014026",
+   "sha256": "11d0f4d49076e72061c70485dc36d319dfa40b7f1f0b9312262ad0492bf77384"
+  },
+  "cards/source-transcription-vs-arithmetic-20261128.json": {
+   "git_blob": "75cad23606d4df4fe0cbab28aade2465193ad87c",
+   "sha256": "905ef7beef70b16e10420a6c78ea4937e01eb711843af2167e53489922988e33"
+  },
+  "cards/stopword-scoring-20261126.json": {
+   "git_blob": "115abeadf1877fa6dc038eca661c191fd45bd7c3",
+   "sha256": "2af264c400c219d1cb7ff61da3c05e766012cb42f384a682027791c018b2547e"
+  },
+  "cards/structure-beats-a-screen-for-a-defect-the-parser-cannot-see-20261201.json": {
+   "git_blob": "56260e4818f7d701db8e8bb9d64ad7a65d155709",
+   "sha256": "b062d4a5843600431dc34d7a308b4cdc3708b9bc07bcbfaa8594de26b639b878"
+  },
+  "cards/surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218.json": {
+   "git_blob": "47c945fd80a5825e65a7c155973408614225c7ef",
+   "sha256": "5b9f5cf47afeb0a12472057e513487c0c56931f5bdfbfbbd2f76b50662787692"
+  },
+  "cards/system-authored-memory-not-independent-corroboration-20261128.json": {
+   "git_blob": "cc317c18d96fe76e701ee65dd4f9cbb27fc68ea0",
+   "sha256": "461a3ef2cf0246e78a51bef9b886a1fa2d24054ac301a4675d35c14c1204ae9d"
+  },
+  "cards/target-directed-measurement-selection-20261129-r02.json": {
+   "git_blob": "e41f92ad1e350fe03bd2c4d55a071d7c100f6869",
+   "sha256": "03ff64f2a27b339563ba3651751f8f8079d8690995712b5c25ca30d62f56a7be"
+  },
+  "cards/temporary-augmentation-known-puzzle-literature-boundary-20261127-r02.json": {
+   "git_blob": "d88da14e62594333bb9a551a435db6b724cbfd9d",
+   "sha256": "c294e7b0319c5281a48342df95879c5a85960b7302b4f6ce870e33f94de28ea8"
+  },
+  "cards/test-each-files-invocation-contract-20261128.json": {
+   "git_blob": "d85d27da5fb8ba2610c91893927837e55c64480a",
+   "sha256": "4274ca31d2138568e9537d54d78a7375658dd30283d8b3c1efff8ccac16cce03"
+  },
+  "cards/test-your-own-adopted-wording-as-a-sufficient-condition-20261218.json": {
+   "git_blob": "9879ebad259157383465eeada861a3c6ca6106ab",
+   "sha256": "e21c4c03d2681f1242cce67470b3797bde5663c632452bbba98bb95546321445"
+  },
+  "cards/to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221.json": {
+   "git_blob": "42f14e543103209e0af8790faf363ff891bf9bcb",
+   "sha256": "aa11b5c9d0bc5820d442756fd2562bd4dda322780eabd6dc0dfe86ed8931bdc2"
+  },
+  "cards/toto-adaptive-scaffold-scheduling-20261127-r31.json": {
+   "git_blob": "1af7c69d31a376dbc306835749adf0ac16519e31",
+   "sha256": "d07f51ae6d4ce670779bedc95fd5ec9c5da7a8c7a0d58e826689cbecef399702"
+  },
+  "cards/toto-anchor-conditioning-sampling-20261127-r23.json": {
+   "git_blob": "b05a0e6565355973f5693899881f2cc014db764c",
+   "sha256": "3fcd727e63e4439b3a84c74379b0bcc69551000933e070254bddaab0093779d7"
+  },
+  "cards/toto-audit-cadence-imperfect-detection-20261127-r36.json": {
+   "git_blob": "ed4b3ae28ca513dbb5db2819a9234175a1ecb950",
+   "sha256": "a45037fa840708d2df1a03fcdc95b8e64d12a8e4e861d30b6ba760f05da28b8f"
+  },
+  "cards/toto-batch-radius-transition-barrier-20261127-r29.json": {
+   "git_blob": "aa56ed92c9f6bd6786ff8e035c01f5678947d500",
+   "sha256": "396db2c7dbae767feaf7520f4564452965abe987fa2422b4427397588543c586"
+  },
+  "cards/toto-causal-support-information-timing-20261127-r33.json": {
+   "git_blob": "704678994a968895ca5234061e0dbccc5d65305f",
+   "sha256": "7630ba34e867cb3f9983cce7494ff4e74d8636f877e86e14d39d934df9a8dbf2"
+  },
+  "cards/toto-complementary-anchor-geometry-20261127-r24.json": {
+   "git_blob": "a55612420122418bf72dab2940b8d63d5db07624",
+   "sha256": "eabb4015e1843019478f8f2230f1b71e0b9497826e62233ce140ff681d3f8c69"
+  },
+  "cards/toto-complementary-audit-coverage-20261128-r37.json": {
+   "git_blob": "ca59219b3b3c4510d6bb794a8d209f1c6121f1ca",
+   "sha256": "4ae7c252aa7a482a74288eb1abebf19f64519f977c445eca8a3432ff65b0a5ab"
+  },
+  "cards/toto-complementary-decision-information-20261128-r42.json": {
+   "git_blob": "2653d0c200236fdb170d99288b9a2bfaa0b7272f",
+   "sha256": "3139c70138a6cb74d49ef91e4c2e96700588f700575535bc1d11e8fc0ab73ac8"
+  },
+  "cards/toto-critical-scale-phase-20261127-r12.json": {
+   "git_blob": "21e2668fa5806f8990aa8c6a56b05e7715866759",
+   "sha256": "b37a6c7586dde75ac4fce93c39e23d05dcf0a254e5c3c0a946d8d470c9f525dc"
+  },
+  "cards/toto-directional-kernel-20261126-r06.json": {
+   "git_blob": "bf1f1469c42f0228ce59a2f2c6c6e560a9866bdd",
+   "sha256": "295d380a4ec1c9fe1ab8b0d0d7165597f24ae03dbbf66da6b974784d90047ba7"
+  },
+  "cards/toto-dodecagon-model-boundary-20261127-r16.json": {
+   "git_blob": "fab7bfd538c5cb988d77aef99ac25442c76d8efd",
+   "sha256": "60f8c32c8c31909029783e2427aa4f79a2da87fd63e35966583f6b8b3c7a7c05"
+  },
+  "cards/toto-dodecagon-phase-variation-20261127-r18.json": {
+   "git_blob": "b3da993f8f341038edd4fcd3d14d8a60dbb0fa1c",
+   "sha256": "09767eb22674a783e35988a0054993a1b72154598f26c27952d94047de7e9118"
+  },
+  "cards/toto-equal-trace-selection-bound-20261127-r26.json": {
+   "git_blob": "9b48b1f7f3572b4e15589ed08dad6373aba86865",
+   "sha256": "a9921a541b307a749d65e11683942f4404a614b4dadb363c7a2027227ee060c8"
+  },
+  "cards/toto-exact-separation-resolution-20261127-r10.json": {
+   "git_blob": "621bf27e630962f00a5d45b41131982e1d3380bd",
+   "sha256": "d96f992455523ba84145b05d0a56b3589a93185aa09e00d27adece6eeb816af4"
+  },
+  "cards/toto-exchange-trap-quality-bound-20261127-r27.json": {
+   "git_blob": "2b41bd8c6bcc37e637bbc0bf020604bc25222f31",
+   "sha256": "4df70c19df61f0780ff875aeba25a00b66b53bebdc9d00a82671121b7ab80e71"
+  },
+  "cards/toto-experiment-value-decision-tree-20261128-r40.json": {
+   "git_blob": "c702933911e90c54fe2d8729d13357083d3d1613",
+   "sha256": "ac067b5fd4df5d29794e52787f8eabe65ac14b1540708c8b592c80513a090c1f"
+  },
+  "cards/toto-fixed-resolution-collision-20261127-r11.json": {
+   "git_blob": "884c58a666aaa3f1ef42a1b84c950ed722aeda5f",
+   "sha256": "ac7ac4816b31175ee536098e42810764a81435711fddb6a28bd3f9aa514045b2"
+  },
+  "cards/toto-future-needs-retention-20261128-r43.json": {
+   "git_blob": "60a5268ca23aa4d9c83d06d7b3a5b3c41914b49c",
+   "sha256": "b114855f1aa30e523e3e3f7e82029eba2224a4cca251f35cddee475970e134f3"
+  },
+  "cards/toto-hidden-interaction-explanation-limits-20261128-r39.json": {
+   "git_blob": "076a7b51cc69fd8457bb74e760febc72d34a3467",
+   "sha256": "ca7aa22e17a96cb58776111a965312e8a1cfe550606556ae3d5ac4b3df760979"
+  },
+  "cards/toto-homometry-triple-recovery-20261127-r20.json": {
+   "git_blob": "81c4384eeedb4ea7ab88780e35099876ab0d4016",
+   "sha256": "398a07d17130cee24838d43b9613b73817167241f6adeb60cb22d056d8a523c7"
+  },
+  "cards/toto-imperfect-warning-source-dependence-20261127-r34.json": {
+   "git_blob": "6333b5c76ca933dd4698d799364d004222922c91",
+   "sha256": "2f95c2084f2e44ba99fe2dcf89827b27719129f94a325c810a555266d0048c5f"
+  },
+  "cards/toto-minimax-transition-barrier-20261127-r28.json": {
+   "git_blob": "ead8f15d6a862f7e36965f337808e86670a32ad0",
+   "sha256": "581c7906c9be3f15cbdfd740a6f15b2943f76fee5fdd4fb8637f2c0c0bbcaf43"
+  },
+  "cards/toto-model-scope-certification-20261128-r41.json": {
+   "git_blob": "81aa6c4e04244889db5a03125ef22952516c7dd4",
+   "sha256": "174ca3c7c1fb7a92ed16ec07be46a965a59b849a9b29ac3881988b00d32efa94"
+  },
+  "cards/toto-norm-spectrum-prime-splitting-20261127-r15.json": {
+   "git_blob": "c0507868eeedb346887a5c22d9b37171ae2d5b35",
+   "sha256": "e9f2ebe4a1fa42d8a1d05c458792dbc7c937670d04577b3d3594d38252a111d9"
+  },
+  "cards/toto-phase-balanced-observation-20261127-r14.json": {
+   "git_blob": "3a8cf197c0637568df1170bc83eb94479f2382b2",
+   "sha256": "b0b9fe75a3d356eecb27a295ec8c018e8d08406eab5eb5a85366ea04d4642582"
+  },
+  "cards/toto-radial-moment-identification-20261127-r19.json": {
+   "git_blob": "2fe27cd1a5d7577c871881b1208e81934e6b6669",
+   "sha256": "eafb6fcfc39ed3b37db319361214b179eb596dfce6b426fea4588a265f35beea"
+  },
+  "cards/toto-radial-triple-ambiguity-20261127-r21.json": {
+   "git_blob": "4a4bcaa38142b876c3758cfb9c9eefebe78a6de9",
+   "sha256": "2d9ce9bc2eaeb732fb7c69c49a646ab1cd97fff104496f7176552aebee2862b4"
+  },
+  "cards/toto-rate-limited-scaffold-20261127-r32.json": {
+   "git_blob": "b2d30e69c6510eace582c2785b20cba05d83f553",
+   "sha256": "8e9ab15706c6b60450bcaf52249844f87b7fd6268e18b829c6c535ff8dcb6134"
+  },
+  "cards/toto-readout-cost-stability-20261126-r07.json": {
+   "git_blob": "6cc65dc8d77f6f1f4b31de7ceb88a3b1c8ba95b0",
+   "sha256": "501924df513a00a8f3781bbb385d289323da36969bf755c6e72cb585b20f9c30"
+  },
+  "cards/toto-reconstruction-anchors-20261127-r22.json": {
+   "git_blob": "da5887c0694fc1dc32d2afb3fdcffcced5d0901a",
+   "sha256": "69a2c59850e288e99754e889f7c745cf89f375dc0d81fe4e4a329ddc56f1dc97"
+  },
+  "cards/toto-review-blindness-audit-coverage-20261127-r35.json": {
+   "git_blob": "c3857595ec5f60070328918794fe7f5f9c3acca0",
+   "sha256": "55e49b15c3a51c2dc8eba6074542e3d7faa2bb8dd5a1c0eeed249a6655c38dc3"
+  },
+  "cards/toto-same-field-spectrum-ambiguity-20261127-r17.json": {
+   "git_blob": "8b88d3d5fa3d2e742b8fec27ed09f30a0b8ae262",
+   "sha256": "ce836bda122f8621a11e5e49094250ad45993ce78d07242cd75251fc59727b36"
+  },
+  "cards/toto-selection-objective-mismatch-20261127-r25.json": {
+   "git_blob": "8f481a6935af39f9bf49cb58be37d4394181ca4d",
+   "sha256": "d1577fae4846af360bcd893a99191b9d603ac4046c4906de9f73e6ee32bb944f"
+  },
+  "cards/toto-selective-source-retrieval-20261128-r45.json": {
+   "git_blob": "57a5b0503205a819b34d5f0aacb0a38bc13ba709",
+   "sha256": "4a2b23ec8783b8ef51bec6fbc01aa143e4237619c3e184e59364cd2268f1ed01"
+  },
+  "cards/toto-shared-divisor-witness-20261126-r04.json": {
+   "git_blob": "4110e58f87767758a88c132d91ad8b398e6f3563",
+   "sha256": "b74a9b9fd04ab251b906bab777bed685b1c392bdc0fc6e533776f9f771e72a32"
+  },
+  "cards/toto-smoothing-scale-phase-20261127-r13.json": {
+   "git_blob": "7b807bfc2f22015db1b3fb7bfd5685257cabb9b3",
+   "sha256": "f20b9d7a3da03d21bd1bb673dba46a383a00f457159ed67560a09105a36c4f21"
+  },
+  "cards/toto-summary-loss-query-geometry-20261128-r44.json": {
+   "git_blob": "3656b9a9f53208a720bbc6a6f37be6a04041c135",
+   "sha256": "94f0a1309f988140de646b2860951de973031aa185beb9320d6d89687672cf93"
+  },
+  "cards/toto-temporary-information-scaffold-20261127-r30.json": {
+   "git_blob": "7ed197ed09055ff842149c859b9d49aef69f3de7",
+   "sha256": "421b9c5860dfddc9b50c0adf9fc4b97796a8f714d930890ed252c9adf48151a4"
+  },
+  "cards/toto-third-circle-counterexample-20261126-r05.json": {
+   "git_blob": "698a770571a89c4dbc4e13983a08836b16986382",
+   "sha256": "0662f82d6238ae9aae4406fa270fe905776d81fc7a82de483ae1be88211d2383"
+  },
+  "cards/toto-unknown-defect-observability-20261128-r38.json": {
+   "git_blob": "11006e87d1c80106f24237bd525326225bafee36",
+   "sha256": "61ccb92fb2a3b5a961b3b8a2e8df4900f6976cb961e364890e801e838aec474b"
+  },
+  "cards/u7-starred-runtime-arity-20261215.json": {
+   "git_blob": "39d6be22d9f18f1bae51f3c033a8041a9f03b818",
+   "sha256": "8eefb121082badd66beddaca1bec38562cd939f534e800833c4253a4d96239b4"
+  },
+  "cards/unactivated-learning-program-is-not-outcome-evidence-20261128.json": {
+   "git_blob": "8fbbad09f6930f000e3d5d7ccb7b0861501f3f36",
+   "sha256": "c1a17b86d5af8bd5fde0f505dc30f01d1bb212cc6c0676189a7ae4e8cf251ca7"
+  },
+  "cards/uniform-red-across-mutation-arms-is-a-harness-signal-20261218.json": {
+   "git_blob": "ac324a4102771b94326999eaaa2bdbd348bcdc3f",
+   "sha256": "2a153becfd2687f2d2c443bb2557f5bf446473e0d328c99ff5cc3dd8002a0d37"
+  },
+  "cards/valid-log-chain-does-not-prove-logical-operation-uniqueness-20261216.json": {
+   "git_blob": "166e1330e47c57fd40ec33933d82362a059ab047",
+   "sha256": "2142b09081e3e7851e1469d8d2f8be14a82e9da49d67d4966e266bc0e1876724"
+  },
+  "cards/verify-artifact-identity-before-execution-20261128.json": {
+   "git_blob": "42d6b42bd00e4c3f6bb31cd8b8bc3963c6fd267c",
+   "sha256": "863dbe55ab4a5b583b57f969ec624dc414b75c8c97719bca7541c1973bb60c9e"
+  },
+  "cards/visual-description-is-not-pixel-evidence-20261128.json": {
+   "git_blob": "517f45140b0febe89c3985aafa7394bf064ce637",
+   "sha256": "a00894918e6e4dd1b4010d6b432ccb724a84cd32f7f242cfb817c248cb245021"
+  },
+  "cards/warranty-spare-parts-reporting-identification-g03-20261128.json": {
+   "git_blob": "a33772298fb3f8851da1dfa67f861d51af73616f",
+   "sha256": "1ff456b395bcd65ad30642d008d2346e31311328725728e4149586a861173017"
+  },
+  "cards/windows-isolated-python-utf8-output-20261127.json": {
+   "git_blob": "cbfccdab1097e9416f7c3730af33f454d8279ba2",
+   "sha256": "cdc6becfa9270c6ddc9f27e501952a967332d68b557b046b7267b31de3325dd6"
+  },
+  "cards/your-audit-tool-can-be-less-careful-than-the-tool-it-audits-20261130.json": {
+   "git_blob": "385f78e4862a007e58fb0cd7788a41fb3344b61c",
+   "sha256": "555af0906e629764dd5abefb52206f2a55db0a0b2cb0544f5ef64bfbee8addb3"
+  }
+ },
+ "corpus_manifest_sha256": "744878befd7e4cc97af79d4d10e5e17a8b14f0f92490b4de1e8bf5460d5c9c7a",
+ "corpus_scope": "CALLER_CARDS:232",
+ "decision": "FOUND",
+ "eligible_returned": 2,
+ "executed_sha256": "4b7cb69de01e7bd6fcc2eab819049bda2ddec9b63fc83d1365ce0f35676e71de",
+ "full_library_module_executed": true,
+ "identity": {
+  "claim_token": "9b29ebcc9c794c8495ff1e5177c76a02",
+  "kind": "build",
+  "payload_sha256": "e0a7d2f4012a93262a155152cef7ba912890da7ff899c7ed7c58d2c4811987dc",
+  "task_id": "E9-experience"
+ },
+ "library_revision": "UNVERIFIED",
+ "library_revision_verified": false,
+ "match_strength": "MULTI_TOKEN",
+ "matched_query_words": [
+  "after",
+  "against",
+  "real",
+  "status",
+  "tool"
+ ],
+ "min_match_tokens": 2,
+ "mode": "FULL_LIBRARY_MODULE",
+ "options": {
+  "layers": [
+   "alias",
+   "article",
+   "content",
+   "norm",
+   "stop"
+  ],
+  "limit": 5,
+  "research_index": false,
+  "with_concepts": true
+ },
+ "query": "status row update after testing a review scope delta tool against real merges",
+ "reason": "AUTO_SELECTED",
+ "rejected_candidate": null,
+ "relevance": "NOT_ASSESSED",
+ "requested_cut_on_tie": false,
+ "requested_id": null,
+ "results": [
+  {
+   "card_sha256": "47ed2308a8393c4da34baf5280215ebc3e65c1d177ac4ddd94a4002dbb068f80",
+   "id": "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+   "matched": [
+    "after",
+    "against",
+    "review",
+    "row",
+    "status"
+   ],
+   "next_score": 12,
+   "score": 16,
+   "status": "SOURCE_ONLY"
+  },
+  {
+   "card_sha256": "dcb84a5eaaee63e6f58aaa884a803c4ca44133f401e99519f29b92941e9b2d00",
+   "id": "a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221",
+   "matched": [
+    "after",
+    "against",
+    "review",
+    "tool"
+   ],
+   "next_score": 10,
+   "score": 12,
+   "status": "SOURCE_ONLY"
+  },
+  {
+   "card_sha256": "82fffbf6e69d8ffc63713666a8a35d04aac8d7c0696da04c58f21fed05d95b25",
+   "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+   "matched": [
+    "after",
+    "against",
+    "real",
+    "scope",
+    "tool"
+   ],
+   "next_score": 10,
+   "score": 10,
+   "status": "SOURCE_ONLY"
+  },
+  {
+   "card_sha256": "c2af25495af9189113ce54e4d8efbb5fcaf0112d2c4bc6fc718b833ae2d12c3b",
+   "id": "a-schema-nothing-runs-is-a-suggestion-20261129",
+   "matched": [
+    "after",
+    "against",
+    "real",
+    "status",
+    "tool"
+   ],
+   "next_score": 10,
+   "score": 10,
+   "status": "VERIFIED_BOUNDED"
+  },
+  {
+   "card_sha256": "e21c4c03d2681f1242cce67470b3797bde5663c632452bbba98bb95546321445",
+   "id": "test-your-own-adopted-wording-as-a-sufficient-condition-20261218",
+   "matched": [
+    "against",
+    "delta",
+    "review",
+    "scope"
+   ],
+   "next_score": 9,
+   "score": 10,
+   "status": "VERIFIED_BOUNDED"
+  }
+ ],
+ "returned_count": 5,
+ "selected": {
+  "card_sha256": "c2af25495af9189113ce54e4d8efbb5fcaf0112d2c4bc6fc718b833ae2d12c3b",
+  "id": "a-schema-nothing-runs-is-a-suggestion-20261129",
+  "matched": [
+   "after",
+   "against",
+   "real",
+   "status",
+   "tool"
+  ],
+  "next_score": 10,
+  "score": 10,
+  "status": "VERIFIED_BOUNDED"
+ },
+ "selected_entered_on_tie": false,
+ "selected_matched": [
+  "after",
+  "against",
+  "real",
+  "status",
+  "tool"
+ ],
+ "selected_tied_with": [
+  "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+  "test-your-own-adopted-wording-as-a-sufficient-condition-20261218"
+ ],
+ "selection": {
+  "considered": [
+   {
+    "id": "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+    "match_strength": "MULTI_TOKEN",
+    "matched_query_words": [
+     "after",
+     "against",
+     "review",
+     "row",
+     "status"
+    ],
+    "score": 16,
+    "status": "SOURCE_ONLY"
+   },
+   {
+    "id": "a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221",
+    "match_strength": "MULTI_TOKEN",
+    "matched_query_words": [
+     "after",
+     "against",
+     "review",
+     "tool"
+    ],
+    "score": 12,
+    "status": "SOURCE_ONLY"
+   },
+   {
+    "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+    "match_strength": "MULTI_TOKEN",
+    "matched_query_words": [
+     "after",
+     "against",
+     "real",
+     "scope",
+     "tool"
+    ],
+    "score": 10,
+    "status": "SOURCE_ONLY"
+   },
+   {
+    "id": "a-schema-nothing-runs-is-a-suggestion-20261129",
+    "match_strength": "MULTI_TOKEN",
+    "matched_query_words": [
+     "after",
+     "against",
+     "real",
+     "status",
+     "tool"
+    ],
+    "score": 10,
+    "status": "VERIFIED_BOUNDED"
+   },
+   {
+    "id": "test-your-own-adopted-wording-as-a-sufficient-condition-20261218",
+    "match_strength": "MULTI_TOKEN",
+    "matched_query_words": [
+     "against",
+     "delta",
+     "review",
+     "scope"
+    ],
+    "score": 10,
+    "status": "VERIFIED_BOUNDED"
+   }
+  ],
+  "mode": "AUTO",
+  "rule": "FIRST_IN_WINDOW_VERIFIED_BOUNDED_MULTI_TOKEN",
+  "selected_id": "a-schema-nothing-runs-is-a-suggestion-20261129",
+  "tied_eligible": [
+   "test-your-own-adopted-wording-as-a-sufficient-condition-20261218"
+  ]
+ },
+ "source_blob": "6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a",
+ "version": 7,
+ "window_edge_tie": false,
+ "worker_dispatched_at_decision": false
+}
