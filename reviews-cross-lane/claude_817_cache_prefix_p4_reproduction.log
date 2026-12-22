@@ -1,0 +1,6 @@
+# python3 -I -B reviews-cross-lane/claude_817_cache_prefix_p4_reproduction.py \
+#     <tools/guard_part_arms.py at main aeb44c889d2d> <the same file with the repair>
+# CPython 3.13.18, Linux, one run each. Expectations frozen in the file's docstring
+# before the first run.
+PRE  (HEAD)    exit 1 | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 2 uncovered, 0 skipped.
+POST (repair)  exit 1 | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.

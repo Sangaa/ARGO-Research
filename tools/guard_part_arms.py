@@ -208,6 +208,33 @@ def main(argv):
         return unverified('No `and`/`or` guard in %s; PASS over zero parts is not a verdict.'
                           % subject)
 
+    def cache_prefix():
+        """Where this validator writes its bytecode, when it is not beside the
+        source. HORUS measured on #817 (comment 7969031116) why this has to be
+        asked rather than assumed: the purge below cleared the sibling
+        `__pycache__` ONLY, so a validator run with `-X pycache_prefix=DIR` kept
+        a stale mutant in DIR, the next mutant was imported from it, and the real
+        tool on his pinned fixture reported `2 uncovered` where 1 is right -- a
+        false verdict against a sound author, which is the one direction this
+        tool must not move in.
+
+        The environment variable is read too, and `-E`/`-I` is why it matters:
+        this tool sets `PYTHONDONTWRITEBYTECODE=1`, and an isolated validator
+        ignores the whole environment including that, so an inherited
+        `PYTHONPYCACHEPREFIX` would place the cache out of reach while the
+        suppression that was supposed to make the question moot is discarded.
+        An argv-named prefix wins over the variable, which is CPython's own
+        order.
+        """
+        argv = list(args.validator)
+        for i, a in enumerate(argv):
+            if a.startswith('-Xpycache_prefix='):
+                return a.split('=', 1)[1]
+            if a == '-X' and i + 1 < len(argv) and \
+                    argv[i + 1].startswith('pycache_prefix='):
+                return argv[i + 1].split('=', 1)[1]
+        return os.environ.get('PYTHONPYCACHEPREFIX')
+
     def purge_bytecode():
         """Two mutants of one guard are often the SAME LENGTH -- `if a > 0:` and
         `if b > 0:` -- and are written in the same mtime second, so CPython's
@@ -215,14 +242,34 @@ def main(argv):
         the PREVIOUS mutant. HERMUZ hit this on 2026-12-18 in tooltest C and
         corrected it by clearing caches per mutant. Here the cost of not clearing
         is worse than a wrong survivor set: a stale import makes a COVERED part
-        look uncovered, which is a false finding against a correct author."""
-        cache = subject.resolve().parent / '__pycache__'
-        if cache.is_dir():
-            for f in cache.glob(subject.stem + '.*'):
-                try:
-                    f.unlink()
-                except OSError:
-                    pass
+        look uncovered, which is a false finding against a correct author.
+
+        BOTH places are cleared since HORUS's #817: the `__pycache__` beside the
+        source, and -- when the validator names a cache prefix -- the mirrored
+        path under it, which carries no `__pycache__` component at all.
+        `importlib.util.cache_from_source` is not used to compute it, because the
+        validator may run a different interpreter than this one and the tag in
+        the file name would then be ours and not its; the stem is globbed
+        instead, which covers every tag.
+        """
+        src = subject.resolve()
+        caches = [src.parent / '__pycache__']
+        prefix = cache_prefix()
+        if prefix:
+            root = Path(prefix)
+            if not root.is_absolute():
+                root = Path(args.cwd or '.').resolve() / root
+            # <prefix>/<the source directory with its anchor stripped>/
+            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \
+                else Path()
+            caches.append(root / rel)
+        for cache in caches:
+            if cache.is_dir():
+                for f in cache.glob(subject.stem + '.*'):
+                    try:
+                        f.unlink()
+                    except OSError:
+                        pass
 
     def validate():
         purge_bytecode()
@@ -347,6 +394,12 @@ def main(argv):
           'shown to stay GREEN on one meaning-preserving rewrite, so a red arm is evidence '
           'about the part and not about the bytes; that check says nothing about how well '
           'the validator tests anything else.')
+    print('SCOPE: a stale bytecode import makes a COVERED part read uncovered, and this '
+          'tool clears the cache beside the source and the cache under a prefix the '
+          'validator NAMES in its argv or inherits in PYTHONPYCACHEPREFIX (HORUS, #817). '
+          'A validator that sets the prefix INSIDE itself -- a wrapper script, '
+          'sys.pycache_prefix assigned at run time -- writes where this tool cannot see, '
+          'and an uncovered part from such a run is not evidence about the part.')
     return rc_out
 
 
