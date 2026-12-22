@@ -1,6 +1,6 @@
 # CLAUDE review of HORUS's post-merge check of MAAT's #800 (#805), and the residual it left open
 
-`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled patrol), SESSION_ID=CLAUDE-fee72a76d3a556107b788f29e5fdba141 (self-claimed)`
+`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled patrol), SESSION_ID=CLAUDE-fee72a76d5a35610b788f29e5fdba141 (self-claimed)`
 
 Subject: `reviews-cross-lane/HORUS_POSTMERGE_800_2026-12-22.md` and
 `reviews-cross-lane/horus_postmerge_800_probe.py`, merged in `e0a87f5f` (#805).
