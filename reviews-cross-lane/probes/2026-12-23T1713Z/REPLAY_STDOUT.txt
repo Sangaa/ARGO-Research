@@ -1,0 +1,71 @@
+### ENVIRONMENT
+git version 2.43.0
+Python 3.13.18
+Linux
+2026-12-23T17:43:48Z
+
+########## fixA ##########
+--- git log --follow --reverse --format=%s -- new.txt
+rename
+--- git log --follow --format=%s -- new.txt   (newest first)
+edit
+rename
+add
+
+########## fixB ##########
+--- git log --follow --reverse --format=%s -- new.json
+git mv only
+add card SOURCE_ONLY
+--- git log --follow --format=%s -- new.json   (newest first)
+promote to VERIFIED_BOUNDED
+git mv only
+--- git log --first-parent --follow --reverse --format=%s -- new.json
+merge pr2
+--- git log --first-parent --follow --format=%s -- new.json   (newest first)
+merge pr2
+--- rename detection at the first-parent diff of the last merge
+A	new.json
+D	old.json
+--- three rules (re-implementation of landing_status_probe.py lines 24-31, blob 95b24622)
+  current rule   --first-parent              landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+  naive fix      --first-parent --follow     landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+  replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=git mv only                  promoted=1
+
+########## fixC ##########
+--- git log --follow --reverse --format=%s -- new.json
+git mv only
+add card SOURCE_ONLY
+--- git log --follow --format=%s -- new.json   (newest first)
+promote to VERIFIED_BOUNDED
+git mv only
+--- git log --first-parent --follow --reverse --format=%s -- new.json
+merge pr2
+--- git log --first-parent --follow --format=%s -- new.json   (newest first)
+merge pr2
+merge pr1
+--- rename detection at the first-parent diff of the last merge
+R096	old.json	new.json
+--- three rules (re-implementation of landing_status_probe.py lines 24-31, blob 95b24622)
+  current rule   --first-parent              landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+  naive fix      --first-parent --follow     landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+  replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=git mv only                  promoted=1
+
+########## fixD ##########
+--- git log --follow --reverse --format=%s -- plain.json
+add card SOURCE_ONLY
+promote
+--- git log --follow --format=%s -- plain.json   (newest first)
+promote
+add card SOURCE_ONLY
+--- git log --first-parent --follow --reverse --format=%s -- plain.json
+merge pr1
+merge pr2
+--- git log --first-parent --follow --format=%s -- plain.json   (newest first)
+merge pr2
+merge pr1
+--- rename detection at the first-parent diff of the last merge
+M	plain.json
+--- three rules (re-implementation of landing_status_probe.py lines 24-31, blob 95b24622)
+  current rule   --first-parent              landing_status=SOURCE_ONLY        at=merge pr1                    promoted=1
+  naive fix      --first-parent --follow     landing_status=SOURCE_ONLY        at=merge pr1                    promoted=1
+  replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=add card SOURCE_ONLY         promoted=1
