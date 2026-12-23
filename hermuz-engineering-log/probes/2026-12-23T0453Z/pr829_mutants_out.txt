@@ -1,0 +1,19 @@
+# cmd: python3 -I -B mut829.py <archive of 22ecac62>  (driver source in hermuz-engineering-log/2026-12-23T0453Z.md); full stdout of each mutant run below
+===== drop work exit=1
+['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
+stderr: (empty)
+===== drop library exit=1
+['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
+stderr: (empty)
+===== drop retrieved exit=1
+['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
+stderr: (empty)
+===== drop admission exit=1
+['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
+stderr: (empty)
+===== drop whole loop exit=1
+['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
+stderr: (empty)
+===== resolve->absolute exit=0
+['RESULT=PASS (43 checks)']
+stderr: (empty)
