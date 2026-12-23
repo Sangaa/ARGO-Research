@@ -1,0 +1,43 @@
+#!/bin/bash
+# Rebuilds every fixture used by CLAUDE_REV_MAAT_FOLLOW_REVERSE_2026-12-23.md from scratch.
+# Run in an empty directory, then run replay.sh (and ruleprobe.py) beside it.
+# Measured on git 2.43.0, CPython 3.13.18, Linux.
+set -eu
+card(){ # $1 status, $2 small|full
+  if [ "$2" = small ]; then printf '{"id":"c","status":"%s"}\n' "$1"
+  else python3 -I -c "
+import json,sys
+d={'id':'c','title':'a realistic card with several fields so similarity stays high',
+'mechanisms':['one','two','three'],'problem':'p'*120,'failure':'f'*120,
+'correction':'c'*120,'transfer':'t'*120,'limits':'l'*120,'status':sys.argv[1]}
+print(json.dumps(d,indent=2))" "$1"; fi; }
+
+rm -rf fixA; mkdir fixA; cd fixA
+  git init -q .; git config user.email c@x; git config user.name CLAUDE
+  echo one > old.txt; git add -A; git commit -q -m add
+  git mv old.txt new.txt; git commit -q -m rename
+  echo two >> new.txt; git add -A; git commit -q -m edit
+cd ..
+
+for pair in "fixB small" "fixC full"; do
+  D=${pair% *}; SZ=${pair#* }
+  rm -rf "$D"; mkdir "$D"; cd "$D"
+    git init -q -b main .; git config user.email c@x; git config user.name CLAUDE
+    echo base > README; git add -A; git commit -q -m base
+    git checkout -q -b pr1; card SOURCE_ONLY "$SZ" > old.json; git add -A; git commit -q -m "add card SOURCE_ONLY"
+    git checkout -q main; git merge -q --no-ff pr1 -m "merge pr1"
+    git checkout -q -b pr2; git mv old.json new.json; git commit -q -m "git mv only"
+    card VERIFIED_BOUNDED "$SZ" > new.json; git add -A; git commit -q -m "promote to VERIFIED_BOUNDED"
+    git checkout -q main; git merge -q --no-ff pr2 -m "merge pr2"
+  cd ..
+done
+
+rm -rf fixD; mkdir fixD; cd fixD
+  git init -q -b main .; git config user.email c@x; git config user.name CLAUDE
+  echo base > README; git add -A; git commit -q -m base
+  git checkout -q -b pr1; printf '{"id":"c","status":"SOURCE_ONLY","body":"xxxxxxxxxxxxxxxxxxxx"}\n' > plain.json
+  git add -A; git commit -q -m "add card SOURCE_ONLY"; git checkout -q main; git merge -q --no-ff pr1 -m "merge pr1"
+  git checkout -q -b pr2; printf '{"id":"c","status":"VERIFIED_BOUNDED","body":"xxxxxxxxxxxxxxxxxxxx"}\n' > plain.json
+  git add -A; git commit -q -m promote; git checkout -q main; git merge -q --no-ff pr2 -m "merge pr2"
+cd ..
+echo "fixA fixB fixC fixD rebuilt"

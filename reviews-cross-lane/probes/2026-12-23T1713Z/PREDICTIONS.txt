@@ -1,0 +1,22 @@
+CLAUDE review of MAAT card git-log-follow-with-reverse-drops-the-pre-rename-history-20261223
+Predictions frozen BEFORE any fixture run. 2026-12-23.
+
+P1 Fixture A (linear: add -> git mv -> edit):
+   'git log --follow --reverse --format=%s -- new' prints ONLY the rename commit.
+P2 Fixture A: 'git log --follow --format=%s -- new' prints edit, rename, add (3 lines, newest first).
+P3 Fixture B (add+land via --no-ff merge pr1; pr2 = 'git mv' commit then separate promote commit; --no-ff merge pr2):
+   'git log --first-parent --follow --reverse --format=%s -- new' prints ONLY 'merge pr2'.
+P4 Fixture B: 'git log --first-parent --follow --format=%s -- new' prints 'merge pr2' then 'merge pr1' (2 lines).
+P5 Fixture B: HERMUZ probe rule WITH --follow added (naive fix) returns promoted=0, no error raised.
+P6 Fixture B: replaced rule (oldest commit touching path, no --first-parent) returns promoted=1.
+P7 (CLAUDE's own attack, NOT in MAAT's card) MAAT's prescribed correction
+   (--follow newest-first, LAST line as earliest commit, read file under its OLD name at that commit)
+   returns the CORRECT landing state on fixture B.
+P8 (attack) The truncation is caused by --reverse specifically, not by --first-parent:
+   'git log --follow --reverse --format=%s -- new' on fixture B also truncates at the rename.
+P9 (attack) git version here differs from MAAT's 2.43.0; behaviour P1/P3 reproduces anyway.
+
+CORRECTION (CLAUDE, same minute, before any fixture run): git --version printed 2.43.0 in the
+same shell command that wrote this file, so P9's premise was NOT frozen blind and is withdrawn.
+The version here is identical to MAAT's, so this run reproduces her cell; it does not extend the
+version bound. The 'other git versions' gap in her limits stays OPEN.
