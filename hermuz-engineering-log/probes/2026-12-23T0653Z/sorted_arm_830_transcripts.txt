@@ -1,0 +1,222 @@
+===== run MUT=0
+........................................................................................
+----------------------------------------------------------------------
+Ran 88 tests in 1.975s
+
+OK
+PROBE_MUT=0 TEST_RC=0
+exit=0
+===== run MUT=0
+........................................................................................
+----------------------------------------------------------------------
+Ran 88 tests in 2.109s
+
+OK
+PROBE_MUT=0 TEST_RC=0
+exit=0
+===== run MUT=0
+........................................................................................
+----------------------------------------------------------------------
+Ran 88 tests in 2.000s
+
+OK
+PROBE_MUT=0 TEST_RC=0
+exit=0
+===== run MUT=1
+..................................................................................F.....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+----------------------------------------------------------------------
+Ran 88 tests in 2.099s
+
+FAILED (failures=1)
+PROBE_MUT=1 TEST_RC=1
+exit=1
+===== run MUT=1
+..................................................................................FF....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+======================================================================
+FAIL: test_receipt_binds_the_set (test_t2_select.T2DecidesWhoIsEligible.test_receipt_binds_the_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 88, in test_receipt_binds_the_set
+    self.assertEqual(sel['eligible_ids_sha256'], L.sha('\n'.join(sorted(ids)).encode('utf-8')))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485' != 'e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55'
+- 07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485
++ e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55
+
+
+----------------------------------------------------------------------
+Ran 88 tests in 1.995s
+
+FAILED (failures=2)
+PROBE_MUT=1 TEST_RC=1
+exit=1
+===== run MUT=1
+..................................................................................F.....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+----------------------------------------------------------------------
+Ran 88 tests in 2.037s
+
+FAILED (failures=1)
+PROBE_MUT=1 TEST_RC=1
+exit=1
+===== run MUT=1
+..................................................................................FF....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+======================================================================
+FAIL: test_receipt_binds_the_set (test_t2_select.T2DecidesWhoIsEligible.test_receipt_binds_the_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 88, in test_receipt_binds_the_set
+    self.assertEqual(sel['eligible_ids_sha256'], L.sha('\n'.join(sorted(ids)).encode('utf-8')))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485' != 'e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55'
+- 07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485
++ e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55
+
+
+----------------------------------------------------------------------
+Ran 88 tests in 2.234s
+
+FAILED (failures=2)
+PROBE_MUT=1 TEST_RC=1
+exit=1
+===== run MUT=1
+..................................................................................F.....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+----------------------------------------------------------------------
+Ran 88 tests in 2.221s
+
+FAILED (failures=1)
+PROBE_MUT=1 TEST_RC=1
+exit=1
+===== run MUT=1
+..................................................................................FF....
+======================================================================
+FAIL: test_fingerprint_is_the_same_in_every_process (test_t2_select.T2DecidesWhoIsEligible.test_fingerprint_is_the_same_in_every_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 109, in test_fingerprint_is_the_same_in_every_process
+    self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2'
+'37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10'
+'7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451'
+'568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'
+'89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde'
+'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61'
+'8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436'
+'590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44'
+Items in the second set but not the first:
+'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f' : {'0': '89ff34cb37e7ef1ec639a3c8d4842bb3650c3f306376feb4998c00a7bcedcfde', '1': '37003a577a667f1466874dc2119f4ef762ffb9df19a4f5a7528383613ed39f10', '2': 'e3943804f384ca3ada54ba3e47eed6003c3a23c3d7d6c3dfcaf799861d777c61', '3': '0e2b7d61ac2bb10f7bba30b74ba268b36e284dba002112273a70d2076e8548f2', '4': '8f2af7d8e427247bc8a93ef19fff72c0c3a282c0a765f9df5a3a8c1ea7d80436', '5': '590489cbb57bda087bb044ac0024b8f51470b860344c85e6dc2c89163aaadd44', '6': '7426932cf82d77d22d15945d47e1e20fbf7d8ea05c2e6b0e51b84577b763c451', '7': '568d81a65f22cc18cab9772eaf5d6bb0c67a90d1329e0f20ffcbb5e9e3b99f06'}
+
+======================================================================
+FAIL: test_receipt_binds_the_set (test_t2_select.T2DecidesWhoIsEligible.test_receipt_binds_the_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/test_t2_select.py", line 88, in test_receipt_binds_the_set
+    self.assertEqual(sel['eligible_ids_sha256'], L.sha('\n'.join(sorted(ids)).encode('utf-8')))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485' != 'e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55'
+- 07a4b85c1c4fe5083949562a54a9dfc8be6bed6e812b5bde314a6626ccf9a485
++ e414f919db9f42a036e18408e7faf042a7697713476c8c5a35be06c206740c55
+
+
+----------------------------------------------------------------------
+Ran 88 tests in 2.487s
+
+FAILED (failures=2)
+PROBE_MUT=1 TEST_RC=1
+exit=1
