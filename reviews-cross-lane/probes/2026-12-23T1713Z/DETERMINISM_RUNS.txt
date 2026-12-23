@@ -1,0 +1,32 @@
+### ENVIRONMENT
+git version 2.43.0
+Python 3.13.18
+Linux
+2026-12-23T18:29:22Z
+
+Command for each run:  cp build_fixtures.sh <tmp>/ ; (cd <tmp> && ./build_fixtures.sh)
+The unpinned arm deletes the two 'export GIT_*_DATE' lines, reproducing the state as first deposited.
+
+================ ARM: pinned  (8 clean rebuilds) ================
+run 1  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 2  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 3  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 4  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 5  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 6  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 7  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 8  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+
+================ ARM: unpinned  (8 clean rebuilds) ================
+run 1  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 2  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 3  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 4  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 5  build_exit=0 fixC_follow_rev=[git mv only,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,add card SOURCE_ONLY,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 6  build_exit=0 fixC_follow_rev=[git mv only,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,add card SOURCE_ONLY,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 7  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+run 8  build_exit=0 fixC_follow_rev=[git mv only,add card SOURCE_ONLY,] fixC_follow_new=[promote to VERIFIED_BOUNDED,git mv only,] | CLAIM-BEARING: fp_rev=[merge pr2,] fp_new=[merge pr2,merge pr1,] rename=R096 rules=[promoted=0,promoted=0,promoted=1,] fixA=[rename,]
+
+Read the signatures above: group runs by identical text. The first two cells are the ones
+that diverge when timestamps are unpinned; everything after 'CLAIM-BEARING:' is what the
+review's and the card's claims rest on.

@@ -2,7 +2,7 @@
 git version 2.43.0
 Python 3.13.18
 Linux
-2026-12-23T18:06:14Z
+2026-12-23T18:30:37Z
 
 ########## fixA ##########
 --- git log --follow --reverse --format=%s -- new.txt
@@ -34,9 +34,10 @@ D	old.json
   earliest        = merge pr2  (9eac9a9)
   name there      = new.json   (current path: new.json)
   rename crossed  = NO
+  correction read = SUCCEEDS  (the ONE read the correction performs)
   landing status  = VERIFIED_BOUNDED
   promoted        = 0
-  SKIPS COUNTED   = 0   <- her safeguard stops only when this is not zero
+  skips, OLD algo = 0   <- current path read at every commit; this is the SWALLOWING probe's count, NOT the correction's
 
 ########## fixC ##########
 --- git log --follow --reverse --format=%s -- new.json
@@ -60,9 +61,10 @@ R096	old.json	new.json
   earliest        = merge pr1  (e3169c1)
   name there      = old.json   (current path: new.json)
   rename crossed  = yes
+  correction read = SUCCEEDS  (the ONE read the correction performs)
   landing status  = SOURCE_ONLY
   promoted        = 1
-  SKIPS COUNTED   = 1   <- her safeguard stops only when this is not zero
+  skips, OLD algo = 1   <- current path read at every commit; this is the SWALLOWING probe's count, NOT the correction's
 
 ########## fixD ##########
 --- git log --follow --reverse --format=%s -- plain.json
@@ -87,8 +89,9 @@ M	plain.json
   earliest        = merge pr1  (7968c29)
   name there      = plain.json   (current path: plain.json)
   rename crossed  = NO
+  correction read = SUCCEEDS  (the ONE read the correction performs)
   landing status  = SOURCE_ONLY
   promoted        = 1
-  SKIPS COUNTED   = 0   <- her safeguard stops only when this is not zero
+  skips, OLD algo = 0   <- current path read at every commit; this is the SWALLOWING probe's count, NOT the correction's
 
 REPLAY=COMPLETE  failed_cells=0

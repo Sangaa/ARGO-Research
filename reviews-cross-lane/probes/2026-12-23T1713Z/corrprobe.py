@@ -51,23 +51,36 @@ def main():
     crossed = sum(1 for _, p in rows if p != path)
 
     # (a) her correction: read under the name the file had at that commit
+    # The ONE read the prescribed correction performs. If it cannot be measured the cell is
+    # UNVERIFIED and must exit nonzero: an unreadable landing state is not promoted=0.
+    # (Codex P2, ARGO-Research #854 comment 5036656566, correct.)
     try:
         status = json.loads(git(repo, "show", f"{earliest_sha}:{earliest_name}")).get("status")
-    except (subprocess.CalledProcessError, json.JSONDecodeError):
-        status = None
-    # (b) the skip counter: what a probe that swallows failures would have counted
-    skips = 0
+        corrected_read = "SUCCEEDS"
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as e:
+        raise SystemExit(
+            f"UNVERIFIED: the correction's own read failed at {earliest_sha[:7]}:{earliest_name} "
+            f"({type(e).__name__}); the landing state was not measured, so no promoted value is "
+            f"reported for {repo}")
+    # (b) The skip counter of the OLD, UNCORRECTED lookup: the current path read at every commit,
+    # which is what the swallowing probe in landing_status_probe.py does. It is NOT a count of
+    # failures the prescribed correction encounters - the correction does the single read above,
+    # and on all three fixtures here that read SUCCEEDS. Conflating the two produced a withdrawn
+    # claim that the safeguard "stops a correct run" (Codex P1, #854 comment 5036656542, correct).
+    skips_old_algorithm = 0
     for sha, _ in rows:
         try:
             json.loads(git(repo, "show", f"{sha}:{path}"))
         except (subprocess.CalledProcessError, json.JSONDecodeError):
-            skips += 1
+            skips_old_algorithm += 1
     promoted = 1 if status == "SOURCE_ONLY" else 0
     print(f"  earliest        = {subject}  ({earliest_sha[:7]})")
     print(f"  name there      = {earliest_name}   (current path: {path})")
     print(f"  rename crossed  = {'yes' if crossed else 'NO'}")
+    print(f"  correction read = {corrected_read}  (the ONE read the correction performs)")
     print(f"  landing status  = {status}")
     print(f"  promoted        = {promoted}")
-    print(f"  SKIPS COUNTED   = {skips}   <- her safeguard stops only when this is not zero")
+    print(f"  skips, OLD algo = {skips_old_algorithm}   <- current path read at every commit;"
+          f" this is the SWALLOWING probe's count, NOT the correction's")
 
 main()
