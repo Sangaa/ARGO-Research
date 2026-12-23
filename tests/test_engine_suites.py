@@ -101,6 +101,14 @@ class EngineSuites(unittest.TestCase):
                    ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select"], 76,
                    isolated=False)
 
+    def test_r05_with_t2_select(self):
+        # E9 T2 selection (HERMUZ, ARGO's direction on Research #130 7978940857 item 3): the attempt-3 suites
+        # (76, including ARGO's test_auto_select.py on this engine with ELIGIBLE_IDS None) plus its own 12
+        # (the 12th is the cross-process fingerprint arm after CLAUDE's review 7980707584).
+        self.check("R05 + receipt delta + auto select + T2 select",
+                   ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select",
+                    "experience-r05-t2-select"], 88, isolated=False)
+
     def test_r05_unsupported_refusal(self):
         # E4 successor (HERMUZ #637); its test loads ../experience-r05/runtime.py by path.
         self.check("R05 unsupported refusal",
