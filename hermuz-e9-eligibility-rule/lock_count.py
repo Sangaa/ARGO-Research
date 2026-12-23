@@ -2,10 +2,17 @@
 """HERMUZ: E9 lock count -- how many Library cards pass SEMER's engine predicate (Research #813
 7981555589, "قاعدة القفل"), measured on one pinned Library checkout.
 
-Predicate ("ينفع للمحرك"), one function, `engine_ok()`, used by measure() and by the self-test:
+Predicate ("ينفع للمحرك"), one function, `engine_ok()`, used by measure() and by the self-test, and it is
+SEMER's rule clause 2 as written, nothing more:
   pool_v3.tier(card) == "T2"   (tier already gives no T2 when the author has no parsed seat)
-  and the card's raw file text, lowercased, matches neither the runner's SELFREF_RE nor its QUERY
-  (the same two tests run_e9.retrieve() applies to `self_reference_cards` / `self_reference_e9_cards`).
+  and the card's raw file text, lowercased, does not match the runner's SELFREF_RE.
+
+The runner's QUERY is NOT part of the lock count (WASL, KOP #959 7986497904; ARGO, Research #130
+7989016269): run_e9.py's QUERY is the previous attempt's question and attempt 4's question is not frozen.
+`carries_query()` reports, apart and labelled, which engine_ok cards quote that QUERY; it never changes
+the count (THOTH's card a-frozen-query-written-into-a-card-is-no-longer-blind-20261221: bind a query to
+the revision it was frozen on and report its hits apart). Until 2026-12-23 10:53Z this tool folded QUERY
+into engine_ok; that went beyond SEMER's rule.
 
 No copy of a rule lives here (SEMER's card a-regression-arm-that-carries-its-own-copy-of-the-predicate-
 guards-the-copy-20261221): tier comes from pool_v3.py as imported, and SELFREF_RE / QUERY are read from
@@ -52,12 +59,17 @@ SELFREF_RE, QUERY = runner_constants()
 
 
 def selfref(raw_text, mut=None):
-    low = raw_text.lower()
+    """SEMER's clause: the runner's SELFREF_RE on the lowercased raw card text."""
     if mut == "drop_selfref_re":
-        return QUERY.lower() in low
+        return False
+    return bool(SELFREF_RE.search(raw_text.lower()))
+
+
+def carries_query(raw_text, mut=None):
+    """Diagnostic only, not in the lock rule: the card quotes run_e9.py's current QUERY."""
     if mut == "drop_query":
-        return bool(SELFREF_RE.search(low))
-    return bool(SELFREF_RE.search(low)) or QUERY.lower() in low
+        return False
+    return QUERY.lower() in raw_text.lower()
 
 
 def engine_ok(card, raw_text, mut=None):
@@ -78,7 +90,7 @@ def fixtures():
     c = {"id": "f-self", "author": "ARGO", "verifier": rec % "HERMUZ", "problem": "seen in run_e9.py"}
     out.append(("T2, names run_e9.py", c, json.dumps(c), False))
     c = {"id": "f-query", "author": "ARGO", "verifier": rec % "HERMUZ", "problem": QUERY.upper()}
-    out.append(("T2, carries the runner QUERY", c, json.dumps(c), False))
+    out.append(("T2, carries QUERY (still counts)", c, json.dumps(c), True))
     c = {"id": "f-author", "author": "ARGO", "verifier": rec % "ARGO"}
     out.append(("author-seat record only (T1)", c, json.dumps(c), False))
     c = {"id": "f-unparsed", "author": "someone", "verifier": rec % "HERMUZ"}
@@ -86,7 +98,13 @@ def fixtures():
     return out
 
 
-MUTANTS = ("drop_tier", "drop_selfref_re", "drop_query")
+def query_fixtures():
+    return [("quotes QUERY, upper case", "x " + QUERY.upper() + " y", True),
+            ("no QUERY", '{"problem": "unrelated text"}', False)]
+
+
+MUTANTS = ("drop_tier", "drop_selfref_re")
+QUERY_MUTANTS = ("drop_query",)
 
 
 def selftest():
@@ -95,8 +113,16 @@ def selftest():
         got = engine_ok(c, raw)[0]
         print(f"fixture {name:32s} -> {got} (want {want})")
         ok &= got == want
+    for name, raw, want in query_fixtures():
+        got = carries_query(raw)
+        print(f"query   {name:32s} -> {got} (want {want})")
+        ok &= got == want
     for m in MUTANTS:
         caught = any(engine_ok(c, raw, m)[0] != want for _n, c, raw, want in fixtures())
+        print(f"mutant  {m:32s} -> {'CAUGHT' if caught else 'SURVIVED'}")
+        ok &= caught
+    for m in QUERY_MUTANTS:
+        caught = any(carries_query(raw, m) != want for _n, raw, want in query_fixtures())
         print(f"mutant  {m:32s} -> {'CAUGHT' if caught else 'SURVIVED'}")
         ok &= caught
     return ok
@@ -122,6 +148,13 @@ def measure(lib):
     for cid, g, why in sorted(t2):
         if not g:
             print("  T2-OUT", cid, "|", why)
+    raw_of = {cid: open(os.path.join(lib, "cards", cid + ".json"), encoding="utf-8").read() for cid in good}
+    quoting = [cid for cid in good if carries_query(raw_of[cid])]
+    print("DIAGNOSTIC, not the lock count: run_e9.py QUERY sha256", hashlib.sha256(QUERY.encode()).hexdigest()[:12],
+          "(previous attempt's question; attempt 4 not frozen) quoted by", len(quoting), "of", len(good),
+          "engine_ok cards")
+    for cid in quoting:
+        print("  QUOTES-QUERY", cid)
 
 
 def main():
