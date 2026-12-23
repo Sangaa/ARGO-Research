@@ -262,16 +262,30 @@ def main(argv):
             # <prefix>/<the source directory with its anchor stripped>/
             rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \
                 else Path()
-            mirror = (root / rel).resolve()
             # A prefix of `/` makes the mirror the SOURCE DIRECTORY itself, and
-            # the Codex reviewer measured on #824 what that cost before the two
-            # lines below existed: the glob matched `subject.py` and DELETED it,
-            # the baseline then failed to import it, and the tool answered
-            # UNVERIFIED over a source file it had destroyed. Reproduced here
-            # before his finding was accepted. A cache location that is not a
-            # PARALLEL tree is not a cache location, so it is dropped.
-            if mirror != src.parent.resolve():
-                caches.append(mirror)
+            # the Codex reviewer measured BOTH halves of that, one PR apart.
+            #
+            # On #824, before the suffix list below existed, the glob was
+            # `<stem>.*` and it matched `subject.py` and DELETED it: the baseline
+            # then failed to import it and the tool answered UNVERIFIED over a
+            # source file it had destroyed. The first repair DROPPED a mirror
+            # that resolves to the source's own directory, on the reasoning that
+            # a cache location which is not a parallel tree is not a cache
+            # location.
+            #
+            # On #825 he measured what THAT cost, and it was reproduced before it
+            # was accepted: with the prefix at `/` CPython really does write the
+            # bytecode beside the source, so dropping the location excluded the
+            # only place the cache exists. The same pinned fixture gave
+            # `1 uncovered` under an ordinary prefix and `2 uncovered` under `/`
+            # -- a COVERED part read uncovered, which is the stale import
+            # HORUS's #817 fix exists to close, back again by another door.
+            #
+            # So the location is kept, and the deletion is made safe by naming
+            # what it removes rather than by guessing which directories are
+            # disposable: bytecode suffixes only, and never the subject itself.
+            # Those two are below and they are what makes this line sound.
+            caches.append((root / rel).resolve())
         # Only bytecode, and never the subject. The glob used to be `<stem>.*`,
         # which is every file sharing the subject's stem -- the source itself,
         # a `.json` fixture beside it, a `.md` note. Deleting a file this tool
