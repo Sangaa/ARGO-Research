@@ -26,11 +26,34 @@ echo
 echo "=== ARM 2: an unmeasurable landing state must be UNVERIFIED, not promoted=0 ==="
 echo "  baseline is fixD, the same shape with a READABLE landing state:"
 expect "baseline fixD corrprobe" 0 python3 -I corrprobe.py "$HERE/fixD" plain.json
-git -C fixE show "$(git -C fixE log --first-parent --format='%H %s' | grep 'merge pr1' | cut -d' ' -f1):plain.json" \
-  | python3 -I -c "import json,sys
-try: json.load(sys.stdin); print('  !! MUTATION INERT - landing JSON parses'); sys.exit(1)
-except json.JSONDecodeError: print('  mutation live: fixE landing JSON unparseable')" || BAD=$((BAD+1))
+# Arm 2's mutation must be CONFIRMED by successful setup, not by a failure that looks like it.
+# If the commit or the blob cannot be retrieved, git show fails, python gets empty input and
+# raises JSONDecodeError - which the first version read as "the malformed-JSON mutation is live".
+# Codex reproduced that by swapping fixE for an empty repository and still getting ALL_ARMS_FIRED
+# (#856 comment 5037280783, correct). Each setup step is now checked on its own.
+check_arm2_setup(){ # $1 = fixture dir; prints OK/FAIL, returns nonzero on any setup failure
+  local d=$1 sha blob
+  sha=$(git -C "$d" log --first-parent --format='%H %s' main 2>/dev/null | awk '/merge pr1$/{print $1; exit}')
+  if [ -z "$sha" ]; then echo "  SETUP FAIL ($d): landing commit 'merge pr1' did not resolve"; return 1; fi
+  if ! git -C "$d" cat-file -e "$sha:plain.json" 2>/dev/null; then
+    echo "  SETUP FAIL ($d): blob $sha:plain.json could not be retrieved"; return 1; fi
+  blob=$(git -C "$d" show "$sha:plain.json" 2>/dev/null)
+  if [ -z "$blob" ]; then echo "  SETUP FAIL ($d): landing blob retrieved but EMPTY"; return 1; fi
+  if printf '%s' "$blob" | python3 -I -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then
+    echo "  MUTATION INERT ($d): landing JSON parses; arm not scored"; return 1; fi
+  echo "  setup OK ($d): landing commit ${sha:0:7} resolved, blob retrieved, non-empty, unparseable"
+  return 0
+}
+if ! check_arm2_setup fixE; then BAD=$((BAD+1)); else
 expect "fixE corrprobe must exit 1" 1 python3 -I corrprobe.py "$HERE/fixE" plain.json
+fi
+echo
+echo "=== ARM 4: the setup check above must itself reject a fixture that was never built ==="
+echo "  (Codex's reproduction: an EMPTY repository in place of fixE used to score as ALL_ARMS_FIRED)"
+rm -rf .arm4 && mkdir .arm4 && git init -q -b main .arm4
+if check_arm2_setup .arm4; then echo "  FAIL arm 4: an empty repository passed the setup check"; BAD=$((BAD+1));
+else echo "  OK   arm 4: the empty repository was rejected before any arm was scored"; fi
+rm -rf .arm4
 echo
 echo "=== ARM 3: the replay must return nonzero when any cell measured nothing ==="
 rm -rf .arm3 && mkdir .arm3 && cp build_fixtures.sh replay.sh ruleprobe.py corrprobe.py .arm3/

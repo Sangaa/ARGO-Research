@@ -20,8 +20,15 @@ ARM 1  a queried path absent at main must be UNVERIFIED, not a number.
        baseline fixB ruleprobe exit 0; mutation (path removed, absence confirmed with cat-file -e)
        -> ruleprobe exit 1, corrprobe exit 1.
 ARM 2  an unmeasurable landing state must be UNVERIFIED, not promoted=0.
-       baseline fixD corrprobe exit 0 (same shape, readable landing); fixE carries the mutation IN
-       its landing commit, confirmed unparseable -> corrprobe exit 1.
+       baseline fixD corrprobe exit 0 (same shape, readable landing); then fixE's setup is checked
+       STEP BY STEP - landing commit resolves, blob retrievable, blob non-empty, blob unparseable -
+       and only then is the arm scored: corrprobe exit 1.
+ARM 4  the setup check of arm 2 must itself reject a fixture that was never built.
+       An EMPTY git repository in place of fixE is rejected at the first step. This arm exists
+       because the earlier version read ANY git failure as proof the mutation was live: a failed
+       'git show' fed empty input to python, the JSONDecodeError looked like malformed JSON, and
+       Codex scored CONTROLS=ALL_ARMS_FIRED against an empty repository (#856 comment 5037280783,
+       correct). That is the inert-mutation trap occurring INSIDE the control written to catch it.
 ARM 3  the replay must return nonzero when any cell measured nothing.
        baseline replay exit 0; fixE substituted where replay queries -> exit 2, failed_cells=1.
 Last run: CONTROLS=ALL_ARMS_FIRED failed=0.
@@ -35,10 +42,14 @@ TWO ARMS THAT WERE INERT FIRST, kept because their passes proved nothing:
 ================================================================
 DETERMINISM - see DETERMINISM_RUNS.txt, one signature per run
 ================================================================
-The signature covers, for ALL FIVE fixtures: the --first-parent follow cells, rename detection,
+The signature covers, for ALL FIVE fixtures: the --first-parent follow history in BOTH directions
+(reversed AND newest-first), plus fixA's --follow history in both directions, rename detection,
 ruleprobe's three rules with its exit status, and corrprobe's landing status, promoted value and
 old-algorithm skip count with ITS exit status. An earlier version ran only ruleprobe on fixC and
-omitted fixB and fixD while the addendum claimed "all claim-bearing cells" - that gap is closed.
+omitted fixB and fixD while the addendum claimed "all claim-bearing cells". A later version then
+dropped the newest-first history altogether, although the review's P2 (fixA) and P4 (fixC) are
+claims about exactly that direction (#856 comment 5037280776, correct). Both directions are now
+recorded for every fixture, so the coverage claim and the script finally agree.
 
 Two normalisations, both stated so nobody mistakes them for data: the per-run temporary directory
 and commit SHAs are replaced in the signature. SHAs MUST differ in the unpinned arm (different
@@ -48,7 +59,7 @@ distinct fixture HEAD sets per arm. Finding that out required looking at WHY run
 than counting that they did - the first widened signature reported 12 distinct results from a
 difference that was only a /tmp path.
 
-Deposited run, N=14 per arm (28 rebuilds):
+Deposited run, N=14 per arm (28 rebuilds), signature covering both history directions:
   CLAIM-BEARING cells      1 distinct signature across ALL 28 runs, pinned and unpinned alike.
   pinned arm               14 of 14 identical, and 1 distinct HEAD set: byte-identical commits.
   unpinned arm             14 distinct HEAD sets, and the sensitive cells split 7 / 7.

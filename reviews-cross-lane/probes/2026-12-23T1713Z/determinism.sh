@@ -25,10 +25,12 @@ run_arm(){ # $1 = pinned|unpinned
     S="UNPINNED_SENSITIVE: fixC_follow_rev=[$(git -C "$d/fixC" log --follow --reverse --format=%s -- new.json | tr '\n' ',')]"
     S="$S fixC_follow_new=[$(git -C "$d/fixC" log --follow --format=%s -- new.json | tr '\n' ',')]"
     S="$S || CLAIM-BEARING:"
-    S="$S fixA=[$(git -C "$d/fixA" log --follow --reverse --format=%s -- new.txt | tr '\n' ',')]"
+    S="$S fixA(rev=[$(git -C "$d/fixA" log --follow --reverse --format=%s -- new.txt | tr '\n' ',')]"
+    S="$S new=[$(git -C "$d/fixA" log --follow --format=%s -- new.txt | tr '\n' ',')])"
     for f in fixB fixC fixD fixE; do
       p=new.json; [ "$f" = fixD ] && p=plain.json; [ "$f" = fixE ] && p=plain.json
       S="$S $f(fp_rev=[$(git -C "$d/$f" log --first-parent --follow --reverse --format=%s -- "$p" | tr '\n' ',')]"
+      S="$S fp_new=[$(git -C "$d/$f" log --first-parent --follow --format=%s -- "$p" | tr '\n' ',')]"
       S="$S rename=$(git -C "$d/$f" diff -M --name-status HEAD~1 HEAD | head -1 | cut -f1)"
       ( cd "$d" && python3 -I ruleprobe.py "$d/$f" "$p" >/tmp/.det.r 2>&1 ); rc=$?
       S="$S rules_rc=$rc rules=[$(awk '{print $NF}' /tmp/.det.r | tr '\n' ',')]"
