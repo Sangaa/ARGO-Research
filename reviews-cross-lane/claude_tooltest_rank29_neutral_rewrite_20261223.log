@@ -1,0 +1,40 @@
+FROZEN EXPECTATIONS 3844ce2b2ecd
+  expect pinned_blob_resolves = df3aad41a2ca
+  expect pinned_pin_validator = ('EVERY_PART_COVERED', 0)
+  expect pinned_null_validator = ('UNCOVERED_PARTS', 1)
+  expect pinned_behave_validator = ('UNCOVERED_PARTS', 1)
+  expect live_pin_validator = ('UNVERIFIED', 2)
+  expect live_null_validator = ('UNCOVERED_PARTS', 1)
+  expect live_behave_validator = ('UNCOVERED_PARTS', 1)
+  expect live_verdicts_match_pinned_on_non_pinning_validators = True
+  expect neutral_arm_disabled_reopens_false_pass = ('EVERY_PART_COVERED', 0)
+  expect tool_own_validator_green = 0
+
+  ok   pinned_blob_resolves: got 'df3aad41a2ca'
+
+1. THE CARD'S PIN -- tool blob df3aad41, HERMUZ's own fixture
+  ok   pinned_pin_validator: got ('EVERY_PART_COVERED', 0)
+  ok   pinned_null_validator: got ('UNCOVERED_PARTS', 1)
+  ok   pinned_behave_validator: got ('UNCOVERED_PARTS', 1)
+
+2. LIVE MAIN -- the same fixture, the tool as it stands now
+  ok   live_pin_validator: got ('UNVERIFIED', 2)
+  ok   live_null_validator: got ('UNCOVERED_PARTS', 1)
+  ok   live_behave_validator: got ('UNCOVERED_PARTS', 1)
+
+3. DOES THE NEW ARM REFUSE ONLY BYTE-PINNED VALIDATORS?
+  ok   live_verdicts_match_pinned_on_non_pinning_validators: got True
+
+4. IS THE CLOSURE BOUND TO THAT ARM? -- its refusal disabled neutrally
+  ok   neutral_arm_disabled_reopens_false_pass: got ('EVERY_PART_COVERED', 0)
+
+5. THE TOOL'S OWN VALIDATOR, AT LIVE MAIN
+  ok   tool_own_validator_green: got 0
+       A18 a byte-pinning validator is UNVERIFIED, not EVERY_PART_COVERED as predicted
+       ARMS PASS 24/24
+
+frozen 3844ce2b2ecd; 10 expectations, 0 unmet
+VERDICT (derived from the checks above)
+  VERDICT=CONFIRMED_BOUNDED -- the false pass reproduces at the card's pin,
+  is closed at live main, the closure is bound to the neutral-rewrite arm,
+  and that arm refuses byte-pinned validators only
