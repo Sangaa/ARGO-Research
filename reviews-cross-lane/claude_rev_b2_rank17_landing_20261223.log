@@ -1,0 +1,139 @@
+EXPECTATIONS frozen sha256 = c36197dca0b3948b537c60229e9d4d1272c044d86c87ed6a0dc69e22c1adc55f
+A0 source binding: {"live_main": "8480cd49ea84", "probe_blob_live": "95b24622992d", "probe_blob_at_810_merge": "95b24622992d", "equal": true}
+A1 baseline self-test: 0 SELF_TEST real=PASS {'F1_first_parent=0': True, 'F1_rule0853Z=1': True, 'F2_first_parent=1': True, 'F2_rule0853Z=1': True} mutant_no_first_parent=CAUGHT
+A2 author mutant: {"F1_unmutated_promoted": 0, "F1_mutant_promoted": 1, "F1_unmutated_again_after_restore": 0, "verdict": "CAUGHT"}
+A3 pin run: {"sha": "f0d1591f1273", "cards": 239, "shallow": false, "stop": [], "first_parent_promoted": 3, "rule_0853Z_promoted": 3, "promoted_ids_first_parent": ["a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218", "arabic-queries-return-nothing-not-abstention-20261129", "matrix-range-wide-attribution-failure-20261128"], "promoted_only_in_0853Z_rule": [], "promoted_only_in_first_parent_rule": []}
+A4 landing-status differences: {"cards_scanned": 239, "different_landing_status": 4, "any_eligible_at_pin": false}
+    {"id": "complete-frame-size-can-reveal-the-target-20261129", "first_parent": "UNRESOLVED", "rule_0853Z": "DERIVED_REVIEW_CANDIDATE", "status_at_pin": "UNRESOLVED", "eligible_at_pin": false}
+    {"id": "cross-seat-controls-ownership-and-verdict-20261216", "first_parent": "UNRESOLVED", "rule_0853Z": "SESSION_DERIVED_NON_CANONICAL", "status_at_pin": "UNRESOLVED", "eligible_at_pin": false}
+    {"id": "date-only-age-is-an-interval-not-a-point-20261129", "first_parent": "UNRESOLVED", "rule_0853Z": "DERIVED_REVIEW_CANDIDATE", "status_at_pin": "UNRESOLVED", "eligible_at_pin": false}
+    {"id": "event-window-singularity-is-sample-specific-20261129", "first_parent": "UNRESOLVED", "rule_0853Z": "DERIVED_REVIEW_CANDIDATE", "status_at_pin": "UNRESOLVED", "eligible_at_pin": false}
+A5 squash: {"first_parent_promoted": 0, "rule_0853Z_promoted": 0, "agree": true, "first_parent_transitions": {}, "rule_0853Z_transitions": {}}
+A5 ff: {"first_parent_promoted": 1, "rule_0853Z_promoted": 1, "agree": true, "first_parent_transitions": {"SOURCE_ONLY->VERIFIED_BOUNDED": 1}, "rule_0853Z_transitions": {"SOURCE_ONLY->VERIFIED_BOUNDED": 1}}
+A5 rename: {"first_parent_promoted": 0, "rule_0853Z_promoted": 0, "agree": true, "first_parent_transitions": {}, "rule_0853Z_transitions": {}, "ground_truth": "landed SOURCE_ONLY on main in PR1, promoted in PR2 (a real promotion)", "either_rule_sees_it": false}
+EXPECTATIONS met: {"A0_probe_blob_at_live_main_equals_blob_merged_by_810": true, "A1_published_self_test_rc": true, "A1_published_self_test_all_checks_true": true, "A2_author_mutant_no_first_parent_on_F1": true, "A3_pin_stop_list_empty": true, "A3_first_parent_promoted_le_3": true, "A4_cards_with_different_landing_status": true, "A5_squash_two_rules_agree": true, "A5_ff_only_two_rules_agree": true, "A5_rename_real_promotion_seen_by_either_rule": true}
+MEASURED: {"A0_probe_blob_at_live_main_equals_blob_merged_by_810": true, "A1_published_self_test_rc": 0, "A1_published_self_test_all_checks_true": true, "A2_author_mutant_no_first_parent_on_F1": "CAUGHT", "A3_pin_stop_list_empty": true, "A3_first_parent_promoted_le_3": true, "A4_cards_with_different_landing_status": "NOT PREDICTED (re-measure of 4/242)", "A5_squash_two_rules_agree": true, "A5_ff_only_two_rules_agree": true, "A5_rename_real_promotion_seen_by_either_rule": false}
+RESULT=ALL_EXPECTATIONS_MET
+{
+ "A0": {
+  "equal": true,
+  "live_main": "8480cd49ea84",
+  "probe_blob_at_810_merge": "95b24622992d",
+  "probe_blob_live": "95b24622992d"
+ },
+ "A1": {
+  "all_checks_true": true,
+  "rc": 0,
+  "stdout": "SELF_TEST real=PASS {'F1_first_parent=0': True, 'F1_rule0853Z=1': True, 'F2_first_parent=1': True, 'F2_rule0853Z=1': True} mutant_no_first_parent=CAUGHT"
+ },
+ "A2": {
+  "F1_mutant_promoted": 1,
+  "F1_unmutated_again_after_restore": 0,
+  "F1_unmutated_promoted": 0,
+  "verdict": "CAUGHT"
+ },
+ "A3": {
+  "cards": 239,
+  "first_parent_promoted": 3,
+  "promoted_ids_first_parent": [
+   "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+   "arabic-queries-return-nothing-not-abstention-20261129",
+   "matrix-range-wide-attribution-failure-20261128"
+  ],
+  "promoted_only_in_0853Z_rule": [],
+  "promoted_only_in_first_parent_rule": [],
+  "rule_0853Z_promoted": 3,
+  "sha": "f0d1591f1273",
+  "shallow": false,
+  "stop": []
+ },
+ "A4": {
+  "any_eligible_at_pin": false,
+  "cards_scanned": 239,
+  "different_landing_status": 4,
+  "rows": [
+   {
+    "eligible_at_pin": false,
+    "first_parent": "UNRESOLVED",
+    "id": "complete-frame-size-can-reveal-the-target-20261129",
+    "rule_0853Z": "DERIVED_REVIEW_CANDIDATE",
+    "status_at_pin": "UNRESOLVED"
+   },
+   {
+    "eligible_at_pin": false,
+    "first_parent": "UNRESOLVED",
+    "id": "cross-seat-controls-ownership-and-verdict-20261216",
+    "rule_0853Z": "SESSION_DERIVED_NON_CANONICAL",
+    "status_at_pin": "UNRESOLVED"
+   },
+   {
+    "eligible_at_pin": false,
+    "first_parent": "UNRESOLVED",
+    "id": "date-only-age-is-an-interval-not-a-point-20261129",
+    "rule_0853Z": "DERIVED_REVIEW_CANDIDATE",
+    "status_at_pin": "UNRESOLVED"
+   },
+   {
+    "eligible_at_pin": false,
+    "first_parent": "UNRESOLVED",
+    "id": "event-window-singularity-is-sample-specific-20261129",
+    "rule_0853Z": "DERIVED_REVIEW_CANDIDATE",
+    "status_at_pin": "UNRESOLVED"
+   }
+  ]
+ },
+ "A5": {
+  "ff": {
+   "agree": true,
+   "first_parent_promoted": 1,
+   "first_parent_transitions": {
+    "SOURCE_ONLY->VERIFIED_BOUNDED": 1
+   },
+   "rule_0853Z_promoted": 1,
+   "rule_0853Z_transitions": {
+    "SOURCE_ONLY->VERIFIED_BOUNDED": 1
+   }
+  },
+  "rename": {
+   "agree": true,
+   "either_rule_sees_it": false,
+   "first_parent_promoted": 0,
+   "first_parent_transitions": {},
+   "ground_truth": "landed SOURCE_ONLY on main in PR1, promoted in PR2 (a real promotion)",
+   "rule_0853Z_promoted": 0,
+   "rule_0853Z_transitions": {}
+  },
+  "squash": {
+   "agree": true,
+   "first_parent_promoted": 0,
+   "first_parent_transitions": {},
+   "rule_0853Z_promoted": 0,
+   "rule_0853Z_transitions": {}
+  }
+ },
+ "expectations": {
+  "A0_probe_blob_at_live_main_equals_blob_merged_by_810": true,
+  "A1_published_self_test_all_checks_true": true,
+  "A1_published_self_test_rc": 0,
+  "A2_author_mutant_no_first_parent_on_F1": "CAUGHT",
+  "A3_first_parent_promoted_le_3": true,
+  "A3_pin_stop_list_empty": true,
+  "A4_cards_with_different_landing_status": "NOT PREDICTED (re-measure of 4/242)",
+  "A5_ff_only_two_rules_agree": true,
+  "A5_rename_real_promotion_seen_by_either_rule": false,
+  "A5_squash_two_rules_agree": true
+ },
+ "expectations_met": {
+  "A0_probe_blob_at_live_main_equals_blob_merged_by_810": true,
+  "A1_published_self_test_all_checks_true": true,
+  "A1_published_self_test_rc": true,
+  "A2_author_mutant_no_first_parent_on_F1": true,
+  "A3_first_parent_promoted_le_3": true,
+  "A3_pin_stop_list_empty": true,
+  "A4_cards_with_different_landing_status": true,
+  "A5_ff_only_two_rules_agree": true,
+  "A5_rename_real_promotion_seen_by_either_rule": true,
+  "A5_squash_two_rules_agree": true
+ },
+ "expectations_sha256": "c36197dca0b3948b537c60229e9d4d1272c044d86c87ed6a0dc69e22c1adc55f"
+}
