@@ -1,0 +1,16 @@
+BASELINE SELFTEST=ALL_PASS: True exit 0
+A4 checks (8):
+   - no comment body in the log
+   - edited-in #931 comment not counted
+   - edited-in CLAUDE marker not counted
+   - a whole marker record is printed
+   - the numerator is window- and prefix-bound
+   - the rate divides that bound numerator
+   - the per-seat row counts the non-hermuz merge
+   - the window total and its first merge are bound
+
+M8    turned FALSE: ['edited-in #931 comment not counted', 'edited-in CLAUDE marker not counted', 'the numerator is window- and prefix-bound', 'the rate divides that bound numerator', 'the window total and its first merge are bound']
+M9    turned FALSE: ['the numerator is window- and prefix-bound', 'the rate divides that bound numerator', 'the window total and its first merge are bound']
+M10   turned FALSE: ['the numerator is window- and prefix-bound', 'the rate divides that bound numerator']
+M11   turned FALSE: ['the numerator is window- and prefix-bound', 'the rate divides that bound numerator', 'the window total and its first merge are bound']
+M12   turned FALSE: ['the per-seat row counts the non-hermuz merge']

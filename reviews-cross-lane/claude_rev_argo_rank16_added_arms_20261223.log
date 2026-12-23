@@ -1,0 +1,13 @@
+== blob bb5d2f42 (ARGO's fixed tool) ==
+tool blob bb5d2f425b42
+P_while_break_control      printed_under_MISMATCH=True  printed_under_MATCH=True  label=PRINTED_DIGEST_UNCOMPARED
+W_working_gate             printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_WITH_DIGEST
+ARGO1_os_exit_zero         printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_WITH_DIGEST
+ARGO2_return_in_function   printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_DIGEST_UNCOMPARED
+
+== Research main 23a9472, tool blob f34f00eb ==
+tool blob f34f00eb6ceb
+P_while_break_control      printed_under_MISMATCH=True  printed_under_MATCH=True  label=PRINTED_DIGEST_UNCOMPARED
+W_working_gate             printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_WITH_DIGEST
+ARGO1_os_exit_zero         printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_WITH_DIGEST
+ARGO2_return_in_function   printed_under_MISMATCH=False printed_under_MATCH=True  label=PRINTED_DIGEST_UNCOMPARED

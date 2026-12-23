@@ -1,0 +1,17 @@
+== old tool, blob bd206b37 (what MAAT and HERMUZ both reran) ==
+tool blob   bd206b374c93
+shape       NO PIN -- the subject arm and nothing else
+
+maat_t1_text_read          arm label=REFUSED_BY_EXCEPTION   RESULT=CHECKED over the 1 arm(s) run. exit 0
+maat_t2_text_read_guarded  arm label=REFUSED                RESULT=CHECKED over the 1 arm(s) run. exit 0
+maat_t3_errors_replace     arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
+maat_t4_binary_read        arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
+
+== repaired tool, blob f088e8d1, at Research c474a826 ==
+tool blob   f088e8d1976e
+shape       NO PIN -- the subject arm and nothing else
+
+maat_t1_text_read          arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
+maat_t2_text_read_guarded  arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
+maat_t3_errors_replace     arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
+maat_t4_binary_read        arm label=IDENTITY_UNCHECKED     RESULT=DEFECT      exit 1
