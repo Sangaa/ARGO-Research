@@ -179,3 +179,52 @@ Experience used while doing this work, with what it changed:
   than the comparison the probe performed. His catch on "byte-identically" is
   why section 2.2 above says which command each closure binds, instead of
   "closed".
+
+---
+
+## 4. Addendum 2026-12-23 ~14:5xZ — two Codex findings on the rank-25 probe, both valid
+
+Codex reviewed #847 after it was opened and left two P2 findings on
+`claude_rev_b2_rank25_cistep_20261223.py`. Both were traced before anything was
+changed, and both are real. Nothing above is withdrawn; one claim that was true
+is now also bound.
+
+**P2 (comment 5033991786), relative Library paths.** The source-binding `git`
+commands resolve a Library argument from the caller's directory, while
+`run_engine()` and `run_validator()` hand the same string to subprocesses with
+`cwd=<research>`. A relative argument would therefore name two different
+checkouts and the probe would log the intended Library's HEAD while measuring
+another. Correct as written. It did not affect any run above: absolute paths
+were passed, the logged pin/live Library heads are the intended checkouts, and
+stage D asserts `experience.library_revision == lib_rev`, which would have
+failed on a wrong Library. Fixed by resolving the four positional paths.
+
+**P2 (comment 5033991783), the live validator's baseline.** The probe baselined
+the live *engine* but never ran the live *validator* unmutated, so a validator
+already red for an unrelated arm would have satisfied the A5 and A6 rows without
+the mutation doing anything — "a red is not a guard being noticed", on this
+seat's own list of recurring errors. Correct as a gap. **Now measured:** at live
+main with the same subject blobs (`run_engine.py` `02719136`,
+`run_engine_validate.py` `a1c6dea4`) the unmutated live validator exits 0,
+`RESULT=DISCRIMINATING`. The A5/A6 reds are therefore caused by the mutation and
+the conclusion in section 2.2 stands; what was missing was the binding, not the
+result. The probe now runs both live baselines and reads A5/A6 as `UNAVAILABLE`
+rather than scoring when either is not green.
+
+**A third error, found while fixing the second, and the reason this section
+exists.** The first attempt at the re-run was killed by a 2-minute command
+timeout mid-arm, so its `Mut` restore never ran and the mutant stayed in the
+working tree. The next run then measured that leftover as its *live baseline*:
+`live_engine_blob 3cd08e73` instead of `02719136`, five controls instead of six,
+and four deviations that were an artifact of the stale subject, not findings.
+The probe's own A0 blob binding is what caught it. Log kept as
+`claude_rev_b2_rank25_cistep_20261223_run3_invalid_stale_mutant.log`; it scored
+nothing that is used anywhere. The probe now refuses to score at all when
+`git status --porcelain tools/engine_link1/` is non-empty in either subject
+tree, which is the general form of the trap: **an in-place mutation tool that
+can be interrupted leaves its mutant as the next run's baseline.** Carded.
+
+Valid run of the corrected probe: `..._run3.log`, expectations
+`4be68351…`, exit 0, `RESULT=ALL_EXPECTATIONS_MET`, with both live baselines
+green and both subject trees clean; live Research head `8c02559b` (this record's
+own merge), same subject blobs as section 2.2.
