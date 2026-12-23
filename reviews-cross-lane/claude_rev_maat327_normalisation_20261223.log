@@ -1,0 +1,42 @@
+FROZEN EXPECTATIONS 2d202390657b
+  expect research_pin = 4e755ea6189d
+  expect r11_blob = ed1e55f85b38
+  expect search_py_blob = 6aa4603cfb5f
+  expect raw_codepoint_files_arabic_term = 0
+  expect normalised_files_arabic_term = 1
+  expect file_found_only_after_normalisation = cross-lane-evidence-warrants/R04_CLAIM_LEVEL_CROSS_LANE_AUDIT_2026-11-29.md
+  expect control_seven_camel_research_count = 11
+  expect control_two_questions_present_in_research = True
+  expect mutant_seven_camel_research_count = 10
+  expect mutant_two_questions_absent_from_both = True
+
+  ok   research_pin: got '4e755ea6189d'
+  ok   r11_blob: got 'ed1e55f85b38'
+  ok   search_py_blob: got '6aa4603cfb5f'
+
+1. THE INSTANCE, on 2307 files of ARGO-Research at 4e755ea6189d
+  ok   raw_codepoint_files_arabic_term: got 0
+  ok   normalised_files_arabic_term: got 1
+  ok   file_found_only_after_normalisation: got 'cross-lane-evidence-warrants/R04_CLAIM_LEVEL_CROSS_LANE_AUDIT_2026-11-29.md'
+       for comparison, English 'seven-camel'/'seven camel': 11 files -- so the question-level 11 is carried by the English terms, and the
+       diacritic accounts for exactly one file
+
+2. CONTROL -- unmutated R11 copy, same layout
+       البصيرة والنظر: research 1, library 0 -- RESEARCH ONLY -- the engine never opens that repo
+       لبن الإبل والماعز: research 2, library 0 -- RESEARCH ONLY -- the engine never opens that repo
+       الجمال السبعة: research 11, library 3 -- in both
+  ok   control_seven_camel_research_count: got 11
+  ok   control_two_questions_present_in_research: got True
+
+3. MUTANT -- normalize_ar body neutralised (early `return s`)
+       البصيرة والنظر: research 0, library 0 -- absent from both -- a real absence
+       لبن الإبل والماعز: research 0, library 0 -- absent from both -- a real absence
+       الجمال السبعة: research 10, library 2 -- in both
+  ok   mutant_seven_camel_research_count: got 10
+  ok   mutant_two_questions_absent_from_both: got True
+
+frozen 2d202390657b; 10 expectations, 0 unmet
+VERDICT (derived from the checks above)
+  REVIEW=CONFIRMED -- the defective probe manufactures absence, which is
+  the card's claim; the 0->11 headline is the question's term set, and the
+  diacritic itself accounts for one file

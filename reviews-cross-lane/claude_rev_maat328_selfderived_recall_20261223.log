@@ -1,0 +1,35 @@
+FROZEN EXPECTATIONS 6cb672c92cda
+  expect search_py_blob = 6aa4603cfb5f
+  expect r02_blob = 55c9060e20cb
+  expect r02_exit = 0
+  expect r02_prints_PASS = True
+  expect sound_self_derived_title_recall_is_total = True
+  expect mutant_self_derived_title_recall_is_total = True
+  expect sound_arabic_known_positive_hits_gt_0 = True
+  expect mutant_arabic_known_positive_hits = 0
+
+  ok   search_py_blob: got '6aa4603cfb5f'
+  ok   r02_blob: got '55c9060e20cb'
+
+1. THE TEST THE CARD'S CERTIFICATE NAMES
+  ok   r02_exit: got 0
+  ok   r02_prints_PASS: got True
+
+2. SOUND ENGINE -- unmutated copy, cards/ beside tools/ as the module expects
+       {'cards': 259, 'hit': 259, 'queries': {'تطبيع التشكيل': 1, 'الجمال السبعة': 2}}
+  ok   sound_self_derived_title_recall_is_total: got True
+  ok   sound_arabic_known_positive_hits_gt_0: got True
+
+3. MUTANT ENGINE -- tokens() drops every token containing an Arabic letter
+       {'cards': 259, 'hit': 259, 'queries': {'تطبيع التشكيل': 0, 'الجمال السبعة': 0}}
+  ok   mutant_self_derived_title_recall_is_total: got True
+
+4. CONTROL -- the Arabic known-positive queries, written here, not card titles
+  ok   mutant_arabic_known_positive_hits: got 0
+
+corpus size is part of the number: 259 cards at Library main 73761c79aca4
+frozen 6cb672c92cda; 8 expectations, 0 unmet
+VERDICT (derived from the checks above)
+  REVIEW=CONFIRMED -- an engine blind to Arabic scores the same perfect
+  self-derived recall as the sound one, while a query not taken from a
+  card title separates them. The card's claim is the measurement.

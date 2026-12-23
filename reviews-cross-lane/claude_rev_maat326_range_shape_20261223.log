@@ -1,0 +1,38 @@
+FROZEN EXPECTATIONS c8bb9b99918e
+  expect repro_blob = 9acd8787d35d
+  expect checker_blob_live = c80631b39b2d
+  expect live_verdict = RANGE_SCOPING_CONFIRMED
+  expect live_exit = 0
+  expect control_copy_verdict = RANGE_SCOPING_CONFIRMED
+  expect control_copy_exit = 0
+  expect control_faults_equal_k_minus_1 = True
+  expect shape_mutant_still_faults = True
+  expect shape_mutant_faults_equal_k_minus_1 = False
+  expect shape_mutant_verdict = RANGE_SCOPING_NOT_REPRODUCED
+  expect shape_mutant_exit = 1
+
+  ok   repro_blob: got '9acd8787d35d'
+  ok   checker_blob_live: got 'c80631b39b2d'
+
+1. PUBLISHED REPRODUCTION AGAINST THE LIVE CHECKER, UNTOUCHED
+  ok   live_verdict: got 'RANGE_SCOPING_CONFIRMED'
+  ok   live_exit: got 0
+       faults by k: {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6}
+
+2. CONTROL -- unmutated copy, same layout, same repointed reproduction
+  ok   control_copy_verdict: got 'RANGE_SCOPING_CONFIRMED'
+  ok   control_copy_exit: got 0
+  ok   control_faults_equal_k_minus_1: got True
+       faults by k: {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6}
+
+3. SHAPE MUTANT -- still faults, but at most once whatever k is
+  ok   shape_mutant_still_faults: got True
+  ok   shape_mutant_faults_equal_k_minus_1: got False
+  ok   shape_mutant_verdict: got 'RANGE_SCOPING_NOT_REPRODUCED'
+  ok   shape_mutant_exit: got 1
+       faults by k: {1: 0, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1}
+
+frozen c8bb9b99918e; 11 expectations, 0 unmet
+VERDICT (derived from the checks above)
+  REVIEW=CONFIRMED -- the reproduction holds AND its verdict is bound to
+  the range-wide shape, not merely to the presence of a fault
