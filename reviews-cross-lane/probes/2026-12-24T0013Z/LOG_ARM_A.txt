@@ -1,0 +1,13 @@
+X1 FAIL OLD 'the a of is not an' -> n=0 scores=[]
+X2 FAIL OLD 'and the of to a in that it is not' -> n=0 scores=[]
+X3 FAIL OLD 'the xqzzy wobble flurb' -> n=0 scores=[]
+X4 PASS OLD 'xqzzy wobble flurb' -> n=0 scores=[]
+X5 PASS OLD 'music composition' -> n=0 scores=[]
+X6 FAIL OLD 'the music composition' -> n=0 scores=[]
+X7 FAIL OLD funcwords=[2, 2, 1] meaningful=[6, 2, 2]
+X8 PASS NEW 'the a of is not an' -> n=0
+X8 PASS NEW 'and the of to a in that it is not' -> n=0
+X8 PASS NEW 'the xqzzy wobble flurb' -> n=0
+X8 PASS NEW 'the music composition' -> n=0
+X9 PASS suite exit=0 tail='PASS -- expected fixes hold on the frozen fixture corpus; no checked invariant is violated.'
+RESULT SOME_FAIL

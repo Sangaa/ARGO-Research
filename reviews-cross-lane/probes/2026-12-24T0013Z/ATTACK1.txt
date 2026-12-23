@@ -1,0 +1,9 @@
+ATTACK 1: does --layers none reproduce the original engine EXACTLY?
+query                                                        OLD      NEW layers=none  same?
+the a of is not an                                   [13, 12, 7]          [13, 12, 7]  YES
+and the of to a in that it is not                   [18, 12, 12]         [18, 12, 12]  YES
+the a instead of is not an itself thing              [15, 13, 9]          [15, 13, 9]  YES
+measured a proxy instead of the thing itself         [11, 10, 8]          [11, 10, 8]  YES
+a music composition is not                             [8, 7, 3]            [8, 7, 3]  YES
+the المصادقة                                           [3, 3, 1]            [3, 3, 1]  YES
+المصادقة                                                      []                   []  YES

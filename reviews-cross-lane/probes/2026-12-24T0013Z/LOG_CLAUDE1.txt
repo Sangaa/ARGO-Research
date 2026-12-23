@@ -1,0 +1,13 @@
+X1 PASS OLD 'the a of is not an' -> n=3 scores=[13, 12, 7]
+X2 PASS OLD 'and the of to a in that it is not' -> n=3 scores=[18, 12, 12]
+X3 PASS OLD 'the xqzzy wobble flurb' -> n=3 scores=[3, 3, 1]
+X4 PASS OLD 'xqzzy wobble flurb' -> n=0 scores=[]
+X5 PASS OLD 'music composition' -> n=0 scores=[]
+X6 PASS OLD 'the music composition' -> n=3 scores=[3, 3, 1]
+X7 PASS OLD funcwords=[15, 13, 9] meaningful=[11, 10, 8]
+X8 PASS NEW 'the a of is not an' -> n=0
+X8 PASS NEW 'and the of to a in that it is not' -> n=0
+X8 PASS NEW 'the xqzzy wobble flurb' -> n=0
+X8 PASS NEW 'the music composition' -> n=0
+X9 PASS suite exit=0 tail='PASS -- expected fixes hold on the frozen fixture corpus; no checked invariant is violated.'
+RESULT ALL_HOLD

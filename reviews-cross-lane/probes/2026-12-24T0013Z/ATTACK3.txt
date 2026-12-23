@@ -1,0 +1,8 @@
+ATTACK 3: can ANY layer subset x corpus reproduce the card's four triples?
+  combinations tried: 96; exact reproductions: 0
+
+  per-query delta, fixture + layers=none (= the original engine):
+   card=[13, 11, 9]    measured=[13, 12, 7]    delta=[0, 1, -2]  'the a of is not an'
+   card=[17, 13, 10]   measured=[18, 12, 12]   delta=[1, -1, 2]  'and the of to a in that it is not'
+   card=[14, 11, 11]   measured=[15, 13, 9]    delta=[1, 2, -2]  'the a instead of is not an itself thing'
+   card=[10, 9, 8]     measured=[11, 10, 8]    delta=[1, 1, 0]  'measured a proxy instead of the thing it'
