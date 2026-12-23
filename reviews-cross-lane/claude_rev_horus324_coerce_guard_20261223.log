@@ -1,0 +1,55 @@
+FROZEN EXPECTATIONS cccb03536d2b
+  expect base_blob = cdecc16dcfc4
+  expect base_selfcheck_exit = 0
+  expect base_refuses_all_six_nonbools = True
+  expect base_records_true_and_false = [True, False]
+  expect base_check_FAIL_raises = True
+  expect mutant_imports = True
+  expect mutant_accepts_all_six_nonbools = True
+  expect mutant_check_FAIL_recorded_ok = True
+  expect mutant_verdict_of_that_checker = 0
+  expect mutant_selfcheck_exit = 1
+  expect mutant_selfcheck_names_accepted_values = 6
+
+BASELINE, unmutated copy, in its own layout
+  ok   base_blob: got 'cdecc16dcfc4'
+  ok   base_selfcheck_exit: got 0
+  ok   base_refuses_all_six_nonbools: got True
+  ok   base_records_true_and_false: got [True, False]
+  ok   base_check_FAIL_raises: got True
+
+MUTANT: refusal body disabled (condition kept, ` and False`), bool() coercion restored
+  ok   mutant_imports: got True
+  ok   mutant_accepts_all_six_nonbools: got True
+  ok   mutant_check_FAIL_recorded_ok: got True
+  ok   mutant_verdict_of_that_checker: got 0
+  ok   mutant_selfcheck_exit: got 1
+  ok   mutant_selfcheck_names_accepted_values: got 6
+
+frozen cccb03536d2b; 11 expectations, 0 unmet
+VERDICT (derived from the checks above)
+  REVIEW=CONFIRMED -- HORUS's scope line holds clause by clause
+=== FALSIFIER: point the probe at a tree whose tools/ is not the subject ===
+FROZEN EXPECTATIONS cccb03536d2b
+  expect base_blob = cdecc16dcfc4
+  expect base_selfcheck_exit = 0
+  expect base_refuses_all_six_nonbools = True
+  expect base_records_true_and_false = [True, False]
+  expect base_check_FAIL_raises = True
+  expect mutant_imports = True
+  expect mutant_accepts_all_six_nonbools = True
+  expect mutant_check_FAIL_recorded_ok = True
+  expect mutant_verdict_of_that_checker = 0
+  expect mutant_selfcheck_exit = 1
+  expect mutant_selfcheck_names_accepted_values = 6
+
+BASELINE, unmutated copy, in its own layout
+  FAIL base_blob: got '' want 'cdecc16dcfc4'
+  FAIL base_selfcheck_exit: got 2 want 0
+  FAIL base_refuses_all_six_nonbools: got False want True
+  FAIL base_records_true_and_false: got None want [True, False]
+  FAIL base_check_FAIL_raises: got None want True
+
+BASELINE DID NOT REPRODUCE -- refusing to score the mutant.
+UNVERIFIED
+falsifier exit=2
