@@ -1,7 +1,9 @@
 """Offline unit check of run_e9.gate_admits for E9 attempt 3 (ARGO). python3 -I experience-r05-e9/test_gate.py -> exit 0.
 One line (or more) per outcome of PROTOCOL_ATTEMPT3.md. HERMUZ's probe tests the whole harness (the exits that obey
-the gate, card a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221); this tests the gate function, plus the
-two harness-level refusals a reused retrieval can trip (protocol blob, engine blobs) and the absent --card option.
+the gate, card a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221); this tests the gate function, the
+absent --card option, and that main() hands every phase absolute paths. A protocol-blob or engine-blob mismatch is
+tested here only through gate_admits: the harness's own earlier exits on the same fields are not exercised by this file
+(HERMUZ, #799: removing them leaves it green); his probe covers those.
 Attempt 2's version of this file is in git history (Research main e8bf0ec8)."""
 import json, subprocess, sys, tempfile
 from pathlib import Path
@@ -104,6 +106,15 @@ checks += [
 p = subprocess.run([sys.executable, "-I", str(HERE / "run_e9.py"), "retrieve", "--work", tempfile.mkdtemp(),
                     "--card", "some-card"], capture_output=True, text=True)
 checks.append(("outcome 1: --card is refused at the command line", p.returncode == 2 and "--card" in p.stderr, True))
+# Relative paths: main() must resolve them before dispatch, for retrieve and for harness.
+seen = []
+R.retrieve = lambda *a: seen.append(a)
+R.harness = lambda *a: seen.append(a)
+R.main(["retrieve", "--work", "rel-w", "--library", "rel-l"])
+R.main(["harness", "--work", "rel-w", "--retrieved", "rel-r", "--admission", "rel-a.json"])
+want_paths = [(Path.cwd().resolve() / "rel-w", Path.cwd().resolve() / "rel-l"),
+              (Path.cwd().resolve() / "rel-w", None, Path.cwd().resolve() / "rel-r", Path.cwd().resolve() / "rel-a.json")]
+checks.append(("relative paths reach retrieve and harness as absolute", seen == want_paths, True))
 bad = [n for n, got, want in checks if got != want]
 for n, got, want in checks:
     print("%-74s %s" % (n, "ok" if got == want else "BAD got=%s" % got))
