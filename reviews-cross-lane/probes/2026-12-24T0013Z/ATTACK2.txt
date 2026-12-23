@@ -1,0 +1,23 @@
+ATTACK 2: which corpus reproduces the CARD's published numbers?
+
+--- fixture_corpus_R01 (3)
+   the a of is not an                            card=[13, 11, 9]      got=[13, 12, 7]        no
+   and the of to a in that it is not             card=[17, 13, 10]     got=[18, 12, 12]       no
+   the a instead of is not an itself thing       card=[14, 11, 11]     got=[15, 13, 9]        no
+   measured a proxy instead of the thing itself  card=[10, 9, 8]       got=[11, 10, 8]        no
+   a music composition is not                    card=[8]              got=[8, 7, 3]          MATCH
+
+--- live @b61075c (8)
+   the a of is not an                            card=[13, 11, 9]      got=[12, 11, 10, 9]    no
+   and the of to a in that it is not             card=[17, 13, 10]     got=[18, 16, 14, 13]   no
+   the a instead of is not an itself thing       card=[14, 11, 11]     got=[13, 12, 11, 9]    no
+   measured a proxy instead of the thing itself  card=[10, 9, 8]       got=[10, 10, 8, 7]     no
+   a music composition is not                    card=[8]              got=[9, 8, 7, 5]       no
+
+--- live @41e726d (5)
+   the a of is not an                            card=[13, 11, 9]      got=[12, 11, 9, 7]     no
+   and the of to a in that it is not             card=[17, 13, 10]     got=[14, 10, 10, 9]    no
+   the a instead of is not an itself thing       card=[14, 11, 11]     got=[12, 11, 9, 7]     no
+   measured a proxy instead of the thing itself  card=[10, 9, 8]       got=[10, 8, 3, 3]      no
+   a music composition is not                    card=[8]              got=[8, 7, 5, 4]       MATCH
+
