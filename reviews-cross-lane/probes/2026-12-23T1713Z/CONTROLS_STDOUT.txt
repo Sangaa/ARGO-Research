@@ -19,9 +19,14 @@
        |   name there      = plain.json   (current path: plain.json)
        |   rename crossed  = NO
        |   correction read = SUCCEEDS  (the ONE read the correction performs)
-  mutation live: fixE landing JSON unparseable
+  setup OK (fixE): landing commit d30a1a9 resolved, blob retrieved, non-empty, unparseable
   OK   fixE corrprobe must exit 1 (exit 1 as required)
        | UNVERIFIED: the correction's own read failed at d30a1a9:plain.json (JSONDecodeError); the landing state was not measured, so no promoted value is reported for /tmp/claude-0/-home-claude/590fcf12-9153-58d4-ab21-6203368cc5f5/scratchpad/rev336/fixE
+
+=== ARM 4: the setup check above must itself reject a fixture that was never built ===
+  (Codex's reproduction: an EMPTY repository in place of fixE used to score as ALL_ARMS_FIRED)
+  SETUP FAIL (.arm4): landing commit 'merge pr1' did not resolve
+  OK   arm 4: the empty repository was rejected before any arm was scored
 
 === ARM 3: the replay must return nonzero when any cell measured nothing ===
   OK   baseline replay (exit 0 as required)
