@@ -1,0 +1,24 @@
+eligibility_routes.py git-blob 8bbbbcf92e3d13bbea3d40d7e96405d3e71fb343
+pool_v3.py git-blob b3a61ff9bdb582e844525c83891598094445d2a6
+run_e9.py git-blob 562a4e84fc1ff460ee560eb77342871ab3c2ac7c
+lock_count.py git-blob 332612f3e06bcb785e1783ba2ed07a472321bf72
+fixture T2, no self-reference            -> True (want True)
+fixture T2, names run_e9.py              -> False (want False)
+fixture T2, carries the runner QUERY     -> False (want False)
+fixture author-seat record only (T1)     -> False (want False)
+fixture author unparsed                  -> False (want False)
+mutant  drop_tier                        -> CAUGHT
+mutant  drop_selfref_re                  -> CAUGHT
+mutant  drop_query                       -> CAUGHT
+SELFTEST=PASS
+library HEAD 104fe4e73062c130fdfefd8da27a937808822d98
+cards 257 | T2 9 | engine_ok 9 | SEMER threshold 20 -> BELOW
+  OK    a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218
+  OK    a-crashed-mutant-is-not-a-caught-mutation-20261218
+  OK    a-digest-inside-a-comparison-is-not-a-digest-compared-20261221
+  OK    a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221
+  OK    a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218
+  OK    a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221
+  OK    a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222
+  OK    moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222
+  OK    reviewed-endpoint-identity-is-not-transition-identity-20261216

@@ -1,0 +1,22 @@
+subject   claude_patrol_rate_denominator_20261221.py
+worktree  fb9935d555d0
+python    3.13.18 linux
+
+== 1. CONTROL: the harness unchanged, nothing deleted ==
+control-before         RESULT=ALL_CAUGHT    12 caught, 0 not caught, 0 inert, of 12      exit 0
+
+== 2. the per-seat check deleted from A4, and only it ==
+the two lines occur exactly once: True (count 1)
+file text changed: True
+the weakened subject still compiles: True
+
+== 3. the same harness, all twelve mutants, check deleted ==
+check-deleted          RESULT=GAP           11 caught, 1 not caught, 0 inert, of 12      exit 1
+                         survivor: M12 [main]     the per-seat breakdown of section 1       -> SURVIVED
+
+== 4. restored, and the control re-run to prove the restore ==
+bytes restored: True
+control-after          RESULT=ALL_CAUGHT    12 caught, 0 not caught, 0 inert, of 12      exit 0
+
+RESULT=CONFIRMED  the per-seat check is not vacuous: deleting it leaves exactly one mutant uncaught and catches the other eleven
+SCOPE: one run of the harness per state, three states, this runtime only. CONFIRMED means this one deletion leaves one survivor -- NOT that the check is correct, NOT that the other seven checks are non-vacuous, and NOT that a second run agrees.
