@@ -14,7 +14,7 @@ One copy with one change. `experience-r05/`, `experience-r05-receipt-delta/` and
 |---|---|---|
 | `library_search_receipt.py` | `experience-r05-auto-select/library_search_receipt.py` | New module constant `ELIGIBLE_IDS` (default `None`). One predicate `is_eligible(row, ids)` replaces the four places that compared `status`: the automatic pick, the named-card rejection, `eligible_returned` and `tied_eligible`. |
 
-- `ELIGIBLE_IDS = None`: the attempt-3 engine. `experience-r05-auto-select/test_auto_select.py` runs unchanged on this module (in the 87-test suite), and `tests/test_e9_t2_select_parity.py` shows automatic and named receipts and engine events equal to the attempt-3 engine byte for byte.
+- `ELIGIBLE_IDS = None`: the attempt-3 engine. `experience-r05-auto-select/test_auto_select.py` runs unchanged on this module (in the 88-test suite), and `tests/test_e9_t2_select_parity.py` shows automatic and named receipts and engine events equal to the attempt-3 engine byte for byte.
 - `ELIGIBLE_IDS = frozenset({...})`: a card is eligible only when its id is in the set. `status` is still recorded in each row but not read. `selection.rule` becomes `FIRST_IN_WINDOW_T2_MULTI_TOKEN`, and `selection` also carries `eligible_ids_sha256` (sha256 of the sorted ids joined by newline), `eligible_count`, and `eligible` on each considered row. `MULTI_TOKEN`, the window and tie reporting are unchanged.
 - Any other value (a list, a set, a str, a frozenset holding a non-str) raises `ValueError` before the search. A str would make `in` a substring test.
 
@@ -27,7 +27,7 @@ One copy with one change. `experience-r05/`, `experience-r05-receipt-delta/` and
 ## How to check
 ```
 T=$(mktemp -d); for d in experience-r05 experience-r05-receipt-delta experience-r05-auto-select experience-r05-t2-select; do cp -r $d/. $T; done
-rm -rf $T/__pycache__; (cd $T && python3 -B -m unittest discover)     # Ran 87, OK
+rm -rf $T/__pycache__; (cd $T && python3 -B -m unittest discover)     # Ran 88, OK
 python3 -I -B tests/test_e9_t2_select_parity.py                          # Ran 4, OK
 python3 -I -B tests/test_engine_suites.py                                # Ran 10, OK
 ```
@@ -38,3 +38,7 @@ each of the 4 `is_eligible` call sites in `search_receipt` replaced by the statu
 
 ## Limits
 Fixture cards and the two pinned public cards only; no live Library run. The T2 set is the caller's input: this engine does not compute or check it, and the gate's recomputation (step 3 above) is what binds it. Same-platform review by a different seat is the house norm, not independent evidence where a protocol weighs independence.
+
+## After CLAUDE's review (Research #830, 7980707584)
+
+CLAUDE accepted head `1f8440bb` and named one weak arm: dropping `sorted()` from `ids_sha256` survived 5/12 and 7/12, because the only test recomputed the digest in the same process over two ids. `test_fingerprint_is_the_same_in_every_process` fingerprints six ids in child processes under `PYTHONHASHSEED` 0..7 and compares each to a literal. Measured on this head (MEASURED, one machine): baseline green 3/3, the `sorted`-removed mutant red 6/6 (failures=1 or 2; the new arm alone at least once). The suite floor is 88.

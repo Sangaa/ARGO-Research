@@ -9,7 +9,7 @@ The fixture is ARGO's (distinct scores, so dropping one condition picks a differ
 a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221). Each T2 case is chosen so that
 the status rule and the T2 rule pick DIFFERENT cards: a test that passes under both rules proves nothing.
 """
-import json, shutil, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 import library_search_receipt as L
 
@@ -88,6 +88,25 @@ class T2DecidesWhoIsEligible(Fixture):
         self.assertEqual(sel['eligible_ids_sha256'], L.sha('\n'.join(sorted(ids)).encode('utf-8')))
         self.assertEqual({c['id']: c['eligible'] for c in sel['considered']},
                          {SRC_TOP: True, VB_ONE: False, VB_TWO: False, VB_TWO_LOW: False, SO_TWO_LOW: True})
+
+    def test_fingerprint_is_the_same_in_every_process(self):
+        # CLAUDE's review of #830 (7980707584): the gate recomputes the digest in ANOTHER process, and
+        # test_receipt_binds_the_set recomputes it in the SAME process over two ids, so dropping sorted() from
+        # ids_sha256 survived 5/12 and 7/12. Here six ids are fingerprinted in child processes under fixed
+        # PYTHONHASHSEED values and each must equal a literal computed once by hand, so an order-dependent join is
+        # red on every run, not by chance (CLAUDE card an-arm-scored-from-one-run-can-be-red-by-chance-20261223).
+        ids = sorted(CARDS) + ['zz-sixth-id-for-order']
+        child = ('import json, sys; sys.path.insert(0, sys.argv[1]); import library_search_receipt as L; '
+                 'print(L.ids_sha256(frozenset(json.loads(sys.argv[2]))))')
+        here = str(Path(L.__file__).resolve().parent)
+        seen = {}
+        for seed in ('0', '1', '2', '3', '4', '5', '6', '7'):
+            env = dict(os.environ, PYTHONHASHSEED=seed)
+            p = subprocess.run([sys.executable, '-B', '-c', child, here, json.dumps(ids)], cwd=here, env=env,
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            seen[seed] = p.stdout.strip()
+        self.assertEqual(set(seen.values()), {'69ddc9d845c1c864fbe48901c47940af714606b78cba76bec9802c1f25b27d1f'}, seen)
 
     def test_tie_counts_only_t2_rows(self):
         # VB_TWO_LOW and SO_TWO_LOW tie at 2, both MULTI_TOKEN. Under T2 = {SO_TWO_LOW} the VERIFIED_BOUNDED
