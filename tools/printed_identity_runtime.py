@@ -524,6 +524,21 @@ def _main(argv):
         copy_subject = copy_root / src.name
         shutil.copy2(src, copy_subject)
         copy_target = copy_subject
+    def _fresh_copy(name):
+        """A second copy of the subject at its own path, for an extra arm.
+
+        Built the same way as the perturbed copy above, symlink handling and
+        all, so an extra arm is measured in the layout the subject arm was.
+        """
+        root = work / name
+        if src.is_dir():
+            shutil.copytree(src, root)
+            return root, root / rel
+        root.mkdir()
+        sub = root / src.name
+        shutil.copy2(src, sub)
+        return sub, sub
+
     before = _digest(copy_target)
     # Appending alone was not enough, and the Codex reviewer measured why on
     # #778: a certificate that correctly publishes `sha1(fh.read(6))` reads a
@@ -620,6 +635,7 @@ def _main(argv):
     # 0x80 is left out because it crosses the ASCII boundary, which the decode
     # check would refuse anyway. The offset only moves when no bit at all works
     # there, and then the arm is not allowed to accuse -- see the subject arm.
+    frame_from = None
     frame_len, frame_name = _frame(data)
     if frame_len and offset < frame_len:
         if offset_named:
@@ -633,6 +649,7 @@ def _main(argv):
         print('ok    %s opens with a %s byte-order mark, so the flip starts at '
               'byte %d instead of %d (MAAT #821)'
               % (copy_target.name, frame_name, frame_len, offset))
+        frame_from = offset
         offset = frame_len
         if offset >= len(data):
             return _unverified('%s is its %s byte-order mark and nothing else, '
@@ -774,6 +791,65 @@ def _main(argv):
                            % (cert.name, offset,
                               ''.join('\n      %s' % line
                                       for line in r.stderr.strip().splitlines()[-3:])))
+    if label == IDENTITY_UNCHECKED and frame_from is not None:
+        # The Codex reviewer's finding on #822, reproduced on blob `30017d10`
+        # before it was accepted: a certificate publishing `sha1(fh.read(2))` of
+        # a UTF-16 subject -- a prefix that lies ENTIRELY INSIDE the byte-order
+        # mark -- was CHECKED on the parent and DEFECT once the flip started
+        # after the mark, on UTF-16, UTF-32 and UTF-8-with-BOM alike. A red over
+        # correct code, the one direction this tool must not move in, and the
+        # same class as the guessed file in a directory and the moved flip of
+        # #802: the perturbation landed somewhere, and somewhere is not what the
+        # certificate was handed.
+        #
+        # His repair was to treat the skip as a moved perturbation and answer
+        # UNVERIFIED. That removes the red, and it would also turn MAAT's P1, P2
+        # and P3 of #821 from DEFECT into UNVERIFIED -- her repair's verdict,
+        # lost to keep his. The ambiguity is removable by MEASUREMENT instead of
+        # by choosing which finding to honour, so it is measured: flip a byte
+        # INSIDE the mark and ask whether the identity moves.
+        #
+        #   it moves      -> the sentence is a function of bytes this certificate
+        #                    reads, and the content byte is outside its read. Not
+        #                    a defect. His three certificates land here.
+        #   absent / same -> the read of the frame broke, or nothing moves the
+        #                    sentence at all. The content flip already showed the
+        #                    sentence survives a change to what it was handed.
+        #                    MAAT's three land here and stay DEFECT.
+        print('== frame probe: a byte INSIDE the mark, because the content byte '
+              'may be outside a prefix read (Codex, #822) ==')
+        proot, ptarget = _fresh_copy('frameprobe')
+        pdata = bytearray(ptarget.read_bytes())
+        pdata[frame_from] ^= 0x01
+        ptarget.write_bytes(bytes(pdata))
+        pbefore, pafter = _digest(src if src.is_file() else target), _digest(ptarget)
+        if pafter == pbefore:
+            return _unverified('flipping byte %d of %s did not change its bytes, '
+                               'so the frame probe measured nothing and the '
+                               'subject arm cannot be scored'
+                               % (frame_from, ptarget.name))
+        print('ok    %s byte %d changed by ^ 0x01, %s -> %s'
+              % (ptarget.name, frame_from, pbefore[:12], pafter[:12]))
+        probe_argv = [str(proot.resolve()) if a == subject else a for a in rest]
+        try:
+            pr_ = _run(cert, probe_argv, here, timeout)
+        except subprocess.TimeoutExpired:
+            return _unverified('the frame probe did not finish within %ds' % timeout)
+        plabel = classify(base_ids, pr_)
+        print('%-22s exit %d' % (plabel, pr_.returncode))
+        if plabel == IDENTITY_MOVED:
+            label = 'FRAME_DERIVED'
+            print('NOT_APPLICABLE        the identity moves when a mark byte '
+                  'changes, so it is derived from bytes this certificate reads, '
+                  'and byte %d is outside that read. The content flip proves '
+                  'nothing here and this arm does not accuse (Codex, #822).'
+                  % offset)
+        else:
+            print('      the identity did not move for a mark byte either, so the '
+                  'content flip stands: the sentence survives a change to what '
+                  'the certificate was handed.')
+        print()
+
     rows.append(('subject', label, r))
     print('%-22s exit %d' % (label, r.returncode))
     print()

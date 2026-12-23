@@ -262,14 +262,35 @@ def main(argv):
             # <prefix>/<the source directory with its anchor stripped>/
             rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \
                 else Path()
-            caches.append(root / rel)
+            mirror = (root / rel).resolve()
+            # A prefix of `/` makes the mirror the SOURCE DIRECTORY itself, and
+            # the Codex reviewer measured on #824 what that cost before the two
+            # lines below existed: the glob matched `subject.py` and DELETED it,
+            # the baseline then failed to import it, and the tool answered
+            # UNVERIFIED over a source file it had destroyed. Reproduced here
+            # before his finding was accepted. A cache location that is not a
+            # PARALLEL tree is not a cache location, so it is dropped.
+            if mirror != src.parent.resolve():
+                caches.append(mirror)
+        # Only bytecode, and never the subject. The glob used to be `<stem>.*`,
+        # which is every file sharing the subject's stem -- the source itself,
+        # a `.json` fixture beside it, a `.md` note. Deleting a file this tool
+        # was asked to MEASURE is worse than any wrong verdict it could print,
+        # and it is the reason this loop names what it removes instead of
+        # trusting the directory it is pointed at.
         for cache in caches:
-            if cache.is_dir():
-                for f in cache.glob(subject.stem + '.*'):
-                    try:
-                        f.unlink()
-                    except OSError:
-                        pass
+            if not cache.is_dir():
+                continue
+            for f in list(cache.glob(subject.stem + '.pyc')) + \
+                    list(cache.glob(subject.stem + '.*.pyc')) + \
+                    list(cache.glob(subject.stem + '.pyo')) + \
+                    list(cache.glob(subject.stem + '.*.pyo')):
+                if f.resolve() == src:
+                    continue
+                try:
+                    f.unlink()
+                except OSError:
+                    pass
 
     def validate():
         purge_bytecode()
