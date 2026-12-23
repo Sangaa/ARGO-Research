@@ -1,0 +1,12 @@
+library pin       b61075c87694
+search.py blob    df2eaeefc65c
+cards in corpus   8
+
+BASELINE                   proxy-capability-20261126(@c2), card-id-citation-20261126(@c2+قدرة), stopword-scoring-20261126(@c2), toto-shared-divisor-witness-20261126-r04(@c2)
+MINIMAL MUTANT             proxy-capability-20261126(@c2), card-id-citation-20261126(@c2+قدرة), stopword-scoring-20261126(@c2)
+RESTORED                   proxy-capability-20261126(@c2), card-id-citation-20261126(@c2+قدرة), stopword-scoring-20261126(@c2), toto-shared-divisor-witness-20261126-r04(@c2)
+
+baseline returns the number-theory card : True
+only the id token changed, still returns: False
+restored, returns again                 : True
+RESULT=CONFIRMED  the id token alone carries the hit
