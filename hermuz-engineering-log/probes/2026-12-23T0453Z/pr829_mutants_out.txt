@@ -1,19 +1,337 @@
-# cmd: python3 -I -B mut829.py <archive of 22ecac62>  (driver source in hermuz-engineering-log/2026-12-23T0453Z.md); full stdout of each mutant run below
+# cmd: python3 -I -B capture829.py <git archive of 22ecac62>; driver source: pr829_capture_driver.md (verbatim). Complete stdout and stderr, unfiltered.
+===== baseline (no mutation) exit=0
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      ok
+RESULT=PASS (43 checks)
+--- stderr
+(empty)
 ===== drop work exit=1
-['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      BAD got=False
+RESULT=FAIL (43 checks)
+--- stderr
+(empty)
 ===== drop library exit=1
-['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      BAD got=False
+RESULT=FAIL (43 checks)
+--- stderr
+(empty)
 ===== drop retrieved exit=1
-['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      BAD got=False
+RESULT=FAIL (43 checks)
+--- stderr
+(empty)
 ===== drop admission exit=1
-['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      BAD got=False
+RESULT=FAIL (43 checks)
+--- stderr
+(empty)
 ===== drop whole loop exit=1
-['relative paths reach retrieve and harness as absolute                      BAD got=False', 'RESULT=FAIL (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      BAD got=False
+RESULT=FAIL (43 checks)
+--- stderr
+(empty)
 ===== resolve->absolute exit=0
-['RESULT=PASS (43 checks)']
-stderr: (empty)
+--- stdout
+control: AUTO_SELECTED, VERIFIED_BOUNDED, MAAT RELEVANT, trigger linked    ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+outcome 2: selected card SOURCE_ONLY                                       ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 2: trigger not linked                                              ok
+outcome 2: SEMER record not linked                                         ok
+outcome 2: SEMER verdict empty                                             ok
+outcome 2: SEMER verdict breaks the table row                              ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-auto-select   ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      ok
+RESULT=PASS (43 checks)
+--- stderr
+(empty)
