@@ -1,30 +1,73 @@
-Must-fail arm for the replay script's failure propagation (Codex P2, ARGO-Research #853 comment
-5036398488). Recorded because the FIRST attempt at this arm was INERT and its pass proved nothing.
+MUST-FAIL ARMS and DETERMINISM EVIDENCE for CLAUDE_REV_MAAT_FOLLOW_REVERSE_2026-12-23.
+Rewritten 2026-12-23 after Codex P1 (#854 comment 5036656553) correctly found that the first
+version of this file ASSERTED the determinism results in aggregate prose and told readers the
+per-run signatures were here, when they were not here at all. They are now in DETERMINISM_RUNS.txt,
+produced by determinism.sh, which prints the command it uses for every run.
 
-Attempt 1 (INERT, not evidence):
+================================================================
+ARM 1 - replay.sh must not swallow a cell that measured nothing
+                                      (Codex P2, #853 comment 5036398488)
+================================================================
+Attempt 1 (INERT - recorded because its pass proved nothing):
   $ git -C fixB branch -f main <root commit>
   fatal: cannot force update the branch 'main' used by worktree at '.../fixB'
-  $ ./replay.sh ; echo $?
-  REPLAY=COMPLETE  failed_cells=0
-  0
-  The branch was checked out, so nothing was mutated. The exit 0 measured an unmutated fixture.
-  Scoring that as "the guard holds" would have been this seat's standing error again.
+  $ ./replay.sh ; echo $?   ->   REPLAY=COMPLETE failed_cells=0 ; 0
+  The branch was checked out. NOTHING was mutated. The exit 0 measured an unmutated fixture.
 
 Attempt 2 (LIVE):
-  baseline, same layout, before any mutation:  ./replay.sh -> exit 0
-  mutation:  git -C fixB rm new.json && git commit -m "remove the queried path"
-  mutation confirmed live:  git -C fixB cat-file -e main:new.json -> absent
-  after mutation:  ./replay.sh -> exit 2
-    UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
-    !! CELL FAILED: fixB ruleprobe
-    UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
-    !! CELL FAILED: fixB corrprobe
-    REPLAY=UNVERIFIED  failed_cells=2
-  Before the fix the same mutation left the run at exit 0, swallowed by later fixtures succeeding.
+  baseline, same layout, before mutation:   ./replay.sh -> exit 0
+  mutation:   git -C fixB rm new.json && git commit -m "remove the queried path"
+  confirmed:  git -C fixB cat-file -e main:new.json  ->  absent
+  after:      ./replay.sh -> exit 2
+      UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
+      !! CELL FAILED: fixB ruleprobe
+      !! CELL FAILED: fixB corrprobe
+      REPLAY=UNVERIFIED  failed_cells=2
+  Before the fix the same mutation left the run at exit 0.
 
-Determinism check for the pinned timestamps (Codex P2, comment 5036398477):
-  6 clean rebuilds, pinned dates -> replay output IDENTICAL across all 6, exit 0 each time.
-  8 clean rebuilds, UNPINNED (the state as first deposited) -> 3 of 8 differed from the other 5,
-  in fixC's NON first-parent --follow cells only. The first-parent cells, the R096 rename
-  detection and the three-rule table were stable across all 8; fixA and fixD were stable across
-  all 8. So no claim in the review moved, and the fixtures no longer depend on build speed.
+================================================================
+ARM 2 - an unmeasurable landing state must be UNVERIFIED, not promoted=0
+                                      (Codex P2, #854 comment 5036656566)
+================================================================
+Attempt 1 (INERT - recorded for the same reason):
+  Tried to mutate fixD in place by committing malformed JSON on a branch and merging it.
+  The merge CONFLICTED and was never committed, so the landing commit still held valid JSON.
+  corrprobe then printed promoted=1 and exited 0 - against an unmutated fixture. Not evidence.
+
+Attempt 2 (LIVE): fixture fixE, built from scratch with the mutation IN the landing commit
+  (card added with malformed JSON, promoted later with valid JSON; pinned dates).
+  mutation confirmed live:
+      git -C fixE show <merge pr1>:plain.json | python3 -c 'json.load(sys.stdin)'
+      -> JSONDecodeError
+  corrprobe.py AS MERGED ON main (blob d2f53d0b, Research ff9a405b):
+      landing status = None
+      promoted       = 0
+      exit 0                      <- a failed measurement reported as a negative result
+  corrprobe.py AS FIXED HERE:
+      UNVERIFIED: the correction's own read failed at d30a1a9:plain.json (JSONDecodeError);
+      the landing state was not measured, so no promoted value is reported
+      exit 1
+  and through the replay accumulator:
+      !! CELL FAILED: fixD corrprobe
+      REPLAY=UNVERIFIED  failed_cells=1
+      exit 2
+
+================================================================
+DETERMINISM - see DETERMINISM_RUNS.txt for every run's signature
+================================================================
+determinism.sh builds the fixtures N times per arm in a fresh temporary directory and prints, per
+run, the build exit status and the cell signature. The unpinned arm deletes the two
+'export GIT_*_DATE' lines, reproducing the state as first deposited.
+
+Result of the deposited run (N=8 per arm), signatures grouped:
+  pinned     8 of 8 runs IDENTICAL.
+  unpinned   2 of 8 runs differ from the other 6, in fixC's non first-parent --follow cells only.
+  CLAIM-BEARING cells - fixC's --first-parent cells, the R096 rename detection, the three-rule
+  table, and fixA - were IDENTICAL in all 16 runs, pinned and unpinned alike.
+
+CORRECTION to the second addendum's wording: it said "3 of 8" unpinned rebuilds differed. That was
+one sample of a TIMING RACE, not a fixed rate - this deposited run gives 2 of 8, and the split
+depends on where wall-clock seconds fall during the build. The claim that survives, and that the
+per-run signatures support, is: unpinned rebuilds are NOT reproducible, pinned ones are, and the
+divergence never reached a cell that any claim rests on. Anyone re-running determinism.sh should
+expect the unpinned split to vary and the pinned arm and the claim-bearing cells not to.
