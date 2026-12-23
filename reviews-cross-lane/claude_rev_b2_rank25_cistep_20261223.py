@@ -40,6 +40,8 @@ EXPECT = {
     "A3_T2_only_engine_green": True,
     "A3_T2_only_next_command_green_too": True,
     "A4_positive_control_B_stop_red_names_three_B_controls": True,
+    "A5_live_baseline_engine_rc": 0,
+    "A5_live_baseline_validator_rc": 0,
     "A5_T2_only_at_live_main_caught": True,
     "A6_survivor_returns_when_the_new_control_is_removed": True,
     "A6_next_command_still_red_so_the_step_does_not_go_green": True,
@@ -47,7 +49,10 @@ EXPECT = {
 }
 EXPECT_SHA = hashlib.sha256(json.dumps(EXPECT, sort_keys=True).encode()).hexdigest()
 
-PIN_RES, PIN_LIB, LIVE_RES, LIVE_LIB = (pathlib.Path(p) for p in sys.argv[1:5])
+# resolved, because the binding commands run from the caller's directory while the
+# measured commands run with cwd=<research>: a relative library arg would name two
+# different checkouts (Codex P2 on #847).
+PIN_RES, PIN_LIB, LIVE_RES, LIVE_LIB = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
 ENGINE = "tools/engine_link1/run_engine.py"
 VALID = "tools/engine_link1/run_engine_validate.py"
 NOTES = []
@@ -131,6 +136,18 @@ def main():
                  "live_library_head": sh("git", "-C", str(LIVE_LIB), "rev-parse", "HEAD")[1].strip()[:12]}
     print("A0 binding:", json.dumps(out["A0"]))
 
+    # A run of this probe that is killed mid-arm leaves its mutant in the tree, and the
+    # next run would then measure that mutant as its baseline. Measured, not assumed:
+    # run 3 of 2026-12-23 did exactly this and the live engine blob caught it.
+    for name, repo in (("pin", PIN_RES), ("live", LIVE_RES)):
+        dirty = sh("git", "-C", str(repo), "status", "--porcelain", "tools/engine_link1/")[1].strip()
+        out.setdefault("A0_tree", {})[name] = dirty or "clean"
+        if dirty:
+            print("RESULT=UNVERIFIED subject tree has an uncommitted change under tools/engine_link1 "
+                  "(%s: %s); nothing scored" % (name, dirty.replace(chr(10), " | ")))
+            print(json.dumps(out, indent=1)); return 2
+    print("A0 subject trees:", json.dumps(out["A0_tree"]))
+
     out["A1"] = {"engine": run_engine(PIN_RES, PIN_LIB), "validator": run_validator(PIN_RES, PIN_LIB)}
     print("A1 pin baseline engine:", out["A1"]["engine"]["rc"], out["A1"]["engine"]["verdict"],
           "| stages", out["A1"]["engine"]["control_stages"])
@@ -161,10 +178,13 @@ def main():
     print("A4 positive control -> engine:", e4["rc"], e4["verdict"])
 
     live_base = run_engine(LIVE_RES, LIVE_LIB)
-    out["A5"] = {"live_baseline": live_base}
-    print("A5 live baseline:", live_base["rc"], live_base["verdict"], "| stages", live_base["control_stages"])
-    if live_base["rc"] != 0:
-        NOTES.append("live baseline not green; A5/A6 read as UNAVAILABLE, not as a finding")
+    live_base_v = run_validator(LIVE_RES, LIVE_LIB)
+    out["A5"] = {"live_baseline": live_base, "live_baseline_validator": live_base_v}
+    print("A5 live baseline engine:", live_base["rc"], live_base["verdict"], "| stages", live_base["control_stages"])
+    print("A5 live baseline validator:", live_base_v["rc"], live_base_v["result"])
+    if live_base["rc"] != 0 or live_base_v["rc"] != 0:
+        NOTES.append("a live baseline command is not green unmutated; A5/A6 read as UNAVAILABLE, "
+                     "not as a finding: a red that was already there is not a mutation caught")
         out["A5"]["status"] = "UNAVAILABLE"
     else:
         with Mut(LIVE_RES, ENGINE, T2_OLD, "and True", "live/T2-condition-only") as m:
@@ -215,6 +235,8 @@ def main():
         "A3_T2_only_engine_green": e3["rc"] == 0 and e3["verdict"] == "ENGINE=RUNS",
         "A3_T2_only_next_command_green_too": v3["rc"] == 0,
         "A4_positive_control_B_stop_red_names_three_B_controls": e4["rc"] != 0 and b_named,
+        "A5_live_baseline_engine_rc": live_base["rc"],
+        "A5_live_baseline_validator_rc": live_base_v["rc"],
         "A5_T2_only_at_live_main_caught":
             out["A5"].get("engine", {}).get("rc", 0) != 0
             and "decision names another task" in (out["A5"].get("engine", {}).get("verdict") or ""),
