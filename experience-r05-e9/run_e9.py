@@ -394,7 +394,7 @@ def harness(work, library, retrieved=None, admission=None):
     log(work, "RESULT=%s" % ("ONE_EFFECT" if ok else "FAILED"))
     raise SystemExit(0 if ok else 1)
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=["retrieve", "effect", "recover", "harness"])
     ap.add_argument("--work", type=Path, required=True)
@@ -404,8 +404,17 @@ if __name__ == "__main__":
     ap.add_argument("--retrieved", type=Path, help="harness: reuse this retrieve work dir (attempt 3)")
     ap.add_argument("--admission", type=Path, help="harness: admission.json (MAAT verdict, trigger, SEMER's record)")
     # No --card: attempt 3 names no card (PROTOCOL_ATTEMPT3.md outcome 1). argparse refuses it with exit 2.
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    # A relative path means the caller's directory. Left relative, --work stopped retrieve at the corpus check (the
+    # receipt module's SOURCE is absolute), and `git worktree add` in prepare_branch, which runs with cwd=REPO,
+    # would have put the effect worktree under the repository instead of the work dir.
+    for name in ("work", "library", "retrieved", "admission"):
+        if getattr(a, name) is not None:
+            setattr(a, name, getattr(a, name).resolve())
     if a.phase == "retrieve": retrieve(a.work, a.library)
     elif a.phase == "effect": effect(a.work, a.now, a.stop)
     elif a.phase == "recover": recover(a.work, a.now, False)
     else: harness(a.work, a.library, a.retrieved, a.admission)
+
+if __name__ == "__main__":
+    main()
