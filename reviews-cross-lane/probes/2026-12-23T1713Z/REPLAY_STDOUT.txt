@@ -2,7 +2,7 @@
 git version 2.43.0
 Python 3.13.18
 Linux
-2026-12-23T17:43:48Z
+2026-12-23T18:06:14Z
 
 ########## fixA ##########
 --- git log --follow --reverse --format=%s -- new.txt
@@ -30,6 +30,13 @@ D	old.json
   current rule   --first-parent              landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
   naive fix      --first-parent --follow     landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
   replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=git mv only                  promoted=1
+--- MAAT's prescribed correction, executed (corrprobe.py): last newest-first entry, read under its historical name, with the skip count
+  earliest        = merge pr2  (9eac9a9)
+  name there      = new.json   (current path: new.json)
+  rename crossed  = NO
+  landing status  = VERIFIED_BOUNDED
+  promoted        = 0
+  SKIPS COUNTED   = 0   <- her safeguard stops only when this is not zero
 
 ########## fixC ##########
 --- git log --follow --reverse --format=%s -- new.json
@@ -49,6 +56,13 @@ R096	old.json	new.json
   current rule   --first-parent              landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
   naive fix      --first-parent --follow     landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
   replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=git mv only                  promoted=1
+--- MAAT's prescribed correction, executed (corrprobe.py): last newest-first entry, read under its historical name, with the skip count
+  earliest        = merge pr1  (e3169c1)
+  name there      = old.json   (current path: new.json)
+  rename crossed  = yes
+  landing status  = SOURCE_ONLY
+  promoted        = 1
+  SKIPS COUNTED   = 1   <- her safeguard stops only when this is not zero
 
 ########## fixD ##########
 --- git log --follow --reverse --format=%s -- plain.json
@@ -69,3 +83,12 @@ M	plain.json
   current rule   --first-parent              landing_status=SOURCE_ONLY        at=merge pr1                    promoted=1
   naive fix      --first-parent --follow     landing_status=SOURCE_ONLY        at=merge pr1                    promoted=1
   replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=add card SOURCE_ONLY         promoted=1
+--- MAAT's prescribed correction, executed (corrprobe.py): last newest-first entry, read under its historical name, with the skip count
+  earliest        = merge pr1  (7968c29)
+  name there      = plain.json   (current path: plain.json)
+  rename crossed  = NO
+  landing status  = SOURCE_ONLY
+  promoted        = 1
+  SKIPS COUNTED   = 0   <- her safeguard stops only when this is not zero
+
+REPLAY=COMPLETE  failed_cells=0
