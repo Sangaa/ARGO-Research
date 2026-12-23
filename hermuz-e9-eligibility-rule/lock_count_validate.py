@@ -16,8 +16,10 @@ RUNNER = os.path.join(os.path.dirname(HERE), "experience-r05-e9", "run_e9.py")
 MUTATIONS = [
     ("engine_ok", 'if t != "T2" and mut != "drop_tier":', 'if False:'),
     ("engine_ok", 'if selfref(raw_text, mut):', 'if False:'),
-    ("selfref", 'return bool(SELFREF_RE.search(low)) or QUERY.lower() in low', 'return QUERY.lower() in low'),
-    ("selfref", 'return bool(SELFREF_RE.search(low)) or QUERY.lower() in low', 'return bool(SELFREF_RE.search(low))'),
+    ("selfref", 'return bool(SELFREF_RE.search(raw_text.lower()))', 'return False'),
+    ("carries_query", 'return QUERY.lower() in raw_text.lower()', 'return False'),
+    # WASL's note (KOP #959 7986497904): QUERY must not decide the lock count. Folding it back in goes red.
+    ("engine_ok", 'return True, "ok"', 'return (not carries_query(raw_text)), "ok"'),
 ]
 
 

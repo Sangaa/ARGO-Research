@@ -1,6 +1,7 @@
 unmutated selftest exit 0 (want 0)
 engine_ok: 'if t != "T2" and mut != "drop_tier":' -> 'if False:': exit 3 CAUGHT
 engine_ok: 'if selfref(raw_text, mut):' -> 'if False:': exit 3 CAUGHT
-selfref: 'return bool(SELFREF_RE.search(low)) or QUERY.lower() in low' -> 'return QUERY.lower() in low': exit 3 CAUGHT
-selfref: 'return bool(SELFREF_RE.search(low)) or QUERY.lower() in low' -> 'return bool(SELFREF_RE.search(low))': exit 3 CAUGHT
+selfref: 'return bool(SELFREF_RE.search(raw_text.lower()))' -> 'return False': exit 3 CAUGHT
+carries_query: 'return QUERY.lower() in raw_text.lower()' -> 'return False': exit 3 CAUGHT
+engine_ok: 'return True, "ok"' -> 'return (not carries_query(raw_text)), "ok"': exit 3 CAUGHT
 VALIDATE=PASS
