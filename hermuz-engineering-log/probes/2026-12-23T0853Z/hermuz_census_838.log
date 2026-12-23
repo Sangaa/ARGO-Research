@@ -1,10 +1,11 @@
-control ['  12 caught, 0 not caught, 0 inert, of 12']
-no comment body in the log                           lines  1 | ['12 caught, 0 not caught, 0 inert, of 12'] survivors []
-edited-in #931 comment not counted                   lines  2 | ['12 caught, 0 not caught, 0 inert, of 12'] survivors []
-edited-in CLAUDE marker not counted                  lines 11 | ['11 caught, 1 not caught, 0 inert, of 12'] survivors ['M1']
-a whole marker record is printed                     lines 11 | ['11 caught, 1 not caught, 0 inert, of 12'] survivors ['M7']
-the numerator is window- and prefix-bound            lines  2 | ['12 caught, 0 not caught, 0 inert, of 12'] survivors []
-the rate divides that bound numerator                lines  5 | ['12 caught, 0 not caught, 0 inert, of 12'] survivors []
-the per-seat row counts the non-hermuz merge         lines  4 | ['11 caught, 1 not caught, 0 inert, of 12'] survivors ['M12']
-the window total and its first merge are bound       lines  3 | ['12 caught, 0 not caught, 0 inert, of 12'] survivors []
+control RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 [] VALID
+no comment body in the log                           lines  1 | RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 uncaught [] VALID
+edited-in #931 comment not counted                   lines  2 | RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 uncaught [] VALID
+edited-in CLAUDE marker not counted                  lines 11 | RESULT=GAP 11 caught, 1 not caught, 0 inert, of 12 uncaught ['M1'] VALID
+a whole marker record is printed                     lines 11 | RESULT=GAP 11 caught, 1 not caught, 0 inert, of 12 uncaught ['M7'] VALID
+the numerator is window- and prefix-bound            lines  2 | RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 uncaught [] VALID
+the rate divides that bound numerator                lines  5 | RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 uncaught [] VALID
+the per-seat row counts the non-hermuz merge         lines  4 | RESULT=GAP 11 caught, 1 not caught, 0 inert, of 12 uncaught ['M12'] VALID
+the window total and its first merge are bound       lines  3 | RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 uncaught [] VALID
 restored True
+INVALID_RUNS 0

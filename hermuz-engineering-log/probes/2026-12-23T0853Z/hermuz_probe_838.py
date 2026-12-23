@@ -3,7 +3,8 @@ Fixtures: F0 pinned worktree a5160e2 unchanged; F1 same with the check
 'edited-in CLAUDE marker not counted' pre-deleted from the subject (its ast span in the
 `checks` dict; hermuz_census_838.log shows the baseline goes red, M1 survives); F2 same with the per-seat check re-indented (still works, pattern absent).
 Guard parts G1..G5 edited one at a time in a copy of the driver; each edit confirmed to change
-the text; the copy is run against each fixture (fresh worktree each run)."""
+the text; the copy is run against each fixture (fresh worktree each run).
+Then the combined edits in COMBOS (Codex P1 on #839: the G3+G5 row must come from this file), on a fresh F0."""
 import ast, os, shutil, subprocess, sys
 REPO, DRIVER, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 PIN = "a5160e2d068c"
@@ -55,3 +56,21 @@ for g, edit in G.items():
         left = "dirty" if open(os.path.join(w, SUBJ), "rb").read() != before else "clean"
         row.append(f"{f}: exit {p.returncode} {res} ctl={ctl} tree={left}")
     print(f"{g:28s} | " + " | ".join(row), flush=True)
+
+COMBOS = [("G3 ok: control-after term", "G5 restore in finally")]
+for combo in COMBOS:
+    s = src
+    for g in combo:
+        o, n = G[g]
+        assert s.count(o) == 1, g
+        s = s.replace(o, n, 1)
+    assert s != src
+    d = os.path.join(OUT, "drv.py"); open(d, "w").write(s)
+    w = tree("F0", None)
+    before = open(os.path.join(w, SUBJ), "rb").read()
+    p = subprocess.run([sys.executable, "-I", "-B", d, w], capture_output=True, text=True, cwd=OUT)
+    res = next((l.split()[0] for l in p.stdout.splitlines() if l.startswith("RESULT=")), "-")
+    rest = next((l.strip() for l in p.stdout.splitlines() if l.startswith("bytes restored")), "-")
+    ca = next((l.split()[1] for l in p.stdout.splitlines() if l.startswith("control-after")), "-")
+    left = "dirty" if open(os.path.join(w, SUBJ), "rb").read() != before else "clean"
+    print(f"{' + '.join(g.split()[0] for g in combo):28s} | F0: exit {p.returncode} {res} {rest} control-after={ca} tree={left}", flush=True)

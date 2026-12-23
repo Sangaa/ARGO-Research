@@ -4,9 +4,4 @@ G2 pattern-unique refusal    | F0: exit 0 RESULT=CONFIRMED ctl=RESULT=ALL_CAUGHT
 G3 ok: control-after term    | F0: exit 0 RESULT=CONFIRMED ctl=RESULT=ALL_CAUGHT tree=clean | F1: exit 2 RESULT=UNVERIFIED ctl=RESULT=GAP tree=clean | F2: exit 2 RESULT=UNVERIFIED ctl=RESULT=ALL_CAUGHT tree=clean
 G4 ok: one-survivor term     | F0: exit 0 RESULT=CONFIRMED ctl=RESULT=ALL_CAUGHT tree=clean | F1: exit 2 RESULT=UNVERIFIED ctl=RESULT=GAP tree=clean | F2: exit 2 RESULT=UNVERIFIED ctl=RESULT=ALL_CAUGHT tree=clean
 G5 restore in finally        | F0: exit 1 RESULT=UNVERIFIED ctl=RESULT=ALL_CAUGHT tree=dirty | F1: exit 2 RESULT=UNVERIFIED ctl=RESULT=GAP tree=clean | F2: exit 2 RESULT=UNVERIFIED ctl=RESULT=ALL_CAUGHT tree=clean
-
-pair G3+G5 on F0:
-bytes restored: False
-control-after          RESULT=GAP           11 caught, 1 not caught, 0 inert, of 12      exit 1
-RESULT=CONFIRMED  the per-seat check is not vacuous: deleting it leaves exactly one mutant uncaught and catches the other eleven
- M reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
+G3 + G5                      | F0: exit 0 RESULT=CONFIRMED bytes restored: False control-after=RESULT=GAP tree=dirty

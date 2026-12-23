@@ -1,11 +1,13 @@
-no comment body in the log   + edited-in #931 comment not c -> survivors []
-no comment body in the log   + the numerator is window- and -> survivors []
-no comment body in the log   + the rate divides that bound  -> survivors []
-no comment body in the log   + the window total and its fir -> survivors []
-edited-in #931 comment not c + the numerator is window- and -> survivors []
-edited-in #931 comment not c + the rate divides that bound  -> survivors ['M2']
-edited-in #931 comment not c + the window total and its fir -> survivors []
-the numerator is window- and + the rate divides that bound  -> survivors ['M10']
-the numerator is window- and + the window total and its fir -> survivors []
-the rate divides that bound  + the window total and its fir -> survivors []
+control RESULT=ALL_CAUGHT 12 caught, 0 not caught, 0 inert, of 12 [] VALID
+no comment body in the log   + edited-in #931 comment not c -> RESULT=ALL_CAUGHT uncaught [] VALID
+no comment body in the log   + the numerator is window- and -> RESULT=ALL_CAUGHT uncaught [] VALID
+no comment body in the log   + the rate divides that bound  -> RESULT=ALL_CAUGHT uncaught [] VALID
+no comment body in the log   + the window total and its fir -> RESULT=ALL_CAUGHT uncaught [] VALID
+edited-in #931 comment not c + the numerator is window- and -> RESULT=ALL_CAUGHT uncaught [] VALID
+edited-in #931 comment not c + the rate divides that bound  -> RESULT=GAP uncaught ['M2'] VALID
+edited-in #931 comment not c + the window total and its fir -> RESULT=ALL_CAUGHT uncaught [] VALID
+the numerator is window- and + the rate divides that bound  -> RESULT=GAP uncaught ['M10'] VALID
+the numerator is window- and + the window total and its fir -> RESULT=ALL_CAUGHT uncaught [] VALID
+the rate divides that bound  + the window total and its fir -> RESULT=ALL_CAUGHT uncaught [] VALID
 restored True
+INVALID_RUNS 0
