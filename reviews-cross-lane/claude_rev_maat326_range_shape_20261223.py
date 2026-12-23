@@ -21,6 +21,18 @@ and only the reproduction's CHECKER constant is repointed; the UNMUTATED copy
 is run through the same repointed reproduction as a control, so the path edit
 itself cannot be mistaken for the effect.
 
+The reproduction hardcodes its CHECKER path, so this probe reads that path OUT
+OF the reproduction's own source instead of building it from the kop_root
+argument. The first version built the replacement anchor from kop_root, which
+the Codex reviewer on #842 found: given any other kop_root the anchor was never
+present and the probe died with AssertionError (reproduced), and the untouched
+run in step 1 executed the hardcoded checker while the blob that was hashed came
+from the named clone. Measured: the blob check does go red when the two differ
+(a clone with an emptied guard gave c41a4454 against the expected c80631b3), so
+the defect could not publish a wrong number -- but the run and the hash were of
+two different files, which is the binding this house requires. Both are now read
+from one place: the path the reproduction itself will load.
+
 Run: python3 -I claude_rev_maat326_range_shape_20261223.py [research_root] [kop_root]
 """
 import hashlib, json, pathlib, re, shutil, subprocess, sys, tempfile
@@ -32,6 +44,7 @@ CHECKER_REL = "Quality/Integration/run_real_matrix_regression.py"
 
 EXPECT = {
     "repro_blob": "9acd8787d35d",
+    "repro_names_exactly_one_checker_path": 1,
     "checker_blob_live": "c80631b39b2d",
     "live_verdict": "RANGE_SCOPING_CONFIRMED",
     "live_exit": 0,
@@ -75,7 +88,24 @@ def run(script, cwd):
     return r.returncode, r.stdout
 
 check("repro_blob", blob(REPRO), EXPECT["repro_blob"])
-check("checker_blob_live", blob(KOP / CHECKER_REL), EXPECT["checker_blob_live"])
+
+# The path the reproduction itself loads, read from its source -- not built from
+# the kop_root argument, which is only used to copy the checker's family.
+CHECKER_LINE = re.compile(r'^CHECKER = pathlib\.Path\("([^"]+)"\)$', re.M)
+_src0 = REPRO.read_text()
+_m = CHECKER_LINE.findall(_src0)
+check("repro_names_exactly_one_checker_path", len(_m), 1)
+if len(_m) != 1:
+    print("\nCannot bind the reproduction to a checker path.\nUNVERIFIED")
+    raise SystemExit(2)
+CHECKER_RUN = pathlib.Path(_m[0])
+print(f"       the reproduction loads: {CHECKER_RUN}")
+check("checker_blob_live", blob(CHECKER_RUN), EXPECT["checker_blob_live"])
+named = KOP / CHECKER_REL
+if named.resolve() != CHECKER_RUN.resolve():
+    print(f"       NOTE: kop_root names {named}, which the reproduction does not load; "
+          f"its blob is {blob(named)}")
+    check("named_clone_matches_the_one_run", blob(named), blob(CHECKER_RUN))
 
 print("\n1. PUBLISHED REPRODUCTION AGAINST THE LIVE CHECKER, UNTOUCHED")
 rc, out = run(REPRO, REPRO.parent)
@@ -89,11 +119,10 @@ with tempfile.TemporaryDirectory() as td:
     for d in ("ctl", "mut"):
         (work / d / "Quality").mkdir(parents=True)
         shutil.copytree(KOP / "Quality/Integration", work / d / "Quality/Integration")
-        src = REPRO.read_text()
-        old = f'CHECKER = pathlib.Path("{KOP / CHECKER_REL}")'
-        assert src.count(old) == 1, "CHECKER anchor not unique"
+        old = f'CHECKER = pathlib.Path("{CHECKER_RUN}")'
+        assert _src0.count(old) == 1, "CHECKER anchor not unique"
         (work / f"repro_{d}.py").write_text(
-            src.replace(old, f'CHECKER = pathlib.Path("{work / d / CHECKER_REL}")'))
+            _src0.replace(old, f'CHECKER = pathlib.Path("{work / d / CHECKER_REL}")'))
 
     print("\n2. CONTROL -- unmutated copy, same layout, same repointed reproduction")
     rc, out = run(work / "repro_ctl.py", work)

@@ -1,5 +1,6 @@
-FROZEN EXPECTATIONS c8bb9b99918e
+FROZEN EXPECTATIONS b99d6b69c65b
   expect repro_blob = 9acd8787d35d
+  expect repro_names_exactly_one_checker_path = 1
   expect checker_blob_live = c80631b39b2d
   expect live_verdict = RANGE_SCOPING_CONFIRMED
   expect live_exit = 0
@@ -12,6 +13,8 @@ FROZEN EXPECTATIONS c8bb9b99918e
   expect shape_mutant_exit = 1
 
   ok   repro_blob: got '9acd8787d35d'
+  ok   repro_names_exactly_one_checker_path: got 1
+       the reproduction loads: /home/claude/argo-kop/Quality/Integration/run_real_matrix_regression.py
   ok   checker_blob_live: got 'c80631b39b2d'
 
 1. PUBLISHED REPRODUCTION AGAINST THE LIVE CHECKER, UNTOUCHED
@@ -32,7 +35,7 @@ FROZEN EXPECTATIONS c8bb9b99918e
   ok   shape_mutant_exit: got 1
        faults by k: {1: 0, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1}
 
-frozen c8bb9b99918e; 11 expectations, 0 unmet
+frozen b99d6b69c65b; 12 expectations, 0 unmet
 VERDICT (derived from the checks above)
   REVIEW=CONFIRMED -- the reproduction holds AND its verdict is bound to
   the range-wide shape, not merely to the presence of a fault
