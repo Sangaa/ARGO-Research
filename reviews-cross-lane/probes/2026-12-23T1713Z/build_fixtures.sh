@@ -3,6 +3,13 @@
 # Run in an empty directory, then run replay.sh (and ruleprobe.py) beside it.
 # Measured on git 2.43.0, CPython 3.13.18, Linux.
 set -eu
+# Commit timestamps are PINNED. Without this the fixtures are NOT deterministic: when fixture
+# creation crosses a wall-clock second, --follow's traversal of fixC changes and the non
+# first-parent cells flip (measured: 3 of 8 clean rebuilds differed; Codex P2 on ARGO-Research
+# #853, comment 5036398477, correct). The first-parent cells the review's claims rest on were
+# stable across all 8, but the fixtures must not depend on build speed.
+export GIT_AUTHOR_DATE="2026-12-23T12:00:00 +0000"
+export GIT_COMMITTER_DATE="2026-12-23T12:00:00 +0000"
 card(){ # $1 status, $2 small|full
   if [ "$2" = small ]; then printf '{"id":"c","status":"%s"}\n' "$1"
   else python3 -I -c "

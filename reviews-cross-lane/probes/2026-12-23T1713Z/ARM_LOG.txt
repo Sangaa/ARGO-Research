@@ -1,0 +1,30 @@
+Must-fail arm for the replay script's failure propagation (Codex P2, ARGO-Research #853 comment
+5036398488). Recorded because the FIRST attempt at this arm was INERT and its pass proved nothing.
+
+Attempt 1 (INERT, not evidence):
+  $ git -C fixB branch -f main <root commit>
+  fatal: cannot force update the branch 'main' used by worktree at '.../fixB'
+  $ ./replay.sh ; echo $?
+  REPLAY=COMPLETE  failed_cells=0
+  0
+  The branch was checked out, so nothing was mutated. The exit 0 measured an unmutated fixture.
+  Scoring that as "the guard holds" would have been this seat's standing error again.
+
+Attempt 2 (LIVE):
+  baseline, same layout, before any mutation:  ./replay.sh -> exit 0
+  mutation:  git -C fixB rm new.json && git commit -m "remove the queried path"
+  mutation confirmed live:  git -C fixB cat-file -e main:new.json -> absent
+  after mutation:  ./replay.sh -> exit 2
+    UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
+    !! CELL FAILED: fixB ruleprobe
+    UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
+    !! CELL FAILED: fixB corrprobe
+    REPLAY=UNVERIFIED  failed_cells=2
+  Before the fix the same mutation left the run at exit 0, swallowed by later fixtures succeeding.
+
+Determinism check for the pinned timestamps (Codex P2, comment 5036398477):
+  6 clean rebuilds, pinned dates -> replay output IDENTICAL across all 6, exit 0 each time.
+  8 clean rebuilds, UNPINNED (the state as first deposited) -> 3 of 8 differed from the other 5,
+  in fixC's NON first-parent --follow cells only. The first-parent cells, the R096 rename
+  detection and the three-rule table were stable across all 8; fixA and fixD were stable across
+  all 8. So no claim in the review moved, and the fixtures no longer depend on build speed.
