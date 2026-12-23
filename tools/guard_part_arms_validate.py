@@ -305,9 +305,7 @@ def arms(tool):
         # inert edit cannot pass for a weakening -- an inert mutation reported as
         # a gap is an error this house has published before.
         pre = src.replace(
-            '            if mirror != src.parent.resolve():\n'
-            '                caches.append(mirror)\n',
-            '            pass\n', 1)
+            '            caches.append((root / rel).resolve())\n', '', 1)
         if pre == src:
             arm('A10d mutant whose purge ignores the cache prefix reopens A10c',
                 lambda rc, o: False, 0,
@@ -349,7 +347,7 @@ def arms(tool):
     # killed together instead: A10f restores the PARENT COMMIT's purge body
     # verbatim and requires the subject to die. The two blocks are compared
     # against the live tool, so neither can drift without this arm failing.
-    PURGE_NOW = "        src = subject.resolve()\n        caches = [src.parent / '__pycache__']\n        prefix = cache_prefix()\n        if prefix:\n            root = Path(prefix)\n            if not root.is_absolute():\n                root = Path(args.cwd or '.').resolve() / root\n            # <prefix>/<the source directory with its anchor stripped>/\n            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \\\n                else Path()\n            mirror = (root / rel).resolve()\n            # A prefix of `/` makes the mirror the SOURCE DIRECTORY itself, and\n            # the Codex reviewer measured on #824 what that cost before the two\n            # lines below existed: the glob matched `subject.py` and DELETED it,\n            # the baseline then failed to import it, and the tool answered\n            # UNVERIFIED over a source file it had destroyed. Reproduced here\n            # before his finding was accepted. A cache location that is not a\n            # PARALLEL tree is not a cache location, so it is dropped.\n            if mirror != src.parent.resolve():\n                caches.append(mirror)\n        # Only bytecode, and never the subject. The glob used to be `<stem>.*`,\n        # which is every file sharing the subject's stem -- the source itself,\n        # a `.json` fixture beside it, a `.md` note. Deleting a file this tool\n        # was asked to MEASURE is worse than any wrong verdict it could print,\n        # and it is the reason this loop names what it removes instead of\n        # trusting the directory it is pointed at.\n        for cache in caches:\n            if not cache.is_dir():\n                continue\n            for f in list(cache.glob(subject.stem + '.pyc')) + \\\n                    list(cache.glob(subject.stem + '.*.pyc')) + \\\n                    list(cache.glob(subject.stem + '.pyo')) + \\\n                    list(cache.glob(subject.stem + '.*.pyo')):\n                if f.resolve() == src:\n                    continue\n                try:\n                    f.unlink()\n                except OSError:\n                    pass\n"
+    PURGE_NOW = "        src = subject.resolve()\n        caches = [src.parent / '__pycache__']\n        prefix = cache_prefix()\n        if prefix:\n            root = Path(prefix)\n            if not root.is_absolute():\n                root = Path(args.cwd or '.').resolve() / root\n            # <prefix>/<the source directory with its anchor stripped>/\n            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \\\n                else Path()\n            # A prefix of `/` makes the mirror the SOURCE DIRECTORY itself, and\n            # the Codex reviewer measured BOTH halves of that, one PR apart.\n            #\n            # On #824, before the suffix list below existed, the glob was\n            # `<stem>.*` and it matched `subject.py` and DELETED it: the baseline\n            # then failed to import it and the tool answered UNVERIFIED over a\n            # source file it had destroyed. The first repair DROPPED a mirror\n            # that resolves to the source's own directory, on the reasoning that\n            # a cache location which is not a parallel tree is not a cache\n            # location.\n            #\n            # On #825 he measured what THAT cost, and it was reproduced before it\n            # was accepted: with the prefix at `/` CPython really does write the\n            # bytecode beside the source, so dropping the location excluded the\n            # only place the cache exists. The same pinned fixture gave\n            # `1 uncovered` under an ordinary prefix and `2 uncovered` under `/`\n            # -- a COVERED part read uncovered, which is the stale import\n            # HORUS's #817 fix exists to close, back again by another door.\n            #\n            # So the location is kept, and the deletion is made safe by naming\n            # what it removes rather than by guessing which directories are\n            # disposable: bytecode suffixes only, and never the subject itself.\n            # Those two are below and they are what makes this line sound.\n            caches.append((root / rel).resolve())\n        # Only bytecode, and never the subject. The glob used to be `<stem>.*`,\n        # which is every file sharing the subject's stem -- the source itself,\n        # a `.json` fixture beside it, a `.md` note. Deleting a file this tool\n        # was asked to MEASURE is worse than any wrong verdict it could print,\n        # and it is the reason this loop names what it removes instead of\n        # trusting the directory it is pointed at.\n        for cache in caches:\n            if not cache.is_dir():\n                continue\n            for f in list(cache.glob(subject.stem + '.pyc')) + \\\n                    list(cache.glob(subject.stem + '.*.pyc')) + \\\n                    list(cache.glob(subject.stem + '.pyo')) + \\\n                    list(cache.glob(subject.stem + '.*.pyo')):\n                if f.resolve() == src:\n                    continue\n                try:\n                    f.unlink()\n                except OSError:\n                    pass\n"
     PURGE_PARENT = "        src = subject.resolve()\n        caches = [src.parent / '__pycache__']\n        prefix = cache_prefix()\n        if prefix:\n            root = Path(prefix)\n            if not root.is_absolute():\n                root = Path(args.cwd or '.').resolve() / root\n            # <prefix>/<the source directory with its anchor stripped>/\n            rel = Path(*src.parent.parts[1:]) if src.parent.parts[1:] \\\n                else Path()\n            caches.append(root / rel)\n        for cache in caches:\n            if cache.is_dir():\n                for f in cache.glob(subject.stem + '.*'):\n                    try:\n                        f.unlink()\n                    except OSError:\n                        pass\n"
     for name, make_mutant, must_survive in (
             ('A10e real tool: a cache prefix of / leaves the subject on disk',
@@ -376,11 +374,41 @@ def arms(tool):
                  sys.executable, '-I', '-X', 'pycache_prefix=/', str(v2)],
                 capture_output=True, text=True, timeout=900)
             alive = s2.exists()
-            arm(name, lambda rc, o, a=alive, w=must_survive: a is w,
+            # Under a prefix of `/` the bytecode really is written beside the
+            # source, so the VERDICT matters here as much as the file surviving:
+            # the Codex reviewer measured on #825 that dropping this location to
+            # protect the file brought the stale import back, `2 uncovered` where
+            # 1 is right. The real tool must answer correctly AND leave the
+            # subject on disk; the mutant must delete it.
+            want_one = not make_mutant
+            one = '; 1 uncovered,' in pr.stdout
+            arm(name,
+                lambda rc, o, a=alive, w=must_survive, c=want_one, k=one:
+                    a is w and ((k and rc == 1) if c else True),
                 pr.returncode,
-                'subject.py exists=%s (required %s) | %s'
+                'subject.py exists=%s (required %s)%s | %s'
                 % (alive, must_survive,
+                   (', 1 uncovered=%s' % one) if want_one else '',
                     ' | '.join(pr.stdout.strip().splitlines()[-1:])))
+
+    # A10g: the same mutant as A10d -- the mirrored location never appended --
+    # measured under a prefix of `/` rather than an ordinary one, because that is
+    # where the Codex reviewer's #825 row lives and A10d's prefix does not reach
+    # it. Without the location the cache written beside the source is never
+    # cleared and a covered part reads uncovered again.
+    if pre != src:
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            mutant = d / 'guard_part_arms_mutant_nomirror_root.py'
+            mutant.write_text(pre)
+            s2, v2 = write_case(d, SUBJECT, VAL_ONE_PIN)
+            pr = subprocess.run(
+                [sys.executable, '-I', str(mutant), str(s2), '--validator',
+                 sys.executable, '-I', '-X', 'pycache_prefix=/', str(v2)],
+                capture_output=True, text=True, timeout=900)
+            arm('A10g the same mutant under a prefix of / reopens the stale import',
+                lambda rc, o: rc == 1 and '; 2 uncovered,' in o,
+                pr.returncode, pr.stdout + pr.stderr)
 
     # A11: MAAT F1. Precedence must be preserved, so an untested part reads
     # UNCOVERED instead of covered.

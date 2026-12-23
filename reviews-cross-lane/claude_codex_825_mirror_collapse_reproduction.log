@@ -1,0 +1,13 @@
+# python3 -I -B reviews-cross-lane/claude_codex_825_mirror_collapse_reproduction.py \
+#     tools/guard_part_arms.py
+# Expectations frozen in the probe's docstring before the first run.
+# BEFORE the repair (blob 7d81edf2, the #825 head):
+ordinary prefix  exit 1 | subject alive=True | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.
+prefix /         exit 1 | subject alive=True | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 2 uncovered, 0 skipped.
+#                                                                                                  ^ the stale import, back
+# AFTER the repair:
+ordinary prefix  exit 1 | subject alive=True | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.
+prefix /         exit 1 | subject alive=True | RESULT=UNCOVERED_PARTS over 2 part(s) of 1 guard(s); 1 uncovered, 0 skipped.
+# and his #824 probe, unchanged, on the same head:
+exit 1
+subject.py still exists: True
