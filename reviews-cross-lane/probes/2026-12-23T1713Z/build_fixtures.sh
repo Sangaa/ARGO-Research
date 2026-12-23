@@ -47,4 +47,17 @@ rm -rf fixD; mkdir fixD; cd fixD
   git checkout -q -b pr2; printf '{"id":"c","status":"VERIFIED_BOUNDED","body":"xxxxxxxxxxxxxxxxxxxx"}\n' > plain.json
   git add -A; git commit -q -m promote; git checkout -q main; git merge -q --no-ff pr2 -m "merge pr2"
 cd ..
-echo "fixA fixB fixC fixD rebuilt"
+# fixE: the CONTROL for an unmeasurable landing state - the card is added with MALFORMED JSON in
+# the landing commit and promoted later with valid JSON. corrprobe must report UNVERIFIED and exit
+# nonzero here rather than printing promoted=0 (Codex P2 #854 5036656566; deposited as an
+# executable fixture after Codex P1 #855 5036945583 found the arm was narrated, not runnable).
+rm -rf fixE; mkdir fixE; cd fixE
+  git init -q -b main .; git config user.email c@x; git config user.name CLAUDE
+  echo base > README; git add -A; git commit -q -m base
+  git checkout -q -b pr1; printf '{"id":"c","status":"SOURCE_ONLY",,,BROKEN\n' > plain.json
+  git add -A; git commit -q -m "add card (MALFORMED landing JSON)"
+  git checkout -q main; git merge -q --no-ff pr1 -m "merge pr1"
+  git checkout -q -b pr2; printf '{"id":"c","status":"VERIFIED_BOUNDED","body":"xxxxxxxxxxxxxxxxxxxx"}\n' > plain.json
+  git add -A; git commit -q -m promote; git checkout -q main; git merge -q --no-ff pr2 -m "merge pr2"
+cd ..
+echo "fixA fixB fixC fixD fixE rebuilt"

@@ -1,73 +1,62 @@
-MUST-FAIL ARMS and DETERMINISM EVIDENCE for CLAUDE_REV_MAAT_FOLLOW_REVERSE_2026-12-23.
-Rewritten 2026-12-23 after Codex P1 (#854 comment 5036656553) correctly found that the first
-version of this file ASSERTED the determinism results in aggregate prose and told readers the
-per-run signatures were here, when they were not here at all. They are now in DETERMINISM_RUNS.txt,
-produced by determinism.sh, which prints the command it uses for every run.
+CONTROLS AND DETERMINISM for CLAUDE_REV_MAAT_FOLLOW_REVERSE_2026-12-23.
+
+This file used to NARRATE the must-fail arms and the determinism results. Twice that was wrong in
+the same way: Codex P1 (#854 5036656553) found the per-run signatures were not here at all, and
+Codex P1 (#855 5036945583) found the malformed-landing arm's fixture and commands were not
+deposited, so no clean rebuild could reproduce it. Both correct.
+
+Nothing in this file is narrated any more. Everything below is produced by a script in this
+directory, and the claims are exactly what those scripts measure:
+
+  ./build_fixtures.sh    builds fixA fixB fixC fixD fixE from scratch, pinned timestamps
+  ./replay.sh            every measured cell of the review     -> REPLAY_STDOUT.txt
+  ./controls.sh          the must-fail arms, each with its unmutated baseline -> CONTROLS_STDOUT.txt
+  ./determinism.sh N     N clean rebuilds per arm, per-run signatures -> DETERMINISM_RUNS.txt
 
 ================================================================
-ARM 1 - replay.sh must not swallow a cell that measured nothing
-                                      (Codex P2, #853 comment 5036398488)
+CONTROLS - see CONTROLS_STDOUT.txt; exit 0 only if every baseline passed AND every mutation caught
 ================================================================
-Attempt 1 (INERT - recorded because its pass proved nothing):
-  $ git -C fixB branch -f main <root commit>
-  fatal: cannot force update the branch 'main' used by worktree at '.../fixB'
-  $ ./replay.sh ; echo $?   ->   REPLAY=COMPLETE failed_cells=0 ; 0
-  The branch was checked out. NOTHING was mutated. The exit 0 measured an unmutated fixture.
+ARM 1  a queried path absent at main must be UNVERIFIED, not a number.
+       baseline fixB ruleprobe exit 0; mutation (path removed, absence confirmed with cat-file -e)
+       -> ruleprobe exit 1, corrprobe exit 1.
+ARM 2  an unmeasurable landing state must be UNVERIFIED, not promoted=0.
+       baseline fixD corrprobe exit 0 (same shape, readable landing); fixE carries the mutation IN
+       its landing commit, confirmed unparseable -> corrprobe exit 1.
+ARM 3  the replay must return nonzero when any cell measured nothing.
+       baseline replay exit 0; fixE substituted where replay queries -> exit 2, failed_cells=1.
+Last run: CONTROLS=ALL_ARMS_FIRED failed=0.
 
-Attempt 2 (LIVE):
-  baseline, same layout, before mutation:   ./replay.sh -> exit 0
-  mutation:   git -C fixB rm new.json && git commit -m "remove the queried path"
-  confirmed:  git -C fixB cat-file -e main:new.json  ->  absent
-  after:      ./replay.sh -> exit 2
-      UNVERIFIED: path 'new.json' absent at main in .../fixB; nothing measured
-      !! CELL FAILED: fixB ruleprobe
-      !! CELL FAILED: fixB corrprobe
-      REPLAY=UNVERIFIED  failed_cells=2
-  Before the fix the same mutation left the run at exit 0.
+TWO ARMS THAT WERE INERT FIRST, kept because their passes proved nothing:
+  (a) 'git branch -f main' on a checked-out branch was REFUSED; nothing mutated; replay exit 0.
+  (b) an in-place malformed-JSON mutation whose merge CONFLICTED and was never committed;
+      corrprobe printed promoted=1 and exited 0 against an unmutated fixture.
+  Both are why controls.sh now prints its baseline first and refuses to score an inert mutation.
 
 ================================================================
-ARM 2 - an unmeasurable landing state must be UNVERIFIED, not promoted=0
-                                      (Codex P2, #854 comment 5036656566)
+DETERMINISM - see DETERMINISM_RUNS.txt, one signature per run
 ================================================================
-Attempt 1 (INERT - recorded for the same reason):
-  Tried to mutate fixD in place by committing malformed JSON on a branch and merging it.
-  The merge CONFLICTED and was never committed, so the landing commit still held valid JSON.
-  corrprobe then printed promoted=1 and exited 0 - against an unmutated fixture. Not evidence.
+The signature covers, for ALL FIVE fixtures: the --first-parent follow cells, rename detection,
+ruleprobe's three rules with its exit status, and corrprobe's landing status, promoted value and
+old-algorithm skip count with ITS exit status. An earlier version ran only ruleprobe on fixC and
+omitted fixB and fixD while the addendum claimed "all claim-bearing cells" - that gap is closed.
 
-Attempt 2 (LIVE): fixture fixE, built from scratch with the mutation IN the landing commit
-  (card added with malformed JSON, promoted later with valid JSON; pinned dates).
-  mutation confirmed live:
-      git -C fixE show <merge pr1>:plain.json | python3 -c 'json.load(sys.stdin)'
-      -> JSONDecodeError
-  corrprobe.py AS MERGED ON main (blob d2f53d0b, Research ff9a405b):
-      landing status = None
-      promoted       = 0
-      exit 0                      <- a failed measurement reported as a negative result
-  corrprobe.py AS FIXED HERE:
-      UNVERIFIED: the correction's own read failed at d30a1a9:plain.json (JSONDecodeError);
-      the landing state was not measured, so no promoted value is reported
-      exit 1
-  and through the replay accumulator:
-      !! CELL FAILED: fixD corrprobe
-      REPLAY=UNVERIFIED  failed_cells=1
-      exit 2
+Two normalisations, both stated so nobody mistakes them for data: the per-run temporary directory
+and commit SHAs are replaced in the signature. SHAs MUST differ in the unpinned arm (different
+timestamps, different commits), and leaving them in made every unpinned run look like a different
+outcome when only its identities had changed. SHA stability is reported separately as the number of
+distinct fixture HEAD sets per arm. Finding that out required looking at WHY runs differed rather
+than counting that they did - the first widened signature reported 12 distinct results from a
+difference that was only a /tmp path.
 
-================================================================
-DETERMINISM - see DETERMINISM_RUNS.txt for every run's signature
-================================================================
-determinism.sh builds the fixtures N times per arm in a fresh temporary directory and prints, per
-run, the build exit status and the cell signature. The unpinned arm deletes the two
-'export GIT_*_DATE' lines, reproducing the state as first deposited.
+Deposited run, N=14 per arm (28 rebuilds):
+  CLAIM-BEARING cells      1 distinct signature across ALL 28 runs, pinned and unpinned alike.
+  pinned arm               14 of 14 identical, and 1 distinct HEAD set: byte-identical commits.
+  unpinned arm             14 distinct HEAD sets, and the sensitive cells split 7 / 7.
 
-Result of the deposited run (N=8 per arm), signatures grouped:
-  pinned     8 of 8 runs IDENTICAL.
-  unpinned   2 of 8 runs differ from the other 6, in fixC's non first-parent --follow cells only.
-  CLAIM-BEARING cells - fixC's --first-parent cells, the R096 rename detection, the three-rule
-  table, and fixA - were IDENTICAL in all 16 runs, pinned and unpinned alike.
+So: unpinned rebuilds are NOT reproducible, pinned ones are, and across 28 rebuilds the divergence
+never once reached a cell that any claim rests on.
 
-CORRECTION to the second addendum's wording: it said "3 of 8" unpinned rebuilds differed. That was
-one sample of a TIMING RACE, not a fixed rate - this deposited run gives 2 of 8, and the split
-depends on where wall-clock seconds fall during the build. The claim that survives, and that the
-per-run signatures support, is: unpinned rebuilds are NOT reproducible, pinned ones are, and the
-divergence never reached a cell that any claim rests on. Anyone re-running determinism.sh should
-expect the unpinned split to vary and the pinned arm and the claim-bearing cells not to.
+The split is a TIMING RACE, not a rate. Earlier batches in this session gave 3 of 8, then 2 of 8,
+then 0 of 6, now 7 of 14; it depends on where wall-clock seconds fall during the build. The second
+addendum published "3 of 8" as though it were a property - that is corrected here. Expect the
+unpinned split to move on re-run, and expect the pinned arm and the claim-bearing cells not to.

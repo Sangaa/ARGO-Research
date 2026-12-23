@@ -1,0 +1,38 @@
+=== ARM 1: a queried path absent at main must be UNVERIFIED, not a number ===
+  baseline, unmutated, same layout:
+  OK   baseline fixB ruleprobe (exit 0 as required)
+       |   current rule   --first-parent              landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+       |   naive fix      --first-parent --follow     landing_status=VERIFIED_BOUNDED   at=merge pr2                    promoted=0
+       |   replaced rule  (no first-parent)           landing_status=SOURCE_ONLY        at=git mv only                  promoted=1
+  mutation live: new.json absent at main
+  OK   mutated ruleprobe must exit 1 (exit 1 as required)
+       | fatal: path 'new.json' does not exist in 'main'
+       | UNVERIFIED: path 'new.json' absent at main in /tmp/claude-0/-home-claude/590fcf12-9153-58d4-ab21-6203368cc5f5/scratchpad/rev336/.arm1; nothing measured
+  OK   mutated corrprobe must exit 1 (exit 1 as required)
+       | fatal: path 'new.json' does not exist in 'main'
+       | UNVERIFIED: path 'new.json' absent at main in /tmp/claude-0/-home-claude/590fcf12-9153-58d4-ab21-6203368cc5f5/scratchpad/rev336/.arm1; nothing measured
+
+=== ARM 2: an unmeasurable landing state must be UNVERIFIED, not promoted=0 ===
+  baseline is fixD, the same shape with a READABLE landing state:
+  OK   baseline fixD corrprobe (exit 0 as required)
+       |   earliest        = merge pr1  (7968c29)
+       |   name there      = plain.json   (current path: plain.json)
+       |   rename crossed  = NO
+       |   correction read = SUCCEEDS  (the ONE read the correction performs)
+  mutation live: fixE landing JSON unparseable
+  OK   fixE corrprobe must exit 1 (exit 1 as required)
+       | UNVERIFIED: the correction's own read failed at d30a1a9:plain.json (JSONDecodeError); the landing state was not measured, so no promoted value is reported for /tmp/claude-0/-home-claude/590fcf12-9153-58d4-ab21-6203368cc5f5/scratchpad/rev336/fixE
+
+=== ARM 3: the replay must return nonzero when any cell measured nothing ===
+  OK   baseline replay (exit 0 as required)
+       | ### ENVIRONMENT
+       | git version 2.43.0
+       | Python 3.13.18
+       | Linux
+  OK   replay with an unmeasurable cell must exit 2 (exit 2 as required)
+       | ### ENVIRONMENT
+       | git version 2.43.0
+       | Python 3.13.18
+       | Linux
+
+CONTROLS=ALL_ARMS_FIRED  failed=0
