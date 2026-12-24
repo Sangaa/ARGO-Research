@@ -1,0 +1,8 @@
+library f197f809 | cards 269 | eligible 27 | table 99e9f7b0
+queries 16
+engine selected a card 7 | of these, the query's own tool 0
+queries with 1+ / 2 eligible picks: 12 / 11
+queries with 1+ / 2 not-eligible picks: 15 / 12
+queries with an own-tool card: 9
+cards to read: 54
+distinct eligible cards among the picks: 15
