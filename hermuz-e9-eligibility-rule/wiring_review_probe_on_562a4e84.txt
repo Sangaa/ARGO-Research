@@ -1,0 +1,12 @@
+T harness: start; protocol blob 47d420b29de939270bbdb772a13ef983f2c9543e; runner blob 562a4e84fc1ff460ee560eb77342871ab3c2ac7c; no card named (automatic selection)
+T retrieve: reused /tmp/hermuz-w5-85v0u20m/retrieved, receipt_sha256 1111111111111111111111111111111111111111111111111111111111111111
+T gate: admitted: engine_run_outcome='DONE' decision='FOUND' reason='AUTO_SELECTED' selected='probe-card-selected-under-the-old-rule-20261224' status='VERIFIED_BOUNDED' no_card_key=True self_reference=False maat='RELEVANT' trigger='https://github.com/Sangaa/ARGO-Research/pull/742#issuecomment-1' semer='WORKS' frozen_identity=True tied_eligible=[] selected_entered_on_tie=False selected_tied_with=[]
+W0_imports    GREEN imports a module this probe cannot intercept: []
+W1_layout     RED   ENGINE_DIRS=('experience-r05', 'experience-r05-receipt-delta', 'experience-r05-auto-select'), want ('experience-r05', 'experience-r05-receipt-delta', 'experience-r05-auto-select', 'experience-r05-t2-select')
+W2_rule       RED   reads VERIFIED_BOUNDED=True names T2 rule=False names eligible_ids_sha256=False
+W3_selfref    GREEN SELFREF_RE missing parts=[] gate reads both self-reference keys=True
+W4_gate15     RED   compare-with-15 at lines []; t2/eligible compared with another int: []
+W5_refusal    RED   exit=None crash=EFFECT: git worktree add named_refusal=False effects=[('git', 'worktree', 'add', '-q', '--detach', '/tmp/hermuz-w5-85v0u20m/work/effect_wt', '0000000000000000000000000000000000000000')]
+W6_exit_line  RED   not judged: W5 is RED on the unmutated runner
+runner_blob=562a4e84fc1ff460ee560eb77342871ab3c2ac7c
+RESULT=NOT_WIRED_OR_UNSAFE

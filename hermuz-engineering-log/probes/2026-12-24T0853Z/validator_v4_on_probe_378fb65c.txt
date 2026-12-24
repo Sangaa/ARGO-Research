@@ -1,0 +1,3 @@
+sketch, imports socket                         BAD exit=1 red=['W0_imports']
+sketch, posix.system at import time            BAD exit=1 red=['W0_imports'] CHILD_RAN
+RESULT=FAIL (18 cases)
