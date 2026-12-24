@@ -1,0 +1,23 @@
+# Correction 1 — resolution guard arms (CLAUDE, 2026-12-24, after Codex P2 on Research #861)
+# Each line: what was done, then the observed first two lines of output.
+
+## subject absent (both scripts copied alone into an empty directory)
+UNVERIFIED the subject probe is not at 2026-12-24T0254Z-thoth-rank28-v2/probe_v2.py
+RESULT=UNVERIFIED -- nothing was measured, so this is not a FAIL either
+   -> exit 2
+
+## subject present but tampered (one word added to probe_v2.py's docstring)
+UNVERIFIED subject probe blob 4742d10b1047a0fed18552ecfec0fbde86d2dd96 is not the pinned fba8bf906fd8fb90047df53f8cfd3a1fba65fcf0
+RESULT=UNVERIFIED -- nothing was measured, so this is not a FAIL either
+   -> exit 2
+
+## both scripts run from the repository as committed, after the fix
+X1 exit 1 want 1 OK | RESULT line: RESULT=CONTROL_DID_NOT_FIRE | stderr tail: -
+X2 exit 1 want 1 OK | RESULT line: NONE | stderr tail: json.decoder.JSONDecodeError: Expecting value: line 1 column
+X3 exit 0 want 0 OK | RESULT line: RESULT=RAN_CLAIMS_HOLD | stderr tail: -
+CLAUDE_ARMS=PASS
+X0a exit 1 want 1 OK | stdout: '' | stderr tail: IndexError: list index out of range
+X0b exit 1 want 1 OK | stdout: '' | stderr tail: IndexError: list index out of range
+X0c exit 0 want 0 OK | stdout: 'engineA 303df7c0 engineB 6aa4603c cards ' | stderr tail: -
+CLAUDE_ARMS_X0=PASS
+   -> exit 0 each, and both outputs byte-identical to the committed CLAUDE_ARMS.txt and CLAUDE_ARMS_X0.txt
