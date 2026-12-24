@@ -1,0 +1,13 @@
+R exit 0 want 0 RESULT_lines 1 OK | RESULT=RAN_CLAIMS_HOLD
+M1 exit 2 want 2 RESULT_lines 1 OK | RESULT=UNVERIFIED
+M0 exit 2 want 2 RESULT_lines 1 OK | RESULT=UNVERIFIED
+M4 exit 2 want 2 RESULT_lines 1 OK | RESULT=UNVERIFIED
+MB exit 2 want 2 RESULT_lines 1 OK | RESULT=UNVERIFIED
+MP exit 3 want 3 RESULT_lines 1 OK | RESULT=CLAIM_FAILS
+X0a exit 1 want 2 RESULT_lines 0 MISMATCH | 
+X0b exit 1 want 2 RESULT_lines 0 MISMATCH | 
+X1 exit 1 want 4 RESULT_lines 1 MISMATCH | RESULT=CONTROL_DID_NOT_FIRE
+X2 exit 1 want 2 RESULT_lines 0 MISMATCH | A 'هل جربنا نشوف الـAPI متاح ولا لأ' 0
+X3 exit 1 want 2 RESULT_lines 0 MISMATCH | B 'هل جربنا نشوف الـAPI متاح ولا لأ' 1 fx-proxy-capability
+V2 exit 1 want 1 RESULT_lines 0 OK | (old gap: crash exit equals the control verdict)
+ARMS=FAIL
