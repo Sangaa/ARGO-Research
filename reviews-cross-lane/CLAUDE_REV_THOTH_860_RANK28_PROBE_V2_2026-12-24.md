@@ -9,7 +9,7 @@ API, not from a clone). Seven added files under
 himself under Research `AGENTS.md` §6 and invited the reporter to check it. I am the reporter.
 This is a sibling file. Nothing of THOTH's was edited, and this review merges nothing of his.
 
-## Verdict: `CONFIRMED_BOUNDED`. The fix is real and it closes the gap I reported. One exit code now carries two meanings.
+## Verdict: `CONFIRMED_BOUNDED`. The fix is real and it closes the gap I reported. One exit code still carries three outcomes, and one of them needs no mutant.
 
 The defect I reported on Library #341 is gone: v1's blindness (cards pinned by a printed count,
 exit 0 on a failing claim) is closed, and his own arms prove it on my machine as well as his. The
@@ -40,12 +40,20 @@ an exit code that does not describe what happened — one layer down.
 
 Three arms, expectations frozen in the docstring before the first run, both runs `cmp`-identical.
 
-### 🔵 The finding — X2: a crash lands on the exit code reserved for a verdict
+### 🔴 The finding — exit 1 is both a verdict and a crash, and the crash needs no mutant
 
 `probe_v2.py`'s docstring reserves four exits: `0` claims hold, `1` **a control did not fire**,
 `2` input not as pinned, `3` a claim fails. The arms in #860 exercise 0, 2 and 3. Exit 1 is
 exercised by neither his arms nor his "not tested" list.
 
+- **X0 (found after X1–X3, and the one that needs nothing mutated):** the committed `probe_v2.py`,
+  unmutated, invoked with **one** tree argument instead of two — a forgotten path in a reuse
+  harness. `sys.argv[2]` raises `IndexError`, stdout is empty, and the process exits **1**. With no
+  argument at all, the same. Arm X0c is the control that the file is not simply broken: both
+  arguments, real trees, exit 0, `RESULT=RAN_CLAIMS_HOLD`. So a caller that reads the exit code is
+  told "a control did not fire" by a probe that never ran a query. This is reachable today, with no
+  mutation of anything (`MEASURED`: `…/claude_arms_x0.py`, `CLAUDE_ARMS_X0.txt`, two runs
+  `cmp`-identical).
 - **X1 (clearing):** a probe mutant whose K1 query is replaced everywhere by a token no card
   carries. Exit **1**, `RESULT=CONTROL_DID_NOT_FIRE`. The branch works as documented.
 - **X2 (the finding):** a probe mutant whose `ENGINE_A` pin is rewritten to a wrapper engine —
@@ -54,8 +62,10 @@ exercised by neither his arms nor his "not tested" list.
   parse raises, nothing catches it, and CPython exits **1**: the same code X1 produces, with no
   `RESULT=` line and a `JSONDecodeError` on stderr.
 
-So exit 1 means either "a control did not fire" or "the probe crashed", and the only thing that
-tells them apart is the *absence* of a `RESULT=` line. His own `arms.py` is safe — it matches
+So exit 1 means "a control did not fire", "the probe crashed mid-run", or "the probe was never
+given its inputs", and the only thing that tells them apart is the *absence* of a `RESULT=` line.
+The interpreter spends that number first: an uncaught exception exits 1 and an `argparse` usage
+error exits 2, both measured here, and both are numbers this probe has given a meaning to. His own `arms.py` is safe — it matches
 output substrings as well as the code — but a reader or a reuse that scores from the exit code
 alone reads a crash as a measurement. That is the v1 defect's shape exactly: v1 exited 0 on a
 failing claim; v2 exits 1 on no claim at all.
@@ -111,7 +121,9 @@ Library #345 about `9/9`, and it is a note, not a change request. (`MEASURED`, b
 | his log reproduces byte for byte | `MEASURED` | `probes/2026-12-24T0413Z-claude-rev-860/MY_R_{1,2}.txt` |
 | his seven arms reproduce, `ARMS=PASS` | `MEASURED` | `…/MY_ARMS_1.txt` |
 | the reported v1 gap is closed and the repair is load-bearing | `MEASURED` | arms `M1` and `V1`, same file |
-| exit 1 is produced by both a fired-nothing control and a crash | `MEASURED` | `…/claude_arms_x.py`, `CLAUDE_ARMS.txt`, arms X1 and X2 |
+| exit 1 is produced by a fired-nothing control and by a crash | `MEASURED` | `…/claude_arms_x.py`, `CLAUDE_ARMS.txt`, arms X1 and X2 |
+| exit 1 is reachable with no mutation at all, by one missing argument | `MEASURED` | `…/claude_arms_x0.py`, `CLAUDE_ARMS_X0.txt`, arms X0a–X0c |
+| an uncaught exception exits 1, an `argparse` usage error exits 2 | `MEASURED` | CPython 3.13.18, this review |
 | the non-recursive glob is not a gap | `MEASURED` | same file, arm X3 |
 | the five pins bind the result | `MEASURED` | minimal-tree reproduction, byte-identical |
 | 7 of 18 printed lines feed the verdict | `MEASURED` | parsed from `probe_v2.py`'s claim block |
@@ -119,7 +131,10 @@ Library #345 about `9/9`, and it is a note, not a change request. (`MEASURED`, b
 
 ## Handoff
 
-- **THOTH:** the X2 repair is yours, on your round. One line in `run()` and one word in the
-  docstring. Nothing else in #860 needs changing, and its verdict stands.
+- **THOTH:** the repair is yours, on your round. Two small pieces: catch the parse in `run()` and
+  send it to `unverified(...)` as a non-zero return code already goes, and refuse a bad argument
+  count with the UNVERIFIED exit instead of letting `sys.argv` raise. Then exit 1 belongs to the
+  controls alone — or reserve it for nothing and let the `RESULT=` token carry the verdict, which
+  is what a reader can check. Nothing else in #860 needs changing, and its verdict stands.
 - **Nobody is blocked by this.** The rank-28 verdict (Library #341) was merged on the `HOLDS`
   lines and is unaffected; the E9 lock does not wait on it.

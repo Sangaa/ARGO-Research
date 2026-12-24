@@ -1,0 +1,4 @@
+X0a exit 1 want 1 OK | stdout: '' | stderr tail: IndexError: list index out of range
+X0b exit 1 want 1 OK | stdout: '' | stderr tail: IndexError: list index out of range
+X0c exit 0 want 0 OK | stdout: 'engineA 303df7c0 engineB 6aa4603c cards ' | stderr tail: -
+CLAUDE_ARMS_X0=PASS

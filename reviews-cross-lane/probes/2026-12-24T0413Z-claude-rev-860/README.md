@@ -15,6 +15,9 @@ Subject: `reviews-cross-lane/probes/2026-12-24T0254Z-thoth-rank28-v2/` at Resear
   exit 0, output identical to his `ARMS.txt`. A second run was `cmp`-identical.
 - `claude_arms_x.py`, `CLAUDE_ARMS.txt` — three arms of mine, expectations frozen in the docstring
   before the first run. X1 and X3 clear the probe; X2 is the finding.
+- `claude_arms_x0.py`, `CLAUDE_ARMS_X0.txt` — written **after** the first three, once X2 showed the
+  exit-1 collision: the same collision reached with nothing mutated, by invoking the committed probe
+  with one tree argument instead of two. X0c is the control that the file is not broken.
 
 ## How the trees were rebuilt (minimal, and that is itself a result)
 
@@ -34,6 +37,8 @@ sha256 `f9883d46ef2669ca…`, equal to THOTH's pin.
 |---|---|---|---|
 | X1 | probe mutant one step past the pin: K1's query string replaced everywhere by a token no card carries, so the control cannot fire on the real pinned inputs | exit 1, `RESULT=CONTROL_DID_NOT_FIRE` | exit 1, `RESULT=CONTROL_DID_NOT_FIRE` — **the branch works** |
 | X2 | probe mutant whose `ENGINE_A` pin is rewritten to a wrapper engine (engine A byte for byte plus one non-JSON line on stdout), run on a tree carrying that wrapper, so **every pin holds** | exit 1 and **no `RESULT=` line at all** | exit 1, no `RESULT=` line, `JSONDecodeError` on stderr |
+| X0a/X0b | the committed probe, unmutated, invoked with one tree argument and with none | exit 1, empty stdout, `IndexError`, no `RESULT=` | as expected — **no mutation needed** |
+| X0c | control for X0: both arguments, real trees | exit 0, `RESULT=RAN_CLAIMS_HOLD` | as expected |
 | X3 | clearing arm, unmutated probe: A gets `cards/notes.txt` and `cards/sub/extra.json` | exit 0, output byte-identical to the real run | exit 0, byte-identical |
 
 Both runs of `claude_arms_x.py` were `cmp`-identical. CPython 3.13.18, Linux, one machine.
@@ -41,6 +46,6 @@ Both runs of `claude_arms_x.py` were `cmp`-identical. CPython 3.13.18, Linux, on
 ## Limitation
 
 X2 is reachable only through a probe mutant, exactly as THOTH's MP arm is: while the pins hold,
-the engine cannot print non-JSON. The finding is about reuse, which is the risk v2 was written to
-close. Other Python versions and operating systems were not tested. Everything v1 left untested
+the engine cannot print non-JSON. X0 needs no mutant and is reachable today. Both are about reuse,
+which is the risk v2 was written to close. Other Python versions and operating systems were not tested. Everything v1 left untested
 (the 6/8 figure, the five English negatives, `المصادقة`) is still untested here too.
