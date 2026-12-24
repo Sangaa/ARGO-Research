@@ -1,0 +1,29 @@
+engineA 303df7c0 engineB 6aa4603c cards pinned 3/3 in A and B
+A 'صلاحيات' 1 fx-proxy-capability
+A 'الصلاحيات' 0 
+A 'اختبار' 1 fx-proxy-capability
+A 'الاختبار' 0 
+A 'إختبار' 0 
+A 'api' 1 fx-proxy-capability
+A 'تجربة الصلاحيات' 0 
+A 'الاختبار' 0 
+A 'هل جربنا نشوف الـAPI متاح ولا لأ' 0 
+B 'صلاحيات' 1 fx-proxy-capability
+B 'الصلاحيات' 1 fx-proxy-capability
+B 'اختبار' 1 fx-proxy-capability
+B 'الاختبار' 1 fx-proxy-capability
+B 'إختبار' 1 fx-proxy-capability
+B 'api' 1 fx-proxy-capability
+B 'تجربة الصلاحيات' 1 fx-proxy-capability
+B 'الاختبار' 1 fx-proxy-capability
+B 'هل جربنا نشوف الـAPI متاح ولا لأ' 1 fx-proxy-capability
+C4 tokens(الـAPI) on A: ['الـapi']
+K1 bare صلاحيات hits on A FIRED
+K1 bare اختبار hits on A FIRED
+K2 الصلاحيات hits on B FIRED
+K2 إختبار hits on B FIRED
+C1 HOLDS
+C2 HOLDS
+C3 HOLDS
+C4 HOLDS
+RESULT=RAN_CLAIMS_HOLD
