@@ -1,0 +1,29 @@
+== Part A on the unmutated head
+A1 outcome 1 (card key) + RELEVANT             legal=False predicted=False got=REFUSED                ok
+A2 outcome 7 + NOT_RELEVANT                    legal=False predicted=False got=REFUSED                ok
+A3 outcome WAIT                                legal=False predicted=False got=REFUSED                ok
+A4 outcome 4 but word RELEVANT                 legal=False predicted=False got=REFUSED                ok
+A5 outcome 5 but word RELEVANT                 legal=False predicted=False got=REFUSED                ok
+A6 two RESULT lines (6 then 7)                 legal=False predicted=False got=REFUSED                ok
+A7 outcome 6, maat_ref not a link              legal=False predicted=False got=REFUSED                ok
+A8 outcome '4x'                                legal=False predicted=False got=REFUSED                ok
+A9 task-1 dir whose log says task 2            legal=False predicted=False got=REFUSED                ok
+A10 task 1 admitted (ONE_EFFECT)               legal=False predicted=False got=REFUSED                ok
+A11 outcome 4, admission.json missing          legal=False predicted=False got=CRASH:FileNotFoundError ok
+C4 control outcome 4 + NO_SELECTION            legal=True  predicted=True  got=OPENS                  ok
+C5 control outcome 5 + PARTIAL                 legal=True  predicted=True  got=OPENS                  ok
+C6 control outcome 6 + RELEVANT                legal=True  predicted=True  got=OPENS                  ok
+A_FALSE_PROGRESSIONS=0 A_FALSE_STOPS=0
+== Part B baseline
+baseline test_gate rc=0 RESULT=PASS (108 checks) ; partA false=[]
+M1 gate_admits     refusal on a meta/packet field that differs from its recomputation test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+M2 earlier_refused the one-RESULT-line rule                                test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=['A6 two RESULT lines (6 then 7)'] -> RED
+M3 earlier_refused MAAT's word must fit the outcome                        test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=['A4 outcome 4 but word RELEVANT', 'A5 outcome 5 but word RELEVANT'] -> RED
+M4 earlier_refused only outcomes 4/5/6 open the next task                  test_gate rc=1 ((no output)) partA_false=[] -> RED
+M5 gate_admits     the gate uses its own lists, not the file's             test_gate rc=0 (RESULT=PASS (108 checks)) partA_false=[] -> SURVIVED
+M6 eligible_ids    the bar of 15 in the recomputation                      test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+M7 gate_admits     the bar of 15 in the gate                               test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+M8 eligible_ids    the set must be SEMER's locked set                      test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+M9 gate_admits     outcome 1 (card key) as a stop                          test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+PAIR M5+M1 test_gate rc=1 (RESULT=FAIL (108 checks)) partA_false=[] -> RED
+SURVIVORS=['M5']
