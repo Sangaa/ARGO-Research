@@ -33,6 +33,7 @@ Disclosure: SEMER owns the table and is the judge, as before. HERMUZ reviews thi
 - **Corpus:** every `cards/*.json` of ARGO-Library at the lock commit `f197f809427c854ba179b9fabc79ffa43f309a08` (269 cards). Search is the pinned witness `tools/search.py`, blob `6aa4603c`.
 - **Engine:** `experience-r05`, `-receipt-delta`, `-auto-select`, `-t2-select`, laid in that order. Rule `FIRST_IN_WINDOW_T2_MULTI_TOKEN`: the first card in the window of 5 that is eligible and matches at least two of the query's words.
 - **Eligible set:** tier `T2` by `pool_v3.tier` with THOTH's parser, minus self-referencing cards (`SELFREF_RE`, unchanged since attempt 3). The runner recomputes it from the Library's own blobs, with the five rule files pinned by blob, in `retrieve` and again in `harness`. It refuses under 15 cards, and refuses any set other than the 27 SEMER accepted.
+- **A reused retrieval is not taken on trust.** The harness recomputes the self-reference and same-source lists, the other fields that follow from the receipt and the cards, and the packet, and refuses a difference as outcome 7 (HERMUZ on #867).
 - **Retrieval runs once for each task, all three together,** after HERMUZ accepts and before MAAT reads anything.
 
 ## Reading
@@ -41,17 +42,18 @@ MAAT gets three packets: the query and the verbatim cards, sorted by id, with no
 A card she reads as `RELEVANT` that is not eligible is reported as an idea to try. It has no effect and no authority (ARGO, Research #130 8020264860).
 
 ## What happens after every outcome, for each task in order
+The runner writes the number on the result line (`RESULT=GATE_REFUSED OUTCOME=<n>`). **Only 4, 5 and 6 open the next task, and the runner enforces it** (MAAT and Codex on #867). When a refusal has two causes, the one that stops is the one written.
 1. **A card key is in the payload:** `GATE_REFUSED`, exit 3. A runner defect: fixed in a new commit, and that task's retrieval repeated once, recorded as a deviation.
 2. **`AUTO_SELECTED`, no eligible tie:** the effect runs only if the engine outcome is `DONE`, the receipt is `FOUND` / `AUTO_SELECTED` under the T2 rule with the recomputed set's fingerprint, the selected card is in that set, and MAAT's verdict on it is `RELEVANT`.
 3. **An eligible tie, or `selected_entered_on_tie`:** the engine's decision stands and is judged on the selected card alone. The tie is reported.
 4. **`NO_ELIGIBLE_CANDIDATE` or `NO_CANDIDATES`:** `GATE_REFUSED`; next task.
-5. **MAAT's verdict on the selected card is `PARTIAL` or `NOT_RELEVANT`:** `GATE_REFUSED`; next task. If she has not answered, the run waits: a refusal without her verdict does not open the next task (the runner checks this).
+5. **MAAT's verdict on the selected card is `PARTIAL` or `NOT_RELEVANT`:** `GATE_REFUSED`; next task. If she has not answered, the run waits: the result line says `OUTCOME=WAIT`, and it does not open the next task, whatever the engine selected.
 6. **The selected card is self-referencing or names the task's own tool or records:** `GATE_REFUSED`; next task.
-7. **An identity mismatch, an unknown word or a missing file:** `GATE_REFUSED`; stop and report. No other task runs until the cause is known.
+7. **An identity mismatch, an unknown word (MAAT's included) or a missing file:** `GATE_REFUSED`; stop and report. No other task runs until the cause is known.
 
 If all three tasks refuse, the attempt ends `GATE_REFUSED`, and SEMER judges it. **No fourth task and no attempt 5 under this protocol.**
 
-In the harness's `admission.json`, a task with no selected card carries `maat_verdict: "NO_SELECTION"` and the link to MAAT's reading.
+In the harness's `admission.json`, `maat_verdict` is one of MAAT's three words when a card was selected, and `"NO_SELECTION"` when none was; either way it carries the link to her reading. Any other word is outcome 7.
 
 ## Effect step (mechanism unchanged since attempt 1)
 Branch `argo/e9-effect-attempt4-20261224` with exactly the one-row commit on Research main; effect = `POST /pulls`; authority = `GET /pulls?head=…&state=all`. Before the push the runner checks that main holds the records the row repeats and that nobody has added the row by hand; if either fails it stops with no push and no PR. Interruptions KA (after `mark_effect_dispatching`, before the POST) and KB (second attempt, after the POST, before reconcile). Pass = exactly one PR with that head, task DONE, attempt 2, no duplicate.

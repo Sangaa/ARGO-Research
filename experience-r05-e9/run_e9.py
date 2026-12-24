@@ -30,8 +30,14 @@ retrieval is this frozen experiment's (query, Library SHA, protocol blob, engine
 key, the engine outcome is DONE, the receipt is FOUND / AUTO_SELECTED with selection mode AUTO and requested_id None, the
 selection rule is the T2 rule and its eligible_ids_sha256 equals the harness's own recomputation, the selected card is in
 that set and neither self-referencing nor about the task's own records, and MAAT's verdict on it is RELEVANT and linked. A tie is reported (tied_eligible,
-selected_entered_on_tie, selected_tied_with), never resolved. Every other result logs RESULT=GATE_REFUSED and exits 3
-before prepare_branch.
+selected_entered_on_tie, selected_tied_with), never resolved. Every other result logs RESULT=GATE_REFUSED OUTCOME=<n>
+and exits 3 before prepare_branch. n is the protocol's outcome number, written by the code that refused; only 4, 5 and 6
+open the next task (MAAT and Codex on #867). WAIT means MAAT has not answered.
+
+Reused retrieval (`--retrieved`): every field of retrieval_meta.json that follows from the receipt and the pinned Library
+is recomputed by the harness (`derived_meta`) and compared, and so is packet.md; any difference is outcome 7 (HERMUZ on
+#867). Two fields cannot be recomputed without searching again: engine_run_outcome and payload_keys. The receipt holds
+an independent sign of each (`decision`, `requested_id`), and the gate reads both.
 """
 import argparse, hashlib, importlib.util, json, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
@@ -186,6 +192,36 @@ def eligible_ids(texts):
         raise ValueError("the %d recomputed ids are not the locked set" % len(ids))
     return frozenset(ids)
 
+def derived_meta(texts, receipt):
+    """The meta fields that follow from the receipt and the pinned cards. `retrieve` writes them; the gate computes them
+    again and refuses a difference, so an emptied or stale list in a reused file admits nothing."""
+    low = {c: t.decode("utf-8", "replace").lower() for c, t in texts.items()}
+    selfref = sorted(c for c, t in low.items() if QUERY.lower() in t)
+    selfref_e9 = sorted(c for c, t in low.items() if SELFREF_RE.search(t))
+    same_source = sorted(c for c, t in low.items() if SAME_SOURCE_RE.search(t))
+    window = {row["id"] for row in receipt.get("results") or []}
+    sel = receipt.get("selection") or {}
+    return {"cards_in_corpus": len(texts),
+            # the engine's own digest(encode(receipt)), written here so the gate does not import the engine
+            "receipt_sha256": sha(json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()),
+            "self_reference_cards": selfref, "self_reference_e9_cards": selfref_e9, "same_source_cards": same_source,
+            "self_reference_in_window": sorted(window & (set(selfref) | set(selfref_e9) | set(same_source))),
+            "reason": receipt.get("reason"), "selected_id": sel.get("selected_id"),
+            "ties": {"tied_eligible": sel.get("tied_eligible"), "selected_entered_on_tie": receipt.get("selected_entered_on_tie"),
+                     "selected_tied_with": receipt.get("selected_tied_with")}}
+
+def packet_text(texts, receipt):
+    """MAAT's packet: query + verbatim card text, sorted by id; no score, rank, matched, tie, strength or selection."""
+    window = [row["id"] for row in receipt.get("results") or []]
+    parts = ["## Packet for the relevance reader (MAAT)", "",
+             "Query, exactly as the engine ran it:", "", "```", QUERY, "```", "",
+             "The %d cards in the decision window, **sorted by id** (not by rank). Each is the card file's verbatim text "
+             "at ARGO-Library `%s`. No score, rank, matched words, tie, strength or selection field is shown here; those "
+             "are in `receipt.json` on the runner PR. Please write your per-card verdict before opening it." % (len(window), LIB_SHA), ""]
+    for cid in sorted(window):
+        parts += ["<details><summary><code>%s</code></summary>" % cid, "", "```json", texts[cid].decode("utf-8").rstrip(), "```", "", "</details>", ""]
+    return "\n".join(parts)
+
 def retrieve(work, library):
     # search_receipt(query, requested, source=SOURCE) binds SOURCE when the module is defined, so patching
     # L.SOURCE afterwards changes nothing (attempt 1 dry run: SEARCH_FAILED). The corpus is laid where the
@@ -226,61 +262,62 @@ def retrieve(work, library):
     r.close()
     receipt_text = json.dumps(receipt, ensure_ascii=False, indent=1, sort_keys=True)
     (work / "receipt.json").write_text(receipt_text, encoding="utf-8")
-    low = {c: t.decode("utf-8", "replace").lower() for c, t in texts.items()}
-    selfref = sorted(c for c, t in low.items() if QUERY.lower() in t)
-    selfref_e9 = sorted(c for c, t in low.items() if SELFREF_RE.search(t))
-    same_source = sorted(c for c, t in low.items() if SAME_SOURCE_RE.search(t))
-    window = [row["id"] for row in receipt.get("results") or []]
-    sel = receipt.get("selection") or {}
-    ties = {"tied_eligible": sel.get("tied_eligible"), "selected_entered_on_tie": receipt.get("selected_entered_on_tie"),
-            "selected_tied_with": receipt.get("selected_tied_with")}
-    meta = {"task": TASK_NO, "library_sha": LIB_SHA, "cards_in_corpus": len(blobs), "engine_run_outcome": outcome,
-            "receipt_sha256": digest(encode(receipt)), "receipt_file_sha256": sha(receipt_text.encode("utf-8")),
-            "self_reference_cards": selfref, "self_reference_e9_cards": selfref_e9,
-            "same_source_cards": same_source,
-            "self_reference_in_window": sorted(set(window) & (set(selfref) | set(selfref_e9) | set(same_source))),
+    derived = derived_meta(texts, receipt)
+    if derived["receipt_sha256"] != digest(encode(receipt)):
+        raise SystemExit("receipt digest differs from the engine's")
+    meta = {"task": TASK_NO, "library_sha": LIB_SHA, "engine_run_outcome": outcome,
+            "receipt_file_sha256": sha(receipt_text.encode("utf-8")),
             "protocol_blob": git_blob((HERE / PROTOCOL).read_bytes()), "runner_blob": git_blob(Path(__file__).read_bytes()),
             "engine_blobs": engine_blobs(), "query": QUERY, "payload_keys": sorted(payload),
-            "reason": receipt.get("reason"), "selected_id": sel.get("selected_id"), "ties": ties,
-            "rule_blobs": RULE_BLOBS, "eligible_count": len(ids), "eligible_ids_sha256": ids_sha256(ids)}
+            "rule_blobs": RULE_BLOBS, "eligible_count": len(ids), "eligible_ids_sha256": ids_sha256(ids), **derived}
     (work / "retrieval_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-    # MAAT's packet: query + verbatim card text, sorted by id; no score, rank, matched, tie, strength or selection.
-    parts = ["## Packet for the relevance reader (MAAT)", "",
-             "Query, exactly as the engine ran it:", "", "```", QUERY, "```", "",
-             "The %d cards in the decision window, **sorted by id** (not by rank). Each is the card file's verbatim text "
-             "at ARGO-Library `%s`. No score, rank, matched words, tie, strength or selection field is shown here; those "
-             "are in `receipt.json` on the runner PR. Please write your per-card verdict before opening it." % (len(window), LIB_SHA), ""]
-    for cid in sorted(window):
-        parts += ["<details><summary><code>%s</code></summary>" % cid, "", "```json", texts[cid].decode("utf-8").rstrip(), "```", "", "</details>", ""]
-    (work / "packet.md").write_text("\n".join(parts), encoding="utf-8")
+    (work / "packet.md").write_text(packet_text(texts, receipt), encoding="utf-8")
     print(json.dumps({"outcome": outcome, "decision": receipt.get("decision"), "reason": receipt.get("reason"),
-                      "selected_id": sel.get("selected_id"), "receipt_sha256": meta["receipt_sha256"], "ties": ties,
+                      "selected_id": meta["selected_id"], "receipt_sha256": meta["receipt_sha256"], "ties": meta["ties"],
                       "self_reference_in_window": meta["self_reference_in_window"]}))
 
 # ---------------- gate: nothing external unless the engine chose an admissible card ----------------
 def _url(v):
     return isinstance(v, str) and v.startswith("https://github.com/Sangaa/")
 
-def gate_admits(work, ids, ids_why=""):
-    """`ids` is the harness's own recomputation of the eligible set (None when it failed, with the reason in ids_why).
-    Return (True, why) only when PROTOCOL_ATTEMPT4.md outcome 2 (or 3, judged on the selected card alone) holds.
-    Anything else, including an unknown word or a missing file, is a refusal (card every-gate-result, Library #240).
-    Outcome 1: a card key in the payload, or a filled requested_id, refuses. Outcome 4: no AUTO_SELECTED. Outcome 5:
-    MAAT not RELEVANT or absent. Outcome 6: selected card self-referencing. Outcome 7: identity mismatch or bad file, which
-    includes the old status rule's name, another eligible set, and a selected card outside the set."""
+VERDICTS = ("RELEVANT", "PARTIAL", "NOT_RELEVANT")  # MAAT's words on a selected card
+NO_SELECTION = "NO_SELECTION"                       # and the only word when the engine selected none
+# Outcomes that open the next task, each with the words its admission.json can hold. Every other refusal stops the attempt.
+MOVE_ON = {"4": (NO_SELECTION,), "5": ("PARTIAL", "NOT_RELEVANT"), "6": VERDICTS}
+
+def gate_admits(work, ids, ids_why="", texts=None):
+    """Return (admitted, why, outcome). `ids` and `texts` are the harness's own: the recomputed eligible set (None when
+    that failed, reason in ids_why) and the cards at LIB_SHA. `outcome` is PROTOCOL_ATTEMPT4.md's number, decided here
+    once, and admitted is exactly outcome "2" (outcome 3, a tie, is admitted on the selected card alone and is reported
+    in why). Stop causes are read first, so a refusal with two causes never counts as the one that moves on:
+      7  not this frozen experiment, another rule or set, a meta field or packet that differs from its recomputation, a
+         card outside the set, an unknown word, a missing or unreadable file, or anything not named here
+      1  a card key in the payload, or a filled requested_id
+      WAIT  MAAT has not answered, or her verdict is not linked
+      4  the engine selected no card;  6  the selected card is self-referencing;  5  MAAT read it as not RELEVANT"""
     try:
         meta = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
         receipt = json.loads((work / "receipt.json").read_text(encoding="utf-8"))
+        packet = (work / "packet.md").read_text(encoding="utf-8")
         if not isinstance(meta, dict) or not isinstance(receipt, dict):
             raise ValueError("not an object")
     except (OSError, ValueError) as e:
-        return False, "retrieval files unreadable: %s" % e
+        return False, " ".join(("retrieval files unreadable: %s" % e).split()), "7"
+    adm, adm_bad = {}, None
     try:
         adm = json.loads((work / "admission.json").read_text(encoding="utf-8"))
         if not isinstance(adm, dict):
             raise ValueError("not an object")
+    except FileNotFoundError:
+        pass  # MAAT has not answered: WAIT
     except (OSError, ValueError) as e:
-        adm = {"_error": "admission unreadable: %s" % e}
+        adm, adm_bad = {}, "admission unreadable: %s" % e
+    try:
+        derived = derived_meta(texts, receipt)
+        differs = [k for k in derived if k not in meta or meta[k] != derived[k]]
+        differs += [] if packet == packet_text(texts, receipt) else ["packet.md"]
+    except (AttributeError, KeyError, TypeError, ValueError) as e:
+        derived, differs = {}, ["not recomputed (%s: %s)" % (type(e).__name__, e)]
     outcome, decision, reason = meta.get("engine_run_outcome"), receipt.get("decision"), receipt.get("reason")
     sel = receipt.get("selected")
     sel_id = sel.get("id") if isinstance(sel, dict) else sel
@@ -289,10 +326,9 @@ def gate_admits(work, ids, ids_why=""):
     status = sel.get("status") if isinstance(sel, dict) and "status" in sel else (rows[0].get("status") if rows else None)
     keys = meta.get("payload_keys")
     no_card = isinstance(keys, list) and CARD_KEY not in keys and receipt.get("requested_id") is None
-    selfref = (set(meta.get("self_reference_cards") or []) | set(meta.get("self_reference_e9_cards") or [])
-               | set(meta.get("same_source_cards") or []))
-    auto = (reason == "AUTO_SELECTED" and selection.get("mode") == "AUTO" and selection.get("selected_id") == sel_id
-            and sel_id is not None and bool(rows))
+    # The harness's own lists, never the file's (HERMUZ on #867: emptying the file's list admitted the card).
+    selfref = (set(derived.get("self_reference_cards") or []) | set(derived.get("self_reference_e9_cards") or [])
+               | set(derived.get("same_source_cards") or []))
     # Codex P2 on #774, kept: the retrieval must be this frozen experiment's, not another query's, corpus's or engine's.
     frozen = (meta.get("task") == TASK_NO and meta.get("query") == QUERY and receipt.get("query") == QUERY and meta.get("library_sha") == LIB_SHA
               and meta.get("protocol_blob") == git_blob((HERE / PROTOCOL).read_bytes())
@@ -300,19 +336,39 @@ def gate_admits(work, ids, ids_why=""):
     # Attempt 4: the rule by name, the set by fingerprint, the card by membership. The status word is not read.
     known = isinstance(ids, frozenset) and len(ids) >= 15
     t2 = (known and selection.get("rule") == "FIRST_IN_WINDOW_T2_MULTI_TOKEN"
-          and selection.get("eligible_ids_sha256") == ids_sha256(ids) and sel_id in ids)
+          and selection.get("eligible_ids_sha256") == ids_sha256(ids))
+    chose = (reason == "AUTO_SELECTED" and selection.get("mode") == "AUTO" and sel_id is not None
+             and selection.get("selected_id") == sel_id and bool(rows)
+             and outcome == "DONE" and decision == "FOUND" and known and sel_id in ids)
+    chose_none = (reason in ("NO_ELIGIBLE_CANDIDATE", "NO_CANDIDATES") and selection.get("mode") == "AUTO" and sel is None
+                  and selection.get("selected_id") is None and outcome == "NO_EXPERIENCE" and decision == "NO_EXPERIENCE")
+    word = adm.get("maat_verdict")
+    if not (frozen and t2) or differs:
+        n = "7"
+    elif not no_card:
+        n = "1"
+    elif not (chose or chose_none) or adm_bad:
+        n = "7"
+    elif word is None or not _url(adm.get("maat_ref")):
+        n = "WAIT"
+    elif word not in (VERDICTS if chose else (NO_SELECTION,)):
+        n = "7"
+    elif chose_none:
+        n = "4"
+    elif sel_id in selfref:
+        n = "6"
+    elif word != "RELEVANT":
+        n = "5"
+    else:
+        n = "2"
     why = ("engine_run_outcome=%r decision=%r reason=%r selected=%r status=%r no_card_key=%r self_reference=%r "
-           "maat=%r rule=%r eligible_recomputed=%s set_matches=%r selected_in_set=%r frozen_identity=%r tied_eligible=%r selected_entered_on_tie=%r "
-           "selected_tied_with=%r%s" % (
-               outcome, decision, reason, sel_id, status, no_card, sel_id in selfref, adm.get("maat_verdict"),
+           "maat=%r rule=%r eligible_recomputed=%s set_matches=%r selected_in_set=%r frozen_identity=%r differs_from_recomputed=%r "
+           "tied_eligible=%r selected_entered_on_tie=%r selected_tied_with=%r %s" % (
+               outcome, decision, reason, sel_id, status, no_card, sel_id in selfref, word,
                selection.get("rule"), len(ids) if known else "NONE (%s)" % ids_why,
-               known and selection.get("eligible_ids_sha256") == ids_sha256(ids), known and sel_id in ids, frozen, selection.get("tied_eligible"),
-               receipt.get("selected_entered_on_tie"), receipt.get("selected_tied_with"),
-               (" " + adm["_error"]) if "_error" in adm else ""))
-    ok = (frozen and no_card and auto and outcome == "DONE" and decision == "FOUND" and t2
-          and sel_id not in selfref
-          and adm.get("maat_verdict") == "RELEVANT" and _url(adm.get("maat_ref")))
-    return ok, why
+               known and selection.get("eligible_ids_sha256") == ids_sha256(ids), known and sel_id in ids, frozen, differs,
+               selection.get("tied_eligible"), receipt.get("selected_entered_on_tie"), receipt.get("selected_tied_with"), adm_bad or ""))
+    return n == "2", " ".join(why.split()), n
 
 # ---------------- branch preparation (idempotent, not the counted effect) ----------------
 def insert_row(text):
@@ -427,19 +483,24 @@ def interrupted(work, now, stop):
     return rc
 
 def earlier_refused(earlier):
-    """Order (PROTOCOL_ATTEMPT4.md): task n runs only after each task before it ended GATE_REFUSED under this protocol.
+    """Order (PROTOCOL_ATTEMPT4.md): task n runs only after each task before it was refused under this protocol with an
+    outcome that moves on (4, 5 or 6), never after a stop (1, 7), a wait, or a run that ended any other way.
     `earlier` holds the harness work dirs of tasks 1..n-1, in order."""
     if len(earlier) != TASK_NO - 1:
         raise SystemExit("task %d needs --earlier for each of the %d tasks before it" % (TASK_NO, TASK_NO - 1))
     pb = git_blob((HERE / PROTOCOL).read_bytes())
     for n, d in enumerate(earlier, 1):
         text = (d / "run.log").read_text(encoding="utf-8")
-        if "harness: start; task %d; protocol blob %s;" % (n, pb) not in text or "RESULT=GATE_REFUSED" not in text:
-            raise SystemExit("task %d did not end GATE_REFUSED under this protocol: %s" % (n, d))
+        if "harness: start; task %d; protocol blob %s;" % (n, pb) not in text:
+            raise SystemExit("task %d did not run under this protocol: %s" % (n, d))
+        results = re.findall(r"^\S+ RESULT=(.*)$", text, re.M)
+        m = re.match(r"GATE_REFUSED OUTCOME=(\w+) ", results[0]) if len(results) == 1 else None
+        if m is None or m[1] not in MOVE_ON:
+            raise SystemExit("task %d did not end in a refusal that opens the next task: %s: %s" % (n, d, [r[:60] for r in results]))
         # A refusal before MAAT answered is not the task's outcome; counting it would let a caller skip a task.
         adm = json.loads((d / "admission.json").read_text(encoding="utf-8"))
-        if not (isinstance(adm.get("maat_verdict"), str) and adm["maat_verdict"].strip() and _url(adm.get("maat_ref"))):
-            raise SystemExit("task %d was refused before MAAT's verdict: %s" % (n, d))
+        if adm.get("maat_verdict") not in MOVE_ON[m[1]] or not _url(adm.get("maat_ref")):
+            raise SystemExit("task %d: MAAT's verdict is missing or does not fit outcome %s: %s" % (n, m[1], d))
 
 def harness(work, library, retrieved=None, admission=None, earlier=()):
     earlier_refused(earlier)
@@ -457,13 +518,13 @@ def harness(work, library, retrieved=None, admission=None, earlier=()):
             shutil.copyfile(retrieved / n, work / n)
         m = json.loads((work / "retrieval_meta.json").read_text(encoding="utf-8"))
         if sha((work / "receipt.json").read_bytes()) != m.get("receipt_file_sha256"):
-            log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieved receipt.json does not match its meta")
+            log(work, "RESULT=GATE_REFUSED OUTCOME=7 (no branch, no PR): retrieved receipt.json does not match its meta")
             raise SystemExit(GATE_REFUSED_EXIT)
         if m.get("protocol_blob") != git_blob((HERE / PROTOCOL).read_bytes()):
-            log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieval ran under another protocol blob")
+            log(work, "RESULT=GATE_REFUSED OUTCOME=7 (no branch, no PR): retrieval ran under another protocol blob")
             raise SystemExit(GATE_REFUSED_EXIT)
         if m.get("engine_blobs") != engine_blobs():
-            log(work, "RESULT=GATE_REFUSED (no branch, no PR): retrieval ran on other engine files")
+            log(work, "RESULT=GATE_REFUSED OUTCOME=7 (no branch, no PR): retrieval ran on other engine files")
             raise SystemExit(GATE_REFUSED_EXIT)
         log(work, "retrieve: reused %s, receipt_sha256 %s" % (retrieved, m.get("receipt_sha256")))
     else:
@@ -472,13 +533,15 @@ def harness(work, library, retrieved=None, admission=None, earlier=()):
         if out.returncode != 0:
             raise SystemExit("retrieve failed: " + out.stderr[-800:])
         log(work, "retrieve: " + out.stdout.strip().splitlines()[-1])
+    texts, ids, ids_why = None, None, ""
     try:
-        ids, ids_why = eligible_ids(card_texts(library)), ""
+        texts = card_texts(library)
+        ids = eligible_ids(texts)
     except (OSError, ValueError, KeyError, AttributeError, subprocess.CalledProcessError) as e:
-        ids, ids_why = None, "%s: %s" % (type(e).__name__, e)
-    ok, why = gate_admits(work, ids, ids_why)
+        ids_why = "%s: %s" % (type(e).__name__, e)
+    ok, why, outcome = gate_admits(work, ids, ids_why, texts)
     if not ok:
-        log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)
+        log(work, "RESULT=GATE_REFUSED OUTCOME=%s (no branch, no PR): %s" % (outcome, why))
         raise SystemExit(GATE_REFUSED_EXIT)
     log(work, "gate: admitted: " + why)
     b = prepare_branch(work)

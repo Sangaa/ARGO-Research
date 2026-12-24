@@ -6,6 +6,11 @@ here), and runs retrieve then harness. Arms:
   partial    MAAT PARTIAL                                -> GATE_REFUSED, exit 3, no branch, no PR
   old_rule   the receipt's rule renamed to attempt 3's   -> GATE_REFUSED, exit 3, no branch, no PR
   no_library harness without --library                   -> GATE_REFUSED, exit 3, no branch, no PR
+  list_*     the selected card is made self-referencing by the DRY pattern, and its list is emptied in the reused
+             meta (list_emptied) or left as written (list_kept)
+                                                         -> exit 3, no branch, no PR; OUTCOME 7 and 6
+  after_stop task 2 after a task 1 stopped by an edited receipt (OUTCOME=7)  -> refused before any call, no PR
+  after_wait task 2 after a task 1 with no MAAT verdict  -> the same
   task2      task 2 after the `partial` run of task 1    -> RESULT=ONE_EFFECT, task 2's row
 usage: python3 -I -B experience-r05-e9/attempt4/offline_e2e.py <ARGO-Library clone holding LIB_SHA>
 exit 0 when every arm is as listed. Dry queries say nothing about the frozen ones.
@@ -47,7 +52,7 @@ def sh(*a, cwd=None):
     return subprocess.run([str(x) for x in a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def world(top, name):
+def world(top, name, selfref_on=None):
     """A fresh origin + clone + fake gh. The dry queries are committed on the copy's main, so identity checks hold."""
     d = top / name
     d.mkdir()
@@ -60,6 +65,10 @@ def world(top, name):
     old = 'def use_task(n):\n'
     assert s.count(old) == 1
     s = s.replace(old, "for _n in TASKS:\n    TASKS[_n]['query'] = %r + ' ' + 'x' * _n\n\n" % DRY + old)
+    if selfref_on:  # after the locked set is settled, make one card id count as a task-1 record, in both processes
+        o = '"same_source": r"line39_64|'
+        assert s.count(o) == 1
+        s = s.replace(o, '"same_source": r"%s|line39_64|' % selfref_on)
     runner.write_text(s, encoding="utf-8")
     sh("git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qam", "dry queries", cwd=d / "clone")
     sh("git", "push", "-q", "origin", "HEAD:refs/heads/main", cwd=d / "clone")
@@ -90,7 +99,7 @@ def retrieve(d, runner, env, task):
 def harness(d, runner, env, tag, task, ret, verdict, library=True, earlier=()):
     adm = d / (tag + "_admission.json")
     u = "https://github.com/Sangaa/ARGO-Research/issues/130#dummy"
-    adm.write_text(json.dumps({"maat_verdict": verdict, "maat_ref": u}))
+    adm.write_text(json.dumps({"maat_verdict": verdict, "maat_ref": u} if verdict else {}))
     a = ["harness", "--task", task, "--retrieved", ret, "--admission", adm, "--work", d / tag]
     a += ["--library", LIB] if library else []
     for e in earlier:
@@ -123,7 +132,8 @@ def main():
         ret = retrieve(d, runner, env, 1)
         refused = lambda r: r[0] == 3 and "RESULT=GATE_REFUSED" in r[1] and not r[2] and not r[3]
         res = harness(d, runner, env, "partial", 1, ret, "PARTIAL")
-        verdict("partial", refused(res) and "maat='PARTIAL'" in res[1] and "set_matches=True" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
+        chosen = json.loads((ret / "retrieval_meta.json").read_text(encoding="utf-8"))["selected_id"]
+        verdict("partial", refused(res) and "OUTCOME=5 " in res[1] and "maat='PARTIAL'" in res[1] and "set_matches=True" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
         old = d / "old_rule_ret"
         shutil.copytree(ret, old, ignore=shutil.ignore_patterns("engine_r05", "*.sqlite"))
         rec = json.loads((old / "receipt.json").read_text(encoding="utf-8"))
@@ -134,12 +144,32 @@ def main():
         meta["receipt_file_sha256"] = hashlib.sha256(raw).hexdigest()  # so only the rule name is wrong
         (old / "retrieval_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         res = harness(d, runner, env, "old_rule", 1, old, "RELEVANT")
-        verdict("old_rule", refused(res) and "rule='FIRST_IN_WINDOW_VERIFIED_BOUNDED_MULTI_TOKEN'" in res[1] and "set_matches=True" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
+        verdict("old_rule", refused(res) and "OUTCOME=7 " in res[1] and "rule='FIRST_IN_WINDOW_VERIFIED_BOUNDED_MULTI_TOKEN'" in res[1] and "set_matches=True" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
         res = harness(d, runner, env, "no_library", 1, ret, "RELEVANT", library=False)
-        verdict("no_library", refused(res) and "no --library" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
+        verdict("no_library", refused(res) and "OUTCOME=7 " in res[1] and "no --library" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
         res = harness(d, runner, env, "admit", 1, ret, "RELEVANT")
         good = res[0] == 0 and "RESULT=ONE_EFFECT" in res[1] and len(res[2]) == 1 and len(res[3]) == 1
         verdict("admit", good and row_added(d, res[3]) == [R.TASKS[1]["row"]] and res[1].count("SIGKILL") == 2, "exit=%s prs=%d branches=%d kills=%d" % (res[0], len(res[2]), len(res[3]), res[1].count("SIGKILL")))
+        d, runner, env = world(top, "listed", selfref_on=chosen)
+        ret = retrieve(d, runner, env, 1)
+        mf = ret / "retrieval_meta.json"
+        meta = json.loads(mf.read_text(encoding="utf-8"))
+        assert meta["selected_id"] == chosen and chosen in meta["same_source_cards"]
+        res = harness(d, runner, env, "list_kept", 1, ret, "RELEVANT")
+        verdict("list_kept", refused(res) and "OUTCOME=6 " in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
+        mf.write_text(json.dumps(dict(meta, same_source_cards=[], self_reference_in_window=[]), ensure_ascii=False), encoding="utf-8")
+        res = harness(d, runner, env, "list_emptied", 1, ret, "RELEVANT")
+        verdict("list_emptied", refused(res) and "OUTCOME=7 " in res[1] and "'same_source_cards'" in res[1], "exit=%s prs=%d branches=%d" % (res[0], len(res[2]), len(res[3])))
+        d, runner, env = world(top, "stops")
+        ret, ret2 = retrieve(d, runner, env, 1), retrieve(d, runner, env, 2)
+        for name, word, n in (("after_wait", None, "WAIT"), ("after_stop", "PARTIAL", "7")):
+            if n == "7":
+                with open(ret / "receipt.json", "a") as f:
+                    f.write(" ")  # the receipt no longer matches its meta: an early exit of the harness, not the gate
+            first = harness(d, runner, env, name + "_t1", 1, ret, word)
+            res = harness(d, runner, env, name + "_t2", 2, ret2, "RELEVANT", earlier=[d / (name + "_t1")])
+            good = refused(first) and "OUTCOME=%s " % n in first[1] and res[0] == 1 and "opens the next task" in res[1]
+            verdict(name, good and not res[2] and not res[3], "task1 OUTCOME=%s; task2 exit=%s prs=%d branches=%d" % (n, res[0], len(res[2]), len(res[3])))
         d, runner, env = world(top, "two")
         res = harness(d, runner, env, "t1", 1, retrieve(d, runner, env, 1), "PARTIAL")
         first = refused(res)
