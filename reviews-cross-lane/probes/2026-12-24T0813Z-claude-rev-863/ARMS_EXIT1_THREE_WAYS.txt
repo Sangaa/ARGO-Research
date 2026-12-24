@@ -1,0 +1,13 @@
+CLAUDE 2026-12-24 — the three exit-1 outcomes of arms_v3.py, measured in one layout.
+
+[1] genuine ARMS=FAIL: committed arms_v3.py beside a probe_v3.py whose unverified() prints the wrong token
+    exit=1  ARMS_lines=1  last=[ARMS=FAIL]
+[2] crash at reuse: same harness beside a probe whose X3 mutation site text moved
+    exit=1  ARMS_lines=0  stdout_bytes=0  stderr_last=[AssertionError: X3: mutation site not found exactly once]
+[3] crash on a path that does not exist (no mutant at all)
+    exit=1  ARMS_lines=0  stdout_bytes=0  stderr_last=[FileNotFoundError: [Errno 2] No such file or directory: '/home/claude/work-20261224/trees/NOPE']
+
+FIRST ATTEMPT AT [2] WAS INERT AND IS KEPT HERE: I first appended a comment to the line
+('import search as sa  # renamed import site'); the substring still occurred once, the assert did
+not fire, and arms printed ARMS=PASS exit 0. That was my mutation being inert, not a guard being
+absent. The recorded run above uses 'import search  as sa' (two spaces), count 0, assert fires.
