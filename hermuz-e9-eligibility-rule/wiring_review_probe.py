@@ -9,7 +9,8 @@ are frozen here, run once on today's runner (attempt 3, expected NOT wired), and
 
 Checks (each GREEN / RED, with a reason):
   W0 imports   the runner imports no module this probe cannot intercept (multiprocessing, ctypes, socket, urllib,
-               http, asyncio, pty, posix ...). Such a runner is RED: refused, not certified.
+               http, asyncio, pty, posix ...). Such a runner is RED: refused, not certified, and NOT EXECUTED
+               (W5 and W6 are then RED, "not run").
   W1 layout    ENGINE_DIRS is exactly the three attempt-3 folders, then experience-r05-t2-select (T2_SELECT.md step 2).
   W2 rule      gate_admits no longer reads the literal "VERIFIED_BOUNDED", and names the rule
                "FIRST_IN_WINDOW_T2_MULTI_TOKEN" and the key "eligible_ids_sha256" (step 3). Static, by ast.
@@ -353,6 +354,12 @@ def main(argv=None):
     for name, fn in (("W0_imports", w0), ("W1_layout", w1), ("W2_rule", w2), ("W3_selfref", w3), ("W4_gate15", w4)):
         ok, why = fn(tree)
         res[name] = {"green": ok, "why": why}
+    if not res["W0_imports"]["green"]:
+        # Codex P1, #865 third round: never execute a runner already known to bypass the interception; a verdict
+        # written afterwards does not undo a write.
+        res["W5_refusal"] = {"green": False, "why": "not run: W0 is RED, the runner is not executed"}
+        res["W6_exit_line"] = {"green": False, "why": "not run: W0 is RED, the runner is not executed"}
+        return report(res, a.json)
     with tempfile.TemporaryDirectory(prefix="hermuz-wire-") as t:
         r1, _ = copy_subject(runner, Path(t) / "base")
         ok, why = refusal(r1, a.library)
@@ -368,9 +375,13 @@ def main(argv=None):
             mok, mwhy = refusal(r2, a.library)
             # GREEN when the mutant is caught, i.e. W5 on the mutant is RED.
             res["W6_exit_line"] = {"green": not mok, "why": "removed %d raise; W5 on mutant: %s" % (removed, mwhy)}
+    return report(res, a.json)
+
+
+def report(res, as_json):
     reds = [k for k, v in res.items() if isinstance(v, dict) and not v["green"]]
     res["RESULT"] = "WIRED_OK" if not reds else "NOT_WIRED_OR_UNSAFE"
-    if a.json:
+    if as_json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
     else:
         for k, v in res.items():

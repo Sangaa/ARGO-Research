@@ -5,7 +5,8 @@ a SKETCH of a wired runner made here by text edits (must come out all GREEN); fi
 sketch, each of which must turn exactly the check it attacks RED; and four sketches that start a marker-writing
 child through check_call, check_output, Popen and os.system (Codex P1 on #865): W5 must go RED and the marker
 must not appear; then (second Codex round) a `from subprocess import run` binding, a child started at
-import time, `gh api --method POST`, `gh api -f` (implicit POST), `gh pr create`, and an `import socket`. The sketch is a fixture for this validator, not a
+import time, `gh api --method POST`, `gh api -f` (implicit POST), `gh pr create`, and an `import socket`; third round: a runner W0 refuses (`import posix` with an import-time posix.system child)
+is not executed at all. The sketch is a fixture for this validator, not a
 proposal for ARGO's code: ARGO chooses the real interface.
 exit 0 PASS, 1 FAIL.
 """
@@ -75,7 +76,9 @@ cases = [
     ("sketch, gh api --method POST", WIRED + [(HOOK, HOOK + GH % "'--method', 'POST', ")], 1, {"W5_refusal"}),
     ("sketch, gh api -f (implicit POST)", WIRED + [(HOOK, HOOK + GH % "'-f', 'body=x', ")], 1, {"W5_refusal"}),
     ("sketch, gh pr create", WIRED + [(HOOK, HOOK + "    subprocess.run(['gh', 'pr', 'create'], capture_output=True)\n")], 1, {"W5_refusal"}),
-    ("sketch, imports socket", WIRED + [(IMPORTS, IMPORTS + "import socket\n")], 1, {"W0_imports"}),
+    ("sketch, imports socket", WIRED + [(IMPORTS, IMPORTS + "import socket\n")], 1, {"W0_imports", "W5_refusal"}),
+    # Codex, #865 third round: a runner W0 refuses must not be executed at all.
+    ("sketch, posix.system at import time", WIRED + [(IMPORTS, IMPORTS + "import posix\n" + OS_CHILD.strip().replace("os.system", "posix.system") + "\n")], 1, {"W0_imports", "W5_refusal"}),
 ]
 bad = 0
 for name, edits, want_code, want_red in cases:

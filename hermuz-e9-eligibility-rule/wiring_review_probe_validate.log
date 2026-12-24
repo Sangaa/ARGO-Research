@@ -14,5 +14,6 @@ sketch, child at import time                   ok  exit=1 red=['W5_refusal', 'W6
 sketch, gh api --method POST                   ok  exit=1 red=['W5_refusal', 'W6_exit_line']
 sketch, gh api -f (implicit POST)              ok  exit=1 red=['W5_refusal', 'W6_exit_line']
 sketch, gh pr create                           ok  exit=1 red=['W5_refusal', 'W6_exit_line']
-sketch, imports socket                         ok  exit=1 red=['W0_imports']
-RESULT=PASS (17 cases)
+sketch, imports socket                         ok  exit=1 red=['W0_imports', 'W5_refusal', 'W6_exit_line']
+sketch, posix.system at import time            ok  exit=1 red=['W0_imports', 'W5_refusal', 'W6_exit_line']
+RESULT=PASS (18 cases)
