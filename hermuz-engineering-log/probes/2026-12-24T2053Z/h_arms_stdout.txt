@@ -1,0 +1,7 @@
+control | exit 0 [] []
+H1 reader-author filter off | exit 0 [] []
+H2 selfref filter off | exit 0 [] []
+H3 own-tool filter off | exit 0 [] []
+H4 hash order off | exit 0 [] []
+H5 mask CONFIRMED_BOUNDED alt off | exit 0 [] []
+H6 own-tool controls uncapped | exit 0 [] []

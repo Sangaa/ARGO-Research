@@ -1,0 +1,34 @@
+blob ok True
+header: | الأداة | صاحبها | اختبرها | الحكم | المطلوب بالظبط | التقرير |
+cell counts: Counter({6: 28})
+non-'| ' lines starting with |: ['|---|---|---|---|---|---|']
+kept 16
+drop `session_decision` | **NEEDS_FIX** (اختبارات) | 3 شروط (سطور 120 و163 و165) لو اتشالت مح
+drop `session_cycle_guard` | IMPROVE | سطر 117: نتيجة تانية من غير محاولة معلقة
+KEEP `session_receipt_review` | IMPROVE | 3 حراس (16 و19 و34) ملهمش اختبار
+drop `session_experience_applicability` | IMPROVE | حارسين حُكم (39 و64) ملهمش اختبار
+drop `session_checkpoint_store` / `_resume` / `com | WORKS | — (الحاجات الصغيرة اللي باقية دفاع إضافي
+KEEP `receipt_bridge/probe.py` (المُحلِّل) | WORKS / IMPROVE | 3 قواعد ملهاش اختبار: PASS لازم rc 0، و`
+KEEP `condition_attribution` | WORKS / **NEEDS_FIX** (اخ | 4 رفضات لو اتشالت بتطلع INVARIANT غلط (W
+KEEP `claim_check_detection` | WORKS / IMPROVE | 3 اختبارات تثبّت M16 (من غير مناطق) وM21
+KEEP `experience_transfer_check` (المكتبة) | IMPROVE | حراس ربط الـblob (E01 وE02 …) لو اتشالوا
+KEEP `no_disabled_guards` | WORKS / IMPROVE | بيمسك 1190 من 1190، لكن بيفوّت 4 أشكال: 
+KEEP `record_identity_claims` | **NEEDS_FIX** | ادعاء بيسمّي مسار مش موجود؛ و6 أشكال مار
+KEEP `self_observation` (سطر الأوامر) | **NEEDS_FIX** | لو الكاتب ما اتكتبش، السجل بيعدّي (القيم
+KEEP `review_provenance_declared` | IMPROVE | `SESSION_ID=MAAT` (اسم كرسي) أو نص قالب 
+KEEP `printed_identity_claims` | IMPROVE | سطر digest بيتحسب ويترمي بيخلي الشهادة ت
+drop `claim_check` / `absence_claim` / `independen | WORKS | —
+drop `parallel_surface` | لم يُختبر | محتاج تجهيزة git فيها كذا فرع
+KEEP محرك أرجو `cognitive_runtime_pilot` | **اتصلح** (#567) ثم IMPRO | فحص `complete()` للوقت ملوش اختبار؛ من غ
+drop ↳ تصحيح للسطر اللي فوق (2026-12-18) | K1 اتصلح في #608 (`releas | سميت الدالة الغلط: فحص `complete()` كان 
+drop `state_projection_audit` (من غير صاحب ← طلع ب | **NEEDS_FIX**: بيعلّق على | قيمة `"1e999999999"` ما بترجعش أي رد خال
+drop ↳ إعادة تحقق (2026-12-18 16:10) | التصليح في #647 صح: 9/9 ط | **تحديث الحالة لـWORKS محجوز كمهمة تشغيل
+KEEP استرجاع المكتبة → قرار المحرك (R05) | WORKS / IMPROVE | (أ) `corpus_scope` ثابت "TWO_PINNED_PUBL
+KEEP `pell_search` (من غير صاحب ← طلع بتاع كلود، # | WORKS / IMPROVE | الحساب صح والأساس أخضر. اختبارين ناقصين:
+KEEP `paired_binary_bounds` (من غير صاحب ← طلع بتا | **NEEDS_FIX** + IMPROVE | الحساب صح. لكن عدد سكان كبير وصحيح (200 
+drop ↳ إعادة تحقق للسطر اللي فوق (2026-12-21 03:00 | **WORKS** | التصليح صح: الحدود بقت بصيغة مقفولة، و20
+KEEP `need_sentinel/history_gate` (من غير صاحب ← ط | WORKS / IMPROVE | الأداة صح على 8 مدخلات صعبة. 5 حراس لو ا
+drop ↳ تصحيح للسطر اللي فوق (2026-12-21، على ملاحظ | WORKS / IMPROVE | M04 وM12 مش مكافئين: بيحوّلوا UNKNOWN لا
+KEEP `merge_execution_witness` (العيلة D، الوصلة 5 | WORKS / IMPROVE | صح على 6 دمجات حقيقية لما `before` = الأ
+drop ↳ إعادة تحقق للسطر اللي فوق (2026-12-21 13:58 | **WORKS** | الحالات الأربعة صح: الضابط أخضر (13/13)،
+count '## 1.': 1  '## 2.': 1
