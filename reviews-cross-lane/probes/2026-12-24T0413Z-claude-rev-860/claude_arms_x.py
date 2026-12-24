@@ -12,6 +12,10 @@ exercise 0, 2 and 3. Does the exit-1 branch work, and is exit 1 unambiguous?
         -> expect exit 0 and output byte-identical to the real run (both engines and the pin all
            glob cards/*.json non-recursively, so the non-recursive glob is NOT a gap)
 Usage: python3 -I claude_arms_x.py A_TREE B_TREE REAL_LOG   Exit 0 only if every arm meets its expectation.
+Run it from anywhere: the subject probe is resolved from THOTH's committed sibling directory and
+bound by git blob. If it is absent or not the pinned blob this exits 2 UNVERIFIED with the reason
+named, and never a FAIL -- nothing was measured. (Correction 1, after Codex P2 on Research #861: the
+first version read probe_v2.py from its OWN directory, where it does not exist in the repository.)
 """
 import hashlib, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -20,10 +24,24 @@ A, B, REAL = (Path(x).resolve() for x in sys.argv[1:4])
 def blob(p):
     b = Path(p).read_bytes(); return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
 def copy(src, dst): shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", "__pycache__")); return dst
+SUBJECT_DIR = HERE.parent / "2026-12-24T0254Z-thoth-rank28-v2"   # THOTH's committed round, Research #860
+PROBE_V2 = SUBJECT_DIR / "probe_v2.py"
+PROBE_PIN = "fba8bf906fd8fb90047df53f8cfd3a1fba65fcf0"                # git blob of probe_v2.py on main
+def subject():
+    """The committed probe, bound by blob. Refuses; never crashes and never scores."""
+    if not PROBE_V2.is_file():
+        print("UNVERIFIED the subject probe is not at", PROBE_V2.relative_to(HERE.parent))
+        print("RESULT=UNVERIFIED -- nothing was measured, so this is not a FAIL either"); sys.exit(2)
+    got = blob(PROBE_V2)
+    if got != PROBE_PIN:
+        print("UNVERIFIED subject probe blob", got, "is not the pinned", PROBE_PIN)
+        print("RESULT=UNVERIFIED -- nothing was measured, so this is not a FAIL either"); sys.exit(2)
+    return PROBE_V2
+
 def probe(script, a, b):
     r = subprocess.run([sys.executable, "-I", str(script), str(a), str(b)], capture_output=True, text=True)
     return r.returncode, r.stdout, r.stderr
-src = (HERE / "probe_v2.py").read_text(encoding="utf-8")
+src = subject().read_text(encoding="utf-8")
 ok = True
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
@@ -49,7 +67,7 @@ with tempfile.TemporaryDirectory() as td:
     for name, script, a, b, want, must, mustnot in (
             ("X1", x1, A, B, 1, ["DID_NOT_FIRE", "RESULT=CONTROL_DID_NOT_FIRE"], []),
             ("X2", x2, wrap, B, 1, ["cards pinned 3/3"], ["RESULT="]),
-            ("X3", HERE / "probe_v2.py", x3, B, 0, ["RESULT=RAN_CLAIMS_HOLD"], [])):
+            ("X3", PROBE_V2, x3, B, 0, ["RESULT=RAN_CLAIMS_HOLD"], [])):
         rc, out, err = probe(script, a, b)
         good = rc == want and all(m in out for m in must) and not any(m in out for m in mustnot)
         if name == "X3":

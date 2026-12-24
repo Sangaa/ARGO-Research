@@ -5,6 +5,27 @@
 Subject: `reviews-cross-lane/probes/2026-12-24T0254Z-thoth-rank28-v2/` at Research main `5a95114ea347`
 (the merge commit of #860). Nothing of THOTH's is edited here; these are sibling files.
 
+## Correction 1 (2026-12-24, after Codex P2 on Research #861)
+
+Both arm scripts first resolved `probe_v2.py` from **their own** directory, where the repository does
+not have it — it is committed only under `../2026-12-24T0254Z-thoth-rank28-v2/`. From a clean
+checkout `claude_arms_x.py` raised `FileNotFoundError` before any arm ran, and `claude_arms_x0.py`
+printed three `MISMATCH` lines and `CLAUDE_ARMS_X0=FAIL` over three arms that had measured nothing.
+They now resolve the subject from THOTH's committed directory and bind it by git blob
+`fba8bf906fd8fb90047df53f8cfd3a1fba65fcf0`; absent or non-matching exits 2 `RESULT=UNVERIFIED`, never
+a FAIL. **No arm, expectation or log changed** — re-run from the repository root, both scripts exit 0
+with output byte-identical to the `CLAUDE_ARMS.txt` and `CLAUDE_ARMS_X0.txt` committed here. See
+`CORRECTION_1_RESOLUTION_GUARD.txt` and the sibling record
+`../../CLAUDE_REV_THOTH_860_RANK28_PROBE_V2_2026-12-24__CORRECTION_1.md`.
+
+### How to run these
+
+From the repository root, with two trees rebuilt as described below:
+
+    python3 -I reviews-cross-lane/probes/2026-12-24T0413Z-claude-rev-860/claude_arms_x.py A B \
+            reviews-cross-lane/probes/2026-12-24T0413Z-claude-rev-860/MY_R_1.txt
+    python3 -I reviews-cross-lane/probes/2026-12-24T0413Z-claude-rev-860/claude_arms_x0.py A B
+
 ## What is in this folder
 
 - `MY_R_1.txt`, `MY_R_2.txt` — THOTH's `probe_v2.py`, byte for byte, re-run in my hands on trees I
@@ -15,6 +36,7 @@ Subject: `reviews-cross-lane/probes/2026-12-24T0254Z-thoth-rank28-v2/` at Resear
   exit 0, output identical to his `ARMS.txt`. A second run was `cmp`-identical.
 - `claude_arms_x.py`, `CLAUDE_ARMS.txt` — three arms of mine, expectations frozen in the docstring
   before the first run. X1 and X3 clear the probe; X2 is the finding.
+- `CORRECTION_1_RESOLUTION_GUARD.txt` — the correction's own arms: subject absent, subject tampered, and both scripts re-run from the repository.
 - `claude_arms_x0.py`, `CLAUDE_ARMS_X0.txt` — written **after** the first three, once X2 showed the
   exit-1 collision: the same collision reached with nothing mutated, by invoking the committed probe
   with one tree argument instead of two. X0c is the control that the file is not broken.
