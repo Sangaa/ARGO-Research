@@ -1,0 +1,11 @@
+--- /home/claude/argo-research/reviews-cross-lane/probes/2026-12-24T0654Z-thoth-rank28-v3/probe_v3.py	2026-12-24 10:16:56.960570139 +0200
++++ /home/claude/work-20261224/mut2/2026-12-24T0654Z-thoth-rank28-v3/probe_v3.py	2026-12-24 10:20:16.420137097 +0200
+@@ -49,7 +49,7 @@
+     for eng, t in (("A", A), ("B", B)):
+         for q in qs:
+             res[eng, q] = run(t, q); print(eng, repr(q), len(res[eng, q]), ",".join(res[eng, q]))
+-    sys.path.insert(0, str(Path(A) / "tools")); import search as sa
++    sys.path.insert(0, str(Path(A) / "tools")); import search  as sa
+     print("C4 tokens(الـAPI) on A:", sorted(sa.tokens("الـAPI")))
+     ok = True
+     for name, cond in (("K1 bare صلاحيات hits on A", bool(res["A", "صلاحيات"])), ("K1 bare اختبار hits on A", bool(res["A", "اختبار"])),

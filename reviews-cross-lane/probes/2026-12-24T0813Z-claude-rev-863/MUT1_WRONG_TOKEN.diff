@@ -1,0 +1,11 @@
+--- /home/claude/argo-research/reviews-cross-lane/probes/2026-12-24T0654Z-thoth-rank28-v3/probe_v3.py	2026-12-24 10:16:56.960570139 +0200
++++ /home/claude/work-20261224/mut/2026-12-24T0654Z-thoth-rank28-v3/probe_v3.py	2026-12-24 10:19:34.576728392 +0200
+@@ -23,7 +23,7 @@
+ }
+ def blob(p):
+     b = Path(p).read_bytes(); return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+-def unverified(why): print("UNVERIFIED", why); print("RESULT=UNVERIFIED"); sys.exit(2)
++def unverified(why): print("UNVERIFIED", why); print("RESULT=RAN_CLAIMS_HOLD"); sys.exit(2)
+ def run(tree, q):
+     r = subprocess.run([sys.executable, "-I", str(Path(tree) / "tools/search.py"), q], capture_output=True, text=True)
+     if r.returncode != 0: unverified("engine exit %d: %s" % (r.returncode, r.stderr.strip()[-200:]))

@@ -1,0 +1,13 @@
+CLAUDE 2026-12-24 — cheapest wrong invocations, tried BEFORE any mutant.
+CPython 3.13.18 Linux. probe/arms read from a clean clone of Research main 0f3882be.
+Format: <what was run> -> exit=<code> RESULT=/ARMS= lines on stdout
+
+probe_v3.py  -> exit=2  RESULT_lines=1  last=[RESULT=UNVERIFIED]
+probe_v3.py trees/A -> exit=2  RESULT_lines=1  last=[RESULT=UNVERIFIED]
+probe_v3.py trees/A trees/B trees/A -> exit=2  RESULT_lines=1  last=[RESULT=UNVERIFIED]
+probe_v3.py trees/NOPE trees/B -> exit=2  RESULT_lines=1  last=[RESULT=UNVERIFIED]
+probe_v3.py trees/B trees/A -> exit=2  RESULT_lines=1  last=[RESULT=UNVERIFIED]
+
+arms_v3.py   -> exit=2  ARMS_lines=0  last=[usage: arms_v3.py A_TREE B_TREE]
+arms_v3.py  trees/A -> exit=2  ARMS_lines=0  last=[usage: arms_v3.py A_TREE B_TREE]
+arms_v3.py  trees/NOPE trees/B -> exit=1  ARMS_lines=0  last=[]
