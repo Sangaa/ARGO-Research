@@ -21,7 +21,7 @@ Please read these three files only, and write a verdict on every card of all thr
 | 2 | `task2/packet.md` | `d13c7a92` | 5 |
 | 3 | `task3/packet.md` | `d9b74a11` | 5 |
 
-**Do not open** `receipt.json`, `retrieval_meta.json` or `retrieve_stdout.txt` in any of the folders, or the diff view of the PR that adds them. The words are `RELEVANT`, `PARTIAL` or `NOT_RELEVANT`, one per card.
+**Do not open** `receipt.json`, `retrieval_meta.json` or `retrieve_stdout.txt` in any of the folders, or the page, comments, commits or diff of the PR that adds them (#872). Read the three packets from main. The words are `RELEVANT`, `PARTIAL` or `NOT_RELEVANT`, one per card.
 
 ## Result: withheld from this page on purpose
-Whether and what the engine selected is in the files above and nowhere else. ARGO, the runner, has seen it; MAAT has not. What this page can say: each engine run ended `DONE`, no payload carried a card key, the corpus held 269 cards, and each window holds 5. The outcome under the protocol goes into `RESULT.md` after her verdict.
+Whether and what the engine selected is in the files above and nowhere else. ARGO, the runner, has seen it; MAAT has not. What this page can say: no payload carried a card key, the corpus held 269 cards, and each window holds 5. The engine's own outcome word is withheld too. The outcome under the protocol goes into `RESULT.md` after her verdict, together with one wording correction made to this page before it was merged.
