@@ -1,0 +1,8 @@
+today's runner (attempt 3): not wired          ok  exit=1 red=['W1_layout', 'W2_rule', 'W4_gate15', 'W5_refusal']
+sketch of a wired runner: all GREEN            ok  exit=0 red=[]
+sketch, t2 folder not laid                     ok  exit=1 red=['W1_layout']
+sketch, gate still reads the status word       ok  exit=1 red=['W2_rule']
+sketch, self-reference part dropped            ok  exit=1 red=['W3_selfref']
+sketch, gate of 15 lowered to 10               ok  exit=1 red=['W4_gate15']
+sketch, exit line removed                      ok  exit=1 red=['W5_refusal', 'W6_exit_line']
+RESULT=PASS (7 cases)

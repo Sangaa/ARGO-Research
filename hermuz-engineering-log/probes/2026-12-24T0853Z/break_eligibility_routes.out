@@ -1,0 +1,19 @@
+baseline exit 0
+seats.paren        SURVIVED (exit 0)
+seats.credit       SURVIVED (exit 0)
+seats.exec         SURVIVED (exit 0)
+seats.product      SURVIVED (exit 0)
+vc.noverifier      SURVIVED (exit 0)
+vc.vs_unparsed     CAUGHT (exit 3)
+vc.au_unparsed     CAUGHT (exit 3)
+vc.same            CAUGHT (exit 3)
+anchor.pin         CAUGHT (exit 3)
+anchor.hexrev      SURVIVED (exit 0)
+load.status_gate   SURVIVED (exit 0)
+main.dirty         SURVIVED (exit 0)
+pair seats.paren+seats.credit       SURVIVED
+pair seats.paren+seats.exec         SURVIVED
+pair seats.paren+seats.product      CAUGHT
+pair seats.credit+seats.exec        SURVIVED
+pair seats.credit+seats.product     SURVIVED
+pair seats.exec+seats.product       SURVIVED
