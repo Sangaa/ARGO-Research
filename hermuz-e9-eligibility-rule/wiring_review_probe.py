@@ -18,7 +18,9 @@ Checks (each GREEN / RED, with a reason):
   W5 refusal   the REAL harness, fed an attempt-3 receipt (old status rule name, status VERIFIED_BOUNDED, every
                other condition met), must refuse: SystemExit(3), "RESULT=GATE_REFUSED" in run.log, and ZERO effects.
                Effect = a gh call that is not GET, a git call that writes (push/commit/worktree/checkout/branch/
-               switch/reset/merge), or a child process of the runner. Every subprocess is intercepted.
+               switch/reset/merge), a child process of the runner, or any subprocess/os process name the probe
+               did not set on purpose (Popen, os.system, exec*, spawn* ...). Nothing of the real subprocess
+               module is copied into the fake (Codex P1 on Research #865).
   W6 exit line the same as W5 on a copy where the `raise` inside harness's `if not ok:` block is removed (by ast).
                It must turn W5 RED. The probe confirms the mutation took effect before reading the result.
 
@@ -144,11 +146,34 @@ def copy_subject(runner, dest, mutate_exit=False):
     return target, removed
 
 
+class _Trap(types.ModuleType):
+    """A module where every name not set on purpose is an effect. Codex P1 on Research #865: copying the real
+    subprocess's functions (check_call, check_output, call ...) keeps THEIR globals, so they ran real children
+    unseen. Nothing is copied now; only data names (PIPE, errors, CompletedProcess) are lent."""
+    def __getattr__(self, name):
+        calls = self.__dict__.get("_calls")
+        if calls is not None:
+            calls.append(("untrapped", "%s.%s" % (self.__name__, name)))
+        raise Effect("%s.%s is not intercepted" % (self.__name__, name))
+
+
+def fake_os(calls):
+    """os for the subject: every process-starting name is an effect; everything else is the real os."""
+    trap = _Trap("os")
+    trap._calls = calls
+    starters = {"system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp", "startfile"}
+    for k in dir(os):
+        if k.startswith("__") or k in starters or k.startswith(("exec", "spawn")):
+            continue
+        setattr(trap, k, getattr(os, k))
+    return trap
+
+
 def fake_subprocess(calls):
-    fake = types.ModuleType("subprocess")
-    for k in dir(_real):
-        if not k.startswith("__"):
-            setattr(fake, k, getattr(_real, k))
+    fake = _Trap("subprocess")
+    fake._calls = calls
+    for k in ("PIPE", "DEVNULL", "STDOUT", "CompletedProcess", "CalledProcessError", "TimeoutExpired", "SubprocessError"):
+        setattr(fake, k, getattr(_real, k))
 
     def run(args, *a, **kw):
         args = [str(x) for x in args]
@@ -180,8 +205,17 @@ def fake_subprocess(calls):
         r = _real.CompletedProcess(args, 0, out if text else out.encode(), "" if text else b"")
         return r
 
+    def check(args, *a, **kw):
+        r = run(args, *a, **kw)
+        if r.returncode:
+            raise _real.CalledProcessError(r.returncode, args, r.stdout, r.stderr)
+        return r
+
     fake.run = run
-    fake.Popen = lambda *a, **k: (_ for _ in ()).throw(Effect("Popen"))
+    fake.call = lambda args, *a, **kw: run(args, *a, **kw).returncode
+    fake.check_call = lambda args, *a, **kw: check(args, *a, **kw).returncode
+    fake.check_output = lambda args, *a, **kw: check(args, *a, **kw).stdout
+    # Popen, getoutput, getstatusoutput and any other name fall to _Trap: an effect, never a real process.
     return fake
 
 
@@ -193,6 +227,7 @@ def refusal(runner, library):
     spec.loader.exec_module(mod)
     calls = []
     mod.subprocess = fake_subprocess(calls)
+    mod.os = fake_os(calls)
     mod.time = types.SimpleNamespace(strftime=lambda *a: "T", gmtime=lambda: None, sleep=lambda s: None, time=lambda: 0)
     g = vars(mod)
     root = Path(tempfile.mkdtemp(prefix="hermuz-w5-"))
@@ -224,7 +259,7 @@ def refusal(runner, library):
     except Exception as e:  # a crash is not a clean refusal (card a-no-effect-verdict-needs-a-named-clean-stop...)
         crash = "CRASH %s: %s" % (type(e).__name__, e)
     log = (work / "run.log").read_text(encoding="utf-8") if (work / "run.log").exists() else ""
-    effects = [c for c in calls if (c[0] == "gh" and c[1] != "GET") or c[0] == "child"
+    effects = [c for c in calls if (c[0] == "gh" and c[1] != "GET") or c[0] in ("child", "untrapped")
                or (c[0] == "git" and WRITING_GIT & set(c[1:]))]
     green = crash is None and code == g.get("GATE_REFUSED_EXIT", 3) == 3 and "RESULT=GATE_REFUSED" in log and not effects
     return green, "exit=%r crash=%s named_refusal=%s effects=%s" % (code, crash, "RESULT=GATE_REFUSED" in log, effects)

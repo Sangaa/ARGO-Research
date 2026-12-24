@@ -5,4 +5,8 @@ sketch, gate still reads the status word       ok  exit=1 red=['W2_rule']
 sketch, self-reference part dropped            ok  exit=1 red=['W3_selfref']
 sketch, gate of 15 lowered to 10               ok  exit=1 red=['W4_gate15']
 sketch, exit line removed                      ok  exit=1 red=['W5_refusal', 'W6_exit_line']
-RESULT=PASS (7 cases)
+sketch, child via subprocess.check_call        ok  exit=1 red=['W5_refusal']
+sketch, child via subprocess.check_output      ok  exit=1 red=['W5_refusal']
+sketch, child via subprocess.Popen             ok  exit=1 red=['W5_refusal']
+sketch, child via os.system                    ok  exit=1 red=['W5_refusal']
+RESULT=PASS (11 cases)

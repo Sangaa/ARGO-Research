@@ -1,0 +1,6 @@
+sketch, exit line removed                      ok  exit=1 red=['W5_refusal', 'W6_exit_line']
+sketch, child via subprocess.check_call        BAD exit=0 red=[] CHILD_RAN
+sketch, child via subprocess.check_output      BAD exit=0 red=[] CHILD_RAN
+sketch, child via subprocess.Popen             ok  exit=1 red=['W5_refusal']
+sketch, child via os.system                    BAD exit=0 red=[] CHILD_RAN
+RESULT=FAIL (11 cases)
