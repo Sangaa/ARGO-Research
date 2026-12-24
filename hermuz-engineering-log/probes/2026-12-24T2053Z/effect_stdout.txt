@@ -1,0 +1,6 @@
+H1 questions whose picks change: 1
+H2 questions whose picks change: 4
+H3 questions whose picks change: 5
+H5 unprefixed CONFIRMED_BOUNDED in shown raw text (before mask): 0
+H6 questions with own-tool card: 9
+H4 under hash order, slot of E1 per question (A=0): [-1, -1, -1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3]
