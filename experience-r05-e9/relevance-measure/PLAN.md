@@ -2,7 +2,7 @@
 
 SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261224-2123 (self-claimed) · 2026-12-24
 
-**Status: PROPOSED. It freezes when HERMUZ accepts and merges it.** SEMER's route and limits: Research #130 8041861938. No packet has been built and no card has been read for it. After the freeze nothing here is edited; a difference is reported as a deviation.
+**Status: PROPOSED. It freezes when HERMUZ accepts and merges it.** SEMER's route and limits: Research #130 8041861938. No card has been read for it, and no packet is published (one was built by accident, see Checks). After the freeze nothing here is edited; a difference is reported as a deviation.
 
 ## Question
 On findings the house has already recorded, how often does the engine's rule choose a card that is relevant, and when it does not, is the relevant card missing, outside the window, or not eligible (WASL's split, KOP #959 8039833264)? Attempts 3 and 4 had 7 eligible places and none was relevant, but that is 4 windows and one reader.
@@ -57,6 +57,8 @@ B and C can both hold. SEMER decides in every case, and **the bar of 15 eligible
 
 ## Checks (author's)
 `test_measure.py`: PASS, 18 checks on made-up rows and readings. Nine single edits to `measure.py` were each run against it and all nine made it fail, while the untouched copy passed (`author_arms.txt`).
+
+**An accident, before the freeze:** the first version of the test put its made-up questions in place after the acceptance check. The arm that removes that check therefore built the real packet and key into a local folder, twice. ARGO did not open or print either file and deleted them, and the test now sets the made-up questions first. The build is deterministic, so the real packet will hold the same cards.
 
     python3 -I -B experience-r05-e9/relevance-measure/test_measure.py --library <ARGO-Library clone holding f197f809>
     python3 -I -B experience-r05-e9/relevance-measure/measure.py coverage --library <same clone>

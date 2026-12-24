@@ -56,10 +56,13 @@ check("the reader's lines are read", M.parse_words("- `Q01-A` NOT_RELEVANT: why\
 ap = argparse.ArgumentParser(); ap.add_argument("--library", required=True)
 library = ap.parse_args().library
 argv = sys.argv
-sys.argv = ["measure.py", "build", "--library", library, "--out", "unused"]
-check("build waits for an acceptance link", refused(M.main), True)
+# Made-up questions BEFORE any build: with the acceptance check removed (an arm does that) this call really builds.
 M.sample = lambda _: [("`made_up_tool`", "a test that passes although the guard it names was removed"),
                       ("`made_up_two`", "the clone is shallow and the comparison base is missing")]
+with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+    sys.argv = ["measure.py", "build", "--library", library, "--out", tmp + "/o"]
+    waits = refused(M.main)
+check("build waits for an acceptance link", waits, True)
 with tempfile.TemporaryDirectory() as tmp:
     sys.argv = ["measure.py", "build", "--library", library, "--out", tmp + "/o", "--accepted", "https://github.com/Sangaa/test"]
     with contextlib.redirect_stdout(io.StringIO()):
