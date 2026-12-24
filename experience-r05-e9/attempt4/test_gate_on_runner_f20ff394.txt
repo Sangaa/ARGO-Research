@@ -1,0 +1,109 @@
+control: AUTO_SELECTED under T2, status SOURCE_ONLY, MAAT RELEVANT         ok
+control (outcome 3): tie reported, selected card admissible                ok
+outcome 1: card key in payload                                             ok
+outcome 1: requested_id filled                                             ok
+outcome 1: payload keys missing                                            ok
+outcome 1: named-mode reason SELECTED                                      ok
+outcome 1: no selection object (named mode)                                ok
+outcome 1: selection mode not AUTO                                         ok
+selection.selected_id differs from selected                                ok
+T2: receipt under the OLD status rule name, all else passing               ok
+T2: a real attempt-3 receipt (old rule, VERIFIED_BOUNDED, no set fields)   ok
+T2: no rule name                                                           ok
+T2: receipt made with another set                                          ok
+T2: receipt carries no set fingerprint                                     ok
+T2: selected card outside the set                                          ok
+T2: 14 eligible cards, under the bar                                       ok
+T2: the harness could not recompute the set                                ok
+T2: status VERIFIED_BOUNDED does not matter                                ok
+outcome 2: selected card not in results                                    ok
+outcome 2: engine outcome not DONE                                         ok
+outcome 4: NO_ELIGIBLE_CANDIDATE                                           ok
+outcome 4: NO_CANDIDATES                                                   ok
+outcome 4: DONE but decision NO_EXPERIENCE                                 ok
+outcome 5: MAAT PARTIAL                                                    ok
+outcome 5: MAAT NOT_RELEVANT                                               ok
+outcome 5: MAAT did not answer (no verdict)                                ok
+outcome 5: MAAT verdict not linked                                         ok
+outcome 5: no admission file                                               ok
+outcome 6: selected card quotes the query                                  ok
+outcome 6: selected card names E9                                          ok
+outcome 6: selected card is about the task's own records                   ok
+outcome 6 control: another card self-referencing                           ok
+outcome 7: SEARCH_FAILED                                                   ok
+outcome 7: unknown word                                                    ok
+outcome 7: retrieval files missing                                         ok
+outcome 7: admission not JSON                                              ok
+outcome 7: another query (meta)                                            ok
+outcome 7: another query (receipt)                                         ok
+outcome 7: another task's retrieval                                        ok
+outcome 7: another Library SHA                                             ok
+outcome 7: another protocol blob                                           ok
+outcome 7: another engine file blob                                        ok
+outcome 5: MAAT's word is a placeholder                                    ok
+outcome 5: MAAT's word is not hers ('yes')                                 ok
+outcome 5: NO_SELECTION while a card is selected                           ok
+outcome 4: RELEVANT while no card is selected                              ok
+outcome 4: MAAT has not answered                                           ok
+stop wins: PARTIAL and another protocol blob                               ok
+stop wins: no card selected, from another set                              ok
+stop wins: PARTIAL and a card key in the payload                           ok
+reuse: list emptied, the card quotes the query                             ok
+reuse: list emptied, the card names E9                                     ok
+reuse: list emptied, the card is the task's own record                     ok
+reuse: a list the file does not carry                                      ok
+reuse: another selected_id in the meta                                     ok
+reuse: another receipt digest in the meta                                  ok
+reuse: ties edited in the meta                                             ok
+reuse: the packet is not this retrieval's                                  ok
+reuse: the harness holds no card texts                                     ok
+self-ref pattern: 'E9 attempt 3' matches                                   ok
+self-ref pattern: 'experience-r05-auto-select' matches                     ok
+self-ref pattern: hex 'ae9f01' does not match                              ok
+engine layout: runtime.py from experience-r05-auto-select                  ok
+engine layout: library_search_receipt.py from experience-r05-t2-select     ok
+rule: tier T2 for a non-author record                                      ok
+rule: not T2 for the author's own record                                   ok
+rule: a file off its pin is refused by name                                ok
+set: 14 eligible cards refused, naming the bar                             ok
+set: 15 eligible cards that are not the lock refused                       ok
+set: self-referencing cards do not count                                   ok
+set: no --library refused                                                  ok
+set control: 15 eligible cards that are the lock admitted                  ok
+task 1: one row, right under its anchor, rest unchanged                    ok
+task 1: row has the table's six columns                                    ok
+task 1: records are in the repository                                      ok
+task 1: refuses when the ↳ row is already there                            ok
+task 1: its own tool name is same-source                                   ok
+task 2: one row, right under its anchor, rest unchanged                    ok
+task 2: row has the table's six columns                                    ok
+task 2: records are in the repository                                      ok
+task 2: refuses when the ↳ row is already there                            ok
+task 2: its own tool name is same-source                                   ok
+task 3: one row, right under its anchor, rest unchanged                    ok
+task 3: row has the table's six columns                                    ok
+task 3: records are in the repository                                      ok
+task 3: refuses when the ↳ row is already there                            ok
+task 3: its own tool name is same-source                                   ok
+order: opens after outcome 5, PARTIAL                                      ok
+order: opens after outcome 5, NOT_RELEVANT                                 ok
+order: opens after outcome 4, NO_SELECTION                                 ok
+order: opens after outcome 6, RELEVANT                                     ok
+order: closed after outcome 7                                              ok
+order: closed after outcome 1                                              ok
+order: closed after WAIT                                                   ok
+order: closed after a refusal with no number                               ok
+order: closed after outcome 45                                             ok
+order: closed when the log holds a second result                           ok
+order: closed on a placeholder word                                        ok
+order: closed when the word does not fit the outcome                       ok
+order: task 2 without task 1                                               ok
+order: task 1 not refused                                                  ok
+order: task 1 refused before MAAT answered                                 ok
+order: MAAT's word not linked                                              ok
+order: another task's run passed as task 1                                 ok
+order: task 1 run under another protocol                                   ok
+order: task 1 needs nothing before it                                      ok
+outcome 1: --card is refused at the command line                           ok
+relative paths reach retrieve and harness as absolute                      ok
+RESULT=PASS (108 checks)

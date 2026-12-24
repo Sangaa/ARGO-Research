@@ -1,0 +1,36 @@
+== MAAT cddaef9e as published
+F1 outcome 7: identity mismatch (frozen_identity=False)        protocol=False predicted=True got=False ok
+F2 outcome 7: set not recomputed (eligible_recomputed=NONE)    protocol=False predicted=True got=False ok
+F3 outcome 1: card key (no_card_key=False)                     protocol=False predicted=True got=False ok
+F4 MAAT not answered, placeholder word PENDING                 protocol=False predicted=True got=False ok
+C1 control outcome 5: MAAT PARTIAL                             protocol=True predicted=True got=False ok
+C2 control outcome 4: NO_ELIGIBLE_CANDIDATE                    protocol=True predicted=True got=False ok
+FALSE_PROGRESSIONS=0
+== MAAT, outcome number added to its log lines
+F1 outcome 7: identity mismatch (frozen_identity=False)        protocol=False predicted=True got=False ok
+F2 outcome 7: set not recomputed (eligible_recomputed=NONE)    protocol=False predicted=True got=False ok
+F3 outcome 1: card key (no_card_key=False)                     protocol=False predicted=True got=False ok
+F4 MAAT not answered, placeholder word PENDING                 protocol=False predicted=True got=False ok
+C1 control outcome 5: MAAT PARTIAL                             protocol=True predicted=True got=True ok
+C2 control outcome 4: NO_ELIGIBLE_CANDIDATE                    protocol=True predicted=True got=True ok
+FALSE_PROGRESSIONS=0
+== HERMUZ b0681229 as published
+H1 outcome 7 (missing file): retrieval files unreadable          legal=False predicted=True got=False MISPREDICT
+H2 outcome 7 (other protocol): retrieval ran under another protocol blob legal=False predicted=True got=False MISPREDICT
+H3 outcome 7 (other engine): retrieval ran on other engine files legal=False predicted=True got=False MISPREDICT
+H4 MAAT word not in her vocabulary: 'yes'                        legal=False predicted=True got=False MISPREDICT
+C1 control outcome 6: self_reference=True                        legal=True predicted=True got=False MISPREDICT
+A_FALSE_PROGRESSIONS=0
+B selected card listed as self-referencing in meta -> admitted=False (predicted False)
+B same receipt, list emptied in meta -> admitted=False (predicted True)
+B harness() recomputes the self-reference lists itself: False (predicted False)
+== HERMUZ, outcome number added to its log lines
+H1 outcome 7 (missing file): retrieval files unreadable          legal=False predicted=True got=False MISPREDICT
+H2 outcome 7 (other protocol): retrieval ran under another protocol blob legal=False predicted=True got=False MISPREDICT
+H3 outcome 7 (other engine): retrieval ran on other engine files legal=False predicted=True got=False MISPREDICT
+H4 MAAT word not in her vocabulary: 'yes'                        legal=False predicted=True got=False MISPREDICT
+C1 control outcome 6: self_reference=True                        legal=True predicted=True got=True ok
+A_FALSE_PROGRESSIONS=0
+B selected card listed as self-referencing in meta -> admitted=False (predicted False)
+B same receipt, list emptied in meta -> admitted=False (predicted True)
+B harness() recomputes the self-reference lists itself: False (predicted False)

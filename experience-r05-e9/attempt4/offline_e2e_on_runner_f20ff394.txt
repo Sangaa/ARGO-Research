@@ -1,0 +1,10 @@
+partial    OK  exit=3 prs=0 branches=0
+old_rule   OK  exit=3 prs=0 branches=0
+no_library OK  exit=3 prs=0 branches=0
+admit      OK  exit=0 prs=1 branches=1 kills=2
+list_kept  OK  exit=3 prs=0 branches=0
+list_emptied OK  exit=3 prs=0 branches=0
+after_wait OK  task1 OUTCOME=WAIT; task2 exit=1 prs=0 branches=0
+after_stop OK  task1 OUTCOME=7; task2 exit=1 prs=0 branches=0
+task2      OK  task1 refused=True; exit=0 prs=1 branches=1
+RESULT=PASS
