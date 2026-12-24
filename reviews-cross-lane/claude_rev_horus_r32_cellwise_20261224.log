@@ -1,0 +1,18 @@
+B0 norm_sha256=0fb24380848cc0d789bd0d1c4152bd807e792ba8115ba05b28d0f6869ade4c4c
+B1 norm_sha256=7e64f18c3465b9eaf93daadf26e171c688aa39209a3e8af9d9e0ceb76c65531e
+B2 norm_sha256=0fb24380848cc0d789bd0d1c4152bd807e792ba8115ba05b28d0f6869ade4c4c
+M1 norm_sha256=0fb24380848cc0d789bd0d1c4152bd807e792ba8115ba05b28d0f6869ade4c4c
+M2 norm_sha256=0fb24380848cc0d789bd0d1c4152bd807e792ba8115ba05b28d0f6869ade4c4c
+M1T norm_sha256=7e64f18c3465b9eaf93daadf26e171c688aa39209a3e8af9d9e0ceb76c65531e
+M2T norm_sha256=7e64f18c3465b9eaf93daadf26e171c688aa39209a3e8af9d9e0ceb76c65531e
+MP norm_sha256=7f1787e04d282ea5ab36189fc22c15f58f7710677390c3239f8bdd8f0a906aef
+M12 norm_sha256=ea9e138e5c24afc20f26623a620b75dcbf997fed5fc794361d6dadc535de5cf8
+--- full-checkout layout, baseline B0 ---
+  B2: INERT (output identical to the unmutated baseline)
+  M1: INERT (output identical to the unmutated baseline)
+  M2: INERT (output identical to the unmutated baseline)
+  MP: DIFFERS (the mutation is observable)
+  M12: DIFFERS (the mutation is observable)
+--- tools-only layout, baseline B1 ---
+  M1T: INERT (output identical to the unmutated baseline)
+  M2T: INERT (output identical to the unmutated baseline)
