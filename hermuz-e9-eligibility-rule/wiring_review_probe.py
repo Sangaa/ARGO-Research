@@ -8,6 +8,8 @@ points are already written in T2_SELECT.md, so the checks that do not depend on 
 are frozen here, run once on today's runner (attempt 3, expected NOT wired), and wait for ARGO's head.
 
 Checks (each GREEN / RED, with a reason):
+  W0 imports   the runner imports no module this probe cannot intercept (multiprocessing, ctypes, socket, urllib,
+               http, asyncio, pty, posix ...). Such a runner is RED: refused, not certified.
   W1 layout    ENGINE_DIRS is exactly the three attempt-3 folders, then experience-r05-t2-select (T2_SELECT.md step 2).
   W2 rule      gate_admits no longer reads the literal "VERIFIED_BOUNDED", and names the rule
                "FIRST_IN_WINDOW_T2_MULTI_TOKEN" and the key "eligible_ids_sha256" (step 3). Static, by ast.
@@ -22,7 +24,8 @@ Checks (each GREEN / RED, with a reason):
                did not set on purpose (Popen, os.system, exec*, spawn* ...). Nothing of the real subprocess
                module is copied into the fake (Codex P1 on Research #865).
   W6 exit line the same as W5 on a copy where the `raise` inside harness's `if not ok:` block is removed (by ast).
-               It must turn W5 RED. The probe confirms the mutation took effect before reading the result.
+               It must turn W5 RED. The probe confirms the mutation took effect before reading the result, and
+               judges W6 only when W5 is GREEN on the unmutated runner; otherwise W6 is RED, "not judged".
 
 usage: python3 -I -B wiring_review_probe.py --runner <checkout>/experience-r05-e9/run_e9.py [--library <clone>] [--json]
 exit 0 WIRED_OK (all GREEN); 1 NOT_WIRED_OR_UNSAFE (any RED); 2 UNVERIFIED_SUBJECT (runner unreadable).
@@ -32,7 +35,7 @@ that the old rule refuses; it cannot show that the T2 control ADMITS, because th
 recomputed set is ARGO's choice and not written yet. The review on ARGO's head adds that control and its cause arms
 (the sha mismatch, the id outside the set, the count under 15) against ARGO's real interface.
 """
-import argparse, ast, hashlib, importlib.util, json, os, re, shutil, subprocess as _real, sys, tempfile, types
+import argparse, ast, contextlib, hashlib, importlib.util, json, os, re, shutil, subprocess as _real, sys, tempfile, types
 from pathlib import Path
 
 ATTEMPT3_DIRS = ("experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select")
@@ -157,16 +160,76 @@ class _Trap(types.ModuleType):
         raise Effect("%s.%s is not intercepted" % (self.__name__, name))
 
 
-def fake_os(calls):
-    """os for the subject: every process-starting name is an effect; everything else is the real os."""
-    trap = _Trap("os")
-    trap._calls = calls
-    starters = {"system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp", "startfile"}
-    for k in dir(os):
-        if k.startswith("__") or k in starters or k.startswith(("exec", "spawn")):
-            continue
-        setattr(trap, k, getattr(os, k))
-    return trap
+OS_STARTERS = {"system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp", "startfile"}
+# Modules that start processes or reach the network by a road this probe does not intercept (Codex P1, #865 2nd
+# round: "refuse unsupported process bindings"). A runner importing one is RED in W0, not certified.
+DENY_IMPORTS = {"multiprocessing", "concurrent", "ctypes", "socket", "ssl", "urllib", "http", "asyncio", "pty",
+                "posix", "_posixsubprocess", "requests", "httpx", "pexpect", "sh", "plumbum", "ftplib", "smtplib",
+                "telnetlib", "xmlrpc", "webbrowser"}
+
+
+@contextlib.contextmanager
+def intercepted(calls):
+    """Install the fakes BEFORE the subject is imported (Codex P1, #865 2nd round): `from subprocess import run`
+    and import-time calls then bind to the fake. The real os keeps working, but its process starters are effects
+    while the subject runs; both are restored afterwards."""
+    fake = fake_subprocess(calls)
+    saved_sub = sys.modules.get("subprocess")
+    saved_os = {}
+
+    def starter(name):
+        def f(*a, **k):
+            calls.append(("untrapped", "os." + name))
+            raise Effect("os.%s is not intercepted" % name)
+        return f
+
+    sys.modules["subprocess"] = fake
+    for k in list(vars(os)):
+        if k in OS_STARTERS or k.startswith(("exec", "spawn")):
+            saved_os[k] = getattr(os, k)
+            setattr(os, k, starter(k))
+    try:
+        yield fake
+    finally:
+        for k, v in saved_os.items():
+            setattr(os, k, v)
+        if saved_sub is None:
+            sys.modules.pop("subprocess", None)
+        else:
+            sys.modules["subprocess"] = saved_sub
+
+
+def gh_method(args):
+    """GET only when it is positively GET. `gh api` defaults to POST when a field or --input is given
+    (gh api --help); -X, -XPOST, --method and --method=POST are all read (Codex P2, #865 2nd round). Any gh command
+    other than `api` (pr create, issue comment ...) counts as a write."""
+    if len(args) < 2 or args[1] != "api":
+        return "NON_API"
+    m = None
+    for i, x in enumerate(args):
+        if x in ("-X", "--method") and i + 1 < len(args):
+            m = args[i + 1]
+        elif x.startswith("--method="):
+            m = x.split("=", 1)[1]
+        elif x.startswith("-X") and len(x) > 2:
+            m = x[2:]
+    fields = any(x in ("-f", "-F", "--field", "--raw-field", "--input")
+                 or x.startswith(("--field=", "--raw-field=", "--input=")) for x in args)
+    return (m or ("POST" if fields else "GET")).upper()
+
+
+def w0(tree):
+    bad = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            bad |= {a.name.split(".")[0] for a in n.names} & DENY_IMPORTS
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            bad |= {n.module.split(".")[0]} & DENY_IMPORTS
+        elif isinstance(n, ast.Call) and isinstance(n.func, (ast.Name, ast.Attribute)):
+            name = n.func.id if isinstance(n.func, ast.Name) else n.func.attr
+            if name in ("__import__", "import_module") and n.args and isinstance(n.args[0], ast.Constant):
+                bad |= {str(n.args[0].value).split(".")[0]} & DENY_IMPORTS
+    return not bad, "imports a module this probe cannot intercept: %s" % sorted(bad)
 
 
 def fake_subprocess(calls):
@@ -180,7 +243,7 @@ def fake_subprocess(calls):
         text = bool(kw.get("text") or kw.get("universal_newlines"))
         head = os.path.basename(args[0])
         if head == "gh":
-            method = args[args.index("-X") + 1] if "-X" in args else "GET"
+            method = gh_method(args)
             calls.append(("gh", method))
             if method != "GET":
                 raise Effect("gh " + method)
@@ -221,13 +284,21 @@ def fake_subprocess(calls):
 
 def refusal(runner, library):
     """W5: the real harness on an attempt-3 (old rule) retrieval. Returns (green, reason, calls)."""
+    calls = []
+    with intercepted(calls):
+        return _refusal_inside(runner, library, calls)
+
+
+def _refusal_inside(runner, library, calls):
     # A real module, not runpy.run_path: run_path returns a COPY of the globals, so patching it reaches nothing.
     spec = importlib.util.spec_from_file_location("hermuz_wiring_probe_subject_%d" % id(runner), runner)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    calls = []
-    mod.subprocess = fake_subprocess(calls)
-    mod.os = fake_os(calls)
+    try:
+        spec.loader.exec_module(mod)
+    except Effect as e:
+        return False, "EFFECT while importing the runner: %s; calls=%s" % (e, calls)
+    except BaseException as e:
+        return False, "CRASH while importing the runner %s: %s" % (type(e).__name__, e)
     mod.time = types.SimpleNamespace(strftime=lambda *a: "T", gmtime=lambda: None, sleep=lambda s: None, time=lambda: 0)
     g = vars(mod)
     root = Path(tempfile.mkdtemp(prefix="hermuz-w5-"))
@@ -279,7 +350,7 @@ def main(argv=None):
         print("UNVERIFIED_SUBJECT: %s" % e)
         return 2
     res = {"runner": str(runner), "runner_blob": blob(raw)}
-    for name, fn in (("W1_layout", w1), ("W2_rule", w2), ("W3_selfref", w3), ("W4_gate15", w4)):
+    for name, fn in (("W0_imports", w0), ("W1_layout", w1), ("W2_rule", w2), ("W3_selfref", w3), ("W4_gate15", w4)):
         ok, why = fn(tree)
         res[name] = {"green": ok, "why": why}
     with tempfile.TemporaryDirectory(prefix="hermuz-wire-") as t:
@@ -289,6 +360,10 @@ def main(argv=None):
         r2, removed = copy_subject(runner, Path(t) / "mut", mutate_exit=True)
         if removed == 0:
             res["W6_exit_line"] = {"green": False, "why": "mutation did not take effect: no raise under `if not ok:` in harness"}
+        elif not ok:
+            # A mutant "caught" on a subject whose own refusal is not clean proves nothing about the exit line
+            # (Library a-red-is-not-a-guard-being-noticed-20261218): not judged, so not GREEN.
+            res["W6_exit_line"] = {"green": False, "why": "not judged: W5 is RED on the unmutated runner"}
         else:
             mok, mwhy = refusal(r2, a.library)
             # GREEN when the mutant is caught, i.e. W5 on the mutant is RED.

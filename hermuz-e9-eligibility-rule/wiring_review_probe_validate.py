@@ -4,7 +4,8 @@ It runs the probe on: today's runner (attempt 3, must come out NOT wired, with t
 a SKETCH of a wired runner made here by text edits (must come out all GREEN); five one-part mutants of the
 sketch, each of which must turn exactly the check it attacks RED; and four sketches that start a marker-writing
 child through check_call, check_output, Popen and os.system (Codex P1 on #865): W5 must go RED and the marker
-must not appear. The sketch is a fixture for this validator, not a
+must not appear; then (second Codex round) a `from subprocess import run` binding, a child started at
+import time, `gh api --method POST`, `gh api -f` (implicit POST), `gh pr create`, and an `import socket`. The sketch is a fixture for this validator, not a
 proposal for ARGO's code: ARGO chooses the real interface.
 exit 0 PASS, 1 FAIL.
 """
@@ -26,6 +27,8 @@ MARK = Path(tempfile.gettempdir()) / "hermuz-wiring-probe-marker-20261224"
 _CODE = "open(%r, chr(119)).write(chr(120))" % str(MARK)
 CHILD = "    %%s([sys.executable, '-c', %r])\n" % _CODE
 OS_CHILD = "    os.system(%r)\n" % ('"%s" -c "%s"' % (sys.executable, _CODE))
+IMPORTS = "from pathlib import Path\n"
+GH = "    subprocess.run(['gh', 'api', %s'repos/Sangaa/ARGO-Research/issues/1/comments'], capture_output=True)\n"
 RAISE = '        log(work, "RESULT=GATE_REFUSED (no branch, no PR): " + why)\n        raise SystemExit(GATE_REFUSED_EXIT)\n'
 
 
@@ -52,7 +55,7 @@ def run(runner):
     return code, {k: v["green"] for k, v in res.items() if isinstance(v, dict)}
 
 
-ALL = ["W1_layout", "W2_rule", "W3_selfref", "W4_gate15", "W5_refusal", "W6_exit_line"]
+ALL = ["W0_imports", "W1_layout", "W2_rule", "W3_selfref", "W4_gate15", "W5_refusal", "W6_exit_line"]
 WIRED = [(OLD_DIRS, NEW_DIRS), (OLD_GATE, NEW_GATE)]
 cases = [
     ("today's runner (attempt 3): not wired", [], 1, {"W1_layout", "W2_rule", "W4_gate15", "W5_refusal"}),
@@ -66,11 +69,20 @@ cases = [
     ("sketch, child via subprocess.check_output", WIRED + [(HOOK, HOOK + CHILD % "subprocess.check_output")], 1, {"W5_refusal"}),
     ("sketch, child via subprocess.Popen", WIRED + [(HOOK, HOOK + CHILD % "subprocess.Popen")], 1, {"W5_refusal"}),
     ("sketch, child via os.system", WIRED + [(HOOK, HOOK + OS_CHILD)], 1, {"W5_refusal"}),
+    # Codex, #865 second round: a direct binding, an import-time call, gh writes not spelled -X, a foreign module.
+    ("sketch, child via `from subprocess import run`", WIRED + [(IMPORTS, IMPORTS + "from subprocess import run as child_run\n"), (HOOK, HOOK + CHILD % "child_run")], 1, {"W5_refusal"}),
+    ("sketch, child at import time", WIRED + [(IMPORTS, IMPORTS + CHILD.strip() % "subprocess.run" + "\n")], 1, {"W5_refusal"}),
+    ("sketch, gh api --method POST", WIRED + [(HOOK, HOOK + GH % "'--method', 'POST', ")], 1, {"W5_refusal"}),
+    ("sketch, gh api -f (implicit POST)", WIRED + [(HOOK, HOOK + GH % "'-f', 'body=x', ")], 1, {"W5_refusal"}),
+    ("sketch, gh pr create", WIRED + [(HOOK, HOOK + "    subprocess.run(['gh', 'pr', 'create'], capture_output=True)\n")], 1, {"W5_refusal"}),
+    ("sketch, imports socket", WIRED + [(IMPORTS, IMPORTS + "import socket\n")], 1, {"W0_imports"}),
 ]
 bad = 0
 for name, edits, want_code, want_red in cases:
     code, g = run(subject(edits) if edits else REPO / "experience-r05-e9" / "run_e9.py")
     red = {k for k in ALL if not g.get(k)}
+    if "W5_refusal" in want_red:
+        want_red = want_red | {"W6_exit_line"}  # W6 is judged only on a runner whose own refusal is clean
     leaked = MARK.exists()
     if leaked:
         MARK.unlink()

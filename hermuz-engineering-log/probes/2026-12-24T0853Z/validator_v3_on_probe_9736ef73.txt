@@ -1,0 +1,8 @@
+sketch, child via os.system                    BAD exit=1 red=['W0_imports', 'W5_refusal']
+sketch, child via `from subprocess import run` BAD exit=0 red=['W0_imports'] CHILD_RAN
+sketch, child at import time                   BAD exit=0 red=['W0_imports'] CHILD_RAN
+sketch, gh api --method POST                   BAD exit=0 red=['W0_imports']
+sketch, gh api -f (implicit POST)              BAD exit=0 red=['W0_imports']
+sketch, gh pr create                           BAD exit=0 red=['W0_imports']
+sketch, imports socket                         BAD exit=0 red=['W0_imports']
+RESULT=FAIL (17 cases)
