@@ -1,0 +1,76 @@
+{
+ "task": 2,
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "engine_run_outcome": "DONE",
+ "receipt_file_sha256": "2791a294ebffc29a53033aaa3b96c9aa0c330ea1de8af22e1d292aa86797bab0",
+ "protocol_blob": "58118af609787aa64a8c6cdae3ac6c062e47deab",
+ "runner_blob": "f20ff3942bb53e9aa37cc2526dfd1ed6a2ac8cef",
+ "engine_blobs": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-t2-select:f2247a67a9c515f07a72787b7f5c7d14c70d1086",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56"
+ },
+ "query": "a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.",
+ "payload_keys": [
+  "experience_query",
+  "n"
+ ],
+ "rule_blobs": {
+  "hermuz-e9-eligibility-rule/pool_v3.py": "b3a61ff9bdb582e844525c83891598094445d2a6",
+  "hermuz-e9-eligibility-rule/pool_by_rule.py": "ec1059d3b96421e9ffef609abd7955e296caeb73",
+  "hermuz-e9-eligibility-rule/verdict_record.py": "3e2127ddc8fb6278e93182b7dda108c51486b15b",
+  "hermuz-e9-eligibility-rule/verdict_words.py": "5ee4edc6e04d1324b302e381675f22c445f38d2c",
+  "thoth-eligibility-study/eligibility_routes.py": "8bbbbcf92e3d13bbea3d40d7e96405d3e71fb343"
+ },
+ "eligible_count": 27,
+ "eligible_ids_sha256": "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c",
+ "cards_in_corpus": 269,
+ "receipt_sha256": "fb54a80a9e53042262bbcdf5d961f262df5899c0e4ad9c855bf9d7d4cf5f5ab4",
+ "self_reference_cards": [],
+ "self_reference_e9_cards": [
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222",
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+  "a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223",
+  "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222",
+  "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+  "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+  "a-scripted-edit-that-slices-between-two-anchors-deletes-the-lines-it-never-showed-20261222",
+  "a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222",
+  "a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222",
+  "an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221",
+  "an-arm-scored-from-one-run-can-be-red-by-chance-20261223",
+  "an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222",
+  "reading-a-rule-from-its-consumer-can-import-the-consumers-other-filters-20261223"
+ ],
+ "same_source_cards": [
+  "a-weakening-removes-the-part-its-precedence-binds-20261218"
+ ],
+ "self_reference_in_window": [
+  "a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222"
+ ],
+ "reason": "AUTO_SELECTED",
+ "selected_id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221",
+ "ties": {
+  "tied_eligible": [],
+  "selected_entered_on_tie": false,
+  "selected_tied_with": [
+   "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+   "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221"
+  ]
+ }
+}
