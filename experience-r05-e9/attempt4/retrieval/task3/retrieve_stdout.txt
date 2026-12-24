@@ -1,0 +1,1 @@
+{"outcome": "DONE", "decision": "FOUND", "reason": "AUTO_SELECTED", "selected_id": "matrix-range-wide-attribution-failure-20261128", "receipt_sha256": "f1372f11a8e10914725874d92ea8fae9d7e21f5c94b6821fbcad07b30b6172b5", "ties": {"tied_eligible": [], "selected_entered_on_tie": false, "selected_tied_with": []}, "self_reference_in_window": []}
