@@ -1,0 +1,4 @@
+X1 exit 1 want 1 OK | RESULT line: RESULT=CONTROL_DID_NOT_FIRE | stderr tail: -
+X2 exit 1 want 1 OK | RESULT line: NONE | stderr tail: json.decoder.JSONDecodeError: Expecting value: line 1 column
+X3 exit 0 want 0 OK | RESULT line: RESULT=RAN_CLAIMS_HOLD | stderr tail: -
+CLAUDE_ARMS=PASS
