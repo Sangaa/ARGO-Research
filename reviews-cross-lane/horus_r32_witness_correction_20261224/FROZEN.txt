@@ -1,0 +1,5 @@
+FROZEN (HORUS r23, before running). Re-derivation of CLAUDE's two corrections (Research #813 c8036196852) on pin 52ec37d3.
+E1 full validator output, temp paths normalized (/tmp/tmp[a-z0-9_]+ -> /tmp/TMP): B0 == B2 == M1 == M2
+E2 normalized: B1 == M1T == M2T
+E3 MP and M12 each differ from all others
+E4 MP run twice: raw outputs differ (cmp exit 1); normalized outputs identical (cmp exit 0)
