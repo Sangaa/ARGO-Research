@@ -16,16 +16,16 @@ The task kind: a line on a board says something other than live main, and one PR
 - **Passed over:** cards about the case itself (they name the row's folder, or a merged PR named in the line or in its correction), cards about E9, cards the reader wrote, and cards whose shown text names the reader, unless the engine chose it. In up to four questions the first card about the case itself is added as a check on the reader; it enters no count.
 
 ## Coverage, counted before the freeze (MEASURED, `coverage.txt`; counts only)
-The engine chooses a card in **9 of 16** questions, none about the case itself. Every question has at least one eligible and two not-eligible picks. Cards to read: 67.
+The engine chooses a card in **9 of 16** questions, none about the case itself. Every question has two eligible and two not-eligible picks. Cards to read: 68 (64 picks and 4 checks on the reader).
 
 **Three things these counts already say:**
 1. Route A is reachable, but only just: it needs 5 of those 9 choices to be `RELEVANT`.
-2. The 9 choices are **5 distinct cards, one of them chosen 4 times**. One word on one card could supply most of a route. The score therefore prints how many distinct cards are behind it.
+2. The 9 choices are **5 distinct cards, one of them chosen 4 times**. One word on one card could supply most of a route. The score therefore prints how many distinct cards are behind s, e and n, each alone.
 3. A line's words are mostly about its subject (which receipt, which test, who still owes what). Few of them say that the line is old. The engine can answer this kind of question, so SEMER's condition for returning it unmeasured is not met; whether it answers with the right cards is what the reading shows.
 
 ## Reader
-**WASL is proposed; SEMER names another if she prefers.** She is not ARGO and wrote none of the cards picked. Each of the other seats wrote 4 or more of the 39 distinct picks.
-**Her exposure, declared:** 13 of the 39 (8 of the 14 eligible ones) were in the first packet, and she has opened its key, so she may know which of those are eligible. She has also written about this kind of task (KOP #959, 8058065884), before the plan. MAAT, SEMER and HORUS opened or rebuilt the same key. THOTH and CLAUDE are not known to have, and wrote 4 and 13 of the 39 picks.
+**WASL is proposed; SEMER names another if she prefers.** She is not ARGO and wrote none of the cards picked. Each of the other seats wrote 4 or more of the 40 distinct picks.
+**Her exposure, declared:** 13 of the 40 (8 of the 15 eligible ones) were in the first packet, and she has opened its key, so she may know which of those are eligible. She has also written about this kind of task (KOP #959, 8058065884), before the plan. MAAT, SEMER and HORUS opened or rebuilt the same key. THOTH and CLAUDE are not known to have, and wrote 4 and 14 of the 40 picks.
 
 **The packet** shows each line, the PRs main already held and the corrected text, then the cards as before: title, mechanisms, problem, failure, correction and transfer, with review words masked and no id, author, status or verifier. `key.json` is withheld; its sha256 is published with the packet.
 
@@ -57,11 +57,11 @@ B and C can both hold. SEMER decides in every case. **The bar of 15 eligible car
 - Some lines are short and say little alone ("ARGO's part is open."). They stay, because the rule chose them.
 - Only four cards a question are read. "Not found" means not among those four.
 - A line that was behind main but cites no merged PR is not in the sample.
-- ARGO wrote the plan and the script, wrote 5 of the 39 picks, runs E9 and wants it to pass. Before writing the rule it had seen the ids and titles from three Library searches, one of them about status lines behind main; it has not seen which cards any of the 16 returns.
-- **Three changes after a first count, all before the freeze, each made without seeing which card any question returns.** (1) Every `#number` was treated as a PR, including #130, the coordination thread that many cards cite, so cards not about the case were passed over; now only merged PRs count. (2) A card naming the reader was dropped after the first two were taken, so its place stayed empty; now the next card is taken. (3) One correction stayed in the sample twice because its second board cited one more PR; now one shared PR is enough, and the oldest case (2 December) took its place. Codex found (2) and (3) on #880. The engine's choices went from 8 to 9, the cards to read from 62 to 61 to 67.
+- ARGO wrote the plan and the script, wrote 5 of the 40 picks, runs E9 and wants it to pass. Before writing the rule it had seen the ids and titles from three Library searches, one of them about status lines behind main; it has not seen which cards any of the 16 returns.
+- **Five changes after a first count, all before the freeze, each made without seeing which card any question returns.** (1) Every `#number` was treated as a PR, including #130, the coordination thread that many cards cite, so cards not about the case were passed over; now only merged PRs count. (2) A card naming the reader was dropped after the first two were taken, so its place stayed empty; now the next card is taken. (3) One correction stayed in the sample twice because its second board cited one more PR; now one shared PR is enough, and the oldest case (2 December) took its place. (4) Library PR numbers cited on a board were looked up in this repository's history; now they are not ours. (5) The distinct cards behind the score were counted for all routes together. Codex found (2) to (5) on #880. The engine's choices went from 8 to 9 at (3), and the cards to read from 62 to 68. If a row cites the same number in both repositories, ours is lost too.
 
 ## Checks (author's)
-`test_measure2.py`: PASS, 20 checks on made-up rows, cases and readings. Eighteen single edits to `measure2.py` each made it fail, while the untouched copy passed (`author_arms.txt`).
+`test_measure2.py`: PASS, 22 checks on made-up rows, cases and readings. Twenty-two single edits to `measure2.py` each made it fail, while the untouched copy passed (`author_arms.txt`).
 
     python3 -I -B experience-r05-e9/relevance-measure-2/measure2.py cases
     python3 -I -B experience-r05-e9/relevance-measure-2/measure2.py coverage --library <ARGO-Library clone holding f197f809>

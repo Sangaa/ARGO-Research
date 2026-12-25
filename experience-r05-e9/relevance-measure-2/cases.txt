@@ -1,4 +1,4 @@
-Q01 f916e824 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #345 #351 #818 #863 #864
+Q01 f916e824 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #818 #863 #864
     HORUS still owes ranks 19 and 32.
 Q02 e8f9f316 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #806 #808
     the frozen query was searched once (#804, records only, no engine PR yet). Next: MAAT's blind relevance reading of the packet, then ARGO's result and SEMER's three-condition judgement (HORUS r01 2026-12-22).

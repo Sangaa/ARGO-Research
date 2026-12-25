@@ -30,6 +30,7 @@ check("the PR was already cited: no case", X.behind(["Old text #10."], ["New tex
 check("nothing removed: no case", X.behind(["Kept."], ["Kept. Added (#10)."], on_main), None)
 check("merge subjects", [X.is_merged("10", s) for s in ("Merge pull request #10 from x", "title (#10)", "answers #10", "Merge pull request #100 from x")],
       [True, True, False, False])
+check("another repository's numbers are not this one's", X.prs(["(Library #345 `f0ca3f73`, #351 `f197f809`); #12 and KOP #959, Research #13, #14; #351 is the lock"]), {"12", "13", "14"})
 c = lambda commit, *had: {"commit": commit, "main_had": list(had)}
 check("the same correction in one commit counts once", X.dedupe([c("a", "1"), c("a", "1"), c("a", "1", "2"), c("b", "1")]),
       [c("a", "1"), c("b", "1")])
@@ -63,7 +64,14 @@ check("route A at five, and how far each route is", (got["routes"], got["nearnes
       (["A_SAME_RULE"], {"short_by": 0, "questions_one_partial_away": 3}, {"short_by": 5, "questions_one_partial_away": 16}))
 check("four is not five", X.score(K, words(K, E1=4))["routes"], ["D_NOT_THERE"])
 check("nothing near when no word is PARTIAL", X.score(K, words(K, "NOT_RELEVANT"))["nearness"]["C"], {"short_by": 5, "questions_one_partial_away": 0})
-check("one card relevant in many questions is one card", X.score(K, words(K, E1=5, OWN=3))["distinct_relevant_cards"], 1)
+spread = key_of(16, 8)
+for i, q in enumerate(spread):
+    for x in q["cards"].values():
+        x["id"] = {"E1": "one" if i < 4 else "two", "N1": "n%d" % i}.get(x["kind"], x["kind"])
+check("distinct cards are counted for each route alone", X.score(spread, words(spread, E1=9, N1=16, OWN=3))["distinct_cards_behind"], {"s": 2, "e": 2, "n": 16})
+for q in spread[8:]:
+    q["cards"][q["q"] + "-A"]["id"] = "three"
+check("an E1 the engine did not choose is not behind s", X.score(spread, words(spread, E1=9))["distinct_cards_behind"], {"s": 2, "e": 3, "n": 0})
 
 # the build, on made-up cases only (set BEFORE any call: an arm that removes the acceptance check really builds)
 mk = lambda q, pr: {"question": q, "main_had": [pr], "corrected_to": "done", "named_prs": [], "folder": "", "commit": "x", "file": "f", "row": "r"}

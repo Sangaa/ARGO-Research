@@ -45,7 +45,15 @@ def sentences(cells):
 
 
 plain = lambda s: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)          # link text without its target
-prs = lambda cells: set(re.findall(r"#(\d{2,4})\b", " ".join(cells)))
+# "Library #345 `f0ca3f73`, #351": the numbers belong to another repository until something other than a hash or a comma comes
+FOREIGN_RE = re.compile(r"\b(?:Library|KOP)`?\s+(?:PRs?\s+)?#\d+(?:(?:[\s,/&`]|and\b|\b[0-9a-f]{7,40}\b)*#\d+)*", re.I)
+
+
+def prs(cells):
+    """This repository's numbers. A number the row gives to another repository is not ours at a later bare mention either."""
+    text, num = " ".join(cells), r"#(\d{2,4})\b"
+    foreign = {n for m in FOREIGN_RE.finditer(text) for n in re.findall(num, m.group(0))}
+    return set(re.findall(num, text)) - foreign
 
 
 def behind(old, new, merged):
@@ -140,8 +148,9 @@ def nearness(key, words, counts):
 
 def score(key, words):
     counts = M.scoring(key, words)
-    yes = {c["id"] for q in key for l, c in q["cards"].items() if words[l] == "RELEVANT" and c["kind"] != "OWN"}
-    counts["distinct_relevant_cards"] = len(yes)
+    cards = lambda kinds, qs: len({c["id"] for q in qs for l, c in q["cards"].items() if words[l] == "RELEVANT" and c["kind"] in kinds})
+    counts["distinct_cards_behind"] = {"s": cards(("E1",), [q for q in key if q["engine_selected_e1"]]),
+                                       "e": cards(("E1", "E2"), key), "n": cards(("N1", "N2"), key)}
     counts["nearness"] = nearness(key, words, counts)
     return counts
 

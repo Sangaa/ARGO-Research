@@ -23,7 +23,11 @@ arms = {
     "accept check off": ('if a.mode == "build" and not', "if False and not"),
     "nearness counts NOT_RELEVANT": ('and "PARTIAL" in g', "and True"),
     "nearness of A ignores the choice": ('if name != "A" or q["engine_selected_e1"]', "if True"),
-    "distinct counts places": ('yes = {c["id"] for', 'yes = {l for'),
+    "distinct counts places": ('len({c["id"] for', 'len({l for'),
+    "s counts cards the engine did not choose": ('cards(("E1",), [q for q in key if q["engine_selected_e1"]])', 'cards(("E1",), key)'),
+    "another repository's numbers count": (" - foreign\n", "\n"),
+    "a later bare mention counts": ("return set(re.findall(num, text)) - foreign", 'return set(re.findall(num, FOREIGN_RE.sub(" ", text)))'),
+    "only the first foreign number is dropped": ('(?:(?:[\\s,/&`]|and\\b|\\b[0-9a-f]{7,40}\\b)*#\\d+)*", re.I)', '", re.I)'),
 }
 for n, (a, b) in arms.items():
     assert n == "control" or src.count(a) == 1, (n, src.count(a))

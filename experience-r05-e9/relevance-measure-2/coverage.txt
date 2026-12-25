@@ -1,10 +1,10 @@
 library f197f809 | cards 269 | eligible 27 | cases from Research 9e5d726d
 questions 16
 engine selected a card 9 | of these, about the case itself 0
-questions with 1+ / 2 eligible picks: 16 / 15
+questions with 1+ / 2 eligible picks: 16 / 16
 questions with 1+ / 2 not-eligible picks: 16 / 16
-questions with a card about the case itself: 16
-cards to read: 67
-distinct eligible / not-eligible cards among the picks: 14 / 25
+questions with a card about the case itself: 15
+cards to read: 68
+distinct eligible / not-eligible cards among the picks: 15 / 25
 distinct cards the engine chose: 5
 picks that name the reader: 0
