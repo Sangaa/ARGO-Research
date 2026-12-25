@@ -31,6 +31,9 @@ check("nothing removed: no case", X.behind(["Kept."], ["Kept. Added (#10)."], on
 check("merge subjects", [X.is_merged("10", s) for s in ("Merge pull request #10 from x", "title (#10)", "answers #10", "Merge pull request #100 from x")],
       [True, True, False, False])
 check("another repository's numbers are not this one's", X.prs(["(Library #345 `f0ca3f73`, #351 `f197f809`); #12 and KOP #959, Research #13, #14; #351 is the lock"]), {"12", "13", "14"})
+landed = "Merge pull request #10 from x\ntitle (#11)"
+check("a number no merge carries, like the thread #130, is not named",
+      X.named_prs({"question": "waits, see #130 and #11", "corrected_to": "merged in #10 (#130)"}, landed), ["10", "11"])
 c = lambda commit, *had: {"commit": commit, "main_had": list(had)}
 check("the same correction in one commit counts once", X.dedupe([c("a", "1"), c("a", "1"), c("a", "1", "2"), c("b", "1")]),
       [c("a", "1"), c("b", "1")])
@@ -59,19 +62,29 @@ def key_of(n, chosen=16):
 def words(key, default="PARTIAL", **hits):
     return {l: "RELEVANT" if int(l[1:3]) <= hits.get(c["kind"], 0) else default for q in key for l, c in q["cards"].items()}
 K = key_of(16, 8)
-got = X.score(K, words(K, E1=5))
+got = X.score(K, words(K, E1=5), set())
 check("route A at five, and how far each route is", (got["routes"], got["nearness"]["A"], got["nearness"]["B"]),
       (["A_SAME_RULE"], {"short_by": 0, "questions_one_partial_away": 3}, {"short_by": 5, "questions_one_partial_away": 16}))
-check("four is not five", X.score(K, words(K, E1=4))["routes"], ["D_NOT_THERE"])
-check("nothing near when no word is PARTIAL", X.score(K, words(K, "NOT_RELEVANT"))["nearness"]["C"], {"short_by": 5, "questions_one_partial_away": 0})
+check("four is not five", X.score(K, words(K, E1=4), set())["routes"], ["D_NOT_THERE"])
+check("nothing near when no word is PARTIAL", X.score(K, words(K, "NOT_RELEVANT"), set())["nearness"]["C"], {"short_by": 5, "questions_one_partial_away": 0})
 spread = key_of(16, 8)
 for i, q in enumerate(spread):
     for x in q["cards"].values():
         x["id"] = {"E1": "one" if i < 4 else "two", "N1": "n%d" % i}.get(x["kind"], x["kind"])
-check("distinct cards are counted for each route alone", X.score(spread, words(spread, E1=9, N1=16, OWN=3))["distinct_cards_behind"], {"s": 2, "e": 2, "n": 16})
+check("distinct cards are counted for each route alone", X.score(spread, words(spread, E1=9, N1=16, OWN=3), set())["distinct_cards_behind"], {"s": 2, "e": 2, "n": 16})
 for q in spread[8:]:
     q["cards"][q["q"] + "-A"]["id"] = "three"
-check("an E1 the engine did not choose is not behind s", X.score(spread, words(spread, E1=9))["distinct_cards_behind"], {"s": 2, "e": 3, "n": 0})
+check("an E1 the engine did not choose is not behind s", X.score(spread, words(spread, E1=9), set())["distinct_cards_behind"], {"s": 2, "e": 3, "n": 0})
+two = key_of(2, 1)
+two[1]["cards"]["Q02-A"]["id"] = "seen-e1"; two[0]["cards"]["Q01-C"]["id"] = "seen-n1"
+got = X.score(two, words(two, E1=2, N1=1), {"seen-e1", "seen-n1"})
+check("cards of the first packet leave only the side count, with the most it could reach",
+      (got["s_engine_choice_relevant"], got["e_eligible_relevant"], got["n_not_eligible_relevant"], got["without_first_packet_cards"]),
+      (1, 2, 1, {"counts": {"s": 1, "e": 1, "n": 0}, "at_most": {"s": 1, "e": 2, "n": 2}}))
+check("the seen cards come from the published first key", (len(X.first_packet_ids()) > 20, "E1" in X.first_packet_ids()), (True, False))
+real = X.FIRST_KEY_SHA256; X.FIRST_KEY_SHA256 = "0" * 64
+check("another first key is refused", refused(X.first_packet_ids), True)
+X.FIRST_KEY_SHA256 = real
 
 # the build, on made-up cases only (set BEFORE any call: an arm that removes the acceptance check really builds)
 mk = lambda q, pr: {"question": q, "main_had": [pr], "corrected_to": "done", "named_prs": [], "folder": "", "commit": "x", "file": "f", "row": "r"}

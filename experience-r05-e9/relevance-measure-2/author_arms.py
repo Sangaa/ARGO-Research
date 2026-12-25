@@ -27,6 +27,10 @@ arms = {
     "s counts cards the engine did not choose": ('cards(("E1",), [q for q in key if q["engine_selected_e1"]])', 'cards(("E1",), key)'),
     "another repository's numbers count": (" - foreign\n", "\n"),
     "a later bare mention counts": ("return set(re.findall(num, text)) - foreign", 'return set(re.findall(num, FOREIGN_RE.sub(" ", text)))'),
+    "a number no merge carries is named (HERMUZ)": ('if is_merged(n, landed)), key=int)', "if True), key=int)"),
+    "seen cards still count": ('"NOT_RELEVANT" if l in old else w(l)', "w(l)"),
+    "the first key is not pinned": ("if R.sha(raw) != FIRST_KEY_SHA256:", "if False:"),
+    "the ceiling is the count again": ('count(lambda l: "RELEVANT")', "count(words.get)"),
     "only the first foreign number is dropped": ('(?:(?:[\\s,/&`]|and\\b|\\b[0-9a-f]{7,40}\\b)*#\\d+)*", re.I)', '", re.I)'),
 }
 for n, (a, b) in arms.items():

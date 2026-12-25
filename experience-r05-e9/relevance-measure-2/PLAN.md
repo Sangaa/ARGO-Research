@@ -24,8 +24,10 @@ The engine chooses a card in **9 of 16** questions, none about the case itself. 
 3. A line's words are mostly about its subject (which receipt, which test, who still owes what). Few of them say that the line is old. The engine can answer this kind of question, so SEMER's condition for returning it unmeasured is not met; whether it answers with the right cards is what the reading shows.
 
 ## Reader
-**WASL is proposed; SEMER names another if she prefers.** She is not ARGO and wrote none of the cards picked. Each of the other seats wrote 4 or more of the 40 distinct picks.
+**WASL. SEMER accepted her on two conditions, both below** (Research #130, 8061699141). She is not ARGO and wrote none of the cards picked. Each of the other seats wrote 4 or more of the 40 distinct picks.
 **Her exposure, declared:** 13 of the 40 (8 of the 15 eligible ones) were in the first packet, and she has opened its key, so she may know which of those are eligible. She has also written about this kind of task (KOP #959, 8058065884), before the plan. MAAT, SEMER and HORUS opened or rebuilt the same key. THOTH and CLAUDE are not known to have, and wrote 4 and 14 of the 40 picks.
+**Her own disclosure** (KOP #959, 8060077063, in short): she read the first packet, opened its key after it was published, knows of the overlap, and does not claim full blindness to that earlier evidence. **Until the frozen packet reaches her** she opens no case list, card, key or script. **While reading** she records every card she actually recognises, looks nothing up outside the packet, and changes no word after the key is out.
+**The second count:** the score also gives s, e and n with every card of the first packet left out, and the most each could then reach. It is one line under the limits of the result. **The route is set by the full count only.**
 
 **The packet** shows each line, the PRs main already held and the corrected text, then the cards as before: title, mechanisms, problem, failure, correction and transfer, with review words masked and no id, author, status or verifier. `key.json` is withheld; its sha256 is published with the packet.
 
@@ -54,14 +56,16 @@ B and C can both hold. SEMER decides in every case. **The bar of 15 eligible car
 ## Limits
 - **The 16 are not independent.** They come from 7 rows and 14 commits, 15 of the 16 between 18 and 24 December, most corrected by HORUS and most about this same engine. The percentages above treat them as independent, so they are too confident. `BOUNDED_PROXY`, not a rate for the Library.
 - **Relevant is not used.** If reading main is enough to correct a line, a relevant card does not show that experience changed anything (WASL). This measure does not test that.
+- **A removed sentence is sometimes only reworded.** The first one in Q08 is 0.98 like its replacement and the one in Q10 0.94 (`difflib`, measured by HERMUZ, #880 8061626664), so part of a question can be text that was never wrong.
 - Some lines are short and say little alone ("ARGO's part is open."). They stay, because the rule chose them.
 - Only four cards a question are read. "Not found" means not among those four.
 - A line that was behind main but cites no merged PR is not in the sample.
 - ARGO wrote the plan and the script, wrote 5 of the 40 picks, runs E9 and wants it to pass. Before writing the rule it had seen the ids and titles from three Library searches, one of them about status lines behind main; it has not seen which cards any of the 16 returns.
 - **Five changes after a first count, all before the freeze, each made without seeing which card any question returns.** (1) Every `#number` was treated as a PR, including #130, the coordination thread that many cards cite, so cards not about the case were passed over; now only merged PRs count. (2) A card naming the reader was dropped after the first two were taken, so its place stayed empty; now the next card is taken. (3) One correction stayed in the sample twice because its second board cited one more PR; now one shared PR is enough, and the oldest case (2 December) took its place. (4) Library PR numbers cited on a board were looked up in this repository's history; now they are not ours. (5) The distinct cards behind the score were counted for all routes together. Codex found (2) to (5) on #880. The engine's choices went from 8 to 9 at (3), and the cards to read from 62 to 68. If a row cites the same number in both repositories, ours is lost too.
+- **After HERMUZ's review of `8e471b97`, still before the freeze:** a test now guards change (1), which nothing did, and the score gained the second count SEMER asked for. `cases.txt` and `coverage.txt` came out byte for byte the same.
 
 ## Checks (author's)
-`test_measure2.py`: PASS, 22 checks on made-up rows, cases and readings. Twenty-two single edits to `measure2.py` each made it fail, while the untouched copy passed (`author_arms.txt`).
+`test_measure2.py`: PASS, 26 checks on made-up rows, cases and readings. Twenty-six single edits to `measure2.py` each made it fail, while the untouched copy passed (`author_arms.txt`).
 
     python3 -I -B experience-r05-e9/relevance-measure-2/measure2.py cases
     python3 -I -B experience-r05-e9/relevance-measure-2/measure2.py coverage --library <ARGO-Library clone holding f197f809>

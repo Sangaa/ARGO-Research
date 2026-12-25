@@ -17,6 +17,8 @@ import measure as M
 R = M.R
 
 MEASURE_BLOB = "456efaa3"       # the frozen first measure; a different file is refused
+FIRST_KEY = HERE.parent / "relevance-measure/packet/key.json"     # its cards were read by the same reader, and she opened it
+FIRST_KEY_SHA256 = "5fe7a87bc7bf0ea07c3358d6534b9491429f50e8faeafa6a12f1ee6825de5e03"
 RESEARCH_SHA = "9e5d726db158b1187a6d9b619c0682565a88797e"   # cases are read from this commit's history, never from a working tree
 BOARDS = ("RESEARCH_STATUS_BOARD.md", "living-library/README.md", "README.md")   # AGENTS.md section 3 G
 QUESTIONS = 16
@@ -97,11 +99,15 @@ def cases():
                     case = behind(old[row], new[row], merged)
                     if case:
                         link = re.search(r"\]\((?:\.\./)?([^)]+)/[^)/]*\)", " | ".join([row] + old[row]))
-                        # merged PRs only: #130 is the coordination thread, and most cards cite it
-                        case["named_prs"] = sorted((n for n in prs([case["question"], case["corrected_to"]]) if is_merged(n, landed)), key=int)
+                        case["named_prs"] = named_prs(case, landed)
                         case.update(commit=sha[:8], file=f, row=plain(row), folder=link.group(1).split("/")[-1] if link else "")
                         out.append(case)
     return dedupe(out)[:QUESTIONS]
+
+
+def named_prs(case, landed):
+    """The merged PRs the line or its correction names. Merged only: #130 is the coordination thread, and most cards cite it."""
+    return sorted((n for n in prs([case["question"], case["corrected_to"]]) if is_merged(n, landed)), key=int)
 
 
 def is_merged(n, subjects):
@@ -146,12 +152,29 @@ def nearness(key, words, counts):
     return out
 
 
-def score(key, words):
+def first_packet_ids():
+    raw = FIRST_KEY.read_bytes()
+    if R.sha(raw) != FIRST_KEY_SHA256:
+        raise SystemExit("the first measure's key is not the published one")
+    return {c["id"] for q in json.loads(raw) for c in q["cards"].values()}
+
+
+def without_seen(key, words, seen):
+    """s, e and n when no card of the first packet can count, and the most each could then reach (SEMER's condition,
+    Research #130 8061699141). A line for the limits; it sets no route."""
+    old = {l for q in key for l, c in q["cards"].items() if c["id"] in seen}
+    count = lambda w: {k[0]: v for k, v in M.scoring(key, {l: "NOT_RELEVANT" if l in old else w(l) for l in words}).items()
+                       if k in ("s_engine_choice_relevant", "e_eligible_relevant", "n_not_eligible_relevant")}
+    return {"counts": count(words.get), "at_most": count(lambda l: "RELEVANT")}
+
+
+def score(key, words, seen):
     counts = M.scoring(key, words)
     cards = lambda kinds, qs: len({c["id"] for q in qs for l, c in q["cards"].items() if words[l] == "RELEVANT" and c["kind"] in kinds})
     counts["distinct_cards_behind"] = {"s": cards(("E1",), [q for q in key if q["engine_selected_e1"]]),
                                        "e": cards(("E1", "E2"), key), "n": cards(("N1", "N2"), key)}
     counts["nearness"] = nearness(key, words, counts)
+    counts["without_first_packet_cards"] = without_seen(key, words, seen)
     return counts
 
 
@@ -202,7 +225,8 @@ def main():
     if not R.git_blob(Path(M.__file__).read_bytes()).startswith(MEASURE_BLOB):
         raise SystemExit("measure.py is not the frozen one")
     if a.mode == "score":
-        print(json.dumps(score(json.loads(Path(a.key).read_text("utf-8")), M.parse_words(Path(a.reading).read_text("utf-8"))), indent=1))
+        print(json.dumps(score(json.loads(Path(a.key).read_text("utf-8")), M.parse_words(Path(a.reading).read_text("utf-8")),
+                               first_packet_ids()), indent=1))
         return
     if a.mode == "build" and not (a.accepted or "").startswith("https://github.com/Sangaa/"):
         raise SystemExit("build waits for HERMUZ's acceptance: --accepted <link>")
