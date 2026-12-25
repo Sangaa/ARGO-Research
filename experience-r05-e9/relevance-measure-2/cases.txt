@@ -28,5 +28,5 @@ Q14 c7031e96 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #666
     One constrained end-to-end run (E9) waits on E5's ARGO part and SEMER's usefulness verdict on E6 (E4 candidate merged in #637;
 Q15 4896b984 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #635
     One constrained end-to-end run (E9) waits on E5 and E6 (E4 merged in #637).
-Q16 4896b984 living-library/README.md | cognitive_runtime_pilot | main had #635 #637
-    Open: E4 unsupported-kind refusal, E5 relevance (`NOT_ASSESSED`), E6 blind queries, E8 tests in CI, then one end-to-end run (E9).
+Q16 e943e9b7 RESEARCH_STATUS_BOARD.md | polygon-lattice-walks | main had #228
+    M5 size has a bounded ladder proxy through N=100000; a direct 600-replicate check at planned N=328452 found both Wilson intervals contain 0.05, but remain broad; this is not calibration evidence. See the lane route for exact values and reproduction. Claude's R16 LLT input review is merged in #225, but does not cover the R19/R18 draft claims.

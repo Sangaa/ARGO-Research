@@ -60,11 +60,11 @@ def behind(old, new, merged):
 
 
 def dedupe(cases):
-    """In one commit, a case whose merged PRs were all cited by an earlier case is the same correction written twice."""
+    """In one commit, a case that shares a merged PR with an earlier case is the same correction written twice."""
     out, seen = [], {}
     for c in cases:
         have = seen.setdefault(c["commit"], set())
-        if not set(c["main_had"]) <= have:
+        if not set(c["main_had"]) & have:
             out.append(c)
         have |= set(c["main_had"])
     return out
@@ -108,15 +108,21 @@ def own_re(case):
 
 
 def picks(engine, case):
-    """measure.py's picks, with this file's own_re; a card that names the reader in its shown text is passed over too,
-    unless it is the engine's own choice (then it is read, and counted in `reader_named`)."""
-    M.own_re = own_re
-    p = M.picks(engine, case, case["question"])
+    """measure.py's picks with this file's own_re. A card that names the reader in its shown text is passed over as well, before
+    the first two are taken, unless it is the engine's own choice (then it is read, and counted in `reader_named`)."""
+    selected, strong = engine.query(case["question"])
+    own, text = own_re(case), {c: engine.texts[c].decode("utf-8") for c in strong}
+    wrote = lambda c: re.search(r"\b%s\b" % M.READER, str(json.loads(text[c]).get("author")))
     named = lambda c: bool(READER_RE.search(M.shown(engine.texts[c])))
-    keep = lambda ids: [c for c in ids if c == p["selected"] or not named(c)]
-    p["reader_named"] = sum(named(c) for c in p["eligible"] + p["other"])
-    p["eligible"], p["other"], p["own_tool"] = keep(p["eligible"]), keep(p["other"]), [c for c in p["own_tool"] if not named(c)]
-    return p
+    owned = [c for c in strong if own.search(text[c])]
+    usable = [c for c in strong if c not in owned and not R.SELFREF_RE.search(text[c].lower()) and not wrote(c)
+              and (c == selected or not named(c))]
+    elig = [c for c in usable if c in engine.ids][:2]
+    other = [c for c in usable if c not in engine.ids][:2]
+    if selected and selected not in owned and selected not in elig[:1]:
+        raise SystemExit("the engine's selection is not the first eligible pick")
+    return {"selected": selected, "selected_is_own_tool": selected in owned, "eligible": elig, "other": other,
+            "own_tool": [c for c in owned if not wrote(c) and not named(c)], "reader_named": sum(named(c) for c in elig + other)}
 
 
 def nearness(key, words, counts):

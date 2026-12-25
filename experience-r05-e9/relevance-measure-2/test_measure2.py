@@ -32,20 +32,24 @@ check("merge subjects", [X.is_merged("10", s) for s in ("Merge pull request #10 
       [True, True, False, False])
 c = lambda commit, *had: {"commit": commit, "main_had": list(had)}
 check("the same correction in one commit counts once", X.dedupe([c("a", "1"), c("a", "1"), c("a", "1", "2"), c("b", "1")]),
-      [c("a", "1"), c("a", "1", "2"), c("b", "1")])
+      [c("a", "1"), c("b", "1")])
+check("two corrections in one commit are two", len(X.dedupe([c("a", "1"), c("a", "2")])), 2)
 own = X.own_re({"folder": "made-up-lane", "named_prs": ["10"]})
 check("cards about the case itself", [bool(own.search(s)) for s in ("see #10", "MADE-UP-LANE/x", "see #100", "made-up-lane-two")], [True, True, False, False])
 check("a case with nothing named owns no card", bool(X.own_re({"folder": "", "named_prs": []}).search("anything #1")), False)
 
 # the reader's name
-names = {"s": "text by WASL", "e2": "text by WASL", "n1": "clean", "n2": "قالت وَصْل كده"}
-fake = types.SimpleNamespace(texts={k: json.dumps({"title": v}, ensure_ascii=False) for k, v in names.items()})
-real = M.picks
-M.picks = lambda *_: {"selected": "s", "selected_is_own_tool": False, "eligible": ["s", "e2"], "other": ["n1", "n2"], "own_tool": ["n2"]}
-p = X.picks(fake, {"question": "q"})
-M.picks = real
-check("cards naming the reader are passed over, the engine's own choice is not",
-      (p["eligible"], p["other"], p["own_tool"], p["reader_named"]), (["s"], ["n1"], [], 3))
+names = {"s": "text by WASL", "e2": "text by WASL", "e3": "clean", "n1": "clean", "n2": "قالت وَصْل كده", "n3": "clean", "n4": "clean",
+         "o1": "#77 by WASL", "o2": "#77", "x": "about e9"}
+def fake(selected, order):
+    return types.SimpleNamespace(ids={"s", "e2", "e3", "w"}, query=lambda q: (selected, order),
+        texts={**{k: json.dumps({"title": v, "author": "A"}, ensure_ascii=False).encode() for k, v in names.items()},
+               "w": json.dumps({"title": "clean", "author": "WASL (exec)"}).encode()})
+CASE = {"question": "q", "folder": "", "named_prs": ["77"]}
+p = X.picks(fake("s", ["x", "o1", "s", "w", "e2", "n1", "n2", "o2", "n3", "e3", "n4"]), CASE)
+check("cards naming the reader are passed over and the next one is taken; the engine's own choice stays",
+      (p["eligible"], p["other"], p["own_tool"], p["reader_named"], p["selected_is_own_tool"]), (["s", "e3"], ["n1", "n3"], ["o2"], 1, False))
+check("the engine's choice must be the first eligible pick", refused(lambda: X.picks(fake("s", ["e3", "s"]), CASE)), True)
 
 # scoring
 def key_of(n, chosen=16):
