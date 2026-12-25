@@ -1,0 +1,32 @@
+WORDS BY KIND
+  E1  RELEVANT=1 PARTIAL=2 NOT_RELEVANT=13
+  E2  RELEVANT=0 PARTIAL=4 NOT_RELEVANT=12
+  N1  RELEVANT=4 PARTIAL=5 NOT_RELEVANT=7
+  N2  RELEVANT=1 PARTIAL=7 NOT_RELEVANT=8
+  OWN RELEVANT=1 PARTIAL=3 NOT_RELEVANT=0
+  the engine's own choice: RELEVANT=0 PARTIAL=2 NOT_RELEVANT=7
+  recognised by the reader: RELEVANT=1 PARTIAL=8 NOT_RELEVANT=0
+RELEVANT CARDS (window = first 5)
+  Q03-B N1  rank  6 outside  , NOT eligible, new to the reader, the engine chose nothing
+  Q05-C OWN rank  2 in window, NOT eligible, new to the reader, the engine chose another card
+  Q05-D N1  rank  1 in window, NOT eligible, new to the reader, the engine chose another card
+  Q12-C N1  rank  1 in window, NOT eligible, in the first packet, the engine chose nothing
+  Q13-D E1  rank 18 outside  , eligible, in the first packet, the engine chose nothing
+  Q15-A N2  rank  6 outside  , NOT eligible, new to the reader, the engine chose nothing
+  Q16-A N1  rank  4 in window, NOT eligible, new to the reader, the engine chose another card
+BEHIND n: question, how many RELEVANT not-eligible words hold it
+  Q03 1
+  Q05 1
+  Q12 1
+  Q15 1
+  Q16 1
+WHAT THE SAME RULE WOULD CHOOSE ON THESE 16 (route A needs RELEVANT in 5)
+  the 27 eligible of today                           RELEVANT=0 PARTIAL=2 NOT_RELEVANT=7 not read=0 nothing=7
+  27 + the RELEVANT not-eligible cards (hindsight)   RELEVANT=2 PARTIAL=2 NOT_RELEVANT=6 not read=0 nothing=6
+  every card eligible                                RELEVANT=2 PARTIAL=4 NOT_RELEVANT=9 not read=0 nothing=1
+MARKS IN THE SHOWN TEXT: eligible of 27 | other of 242
+  [masked]         1 |  13
+  review word     23 | 128
+  edit note        2 |  22
+  reader's name    2 |  12
+  empty field      0 |   0

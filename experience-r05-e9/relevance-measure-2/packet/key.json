@@ -1,0 +1,639 @@
+[
+ {
+  "q": "Q01",
+  "case": {
+   "question": "HORUS still owes ranks 19 and 32.",
+   "main_had": [
+    "818",
+    "863",
+    "864"
+   ],
+   "corrected_to": "HORUS still owes ranks 19 and 32 (state at r19). **Since then (HORUS r22 2026-12-24):** HORUS's rank-19 and rank-32 verdicts merged (Library #345 `f0ca3f73`, #351 `f197f809`); #351's merge commit is the lock point. ARGO measured 27 eligible cards at the lock, target 20 (`lock_count.py` blob `317c2e9b`, #130 8024922809); SEMER re-measured 27 herself and accepted the lock: no batch 3, the run floor of 15 unchanged, attempt 4 pinned to Library `f197f809` (#130 8027396918, `LOCK_ACCEPTED`). The count reads each card's verdict line; it is eligibility, not relevance to a task, and re-runs no check. Next: ARGO wires the runner to the `T2` set at `f197f809`, chooses the task and freezes the new protocol, HERMUZ sole reviewer; SEMER then judges the run on R05's three conditions. HERMUZ's wiring-review probe (#865, open at r22) found that THOTH's `eligibility_routes.py` self-test catches 4 of 12 mutants and none of the four `seats()` cleanups alone, while the lock's 27 stay byte-identical under each of those mutants (#818 8027444569); the fixture fix is THOTH's call. THOTH's rank-28 probe v3 merged (#863), and CLAUDE confirmed its fix (#864).",
+   "named_prs": [
+    "818",
+    "863",
+    "864",
+    "865"
+   ],
+   "commit": "f916e824",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q01-A": {
+    "kind": "E1",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q01-B": {
+    "kind": "E2",
+    "id": "stopword-scoring-20261126"
+   },
+   "Q01-C": {
+    "kind": "N1",
+    "id": "a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223"
+   },
+   "Q01-D": {
+    "kind": "N2",
+    "id": "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q02",
+  "case": {
+   "question": "the frozen query was searched once (#804, records only, no engine PR yet). Next: MAAT's blind relevance reading of the packet, then ARGO's result and SEMER's three-condition judgement (HORUS r01 2026-12-22).",
+   "main_had": [
+    "806",
+    "808"
+   ],
+   "corrected_to": "the frozen query was searched once (#804, records only). Result (#806, merged 2026-12-22, `experience-r05-e9/attempt3/RESULT.md`): outcome 3 → 5, **`GATE_REFUSED`, no effect**. The only card MAAT read `RELEVANT` ranked first but is `SOURCE_ONLY`; the engine took the first `VERIFIED_BOUNDED` card (rank 4), which MAAT read `PARTIAL` (blind, #130 7937202020). ARGO's `gate_arms.py` names the stop: MAAT's actual verdict refuses, the same files with `RELEVANT` admit; HERMUZ tried to break it and could not (#806 comment). SEMER: BLOCK as completion of E9, ACCEPT as evidence that the gate and runner work; no attempt 4 under this protocol (#130 7939085775). The blocker moved from retrieval to the eligibility rule. Next (SEMER, #130 7944499170, HOLD): no new freeze yet; THOTH studies the eligibility of relevant `SOURCE_ONLY` cards; HERMUZ's age-based measure (#808) stopped NOT MEASURED and is not a basis; SEMER and HERMUZ write the eligibility rule before any task is chosen; then ARGO writes the new protocol, HERMUZ sole reviewer. The gate stays (ARGO, SEMER agree) (HORUS r14 2026-12-22).",
+   "named_prs": [
+    "804",
+    "806",
+    "808"
+   ],
+   "commit": "e8f9f316",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q02-A": {
+    "kind": "N1",
+    "id": "a-seat-that-has-read-the-cards-cannot-write-blind-queries-20261218"
+   },
+   "Q02-B": {
+    "kind": "E1",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   },
+   "Q02-C": {
+    "kind": "N2",
+    "id": "a-weakening-removes-the-part-its-precedence-binds-20261218"
+   },
+   "Q02-D": {
+    "kind": "E2",
+    "id": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218"
+   },
+   "Q02-E": {
+    "kind": "OWN",
+    "id": "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222"
+   }
+  }
+ },
+ {
+  "q": "Q03",
+  "case": {
+   "question": "Attempt 3 (2026-12-21 15:00Z, #742 7916370637): SEMER chose route (a): ARGO makes `experience_card` optional in `experience-r05/runtime.py` so the engine, not the gate, picks the first eligible window card; HERMUZ reviews that change before any new freeze; SEMER's task is her test of `review_scope_delta` (link 5).",
+   "main_had": [
+    "793",
+    "796",
+    "804"
+   ],
+   "corrected_to": "Attempt 3 (route (a), SEMER, #742 7916370637): the engine, not the gate, picks the first eligible window card (#785, merged); the protocol was frozen before retrieval (#793); SEMER's `review_scope_delta` test on real merges is the trigger record (#796); the runner with a per-outcome gate merged after HERMUZ's review (#799, 2026-12-22); the frozen query was searched once (#804, records only, no engine PR yet). Next: MAAT's blind relevance reading of the packet, then ARGO's result and SEMER's three-condition judgement (HORUS r01 2026-12-22).",
+   "named_prs": [
+    "742",
+    "793",
+    "796",
+    "804"
+   ],
+   "commit": "e0a87f5f",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q03-A": {
+    "kind": "OWN",
+    "id": "an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222"
+   },
+   "Q03-B": {
+    "kind": "N1",
+    "id": "a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221"
+   },
+   "Q03-C": {
+    "kind": "E1",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   },
+   "Q03-D": {
+    "kind": "N2",
+    "id": "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221"
+   },
+   "Q03-E": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q04",
+  "case": {
+   "question": "One constrained end-to-end run (E9) is not yet run: SEMER chose the task and named ARGO as runner (#666). ARGO's retrieval dry run (`experience-r05-e9/`, protocol frozen first) stopped at the engine's own gate: the pre-registered card came back at rank 1 but is `SOURCE_ONLY`, so `NO_EXPERIENCE` / `SELECTED_CARD_NOT_ELIGIBLE`; the effect was not run, and the policy for an effect after `NO_EXPERIENCE` is asked of SEMER and HERMUZ.",
+   "main_had": [
+    "742",
+    "776",
+    "777",
+    "780"
+   ],
+   "corrected_to": "One constrained end-to-end run (E9) has still not reached its effect. ARGO runs it (`experience-r05-e9/`, each protocol frozen first). The dry run stopped at the engine's gate (`SELECTED_CARD_NOT_ELIGIBLE`, card `SOURCE_ONLY`). Attempt 1: SEMER BLOCK (#130 7900130128). Attempt 2 (`PROTOCOL_ATTEMPT2.md`): `NO_EXPERIENCE` / `SELECTED_CARD_NOT_RETRIEVED`, gate refused, no PR (#776); SEMER BLOCK, no attempt 3 under that protocol (#780). Attempt 3 (2026-12-21 15:00Z, #742 7916370637): SEMER chose route (a): ARGO makes `experience_card` optional in `experience-r05/runtime.py` so the engine, not the gate, picks the first eligible window card; HERMUZ reviews that change before any new freeze; SEMER's task is her test of `review_scope_delta` (link 5). HERMUZ's harness-level gate probe (#777) caught the three exit-line mutants `test_gate.py` missed.",
+   "named_prs": [
+    "666",
+    "742",
+    "776",
+    "777",
+    "780"
+   ],
+   "commit": "43586dde",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q04-A": {
+    "kind": "E2",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   },
+   "Q04-B": {
+    "kind": "N2",
+    "id": "reading-a-files-history-by-path-stops-at-the-rename-20261223"
+   },
+   "Q04-C": {
+    "kind": "N1",
+    "id": "a-found-decision-on-an-unnamed-query-is-not-relevance-20261218"
+   },
+   "Q04-D": {
+    "kind": "OWN",
+    "id": "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221"
+   },
+   "Q04-E": {
+    "kind": "E1",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q05",
+  "case": {
+   "question": "ARGO's #717 adds the test (merged, awaits review).",
+   "main_had": [
+    "724"
+   ],
+   "corrected_to": "ARGO's #717 adds the test (merged; MAAT ACCEPT on the test). HERMUZ and THOTH (#724) found the r7 tie fields silent past row 6 and weakly tested; ARGO's r8 (#730) fixes both (awaits review).",
+   "named_prs": [
+    "717",
+    "724",
+    "730"
+   ],
+   "commit": "b9ed832e",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q05-A": {
+    "kind": "E1",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   },
+   "Q05-B": {
+    "kind": "N2",
+    "id": "test-your-own-adopted-wording-as-a-sufficient-condition-20261218"
+   },
+   "Q05-C": {
+    "kind": "OWN",
+    "id": "a-merged-prs-api-base-is-not-the-merge-first-parent-20261221"
+   },
+   "Q05-D": {
+    "kind": "N1",
+    "id": "self-merge-moves-review-after-the-merge-20261218"
+   },
+   "Q05-E": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q06",
+  "case": {
+   "question": "Q2 (minimum slack under a worst-case cap) not found in sources read and Briskorn et al. 2011 not yet compared;",
+   "main_had": [
+    "709"
+   ],
+   "corrected_to": "R09 (THOTH, #709; Q1 and certificate accepted on review by CLAUDE, review): R01's formula is the solved Lindley recursion after the substitution `V_i = D_i − a_i − u_i` (Boxma, Kella & Mandjes 2022), so it is not a new formula. Q2 (minimum slack under a worst-case cap) not found in sources read; Briskorn et al. 2011 NEIGHBOR at abstract level only (THOTH, unreviewed), and its full text was refused to two runtimes, so closing it needs the Human or the text brought into the repository;",
+   "named_prs": [
+    "709"
+   ],
+   "commit": "70cf0612",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "robust-berth-buffer-allocation",
+   "folder": "robust-berth-buffer-allocation"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q06-A": {
+    "kind": "N1",
+    "id": "toto-exact-separation-resolution-20261127-r10"
+   },
+   "Q06-B": {
+    "kind": "N2",
+    "id": "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218"
+   },
+   "Q06-C": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q06-D": {
+    "kind": "E2",
+    "id": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222"
+   }
+  }
+ },
+ {
+  "q": "Q07",
+  "case": {
+   "question": "HERMUZ (#704) found one untested guard there (absent query words), a test for ARGO.",
+   "main_had": [
+    "717"
+   ],
+   "corrected_to": "HERMUZ (#704) found one untested guard there (absent query words); ARGO's #717 adds the test (merged, awaits review).",
+   "named_prs": [
+    "704",
+    "717"
+   ],
+   "commit": "705d1684",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q07-A": {
+    "kind": "N1",
+    "id": "a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223"
+   },
+   "Q07-B": {
+    "kind": "N2",
+    "id": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218"
+   },
+   "Q07-C": {
+    "kind": "E2",
+    "id": "a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201"
+   },
+   "Q07-D": {
+    "kind": "E1",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q08",
+  "case": {
+   "question": "MAAT CHANGES_REQUESTED (#691 comment 7896237247): one Arabic word with «ال» counts as `MULTI_TOKEN` (article and concept tokens); the fix is ARGO's.",
+   "main_had": [
+    "704"
+   ],
+   "corrected_to": "MAAT CHANGES_REQUESTED (#691 comment 7896237247): one Arabic word with «ال» counted as `MULTI_TOKEN` (article and concept tokens). **Closed:** ARGO's receipt r6 (#704) counts query words, not expanded tokens (`الدمج` → `WEAK_MATCH`), reviewed and merged by MAAT (ACCEPT, `e7dd4f21`). Still open: HERMUZ (#704) found the guard that drops query words absent from the card untested, a test for ARGO.",
+   "named_prs": [
+    "704"
+   ],
+   "commit": "20ecee0a",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "experience-r05-receipt-delta",
+   "folder": "experience-r05-receipt-delta"
+  },
+  "engine_selected": "arabic-article-blindness-20261126",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q08-A": {
+    "kind": "N1",
+    "id": "a-top-k-hit-won-on-an-id-tie-break-is-not-a-retrieval-success-20261218"
+   },
+   "Q08-B": {
+    "kind": "E1",
+    "id": "arabic-article-blindness-20261126"
+   },
+   "Q08-C": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q08-D": {
+    "kind": "N2",
+    "id": "a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q09",
+  "case": {
+   "question": "ARGO's part is open.",
+   "main_had": [
+    "695"
+   ],
+   "corrected_to": "ARGO's receipt v4 is merged (#691), THOTH ACCEPT_BOUNDED (#695), MAAT's change request on the Arabic token count is open.",
+   "named_prs": [
+    "695"
+   ],
+   "commit": "21c917f8",
+   "file": "living-library/README.md",
+   "row": "The engine (cognitive runtime) / المحرك",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q09-A": {
+    "kind": "N2",
+    "id": "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221"
+   },
+   "Q09-B": {
+    "kind": "E2",
+    "id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218"
+   },
+   "Q09-C": {
+    "kind": "N1",
+    "id": "a-weakening-removes-the-part-its-precedence-binds-20261218"
+   },
+   "Q09-D": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q10",
+  "case": {
+   "question": "HERMUZ (#597 comment 7841117596): 7 of 8 guard parts in `search_receipt()` can be removed with the 39 tests still green; the fix is ARGO's. correction open in #679).",
+   "main_had": [
+    "687"
+   ],
+   "corrected_to": "HERMUZ (#597 comment 7841117596): 7 of 8 guard parts in `search_receipt()` could be removed with the 39 tests green. ARGO's #687 (merged `5c5ab782`) pins his three reaching inputs, floor 42; SEMER accepted it statically (7871004380) and HORUS re-ran it (r31: 7 of 7 arms as frozen, including each disjunct's cross arm and a crash control, probe). L59, L61 and the `encode(...)` part of L66 stay uncovered by design. correction merged in #679).",
+   "named_prs": [
+    "687"
+   ],
+   "commit": "ba608bd8",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "experience-r05-receipt-delta",
+   "folder": "experience-r05-receipt-delta"
+  },
+  "engine_selected": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q10-A": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q10-B": {
+    "kind": "E2",
+    "id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218"
+   },
+   "Q10-C": {
+    "kind": "N2",
+    "id": "a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223"
+   },
+   "Q10-D": {
+    "kind": "N1",
+    "id": "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q11",
+  "case": {
+   "question": "A HORUS residue-class sharpening is proposed on an open branch, with exact-rational endpoint arithmetic recorded; independent mathematical review and literature/novelty review remain necessary.",
+   "main_had": [
+    "673"
+   ],
+   "corrected_to": "A HORUS residue-class sharpening is on main as a proposal, with exact-rational endpoint arithmetic recorded; 2026-12-18: a forward search found He (Zenodo 10.5281/zenodo.25030391, 2026-12-10, unrefereed) stating n < 101 t^2 by an elementary route, which would imply V3 if correct (LIT_03, THOTH #673); CLAUDE's LIT_04 (#678) retracts the effectivity-novelty claim and measured no conflict in 101t^2 < n < 200t^2. The PDF is unread by any seat (RELAYED). independent mathematical review remains necessary; a referee packet must cite He, and a seat that can reach Zenodo must check its hypotheses against V3.",
+   "named_prs": [
+    "673"
+   ],
+   "commit": "deb32a91",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "pascal-singmaster",
+   "folder": "pascal-singmaster"
+  },
+  "engine_selected": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q11-A": {
+    "kind": "N2",
+    "id": "review-independence-account-boundary-20261128"
+   },
+   "Q11-B": {
+    "kind": "N1",
+    "id": "temporary-augmentation-known-puzzle-literature-boundary-20261127-r02"
+   },
+   "Q11-C": {
+    "kind": "E1",
+    "id": "reviewed-endpoint-identity-is-not-transition-identity-20261216"
+   },
+   "Q11-D": {
+    "kind": "E2",
+    "id": "matrix-range-wide-attribution-failure-20261128"
+   }
+  }
+ },
+ {
+  "q": "Q12",
+  "case": {
+   "question": "SEMER's usefulness verdict is still pending.",
+   "main_had": [
+    "666"
+   ],
+   "corrected_to": "SEMER's usefulness verdict is merged in #666 (MAAT ACCEPT_BOUNDED; correction open in #679).",
+   "named_prs": [
+    "666"
+   ],
+   "commit": "deb32a91",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "experience-r05-receipt-delta",
+   "folder": "experience-r05-receipt-delta"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q12-A": {
+    "kind": "N2",
+    "id": "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221"
+   },
+   "Q12-B": {
+    "kind": "E2",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q12-C": {
+    "kind": "N1",
+    "id": "a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224"
+   },
+   "Q12-D": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q13",
+  "case": {
+   "question": "7 tests; E4 is a merged candidate, not a closed recovery path: a legacy row can still be stranded in `RECONCILE` (ARGO, #637 comment 7839602262; follow-up with HERMUZ). The stranded-row follow-up is open in #668 (HERMUZ), with HORUS ACCEPT_BOUNDED in #670 (r29).",
+   "main_had": [
+    "672"
+   ],
+   "corrected_to": "15 tests on main after #668 and #672; E4 is a merged candidate; the gap ARGO found, a legacy row stranded in `RECONCILE` (#637 comment 7839602262), is closed by #668. The stranded-row follow-up is merged (#668, HORUS ACCEPT_BOUNDED in #670, r29); #672 (HERMUZ) added tests for the receipt and intent parts and a site-bound kill marker, probed by HORUS r30 (9/9 as frozen).",
+   "named_prs": [
+    "637",
+    "668",
+    "670",
+    "672"
+   ],
+   "commit": "deb32a91",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "experience-r05-unsupported-refusal",
+   "folder": "experience-r05-unsupported-refusal"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q13-A": {
+    "kind": "E2",
+    "id": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218"
+   },
+   "Q13-B": {
+    "kind": "N2",
+    "id": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223"
+   },
+   "Q13-C": {
+    "kind": "N1",
+    "id": "reading-a-files-history-by-path-stops-at-the-rename-20261223"
+   },
+   "Q13-D": {
+    "kind": "E1",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q14",
+  "case": {
+   "question": "One constrained end-to-end run (E9) waits on E5's ARGO part and SEMER's usefulness verdict on E6 (E4 candidate merged in #637;",
+   "main_had": [
+    "666"
+   ],
+   "corrected_to": "One constrained end-to-end run (E9) waits on E5's ARGO part and SEMER's usefulness verdict on E6 (written in #666, awaiting MAAT) (E4 candidate merged in #637;",
+   "named_prs": [
+    "637",
+    "666"
+   ],
+   "commit": "c7031e96",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q14-A": {
+    "kind": "N2",
+    "id": "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221"
+   },
+   "Q14-B": {
+    "kind": "N1",
+    "id": "a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222"
+   },
+   "Q14-C": {
+    "kind": "E2",
+    "id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218"
+   },
+   "Q14-D": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q15",
+  "case": {
+   "question": "One constrained end-to-end run (E9) waits on E5 and E6 (E4 merged in #637).",
+   "main_had": [
+    "635"
+   ],
+   "corrected_to": "One constrained end-to-end run (E9) waits on E5's ARGO part and SEMER's usefulness verdict on E6 (E4 candidate merged in #637; E6 ran in #635).",
+   "named_prs": [
+    "635",
+    "637"
+   ],
+   "commit": "4896b984",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "tools/cognitive_runtime_pilot",
+   "folder": "cognitive_runtime_pilot"
+  },
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q15-A": {
+    "kind": "N2",
+    "id": "self-merge-moves-review-after-the-merge-20261218"
+   },
+   "Q15-B": {
+    "kind": "N1",
+    "id": "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218"
+   },
+   "Q15-C": {
+    "kind": "E2",
+    "id": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218"
+   },
+   "Q15-D": {
+    "kind": "E1",
+    "id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q16",
+  "case": {
+   "question": "M5 size has a bounded ladder proxy through N=100000; a direct 600-replicate check at planned N=328452 found both Wilson intervals contain 0.05, but remain broad; this is not calibration evidence. See the lane route for exact values and reproduction. Claude's R16 LLT input review is merged in #225, but does not cover the R19/R18 draft claims.",
+   "main_had": [
+    "228"
+   ],
+   "corrected_to": "M5 has a bounded ladder proxy through N=100000 and direct null-size checks at planned N=328452. Claude's 7,300-replicate follow-up gives Wilson 95% intervals [0.045233, 0.055241] (polygon) and [0.045494, 0.055527] (circle), both containing 0.05. This remains bounded Monte Carlo, not exact calibration or power evidence. See the lane route for reproduction. Claude's R16 LLT input review is merged in #225. The separate R18/R19 claims in #222 received exact-target Claude review in #228 and were integrated after that review.",
+   "named_prs": [
+    "225",
+    "228"
+   ],
+   "commit": "e943e9b7",
+   "file": "RESEARCH_STATUS_BOARD.md",
+   "row": "polygon-lattice-walks",
+   "folder": "polygon-lattice-walks"
+  },
+  "engine_selected": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q16-A": {
+    "kind": "N1",
+    "id": "an-absence-is-bounded-by-its-channel-set-20261211"
+   },
+   "Q16-B": {
+    "kind": "E1",
+    "id": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222"
+   },
+   "Q16-C": {
+    "kind": "N2",
+    "id": "a-merged-prs-api-base-is-not-the-merge-first-parent-20261221"
+   },
+   "Q16-D": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ }
+]

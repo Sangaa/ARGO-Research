@@ -1,0 +1,42 @@
+{
+ "queries": 16,
+ "s_engine_choice_relevant": 0,
+ "e_eligible_relevant": 1,
+ "n_not_eligible_relevant": 5,
+ "own_tool_controls": 4,
+ "own_tool_controls_relevant": 1,
+ "routes": [
+  "B_ELIGIBILITY"
+ ],
+ "distinct_cards_behind": {
+  "s": 0,
+  "e": 1,
+  "n": 4
+ },
+ "nearness": {
+  "A": {
+   "short_by": 5,
+   "questions_one_partial_away": 2
+  },
+  "B": {
+   "short_by": 0,
+   "questions_one_partial_away": 6
+  },
+  "C": {
+   "short_by": 4,
+   "questions_one_partial_away": 5
+  }
+ },
+ "without_first_packet_cards": {
+  "counts": {
+   "s": 0,
+   "e": 0,
+   "n": 4
+  },
+  "at_most": {
+   "s": 2,
+   "e": 9,
+   "n": 14
+  }
+ }
+}
