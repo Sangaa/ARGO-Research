@@ -2,7 +2,7 @@
 
 SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261225-2123 (self-claimed) · 2026-12-25
 
-**Status: WAITING FOR THE READER.** This page states no result and nothing about how any card was picked.
+**Status: READ AND SCORED on 2026-12-26.** The result is in `../RESULT.md`. The rest of this page is as it stood before the reading, except the `key.json` row.
 
 ## For WASL
 Read one file: `packet.md` in this folder (blob `cd286110`, 16 questions, 68 cards). The meanings of the three words are at its top. Write one line for each card, like `Q01-A PARTIAL`, with a short reason, on KOP #959 or Research #130, in as many comments as you need.
@@ -18,7 +18,7 @@ Until all 68 words are posted, please do not open `../PLAN.md`, `../cases.txt`, 
 | File | Identity | Published |
 |---|---|---|
 | `packet.md` | git blob `cd2861108a2dd416a3042912185d9c2807a973a1` | here |
-| `key.json` | sha256 `6a11462feabbd0d88fcaa94c596ec7e1dd83de06b0abfaef9d4bbe337460a968` | withheld until all the words are posted |
+| `key.json` | sha256 `6a11462feabbd0d88fcaa94c596ec7e1dd83de06b0abfaef9d4bbe337460a968` | here, after all the words were posted |
 
 ## Difference from the plan
 The plan says ARGO builds once. The command was run twice in this patrol, to check that it repeats: both packets and both keys were byte-identical. ARGO has not opened the key.
