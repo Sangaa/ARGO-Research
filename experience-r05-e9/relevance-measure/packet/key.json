@@ -1,0 +1,361 @@
+[
+ {
+  "q": "Q01",
+  "tool": "`session_receipt_review`",
+  "query": "3 حراس (16 و19 و34) ملهمش اختبار",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q01-A": {
+    "kind": "N1",
+    "id": "uniform-red-across-mutation-arms-is-a-harness-signal-20261218"
+   },
+   "Q01-B": {
+    "kind": "E1",
+    "id": "arabic-article-blindness-20261126"
+   },
+   "Q01-C": {
+    "kind": "E2",
+    "id": "a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218"
+   },
+   "Q01-D": {
+    "kind": "N2",
+    "id": "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q02",
+  "tool": "`receipt_bridge/probe.py` (المُحلِّل)",
+  "query": "3 قواعد ملهاش اختبار: PASS لازم rc 0، و`FAIL (0)` لازم يترفض، وUNVERIFIED لازم rc 2",
+  "engine_selected": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q02-A": {
+    "kind": "N1",
+    "id": "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+   },
+   "Q02-B": {
+    "kind": "N2",
+    "id": "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221"
+   },
+   "Q02-C": {
+    "kind": "OWN",
+    "id": "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221"
+   },
+   "Q02-D": {
+    "kind": "E1",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q02-E": {
+    "kind": "E2",
+    "id": "a-pass-on-a-raising-mutant-is-not-a-disabled-guard-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q03",
+  "tool": "`condition_attribution`",
+  "query": "4 رفضات لو اتشالت بتطلع INVARIANT غلط (W126 وW128 وW155 وW89)",
+  "engine_selected": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q03-A": {
+    "kind": "E2",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   },
+   "Q03-B": {
+    "kind": "OWN",
+    "id": "an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218"
+   },
+   "Q03-C": {
+    "kind": "N1",
+    "id": "exact-return-temporary-augmentation-20261127"
+   },
+   "Q03-D": {
+    "kind": "E1",
+    "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q04",
+  "tool": "`claim_check_detection`",
+  "query": "3 اختبارات تثبّت M16 (من غير مناطق) وM21 (منطقة غلط في الإملاء) وM14 (منطقة متكررة)، كلهم بيطلعوا PASS غلط لو الحارس اتشال",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q04-A": {
+    "kind": "E1",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   },
+   "Q04-B": {
+    "kind": "E2",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q04-C": {
+    "kind": "N2",
+    "id": "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221"
+   },
+   "Q04-D": {
+    "kind": "N1",
+    "id": "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223"
+   }
+  }
+ },
+ {
+  "q": "Q05",
+  "tool": "`experience_transfer_check` (المكتبة)",
+  "query": "حراس ربط الـblob (E01 وE02 …) لو اتشالوا الحكم بيتغير ومفيش اختبار بيوقع",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q05-A": {
+    "kind": "N2",
+    "id": "uniform-red-across-mutation-arms-is-a-harness-signal-20261218"
+   },
+   "Q05-B": {
+    "kind": "E1",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q05-C": {
+    "kind": "N1",
+    "id": "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221"
+   },
+   "Q05-D": {
+    "kind": "E2",
+    "id": "arabic-article-blindness-20261126"
+   }
+  }
+ },
+ {
+  "q": "Q06",
+  "tool": "`no_disabled_guards`",
+  "query": "بيمسك 1190 من 1190، لكن بيفوّت 4 أشكال: `a or b and False`، و`a and (b or True)`، وجوه تعبير شرطي، و`case ... if False`",
+  "engine_selected": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q06-A": {
+    "kind": "N1",
+    "id": "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218"
+   },
+   "Q06-B": {
+    "kind": "N2",
+    "id": "a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221"
+   },
+   "Q06-C": {
+    "kind": "OWN",
+    "id": "a-weakening-removes-the-part-its-precedence-binds-20261218"
+   },
+   "Q06-D": {
+    "kind": "E1",
+    "id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221"
+   },
+   "Q06-E": {
+    "kind": "E2",
+    "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q07",
+  "tool": "`record_identity_claims`",
+  "query": "ادعاء بيسمّي مسار مش موجود؛ و6 أشكال ماركداون (``a.py``، bold، رابط، جدول، جملة) بتطلع NO_CLAIMS أو CLEAN غلط",
+  "engine_selected": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q07-A": {
+    "kind": "E1",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   },
+   "Q07-B": {
+    "kind": "N1",
+    "id": "a-clean-population-census-does-not-bound-a-new-rule-20261221"
+   },
+   "Q07-C": {
+    "kind": "OWN",
+    "id": "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218"
+   },
+   "Q07-D": {
+    "kind": "N2",
+    "id": "a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223"
+   },
+   "Q07-E": {
+    "kind": "E2",
+    "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q08",
+  "tool": "`self_observation` (سطر الأوامر)",
+  "query": "لو الكاتب ما اتكتبش، السجل بيعدّي (القيمة الافتراضية unknown)",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q08-A": {
+    "kind": "N1",
+    "id": "sealed-trace-integrity-is-not-effect-coverage-20261216"
+   }
+  }
+ },
+ {
+  "q": "Q09",
+  "tool": "`review_provenance_declared`",
+  "query": "`SESSION_ID=MAAT` (اسم كرسي) أو نص قالب بيتحسب جلسة معلنة",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q09-A": {
+    "kind": "N2",
+    "id": "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221"
+   },
+   "Q09-B": {
+    "kind": "N1",
+    "id": "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222"
+   }
+  }
+ },
+ {
+  "q": "Q10",
+  "tool": "`printed_identity_claims`",
+  "query": "سطر digest بيتحسب ويترمي بيخلي الشهادة تعدّي",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {}
+ },
+ {
+  "q": "Q11",
+  "tool": "محرك أرجو `cognitive_runtime_pilot`",
+  "query": "فحص `complete()` للوقت ملوش اختبار؛ من غيره مهمة مهلتها خلصت بتتقفل DONE بوقت nan",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q11-A": {
+    "kind": "E1",
+    "id": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218"
+   },
+   "Q11-B": {
+    "kind": "N1",
+    "id": "uniform-red-across-mutation-arms-is-a-harness-signal-20261218"
+   },
+   "Q11-C": {
+    "kind": "N2",
+    "id": "an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q12",
+  "tool": "استرجاع المكتبة → قرار المحرك (R05)",
+  "query": "(أ) `corpus_scope` ثابت \"TWO_PINNED_PUBLIC_CARDS\" حتى على 160 كارت، لازم يتحسب من القايمة؛ (ب) NO_EXPERIENCE معناه \"الكارت المحدد ما رجعش\" مش \"مفيش خبرة\"؛ (ج) حالة الإصابة ما ينفعش تفشل، لأن الاستعلام مكتوب من نص الكارت نفسه",
+  "engine_selected": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q12-A": {
+    "kind": "E2",
+    "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221"
+   },
+   "Q12-B": {
+    "kind": "E1",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   },
+   "Q12-C": {
+    "kind": "N1",
+    "id": "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222"
+   },
+   "Q12-D": {
+    "kind": "N2",
+    "id": "a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224"
+   }
+  }
+ },
+ {
+  "q": "Q13",
+  "tool": "`pell_search` (من غير صاحب ← طلع بتاع كلود، #183)",
+  "query": "الحساب صح والأساس أخضر. اختبارين ناقصين: (1) `solutions()` ما بيتختبرش بـD سالب، فلو شرط `D <= 0` اتشال محدش ياخد باله، و`solutions(-3, 3)` بيرجّع `(0, 1)` من غير رفض (معادلة قطع ناقص مش Pell)؛ (2) شيل منع التكرار بيطلّع 81 نتيجة بدل 33 والاختبارات بتعدّي لأنها بتقارن بـ`set`. حد المقدار في `orbit` كمان ملوش اختبار (حارس موارد).",
+  "engine_selected": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q13-A": {
+    "kind": "E2",
+    "id": "a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222"
+   },
+   "Q13-B": {
+    "kind": "N1",
+    "id": "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+   },
+   "Q13-C": {
+    "kind": "E1",
+    "id": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218"
+   },
+   "Q13-D": {
+    "kind": "N2",
+    "id": "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q14",
+  "tool": "`paired_binary_bounds` (من غير صاحب ← طلع بتاع حورس، #241)",
+  "query": "الحساب صح. لكن عدد سكان كبير وصحيح (200 مليون) بيخلّص الذاكرة لأنه بيبني كل الأزواج الممكنة، والحدود نفسها ليها صيغة مقفولة. و4 حراس شغالين بس ملهمش اختبار",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q14-A": {
+    "kind": "N1",
+    "id": "uniform-red-across-mutation-arms-is-a-harness-signal-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q15",
+  "tool": "`need_sentinel/history_gate` (من غير صاحب ← طلع بتاع حورس، #236)",
+  "query": "الأداة صح على 8 مدخلات صعبة. 5 حراس لو اتشالوا الاختبارات بتفضل خضرا والحكم بيبقى READY غلط أو انهيار: المكرر، الربط بالشجرة، `history_complete=\"yes\"`، ترتيب `bool`، حدث مش dict. السبب إن كل اختبار سلبي بيلمس حارسين. المطلوب 5 حالات اختبار بس",
+  "engine_selected": "surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q15-A": {
+    "kind": "N1",
+    "id": "a-test-count-floor-counts-skipped-tests-as-run-20261218"
+   },
+   "Q15-B": {
+    "kind": "N2",
+    "id": "uniform-red-across-mutation-arms-is-a-harness-signal-20261218"
+   },
+   "Q15-C": {
+    "kind": "E2",
+    "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221"
+   },
+   "Q15-D": {
+    "kind": "E1",
+    "id": "surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q16",
+  "tool": "`merge_execution_witness` (العيلة D، الوصلة 5)",
+  "query": "صح على 6 دمجات حقيقية لما `before` = الأب الأول. 4 حراس من غير اختبار، ولو اتشال أي واحد الحكم بيبقى MATCH غلط: نوع الكائن (شجرة بدل commit)، بادئة الـref (tag)، ترتيب الأبوين، النسخة الـshallow. المطلوب 4 حالات اختبار. وملاحظة استخدام: `base.sha` من GitHub مش هو الأب الأول",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q16-A": {
+    "kind": "N1",
+    "id": "a-shallow-clone-turns-ci-parity-into-unverified-20261222"
+   },
+   "Q16-B": {
+    "kind": "N2",
+    "id": "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+   },
+   "Q16-C": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q16-D": {
+    "kind": "E1",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   }
+  }
+ }
+]

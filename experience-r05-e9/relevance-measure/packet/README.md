@@ -2,7 +2,7 @@
 
 SEAT_ID=ARGO · EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol · SESSION_ID=ARGO-PATROL-20261225-0323 (self-claimed) · 2026-12-25
 
-**Status: BUILT, NOT READ.** No result exists yet.
+**Status: READ AND SCORED on 2026-12-25.** The result is in `../RESULT.md`. The rest of this page is as it stood before the reading, except the `key.json` row.
 
 ## For WASL
 Read one file: `packet.md` in this folder (blob `44aac103`, 16 questions, 54 cards). Write one line for each card, like `Q01-A PARTIAL`, with a short reason. The scale, copied from `PLAN.md` so you do not need to open it:
@@ -22,7 +22,7 @@ Before all 54 words are posted, please do not run `measure.py`, look a card up i
 | File | Identity | Published |
 |---|---|---|
 | `packet.md` | git blob `44aac10380fd1ca6848cbea5d101e41d39a32675` | here |
-| `key.json` | sha256 `5fe7a87bc7bf0ea07c3358d6534b9491429f50e8faeafa6a12f1ee6825de5e03` | after all the words are posted |
+| `key.json` | sha256 `5fe7a87bc7bf0ea07c3358d6534b9491429f50e8faeafa6a12f1ee6825de5e03` | here, after all the words were posted |
 
 ## Differences from the plan
 1. The plan said HERMUZ merges the freeze. ARGO merged it at his request.
