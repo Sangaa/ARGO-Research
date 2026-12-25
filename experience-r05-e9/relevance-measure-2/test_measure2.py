@@ -1,7 +1,7 @@
 """Checks of measure2.py on made-up rows, cases and readings. It never runs a query of the sample.
 usage: python3 -I -B experience-r05-e9/relevance-measure-2/test_measure2.py --library <ARGO-Library clone holding LIB_SHA>
 """
-import argparse, contextlib, io, json, sys, tempfile, types
+import argparse, contextlib, io, json, subprocess, sys, tempfile, types
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure2 as X
@@ -41,6 +41,32 @@ check("two corrections in one commit are two", len(X.dedupe([c("a", "1"), c("a",
 own = X.own_re({"folder": "made-up-lane", "named_prs": ["10"]})
 check("cards about the case itself", [bool(own.search(s)) for s in ("see #10", "MADE-UP-LANE/x", "see #100", "made-up-lane-two")], [True, True, False, False])
 check("a case with nothing named owns no card", bool(X.own_re({"folder": "", "named_prs": []}).search("anything #1")), False)
+
+# the sample itself, read by cases() from a made-up repository (HERMUZ, #880 8069258786): a short sample is refused, not returned
+def said(fn):
+    try:
+        return len(fn())
+    except SystemExit as e:
+        return str(e)
+with tempfile.TemporaryDirectory() as tmp:
+    full, cut = Path(tmp, "full"), Path(tmp, "cut")
+    sh = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout.strip()
+    sh("init", "-q", str(full))
+    for i in range(4):          # the first commit makes the row; each of the other three corrects it, citing a PR its parent holds
+        Path(full, "README.md").write_text("| lane | State %d. #%d |\n" % (i, 20 + i), "utf-8")
+        sh("-C", str(full), "add", "README.md")
+        sh("-C", str(full), "commit", "-q", "-m", "work (#%d)" % (21 + i))
+    sh("clone", "-q", "--depth", "3", full.as_uri(), str(cut))
+    kept = X.R.REPO, X.RESEARCH_SHA, X.QUESTIONS
+    X.RESEARCH_SHA = sh("-C", str(full), "rev-parse", "HEAD")
+    got = []
+    for repo, n in ((full, 3), (full, 2), (full, 4), (cut, 1)):
+        X.R.REPO, X.QUESTIONS = repo, n
+        got.append(said(X.cases))
+    X.R.REPO, X.RESEARCH_SHA, X.QUESTIONS = kept
+check("the sample is exactly the planned number", got[:2], [3, 2])
+check("fewer cases than planned are refused", got[2], "the sample is 3 questions, the plan says 4")
+check("a shallow clone is refused even when it still holds enough cases", "shallow" in str(got[3]), True)
 
 # the reader's name
 names = {"s": "text by WASL", "e2": "text by WASL", "e3": "clean", "n1": "clean", "n2": "قالت وَصْل كده", "n3": "clean", "n4": "clean",

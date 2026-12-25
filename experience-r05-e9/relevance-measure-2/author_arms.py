@@ -37,6 +37,9 @@ arms = {
     "the early ceiling of s counts the case's own card": ('if p["selected"] and not p["selected_is_own_tool"]),\n            sum(fresh', 'if p["selected"]),\n            sum(fresh'),
     "the packet leaves the scale out": ("*SCALE, ", ""),
     "the scale differs from the plan": ("Being about the line's subject is not enough.", "Being about the line's subject is enough."),
+    "the sample is one short (HERMUZ)": ("dedupe(out)[:QUESTIONS]", "dedupe(out)[:QUESTIONS - 1]"),
+    "a short sample is returned": ("if len(sample) != QUESTIONS:", "if False:"),
+    "a shallow clone is read": ('if git("rev-parse", "--is-shallow-repository").strip() != "false":', "if False:"),
     "only the first foreign number is dropped": ('(?:(?:[\\s,/&`]|and\\b|\\b[0-9a-f]{7,40}\\b)*#\\d+)*", re.I)', '", re.I)'),
 }
 for n, (a, b) in arms.items():

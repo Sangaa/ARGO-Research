@@ -88,7 +88,10 @@ def dedupe(cases):
 
 
 def cases():
-    """Newest first; inside a commit, BOARDS order and then row order. The first QUESTIONS are the sample."""
+    """Newest first; inside a commit, BOARDS order and then row order. The first QUESTIONS are the sample.
+    A shallow clone loses the oldest cases, and the merges that make a line a case, without an error: refused (HERMUZ, #880 8069258786)."""
+    if git("rev-parse", "--is-shallow-repository").strip() != "false":
+        raise SystemExit("the repository is shallow, so the sample would be short: git fetch --unshallow")
     out, landed = [], git("log", "--format=%s", RESEARCH_SHA)
     log = git("log", "--no-merges", "--min-parents=1", "--format=%H %ct", RESEARCH_SHA, "--", *BOARDS).split("\n")
     for sha, when in sorted((l.split() for l in log if l), key=lambda x: (-int(x[1]), x[0])):
@@ -109,7 +112,10 @@ def cases():
                         case["named_prs"] = named_prs(case, landed)
                         case.update(commit=sha[:8], file=f, row=plain(row), folder=link.group(1).split("/")[-1] if link else "")
                         out.append(case)
-    return dedupe(out)[:QUESTIONS]
+    sample = dedupe(out)[:QUESTIONS]
+    if len(sample) != QUESTIONS:
+        raise SystemExit("the sample is %d questions, the plan says %d" % (len(sample), QUESTIONS))
+    return sample
 
 
 def named_prs(case, landed):
