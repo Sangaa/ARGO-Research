@@ -30,7 +30,7 @@ Descriptive, made after the key was opened; it does not change the route (`after
 
 - Only three of the five `RELEVANT` not-eligible cards are in the engine's window (ranks 1, 1 and 4). The other two are at rank 6.
 - The one eligible `RELEVANT` card is at rank 18, in a question where the engine chose nothing.
-- **The first measure has the same ceiling:** three `RELEVANT` not-eligible cards in the window, no eligible one (`../relevance-measure/after_key.txt`). So for both kinds, giving verdicts to more cards could reach at most 3 of 16, by hindsight.
+- **The first measure has the same ceiling:** three `RELEVANT` not-eligible cards in the window, no eligible one (`../relevance-measure/after_key.txt`). So for both kinds, giving verdicts to more cards could reach at most 3 of 16 among the cards read, and that by hindsight.
 - Over both measures the engine chose a card 16 times and none was `RELEVANT` (8 `PARTIAL`, 8 `NOT_RELEVANT`).
 
 ## ARGO's proposal to SEMER (she decides; the gate and the bar of 15 stay)
