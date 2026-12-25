@@ -22,6 +22,13 @@ FIRST_KEY_SHA256 = "5fe7a87bc7bf0ea07c3358d6534b9491429f50e8faeafa6a12f1ee6825de
 RESEARCH_SHA = "9e5d726db158b1187a6d9b619c0682565a88797e"   # cases are read from this commit's history, never from a working tree
 BOARDS = ("RESEARCH_STATUS_BOARD.md", "living-library/README.md", "README.md")   # AGENTS.md section 3 G
 QUESTIONS = 16
+# MAAT's wording (#880 8063643243). Copied into the packet, so it freezes with it and the reader needs no file that holds counts.
+SCALE = (
+    "- `RELEVANT`: the card names a mechanism that this line and its correction are consistent with, by which a status line falls behind "
+    "main or its repair goes wrong again (for example, reading a stale ref, or writing more than main holds), so that it changes how the "
+    "fixer checks or writes the line, beyond copying today's fact from main. Being about the line's subject is not enough.",
+    "- `PARTIAL`: it touches such a mechanism without naming it, or it is about the line's subject and would change a word of the repair.",
+    "- `NOT_RELEVANT`: neither.")
 READER_RE = re.compile(r"\bWASL\b|وَ?صْ?ل(?=\W)")    # the reader's name in the text she would be shown
 
 
@@ -182,8 +189,8 @@ def packet(engine, sample, got):
     key, controls = [], 0
     parts = ["# Packet for the relevance reader (%s), second measure" % M.READER, "",
              "Each question is a status line that was behind main, word for word, and under it what main already held. One word for every "
-             "card: `RELEVANT`, `PARTIAL` or `NOT_RELEVANT` (meanings in PLAN.md). One line for each, like `Q01-A PARTIAL`, plus a short "
-             "reason. Please do not open `key.json`, run `measure2.py` or look a card up before all the words are posted.", ""]
+             "card, with the meanings below. One line for each, like `Q01-A PARTIAL`, plus a short reason. Please do not open `key.json` "
+             "or `PLAN.md`, run `measure2.py` or look a card up before all the words are posted.", "", *SCALE, ""]
     for i, (case, p) in enumerate(zip(sample, got), 1):
         cards = [("E%d" % j, c) for j, c in enumerate(p["eligible"], 1)] + [("N%d" % j, c) for j, c in enumerate(p["other"], 1)]
         if p["own_tool"] and controls < M.MAX_CONTROLS:
@@ -202,7 +209,14 @@ def packet(engine, sample, got):
     return "\n".join(parts), key
 
 
-def coverage(engine, got):
+def ceilings(got, seen):
+    """The most s, e and n could reach if no card of the first packet counted. Known before any reading (HERMUZ, #880 8064055221)."""
+    fresh = lambda cards: any(c not in seen for c in cards)
+    return (sum(fresh([p["selected"]]) for p in got if p["selected"] and not p["selected_is_own_tool"]),
+            sum(fresh(p["eligible"]) for p in got), sum(fresh(p["other"]) for p in got))
+
+
+def coverage(engine, got, seen):
     some = lambda k, n: sum(len(p[k]) >= n for p in got)
     return ["library %s | cards %d | eligible %d | cases from Research %s" % (R.LIB_SHA[:8], len(engine.texts), len(engine.ids), RESEARCH_SHA[:8]),
             "questions %d" % len(got),
@@ -213,7 +227,8 @@ def coverage(engine, got):
             "cards to read: %d" % (sum(len(p["eligible"]) + len(p["other"]) for p in got) + min(M.MAX_CONTROLS, some("own_tool", 1))),
             "distinct eligible / not-eligible cards among the picks: %d / %d" % tuple(len({c for p in got for c in p[k]}) for k in ("eligible", "other")),
             "distinct cards the engine chose: %d" % len({p["selected"] for p in got if p["selected"] and not p["selected_is_own_tool"]}),
-            "picks that name the reader: %d" % sum(p["reader_named"] for p in got)]
+            "picks that name the reader: %d" % sum(p["reader_named"] for p in got),
+            "without the first packet's cards, the most s / e / n could reach: %d / %d / %d" % ceilings(got, seen)]
 
 
 def main():
@@ -239,7 +254,7 @@ def main():
         engine = M.Engine(Path(a.library).resolve(), Path(tmp))
         got = [picks(engine, c) for c in sample]
         if a.mode == "coverage":
-            print("\n".join(coverage(engine, got)))
+            print("\n".join(coverage(engine, got, first_packet_ids())))
             return
         text, key = packet(engine, sample, got)
         out = Path(a.out); out.mkdir(parents=True)

@@ -31,6 +31,12 @@ arms = {
     "seen cards still count": ('"NOT_RELEVANT" if l in old else w(l)', "w(l)"),
     "the first key is not pinned": ("if R.sha(raw) != FIRST_KEY_SHA256:", "if False:"),
     "the ceiling is the count again": ('count(lambda l: "RELEVANT")', "count(words.get)"),
+    "main hands score() no seen cards (HERMUZ)": ("first_packet_ids()), indent=1", "set()), indent=1"),
+    "the ceiling counts only PARTIAL and RELEVANT (HERMUZ)": ('count(lambda l: "RELEVANT")', 'count(lambda l: "NOT_RELEVANT" if words[l] == "NOT_RELEVANT" else "RELEVANT")'),
+    "the early ceiling counts seen cards": ("any(c not in seen for c in cards)", "bool(cards)"),
+    "the early ceiling of s counts the case's own card": ('if p["selected"] and not p["selected_is_own_tool"]),\n            sum(fresh', 'if p["selected"]),\n            sum(fresh'),
+    "the packet leaves the scale out": ("*SCALE, ", ""),
+    "the scale differs from the plan": ("Being about the line's subject is not enough.", "Being about the line's subject is enough."),
     "only the first foreign number is dropped": ('(?:(?:[\\s,/&`]|and\\b|\\b[0-9a-f]{7,40}\\b)*#\\d+)*", re.I)', '", re.I)'),
 }
 for n, (a, b) in arms.items():

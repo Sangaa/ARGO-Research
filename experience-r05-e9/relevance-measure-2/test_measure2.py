@@ -82,6 +82,25 @@ check("cards of the first packet leave only the side count, with the most it cou
       (got["s_engine_choice_relevant"], got["e_eligible_relevant"], got["n_not_eligible_relevant"], got["without_first_packet_cards"]),
       (1, 2, 1, {"counts": {"s": 1, "e": 1, "n": 0}, "at_most": {"s": 1, "e": 2, "n": 2}}))
 check("the seen cards come from the published first key", (len(X.first_packet_ids()) > 20, "E1" in X.first_packet_ids()), (True, False))
+
+# the same count through the command itself: a check of score() alone cannot see what main hands it (HERMUZ, #880 8064055221)
+seen_id = sorted(X.first_packet_ids())[0]
+cli = [{"q": "Q01", "engine_selected_e1": True, "cards": {"Q01-A": {"kind": "E1", "id": seen_id}, "Q01-B": {"kind": "E2", "id": "new-e2"},
+        "Q01-C": {"kind": "N1", "id": "new-n1"}, "Q01-D": {"kind": "N2", "id": seen_id}}}]
+with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as printed:
+    Path(tmp, "key.json").write_text(json.dumps(cli), "utf-8")
+    Path(tmp, "words.txt").write_text("Q01-A RELEVANT - r\nQ01-B RELEVANT - r\nQ01-C NOT_RELEVANT - r\nQ01-D RELEVANT - r\n", "utf-8")
+    kept, sys.argv = sys.argv, ["measure2.py", "score", "--key", tmp + "/key.json", "--reading", tmp + "/words.txt"]
+    X.main()
+    sys.argv = kept
+got = json.loads(printed.getvalue())
+check("the score command leaves the first packet's cards out of the side count, and an unseen NOT_RELEVANT card still raises the most",
+      (got["s_engine_choice_relevant"], got["e_eligible_relevant"], got["n_not_eligible_relevant"], got["without_first_packet_cards"]),
+      (1, 1, 1, {"counts": {"s": 0, "e": 1, "n": 0}, "at_most": {"s": 0, "e": 1, "n": 1}}))
+pick = lambda s, own, e, n: {"selected": s, "selected_is_own_tool": own, "eligible": e, "other": n}
+check("the most each could reach, before any reading",
+      X.ceilings([pick("old", False, ["old", "a"], ["old"]), pick("a", False, ["a"], ["old", "b"]), pick("b", True, ["old"], ["c"]), pick(None, False, [], [])],
+                 {"old"}), (1, 2, 2))
 real = X.FIRST_KEY_SHA256; X.FIRST_KEY_SHA256 = "0" * 64
 check("another first key is refused", refused(X.first_packet_ids), True)
 X.FIRST_KEY_SHA256 = real
@@ -103,5 +122,7 @@ check("the packet names no card id", [i for i in ids if i in packet], [])
 check("every keyed card is in the packet once", all(packet.count("<summary>%s</summary>" % l) == 1 for q in key for l in q["cards"]) and len(ids) > 4, True)
 check("the packet carries no review word", M.MASK_RE.findall(packet), [])
 check("the packet does not say what the engine chose", [w for w in ("engine", "eligible", "rank") if w in packet.split("## Q01")[0].lower()], [])
+check("the packet carries the scale of PLAN.md, word for word",
+      [all(line in text for line in X.SCALE) for text in (packet, (X.HERE / "PLAN.md").read_text("utf-8"))], [True, True])
 print("RESULT=" + ("FAIL" if bad else "PASS"))
 sys.exit(bool(bad))

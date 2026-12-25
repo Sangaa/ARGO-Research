@@ -8,3 +8,4 @@ cards to read: 68
 distinct eligible / not-eligible cards among the picks: 15 / 25
 distinct cards the engine chose: 5
 picks that name the reader: 0
+without the first packet's cards, the most s / e / n could reach: 2 / 9 / 14
