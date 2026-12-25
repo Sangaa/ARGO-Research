@@ -1,0 +1,21 @@
+WORDS BY KIND
+  E1  RELEVANT=1 PARTIAL=9 NOT_RELEVANT=2
+  E2  RELEVANT=1 PARTIAL=7 NOT_RELEVANT=3
+  N1  RELEVANT=2 PARTIAL=10 NOT_RELEVANT=3
+  N2  RELEVANT=1 PARTIAL=7 NOT_RELEVANT=4
+  OWN RELEVANT=2 PARTIAL=2 NOT_RELEVANT=0
+  the engine's own choice: RELEVANT=0 PARTIAL=6 NOT_RELEVANT=1
+RELEVANT CARDS (window = first 5)
+  Q03-B OWN rank 11 outside  , NOT eligible, the engine chose another card
+  Q05-C N1  rank  1 in window, NOT eligible, the engine chose nothing
+  Q06-B N2  rank  2 in window, NOT eligible, the engine chose another card
+  Q07-C OWN rank  1 in window, NOT eligible, the engine chose another card
+  Q12-A E2  rank 11 outside  , eligible, the engine chose another card
+  Q16-A N1  rank  2 in window, NOT eligible, the engine chose nothing
+  Q16-D E1  rank  8 outside  , eligible, the engine chose nothing
+MARKS IN THE SHOWN TEXT: eligible of 27 | other of 242
+  [masked]         1 |  13
+  review word     23 | 128
+  edit note        2 |  22
+  reader's name    2 |  12
+  empty field      0 |   0
