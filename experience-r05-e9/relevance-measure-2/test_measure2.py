@@ -1,0 +1,82 @@
+"""Checks of measure2.py on made-up rows, cases and readings. It never runs a query of the sample.
+usage: python3 -I -B experience-r05-e9/relevance-measure-2/test_measure2.py --library <ARGO-Library clone holding LIB_SHA>
+"""
+import argparse, contextlib, io, json, sys, tempfile, types
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import measure2 as X
+M = X.M
+
+ap = argparse.ArgumentParser(); ap.add_argument("--library", required=True)
+library = ap.parse_args().library
+bad = []
+def check(name, got, want):
+    print(("ok   " if got == want else "FAIL ") + name + ("" if got == want else "  got %r want %r" % (got, want)))
+    if got != want:
+        bad.append(name)
+def refused(fn):
+    try:
+        fn()
+    except SystemExit:
+        return True
+    return False
+
+# what is a case
+on_main = {"10", "11"}.__contains__
+case = X.behind(["Kept. The fix is [open](a/b.md) in #9; more"], ["Kept. The fix is merged (#10); more"], on_main)
+check("a line behind main is a case, links as text", (case["question"], case["main_had"]), ("The fix is open in #9;", ["10"]))
+check("the PR was not on main yet: no case", X.behind(["Old text."], ["New text (#12)."], on_main), None)
+check("the PR was already cited: no case", X.behind(["Old text #10."], ["New text #10."], on_main), None)
+check("nothing removed: no case", X.behind(["Kept."], ["Kept. Added (#10)."], on_main), None)
+check("merge subjects", [X.is_merged("10", s) for s in ("Merge pull request #10 from x", "title (#10)", "answers #10", "Merge pull request #100 from x")],
+      [True, True, False, False])
+c = lambda commit, *had: {"commit": commit, "main_had": list(had)}
+check("the same correction in one commit counts once", X.dedupe([c("a", "1"), c("a", "1"), c("a", "1", "2"), c("b", "1")]),
+      [c("a", "1"), c("a", "1", "2"), c("b", "1")])
+own = X.own_re({"folder": "made-up-lane", "named_prs": ["10"]})
+check("cards about the case itself", [bool(own.search(s)) for s in ("see #10", "MADE-UP-LANE/x", "see #100", "made-up-lane-two")], [True, True, False, False])
+check("a case with nothing named owns no card", bool(X.own_re({"folder": "", "named_prs": []}).search("anything #1")), False)
+
+# the reader's name
+names = {"s": "text by WASL", "e2": "text by WASL", "n1": "clean", "n2": "قالت وَصْل كده"}
+fake = types.SimpleNamespace(texts={k: json.dumps({"title": v}, ensure_ascii=False) for k, v in names.items()})
+real = M.picks
+M.picks = lambda *_: {"selected": "s", "selected_is_own_tool": False, "eligible": ["s", "e2"], "other": ["n1", "n2"], "own_tool": ["n2"]}
+p = X.picks(fake, {"question": "q"})
+M.picks = real
+check("cards naming the reader are passed over, the engine's own choice is not",
+      (p["eligible"], p["other"], p["own_tool"], p["reader_named"]), (["s"], ["n1"], [], 3))
+
+# scoring
+def key_of(n, chosen=16):
+    return [{"q": "Q%02d" % i, "engine_selected_e1": i <= chosen, "cards": {
+        "Q%02d-%s" % (i, l): {"kind": k, "id": k} for l, k in zip("ABCDE", ("E1", "E2", "N1", "N2", "OWN"))}} for i in range(1, n + 1)]
+def words(key, default="PARTIAL", **hits):
+    return {l: "RELEVANT" if int(l[1:3]) <= hits.get(c["kind"], 0) else default for q in key for l, c in q["cards"].items()}
+K = key_of(16, 8)
+got = X.score(K, words(K, E1=5))
+check("route A at five, and how far each route is", (got["routes"], got["nearness"]["A"], got["nearness"]["B"]),
+      (["A_SAME_RULE"], {"short_by": 0, "questions_one_partial_away": 3}, {"short_by": 5, "questions_one_partial_away": 16}))
+check("four is not five", X.score(K, words(K, E1=4))["routes"], ["D_NOT_THERE"])
+check("nothing near when no word is PARTIAL", X.score(K, words(K, "NOT_RELEVANT"))["nearness"]["C"], {"short_by": 5, "questions_one_partial_away": 0})
+check("one card relevant in many questions is one card", X.score(K, words(K, E1=5, OWN=3))["distinct_relevant_cards"], 1)
+
+# the build, on made-up cases only (set BEFORE any call: an arm that removes the acceptance check really builds)
+mk = lambda q, pr: {"question": q, "main_had": [pr], "corrected_to": "done", "named_prs": [], "folder": "", "commit": "x", "file": "f", "row": "r"}
+X.cases = lambda: [mk("a test that passes although the guard it names was removed", "1"), mk("the clone is shallow and the comparison base is missing", "2")]
+argv = sys.argv
+def run(*extra):
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        sys.argv = ["measure2.py", "build", "--library", library, "--out", tmp + "/o", *extra]
+        X.main()
+        return Path(tmp, "o/packet.md").read_text("utf-8"), json.loads(Path(tmp, "o/key.json").read_text("utf-8"))
+check("build waits for an acceptance link", refused(run), True)
+packet, key = run("--accepted", "https://github.com/Sangaa/test")
+sys.argv = argv
+ids = [c["id"] for q in key for c in q["cards"].values()]
+check("the packet names no card id", [i for i in ids if i in packet], [])
+check("every keyed card is in the packet once", all(packet.count("<summary>%s</summary>" % l) == 1 for q in key for l in q["cards"]) and len(ids) > 4, True)
+check("the packet carries no review word", M.MASK_RE.findall(packet), [])
+check("the packet does not say what the engine chose", [w for w in ("engine", "eligible", "rank") if w in packet.split("## Q01")[0].lower()], [])
+print("RESULT=" + ("FAIL" if bad else "PASS"))
+sys.exit(bool(bad))

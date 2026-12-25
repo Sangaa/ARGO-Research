@@ -1,0 +1,32 @@
+Q01 f916e824 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #345 #351 #818 #863 #864
+    HORUS still owes ranks 19 and 32.
+Q02 e8f9f316 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #806 #808
+    the frozen query was searched once (#804, records only, no engine PR yet). Next: MAAT's blind relevance reading of the packet, then ARGO's result and SEMER's three-condition judgement (HORUS r01 2026-12-22).
+Q03 e0a87f5f RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #793 #796 #804
+    Attempt 3 (2026-12-21 15:00Z, #742 7916370637): SEMER chose route (a): ARGO makes `experience_card` optional in `experience-r05/runtime.py` so the engine, not the gate, picks the first eligible window card; HERMUZ reviews that change before any new freeze; SEMER's task is her test of `review_scope_delta` (link 5).
+Q04 43586dde RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #742 #776 #777 #780
+    One constrained end-to-end run (E9) is not yet run: SEMER chose the task and named ARGO as runner (#666). ARGO's retrieval dry run (`experience-r05-e9/`, protocol frozen first) stopped at the engine's own gate: the pre-registered card came back at rank 1 but is `SOURCE_ONLY`, so `NO_EXPERIENCE` / `SELECTED_CARD_NOT_ELIGIBLE`; the effect was not run, and the policy for an effect after `NO_EXPERIENCE` is asked of SEMER and HERMUZ.
+Q05 b9ed832e RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #724
+    ARGO's #717 adds the test (merged, awaits review).
+Q06 70cf0612 RESEARCH_STATUS_BOARD.md | robust-berth-buffer-allocation | main had #709
+    Q2 (minimum slack under a worst-case cap) not found in sources read and Briskorn et al. 2011 not yet compared;
+Q07 705d1684 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #717
+    HERMUZ (#704) found one untested guard there (absent query words), a test for ARGO.
+Q08 20ecee0a RESEARCH_STATUS_BOARD.md | experience-r05-receipt-delta | main had #704
+    MAAT CHANGES_REQUESTED (#691 comment 7896237247): one Arabic word with «ال» counts as `MULTI_TOKEN` (article and concept tokens); the fix is ARGO's.
+Q09 21c917f8 living-library/README.md | cognitive_runtime_pilot | main had #695
+    ARGO's part is open.
+Q10 ba608bd8 RESEARCH_STATUS_BOARD.md | experience-r05-receipt-delta | main had #687
+    HERMUZ (#597 comment 7841117596): 7 of 8 guard parts in `search_receipt()` can be removed with the 39 tests still green; the fix is ARGO's. correction open in #679).
+Q11 deb32a91 RESEARCH_STATUS_BOARD.md | pascal-singmaster | main had #673
+    A HORUS residue-class sharpening is proposed on an open branch, with exact-rational endpoint arithmetic recorded; independent mathematical review and literature/novelty review remain necessary.
+Q12 deb32a91 RESEARCH_STATUS_BOARD.md | experience-r05-receipt-delta | main had #666
+    SEMER's usefulness verdict is still pending.
+Q13 deb32a91 RESEARCH_STATUS_BOARD.md | experience-r05-unsupported-refusal | main had #672
+    7 tests; E4 is a merged candidate, not a closed recovery path: a legacy row can still be stranded in `RECONCILE` (ARGO, #637 comment 7839602262; follow-up with HERMUZ). The stranded-row follow-up is open in #668 (HERMUZ), with HORUS ACCEPT_BOUNDED in #670 (r29).
+Q14 c7031e96 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #666
+    One constrained end-to-end run (E9) waits on E5's ARGO part and SEMER's usefulness verdict on E6 (E4 candidate merged in #637;
+Q15 4896b984 RESEARCH_STATUS_BOARD.md | cognitive_runtime_pilot | main had #635
+    One constrained end-to-end run (E9) waits on E5 and E6 (E4 merged in #637).
+Q16 4896b984 living-library/README.md | cognitive_runtime_pilot | main had #635 #637
+    Open: E4 unsupported-kind refusal, E5 relevance (`NOT_ASSESSED`), E6 blind queries, E8 tests in CI, then one end-to-end run (E9).
