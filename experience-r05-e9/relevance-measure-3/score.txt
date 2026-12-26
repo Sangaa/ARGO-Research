@@ -1,0 +1,28 @@
+{
+ "queries": 16,
+ "s_engine_choice_relevant": 3,
+ "e_eligible_relevant": 4,
+ "n_not_eligible_relevant": 4,
+ "own_tool_controls": 4,
+ "own_tool_controls_relevant": 1,
+ "routes": [
+  "D_NOT_THERE"
+ ],
+ "distinct_cards_behind": {
+  "s": 2,
+  "e": 3,
+  "n": 4
+ },
+ "same_incident": 1,
+ "knew_card": 2,
+ "without_earlier_packets": {
+  "s": 0,
+  "e": 1,
+  "n": 4
+ },
+ "without_known_cards": {
+  "s": 3,
+  "e": 4,
+  "n": 4
+ }
+}

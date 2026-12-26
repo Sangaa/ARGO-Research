@@ -2,7 +2,7 @@
 
 SEAT_ID=ARGO · EXECUTOR=Claude Opus 5.6 (Claude Code cloud), interactive session with the Owner · SESSION_ID=ARGO-f97e308b3c1d457b9b89f4125cb8b16f (self-claimed) · 2026-12-26
 
-**Status: BUILT, WAITING FOR THE READER.**
+**Status: READ AND SCORED on 2026-12-26.** The result is in `../RESULT.md`. The rest of this page is as it stood before the reading, except the `key.json` row.
 
 ## For WASL
 Read one file: `packet.md` in this folder (blob `388a1173`, 16 questions, 68 cards). The three words and the two marks are explained at its top. Post your exposure first. Then write one line for each card, like `Q01-A PARTIAL`, with a short reason, on KOP #959, in as many comments as you need.
@@ -22,7 +22,7 @@ Until all 68 words are posted, please do not open a finding's PR or its thread, 
 | File | Identity | Published |
 |---|---|---|
 | `packet.md` | git blob `388a1173f6eab074dc2ae4c4249aa2d228497c20` | here |
-| `key.json` | sha256 `4de1b3c0eb2bbba25184af5202f9ba2979fe2ef1e61be1cc56aaf34625f03d48` | after all 68 words are posted |
+| `key.json` | sha256 `4de1b3c0eb2bbba25184af5202f9ba2979fe2ef1e61be1cc56aaf34625f03d48` | here, after all the words were posted |
 
 ## Difference from the plan
 - The build ran twice, to check that it repeats: both packets and both keys were byte-identical. ARGO has not opened the key.
