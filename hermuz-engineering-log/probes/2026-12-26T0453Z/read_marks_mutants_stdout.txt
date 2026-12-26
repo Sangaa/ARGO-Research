@@ -1,0 +1,16 @@
+control exit 0
+drop_refusal_loop exit 1 named_fails 8
+    FAIL a mark in another place is refused: after the word  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL a mark in another place is refused: after the word, in brackets  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL a mark in another place is refused: in the reason, in small letters  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL a mark in another place is refused: with a hyphen  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL a mark in another place is refused: on the next line  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL a mark in another place is refused: before the label  got False want 'SAME_INCIDENT stands somewhere else than between a label and its word'
+    FAIL the other mark in another place is refused  got False want 'KNEW_CARD stands somewhere else than between a label and its word'
+    FAIL 7: ['a mark in another place is refused: after the word', 'a mark in another place is refused: after the word, in brackets', 'a mark in another place is re
+drop_take_registration exit 1 named_fails 4
+    FAIL a card about this very finding does not count  got (5, 0, ['A_SAME_RULE']) want (4, 1, ['D_NOT_THERE'])
+    FAIL both marks in their place, in either order  got [('RELEVANT', {'SAME_INCIDENT': [], 'KNEW_CARD': []}), ('RELEVANT', {'SAME_INCIDENT': [], 'KNEW_CARD': []})
+    FAIL the score command reads the known cards from the words  got (5, 0, 5) want (5, 1, 4)
+    FAIL 3: ['a card about this very finding does not count', 'both marks in their place, in either order', 'the score command reads the known cards from the words'
+env: Python 3.13.18, head 54d0e843965d3d1223be763668ac2a08446f9c1c, run 2026-12-26T05:25:04Z
