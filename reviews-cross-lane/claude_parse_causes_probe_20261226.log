@@ -1,0 +1,32 @@
+# run of reviews-cross-lane/claude_parse_causes_probe_20261226.py
+# clean checkout of commit 4c5baad8b1ebf5ee83518257be2fc03b26d6ded5 (branch claude/parse-causes-probe-20261226, one commit over Research main dcb7963019115c98bb85b0ab38ecc62704aef651)
+# measure3.py blob 48cd41efdde3784fffd597152fa9ef2a0f0bcca7 | PLAN.md blob 2ef656557dcef2733292c814c754677ee07cf1b5
+# Python 3.13.18, Linux, 2026-12-26T08:3xZ | command: python3 -I -B reviews-cross-lane/claude_parse_causes_probe_20261226.py
+# exit 1
+
+control | 16 plain causes | accepted | 16 causes read
+as plan | names a .py file                 | plan says refused  | function refused  | C02: a name or number
+as plan | names a .sh file                 | plan says refused  | function refused  | C02: a name or number
+as plan | a name with an underscore        | plan says refused  | function refused  | C02: a name or number
+as plan | a name with a backtick           | plan says refused  | function refused  | C02: a name or number
+as plan | a name with a slash              | plan says refused  | function refused  | C02: a name or number
+as plan | a PR number of three digits      | plan says refused  | function refused  | C02: a name or number
+as plan | a card id (ends in a date)       | plan says refused  | function refused  | C02: a name or number
+as plan | Arabic                           | plan says refused  | function refused  | C02: not English
+as plan | an em dash                       | plan says refused  | function refused  | C02: not English
+as plan | a curly quote                    | plan says refused  | function refused  | C02: not English
+as plan | seven words                      | plan says refused  | function refused  | C02: not 8 to 30 words
+as plan | thirty-one words                 | plan says refused  | function refused  | C02: not 8 to 30 words
+as plan | two causes for one case          | plan says refused  | function refused  | C03: two causes
+as plan | fifteen causes                   | plan says refused  | function refused  | 15 causes, 16 are needed
+as plan | a leading space before C02       | plan says refused  | function refused  | 15 causes, 16 are needed
+as plan | a bullet before C02              | plan says refused  | function refused  | 15 causes, 16 are needed
+as plan | bold C02                         | plan says refused  | function refused  | 15 causes, 16 are needed
+DIFFERS | names cases.json                 | plan says refused  | function accepted | C02='a check passes because the thing it was meant to catch never ran in cases.json'
+DIFFERS | names key.json                   | plan says refused  | function accepted | C02='a check passes because the thing it was meant to catch never ran in key.json'
+DIFFERS | names PLAN.md                    | plan says refused  | function accepted | C02='a check passes because the thing it was meant to catch never ran in PLAN.md'
+DIFFERS | names cases.md                   | plan says refused  | function accepted | C02='a check passes because the thing it was meant to catch never ran in cases.md'
+DIFFERS | names causes.txt                 | plan says refused  | function accepted | C02='a check passes because the thing it was meant to catch never ran in causes.txt'
+DIFFERS | C02 wrapped onto a second line   | plan says refused  | function accepted | C02='one two three four five six seven eight'
+
+DIFFERS 6 of 23: ['names cases.json', 'names key.json', 'names PLAN.md', 'names cases.md', 'names causes.txt', 'C02 wrapped onto a second line']
