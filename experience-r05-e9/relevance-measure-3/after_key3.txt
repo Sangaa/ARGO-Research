@@ -17,11 +17,7 @@ RELEVANT CARDS (window = first 5)
   Q15-D N2  rank  4, NOT eligible, the engine chose nothing
   Q16-B N1  rank  6, NOT eligible, the engine chose another card
 REPLAY ON THESE 16 (route A needs RELEVANT in 5)
-  the 27 eligible, window 5 (today)                            RELEVANT=3 PARTIAL=3 NOT_RELEVANT=4 not read=0 passed over=1 nothing=5
-                                                               RELEVANT in Q02 Q03 Q09
-  the 27 eligible, no window                                   RELEVANT=3 PARTIAL=5 NOT_RELEVANT=6 not read=0 passed over=2 nothing=0
-                                                               RELEVANT in Q02 Q03 Q09
-  27 + the RELEVANT not-eligible cards (hindsight), window 5   RELEVANT=3 PARTIAL=6 NOT_RELEVANT=4 not read=0 passed over=2 nothing=1
-                                                               RELEVANT in Q03 Q14 Q15
-  every card eligible, window 5                                RELEVANT=2 PARTIAL=3 NOT_RELEVANT=2 not read=0 passed over=9 nothing=0
-                                                               RELEVANT in Q03 Q14
+  the 27 eligible, window 5 (today)                            RELEVANT=3 PARTIAL=3 NOT_RELEVANT=4 not read=0 nothing=6
+  the 27 eligible, no window                                   RELEVANT=3 PARTIAL=6 NOT_RELEVANT=7 not read=0 nothing=0
+  27 + the RELEVANT not-eligible cards (hindsight), window 5   RELEVANT=4 PARTIAL=6 NOT_RELEVANT=4 not read=0 nothing=2
+  every card eligible, window 5                                RELEVANT=4 PARTIAL=8 NOT_RELEVANT=3 not read=0 nothing=1
