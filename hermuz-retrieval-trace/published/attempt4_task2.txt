@@ -1,0 +1,25 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.
+
+-- search 1: 'a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.'
+   1. need -> question: kept ['carries', 'disappears', 'done', 'ledger', 'outcome', 'reconcile_reported_completion', 'reported', 'status', 'violating', 'violation'] | dropped 0 | added []
+   2. function words dropped: ['a', 'also', 'as', 'from', 'is', 'that', 'the']
+      expansion: carries, disappears, done, ledger, outcome, reconcile_reported_completion, reported, status, violating, violation
+   3.   7  unactivated-learning-program-is-not-outcome-evidence-20261128
+          = outcome:3[title/body] + reported:1[body] + status:3[mech]
+   4.     NOT_ELIGIBLE
+   3.   6  a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218
+          = reported:5[mech/title] + status:1[body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+          = carries:1[body] + reported:1[body] + status:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221
+          = reported:3[title/body] + status:3[mech]
+   4.     SELECTED
+   3.   5  a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222
+          = outcome:4[mech/body] + status:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)

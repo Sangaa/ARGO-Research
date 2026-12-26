@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Validator for hermuz-retrieval-trace/trace.py (HERMUZ). Runs in CI with nothing outside this repository.
+
+SEAT_ID=HERMUZ, EXECUTOR=Claude Opus (Claude Code cloud, scheduled cycle).
+
+The search code is the real Library search.py the published receipts executed (blob 6aa4603c, kept in
+experience-r05/witness). The cards are made up for this file. The receipt is written from that real search's
+output, in the shape the engine writes. The published receipts themselves need the Library history, so their six
+traces are kept as probes in hermuz-retrieval-trace/published/ and re-run by hand (README).
+
+Arms: one clean receipt TRACES; each tamper REFUSES with its own tag. Mutants: each parity guard is removed by ast,
+one at a time, the mutation is confirmed to have changed the source, and the tamper that guard exists for must then
+pass -- so every guard is shown to be the thing that stops it.
+"""
+import ast, copy, contextlib, hashlib, io, json, shutil, tempfile, types, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOL = ROOT / "hermuz-retrieval-trace" / "trace.py"
+SEARCH = ROOT / "experience-r05" / "witness" / "thoth_full_search_witness" / "tools" / "search.py"
+
+CARDS = {
+    "hz-a-20261226": (["guard", "test", "coverage"], "a guard needs a test"),
+    "hz-b-20261226": (["guard", "mutant"], "a mutant survives"),
+    "hz-c-20261226": (["coverage"], "coverage alone"),
+    "hz-d-20261226": (["test"], "unrelated title"),
+}
+STATUS = {"hz-a-20261226": "SOURCE_ONLY", "hz-b-20261226": "VERIFIED_BOUNDED",
+          "hz-c-20261226": "VERIFIED_BOUNDED", "hz-d-20261226": "VERIFIED_BOUNDED"}
+QUERY = "guard test coverage mutant"
+
+
+def load(source):
+    m = types.ModuleType("trace_under_test")
+    m.__file__ = str(TOOL)
+    exec(compile(source, str(TOOL), "exec"), m.__dict__)
+    return m
+
+
+def run(module, receipt, library):
+    p = Path(tempfile.mkdtemp()) / "r.json"
+    p.write_text(json.dumps(receipt))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = module.main(["--receipt", str(p), "--library", str(library)])
+    shutil.rmtree(p.parent)
+    return code, out.getvalue()
+
+
+class Fixture(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        lib = cls.tmp / "lib"
+        (lib / "tools").mkdir(parents=True)
+        (lib / "cards").mkdir()
+        raw_search = SEARCH.read_bytes()
+        (lib / "tools" / "search.py").write_bytes(raw_search)
+        manifest = {}
+        for cid, (mech, title) in CARDS.items():
+            card = {"id": cid, "status": STATUS[cid], "mechanisms": mech, "title": title,
+                    "problem": "x", "failure": "x", "correction": "x", "transfer": "x"}
+            raw = json.dumps(card).encode()
+            (lib / "cards" / (cid + ".json")).write_bytes(raw)
+            manifest["cards/%s.json" % cid] = {"git_blob": hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(),
+                                               "sha256": hashlib.sha256(raw).hexdigest()}
+        cls.lib = lib
+        tool = load(TOOL.read_bytes())
+        search = types.ModuleType("s"); search.__file__ = str(lib / "tools" / "search.py"); exec(compile(raw_search, "s", "exec"), search.__dict__)
+        layers = sorted(search.DEFAULT_LAYERS)
+        rows = search.search(QUERY, root=lib, limit=5, layers=layers, with_concepts=True)
+        considered = []
+        for score, card, matched in rows:
+            n = 2 if len(matched) >= 2 else 1
+            considered.append({"id": card["id"], "score": score, "status": card["status"],
+                               "matched_query_words": sorted(matched)[:n],
+                               "match_strength": "MULTI_TOKEN" if n >= 2 else "WEAK_MATCH"})
+        selected = next(c["id"] for c in considered if c["status"] == "VERIFIED_BOUNDED" and c["match_strength"] == "MULTI_TOKEN")
+        cls.receipt = {"source_blob": tool.git_blob(raw_search), "executed_sha256": hashlib.sha256(raw_search).hexdigest(),
+                       "corpus_manifest": manifest, "corpus_manifest_sha256": "fixture", "query": QUERY,
+                       "options": {"layers": layers}, "results": [], "selected": None, "requested_id": None,
+                       "selection": {"mode": "AUTO", "selected_id": selected, "considered": considered}}
+        cls.source = TOOL.read_text()
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    # each tamper, and the tag the tool must refuse it with
+    def tampers(self):
+        r = self.receipt
+        def score(x): x["selection"]["considered"][0]["score"] += 1
+        def order(x):
+            c = x["selection"]["considered"]; c[0], c[1] = c[1], c[0]
+        def select(x): x["selection"]["selected_id"] = x["selection"]["considered"][-1]["id"]
+        def strength(x):
+            c = x["selection"]["considered"][0]
+            c["match_strength"] = "WEAK_MATCH" if c["match_strength"] == "MULTI_TOKEN" else "MULTI_TOKEN"
+        def search_sha(x): x["executed_sha256"] = "0" * 64
+        def card_sha(x): next(iter(x["corpus_manifest"].values()))["sha256"] = "0" * 64
+        return {"SCORE_PARITY": score, "ORDER_PARITY": order, "SELECTION_PARITY": select,
+                "STRENGTH_PARITY": strength, "SEARCH_SHA256_MISMATCH": search_sha, "CARD_SHA256_MISMATCH": card_sha}
+
+    def tampered(self, fn):
+        x = copy.deepcopy(self.receipt); fn(x); return x
+
+    def test_fixture_is_not_degenerate(self):
+        c = self.receipt["selection"]["considered"]
+        self.assertGreaterEqual(len(c), 3)
+        self.assertNotEqual(c[0]["score"], c[1]["score"], "the order tamper needs two different scores")
+        self.assertNotEqual(c[0]["id"], self.receipt["selection"]["selected_id"], "a not-eligible card must sit above the selected one")
+
+    def test_clean_receipt_traces_and_splits_every_score(self):
+        code, out = run(load(self.source), self.receipt, self.lib)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT=TRACED", out)
+        self.assertIn("NOT_ELIGIBLE", out)
+        self.assertIn("SELECTED", out)
+        t = load(self.source).trace(self.receipt, self.lib)
+        for row in t["searches"][0]["rows"]:
+            self.assertEqual(sum(p for _, p, _ in row["parts"]), row["score"], row["id"])
+
+    def test_each_tamper_is_refused_with_its_own_tag(self):
+        for tag, fn in self.tampers().items():
+            code, out = run(load(self.source), self.tampered(fn), self.lib)
+            self.assertEqual(code, 3, (tag, out))
+            self.assertIn("RESULT=REFUSED " + tag, out)
+
+    def test_broken_split_is_refused(self):
+        bad = self.source.replace('points = 3 * ("mech" in where)', 'points = 2 * ("mech" in where)', 1)
+        self.assertNotEqual(bad, self.source, "the weight mutation did not apply")
+        code, out = run(load(bad), self.receipt, self.lib)
+        self.assertEqual(code, 3, out)
+        self.assertIn("DECOMPOSITION_PARITY", out)
+
+    def test_each_guard_is_what_stops_its_tamper(self):
+        arms = dict(self.tampers())
+        arms["DECOMPOSITION_PARITY"] = None
+        tree = ast.parse(self.source)
+        found = set()
+        for tag, fn in arms.items():
+            class Drop(ast.NodeTransformer):
+                hits = 0
+                def visit_If(self, node):
+                    self.generic_visit(node)
+                    body = node.body[0] if len(node.body) == 1 else None
+                    if isinstance(body, ast.Raise) and tag in ast.unparse(body):
+                        Drop.hits += 1
+                        return ast.Pass()
+                    return node
+            mutant = ast.unparse(ast.fix_missing_locations(Drop().visit(copy.deepcopy(tree))))
+            self.assertEqual(Drop.hits, 1, "guard %s must be one if-raise, found %d" % (tag, Drop.hits))
+            self.assertNotEqual(mutant, ast.unparse(tree), tag)
+            found.add(tag)
+            if fn is None:   # the split guard: break the split too, the mutant must now pass it
+                mutant = mutant.replace("points = 3 * ('mech' in where)", "points = 2 * ('mech' in where)", 1)
+                self.assertIn("points = 2 * ('mech' in where)", mutant)
+                receipt = self.receipt
+            else:
+                receipt = self.tampered(fn)
+            code, out = run(load(mutant), receipt, self.lib)
+            self.assertNotIn("RESULT=REFUSED " + tag, out, tag)
+        self.assertEqual(found, set(arms))
+
+
+if __name__ == "__main__":
+    unittest.main()

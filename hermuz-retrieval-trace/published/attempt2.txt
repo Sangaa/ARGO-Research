@@ -1,0 +1,26 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus c324c52f3cc550c1bfe3d4f68f35613a6d022a15d1bd0254f5d948c9453429ad
+need: status row update after four test cases stop a merge witness from a false tree match
+
+-- search 1: 'status row update after four test cases stop a merge witness from a false tree match'
+   1. need -> question: kept ['after', 'cases', 'false', 'four', 'match', 'merge', 'row', 'status', 'stop', 'test', 'tree', 'update', 'witness'] | dropped 0 | added []
+   2. function words dropped: ['a', 'from']
+      expansion: after, cases, false, four, match, merge, row, status, stop, test, tree, update, witness
+      named-card run: the caller asked for nonzero-exit-is-not-assertion-failure-20261215 -- it is not in the window
+   3.  17  a-merged-prs-api-base-is-not-the-merge-first-parent-20261221
+          = after:1[body] + merge:6[mech/title/body] + test:1[body] + tree:4[mech/body] + update:1[body] + witness:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  15  a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218
+          = after:1[body] + match:3[mech] + merge:4[mech/body] + test:6[mech/title/body] + tree:1[body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  15  historical-merge-witness-is-not-current-effect-20261216
+          = after:1[body] + merge:6[mech/title/body] + tree:4[mech/body] + witness:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  12  a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221
+          = false:4[mech/body] + four:1[body] + row:3[title/body] + test:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  11  mergeability-snapshot-is-not-merge-refusal-20261215
+          = after:1[body] + false:4[mech/body] + merge:6[mech/title/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
