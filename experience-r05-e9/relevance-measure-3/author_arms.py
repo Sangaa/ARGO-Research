@@ -50,6 +50,9 @@ arms = {
     "the known cards change the route": ('"NOT_RELEVANT" if l in same else w', '"NOT_RELEVANT" if l in same or l in known else w'),
     "the command forgets the known cards": (', read_marks(reading)[1]["KNEW_CARD"])', ")"),
     "the packet leaves the second mark out": ("write `KNEW_CARD` in the same place", "say so"),
+    "the packet leaves the PR open to the reader": ("open the finding's PR or its thread, `key.json`", "open `key.json`"),
+    "the packet is silent on a mark said in words": ("words in a reason, in any language, are not a mark. ", ""),
+    "the scale asks about a repair the packet does not show": ("and the repair it calls for are", "and its repair are"),
     "only the first packet is left out": ('EARLIER_KEYS = ("relevance-measure", "relevance-measure-2")', 'EARLIER_KEYS = ("relevance-measure",)'),
     "distinct counts places": ('len({c["id"] for l, c in pool(k)', 'len({l for l, c in pool(k)'),
 }

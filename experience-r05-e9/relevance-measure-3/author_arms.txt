@@ -27,8 +27,8 @@ a passed-over choice counts | exit 1 | ['passed over, and the choice does not co
 the choice need not come first | exit 1 | ['a choice that is not the first eligible stops  got False want "the eng'] []
 the gate counts every choice | exit 1 | ['five may go on, four may not  got (True, True) want (True, False)', 'the gate says the most s can be, not how often a card was chosen  got '] []
 the gate asks for six | exit 1 | ['five may go on, four may not  got (False, False) want (True, False)', "gate at 5 and at 4  got ('STOP__A_UNREACHABLE', 'STOP__A_UNREACHABLE')"] []
-build ignores the gate | exit 1 | ["build after a STOP  got ('packet blob 41b0864a48a9d1ef31d8ac4c25e9', T"] []
-build needs no acceptance | exit 1 | ["build without an acceptance  got ('packet blob 41b0864a48a9d1ef31d8ac4"] []
+build ignores the gate | exit 1 | ["build after a STOP  got ('packet blob 2fe696955c908b4c1ad55d916c98', T"] []
+build needs no acceptance | exit 1 | ["build without an acceptance  got ('packet blob 2fe696955c908b4c1ad55d9"] []
 the packet shows the cause | exit 1 | ['the packet shows the finding and the scale, not the cause, a kind or a'] []
 the scale is left out | exit 1 | ['the packet shows the finding and the scale, not the cause, a kind or a'] []
 the scale differs from the plan | exit 1 | ['the plan carries the same scale  got False want True'] []
@@ -42,6 +42,9 @@ the known cards still count | exit 1 | ["without the known cards: a line beside,
 the known cards change the route | exit 1 | ["without the known cards: a line beside, not the route  got (3, {'s': 3", 'the score command reads the known cards from the words  got (4, 1, 4) '] []
 the command forgets the known cards | exit 1 | ['the score command reads the known cards from the words  got (5, 0, 5) '] []
 the packet leaves the second mark out | exit 1 | ['the packet explains both marks  got [True, False] want [True, True]'] []
+the packet leaves the PR open to the reader | exit 1 | ["the packet closes the finding's PR and thread to the reader  got False"] []
+the packet is silent on a mark said in words | exit 1 | ['the packet says that words in a reason are not a mark  got False want '] []
+the scale asks about a repair the packet does not show | exit 1 | ['the scale asks about the repair the finding calls for, not one the pac', 'the plan carries the same scale  got False want True'] []
 only the first packet is left out | exit 1 | ['both earlier keys are read  got False want True'] []
 distinct counts places | exit 1 | ["s, e and the route  got (5, 6, ['A_SAME_RULE'], {'s': 5, 'e': 6, 'n': "] []
-AS EXPECTED: the control is green and 45 edits each fail by a named check
+AS EXPECTED: the control is green and 48 edits each fail by a named check

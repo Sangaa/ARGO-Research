@@ -97,6 +97,9 @@ text, key = X.packet(E, [CASE], {1: "THE-CAUSE"}, [X.picks(E, CASE, "q")])
 check("the packet shows the finding and the scale, not the cause, a kind or an id", ("```\nf\n```" in text, all(s in text for s in X.SCALE), "THE-CAUSE" in text, '"kind"' in text, "CONFIRMED" in text),
       (True, True, False, False, False))
 check("the packet explains both marks", [m in text for m in X.MARKS], [True, True])
+check("the packet closes the finding's PR and thread to the reader", "do not open the finding's PR or its thread" in text, True)
+check("the packet says that words in a reason are not a mark", "words in a reason, in any language, are not a mark" in text, True)
+check("the scale asks about the repair the finding calls for, not one the packet does not show", ("the repair it calls for" in X.SCALE[0], "and its repair are" in X.SCALE[0]), (True, False))
 check("the key holds every card", sorted(c["kind"] for c in key[0]["cards"].values()), ["E1", "E2", "N1", "N2"])
 check("the plan carries the same scale", all(s in (X.HERE / "PLAN.md").read_text("utf-8") for s in X.SCALE), True)
 

@@ -29,8 +29,8 @@ MARKS = {"SAME_INCIDENT": r"same[\W_]*incident", "KNEW_CARD": r"knew[\W_]*card"}
 EARLIER_KEYS = ("relevance-measure", "relevance-measure-2")
 READER_RE = re.compile(r"\bWASL\b|وَ?صْ?ل(?=\W)")
 SCALE = (
-    "- `RELEVANT`: the card names a mechanism that this finding and its repair are consistent with, by which the fault arises or its repair "
-    "goes wrong again, so that it changes how the fixer checks or writes the repair, beyond what the finding already says. Being about the "
+    "- `RELEVANT`: the card names a mechanism that this finding and the repair it calls for are consistent with, by which the fault arises or "
+    "its repair goes wrong again, so that it changes how the fixer checks or writes the repair, beyond what the finding already says. Being about the "
     "same tool or subject is not enough.",
     "- `PARTIAL`: it touches such a mechanism without naming it, or it is about the finding's subject and would change a word of the repair.",
     "- `NOT_RELEVANT`: neither.")
@@ -129,7 +129,8 @@ def packet(engine, sample, causes, got):
              "Each question is a review finding, word for word, written before its repair. One word for every card, with the meanings below. One "
              "line for each, like `Q01-A PARTIAL`, plus a short reason. If a card tells the story of this very finding, write `SAME_INCIDENT` before "
              "the word, like `Q01-A SAME_INCIDENT RELEVANT`. If you knew a card before this packet, write `KNEW_CARD` in the same place and still "
-             "give your word. Use the two marks nowhere else in your comment: anywhere else they are refused. Please do not open `key.json`, `PLAN.md` or `causes.txt`, run "
+             "give your word. Use the two marks nowhere else in your comment: anywhere else they are refused. A mark counts only in these English letters and in that place; "
+             "words in a reason, in any language, are not a mark. Please do not open the finding's PR or its thread, `key.json`, `PLAN.md` or `causes.txt`, run "
              "`measure3.py` or look a card up before all the words are posted.", "", *SCALE, ""]
     for i, (case, p) in enumerate(zip(sample, got), 1):
         cards = [("E%d" % j, c) for j, c in enumerate(p["eligible"], 1)] + [("N%d" % j, c) for j, c in enumerate(p["other"], 1)]
