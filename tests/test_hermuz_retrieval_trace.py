@@ -12,7 +12,7 @@ Arms: one clean receipt TRACES; each tamper REFUSES with its own tag. Mutants: e
 time, the mutation is confirmed to have changed the source, and the tamper that guard exists for must then TRACE
 (exit 0) -- so no neighbouring guard catches it instead (Codex on #917 found SCORE_PARITY shadowed by the split guard).
 """
-import ast, copy, contextlib, hashlib, io, json, shutil, tempfile, types, unittest
+import ast, copy, contextlib, hashlib, io, json, shutil, tempfile, types, unittest, uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,8 +24,11 @@ CARDS = {
     "hz-b-20261226": (["guard", "mutant"], "a mutant survives"),
     "hz-c-20261226": (["coverage"], "coverage alone"),
     "hz-d-20261226": (["test"], "unrelated title"),
+    # matches no query word, so it is never in a window: the path tamper moves THIS card, and nothing but the
+    # path guard reads its path (ARGO's arm on #918 8102481318: "a card not in the window")
+    "hz-e-20261226": (["nothing"], "outside every window"),
 }
-STATUS = {"hz-a-20261226": "SOURCE_ONLY", "hz-b-20261226": "VERIFIED_BOUNDED",
+STATUS = {"hz-e-20261226": "VERIFIED_BOUNDED", "hz-a-20261226": "SOURCE_ONLY", "hz-b-20261226": "VERIFIED_BOUNDED",
           "hz-c-20261226": "VERIFIED_BOUNDED", "hz-d-20261226": "VERIFIED_BOUNDED"}
 QUERY = "guard test coverage mutant"
 
@@ -65,6 +68,10 @@ class Fixture(unittest.TestCase):
             manifest["cards/%s.json" % cid] = {"git_blob": hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(),
                                                "sha256": hashlib.sha256(raw).hexdigest()}
         cls.lib = lib
+        # the escape target: read from lib/cards/../../<name> (= cls.tmp/<name>), written by an unguarded tool to
+        # <temp root>/cards/../../<name> (= the system temp dir/<name>), outside its own temporary directory
+        cls.escape = "hz-escape-%s.json" % uuid.uuid4().hex
+        (cls.tmp / cls.escape).write_bytes((lib / "cards" / "hz-e-20261226.json").read_bytes())
         tool = load(TOOL.read_bytes())
         search = types.ModuleType("s"); search.__file__ = str(lib / "tools" / "search.py"); exec(compile(raw_search, "s", "exec"), search.__dict__)
         layers = sorted(search.DEFAULT_LAYERS)
@@ -110,11 +117,14 @@ class Fixture(unittest.TestCase):
             next(iter(x["corpus_manifest"].values()))["sha256"] = "0" * 64; reseal(x)
         def corpus_digest(x): x["corpus_manifest_sha256"] = "0" * 64
         def steps(x): x["ask_look"]["searched"] = []
+        def card_path(x):
+            m = x["corpus_manifest"]; m["cards/../../" + self.escape] = m.pop("cards/hz-e-20261226.json"); reseal(x)
         r, a = self.receipt, self.asklook
         return {"SCORE_PARITY": (r, score), "ORDER_PARITY": (r, order), "SELECTION_PARITY": (r, select),
                 "STRENGTH_PARITY": (r, strength), "MATCHED_WORDS_PARITY": (r, words),
                 "SEARCH_SHA256_MISMATCH": (r, search_sha), "CARD_SHA256_MISMATCH": (r, card_sha),
-                "CORPUS_DIGEST_MISMATCH": (r, corpus_digest), "STEPS_LENGTH_MISMATCH": (a, steps)}
+                "CORPUS_DIGEST_MISMATCH": (r, corpus_digest), "STEPS_LENGTH_MISMATCH": (a, steps),
+                "CARD_PATH_OUTSIDE_CARDS": (r, card_path)}
 
     def tampered(self, arm):
         base, fn = arm
@@ -144,6 +154,28 @@ class Fixture(unittest.TestCase):
             code, out = run(load(self.source), self.tampered(arm), self.lib)
             self.assertEqual(code, 3, (tag, out))
             self.assertIn("RESULT=REFUSED " + tag, out)
+
+    def test_every_bad_card_path_is_refused_and_nothing_is_written(self):
+        outside = Path(tempfile.gettempdir()) / self.escape
+        bad = [str(self.tmp / self.escape), "cards/../../" + self.escape, "cards/sub/hz-e-20261226.json",
+               "cards/./hz-e-20261226.json", "cards//hz-e-20261226.json", "cards\\hz-e-20261226.json",
+               "cards/..", "cards", "other/hz-e-20261226.json"]
+        tool = load(self.source)
+        for rel in bad:
+            x = copy.deepcopy(self.receipt); m = x["corpus_manifest"]
+            m[rel] = m.pop("cards/hz-e-20261226.json"); x["corpus_manifest_sha256"] = tool.manifest_digest(m)
+            code, out = run(tool, x, self.lib)
+            self.assertEqual(code, 3, (rel, out))
+            self.assertIn("RESULT=REFUSED CARD_PATH_OUTSIDE_CARDS", out, rel)
+            self.assertFalse(outside.exists(), rel)
+
+    def test_every_published_receipt_path_is_accepted(self):
+        # the rule must not refuse the house's real receipts: every manifest path in the repository passes it
+        tool, seen = load(self.source), 0
+        for p in sorted(ROOT.glob("experience-r05-e9/**/receipt.json")):
+            for rel in json.loads(p.read_text())["corpus_manifest"]:
+                self.assertTrue(tool.card_path_ok(rel), (p, rel)); seen += 1
+        self.assertGreaterEqual(seen, 7, "the published receipts were not found")
 
     def test_broken_split_is_refused(self):
         bad = self.source.replace('points = 3 * ("mech" in where)', 'points = 2 * ("mech" in where)', 1)
@@ -177,10 +209,14 @@ class Fixture(unittest.TestCase):
                 receipt = self.receipt
             else:
                 receipt = self.tampered(arm)
+            outside = Path(tempfile.gettempdir()) / self.escape
             code, out = run(load(mutant), receipt, self.lib)
             # the guard alone stopped it: without the guard the same input must TRACE, not be refused by a neighbour
             self.assertEqual(code, 0, (tag, out[:300]))
             self.assertIn("RESULT=TRACED", out, tag)
+            if tag == "CARD_PATH_OUTSIDE_CARDS":   # the harm itself, looked for on disk: the exit code says 0
+                self.assertTrue(outside.is_file(), "the unguarded tool should have written outside its temp dir")
+                outside.unlink()
         self.assertEqual(found, set(arms))
 
 
