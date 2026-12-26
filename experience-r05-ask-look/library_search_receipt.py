@@ -160,19 +160,35 @@ def _codes():
         raise ValueError("CODES must map cards of the corpus to lists of #codes")
     return CODES
 
-def _question(steps, route, question, code):
-    """The checked question. Refuses a long sentence, an unknown code, and a question already asked."""
+def _module(source):
+    """The Library's search module, executed from verified bytes."""
+    raw = (source / "tools/search.py").read_bytes()
+    if git_blob(raw) != BLOB:
+        raise ValueError("search source blob mismatch")
+    module = types.ModuleType("exact_library_search")
+    module.__file__ = str(source / "tools/search.py")
+    exec(compile(raw, module.__file__, "exec"), module.__dict__)
+    return module, raw
+
+def _question(steps, route, question, code, source):
+    """The checked question. Refuses a long sentence, an unknown code, and a question already asked.
+
+    Words are read as the search reads them (Codex on #904): a comma, a function word or another order is not another
+    question, and a function word is not one of the two words a question needs."""
+    module, _ = _module(source)
+    def carry(q):
+        layers = [l for l in module.DEFAULT_LAYERS if l not in ("article", "alias")]
+        return frozenset(module.content(module.tokens(q, layers), layers))
     if route not in ROUTES:
         raise ValueError("route must be one of " + "/".join(ROUTES))
     words = _text("question", question).split()
-    if not QUESTION_WORDS[0] <= len(words) <= QUESTION_WORDS[1]:
-        raise ValueError("a question has %d to %d words, this one has %d" % (*QUESTION_WORDS, len(words)))
+    if len(carry(" ".join(words))) < QUESTION_WORDS[0] or len(words) > QUESTION_WORDS[1]:
+        raise ValueError("a question has %d to %d words, function words not counted in the %d" % (*QUESTION_WORDS, QUESTION_WORDS[0]))
     if (route == "code") != (code is not None):
         raise ValueError("a code question names its code, a words question names none")
     if route == "code" and not any(code in cs for cs in _codes().values()):
         raise ValueError("no card carries the code %r" % (code,))
-    same = lambda q, c: (frozenset(q.casefold().split()), c)
-    if same(" ".join(words), code) in [same(s["question"], s["code"]) for s in steps]:
+    if (carry(" ".join(words)), code) in [(carry(s["question"]), s["code"]) for s in steps]:
         raise ValueError("this question was already asked: change the words or the code")
     return " ".join(words)
 
@@ -189,7 +205,7 @@ def ask(trail, route, question, code=None, why="", source=SOURCE):
         raise ValueError("look at the last card before asking again")
     if len(steps) >= MAX_ASKS:
         raise ValueError("%d questions were asked, that is the most" % MAX_ASKS)
-    step = {"route": route, "question": _question(steps, route, question, code), "code": code,
+    step = {"route": route, "question": _question(steps, route, question, code, source), "code": code,
             "why": _text("why", why), "card": None, "look": None, "reason": None}
     step["card"] = _one(steps, step, source)["selection"]["selected_id"]
     steps.append(step)
@@ -254,12 +270,7 @@ def _coded(probe, cards, code, ids):
 def _search(query, requested, source, turned_down=frozenset(), code=None):
     """Execute verified bytes, not a caller label or import cache. Private corpus."""
     ids = eligible_ids()  # refused before any search: a bad set must not produce a receipt
-    raw = (source / "tools/search.py").read_bytes()
-    if git_blob(raw) != BLOB:
-        raise ValueError("search source blob mismatch")
-    module = types.ModuleType("exact_library_search")
-    module.__file__ = str(source / "tools/search.py")
-    exec(compile(raw, module.__file__, "exec"), module.__dict__)
+    module, raw = _module(source)
     manifest, cards = {}, {}
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -358,7 +369,7 @@ def _search(query, requested, source, turned_down=frozenset(), code=None):
             "mode":"AUTO","rule":AUTO_RULE if ids is None else T2_RULE,"selected_id":selected["id"] if selected else None,
             "considered":considered,
             "tied_eligible":sorted(c["id"] for c in considered
-                                   if selected and c["id"] != selected["id"] and c["score"] == selected["score"]
+                                   if selected and c["id"] != selected["id"] and c["id"] not in turned_down and c["score"] == selected["score"]
                                    and is_eligible(c, ids) and (code is not None or c["match_strength"] == "MULTI_TOKEN")),
         }
         if ids is not None:

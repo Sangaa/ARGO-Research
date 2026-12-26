@@ -111,10 +111,10 @@ class EngineSuites(unittest.TestCase):
 
     def test_r05_with_ask_look(self):
         # E9 ask, look, ask again (ARGO; SEMER's decision on Research #130 8089869292): the T2 suites (88) run
-        # unchanged on this engine with TRAIL None, plus its own 23.
+        # unchanged on this engine with TRAIL None, plus its own 24.
         self.check("R05 + receipt delta + auto select + T2 select + ask look",
                    ["experience-r05", "experience-r05-receipt-delta", "experience-r05-auto-select",
-                    "experience-r05-t2-select", "experience-r05-ask-look"], 111, isolated=False)
+                    "experience-r05-t2-select", "experience-r05-ask-look"], 112, isolated=False)
 
     def test_r05_unsupported_refusal(self):
         # E4 successor (HERMUZ #637); its test loads ../experience-r05/runtime.py by path.

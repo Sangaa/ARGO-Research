@@ -17,15 +17,18 @@ arms = {
     "a code needs no #": ('type(c) is str and c.startswith("#")', "type(c) is str"),
     "codes of cards outside the corpus": ("set(CODES) <= set(CARD_BLOBS) and ", ""),
     "any route": ("if route not in ROUTES:", "if False:"),
-    "a question of any length": ("if not QUESTION_WORDS[0] <= len(words) <= QUESTION_WORDS[1]:", "if False:"),
+    "a question of any length": ('if len(carry(" ".join(words))) < QUESTION_WORDS[0] or len(words) > QUESTION_WORDS[1]:', "if False:"),
     "eight words": ("QUESTION_WORDS = (2, 7)", "QUESTION_WORDS = (2, 8)"),
     "six words at most": ("QUESTION_WORDS = (2, 7)", "QUESTION_WORDS = (2, 6)"),
     "one word is enough": ("QUESTION_WORDS = (2, 7)", "QUESTION_WORDS = (1, 7)"),
     "route and code need not agree": ('if (route == "code") != (code is not None):', "if False:"),
     "an unknown code": ('if route == "code" and not any(', 'if False and not any('),
-    "the same question again": ('in [same(s["question"], s["code"]) for s in steps]:', "in []:"),
-    "another order is another question": ("(frozenset(q.casefold().split()), c)", "(tuple(q.casefold().split()), c)"),
-    "a code does not make a new question": ("(frozenset(q.casefold().split()), c)", "frozenset(q.casefold().split())"),
+    "the same question again": ('in [(carry(s["question"]), s["code"]) for s in steps]:', "in []:"),
+    "another order is another question": ("return frozenset(module.content(module.tokens(q, layers), layers))", "return tuple(q.casefold().split())"),
+    "a comma makes another question": ("return frozenset(module.content(module.tokens(q, layers), layers))", "return frozenset(q.casefold().split())"),
+    "a function word makes another question": ("return frozenset(module.content(module.tokens(q, layers), layers))", "return frozenset(module.tokens(q, layers))"),
+    "a code does not make a new question": ('if (carry(" ".join(words)), code) in [(carry(s["question"]), s["code"]) for s in steps]:', 'if carry(" ".join(words)) in [carry(s["question"]) for s in steps]:'),
+    "a card turned down is a rival in a tie": (' and c["id"] not in turned_down and c["score"]', ' and c["score"]'),
     "a card turned down comes back": ('frozenset(s["card"] for s in steps if s["card"])', "frozenset()"),
     "asking on after a relevant card": ('if steps and steps[-1]["look"] == "RELEVANT":\n        raise', 'if False:\n        raise'),
     "asking without looking": ('if steps and steps[-1]["card"] and steps[-1]["look"] is None:', "if False:"),
@@ -67,7 +70,7 @@ for name, (a, b) in arms.items():
     ran = re.findall(r"^Ran (\d+) tests", p.stderr, re.M)
     named = sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", p.stderr, re.M)))
     print(name, "| exit", p.returncode, "|", named[:3])
-    if ran != ["23"] or (p.returncode, bool(named)) != ((0, False) if name == "control" else (1, True)):
+    if ran != ["24"] or (p.returncode, bool(named)) != ((0, False) if name == "control" else (1, True)):
         wrong.append(name)
 print("UNEXPECTED %d: %s" % (len(wrong), wrong) if wrong else "AS EXPECTED: the control is green and %d edits each fail by a named test" % (len(arms) - 1))
 sys.exit(1 if wrong else 0)

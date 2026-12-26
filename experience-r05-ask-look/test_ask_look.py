@@ -87,7 +87,7 @@ class Asking(Fixture):
 
     def test_questions_that_are_refused(self):
         for name, args, say in (
-                ('one word', ('words', 'zzone'), '2 to 7 words'), ('a sentence', ('words', NEED), '2 to 7 words'),
+                ('one word', ('words', 'zzone'), '2 to 7 words'), ('one word and a function word', ('words', 'the zzone'), '2 to 7 words'), ('a sentence', ('words', NEED), '2 to 7 words'),
                 ('no such route', ('grep', 'zzone zztwo'), 'route must be'), ('a code question without a code', ('code', 'zzone zztwo'), 'names its code'),
                 ('a words question with one', ('words', 'zzone zztwo', '#retrieval'), 'names its code'),
                 ('an unknown code', ('code', 'zzone zztwo', '#nothing'), 'no card carries'), ('no reason why', ('words', 'zzone zztwo', None, ' '), 'why must be')):
@@ -105,6 +105,9 @@ class Asking(Fixture):
         self.ask('words', 'zzone zztwo'); L.look(self.t, 'PARTIAL', 'near')
         with self.assertRaisesRegex(ValueError, 'already asked'):
             self.ask('words', 'ZZtwo  zzone')
+        for q in ('zzone, zztwo.', 'the zzone and zztwo'):  # the search reads both as zzone zztwo (Codex, #904)
+            with self.subTest(q), self.assertRaisesRegex(ValueError, 'already asked'):
+                self.ask('words', q)
         self.ask('code', 'zzone zztwo', '#test-oracle')  # the same words under a code are another question
 
     def test_look_before_asking_again_and_only_once(self):
@@ -147,6 +150,14 @@ class Asking(Fixture):
         self.assertEqual(self.ask('code', 'zzseven zzeight', '#retrieval'), CODED)  # all three score 0: the id decides
         L.look(self.t, 'RELEVANT', 'it says it')
         self.assertEqual(self.receipt()['selection']['tied_eligible'], [ONE])
+
+    def test_a_card_turned_down_is_no_rival_in_a_tie(self):
+        L.CODES = {CODED: ['#retrieval'], ONE: ['#retrieval']}
+        self.ask('code', 'zzseven zzeight', '#retrieval'); L.look(self.t, 'NOT_RELEVANT', 'no')
+        self.assertEqual(self.ask('code', 'zznine zzten', '#retrieval'), ONE)
+        L.look(self.t, 'RELEVANT', 'it says it')
+        r = self.receipt()
+        self.assertEqual((r['selection']['tied_eligible'], r['selected_tied_with']), ([], [CODED]))  # the tie itself is still told
 
 
 class Receipt(Fixture):
