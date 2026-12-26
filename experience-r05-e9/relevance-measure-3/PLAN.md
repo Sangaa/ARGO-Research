@@ -66,7 +66,7 @@ The packet shows the finding word for word, then the cards as before: title, mec
 - **Three changes before the freeze, made after counts only.** (1) The first rule asked git for a later repair inside the same PR and found 2 cases, because most repairs came in a following PR; the seat's answer replaced it. (2) Three findings on E9's own probes and runner were in the first 16 and are now left out by path. The proxy went from 14 chosen and 12 that count to 15 and 12. (3) The mark `SAME_INCIDENT` was added.
 
 ## Checks (author's)
-`test_measure3.py`: PASS on made-up findings, causes, cards and readings. 52 checks. Thirty-seven single edits to `measure3.py` each made it fail by a named check, while the untouched copy passed (`author_arms.txt`). In the first round two edits passed unseen (two cases a PR, and no start of the window), because the made-up rows for them were too old to enter the sample; both checks were rebuilt.
+`test_measure3.py`: PASS on made-up findings, causes, cards and readings. 52 checks. Thirty-seven single edits to `measure3.py` each made it fail by a named check, while the untouched copy passed (`author_arms.txt`). In the first round two edits passed unseen (two cases a PR, and no start of the window), because the made-up rows for them were too old to enter the sample; both checks were rebuilt. `author_arms.py` itself exited 0 whatever its arms did (Codex, #891); now it exits 1 when the control fails, an edit survives, or the test stops without a named check.
 
     gh api "repos/sangaa/argo-research/pulls/comments?sort=created&direction=desc&per_page=100&page=N"      # N = 1..3
     gh api "repos/sangaa/argo-research/pulls?state=closed&sort=created&direction=desc&per_page=100&page=N"   # N = 1..4

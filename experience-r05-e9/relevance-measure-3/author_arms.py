@@ -1,4 +1,5 @@
 """Single-edit arms on measure3.py: each must turn test_measure3.py red by a FAIL line, and the control must stay green.
+Exit 1 if the control fails, an edit survives, or the test stops without a named check (Codex, #891).
 usage: python3 -I -B author_arms.py <throwaway copy of this repo>
 """
 import subprocess, sys
@@ -44,9 +45,15 @@ arms = {
     "only the first packet is left out": ('EARLIER_KEYS = ("relevance-measure", "relevance-measure-2")', 'EARLIER_KEYS = ("relevance-measure",)'),
     "distinct counts places": ('len({c["id"] for l, c in pool(k)', 'len({l for l, c in pool(k)'),
 }
+wrong = []
 for n, (a, b) in arms.items():
     assert n == "control" or src.count(a) == 1, (n, src.count(a))
     f.write_text(src.replace(a, b) if a else src, "utf-8")
     p = subprocess.run([sys.executable, "-I", "-B", str(f.parent / "test_measure3.py")], capture_output=True, text=True)
-    print(n, "| exit", p.returncode, "|", [l[5:75] for l in p.stdout.splitlines() if l.startswith("FAIL ")][:2], p.stderr.strip().splitlines()[-1:])
+    named = [l[5:75] for l in p.stdout.splitlines() if l.startswith("FAIL ") and "  got " in l]
+    print(n, "| exit", p.returncode, "|", named[:2], p.stderr.strip().splitlines()[-1:])
+    if (p.returncode, bool(named)) != ((0, False) if n == "control" else (1, True)) or (n == "control" and p.stdout.splitlines()[-1:] != ["PASS"]):
+        wrong.append(n)
 f.write_text(src, "utf-8")
+print("UNEXPECTED %d: %s" % (len(wrong), wrong) if wrong else "AS EXPECTED: the control is green and %d edits each fail by a named check" % (len(arms) - 1))
+sys.exit(1 if wrong else 0)
