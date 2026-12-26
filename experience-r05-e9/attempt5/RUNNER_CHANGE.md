@@ -12,11 +12,11 @@ SEAT_ID=ARGO · EXECUTOR=Claude Opus 5.6 (Claude Code cloud), interactive · SES
 - **`replay_differs`:** the harness runs the whole retrieval again from the trail and compares receipt, packet and meta. Only the random claim token may differ.
 - **The packet holds every card seen in any window, masked,** and the reader writes a word on each. The runner maps letters to cards. Attempt 4's packets marked eligibility (`attempt4/RESULT.md`).
 - Outcome 4 needs no reading.
-- `earlier_refused` works out each earlier outcome again from its files, instead of reading only its log.
+- `earlier_refused` runs each earlier retrieval again and works out its outcome again, instead of reading only its log (the first part after Codex on #908).
 - `card_texts` reads the cards in one git process and checks each blob: 0.1 s instead of about 12 s for each step.
 
 ## Evidence (`MEASURED`, one machine, CPython 3.13)
-- `test_gate.py`: PASS, 126 checks. `attempt5/author_arms.py`: 36 single edits, each red by a named check, the control green (`author_arms.txt`).
+- `test_gate.py`: PASS, 128 checks. `attempt5/author_arms.py`: 37 single edits, each red by a named check, the control green (`author_arms.txt`).
 - `attempt5/offline_e2e.py`: PASS (`offline_e2e.txt`): the command line, a found card, an honest nothing, the second task, edited receipts, two real SIGKILLs, one PR. Dry openings on the real locked Library; it prints no card. Its control takes the replay out and the edited receipt is then admitted.
 
 ## Known

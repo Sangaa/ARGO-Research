@@ -37,6 +37,7 @@ arms = {
     "the packet shows ids": ('SHOWN = ("title",', 'SHOWN = ("id", "title",'),
     "the packet holds the chosen card first": ('sorted(ids, key=lambda c: sha((QUERY + "\\n" + c).encode("utf-8")))', 'sorted(ids, key=lambda c: c != (receipt.get("selected") or {}).get("id"))'),
     "the log of an earlier task is believed": ("            if again != m[1]:", "            if False:"),
+    "an earlier retrieval is not run again": ("            differs = replay_differs(d, library)\n", '            differs = ""\n'),
     "any refusal opens the next task": ("if m is None or m[1] not in MOVE_ON:", "if m is None:"),
     "a second result is not seen": ("if len(results) == 1 else None", "if results else None"),
     "the earlier task's protocol is not read": ('if "harness: start; task %d; protocol blob %s;" % (n, pb) not in text:', "if False:"),

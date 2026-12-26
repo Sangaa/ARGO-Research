@@ -265,10 +265,15 @@ def refused_run(fn=lambda m, r, a: read(r, a, c="PARTIAL"), task=1, pb=PB, resul
         (d / "admission.json").write_text(json.dumps(a))
     (d / "run.log").write_text("T harness: start; task %d; protocol blob %s; runner blob x\nT RESULT=%s (no branch, no PR): x\n%s" % (task, pb, result, more))
     return d
+replayed = []
+def replay(d, library, says=""):
+    """No Library here: a stand-in that records which task it was asked about. The real one runs in attempt5/offline_e2e.py."""
+    replayed.append(R.TASK_NO); return says
+R.replay_differs = replay
 def opens(*a, **kw):
     d = refused_run(*a, **kw)
     R.use_task(2)
-    why = raises(R.earlier_refused, [d], IDS, "", TEXTS, CODES)
+    why = raises(R.earlier_refused, [d], None, IDS, "", TEXTS, CODES)
     assert R.TASK_NO == 2, "the check must leave the task as it was"
     return why is None
 checks += [
@@ -287,10 +292,13 @@ checks += [
     ("order: another task's run passed as task 1", opens(task=2), False),
     ("order: task 1 run under another protocol", opens(pb="0" * 40), False),
 ]
+checks.append(("order: the earlier retrieval is run again, as its own task", set(replayed), {1}))
+R.replay_differs = lambda d, library: replay(d, library, "receipt.json")
+checks.append(("order: closed when the earlier retrieval cannot be repeated", opens(), False))
 R.use_task(2)
-checks.append(("order: task 2 without task 1", raises(R.earlier_refused, [], IDS, "", TEXTS, CODES) is None, False))
+checks.append(("order: task 2 without task 1", raises(R.earlier_refused, [], None, IDS, "", TEXTS, CODES) is None, False))
 R.use_task(1)
-checks.append(("order: task 1 needs nothing before it", raises(R.earlier_refused, [], IDS, "", TEXTS, CODES) is None, True))
+checks.append(("order: task 1 needs nothing before it", raises(R.earlier_refused, [], None, IDS, "", TEXTS, CODES) is None, True))
 # No --card: no card is named. argparse refuses an unknown option with exit 2.
 p = subprocess.run([sys.executable, "-I", str(HERE / "run_e9.py"), "retrieve", "--work", tempfile.mkdtemp(),
                     "--card", "some-card"], capture_output=True, text=True)

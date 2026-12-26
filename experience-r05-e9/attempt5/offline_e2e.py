@@ -11,6 +11,7 @@ a frozen need, and no card id is printed. The looks are dummies and say nothing 
   believed   a reused receipt with another REASON for a look -> admitted: a seat's own reason cannot be recomputed, only published
   edited_*   a reused receipt edited and every digest made to fit it: a question, a card in the window
                                                             -> OUTCOME 7, "run again from its own trail differs"
+  cut_earlier task 2 after an outcome-4 run whose trail was cut to two questions -> refused
   other_task task 1's trail given to task 2                 -> refused before any search
   unfinished one question and no relevant card              -> retrieve gives no receipt
   no_replay  the control: with the replay taken out of the runner, edited_window is admitted. So it is the replay that refuses it
@@ -158,6 +159,12 @@ def main():
         ret2, p = retrieve(w, 2, talk(w, 2, FIND, "found2"), "ret2"); assert p.returncode == 0, p.stderr
         res = harness(w, "task2", 2, ret2, "RELEVANT", earlier=[w[0] / "nothing"])
         verdict("task2", res[0] == 0 and "RESULT=ONE_EFFECT" in res[1] and A4.row_added(w[0], res[3]) == [Real.TASKS[2]["row"]], tell(res))
+        def two_only(r):  # an honest nothing cut down to two questions, with everything else made to fit
+            r["ask_look"]["trail"]["steps"] = r["ask_look"]["trail"]["steps"][:2]; r["ask_look"].update(asked=2, searched=r["ask_look"]["searched"][:2])
+        short = edited(ret, w[0] / "two_only", two_only)
+        shutil.copyfile(w[0] / "nothing/run.log", short / "run.log")
+        res = harness(w, "cut_earlier", 2, ret2, "RELEVANT", earlier=[short])
+        verdict("cut_earlier", res[0] == 1 and "task 1: its retrieval run again from its own trail differs" in res[1] and "not finished: 2 of 4" in res[1])
         q = retrieve(w, 2, w[0] / "none.json", "other")[1]
         verdict("other_task", q.returncode != 0 and "another task or protocol" in q.stderr)
         q = retrieve(w, 3, talk(w, 3, FIND[:1], "short"), "short_ret")[1]

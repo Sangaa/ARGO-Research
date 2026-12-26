@@ -600,10 +600,11 @@ def interrupted(work, now, stop):
     log(work, "harness: SIGKILL at %s (attempt %s), reaped, exit %s" % (stop, marker.read_text(), rc))
     return rc
 
-def earlier_refused(earlier, ids, ids_why, texts, codes):
+def earlier_refused(earlier, library, ids, ids_why, texts, codes):
     """Order (PROTOCOL_ATTEMPT5.md): task n runs only after each task before it was refused under this protocol with an
     outcome that moves on (4, 5 or 6), never after a stop (1, 7), a wait, or a run that ended any other way.
-    `earlier` holds the harness work dirs of tasks 1..n-1, in order. Their outcome is worked out again, not only read."""
+    `earlier` holds the harness work dirs of tasks 1..n-1, in order. Their retrieval is run again and their
+    outcome worked out again, as for this task: a trail of two questions must not open the next task (Codex on #908)."""
     now = TASK_NO
     if len(earlier) != now - 1:
         raise SystemExit("task %d needs --earlier for each of the %d tasks before it" % (now, now - 1))
@@ -618,6 +619,9 @@ def earlier_refused(earlier, ids, ids_why, texts, codes):
             if m is None or m[1] not in MOVE_ON:
                 raise SystemExit("task %d did not end in a refusal that opens the next task: %s: %s" % (n, d, [r[:60] for r in results]))
             use_task(n)
+            differs = replay_differs(d, library)
+            if differs:
+                raise SystemExit("task %d: its retrieval run again from its own trail differs: %s: %s" % (n, differs, d))
             again = gate_admits(d, ids, ids_why, texts, codes)[2]
             if again != m[1]:
                 raise SystemExit("task %d: its files give outcome %s, its log says %s: %s" % (n, again, m[1], d))
@@ -631,7 +635,7 @@ def harness(work, library, retrieved, admission=None, earlier=()):
         ids, codes = eligible_ids(texts), card_codes(library, texts)
     except (OSError, ValueError, KeyError, AttributeError, subprocess.CalledProcessError) as e:
         ids_why = "%s: %s" % (type(e).__name__, e)
-    earlier_refused(earlier, ids, ids_why, texts, codes)
+    earlier_refused(earlier, library, ids, ids_why, texts, codes)
     work.mkdir(parents=True, exist_ok=True)
     if any(work.iterdir()):
         raise SystemExit("work dir must be empty")

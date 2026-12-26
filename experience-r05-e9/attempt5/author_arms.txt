@@ -28,6 +28,7 @@ the packet shows review words | exit 1 | ['packet: no id, author, status, verdic
 the packet shows ids | exit 1 | ['packet: no id, author, status, verdict or question']
 the packet holds the chosen card first | exit 1 | ['packet: the same whatever was chosen and looked at']
 the log of an earlier task is believed | exit 1 | ['order: closed when the files say RELEVANT and the log says 5', 'order: closed when the files say 5 and the log says 4']
+an earlier retrieval is not run again | exit 1 | ['order: the earlier retrieval is run again, as its own task', 'order: closed when the earlier retrieval cannot be repeated']
 any refusal opens the next task | exit 1 | ['order: closed after WAIT']
 a second result is not seen | exit 1 | ['order: closed when the log holds a second result']
 the earlier task's protocol is not read | exit 1 | ["order: another task's run passed as task 1", 'order: task 1 run under another protocol']
@@ -35,4 +36,4 @@ the task is left changed | exit 1 | ['ASSERT the task was left changed']
 an ask needs no reason | exit 1 | ['command line: ask without a reason is refused']
 the trail path stays relative | exit 1 | ['relative paths reach every phase as absolute']
 the new layer is not laid | exit 1 | ['engine layout: library_search_receipt.py from experience-r05-ask-look']
-AS EXPECTED: the control is green and 36 edits each fail by a named check
+AS EXPECTED: the control is green and 37 edits each fail by a named check
