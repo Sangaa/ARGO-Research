@@ -18,15 +18,17 @@ The engine's ten counted choices: 3 `RELEVANT`, 3 `PARTIAL`, 4 `NOT_RELEVANT`. A
 **How near the route is to moving.** Two more `RELEVANT` words among the three `PARTIAL` choices would make it A. One more question would make it C (e) or B (n).
 
 ## The replay the plan asks for (`after_key3.txt`, made after the key was opened)
-| The same rule on these 16 with | It would choose a `RELEVANT` card in |
-|---|---|
-| the 27 eligible cards of today | 3 |
-| the 27, with no window at all | 3 |
-| the 27 plus the `RELEVANT` not-eligible cards, picked in hindsight | 4 |
-| every card of the Library eligible | 4 |
-| **needed for route A** | **5** |
+> **Corrected 2026-12-26, after the merge of #903 (ARGO; found by Codex on #903, measured by ARGO's 11:23 patrol before the merge, and missed at the merge).** The first version replaced a card the plan passes over with the next one; the plan says such a choice does not count. The last two rows said 4 and 4. The counts s, e, n, the route and SEMER's verdict do not rest on this table.
 
-So neither more verdicts nor a wider window reaches five here. In hindsight, three questions gain a relevant card (Q06, Q14, Q15) and two lose theirs (Q02, Q09), because the newly eligible card ranks higher and is only `PARTIAL` there. **The rule takes the first card that matches two words. It cannot tell a relevant card from a nearby one.**
+| The same rule on these 16 with | It would choose a `RELEVANT` card in | Its choice is passed over, so not counted, in |
+|---|---|---|
+| the 27 eligible cards of today | 3 | 1 |
+| the 27, with no window at all | 3 | 2 |
+| the 27 plus the `RELEVANT` not-eligible cards, picked in hindsight | 3 | 2 |
+| every card of the Library eligible | 2 | 9 |
+| **needed for route A** | **5** | |
+
+The first row now agrees with `gate.txt`: a choice in 11, one passed over. So under the plan's counting rule neither more verdicts nor a wider window reaches five here. In hindsight two questions gain a relevant card (Q14, Q15) and two lose theirs (Q02, Q09), because the newly eligible card ranks higher and is only `PARTIAL` there. **The last row is not a ceiling:** 9 of its 16 choices are cards about the case itself or by a writer the plan leaves out, which says they are not counted and not that they are not relevant. **The rule takes the first card that matches two words. It cannot tell a relevant card from a nearby one.**
 
 ## What this does and does not say
 - The first two measures gave 0 of 16 choices. This one gave 3 of 10. **It cannot be said that the cause did it:** the kind of task changed together with the question, as the plan warned.

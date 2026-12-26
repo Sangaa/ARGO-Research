@@ -46,8 +46,9 @@ def main():
                    or re.search(r"\b(%s|%s)\b" % (X.WRITER, X.READER), str(json.loads(text[c]).get("author"))) or X.READER_RE.search(M.shown(eng.texts[c]))}
             word = {c["id"]: words[l] for l, c in q["cards"].items()}
             for name, ids, lim in plans:
-                got = next((c for c in strong if rank[c] <= lim and c in ids and c not in out), None)
-                tally[name].append("nothing" if got is None else word.get(got, "not read"))
+                # PLAN.md line 15: a choice of a card the plan passes over does not count. It is not replaced by the next card.
+                got = next((c for c in strong if rank[c] <= lim and c in ids), None)
+                tally[name].append("nothing" if got is None else "passed over" if got in out else word.get(got, "not read"))
             for l, c in q["cards"].items():
                 if words[l] == "RELEVANT":
                     print("  %s %-3s rank %2d, %s, %s" % (l, c["kind"], rank[c["id"]], "eligible" if c["id"] in eng.ids else "NOT eligible",
@@ -55,7 +56,8 @@ def main():
     print("REPLAY ON THESE 16 (route A needs RELEVANT in %d)" % M.NEED)
     for name, _, _ in plans:
         n = Counter(tally[name])
-        print("  %-60s %s" % (name, " ".join("%s=%d" % (w, n[w]) for w in M.WORDS + ("not read", "nothing"))))
+        print("  %-60s %s" % (name, " ".join("%s=%d" % (w, n[w]) for w in M.WORDS + ("not read", "passed over", "nothing"))))
+        print("  %-60s RELEVANT in %s" % ("", " ".join("Q%02d" % i for i, w in enumerate(tally[name], 1) if w == "RELEVANT")))
 
 
 if __name__ == "__main__":
