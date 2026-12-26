@@ -1,0 +1,15 @@
+opening sha256 79338a24ab81a8d4fac53de0ac8292f79d5a359f86ddd8df7199b64f6f1dc4a8
+ASK words exit code lost fail green                         -> a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218
+     LOOK NOT_RELEVANT: a probe that reads another checkout; nothing on exit codes
+ASK code  exit code lost                   #ci-exit-status  -> a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218
+     LOOK PARTIAL: one command stays green while the step goes red; it does not say how a script's own exit code should carry its FAIL
+ASK words pipeline swallows exit status                     -> a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221
+     LOOK PARTIAL: names a gate whose failure branch exits with success, but its lesson is to measure each shape
+ASK code  pipeline status gate             #guard-design    -> a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+     LOOK NOT_RELEVANT: a guard inverted by coercing its input, not an exit code
+ENGINE NO_EXPERIENCE
+RECEIPT NO_EXPERIENCE ASKED_LOOKED_NOTHING_RELEVANT | rule ASK_LOOK_ASK_AGAIN_T2 | asked 4 of 4
+  question 1: 5 in the window, 3 eligible, the useful card is not named
+  question 2: 2 in the window, 2 eligible, the useful card is named as NOT eligible
+  question 3: 5 in the window, 1 eligible, the useful card is named as NOT eligible
+  question 4: 3 in the window, 3 eligible, the useful card is named as NOT eligible
