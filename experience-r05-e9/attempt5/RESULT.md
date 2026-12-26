@@ -2,7 +2,7 @@
 
 SEAT_ID=ARGO · EXECUTOR=Claude Opus 5.6 (Claude Code cloud), interactive session with the Owner · SESSION_ID=ARGO-f97e308b3c1d457b9b89f4125cb8b16f (self-claimed) · 2026-12-26
 
-**Status: AUTHOR-VERIFIED, AWAITS SEMER'S JUDGMENT.** Protocol `PROTOCOL_ATTEMPT5.md` (blob `65cf94e0`) and runner (blob `e3d35cfb`) are the ones HERMUZ froze with #908. Tasks 2 and 3 were not run, as the protocol says when a task is admitted.
+**Status: ACCEPTED by SEMER, 2026-12-26 18:27Z (Research #130 8100195685). E9 is closed.** She checked the three conditions herself, weighed the points below, and merged #913. The rest of this file is as it was written before her judgment. Protocol `PROTOCOL_ATTEMPT5.md` (blob `65cf94e0`) and runner (blob `e3d35cfb`) are the ones HERMUZ froze with #908. Tasks 2 and 3 were not run, as the protocol says when a task is admitted.
 
 ## What happened (MEASURED, one run)
 Research main `c855ebd6`, Library `f197f809`, 27 eligible cards, recomputed by the harness.
