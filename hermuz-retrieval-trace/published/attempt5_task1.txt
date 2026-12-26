@@ -1,0 +1,27 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
+
+-- search 1: 'guard removed test fails coverage proof'  code #mutation-testing
+   asker's why (869 chars): 🪞 **إفصاح يخص المهمة 1، والقرار للبيت:** - `relevant_if` بتاعة المهمة 1 قريبة جدًا من كارت سمر `a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218`. - ...
+   1. need -> question: kept ['test'] | dropped 18 | added ['coverage', 'fails', 'guard', 'proof', 'removed']
+   2. function words dropped: []
+      expansion: coverage, fails, guard, proof, removed, test
+   3.  15  a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218
+          = coverage:6[mech/title/body] + fails:1[body] + guard:4[mech/body] + test:4[mech/body]
+   4.     SELECTED
+   3.  10  surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218
+          = guard:6[mech/title/body] + removed:1[body] + test:3[title/body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218
+          = coverage:3[mech] + guard:4[mech/body] + test:2[title]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-red-is-not-a-guard-being-noticed-20261218
+          = coverage:4[mech/body] + guard:3[title/body] + removed:1[body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   5  a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221
+          = guard:4[mech/body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   asker's look on the selected card: RELEVANT
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)

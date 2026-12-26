@@ -1,0 +1,25 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: judgement guards with no test that removes them. Not differentially tested.
+
+-- search 1: 'judgement guards with no test that removes them. Not differentially tested.'
+   1. need -> question: kept ['differentially', 'guards', 'judgement', 'removes', 'test', 'tested'] | dropped 0 | added []
+   2. function words dropped: ['no', 'not', 'that', 'them', 'with']
+      expansion: differentially, guards, judgement, removes, test, tested
+   3.   7  a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221
+          = test:6[mech/title/body] + tested:1[body]
+   4.     NOT_ELIGIBLE
+   3.   7  a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221
+          = guards:1[body] + test:6[mech/title/body]
+   4.     NOT_ELIGIBLE
+   3.   7  uniform-red-across-mutation-arms-is-a-harness-signal-20261218
+          = guards:2[title] + removes:1[body] + test:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-frozen-query-written-into-a-card-is-no-longer-blind-20261221
+          = test:6[mech/title/body]
+   4.     WEAK_MATCH (fewer than 2 query words)
+   3.   6  a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+          = guards:2[title] + test:4[mech/body]
+   4.     SELECTED
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)

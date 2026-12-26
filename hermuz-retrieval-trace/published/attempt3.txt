@@ -1,0 +1,25 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 744878befd7e4cc97af79d4d10e5e17a8b14f0f92490b4de1e8bf5460d5c9c7a
+need: status row update after testing a review scope delta tool against real merges
+
+-- search 1: 'status row update after testing a review scope delta tool against real merges'
+   1. need -> question: kept ['after', 'against', 'delta', 'merges', 'real', 'review', 'row', 'scope', 'status', 'testing', 'tool', 'update'] | dropped 0 | added []
+   2. function words dropped: ['a']
+      expansion: after, against, delta, merges, real, review, row, scope, status, testing, tool, update
+   3.  16  a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+          = after:1[body] + against:1[body] + review:4[mech/body] + row:6[mech/title/body] + status:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.  12  a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221
+          = after:6[mech/title/body] + against:1[body] + review:4[mech/body] + tool:1[body]
+   4.     NOT_ELIGIBLE
+   3.  10  a-digest-inside-a-comparison-is-not-a-digest-compared-20261221
+          = after:1[body] + against:3[title/body] + real:1[body] + scope:4[mech/body] + tool:1[body]
+   4.     NOT_ELIGIBLE
+   3.  10  a-schema-nothing-runs-is-a-suggestion-20261129
+          = after:1[body] + against:3[title/body] + real:1[body] + status:1[body] + tool:4[mech/body]
+   4.     SELECTED
+   3.  10  test-your-own-adopted-wording-as-a-sufficient-condition-20261218
+          = against:1[body] + delta:4[mech/body] + review:4[mech/body] + scope:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)

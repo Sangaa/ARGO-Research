@@ -1,0 +1,25 @@
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: a survivor classed fail-closed on one branch, silent on the other
+
+-- search 1: 'a survivor classed fail-closed on one branch, silent on the other'
+   1. need -> question: kept ['branch', 'classed', 'closed', 'fail', 'other', 'silent', 'survivor'] | dropped 0 | added []
+   2. function words dropped: ['a', 'on', 'one', 'the']
+      expansion: branch, classed, closed, fail, other, silent, survivor
+   3.  13  matrix-range-wide-attribution-failure-20261128
+          = branch:4[mech/body] + closed:3[mech] + fail:3[mech] + other:3[title/body]
+   4.     SELECTED
+   3.  10  bind-protection-evidence-to-target-repository-20261203
+          = branch:4[mech/body] + closed:3[mech] + fail:3[mech]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   8  prewrite-ownership-claim-check-20261128
+          = branch:1[body] + closed:4[mech/body] + fail:3[mech]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   7  a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+          = closed:3[mech] + fail:4[mech/body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   7  a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221
+          = branch:3[mech] + closed:1[body] + fail:3[title/body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
