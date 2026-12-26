@@ -1,0 +1,6 @@
+Q01-A SAME_INCIDENT RELEVANT         same=['Q01-A'] s=0 ok
+Q01-A RELEVANT SAME_INCIDENT         same=[]        s=1 SILENT: mark lost, counted RELEVANT
+Q01-A RELEVANT (SAME_INCIDENT)       same=[]        s=1 SILENT: mark lost, counted RELEVANT
+Q01-A same_incident RELEVANT         REFUSED (the reading does not cover the packet one word per card)
+Q01-A SAME-INCIDENT RELEVANT         REFUSED (the reading does not cover the packet one word per card)
+RESULT=MARK_LOST_2
