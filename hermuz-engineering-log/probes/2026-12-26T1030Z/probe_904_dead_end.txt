@@ -1,0 +1,49 @@
+"""HERMUZ probe on #904 head 035e9645: dead-end trail (4 word questions, nothing relevant), novice inputs."""
+import json, sys, unittest
+sys.argv=[sys.argv[0]]
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_ask_look as T
+import library_search_receipt as L
+from runtime import Runtime
+
+class P(T.Fixture):
+    def test_four_word_questions_nothing_relevant(self):
+        for q in ('zzone zztwo zzthree','zztwo zzthree','zzfour zzfive','zzseven zzeight'):
+            c=self.ask('words', q)
+            if c: L.look(self.t,'NOT_RELEVANT','no')
+        print('\nsteps', [(s['route'],s['card'],s['look']) for s in self.t['steps']])
+        try:
+            self.ask('code','zzseven zznine','#retrieval'); print('5th ask: ALLOWED')
+        except ValueError as e: print('5th ask refused:', e)
+        try:
+            r=self.receipt(); print('receipt', r['status'], r['reason'])
+        except ValueError as e: print('receipt refused:', e)
+        # what the runtime does with it
+        L.TRAIL=self.t
+        import tempfile, pathlib
+        db=pathlib.Path(tempfile.mkdtemp())/'db'
+        rt=Runtime(db) if 'db' in Runtime.__init__.__code__.co_varnames else Runtime(str(db))
+        print('runtime api:', [m for m in dir(rt) if not m.startswith('_')][:20])
+
+    def test_novice_inputs(self):
+        for route,q,code in (('code','zzone zztwo','ci-exit-status'),('words','zzone',None),('words','why does the check stay green',None),('words','الفحص أخضر رغم الفشل',None)):
+            try:
+                c=self.ask(route,q,code); print('\nOK', route, repr(q), code, '->', c)
+                if c: L.look(self.t,'NOT_RELEVANT','no')
+            except ValueError as e: print('\nREFUSED', route, repr(q), code, '->', e)
+unittest.main(verbosity=0, exit=False)
+
+class R(T.Fixture):
+    def test_runtime_outcome_of_dead_end(self):
+        for q in ('zzone zztwo zzthree','zztwo zzthree','zzfour zzfive','zzseven zzeight'):
+            c=self.ask('words', q)
+            if c: L.look(self.t,'NOT_RELEVANT','no')
+        L.TRAIL=self.t
+        import tempfile, pathlib
+        d=pathlib.Path(tempfile.mkdtemp())
+        import shutil
+        for f in (self.src/'cards').glob('*.json'): shutil.copy(f, L.SOURCE/'cards'/f.name)
+        r=Runtime(d/'db'); r.enqueue('t','argo','build',{'n':3,'experience_query':T.NEED})
+        out=r.run('argo',1); print('\nRUNTIME run ->', out, 'state', r.status('t'))
+        print('evidence', r.db.execute("SELECT evidence FROM tasks WHERE id='t'").fetchone()[0][:300])
+unittest.main(verbosity=0, exit=False, argv=['x','R'])
