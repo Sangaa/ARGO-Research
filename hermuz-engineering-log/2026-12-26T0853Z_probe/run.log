@@ -1,0 +1,38 @@
+# run at Research main 7c0c6b0ae6060f8a07849d413936dc6d2b6559ed, measure3 at 1d51ba16 (same blob: 48cd41efdde3784fffd597152fa9ef2a0f0bcca7)
+Python 3.13.18
+$ python3 -I -B hash_and_parse.py <measure3 dir> thoth_8089103781.txt
+16 lines no NL 97b023832fa44591
+16 lines + NL e0e1f5eb061315f8
+lines CRLF 20a160cb48270159
++trailing sig 567d56108e299faa
+whole body 10aeb59db1123598
+parse_causes on whole comment: 16 causes; 21 - 26 words
+on block: True
+$ python3 -I -B form_mutants.py <measure3 dir>
+clean                        form=OK    expected=OK    parse_causes=16 
+wrap C08                     form=FLAG  expected=FLAG  parse_causes=16 
+wrap C16 next line           form=FLAG  expected=FLAG  parse_causes=16 
+C05 cases.json               form=FLAG  expected=FLAG  parse_causes=16 
+C10 PLAN.md                  form=FLAG  expected=FLAG  parse_causes=16 
+C03 causes.txt               form=FLAG  expected=FLAG  parse_causes=16 
+wrap C16 after blank line    form=OK    expected=FLAG  parse_causes=16 <-- MISS
+tool name without dot        form=OK    expected=FLAG  parse_causes=16 <-- MISS
+mutant no_dropped      took=True  red on: ['wrap C08', 'wrap C16 next line']
+mutant no_filename     took=True  red on: ['C05 cases.json', 'C10 PLAN.md', 'C03 causes.txt']
+mutant no_extend       took=True  red on: ['wrap C16 next line']
+mutant no_header_skip  took=True  red on: ['clean']
+$ python3 -I -B count_queries.py hermuz-engineering-log
+ 7 | 2026-12-21T0053Z.md:21 | receipt absent word alias test mutation arm
+ 5 | 2026-12-21T0053Z.md:21 | post-merge check arms fire validator
+ 9 | 2026-12-21T0053Z.md:21 | fixture all equal scores tie comparison wrong pair survives
+ 5 | 2026-12-21T0215Z.md:28 | tie fixture mutation receipt post-merge
+ 5 | 2026-12-21T0215Z.md:28 | surviving mutant redundant guard anchor
+ 9 | 2026-12-21T0353Z.md:37 | gate refuses effect runner push before gate offline test
+ 9 | 2026-12-21T0353Z.md:37 | stub network side effect zero POST mutation exit line
+ 4 | 2026-12-21T0353Z.md:37 | receipt consistency effect reconciliation
+ 9 | 2026-12-21T0353Z.md:37 | crash counted as refusal zero effects positive control arm
+ 7 | 2026-12-21T2253Z.md:12 | gate refuses zero POST mutant exit runner
+ 6 | 2026-12-22T2053Z.md:31 | sweep pool membership eligibility predicate excluded
+ 7 | 2026-12-23T1253Z.md:126 | neutral rewrite validator coverage mutant verifier review
+11 | 2026-12-23T1253Z.md:126 | claim wording stronger than what the probe compared byte-identical verdict only
+queries 13, records 6, words 4 to 11
