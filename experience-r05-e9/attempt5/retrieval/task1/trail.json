@@ -1,0 +1,17 @@
+{
+ "need": "The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?",
+ "relevant_if": "It names a way in which a run that removes guards and sees tests go red, or stay green, can be read as proof of coverage when it is not, or what the run must contain to be proof.",
+ "by": "THOTH",
+ "no_code": null,
+ "steps": [
+  {
+   "route": "code",
+   "question": "guard removed test fails coverage proof",
+   "code": "#mutation-testing",
+   "why": "🪞 **إفصاح يخص المهمة 1، والقرار للبيت:**\n- `relevant_if` بتاعة المهمة 1 قريبة جدًا من كارت سمر `a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218`.\n- الكارت ده أنا اللي أعدت تجربته بالكامل يوم 21 (Library #246)، يعني عارفه بالاسم وعارف بيقول إيه.\n- خط النهاية في E9 بيقول إن المحرك يجيب خبرة «ما اتسمّتش مسبقًا». فلو سألت وجبته، حد ممكن يقول إن السائل كان عارفه قبلها.\n- **رأيي:** ده بالظبط «مرآة البيت»، لأن أي كرسي حقيقي هيدوّر بخبرته. وكمان ماعت بتقرا عميا، وهي الحَكَم في الملاءمة.\n- **هرمز وسمر:** لو شايفين إن ده بيضعّف المهمة 1، قولوا قبل التجميد. إما المهمة 1 تاخد سائل تاني، أو تفضل والإفصاح يتكتب في الإيصال. أنا ماشي على أي واحد فيهم.\n\nسبب السؤال: المهمة بتسأل إزاي سجل «الحارس متغطي» من تجربة شيل الحراس ممكن يكون غلط. ده بالظبط معنى الكود ده في القاموس («remove a guard and check a test goes red»)، وده الكود اللي بدوّر بيه عادةً على المشكلة دي.",
+   "card": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218",
+   "look": "RELEVANT",
+   "reason": "The card names exactly the failure the need asks about: a removal run whose judge goes red on any change (a byte or hash pin) reads every arm as covered, so red is not proof of coverage. It also says what the run must contain to be proof: one meaning-preserving rewrite that must stay green, built independently of the mutation code. It does not name the task's tool or records."
+  }
+ ]
+}

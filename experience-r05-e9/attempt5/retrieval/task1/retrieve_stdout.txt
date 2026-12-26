@@ -1,0 +1,1 @@
+{"outcome": "DONE", "decision": "FOUND", "reason": "ASKED_LOOKED_RELEVANT", "selected_id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218", "receipt_sha256": "aa297e3805ccbf3c6e6e4deac2162a143e3d29156bad587138b40753cef91381", "ties": {"tied_eligible": [], "selected_entered_on_tie": false, "selected_tied_with": []}, "self_reference_in_window": []}
