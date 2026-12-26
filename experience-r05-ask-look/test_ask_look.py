@@ -83,14 +83,58 @@ class Asking(Fixture):
 
     def test_a_code_never_makes_a_card_eligible(self):
         L.ELIGIBLE_IDS = frozenset({NEAR})
-        self.assertIsNone(self.ask('code', 'zzfour zzfive', '#ci-exit-status'))
+        with self.assertRaisesRegex(ValueError, 'no eligible card is left under #ci-exit-status; not eligible, as an idea only: %s, %s' % (BARRED, CODED)):
+            self.ask('code', 'zzfour zzfive', '#ci-exit-status')
+        self.assertEqual(self.t['steps'], [])  # its answer was known, so it is not one of the four
+
+    def test_a_code_whose_eligible_cards_were_all_turned_down_costs_nothing(self):
+        self.ask('code', 'zzseven zzeight', '#retrieval'); L.look(self.t, 'NOT_RELEVANT', 'no')
+        with self.assertRaisesRegex(ValueError, 'no eligible card is left under #retrieval; .*: none'):
+            self.ask('code', 'zznine zzten', '#retrieval')
+        self.assertEqual(len(self.t['steps']), 1)
+
+    def test_the_last_question_takes_the_other_route_while_it_can_still_be_asked(self):
+        for q in ('zzseven zzeight', 'zznine zzten', 'zzeleven zztwelve'):
+            self.ask('words', q)
+        with self.assertRaisesRegex(ValueError, r'other route \(code\); if no code fits'):
+            self.ask('words', 'zzseven zztwelve')
+        self.assertEqual(len(self.t['steps']), 3)
+        self.assertEqual(self.ask('code', 'zzseven zztwelve', '#retrieval'), CODED)
+        L.look(self.t, 'NOT_RELEVANT', 'no')
+        self.assertEqual(self.receipt()['reason'], 'ASKED_LOOKED_NOTHING_RELEVANT')
+
+    def test_the_same_from_the_code_side(self):
+        for code in ('#retrieval', '#merge-gate', '#test-oracle'):
+            self.ask('code', 'zzseven zzeight', code); L.look(self.t, 'NOT_RELEVANT', 'no')
+        with self.assertRaisesRegex(ValueError, r'other route \(words\)$'):
+            self.ask('code', 'zznine zzten', '#test-oracle')
+        self.assertIsNone(self.ask('words', 'zznine zzten'))
+        self.assertEqual(self.receipt()['decision'], 'NO_EXPERIENCE')
+
+    def test_no_code_fits_is_an_honest_end(self):
+        with self.assertRaisesRegex(ValueError, 'reason must be'):
+            L.no_code_fits(self.t, ' ')
+        L.no_code_fits(self.t, 'none of the codes is about this')
+        with self.assertRaisesRegex(ValueError, 'already said'):
+            L.no_code_fits(self.t, 'again')
+        with self.assertRaisesRegex(ValueError, 'no code fits'):
+            self.ask('code', 'zzseven zzeight', '#retrieval')
+        for q in ('zzseven zzeight', 'zznine zzten', 'zzeleven zztwelve', 'zzseven zztwelve'):
+            self.ask('words', q)
+        r = self.receipt()
+        self.assertEqual((r['reason'], r['ask_look']['trail']['no_code']), ('ASKED_LOOKED_NOTHING_RELEVANT', 'none of the codes is about this'))
+
+    def test_no_code_fits_cannot_be_said_after_a_code_question(self):
+        self.ask('code', 'zzseven zzeight', '#retrieval'); L.look(self.t, 'NOT_RELEVANT', 'no')
+        with self.assertRaisesRegex(ValueError, 'a code question was asked'):
+            L.no_code_fits(self.t, 'x')
 
     def test_questions_that_are_refused(self):
         for name, args, say in (
                 ('one word', ('words', 'zzone'), '2 to 7 words'), ('one word and a function word', ('words', 'the zzone'), '2 to 7 words'), ('a sentence', ('words', NEED), '2 to 7 words'),
                 ('no such route', ('grep', 'zzone zztwo'), 'route must be'), ('a code question without a code', ('code', 'zzone zztwo'), 'names its code'),
                 ('a words question with one', ('words', 'zzone zztwo', '#retrieval'), 'names its code'),
-                ('an unknown code', ('code', 'zzone zztwo', '#nothing'), 'no card carries'), ('no reason why', ('words', 'zzone zztwo', None, ' '), 'why must be')):
+                ('an unknown code', ('code', 'zzone zztwo', '#nothing'), 'no card carries'), ('a code without its #', ('code', 'zzone zztwo', 'retrieval'), 'starts with #'), ('no reason why', ('words', 'zzone zztwo', None, ' '), 'why must be')):
             with self.subTest(name), self.assertRaisesRegex(ValueError, say):
                 self.ask(*args)
         self.assertEqual(self.t['steps'], [])  # a refused question is not one of the four
@@ -194,11 +238,13 @@ class Receipt(Fixture):
         with self.assertRaisesRegex(ValueError, 'not finished: 3 of 4'):
             self.receipt()
 
-    def test_nothing_needs_both_routes(self):
-        for q in ('zzseven zzeight', 'zznine zzten', 'zzeleven zztwelve', 'zzseven zztwelve'):
-            self.ask('words', q)
-        with self.assertRaisesRegex(ValueError, 'only one route'):
-            self.receipt()
+    def test_the_map_of_codes_is_bound(self):
+        self.nothing()
+        before = self.receipt()['ask_look']['codes_sha256']
+        L.CODES = {c: tuple(cs) for c, cs in CODES.items()}
+        self.assertEqual(self.receipt()['ask_look']['codes_sha256'], before)  # a tuple or a list, the same map
+        L.CODES = {**CODES, ONE: ['#merge-gate']}  # well formed, and not what the Library says
+        self.assertNotEqual(self.receipt()['ask_look']['codes_sha256'], before)
 
     def test_a_trail_that_was_changed_is_refused(self):
         self.nothing()
@@ -209,7 +255,8 @@ class Receipt(Fixture):
         for name, trail, say in (
                 ('another card', change(0, card=RIGHT), 'now returns'), ('a card where nothing came back', change(3, card=RIGHT, look='RELEVANT', reason='x'), 'now returns'),
                 ('a look at nothing', change(3, look='RELEVANT', reason='x'), 'nothing to look at'), ('no look at a card', change(0, look=None), 'word must be'),
-                ('relevant, then asked on', change(0, look='RELEVANT'), 'closed'), ('a fifth question', more, '4 questions'), ('something added', extra, 'did not write')):
+                ('relevant, then asked on', change(0, look='RELEVANT'), 'closed'), ('a fifth question', more, '4 questions'), ('something added', extra, 'did not write'),
+                ('no code fits, and a code was asked', {**copy.deepcopy(self.t), 'no_code': 'x'}, 'no code fits')):
             with self.subTest(name), self.assertRaisesRegex(ValueError, say):
                 self.receipt(trail)
 

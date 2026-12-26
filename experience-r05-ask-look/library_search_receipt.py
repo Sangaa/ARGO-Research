@@ -147,11 +147,18 @@ def _text(name, value):
 
 def open_trail(need, relevant_if, by):
     """Written before the first question: what is needed and why, and what a card must say to be relevant."""
-    return {"need": _text("need", need), "relevant_if": _text("relevant_if", relevant_if), "by": _text("by", by), "steps": []}
+    return {"need": _text("need", need), "relevant_if": _text("relevant_if", relevant_if), "by": _text("by", by), "no_code": None, "steps": []}
 
 def opening_sha256(trail):
     """Fingerprint of the opening alone, so it can be published before the first question and compared after the last."""
     return digest(encode({k: trail[k] for k in ("need", "relevant_if", "by")}))
+
+def no_code_fits(trail, reason):
+    """The asker looked at the codes and none describes the need. Written down, so nobody must spend a question on a code that
+    does not fit just to be allowed to say that nothing was found (WASL, KOP #959 8090774970)."""
+    if trail["no_code"] is not None or any(s["route"] == "code" for s in trail["steps"]):
+        raise ValueError("a code question was asked, or this was already said")
+    trail["no_code"] = _text("reason", reason)
 
 def _codes():
     ok = type(CODES) is dict and set(CODES) <= set(CARD_BLOBS) and all(
@@ -186,8 +193,16 @@ def _question(steps, route, question, code, source):
         raise ValueError("a question has %d to %d words, function words not counted in the %d" % (*QUESTION_WORDS, QUESTION_WORDS[0]))
     if (route == "code") != (code is not None):
         raise ValueError("a code question names its code, a words question names none")
-    if route == "code" and not any(code in cs for cs in _codes().values()):
-        raise ValueError("no card carries the code %r" % (code,))
+    if route == "code":
+        if type(code) is not str or not code.startswith("#"):
+            raise ValueError("a code starts with #, like #retrieval")
+        carriers = {c for c, cs in _codes().items() if code in cs}
+        if not carriers:
+            raise ValueError("no card carries the code %r" % (code,))
+        # Known before it is asked, so it must not cost one of the few questions (ARGO's patrol, Research #130 8090764481).
+        if not (carriers & eligible_ids()) - {s["card"] for s in steps}:
+            raise ValueError("no eligible card is left under %s; not eligible, as an idea only: %s" % (
+                code, ", ".join(sorted(carriers - eligible_ids())[:LIMIT]) or "none"))
     if (carry(" ".join(words)), code) in [(carry(s["question"]), s["code"]) for s in steps]:
         raise ValueError("this question was already asked: change the words or the code")
     return " ".join(words)
@@ -205,6 +220,14 @@ def ask(trail, route, question, code=None, why="", source=SOURCE):
         raise ValueError("look at the last card before asking again")
     if len(steps) >= MAX_ASKS:
         raise ValueError("%d questions were asked, that is the most" % MAX_ASKS)
+    if eligible_ids() is None:
+        raise ValueError("a trail needs ELIGIBLE_IDS: who is eligible is not the seat's to say")
+    if route == "code" and trail["no_code"] is not None:
+        raise ValueError("it was said that no code fits")
+    if len(steps) == MAX_ASKS - 1 and trail["no_code"] is None and {s["route"] for s in steps} == {route}:
+        # Said while it can still be mended: after the last question the trail could neither go on nor end (HERMUZ, #904 8090525949).
+        raise ValueError("the last question must take the other route (%s)%s" % (
+            " or ".join(r for r in ROUTES if r != route), "; if no code fits the need, say why with no_code_fits" if route == "words" else ""))
     step = {"route": route, "question": _question(steps, route, question, code, source), "code": code,
             "why": _text("why", why), "card": None, "look": None, "reason": None}
     step["card"] = _one(steps, step, source)["selection"]["selected_id"]
@@ -223,9 +246,9 @@ def look(trail, word, reason):
 
 def trail_receipt(trail, source=SOURCE):
     """Ask every question again and read the seat's looks. FOUND only on a card it found relevant; otherwise NO_EXPERIENCE."""
-    if eligible_ids() is None:
-        raise ValueError("a trail needs ELIGIBLE_IDS: who is eligible is not the seat's to say")
     again, steps, searched = open_trail(trail["need"], trail["relevant_if"], trail["by"]), trail["steps"], []
+    if trail["no_code"] is not None:
+        no_code_fits(again, trail["no_code"])
     for n, s in enumerate(steps, 1):
         got = ask(again, s["route"], s["question"], s["code"], s["why"], source)
         if got != s["card"]:
@@ -244,15 +267,15 @@ def trail_receipt(trail, source=SOURCE):
     if not found:
         if len(steps) != MAX_ASKS:
             raise ValueError("the trail is not finished: %d of %d questions and no relevant card" % (len(steps), MAX_ASKS))
-        if {s["route"] for s in steps} != set(ROUTES):
-            raise ValueError("nothing was found, and only one route was tried: ask by words and by code")
         # Nothing is chosen, not even a near card: the last question again, with every card turned down.
         receipt = _search(steps[-1]["question"], None, source, frozenset(CARD_BLOBS), steps[-1]["code"])
     receipt["reason"] = "ASKED_LOOKED_RELEVANT" if found else "ASKED_LOOKED_NOTHING_RELEVANT"
     receipt["query"] = trail["need"]
     receipt["selection"]["mode"], receipt["selection"]["rule"] = "ASK_LOOK", ASK_RULE
     receipt["ask_look"] = {"trail": json.loads(json.dumps(trail)), "opening_sha256": opening_sha256(trail), "asked": len(steps),
-                           "max_asks": MAX_ASKS, "searched": searched}
+                           "max_asks": MAX_ASKS, "searched": searched,
+                           # Which card carries which code decides a code question, so the map is bound like the cards (WASL, KOP #959 8090116327).
+                           "codes_sha256": digest(encode({c: list(cs) for c, cs in CODES.items()})) if CODES is not None else None}
     return receipt
 
 def _coded(probe, cards, code, ids):

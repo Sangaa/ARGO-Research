@@ -22,7 +22,18 @@ arms = {
     "six words at most": ("QUESTION_WORDS = (2, 7)", "QUESTION_WORDS = (2, 6)"),
     "one word is enough": ("QUESTION_WORDS = (2, 7)", "QUESTION_WORDS = (1, 7)"),
     "route and code need not agree": ('if (route == "code") != (code is not None):', "if False:"),
-    "an unknown code": ('if route == "code" and not any(', 'if False and not any('),
+    "an unknown code": ("        if not carriers:\n", "        if False:\n"),
+    "a code without its #": ('if type(code) is not str or not code.startswith("#"):', "if False:"),
+    "a code with nothing eligible costs a question": ('if not (carriers & eligible_ids()) - {s["card"] for s in steps}:', "if False:"),
+    "a code whose cards were turned down costs a question": ('if not (carriers & eligible_ids()) - {s["card"] for s in steps}:', "if not carriers & eligible_ids():"),
+    "the last question may repeat the only route": ("if len(steps) == MAX_ASKS - 1 and", "if False and"),
+    "the other route is asked for one question early": ("if len(steps) == MAX_ASKS - 1 and", "if len(steps) == MAX_ASKS - 2 and"),
+    "saying that no code fits does not help": ('MAX_ASKS - 1 and trail["no_code"] is None and', "MAX_ASKS - 1 and"),
+    "a code after saying that none fits": ('if route == "code" and trail["no_code"] is not None:', "if False:"),
+    "no code fits, said after a code question": (' or any(s["route"] == "code" for s in trail["steps"]):', ":"),
+    "no code fits, without a reason": ('trail["no_code"] = _text("reason", reason)', 'trail["no_code"] = reason'),
+    "the replay forgets that no code fits": ('        no_code_fits(again, trail["no_code"])', "        pass"),
+    "the map of codes is not bound": ('digest(encode({c: list(cs) for c, cs in CODES.items()})) if CODES is not None else None', "None"),
     "the same question again": ('in [(carry(s["question"]), s["code"]) for s in steps]:', "in []:"),
     "another order is another question": ("return frozenset(module.content(module.tokens(q, layers), layers))", "return tuple(q.casefold().split())"),
     "a comma makes another question": ("return frozenset(module.content(module.tokens(q, layers), layers))", "return frozenset(q.casefold().split())"),
@@ -37,13 +48,12 @@ arms = {
     "any word": ("if word not in LOOKS:", "if False:"),
     "no reason why": ('"why": _text("why", why)', '"why": why'),
     "no reason for the look": ('step["reason"] = _text("reason", reason)', 'step["reason"] = reason'),
-    "a trail without an eligible set": ("    if eligible_ids() is None:", "    if False:"),
+    "asking without an eligible set": ("    if eligible_ids() is None:\n", "    if False:\n"),
     "the trail is believed about the card": ('if got != s["card"]:', "if False:"),
     "a look at nothing is believed": ('elif s["look"] is not None or s["reason"] is not None:', "elif False:"),
     "something added passes": ("    if again != trail:", "    if False:"),
     "a near card is found": ('found = bool(steps) and steps[-1]["look"] == "RELEVANT"', 'found = bool(steps) and steps[-1]["look"] in ("RELEVANT", "PARTIAL")'),
     "an unfinished trail says nothing": ("        if len(steps) != MAX_ASKS:", "        if False:"),
-    "one route is enough to say nothing": ('if {s["route"] for s in steps} != set(ROUTES):', "if False:"),
     "the last near card is kept": ("source, frozenset(CARD_BLOBS), steps[-1]", "source, frozenset(), steps[-1]"),
     "the old reason stays": ('receipt["reason"] = "ASKED_LOOKED_RELEVANT" if found else "ASKED_LOOKED_NOTHING_RELEVANT"', "pass"),
     "the last question stands for the need": ('receipt["query"] = trail["need"]', "pass"),
@@ -70,7 +80,7 @@ for name, (a, b) in arms.items():
     ran = re.findall(r"^Ran (\d+) tests", p.stderr, re.M)
     named = sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", p.stderr, re.M)))
     print(name, "| exit", p.returncode, "|", named[:3])
-    if ran != ["24"] or (p.returncode, bool(named)) != ((0, False) if name == "control" else (1, True)):
+    if ran != ["29"] or (p.returncode, bool(named)) != ((0, False) if name == "control" else (1, True)):
         wrong.append(name)
 print("UNEXPECTED %d: %s" % (len(wrong), wrong) if wrong else "AS EXPECTED: the control is green and %d edits each fail by a named test" % (len(arms) - 1))
 sys.exit(1 if wrong else 0)
