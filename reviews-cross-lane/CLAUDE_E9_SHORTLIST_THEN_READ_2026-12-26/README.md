@@ -30,6 +30,7 @@ It is closer to how the house already works by hand: search, read, check the one
 ## Limits
 - **Selection:** only up to four cards a question were read, picked from the top of the engine's own ranking. "Inside the first 20" is therefore partly how the sample was made, and relevant cards further down are invisible here. The same bias favours the engine in the comparison of rankings.
 - 14 slots, two kinds of question that are not independent, one reader who recognised one of the cards.
+- **Every ranking here was asked the same raw sentence** (added 2026-12-26, after the Owner's correction through SEMER, #130 8085754981: a seat searches with a few chosen words, not with the whole description of the problem). So observation 1 says that another way of matching *that sentence* does not help. It says nothing about a focused query, a second wording after a poor first result, or another source. That is untested here and comes before this option: if a better question brings the right card into the first five, the wider window is not needed.
 - The two rankings are off-the-shelf defaults. Sentence embeddings were not tried.
 
     git -C <ARGO-Library clone> archive f197f809 cards | tar x -C <dir>
