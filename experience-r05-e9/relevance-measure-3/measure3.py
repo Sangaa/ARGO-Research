@@ -25,6 +25,7 @@ QUESTIONS = 16
 CASES_SHA256 = "4790bb5c21d97b505c753808a638efa9a9ad39c76b67a32b98519c3c35b415bb"
 WRITER, READER = "THOTH", "WASL"                # who writes the causes, who reads; cards by either are passed over
 ENGINE_RE = re.compile(r"r05|e9|eligibility|runner", re.I)       # paths of work on this engine itself
+MARKS = {"SAME_INCIDENT": r"same[\W_]*incident", "KNEW_CARD": r"knew[\W_]*card"}     # a mark, and how a hand may write it elsewhere
 EARLIER_KEYS = ("relevance-measure", "relevance-measure-2")
 READER_RE = re.compile(r"\bWASL\b|وَ?صْ?ل(?=\W)")
 SCALE = (
@@ -127,7 +128,8 @@ def packet(engine, sample, causes, got):
     parts = ["# Packet for the relevance reader (%s), third measure" % READER, "",
              "Each question is a review finding, word for word, written before its repair. One word for every card, with the meanings below. One "
              "line for each, like `Q01-A PARTIAL`, plus a short reason. If a card tells the story of this very finding, write `SAME_INCIDENT` before "
-             "the word, like `Q01-A SAME_INCIDENT RELEVANT`. Please do not open `key.json`, `PLAN.md` or `causes.txt`, run "
+             "the word, like `Q01-A SAME_INCIDENT RELEVANT`. If you knew a card before this packet, write `KNEW_CARD` in the same place and still "
+             "give your word. Use the two marks nowhere else in your comment: anywhere else they are refused. Please do not open `key.json`, `PLAN.md` or `causes.txt`, run "
              "`measure3.py` or look a card up before all the words are posted.", "", *SCALE, ""]
     for i, (case, p) in enumerate(zip(sample, got), 1):
         cards = [("E%d" % j, c) for j, c in enumerate(p["eligible"], 1)] + [("N%d" % j, c) for j, c in enumerate(p["other"], 1)]
@@ -145,14 +147,30 @@ def packet(engine, sample, causes, got):
     return "\n".join(parts), key
 
 
+def read_marks(text):
+    """(the text without its marks, {mark: labels}). A mark stands between the label and the word. Anywhere else, in any spelling, the whole
+    reading is refused: a mark that is lost would let a card count (HERMUZ, Research #891 8082955452)."""
+    found = {m: set() for m in MARKS}
+    def take(m):
+        for mark in re.findall("|".join(MARKS), m[3]):
+            found[mark].add(m[2])
+        return m[1]
+    rest = re.sub(r"^(\W*(Q\d\d-[A-Z])\W+)((?:(?:%s)\b\W+)+)" % "|".join(MARKS), take, text, flags=re.M)
+    for mark, loose in MARKS.items():
+        if re.search(loose, rest, re.I):
+            raise SystemExit("%s stands somewhere else than between a label and its word" % mark)
+    return rest, found
+
+
 def parse_reading(text):
-    """({label: word}, {labels the reader marked SAME_INCIDENT}). The mark stands between the label and the word."""
-    same = set(re.findall(r"^\W*(Q\d\d-[A-Z])\W+SAME_INCIDENT\b", text, re.M))
-    return M.parse_words(re.sub(r"\bSAME_INCIDENT\b\W*", "", text)), same
+    """({label: word}, {labels the reader marked SAME_INCIDENT})."""
+    rest, found = read_marks(text)
+    return M.parse_words(rest), found["SAME_INCIDENT"]
 
 
-def score(key, words, same, seen):
-    """M.scoring, the distinct cards behind each count, and the counts with every card of the two earlier packets left out.
+def score(key, words, same, seen, known=()):
+    """M.scoring, the distinct cards behind each count, and the counts with every card of the two earlier packets left out,
+    and with every card the reader marked KNEW_CARD left out (SEMER, Research #130 8083024062). Neither line changes the route.
     A card marked SAME_INCIDENT tells this very finding, not experience from elsewhere: it counts as NOT_RELEVANT."""
     M.scoring(key, words)       # refuses a reading that does not cover the key
     words = {l: "NOT_RELEVANT" if l in same else w for l, w in words.items()}
@@ -162,8 +180,10 @@ def score(key, words, same, seen):
     out["distinct_cards_behind"] = {k: len({c["id"] for l, c in pool(k) if words[l] == "RELEVANT"}) for k in kinds}
     out["same_incident"] = len(same)
     old = {l for q in key for l, c in q["cards"].items() if c["id"] in seen}
-    fresh = M.scoring(key, {l: "NOT_RELEVANT" if l in old else w for l, w in words.items()})
-    out["without_earlier_packets"] = {k[0]: fresh[k] for k in ("s_engine_choice_relevant", "e_eligible_relevant", "n_not_eligible_relevant")}
+    out["knew_card"] = len(known)
+    for name, left in (("without_earlier_packets", old), ("without_known_cards", known)):
+        fresh = M.scoring(key, {l: "NOT_RELEVANT" if l in left else w for l, w in words.items()})
+        out[name] = {k[0]: fresh[k] for k in ("s_engine_choice_relevant", "e_eligible_relevant", "n_not_eligible_relevant")}
     return out
 
 
@@ -190,7 +210,8 @@ def main():
         Path(a.out).write_text(json.dumps(sample, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return
     if a.mode == "score":
-        print(json.dumps(score(json.loads(Path(a.key).read_text("utf-8")), *parse_reading(Path(a.reading).read_text("utf-8")), seen_before()), indent=1))
+        reading = Path(a.reading).read_text("utf-8")
+        print(json.dumps(score(json.loads(Path(a.key).read_text("utf-8")), *parse_reading(reading), seen_before(), read_marks(reading)[1]["KNEW_CARD"]), indent=1))
         return
     if a.mode == "build" and not (a.accepted or "").startswith("https://github.com/Sangaa/"):
         raise SystemExit("build waits for HERMUZ's acceptance: --accepted <link>")

@@ -96,6 +96,7 @@ E = engine("b", "abcd", "bd", a=card(problem="VERDICT=CONFIRMED_BOUNDED"))
 text, key = X.packet(E, [CASE], {1: "THE-CAUSE"}, [X.picks(E, CASE, "q")])
 check("the packet shows the finding and the scale, not the cause, a kind or an id", ("```\nf\n```" in text, all(s in text for s in X.SCALE), "THE-CAUSE" in text, '"kind"' in text, "CONFIRMED" in text),
       (True, True, False, False, False))
+check("the packet explains both marks", [m in text for m in X.MARKS], [True, True])
 check("the key holds every card", sorted(c["kind"] for c in key[0]["cards"].values()), ["E1", "E2", "N1", "N2"])
 check("the plan carries the same scale", all(s in (X.HERE / "PLAN.md").read_text("utf-8") for s in X.SCALE), True)
 
@@ -110,6 +111,16 @@ r = sc(five, [(3, "A")])
 check("a card about this very finding does not count", (r["s_engine_choice_relevant"], r["same_incident"], r["routes"]), (4, 1, ["D_NOT_THERE"]))
 r = sc(five, seen=["e1"])
 check("without the earlier packets: a line beside, not the route", (r["without_earlier_packets"], r["routes"]), ({"s": 2, "e": 2, "n": 0}, ["A_SAME_RULE"]))
+ONE = read([]).split("\n", 1)[1] + "\n"
+for name, line in (("after the word", "Q01-A RELEVANT SAME_INCIDENT"), ("after the word, in brackets", "Q01-A RELEVANT (SAME_INCIDENT)"), ("in the reason, in small letters", "Q01-A RELEVANT: the same incident"),
+                   ("with a hyphen", "Q01-A SAME-INCIDENT RELEVANT"), ("on the next line", "Q01-A RELEVANT\nSAME_INCIDENT"), ("before the label", "SAME_INCIDENT Q01-A RELEVANT")):
+    check("a mark in another place is refused: " + name, refused(lambda: X.parse_reading(ONE + line)), "SAME_INCIDENT stands somewhere else than between a label and its word")
+check("the other mark in another place is refused", refused(lambda: X.parse_reading(ONE + "Q01-A RELEVANT, I knew the card")) or refused(lambda: X.parse_reading(ONE + "Q01-A RELEVANT KNEW_CARD")),
+      "KNEW_CARD stands somewhere else than between a label and its word")
+check("both marks in their place, in either order", [(X.parse_reading(ONE + t)[0]["Q01-A"], {m: sorted(l) for m, l in X.read_marks(ONE + t)[1].items()}) for t in
+      ("Q01-A SAME_INCIDENT KNEW_CARD RELEVANT", "- **Q01-A** KNEW_CARD, SAME_INCIDENT: RELEVANT")], [("RELEVANT", {"SAME_INCIDENT": ["Q01-A"], "KNEW_CARD": ["Q01-A"]})] * 2)
+r = X.score(key, *X.parse_reading(read(five)), set(), {"Q01-A", "Q02-A", "Q03-B"})
+check("without the known cards: a line beside, not the route", (r["knew_card"], r["without_known_cards"], r["without_earlier_packets"]["s"], r["routes"]), (3, {"s": 3, "e": 3, "n": 0}, 5, ["A_SAME_RULE"]))
 check("a missing word is refused", bool(refused(lambda: X.score(key, *X.parse_reading(read([]).split("\n", 1)[1]), set()))), True)
 check("both earlier keys are read", len(X.seen_before()) > max(len({c["id"] for q in json.loads((X.HERE.parent / d / "packet/key.json").read_text("utf-8")) for c in q["cards"].values()}) for d in X.EARLIER_KEYS), True)
 
@@ -137,6 +148,13 @@ check("gate at 5 and at 4", (run("gate", 5)[0], run("gate", 4)[0]), ("GO", "STOP
 check("build after a STOP", run("build", 4, *link), ("refused: the gate says STOP: no packet", False))
 check("build without an acceptance", run("build", 5), ("refused: build waits for HERMUZ's accept", False))
 check("build after a GO", run("build", 5, *link)[1], True)
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "key.json").write_text(json.dumps(key)); (Path(tmp) / "words.txt").write_text(read(five).replace("Q01-A ", "Q01-A KNEW_CARD "))
+    sys.argv, out = ["x", "score", "--key", tmp + "/key.json", "--reading", tmp + "/words.txt"], io.StringIO()
+    with contextlib.redirect_stdout(out):
+        X.main()
+r = json.loads(out.getvalue())
+check("the score command reads the known cards from the words", (r["s_engine_choice_relevant"], r["knew_card"], r["without_known_cards"]["s"]), (5, 1, 4))
 
 print("\n%s" % ("FAIL %d: %s" % (len(bad), bad) if bad else "PASS"))
 sys.exit(1 if bad else 0)
