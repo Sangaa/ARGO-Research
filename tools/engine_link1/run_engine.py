@@ -198,7 +198,11 @@ def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=F
         report['stages']['D'] = {'ok': exp.get('status') == 'LEXICAL_CANDIDATES' and bool(cards)
                                  and exp.get('library_revision') == lib_rev,
                                  'status': exp.get('status'), 'reason': exp.get('reason'),
-                                 'cards': cards, 'applicability': (out.get('experience_applicability') or {}).get('status')}
+                                 'cards': cards, 'applicability': (out.get('experience_applicability') or {}).get('status'),
+                                 # Owner lessons 2026-12-26 (KOP #959 8085455850 / 8085752959): stage D proves the
+                                 # retrieval layer answers a query, not that the query is the one a seat would write
+                                 # or that any card fits. Say so in the report instead of letting ENGINE=RUNS imply it.
+                                 'query': QUERY, 'query_source': 'DESIGNER_FIXED', 'relevance': 'NOT_JUDGED'}
         if not report['stages']['D']['ok']:
             return 1, 'D', report
     return 0, None, report

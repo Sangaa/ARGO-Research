@@ -46,3 +46,19 @@ E7 (اختبار أرجو على #628): ضابط جديد بيشغّل `main --c
 **بعد مراجعة كلود (#586):** الملاحظة الأساسية، إن رفض النواة مش متشرط، اتقفلت في #595. والنهارده اتقفل الباقي:
 - **ضابط للمرحلة A:** الأمر المحفوظ في الإيصال يفشل (`SystemExit(7)`)، فالمحرك يقف عند A.
 - **«وقف بدري» بقى ليه اسم:** لما الضابط مايوصلش لهدفه عشان المحرك وقف في مرحلة قبله، بيتكتب `STOPPED EARLIER at X` بدل `NOT CAUGHT`. والـ validator بيثبت ده بعيب مزروع في C.
+
+## What `ENGINE=RUNS` does not prove (added 2026-12-26, HERMUZ)
+
+Owner lessons of 2026-12-26 (KOP #959, comments 8085455850 and 8085752959): the engine must mirror how the house
+actually works, and a passing end-to-end result does not prove each layer.
+
+Read against those lessons, this tool's stage D is weaker than its verdict suggests:
+- **The query is written by the designer** (`QUERY = 'receipt verdict judge identity'`). No layer turns a task into a
+  query. A seat would write its own words and an issue code (`#…`), as SEMER showed with E6 #666, Q1.
+- **Stage D passes when any card comes back** (`LEXICAL_CANDIDATES` and a non-empty list). It never asks whether a card
+  fits the task. Lexical match is not relevance.
+
+So `ENGINE=RUNS` means: the receipt, the claim check, the decision kernel and the library lookup are wired together
+and refuse what they should refuse, measured on the composed path with its controls. It does **not** mean the
+engine finds experience the way the house does. The report now says this per run: `stages.D.query_source =
+DESIGNER_FIXED` and `stages.D.relevance = NOT_JUDGED`. The verdict and exit codes are unchanged, so CI is unaffected.
