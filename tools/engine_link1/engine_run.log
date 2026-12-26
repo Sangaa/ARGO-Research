@@ -1,12 +1,12 @@
 {
- "library_revision": "f4d8dc2860058b25ee603bb896580572a42a8c97",
+ "library_revision": "c1c5624147d05ca6f70b566e102bed7f32b4dd21",
  "python": "3.13.18",
- "research_head": "7cce5c01d875b32d9bf3a183ea1c1bad9549ee42",
+ "research_head": "b1d64489e42070c2099043ccdfa24be597d50531",
  "stages": {
   "A": {
    "exit": 0,
    "ok": true,
-   "receipt_sha256": "31498c66b96341070a3a6ddfb99752a11b1e06e446edd37700ec188726e650ef",
+   "receipt_sha256": "72e49feff40325b8516d73935d0a6c26d70f7d746c2d681de5cc62ddec8bb9cf",
    "status": "LOCAL_RECEIPT_BYTES_MATCH"
   },
   "B": {
@@ -26,7 +26,7 @@
    "exit": 0,
    "needs_reconciliation": false,
    "next": {
-    "condition": "7cce5c01d875b32d9bf3a183ea1c1bad9549ee42",
+    "condition": "b1d64489e42070c2099043ccdfa24be597d50531",
     "method": "python",
     "task": "T2"
    },
