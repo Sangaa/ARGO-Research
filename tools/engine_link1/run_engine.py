@@ -45,6 +45,10 @@ PIN_CHECKER = 'bee5be92211d3647751fab6125fa2dd057d20320'   # receipt_bridge READ
 FROZEN = {'["pass","same.py"]': 'PASS', '["fail","same.py"]': 'FAIL',
           '["unverified","same.py"]': 'UNVERIFIED'}
 QUERY = 'receipt verdict judge identity'
+# MAAT on Research #907 (8097940135, P1): provenance compared against the live QUERY, so a layer that wrote
+# its words into QUERY itself (module level, before engine()) was still reported DESIGNER_FIXED. Compare
+# against this copy, frozen when the module loads, instead.
+_DESIGNED_QUERY = QUERY
 
 
 def sh(*cmd, cwd=None):
@@ -121,17 +125,29 @@ def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_r
 
 
 def query_provenance(decision_input, exp):
-    """DESIGNER_FIXED only when the ledger sent exactly QUERY and the Library, if it answered, answered QUERY.
+    """DESIGNER_FIXED only when the ledger sent exactly the designed query and the Library, if it answered,
+    echoed that same query.
 
-    A Library that did not answer (no 'query' in its result) leaves the source to the ledger, so the
-    'nonexistent Library revision' control still fails stage D as BROKEN, not UNVERIFIED."""
+    The designed query is _DESIGNED_QUERY, frozen at load, not the live QUERY (MAAT, #907 P1).
+    A Library that did not answer at all (no candidates, no 'query') leaves the source to the ledger, so the
+    'nonexistent Library revision' control still fails stage D as BROKEN, not UNVERIFIED. A Library that DID
+    answer (LEXICAL_CANDIDATES or any card rows) but did not echo the query cannot show which words it
+    answered, so the source is UNKNOWN (WASL, KOP #959 8098194814, P2)."""
     try:
         tasks = json.loads(pathlib.Path(decision_input).read_text())['ledger']['tasks']
         sent = [t['experience']['query'] for t in tasks if isinstance(t.get('experience'), dict)]
     except (OSError, ValueError, KeyError, TypeError):
         return 'UNKNOWN'
-    answered = exp.get('query', QUERY) if isinstance(exp, dict) else None
-    return 'DESIGNER_FIXED' if sent == [QUERY] and answered == QUERY else 'UNKNOWN'
+    if not isinstance(exp, dict):
+        return 'UNKNOWN'
+    groups = exp.get('groups') or {}
+    did_answer = (exp.get('status') == 'LEXICAL_CANDIDATES' or not isinstance(groups, dict)
+                  or any(rows for rows in groups.values()))
+    if 'query' in exp:
+        answered = exp['query']
+    else:
+        answered = None if did_answer else _DESIGNED_QUERY
+    return 'DESIGNER_FIXED' if sent == [_DESIGNED_QUERY] and answered == _DESIGNED_QUERY else 'UNKNOWN'
 
 
 def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False, break_probe=False,
@@ -254,6 +270,10 @@ def main(argv):
             order = 'ABCD'
             if caught:
                 label = 'CAUGHT'
+            elif crc == 2:
+                # HORUS on Research #130 (8097074687): on a shallow clone stage A cannot run, and every
+                # control read NOT CAUGHT as if it had fired and missed. A control that never ran says so.
+                label = 'NOT RUN (engine UNVERIFIED at %s)' % cstage
             elif crc == 1 and cstage and order.index(cstage) < order.index(want_stage):
                 # CLAUDE #586 IMPROVE: a serial chain that stops before the target
                 # is not a control that failed to fire; say which one it is.
@@ -266,6 +286,10 @@ def main(argv):
         if bad and rc == 0:
             rc, verdict = 1, 'ENGINE=RUNS but controls not discriminating: %s' % ', '.join(bad)
     print(verdict)
+    if rc == 2 and stage == 'A' and sh('git', '-C', str(research), 'rev-parse',
+                                       '--is-shallow-repository').stdout.strip() == 'true':
+        print('HINT: the Research checkout is shallow; the pinned checker needs full history '
+              '(git -C %s fetch --unshallow origin), then rerun.' % research)
     return rc
 
 

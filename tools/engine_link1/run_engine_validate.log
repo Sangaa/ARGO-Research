@@ -9,4 +9,11 @@ T2 condition removed -> control NOT CAUGHT, main rc != 0 (['CONTROL decision nam
 clean run -> rc 0, query_source DESIGNER_FIXED derived from the query actually answered: True
 ledger sends other words -> UNVERIFIED at D, query_source UNKNOWN (rc 2, stage D, UNKNOWN): True
 mutant provenance always DESIGNER_FIXED -> passes D with the false label (rc 0): True
+QUERY rewritten at module level -> UNVERIFIED at D, UNKNOWN (rc 2, stage D): True
+mutant compares live QUERY -> passes D with the false label (rc 0): True
+cards returned without the query echo -> UNVERIFIED at D, UNKNOWN (rc 2, stage D, dropped 1): True
+nonexistent Library revision still BROKEN at D (rc 1, stage D): True
+mutant defaults the missing echo -> passes D with query null (rc 0): True
+engine cannot run -> 6 controls NOT RUN, rc 2 (rc 2): True
+NOT RUN branch removed -> controls read NOT CAUGHT: True
 RESULT=DISCRIMINATING
