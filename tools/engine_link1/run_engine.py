@@ -120,6 +120,20 @@ def stage_cd_decision(research, library, d, cycle, condition, receipt_sha, lib_r
     return p.returncode, json.loads(p.stdout) if p.stdout.strip().startswith('{') else {'raw': p.stdout + p.stderr}
 
 
+def query_provenance(decision_input, exp):
+    """DESIGNER_FIXED only when the ledger sent exactly QUERY and the Library, if it answered, answered QUERY.
+
+    A Library that did not answer (no 'query' in its result) leaves the source to the ledger, so the
+    'nonexistent Library revision' control still fails stage D as BROKEN, not UNVERIFIED."""
+    try:
+        tasks = json.loads(pathlib.Path(decision_input).read_text())['ledger']['tasks']
+        sent = [t['experience']['query'] for t in tasks if isinstance(t.get('experience'), dict)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return 'UNKNOWN'
+    answered = exp.get('query', QUERY) if isinstance(exp, dict) else None
+    return 'DESIGNER_FIXED' if sent == [QUERY] and answered == QUERY else 'UNKNOWN'
+
+
 def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=False, break_probe=False,
            other_first=False):
     report = {'stages': {}}
@@ -195,16 +209,23 @@ def engine(research, library, tamper=False, lib_rev=None, flip=False, drop_row=F
         exp = out.get('experience') or {}
         cards = sorted({row.get('card_id') for rows in (exp.get('groups') or {}).values()
                         for row in rows if isinstance(row, dict)})
+        # HORUS on Research #130 (8089998381): query_source was a literal beside the query, so it would
+        # keep saying DESIGNER_FIXED after a layer started writing the query. Derive it from the query the
+        # ledger actually sent and the query the Library actually answered; anything else is UNKNOWN,
+        # and an unknown source makes stage D UNVERIFIED instead of a pass.
+        query_source = query_provenance(d / 'decision-input.json', exp)
         report['stages']['D'] = {'ok': exp.get('status') == 'LEXICAL_CANDIDATES' and bool(cards)
-                                 and exp.get('library_revision') == lib_rev,
+                                 and exp.get('library_revision') == lib_rev and query_source == 'DESIGNER_FIXED',
                                  'status': exp.get('status'), 'reason': exp.get('reason'),
                                  'cards': cards, 'applicability': (out.get('experience_applicability') or {}).get('status'),
                                  # Owner lessons 2026-12-26 (KOP #959 8085455850 / 8085752959): stage D proves the
                                  # retrieval layer answers a query, not that the query is the one a seat would write
                                  # or that any card fits. Say so in the report instead of letting ENGINE=RUNS imply it.
-                                 'query': QUERY, 'query_source': 'DESIGNER_FIXED', 'relevance': 'NOT_JUDGED'}
+                                 # relevance stays a constant on purpose: no stage of this path judges fit.
+                                 'query': exp.get('query'), 'query_source': query_source,
+                                 'relevance': 'NOT_JUDGED'}
         if not report['stages']['D']['ok']:
-            return 1, 'D', report
+            return (2 if query_source == 'UNKNOWN' else 1), 'D', report
     return 0, None, report
 
 

@@ -62,3 +62,11 @@ So `ENGINE=RUNS` means: the receipt, the claim check, the decision kernel and th
 and refuse what they should refuse, measured on the composed path with its controls. It does **not** mean the
 engine finds experience the way the house does. The report now says this per run: `stages.D.query_source =
 DESIGNER_FIXED` and `stages.D.relevance = NOT_JUDGED`. The verdict and exit codes are unchanged, so CI is unaffected.
+
+**بعد ملاحظة حورس (Research #130، 8089998381، 2026-12-26):** `query_source` كان مكتوب قيمة ثابتة جنب السؤال، فلو طبقة
+بقت هي اللي بتكتب السؤال، الحقل كان هيفضل يقول `DESIGNER_FIXED` وهو غلط. دلوقتي `query_provenance()` بتقرا السؤال اللي
+الدفتر بعته فعلًا، والسؤال اللي المكتبة ردّت عليه، وما تقولش `DESIGNER_FIXED` غير لو الاتنين هما `QUERY`. أي حاجة تانية
+`UNKNOWN`، والمرحلة D تقف `ENGINE=UNVERIFIED at stage D` (كود 2) بدل ما تعدّي. `stages.D.query` بقى السؤال اللي اتجاوب فعلًا.
+`relevance = NOT_JUDGED` فاضلة ثابتة عن قصد: مفيش مرحلة في المسار ده بتحكم على الملاءمة.
+الضابط 8 في `run_engine_validate.py`: الدفتر يبعت كلام تاني (زي ما طبقة بتكتب السؤال هتعمل)، فلازم يطلع `UNKNOWN` وكود 2؛
+وطفرة بترجّع `DESIGNER_FIXED` دايمًا (بالـAST، آخر `return` في الدالة) لازم تعدّي D بالعلامة الكدابة، يعني الضابط يقدر يفرّق.
