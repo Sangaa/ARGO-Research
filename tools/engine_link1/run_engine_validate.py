@@ -19,6 +19,14 @@
 8. (HORUS on Research #130, 8089998381) stage D's query_source was a literal. With the ledger
    sending other words, the real engine must report UNKNOWN and stop UNVERIFIED at D; a mutant
    whose query_provenance() always says DESIGNER_FIXED must pass D with the false label.
+9. (MAAT on Research #907, 8097940135, P1) a layer that writes its words into QUERY itself, at module level
+   before engine(), must leave query_source UNKNOWN (rc 2 at D); a mutant comparing against the live QUERY
+   instead of the load-time _DESIGNED_QUERY must pass D with the false label.
+10. (WASL on KOP #959, 8098194814, P2) a Library that answers with cards but does not echo the query must give
+   UNKNOWN (rc 2 at D) while the nonexistent-revision control stays BROKEN at D; a mutant that defaults the
+   missing echo to the designed query must pass D with query null.
+11. (HORUS on Research #130, 8097074687) when the engine cannot run (rc 2 at A, as on a shallow clone) every
+   control must read NOT RUN, never NOT CAUGHT; with that branch removed they read NOT CAUGHT.
 Run: python3 -I run_engine_validate.py --research R --library L
 """
 import argparse, importlib.util, json, pathlib, sys
@@ -198,6 +206,92 @@ else:
     ok = nm == 1 and (rcm, stm) == (0, None) and dm.get('query_source') == 'DESIGNER_FIXED' and dm.get('query') == 'receipt judge'
     print('mutant provenance always DESIGNER_FIXED -> passes D with the false label (rc %s):' % rcm, ok)
     bad += [] if ok else ['query-source-arm-cannot-fail']
+
+# 9. MAAT P1: the layer writes into QUERY itself, before engine(), and leaves it there.
+def qp_segment(source):
+    t = ast.parse(source)
+    f = [x for x in t.body if isinstance(x, ast.FunctionDef) and x.name == 'query_provenance']
+    return (f[0].lineno, f[0].end_lineno) if len(f) == 1 else None
+
+def module_query_run(source, tag):
+    m = load(source, tag)
+    m.QUERY = 'receipt judge'
+    rc_, st_, rep_ = m.engine(R, L)
+    return rc_, st_, rep_['stages'].get('D', {})
+
+rc9, st9, d9 = module_query_run(src, 'p1_real')
+ok = (rc9, st9) == (2, 'D') and d9.get('query_source') == 'UNKNOWN' and d9.get('query') == 'receipt judge'
+print('QUERY rewritten at module level -> UNVERIFIED at D, UNKNOWN (rc %s, stage %s):' % (rc9, st9), ok)
+bad += [] if ok else ['p1-real']
+span = qp_segment(src)
+lines = src.splitlines(keepends=True)
+fseg = ''.join(lines[span[0] - 1:span[1]]) if span else ''
+if not span or fseg.count('_DESIGNED_QUERY') < 2:
+    print('P1 locator: _DESIGNED_QUERY not found in query_provenance: False'); bad += ['p1-guard-not-found']
+else:
+    m9_src = ''.join(lines[:span[0] - 1]) + fseg.replace('_DESIGNED_QUERY', 'QUERY') + ''.join(lines[span[1]:])
+    assert m9_src != src and '_DESIGNED_QUERY' not in ''.join(m9_src.splitlines(keepends=True)[span[0] - 1:span[1]])
+    rcm, stm, dm = module_query_run(m9_src, 'p1_mut')
+    ok = (rcm, stm) == (0, None) and dm.get('query_source') == 'DESIGNER_FIXED' and dm.get('query') == 'receipt judge'
+    print('mutant compares live QUERY -> passes D with the false label (rc %s):' % rcm, ok)
+    bad += [] if ok else ['p1-arm-cannot-fail']
+
+# 10. WASL P2: the Library answers with cards but drops the query echo.
+def no_echo_run(source, tag):
+    m = load(source, tag)
+    real_cd, dropped = m.stage_cd_decision, {'n': 0}
+    def drop_echo(*a, **k):
+        rc_, out = real_cd(*a, **k)
+        e = out.get('experience')
+        if isinstance(e, dict) and 'query' in e:
+            dropped['n'] += 1
+            out = dict(out, experience={k_: v for k_, v in e.items() if k_ != 'query'})
+        return rc_, out
+    m.stage_cd_decision = drop_echo
+    rc_, st_, rep_ = m.engine(R, L)
+    return rc_, st_, rep_['stages'].get('D', {}), dropped['n']
+
+rc10, st10, d10, n10 = no_echo_run(src, 'p2_real')
+ok = n10 == 1 and (rc10, st10) == (2, 'D') and d10.get('query_source') == 'UNKNOWN' and d10.get('query') is None \
+     and d10.get('status') == 'LEXICAL_CANDIDATES' and bool(d10.get('cards'))
+print('cards returned without the query echo -> UNVERIFIED at D, UNKNOWN (rc %s, stage %s, dropped %d):' % (rc10, st10, n10), ok)
+bad += [] if ok else ['p2-real']
+rcn, stn, _ = real.engine(R, L, lib_rev='0' * 40)
+ok = (rcn, stn) == (1, 'D')
+print('nonexistent Library revision still BROKEN at D (rc %s, stage %s):' % (rcn, stn), ok)
+bad += [] if ok else ['p2-no-answer-broken']
+p2_line = "answered = None if did_answer else _DESIGNED_QUERY"
+if src.count(p2_line) != 1:
+    print('P2 locator: %d lines found, expected 1: False' % src.count(p2_line)); bad += ['p2-guard-not-found']
+else:
+    rcm, stm, dm, nm = no_echo_run(src.replace(p2_line, 'answered = _DESIGNED_QUERY', 1), 'p2_mut')
+    ok = nm == 1 and (rcm, stm) == (0, None) and dm.get('query_source') == 'DESIGNER_FIXED' and dm.get('query') is None
+    print('mutant defaults the missing echo -> passes D with query null (rc %s):' % rcm, ok)
+    bad += [] if ok else ['p2-arm-cannot-fail']
+
+# 11. HORUS: an engine that cannot run must not make the controls read NOT CAUGHT.
+def unrunnable_controls(source, tag):
+    m = load(source, tag)
+    m.engine = lambda *a, **k: (2, 'A', {'stages': {'A': {'ok': None, 'error': 'forced: cannot run'}}})
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        mrc = m.main(['--research', str(R), '--library', str(L), '--controls'])
+    return mrc, [l for l in buf.getvalue().splitlines() if l.startswith('CONTROL ')]
+
+rc11, cl11 = unrunnable_controls(src, 'nr_real')
+ok = rc11 == 2 and len(cl11) == 6 and all('NOT RUN (engine UNVERIFIED at A)' in l for l in cl11)
+print('engine cannot run -> 6 controls NOT RUN, rc 2 (rc %s):' % rc11, ok)
+bad += [] if ok else ['not-run-real']
+nr = ("            elif crc == 2:\n")
+i = src.find(nr)
+j = src.find("            elif crc == 1 and cstage", i)
+if src.count(nr) != 1 or j < 0:
+    print('NOT RUN locator: branch not found: False'); bad += ['not-run-guard-not-found']
+else:
+    rcm, clm = unrunnable_controls(src[:i] + src[j:], 'nr_mut')
+    ok = len(clm) == 6 and all(l.endswith('NOT CAUGHT') for l in clm)
+    print('NOT RUN branch removed -> controls read NOT CAUGHT:', ok)
+    bad += [] if ok else ['not-run-arm-cannot-fail']
 
 print('RESULT=%s' % ('DISCRIMINATING' if not bad else 'NOT_DISCRIMINATING ' + ','.join(bad)))
 sys.exit(1 if bad else 0)
