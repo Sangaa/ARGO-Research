@@ -27,7 +27,7 @@ a-reserved-exit-code-is-also-what-a-crash-returns-20261224).
     python3 -I -B hermuz-retrieval-trace/trace.py --receipt <receipt.json> --library <ARGO-Library checkout or dir>
 """
 import argparse, hashlib, json, subprocess, sys, tempfile, types
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ELIGIBLE_STATUS = "VERIFIED_BOUNDED"   # the status rule the engine uses when it has no id set (AUTO_RULE)
 SURFACE_DROP = ("article", "alias")    # the layers that add forms; dropping them leaves the words as written
@@ -68,6 +68,15 @@ def load_search(receipt, library):
     return module
 
 
+def card_path_ok(rel):
+    """Only `cards/<name>`, one level, written plainly (WASL KOP #959 8101179533; ARGO's measurement on Research #918
+    8102481318). The digests bind bytes and the manifest to itself, not where the bytes go: an absolute path or a `..`
+    path with a re-sealed manifest digest wrote outside the temporary directory and still said TRACED."""
+    p = PurePosixPath(rel)
+    return (isinstance(rel, str) and "\\" not in rel and rel == str(p) and not p.is_absolute()
+            and len(p.parts) == 2 and p.parts[0] == "cards" and p.parts[1] not in (".", ".."))
+
+
 def manifest_digest(manifest):
     """The receipt producer's fingerprint: sha256 of sorted-key, compact JSON (runtime.encode / runtime.digest)."""
     return hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -79,6 +88,8 @@ def build_corpus(receipt, library, root):
     (root / "cards").mkdir()
     cards = {}
     for rel, rec in sorted(receipt["corpus_manifest"].items()):
+        if not card_path_ok(rel):
+            raise Refused("CARD_PATH_OUTSIDE_CARDS %r" % rel)
         raw = read_blob(library, rel, rec["git_blob"])
         if hashlib.sha256(raw).hexdigest() != rec["sha256"]:
             raise Refused("CARD_SHA256_MISMATCH %s" % rel)
