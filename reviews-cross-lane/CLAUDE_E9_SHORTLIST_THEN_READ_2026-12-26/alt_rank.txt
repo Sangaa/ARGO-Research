@@ -1,0 +1,17 @@
+269
+== relevance-measure
+Q03-B OWN | word tf-idf: rank 6 | char 3-5 tf-idf: rank 2
+Q05-C N1 | word tf-idf: rank 1 | char 3-5 tf-idf: rank 1
+Q06-B N2 | word tf-idf: rank 17 | char 3-5 tf-idf: rank 4
+Q07-C OWN | word tf-idf: rank 2 | char 3-5 tf-idf: rank 1
+Q12-A E2 | word tf-idf: rank 39 | char 3-5 tf-idf: rank 11
+Q16-A N1 | word tf-idf: rank 2 | char 3-5 tf-idf: rank 2
+Q16-D E1 | word tf-idf: rank 10 | char 3-5 tf-idf: rank 12
+== relevance-measure-2
+Q03-B N1 | word tf-idf: rank 71 | char 3-5 tf-idf: rank 30
+Q05-C OWN | word tf-idf: rank 2 | char 3-5 tf-idf: rank 4
+Q05-D N1 | word tf-idf: rank 1 | char 3-5 tf-idf: rank 1
+Q12-C N1 | word tf-idf: rank 9 | char 3-5 tf-idf: rank 5
+Q13-D E1 | word tf-idf: rank 92 | char 3-5 tf-idf: rank 77
+Q15-A N2 | word tf-idf: rank 16 | char 3-5 tf-idf: rank 5
+Q16-A N1 | word tf-idf: rank 74 | char 3-5 tf-idf: rank 29
