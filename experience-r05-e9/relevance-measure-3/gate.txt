@@ -1,0 +1,5 @@
+library f197f809 | questions 16
+the engine chose a card in 11 | of these, passed over by the plan: 1
+the most s can be: 10 (a route A needs 5) | distinct cards behind it: 6
+questions with 2 eligible / 2 not-eligible picks: 16 / 16
+GO: the packet may be built

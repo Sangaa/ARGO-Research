@@ -1,0 +1,16 @@
+C01 A script locates a helper relative to its own new folder, but the helper exists only in a sibling folder, so it fails before running.
+C02 Relative path arguments are resolved against the caller's directory for checks but against another working directory for subprocesses, so two checkouts get mixed.
+C03 The reproduction hardcodes the author's original clone location, so another checkout fails, and the baseline silently measures the hardcoded copy instead of the checked one.
+C04 The result parser recognizes only one outcome word, so crashed mutants and an unverified baseline both read as zero survivors and the run passes.
+C05 The shell driver ignores failures in setup and tests, returns the cleanup status, and keeps only the last output line, hiding the real errors.
+C06 A cache setting that places compiled files beside the source is excluded from purging, so stale compiled code from an earlier mutant gets imported.
+C07 The same cache setting makes the deletion pattern match the real source file, deleting it because the cache folder was assumed to hold only disposable files.
+C08 A byte flip is moved past the byte order mark without recording the move, so a correct prefix reader is accused instead of marked unverified.
+C09 Mutant outcomes are printed but never compared with expected results or fed into the exit status, so crashing runs still exit successfully.
+C10 The time window filters on last update rather than creation, so an older entry edited later is counted inside the frozen window.
+C11 Any comparison nested under the printing call is credited as a check, though a lazy generator body inside that call never actually runs.
+C12 A literal holding one unpacked element is treated as a single iteration, though unpacking can yield many, so a working gate is misjudged as missing.
+C13 The baseline log comparison includes interpreter path and version lines, so an equivalent but different installation produces a false experimental failure.
+C14 The original source is restored only on the success path, so a timeout or exception leaves a mutant in place for later runs.
+C15 Mutants of equal size written within one second reuse the previous compiled cache, and the no cache flag does not reach child processes.
+C16 The tamper control checks only the first stage refusal and never asserts the second guard, so it reports caught even when that guard accepts.
