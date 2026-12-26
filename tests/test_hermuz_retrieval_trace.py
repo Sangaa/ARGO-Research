@@ -8,9 +8,9 @@ experience-r05/witness). The cards are made up for this file. The receipt is wri
 output, in the shape the engine writes. The published receipts themselves need the Library history, so their six
 traces are kept as probes in hermuz-retrieval-trace/published/ and re-run by hand (README).
 
-Arms: one clean receipt TRACES; each tamper REFUSES with its own tag. Mutants: each parity guard is removed by ast,
-one at a time, the mutation is confirmed to have changed the source, and the tamper that guard exists for must then
-pass -- so every guard is shown to be the thing that stops it.
+Arms: one clean receipt TRACES; each tamper REFUSES with its own tag. Mutants: each guard is removed by ast, one at a
+time, the mutation is confirmed to have changed the source, and the tamper that guard exists for must then TRACE
+(exit 0) -- so no neighbouring guard catches it instead (Codex on #917 found SCORE_PARITY shadowed by the split guard).
 """
 import ast, copy, contextlib, hashlib, io, json, shutil, tempfile, types, unittest
 from pathlib import Path
@@ -71,24 +71,30 @@ class Fixture(unittest.TestCase):
         rows = search.search(QUERY, root=lib, limit=5, layers=layers, with_concepts=True)
         considered = []
         for score, card, matched in rows:
-            n = 2 if len(matched) >= 2 else 1
+            # English fixture words, no article or alias forms: the folded words are the matched forms themselves
             considered.append({"id": card["id"], "score": score, "status": card["status"],
-                               "matched_query_words": sorted(matched)[:n],
-                               "match_strength": "MULTI_TOKEN" if n >= 2 else "WEAK_MATCH"})
+                               "matched_query_words": sorted(matched),
+                               "match_strength": "MULTI_TOKEN" if len(matched) >= 2 else "WEAK_MATCH"})
         selected = next(c["id"] for c in considered if c["status"] == "VERIFIED_BOUNDED" and c["match_strength"] == "MULTI_TOKEN")
         cls.receipt = {"source_blob": tool.git_blob(raw_search), "executed_sha256": hashlib.sha256(raw_search).hexdigest(),
-                       "corpus_manifest": manifest, "corpus_manifest_sha256": "fixture", "query": QUERY,
+                       "corpus_manifest": manifest, "corpus_manifest_sha256": tool.manifest_digest(manifest), "query": QUERY,
                        "options": {"layers": layers}, "results": [], "selected": None, "requested_id": None,
                        "selection": {"mode": "AUTO", "selected_id": selected, "considered": considered}}
+        # the same search as one ask-look step, for the trail/searched length guard
+        cls.asklook = copy.deepcopy(cls.receipt)
+        cls.asklook["ask_look"] = {"trail": {"steps": [{"route": "words", "question": QUERY, "code": None, "why": "w",
+                                                        "card": selected, "look": "RELEVANT", "reason": "r"}]},
+                                   "searched": [{"question": QUERY, "considered": copy.deepcopy(considered)}]}
         cls.source = TOOL.read_text()
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp)
 
-    # each tamper, and the tag the tool must refuse it with
+    # each tamper: (which receipt, the change, the one guard that must refuse it). A tamper that edits the manifest
+    # re-seals its digest, so only the guard it is aimed at can see it (Codex on #917: no neighbour may catch it instead).
     def tampers(self):
-        r = self.receipt
+        def reseal(x): x["corpus_manifest_sha256"] = load(self.source).manifest_digest(x["corpus_manifest"])
         def score(x): x["selection"]["considered"][0]["score"] += 1
         def order(x):
             c = x["selection"]["considered"]; c[0], c[1] = c[1], c[0]
@@ -96,13 +102,23 @@ class Fixture(unittest.TestCase):
         def strength(x):
             c = x["selection"]["considered"][0]
             c["match_strength"] = "WEAK_MATCH" if c["match_strength"] == "MULTI_TOKEN" else "MULTI_TOKEN"
+        def words(x):
+            c = x["selection"]["considered"][0]
+            c["matched_query_words"] = ["zzinvented%d" % i for i in range(len(c["matched_query_words"]))]
         def search_sha(x): x["executed_sha256"] = "0" * 64
-        def card_sha(x): next(iter(x["corpus_manifest"].values()))["sha256"] = "0" * 64
-        return {"SCORE_PARITY": score, "ORDER_PARITY": order, "SELECTION_PARITY": select,
-                "STRENGTH_PARITY": strength, "SEARCH_SHA256_MISMATCH": search_sha, "CARD_SHA256_MISMATCH": card_sha}
+        def card_sha(x):
+            next(iter(x["corpus_manifest"].values()))["sha256"] = "0" * 64; reseal(x)
+        def corpus_digest(x): x["corpus_manifest_sha256"] = "0" * 64
+        def steps(x): x["ask_look"]["searched"] = []
+        r, a = self.receipt, self.asklook
+        return {"SCORE_PARITY": (r, score), "ORDER_PARITY": (r, order), "SELECTION_PARITY": (r, select),
+                "STRENGTH_PARITY": (r, strength), "MATCHED_WORDS_PARITY": (r, words),
+                "SEARCH_SHA256_MISMATCH": (r, search_sha), "CARD_SHA256_MISMATCH": (r, card_sha),
+                "CORPUS_DIGEST_MISMATCH": (r, corpus_digest), "STEPS_LENGTH_MISMATCH": (a, steps)}
 
-    def tampered(self, fn):
-        x = copy.deepcopy(self.receipt); fn(x); return x
+    def tampered(self, arm):
+        base, fn = arm
+        x = copy.deepcopy(base); fn(x); return x
 
     def test_fixture_is_not_degenerate(self):
         c = self.receipt["selection"]["considered"]
@@ -111,6 +127,9 @@ class Fixture(unittest.TestCase):
         self.assertNotEqual(c[0]["id"], self.receipt["selection"]["selected_id"], "a not-eligible card must sit above the selected one")
 
     def test_clean_receipt_traces_and_splits_every_score(self):
+        code, out = run(load(self.source), self.asklook, self.lib)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT=TRACED", out)
         code, out = run(load(self.source), self.receipt, self.lib)
         self.assertEqual(code, 0, out)
         self.assertIn("RESULT=TRACED", out)
@@ -121,8 +140,8 @@ class Fixture(unittest.TestCase):
             self.assertEqual(sum(p for _, p, _ in row["parts"]), row["score"], row["id"])
 
     def test_each_tamper_is_refused_with_its_own_tag(self):
-        for tag, fn in self.tampers().items():
-            code, out = run(load(self.source), self.tampered(fn), self.lib)
+        for tag, arm in self.tampers().items():
+            code, out = run(load(self.source), self.tampered(arm), self.lib)
             self.assertEqual(code, 3, (tag, out))
             self.assertIn("RESULT=REFUSED " + tag, out)
 
@@ -138,7 +157,7 @@ class Fixture(unittest.TestCase):
         arms["DECOMPOSITION_PARITY"] = None
         tree = ast.parse(self.source)
         found = set()
-        for tag, fn in arms.items():
+        for tag, arm in arms.items():
             class Drop(ast.NodeTransformer):
                 hits = 0
                 def visit_If(self, node):
@@ -152,14 +171,16 @@ class Fixture(unittest.TestCase):
             self.assertEqual(Drop.hits, 1, "guard %s must be one if-raise, found %d" % (tag, Drop.hits))
             self.assertNotEqual(mutant, ast.unparse(tree), tag)
             found.add(tag)
-            if fn is None:   # the split guard: break the split too, the mutant must now pass it
+            if arm is None:   # the split guard: break the split too, the mutant must now pass it
                 mutant = mutant.replace("points = 3 * ('mech' in where)", "points = 2 * ('mech' in where)", 1)
                 self.assertIn("points = 2 * ('mech' in where)", mutant)
                 receipt = self.receipt
             else:
-                receipt = self.tampered(fn)
+                receipt = self.tampered(arm)
             code, out = run(load(mutant), receipt, self.lib)
-            self.assertNotIn("RESULT=REFUSED " + tag, out, tag)
+            # the guard alone stopped it: without the guard the same input must TRACE, not be refused by a neighbour
+            self.assertEqual(code, 0, (tag, out[:300]))
+            self.assertIn("RESULT=TRACED", out, tag)
         self.assertEqual(found, set(arms))
 
 
