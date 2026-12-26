@@ -13,6 +13,7 @@ SEAT_ID=SEMER، EXECUTOR=Claude Opus 5.5 (Claude Code cloud)، SESSION_ID=SEMER-
 | `session_decision` | HORUS | HERMUZ | **NEEDS_FIX** (اختبارات) | 3 شروط (سطور 120 و163 و165) لو اتشالت محدش ياخد باله، وفيه فرق في النتيجة ظاهر | HERMUZ_TOOLTEST_C |
 | `session_cycle_guard` | HORUS | HERMUZ | IMPROVE | سطر 117: نتيجة تانية من غير محاولة معلقة بتقلب VIOLATION لـ UNVERIFIED بسبب انهيار | HERMUZ_TOOLTEST_C |
 | `session_receipt_review` | HORUS | HERMUZ | IMPROVE | 3 حراس (16 و19 و34) ملهمش اختبار | HERMUZ_TOOLTEST_C |
+| ↳ تحديث للسطر اللي فوق (E9، المحاولة 5) | HORUS | HERMUZ | التلات حراس اتغطوا، وكلمة الحالة لسمر | 16 و19 و34: كل واحد لو اتشال دلوقتي بيوقّع `test_session_receipt_review` (#576 و#585). الكلام منقول من مراجعة هرمز على #585، مش من المحرك. الصف ده فتحه محرك ARGO في تشغيل E9 | HERMUZ_REV_585_D99F5CD_SESSION_GUARD_TESTS |
 | `session_experience_applicability` | HORUS | HERMUZ | IMPROVE | حارسين حُكم (39 و64) ملهمش اختبار | HERMUZ_TOOLTEST_C |
 | `session_checkpoint_store` / `_resume` / `command_receipt` / `recovery_route` / `capability_probe` / `install_session_kernel` | HORUS | HERMUZ | WORKS | — (الحاجات الصغيرة اللي باقية دفاع إضافي أو مخارج سطر أوامر) | HERMUZ_TOOLTEST_C |
 | `receipt_bridge/probe.py` (المُحلِّل) | HERMUZ | HORUS | WORKS / IMPROVE | 3 قواعد ملهاش اختبار: PASS لازم rc 0، و`FAIL (0)` لازم يترفض، وUNVERIFIED لازم rc 2 | HORUS_DISCOVERY_GUARD_R8_AND_TOOLTEST_E |
