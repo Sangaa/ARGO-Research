@@ -68,7 +68,14 @@ def load_search(receipt, library):
     return module
 
 
+def manifest_digest(manifest):
+    """The receipt producer's fingerprint: sha256 of sorted-key, compact JSON (runtime.encode / runtime.digest)."""
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def build_corpus(receipt, library, root):
+    if manifest_digest(receipt["corpus_manifest"]) != receipt["corpus_manifest_sha256"]:
+        raise Refused("CORPUS_DIGEST_MISMATCH")
     (root / "cards").mkdir()
     cards = {}
     for rel, rec in sorted(receipt["corpus_manifest"].items()):
@@ -108,6 +115,25 @@ def expansion(module, query, layers):
     return rows, dropped
 
 
+def folded_words(module, query, matched, layers):
+    """The engine's matched_query_words (experience-r05-ask-look, r6), recomputed from the search's own matched forms:
+    query words whose expansions matched, words sharing a matched form folded into one, alias markers never alone."""
+    hit = set(matched)
+    surface = [l for l in layers if l not in SURFACE_DROP]
+    groups = []
+    for word in sorted(module.tokens(query, surface)):
+        forms = module.tokens(word, layers) & hit
+        if not forms:
+            continue
+        joined = [g for g in groups if g[1] & forms]
+        merged = [{word}, set(forms)]
+        for g in joined:
+            merged[0] |= g[0]; merged[1] |= g[1]
+            groups.remove(g)
+        groups.append(merged)
+    return sorted(min(g[0]) for g in groups)
+
+
 def words_of(module, text, layers):
     surface = frozenset(l for l in layers if l not in SURFACE_DROP)
     return set(module.content(module.tokens(text, surface), surface))
@@ -123,6 +149,8 @@ def queries_of(receipt):
         return [{"question": receipt["query"], "code": None, "turned_down": [], "window": window,
                  "selected": selected, "look": None, "why": None, "named": None if sel else receipt["requested_id"]}]
     out, seen = [], []
+    if len(al["trail"]["steps"]) != len(al["searched"]):
+        raise Refused("STEPS_LENGTH_MISMATCH trail=%d searched=%d" % (len(al["trail"]["steps"]), len(al["searched"])))
     for step, searched in zip(al["trail"]["steps"], al["searched"]):
         if searched["question"] != step["question"]:
             raise Refused("TRAIL_SEARCHED_MISMATCH")
@@ -180,18 +208,23 @@ def trace(receipt, library):
             rows, selected = [], None
             for row in s["window"]:
                 parts = decompose(module, s["question"], cards[row["id"]], layers)
-                # parity 2: the split must add back to the score the search itself gave
-                if sum(p for _, p, _ in parts) != row["score"]:
+                executed, matched = score_of.get(row["id"], (0, []))
+                # parity 2: the split must add back to the score the search itself gave (not the receipt's copy of it)
+                if sum(p for _, p, _ in parts) != executed:
                     raise Refused("DECOMPOSITION_PARITY step %d %s" % (n, row["id"]))
                 mqw = row.get("matched_query_words")
-                if mqw is not None and row.get("match_strength") != ("MULTI_TOKEN" if len(set(mqw)) >= 2 else "WEAK_MATCH"):
-                    raise Refused("STRENGTH_PARITY step %d %s" % (n, row["id"]))
+                if mqw is not None:
+                    # parity 3: the receipt's matched words must be the ones this search matched (Codex on #917)
+                    if list(mqw) != folded_words(module, s["question"], matched, layers):
+                        raise Refused("MATCHED_WORDS_PARITY step %d %s" % (n, row["id"]))
+                    if row.get("match_strength") != ("MULTI_TOKEN" if len(set(mqw)) >= 2 else "WEAK_MATCH"):
+                        raise Refused("STRENGTH_PARITY step %d %s" % (n, row["id"]))
                 why = reason_for(row, s["code"], s["turned_down"], selected is not None, s["named"])
                 if why == "SELECTED":
                     selected = row["id"]
                 rows.append({"id": row["id"], "score": row["score"], "parts": parts, "reason": why,
                              "matched_query_words": mqw})
-            # parity 3: the card this reading selects must be the card the run selected
+            # parity 4: the card this reading selects must be the card the run selected
             if selected != s["selected"]:
                 raise Refused("SELECTION_PARITY step %d receipt=%s traced=%s" % (n, s["selected"], selected))
             qwords = words_of(module, s["question"], layers)
