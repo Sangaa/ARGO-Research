@@ -16,6 +16,9 @@
    false (exit 0, receipt matching, next = T0), and with that one condition removed
    from engine() (located by AST, confirmed applied) main --controls must print the
    control NOT CAUGHT and exit non-zero.
+8. (HORUS on Research #130, 8089998381) stage D's query_source was a literal. With the ledger
+   sending other words, the real engine must report UNKNOWN and stop UNVERIFIED at D; a mutant
+   whose query_provenance() always says DESIGNER_FIXED must pass D with the false label.
 Run: python3 -I run_engine_validate.py --research R --library L
 """
 import argparse, importlib.util, json, pathlib, sys
@@ -152,6 +155,49 @@ else:
     ok = len(tl7) == 1 and tl7[0].endswith('NOT CAUGHT') and mrc7 != 0
     print('T2 condition removed -> control NOT CAUGHT, main rc != 0 (%s, rc %s):' % (tl7, mrc7), ok)
     bad += [] if ok else ['t2-arm-cannot-fail']
+
+# 8. HORUS on Research #130 (8089998381): query_source was a literal, so a layer that writes the query
+#    would still be reported DESIGNER_FIXED. A wrapper makes the ledger send other words (as a query-writing
+#    layer would; words that still hit cards, so only the label can stop D); the real engine must then report query_source UNKNOWN and stop UNVERIFIED (rc 2) at D.
+#    The mutant whose query_provenance() always returns DESIGNER_FIXED (located by AST, confirmed applied)
+#    must, under the same wrapper, pass D with the false label: the arm can tell the two apart.
+def written_query_run(module):
+    real_cd, swapped = module.stage_cd_decision, {'n': 0}
+    def layer_writes_query(*a, **k):
+        saved, module.QUERY = module.QUERY, 'receipt judge'
+        try:
+            swapped['n'] += 1
+            return real_cd(*a, **k)
+        finally:
+            module.QUERY = saved
+    module.stage_cd_decision = layer_writes_query
+    rc_, st_, rep_ = module.engine(R, L)
+    return rc_, st_, rep_['stages'].get('D', {}), swapped['n']
+
+rc0, st0, rep0 = real.engine(R, L)
+d0 = rep0['stages'].get('D', {})
+ok = (rc0, st0) == (0, None) and d0.get('query_source') == 'DESIGNER_FIXED' and d0.get('query') == real.QUERY
+print('clean run -> rc 0, query_source DESIGNER_FIXED derived from the query actually answered:', ok)
+bad += [] if ok else ['query-source-clean']
+rc8, st8, d8, n8 = written_query_run(load(src, 'qsrc_real'))
+ok = n8 == 1 and (rc8, st8) == (2, 'D') and d8.get('query_source') == 'UNKNOWN' and d8.get('query') == 'receipt judge'
+print('ledger sends other words -> UNVERIFIED at D, query_source UNKNOWN (rc %s, stage %s, %s):' % (rc8, st8, d8.get('query_source')), ok)
+bad += [] if ok else ['query-source-derived']
+qp = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == 'query_provenance']
+rets = [n_ for n_ in ast.walk(qp[0]) if isinstance(n_, ast.Return)] if len(qp) == 1 else []
+if len(qp) != 1 or not rets:
+    print('query_provenance locator: %d functions found, expected 1: False' % len(qp))
+    bad += ['query-source-guard-not-found']
+else:
+    last = max(rets, key=lambda n_: n_.lineno)   # the final return, not the except branch
+    lines = src.splitlines(keepends=True)
+    seg = lines[last.lineno - 1]
+    m8_src = ''.join(lines[:last.lineno - 1]) + seg[:last.col_offset] + "return 'DESIGNER_FIXED'\n" + ''.join(lines[last.end_lineno:])
+    assert m8_src != src
+    rcm, stm, dm, nm = written_query_run(load(m8_src, 'qsrc_mut'))
+    ok = nm == 1 and (rcm, stm) == (0, None) and dm.get('query_source') == 'DESIGNER_FIXED' and dm.get('query') == 'receipt judge'
+    print('mutant provenance always DESIGNER_FIXED -> passes D with the false label (rc %s):' % rcm, ok)
+    bad += [] if ok else ['query-source-arm-cannot-fail']
 
 print('RESULT=%s' % ('DISCRIMINATING' if not bad else 'NOT_DISCRIMINATING ' + ','.join(bad)))
 sys.exit(1 if bad else 0)

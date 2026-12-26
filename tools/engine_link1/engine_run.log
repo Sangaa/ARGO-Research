@@ -1,12 +1,12 @@
 {
- "library_revision": "e7fa43d02b0d695b5b6dda6d29723451336efaf0",
+ "library_revision": "f4d8dc2860058b25ee603bb896580572a42a8c97",
  "python": "3.13.18",
- "research_head": "219a75888e6cfa12323ffeacb2a38ec081e03aa6",
+ "research_head": "7cce5c01d875b32d9bf3a183ea1c1bad9549ee42",
  "stages": {
   "A": {
    "exit": 0,
    "ok": true,
-   "receipt_sha256": "59ed1f3f5c7c3b90657abbaa1a40c5b146388fd80a24cb31c4461192c9de3807",
+   "receipt_sha256": "31498c66b96341070a3a6ddfb99752a11b1e06e446edd37700ec188726e650ef",
    "status": "LOCAL_RECEIPT_BYTES_MATCH"
   },
   "B": {
@@ -26,7 +26,7 @@
    "exit": 0,
    "needs_reconciliation": false,
    "next": {
-    "condition": "219a75888e6cfa12323ffeacb2a38ec081e03aa6",
+    "condition": "7cce5c01d875b32d9bf3a183ea1c1bad9549ee42",
     "method": "python",
     "task": "T2"
    },
@@ -37,12 +37,15 @@
   "D": {
    "applicability": "REVIEW_RECORDED_OR_PROCEED_INDEPENDENTLY",
    "cards": [
-    "a-root-check-does-not-pin-the-object-store-git-env-20261218",
     "a-verdict-carries-the-conditions-that-produced-it-20261218",
+    "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221",
     "lock-name-is-not-storage-object-identity-20261216"
    ],
    "ok": true,
+   "query": "receipt verdict judge identity",
+   "query_source": "DESIGNER_FIXED",
    "reason": null,
+   "relevance": "NOT_JUDGED",
    "status": "LEXICAL_CANDIDATES"
   }
  }
