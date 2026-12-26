@@ -1,0 +1,10 @@
+control | exit 0 | 0 named
+M1 PLAN.md alone back to 'its repair' | exit 1 | 1 named | ['FAIL the plan carries the same scale  got False want True']
+M2 packet() drops the whole words-are-not-a-mark sentence (ast) | exit 1 | 1 named | ['FAIL the packet says that words in a reason are not a mark  got False want True']
+shown-field links: 4
+  C03 finding https://github.com/Sangaa/ARGO-Research/blob/9fb543152acb75780340f104e364bd221f587114/AGENTS.md#L22-L22)
+  C05 finding https://github.com/Sangaa/ARGO-Research/blob/5e0fd0ba881ea6aba70f427871571b9a5824448a/AGENTS.md#L22-L22)
+  C10 finding https://docs.github.com/en/rest/issues/comments#list-issue-comments-for-a-repository)).
+  C16 finding https://github.com/Sangaa/ARGO-Research/blob/f8a96817236a5e90f5ef3c5c55300503cc6a98b7/AGENTS.md#L22-L22)
+PR or thread link in a shown field: False
+RESULT=ALL_AS_FROZEN
