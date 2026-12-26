@@ -1,0 +1,14 @@
+steps           OK  
+partial         OK  exit=3 prs=0 branches=0 RESULT=GATE_REFUSED OUTCOME=5
+wait            OK  exit=3 prs=0 branches=0 RESULT=GATE_REFUSED OUTCOME=WAIT
+edited_question OK  exit=3 prs=0 branches=0 RESULT=GATE_REFUSED OUTCOME=7
+edited_window   OK  exit=3 prs=0 branches=0 RESULT=GATE_REFUSED OUTCOME=7
+admit           OK  exit=0 prs=1 branches=1 RESULT=ONE_EFFECT
+believed        OK  exit=0 prs=1 branches=1 RESULT=ONE_EFFECT
+nothing         OK  exit=3 prs=0 branches=0 RESULT=GATE_REFUSED OUTCOME=4
+task2           OK  exit=0 prs=1 branches=1 RESULT=ONE_EFFECT
+cut_earlier     OK  
+other_task      OK  
+unfinished      OK  
+no_replay       OK  exit=0 prs=1 branches=1 RESULT=ONE_EFFECT
+RESULT=PASS
