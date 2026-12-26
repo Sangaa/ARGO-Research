@@ -1,0 +1,418 @@
+[
+ {
+  "q": "Q01",
+  "comment": 5041128185,
+  "cause": "A script locates a helper relative to its own new folder, but the helper exists only in a sibling folder, so it fails before running.",
+  "engine_selected": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q01-A": {
+    "kind": "N2",
+    "id": "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+   },
+   "Q01-B": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q01-C": {
+    "kind": "N1",
+    "id": "a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221"
+   },
+   "Q01-D": {
+    "kind": "OWN",
+    "id": "a-reserved-exit-code-is-also-what-a-crash-returns-20261224"
+   },
+   "Q01-E": {
+    "kind": "E2",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q02",
+  "comment": 5033991786,
+  "cause": "Relative path arguments are resolved against the caller's directory for checks but against another working directory for subprocesses, so two checkouts get mixed.",
+  "engine_selected": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q02-A": {
+    "kind": "N1",
+    "id": "a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223"
+   },
+   "Q02-B": {
+    "kind": "N2",
+    "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+   },
+   "Q02-C": {
+    "kind": "E2",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   },
+   "Q02-D": {
+    "kind": "E1",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   },
+   "Q02-E": {
+    "kind": "OWN",
+    "id": "reading-a-files-history-by-path-stops-at-the-rename-20261223"
+   }
+  }
+ },
+ {
+  "q": "Q03",
+  "comment": 5031839103,
+  "cause": "The reproduction hardcodes the author's original clone location, so another checkout fails, and the baseline silently measures the hardcoded copy instead of the checked one.",
+  "engine_selected": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q03-A": {
+    "kind": "N1",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   },
+   "Q03-B": {
+    "kind": "E1",
+    "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218"
+   },
+   "Q03-C": {
+    "kind": "N2",
+    "id": "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221"
+   },
+   "Q03-D": {
+    "kind": "E2",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q04",
+  "comment": 5030155695,
+  "cause": "The result parser recognizes only one outcome word, so crashed mutants and an unverified baseline both read as zero survivors and the run passes.",
+  "engine_selected": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q04-A": {
+    "kind": "N2",
+    "id": "an-arms-label-and-the-runs-verdict-are-two-measurements-20261223"
+   },
+   "Q04-B": {
+    "kind": "E2",
+    "id": "a-red-is-not-a-guard-being-noticed-20261218"
+   },
+   "Q04-C": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q04-D": {
+    "kind": "N1",
+    "id": "a-test-that-reads-its-own-path-from-argv-only-passes-one-way-20261212"
+   }
+  }
+ },
+ {
+  "q": "Q05",
+  "comment": 5028965250,
+  "cause": "The shell driver ignores failures in setup and tests, returns the cleanup status, and keeps only the last output line, hiding the real errors.",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q05-A": {
+    "kind": "E2",
+    "id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221"
+   },
+   "Q05-B": {
+    "kind": "N1",
+    "id": "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221"
+   },
+   "Q05-C": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q05-D": {
+    "kind": "N2",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   }
+  }
+ },
+ {
+  "q": "Q06",
+  "comment": 5025629858,
+  "cause": "A cache setting that places compiled files beside the source is excluded from purging, so stale compiled code from an earlier mutant gets imported.",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q06-A": {
+    "kind": "E2",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q06-B": {
+    "kind": "N2",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   },
+   "Q06-C": {
+    "kind": "OWN",
+    "id": "a-control-arm-that-depends-on-file-timestamps-flips-between-machines-20261218"
+   },
+   "Q06-D": {
+    "kind": "E1",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q06-E": {
+    "kind": "N1",
+    "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q07",
+  "comment": 5025423429,
+  "cause": "The same cache setting makes the deletion pattern match the real source file, deleting it because the cache folder was assumed to hold only disposable files.",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q07-A": {
+    "kind": "N1",
+    "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+   },
+   "Q07-B": {
+    "kind": "E2",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   },
+   "Q07-C": {
+    "kind": "OWN",
+    "id": "a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223"
+   },
+   "Q07-D": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   },
+   "Q07-E": {
+    "kind": "N2",
+    "id": "reading-a-files-history-by-path-stops-at-the-rename-20261223"
+   }
+  }
+ },
+ {
+  "q": "Q08",
+  "comment": 5025377211,
+  "cause": "A byte flip is moved past the byte order mark without recording the move, so a correct prefix reader is accused instead of marked unverified.",
+  "engine_selected": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+  "engine_selected_e1": false,
+  "cards": {
+   "Q08-A": {
+    "kind": "E2",
+    "id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221"
+   },
+   "Q08-B": {
+    "kind": "N1",
+    "id": "a-stated-limitation-that-names-a-cause-it-never-measured-20261224"
+   },
+   "Q08-C": {
+    "kind": "N2",
+    "id": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218"
+   },
+   "Q08-D": {
+    "kind": "E1",
+    "id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q09",
+  "comment": 5009388496,
+  "cause": "Mutant outcomes are printed but never compared with expected results or fed into the exit status, so crashing runs still exit successfully.",
+  "engine_selected": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q09-A": {
+    "kind": "E2",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q09-B": {
+    "kind": "N1",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   },
+   "Q09-C": {
+    "kind": "E1",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q09-D": {
+    "kind": "N2",
+    "id": "a-check-inside-a-pipeline-cannot-fail-the-thing-it-gates-20261201"
+   }
+  }
+ },
+ {
+  "q": "Q10",
+  "comment": 4998675051,
+  "cause": "The time window filters on last update rather than creation, so an older entry edited later is counted inside the frozen window.",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q10-A": {
+    "kind": "N1",
+    "id": "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223"
+   },
+   "Q10-B": {
+    "kind": "E2",
+    "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222"
+   },
+   "Q10-C": {
+    "kind": "E1",
+    "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221"
+   },
+   "Q10-D": {
+    "kind": "N2",
+    "id": "a-rule-that-swings-between-false-alarm-and-false-pass-is-removed-not-patched-again-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q11",
+  "comment": 4997393305,
+  "cause": "Any comparison nested under the printing call is credited as a check, though a lazy generator body inside that call never actually runs.",
+  "engine_selected": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q11-A": {
+    "kind": "N1",
+    "id": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218"
+   },
+   "Q11-B": {
+    "kind": "E1",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q11-C": {
+    "kind": "N2",
+    "id": "an-absence-is-bounded-by-its-channel-set-20261211"
+   },
+   "Q11-D": {
+    "kind": "E2",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q12",
+  "comment": 4997296353,
+  "cause": "A literal holding one unpacked element is treated as a single iteration, though unpacking can yield many, so a working gate is misjudged as missing.",
+  "engine_selected": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q12-A": {
+    "kind": "E2",
+    "id": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218"
+   },
+   "Q12-B": {
+    "kind": "N1",
+    "id": "a-live-mutation-can-be-committed-by-add-all-20261218"
+   },
+   "Q12-C": {
+    "kind": "E1",
+    "id": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222"
+   },
+   "Q12-D": {
+    "kind": "N2",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   }
+  }
+ },
+ {
+  "q": "Q13",
+  "comment": 4996046344,
+  "cause": "The baseline log comparison includes interpreter path and version lines, so an equivalent but different installation produces a false experimental failure.",
+  "engine_selected": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q13-A": {
+    "kind": "N1",
+    "id": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223"
+   },
+   "Q13-B": {
+    "kind": "E2",
+    "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221"
+   },
+   "Q13-C": {
+    "kind": "N2",
+    "id": "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218"
+   },
+   "Q13-D": {
+    "kind": "E1",
+    "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q14",
+  "comment": 4995489963,
+  "cause": "The original source is restored only on the success path, so a timeout or exception leaves a mutant in place for later runs.",
+  "engine_selected": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q14-A": {
+    "kind": "N2",
+    "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+   },
+   "Q14-B": {
+    "kind": "N1",
+    "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223"
+   },
+   "Q14-C": {
+    "kind": "E1",
+    "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218"
+   },
+   "Q14-D": {
+    "kind": "E2",
+    "id": "a-pass-on-a-raising-mutant-is-not-a-disabled-guard-20261218"
+   }
+  }
+ },
+ {
+  "q": "Q15",
+  "comment": 4973465262,
+  "cause": "Mutants of equal size written within one second reuse the previous compiled cache, and the no cache flag does not reach child processes.",
+  "engine_selected": null,
+  "engine_selected_e1": false,
+  "cards": {
+   "Q15-A": {
+    "kind": "N1",
+    "id": "a-control-arm-that-depends-on-file-timestamps-flips-between-machines-20261218"
+   },
+   "Q15-B": {
+    "kind": "E1",
+    "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221"
+   },
+   "Q15-C": {
+    "kind": "E2",
+    "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221"
+   },
+   "Q15-D": {
+    "kind": "N2",
+    "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+   }
+  }
+ },
+ {
+  "q": "Q16",
+  "comment": 4973318492,
+  "cause": "The tamper control checks only the first stage refusal and never asserts the second guard, so it reports caught even when that guard accepts.",
+  "engine_selected": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+  "engine_selected_e1": true,
+  "cards": {
+   "Q16-A": {
+    "kind": "E2",
+    "id": "a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201"
+   },
+   "Q16-B": {
+    "kind": "N1",
+    "id": "rejection-control-must-isolate-cause-20261216"
+   },
+   "Q16-C": {
+    "kind": "N2",
+    "id": "the-most-read-byte-is-the-framing-byte-20261223"
+   },
+   "Q16-D": {
+    "kind": "E1",
+    "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221"
+   }
+  }
+ }
+]
