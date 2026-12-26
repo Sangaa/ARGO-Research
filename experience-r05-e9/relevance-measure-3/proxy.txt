@@ -1,0 +1,4 @@
+library f197f809 | questions 16
+the engine chose a card in 15 | of these, passed over by the plan: 3
+the most s can be: 12 (a route A needs 5) | distinct cards behind it: 6
+questions with 2 eligible / 2 not-eligible picks: 16 / 16
