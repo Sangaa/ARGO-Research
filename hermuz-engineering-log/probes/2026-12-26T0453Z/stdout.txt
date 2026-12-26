@@ -1,0 +1,10 @@
+'Q01-A SAME_INCIDENT RELEVANT\nQ01-B RELEVANT'                 got=['Q01-A']  want=['Q01-A']    ok
+'Q01-A SAME_INCIDENT\nQ01-B RELEVANT'                          got=REFUSED    want=REFUSED      ok
+'Q01-A SAME_INCIDENT\n\nRELEVANT\nQ01-B RELEVANT'              got=['Q01-A']  want=REFUSED_OR_A ok
+'Q01-A RELEVANT\nQ01-B SAME_INCIDENT KNEW_CARD RELEVANT'       got=['Q01-B']  want=['Q01-B']    ok
+'Q01-A SAME_INCIDENT RELEVANT\nQ01-A RELEVANT\nQ01-B RELEVANT' got=REFUSED    want=REFUSED      ok
+'| Q01-A | SAME_INCIDENT | RELEVANT |\n| Q01-B | | RELEVANT |' got=['Q01-A']  want=['Q01-A']    ok
+'Q01-A, Q01-B SAME_INCIDENT RELEVANT'                          got=REFUSED    want=REFUSED      ok
+'Q01-A SAME_INCIDENT RELEVANT — reason: SAMEINCIDENT'          got=REFUSED    want=REFUSED      ok
+'Q01-A RELEVANT\nQ01-B RELEVANT\n\nP.S. nothing was the same incident' got=REFUSED    want=REFUSED      ok
+RESULT=ALL_AS_FROZEN
