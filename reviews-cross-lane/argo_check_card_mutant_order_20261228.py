@@ -13,6 +13,7 @@ D. A control: a locator that takes a full name and refuses unless it finds one f
 Expected, written before the first run: A one label off at 544d96ca, and the place labelled complete() is in _effect_claim(), green.
 B `_effect_claim` survives on 544d96ca and 0804b458 and is killed on c3ab0b74; the others killed; neutral arms green.
 C v2 changes another place than the one meant, or says N/A, in all four files. D refuses or finds the right place in all four.
+The judge must call a skipped test and an unexpected success the harness, not green (added after WASL's note, after the first run).
 Exit 0 only if every one of these came out as written."""
 import ast, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -44,18 +45,22 @@ def tests(folder, code):
     (folder / "runtime.py").write_text(code)
     try:
         ast.parse(code)
-        err = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", str(folder), "-p", "test_*.py"],
-                             cwd=folder, capture_output=True, text=True).stderr
+        done = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", str(folder), "-p", "test_*.py"],
+                              cwd=folder, capture_output=True, text=True)
     except SyntaxError:
         return "syntax error"
     finally:
         (folder / "runtime.py").write_text(kept)
-    ran = re.search(r"^Ran (\d+) test", err, re.M)
-    if not ran or ran.group(1) == "0":
-        raise SystemExit("HARNESS: no test ran: " + err[-300:])
-    if "_FailedTest" in err:
-        raise SystemExit("HARNESS: a test file did not load")
-    return ", ".join(sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", err, re.M)))) or "green"
+    return verdict(done.returncode, done.stderr)
+
+def verdict(code, err):
+    """Green only on exit 0 with a test that really ran; red only with a named test; anything else is the harness (WASL, KOP #959 8132150184)."""
+    ran, skipped = re.search(r"^Ran (\d+) test", err, re.M), re.search(r"skipped=(\d+)", err)
+    really = int(ran.group(1)) - int(skipped.group(1) if skipped else 0) if ran else 0
+    red = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", err, re.M)))
+    if really < 1 or "_FailedTest" in err or bool(red) != bool(code):
+        return "HARNESS_UNVERIFIED (exit %d, %d ran, %d named red)" % (code, really, len(red))
+    return ", ".join(red) or "green"
 
 def owner(code, line):
     """The innermost function around a line, or the definition itself."""
@@ -141,6 +146,13 @@ def main():
             if fixed:
                 n = true_order.index("_effect_claim")
                 print("     red with the _effect_claim call out: %s" % tests(pilot, nth(code, n, "pass")))
+    print("the judge itself, on a planted test file")
+    for body, want in (("pass", "green"), ("self.fail()", "test_x"), ("self.skipTest('s')", "HARNESS_UNVERIFIED"), (None, "HARNESS_UNVERIFIED")):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "runtime.py").write_text("")
+            mark, body = ("", body) if body else ("    @unittest.expectedFailure\n", "pass")  # the last one is an unexpected success: exit 1, nobody named
+            (Path(tmp) / "test_x.py").write_text("import unittest\nclass T(unittest.TestCase):\n%s    def test_x(self): %s\n" % (mark, body))
+            expect(mark.strip() + " " + body, tests(Path(tmp), "").split(" ")[0], want)
     print("C and D. files where a name is not one place")
     for what, func, qualified, code, line, strict in FILES:
         got = v2_line(code, func)

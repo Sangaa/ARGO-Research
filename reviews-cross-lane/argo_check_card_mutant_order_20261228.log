@@ -54,6 +54,11 @@ c3ab0b74 (#608 with the added test): the text is on lines [8, 49, 74, 238, 254]
   ok  neutral rewrite in complete: green
   ok  v2 and the strict locator on complete: (254, 254)
      red with the _effect_claim call out: test_prepare_effect_refuses_nan_after_lease_expired
+the judge itself, on a planted test file
+  ok   pass: green
+  ok   self.fail(): test_x
+  ok   self.skipTest('s'): HARNESS_UNVERIFIED
+  ok  @unittest.expectedFailure pass: HARNESS_UNVERIFIED
 C and D. files where a name is not one place
   meant: the second check of a function with two, line 4. v2: 2
   ok  v2 misses it: True
