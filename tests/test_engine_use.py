@@ -14,12 +14,14 @@ def load():
 
 class Engine:
     MAX_ASKS = 4
+    CODES = {"near": ["#x"], "idea": ["#x"], "named": ["#none"], "named-r02": ["#none"], "other": ["#none"]}
     @staticmethod
     def _text(name, v):
         if not v or not v.strip(): raise ValueError(name)
         return v.strip()
     @staticmethod
     def ask(t, route, q, code, why):
+        if code == "#none": raise ValueError("no eligible card is left under #none; not eligible, as an idea only: named-r02, other")
         t["steps"].append({"route": route, "question": q, "code": code, "card": "near", "look": None}); return "near"
     @staticmethod
     def look(t, word, why): t["steps"][-1]["look"] = word
@@ -35,10 +37,17 @@ class Use(unittest.TestCase):
         self.m, self.tmp = load(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.file = Path(self.tmp.name) / "u.json"
+        self.m.LOCKS = [("lock", "ids")]
+        self.blobs, self.laid = {"a.py": "1"}, []
+        test = self
         class Runner:
-            LIB_SHA = "lock"
-            lay = staticmethod(lambda eng, lib: (Engine, {"near": b'{"id": "near"}'}, None, None))
-        self.m.runner = lambda: Runner
+            LIB_SHA, LOCK_IDS_SHA256, __file__ = "e9", "e9 ids", __file__
+            engine_blobs = staticmethod(lambda: dict(test.blobs))
+            git_blob = staticmethod(lambda b: "b")
+            def lay(self, eng, lib):
+                test.laid.append((self.LIB_SHA, self.LOCK_IDS_SHA256))
+                return Engine, {"near": b'{"id": "near"}'}, None, None
+        self.m.runner = Runner
         self.go("open", "--seat", "ARGO", "--work", "w", "--need", "n", "--relevant-if", "r")
     def go(self, phase, *a):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -78,6 +87,67 @@ class Use(unittest.TestCase):
         self.ask()
         self.refused(self.close)
         self.assertEqual(self.close("--stopped", "called away")["outcome"], "STOPPED")
+    def broken_replay(self):
+        def broken(t): raise ValueError("question 1 now returns another card")
+        saved = Engine.trail_receipt
+        self.addCleanup(setattr, Engine, "trail_receipt", staticmethod(saved))
+        Engine.trail_receipt = staticmethod(broken)
+    def finished_then_broken(self, *looks):
+        for w in looks: self.ask(); self.look(w)
+        self.broken_replay()
+        got = self.close()
+        self.assertEqual((got["outcome"], got["card"], got["replay_error"]), ("REPLAY_FAILED", None, "question 1 now returns another card"))
+        self.assertNotIn("ideas_not_eligible", got)
+        self.refused(self.go, "replay", "--library", ".")
+    def test_a_found_use_whose_replay_fails_still_closes_and_says_so(self): self.finished_then_broken("RELEVANT")
+    def test_a_full_use_whose_replay_fails_still_closes_and_says_so(self): self.finished_then_broken(*["PARTIAL"] * 4)
+    def test_a_refused_question_is_kept_with_its_ideas_and_not_in_the_trail(self):
+        with self.assertRaises(SystemExit): self.ask("--code", "#none")
+        use = json.loads(self.file.read_text())
+        self.assertEqual(use["trail"]["steps"], [])
+        self.assertEqual([(q["code"], q["ideas"]) for q in use["refused"]], [("#none", ["named-r02", "other"])])  # not `idea` (a word of the message) nor `named` (inside another name)
+        self.ask(); self.look("RELEVANT")
+        got = self.close("--helped", "named-r02")
+        self.assertEqual((got["helped"], got["ideas_not_eligible"], len(got["refused"])), ("named-r02", ["idea", "other"], 1))
+    def test_the_card_that_helped_is_one_this_use_showed(self):
+        self.ask(); self.look("RELEVANT")
+        self.refused(self.close, "--helped", "named-r02")
+        self.assertEqual(self.close("--helped", "idea")["helped"], "idea")
+    def test_a_use_is_opened_on_the_doors_own_lock_with_its_ids(self):
+        use = json.loads(self.file.read_text())
+        self.assertEqual((use["library_sha"], use["eligible_ids_sha256"]), ("lock", "ids"))
+        self.ask()
+        self.assertEqual(self.laid, [("lock", "ids")])  # not E9's
+    def test_after_the_lock_moves_an_open_use_can_only_be_stopped(self):
+        self.ask(); self.look("RELEVANT")
+        self.m.LOCKS.append(("new", "new ids"))
+        self.refused(self.ask); self.refused(self.look, "PARTIAL"); self.refused(self.close); self.refused(self.close, "--stopped", " ")
+        self.refused(self.go, "no_code", "--library", ".", "--why", "y")
+        self.broken_replay()  # nothing may be asked again on the way out
+        got = self.close("--stopped", "the lock moved")
+        self.assertEqual((got["outcome"], got["library_sha"]), ("STOPPED", "lock"))
+    def test_a_closed_use_replays_on_its_own_lock_after_a_move(self):
+        self.ask(); self.look("RELEVANT")
+        self.refused(self.go, "replay", "--library", ".")
+        self.close(); self.m.LOCKS.append(("new", "new ids")); self.laid.clear()
+        before = self.file.read_bytes()
+        self.go("replay", "--library", ".")
+        self.assertEqual((self.laid, self.file.read_bytes()), ([("lock", "ids")], before))
+        for k, v in (("card", "other"), ("ideas_not_eligible", []), ("outcome", "X"), ("library_sha", "never a lock"), ("eligible_ids_sha256", "x")):
+            with self.subTest(k):
+                self.file.write_text(json.dumps({**json.loads(before), k: v}))
+                self.refused(self.go, "replay", "--library", ".")
+    def test_an_older_use_without_the_new_fields_still_closes_and_replays(self):
+        self.ask(); self.look("RELEVANT")
+        use = json.loads(self.file.read_text())
+        for k in ("eligible_ids_sha256", "engine", "plan"): del use[k]
+        self.file.write_text(json.dumps(use))
+        self.assertNotIn("engine_changed", self.close())
+        self.go("replay", "--library", ".")
+    def test_an_engine_file_that_changed_since_open_is_named(self):
+        self.ask(); self.look("RELEVANT")
+        self.blobs.update({"a.py": "2", "b.py": "1"})
+        self.assertEqual(self.close()["engine_changed"], ["a.py", "b.py"])
     def test_what_changed_and_what_without_are_both_asked_for(self):
         self.ask(); self.look("RELEVANT")
         self.refused(self.go, "close", "--library", ".", "--changed", "c")
