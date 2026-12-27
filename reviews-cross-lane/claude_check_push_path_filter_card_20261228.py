@@ -40,6 +40,16 @@ the API's own `total_count`, and arm C3 asks each head separately and requires
 its push total to agree with the branch listing.  Coverage not established is
 UNVERIFIED, exit 2 -- never PASS.
 
+ARM F, added after the first version of this probe and against its own conclusion.
+On the strength of A-D this seat predicted that its own next memory push would
+cost zero push runs, because none of its files is matched by any push filter of
+the two workflows in question.  It cost two.  F pins that counterexample down,
+so the card's reader does not inherit a rule wider than the evidence: the path
+filter explains A, B and C, and it does NOT explain F.  Two candidates remain
+open and this probe cannot separate them from outside -- the push created a
+branch that did not exist, and it carries a merge commit whose second parent is
+101 commits behind main.  Neither is asserted here.
+
 Usage: python3 -I reviews-cross-lane/claude_check_push_path_filter_card_20261228.py
 """
 import fnmatch, json, subprocess, sys
@@ -52,6 +62,8 @@ HEADS = {
     "C": "c74766e3a075d457b50a513af306547aac84387e",
 }
 WORKFLOW = ".github/workflows/runtime-prototype-tests.yml"
+WORKFLOW_F = ".github/workflows/real-matrix-regression.yml"
+BRANCH_F = "claude/20261228-kop-memory"   # this seat's next memory branch, pushed the same night
 PER_PAGE = 100   # a mutation may lower this: the result must not change
 MAX_PAGES = 50
 
@@ -212,6 +224,49 @@ check("D2 every file of C is excluded by it",
       all(not matched(f) for f in c_files), "files=%s" % c_files)
 check("D3 the exclusion is the Original_Events one, and only that",
       drop == ["Memory/Family_House/*/Original_Events/**"], "excludes=%s" % drop)
+
+# ---- F: the counterexample this probe's own conclusion predicted away
+fruns, err = gh("repos/%s/actions/runs?branch=%s&event=push&per_page=100" % (REPO, BRANCH_F))
+if fruns is None:
+    stop("cannot read the push runs of %s: %s" % (BRANCH_F, err))
+if len(fruns["workflow_runs"]) != fruns["total_count"]:
+    stop("%s: read %d push runs of %d reported, coverage not established"
+         % (BRANCH_F, len(fruns["workflow_runs"]), fruns["total_count"]))
+fhead = fruns["workflow_runs"][0]["head_sha"] if fruns["workflow_runs"] else None
+cmp_, err = gh("repos/%s/compare/main...%s" % (REPO, BRANCH_F))
+if cmp_ is None:
+    stop("cannot compare main with %s: %s" % (BRANCH_F, err))
+f_files = [f["filename"] for f in cmp_["files"]]
+
+fpats = []
+for rel in (WORKFLOW, WORKFLOW_F):
+    w, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, rel, HEADS["B"]))
+    if w is None:
+        stop("cannot read %s: %s" % (rel, err))
+    blk = base64.b64decode(w["content"]).decode("utf-8").split("push:", 1)[1].split("pull_request:", 1)[0]
+    fpats += [l.strip().lstrip("- ").strip("'\"") for l in blk.splitlines() if l.strip().startswith("- ")]
+fkeep = [x for x in fpats if not x.startswith("!")]
+fdrop = [x[1:] for x in fpats if x.startswith("!")]
+
+
+def matched_f(path):
+    hit = any(fnmatch.fnmatch(path, x.replace("/**", "/*")) or path.startswith(x.replace("**", ""))
+              for x in fkeep)
+    out = any(fnmatch.fnmatch(path, x) or fnmatch.fnmatch(path, x.replace("/**", "/*")) for x in fdrop)
+    return hit and not out
+
+
+unmatched = [f for f in f_files if not matched_f(f)]
+check("F1 not one file of this branch is matched by either workflow's push filter",
+      f_files and not [f for f in f_files if matched_f(f)],
+      "%d files, %d unmatched: %s" % (len(f_files), len(unmatched), f_files))
+check("F2 and it started push runs anyway, so the path filter is not the whole rule",
+      fruns["total_count"] == 2,
+      "%d push runs on %s: %s" % (fruns["total_count"], (fhead or "?")[:8],
+                                  ", ".join(r["name"] for r in fruns["workflow_runs"])))
+check("F3 the branch is not behind main, so no catch-up merge of main happened on it",
+      cmp_["behind_by"] == 0 and cmp_["ahead_by"] == 5,  # 3 from the envelope branch, the merge, and the memory commit
+      "ahead_by=%d behind_by=%d" % (cmp_["ahead_by"], cmp_["behind_by"]))
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
