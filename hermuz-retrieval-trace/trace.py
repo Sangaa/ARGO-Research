@@ -18,7 +18,9 @@ receipt. Any mismatch REFUSES the whole trace (exit 3) -- a trace that disagrees
 Layers this tool SUPPLIES rather than measures (Library card
 a-composed-pass-proves-the-wiring-not-the-layer-its-designer-supplied-20261226), printed in every report:
   - eligibility: read from the receipt (`eligible` / status), not recomputed;
-  - code membership on a code question: read from the receipt's window, the CODES map itself is not in the receipt;
+  - code membership on a code question: read from the receipt's window, the CODES map itself is not in the receipt.
+    The window must keep the search's order (CODE_WINDOW_RANK), but a card the code filter should have kept and the
+    window leaves out is not seen: a hidden card and a non-member are the same observation without the map;
   - relevance: the asker's own `look` word, copied from the trail; this tool judges nothing.
 
 Exit codes: 0 TRACED, 3 REFUSED, 4 bad usage. 1 and 2 are left to the interpreter (Library card
@@ -173,6 +175,13 @@ def queries_of(receipt):
     return out
 
 
+def in_rank_order(window, ranked):
+    """True when `window` is `ranked` with some ids left out and none moved. The tool has no CODES map, so it cannot
+    say which ids a code filter SHOULD have kept; it can only refuse a window whose order the search did not give."""
+    rest = iter(ranked)
+    return all(any(w == r for r in rest) for w in window)
+
+
 def reason_for(row, code, turned_down, already, named=None):
     eligible = row.get("eligible")
     if eligible is None:
@@ -212,10 +221,15 @@ def trace(receipt, library):
                 got = score_of.get(row["id"], (0, []))[0]
                 if got != row["score"]:
                     raise Refused("SCORE_PARITY step %d %s receipt=%s traced=%s" % (n, row["id"], row["score"], got))
+            ranked = [c["id"] for _, c, _ in full]
             if s["code"] is None:
-                order = [c["id"] for _, c, _ in full[:len(s["window"])]]
+                order = ranked[:len(s["window"])]
                 if order != [r["id"] for r in s["window"]]:
                     raise Refused("ORDER_PARITY step %d" % n)
+            elif not in_rank_order([r["id"] for r in s["window"]], ranked):
+                # a code question's window is the search filtered to the code, so it must keep the search's order
+                # (CLAUDE, Research #130 8109954573: rows swapped in a code window traced, a 15 printed below a 10)
+                raise Refused("CODE_WINDOW_RANK step %d" % n)
             rows, selected = [], None
             for row in s["window"]:
                 parts = decompose(module, s["question"], cards[row["id"]], layers)

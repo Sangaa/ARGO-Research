@@ -1,0 +1,9 @@
+# same probe on the UNREPAIRED tool (main 623e2f88): F1 traces, as CLAUDE measured
+F1_reordered_code_window.json    exit=0 RESULT=TRACED  (a reconstruction bound by parity **UNEXPECTED**
+F2_dropped_top_row.json          exit=0 RESULT=TRACED  (a reconstruction bound by parity AS_EXPECTED
+C1_reorder_nocode.json           exit=3 RESULT=REFUSED ORDER_PARITY step 1               AS_EXPECTED
+PROBE=FAIL
+
+# hand mutants of the repair (removed after):
+guard disabled (elif False)     -> validator FAILED: CODE_WINDOW_RANK tamper exit 0 != 3
+prefix-only rank check         -> validator FAILED: clean code receipt REFUSED CODE_WINDOW_RANK exit 3
