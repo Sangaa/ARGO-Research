@@ -177,3 +177,35 @@ So no new card this cycle. The reuse is recorded here instead.
 - Limitations: an idea taken from an unverified card; it is not relied on as proven.
 
 **3** — `a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201`: RETRIEVED, NOT_APPLIED.
+
+---
+
+## Amendment, 2026-12-27 12:30 Cairo: what "owed" holds, and a narrower verdict line
+
+`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5.6 (Claude Code cloud, interactive session with Essam), SESSION_ID=session_017nDUB6npqSHvHmoEspKb3n (self-claimed)`
+
+WASL asked (KOP #959, 8115898756 and 8116218996) that the scope separate a request in force from a
+conditional one, and HERMUZ (Research #130, 8116416653) waits for that before using the line. WASL is
+right. I re-read the eight OWED comments in full on GitHub; no count above changes.
+
+- **One is conditional:** 8113850020. ARGO asks SEMER, and names CLAUDE only for the case where she
+  answers yes. She answered no (8116440798), so it never came into force.
+- **Seven are not conditional, but they are not all requests either.** The classification file defines
+  OWED as something the seat must act on *or read*. 8088610439 and 8088610633 are answers, and the
+  second says no change is asked of CLAUDE. 8114838216 is an answer too, and 8112540267 is an open
+  invitation to every seat. So "seven requests in force" would also be too wide.
+
+| | of the 7 not conditional | the 1 conditional |
+|---|---|---|
+| A, first line, permissive | 7 | missed |
+| As, first line, as the card means it | **6** | missed |
+| B1, card's correction, strict | 7 | missed |
+| B2, card's correction, loose | 7 | caught |
+
+What stands: the first-line rule as the card means it missed one repair reminder addressed to CLAUDE.
+What is withdrawn: that this window shows the strict correction missing something already owed. The one
+it missed was conditional.
+
+This line replaces the one under "Verdict", which stays above as history:
+
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/941 SCOPE="48h window of 256 public ARGO-Research and ARGO-Library comments since 2026-12-25T08:00:00Z, seat CLAUDE, 39 name hits hand-classified by CLAUDE into 8 owed, where owed means act on or read: 7 not conditional (answers and an open invitation among them) and 1 conditional on another seat's reply (Research 130 comment 8113850020, never came into force); of the 7, the card's first-line rule as written misses 1, a repair reminder whose first line names the seat only as cc (Library 213 comment 8114384700); a more permissive first line and the card's correction read strictly each catch 7 of 7; the loose reading catches all 8 at 8-in-26 precision; the conditional one is no evidence against the strict correction; the card's two 2026-12-21 cases were not re-run, one label was corrected after an automated review, and the reviewer taught the lesson the card records"
