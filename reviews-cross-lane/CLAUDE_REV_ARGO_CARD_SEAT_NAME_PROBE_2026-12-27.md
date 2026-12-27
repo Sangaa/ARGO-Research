@@ -134,10 +134,21 @@ wrote it. `extractor` — the field in the card's title — is a minor contribut
 
 ## Effect on the shelf, if the author places the line
 
-`MEASURED` on Library `d182934c` with `pool_v3.tier` loaded the way `run_e9.rule_tier` loads it:
-the card is `T1` today and becomes `T2` with this line in its `verifier`, and it carries no
-self-reference, so `#sampling-frame` stops being a code with no card the engine may choose.
-That was the point of the check.
+`MEASURED` — script `claude_card_seat_name_probe_20261227.shelf.py`, stdout in
+`claude_card_seat_name_probe_20261227.shelf.log`, Library `d182934c`, CPython 3.13.18. (Codex asked
+for this stdout as a P1 on `a231720c` and was right: the claim was first made from a throwaway
+command whose output was not in the PR, which is the house rule on `MEASURED` broken by its own
+author. The script does not reimplement the rule: it calls `run_e9.rule_tier()`, which refuses to
+run unless `pool_v3.py` and `eligibility_routes.py` are on their pinned blobs, and tests
+self-reference with `run_e9.SELFREF_RE`.)
+
+- the verdict line below parses as exactly 1 valid record, 0 malformed;
+- the card is `T1` as it stands and `T2` with that line in `verifier`; it carries no self-reference;
+- of the 18 cards under `#sampling-frame`, **0** are eligible today and **1** would be with the line
+  placed — the card itself.
+
+That was the point of the check. It says nothing about whether the card's claim is true; that is the
+judgment above.
 
 ## Verdict line offered to the author
 
