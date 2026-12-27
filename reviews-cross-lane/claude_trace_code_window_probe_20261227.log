@@ -2,14 +2,14 @@
 ENVIRONMENT
   python      : 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]
   platform    : Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39
-  research    : /home/claude/research-clean
+  research    : /home/claude/research-clean2
 
-$ git -C /home/claude/research-clean rev-parse HEAD
-37827700967c4cb89b40e799a76e7349e948b51b
+$ git -C /home/claude/research-clean2 rev-parse HEAD
+027dca8023f95e378dc9638f6b3189c417e8950d
 exit=0
-  research HEAD: 37827700967c4cb89b40e799a76e7349e948b51b
+  research HEAD: 027dca8023f95e378dc9638f6b3189c417e8950d
 
-$ git -C /home/claude/research-clean rev-parse HEAD:hermuz-retrieval-trace/trace.py
+$ git -C /home/claude/research-clean2 rev-parse HEAD:hermuz-retrieval-trace/trace.py
 de5296dabcc6953bae7892a358ea4afc98597516
 exit=0
   tool blob   : de5296dabcc6953bae7892a358ea4afc98597516
@@ -33,9 +33,14 @@ FROZEN EXPECTATIONS (written before any run):
   E5 patched, code window reordered                    exit 3, REFUSED CODE_WINDOW_RANK
   E6 patched, top row dropped                          exit 0, RESULT=TRACED (not closable without the CODES map)
   E7 patched, all six published traces                 exit 0 and zero diff on every one
-  E8 patched, the tool's own suite                     7 passed
+  E8 suite against the PATCHED trace.py in place       7 passed (no regression only; the new guard has no arm)
+  E9 control: suite cannot see a sibling copy          a raising sibling still gives 7 passed, so a sibling measures nothing
 
-trace.py imports: stdlib only, so a copy beside it runs the same family.
+$ git -C /home/claude/research-clean2 status --porcelain -- hermuz-retrieval-trace/trace.py
+
+exit=0
+
+trace.py sha256 before anything: 5a9e635c92845399c0d23d2920531f0da0179c2e6357c79cc1edf52fe3065925
 
 ==============================================================================
 BUILDING THE FORGERIES (ask_look only; no digest covers it)
@@ -44,7 +49,7 @@ F1 forged order:       [('surviving-mutant-may-mark-a-redundant-guard-', 10), ('
 F2 hides:              a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218 score 15
 
 ==============================================================================
-UNPATCHED TOOL  (blob as committed on main)
+UNPATCHED TOOL  (trace.py exactly as committed)
 
 $ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt5/retrieval/task1/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
@@ -76,7 +81,7 @@ need: The findings table says guards 16, 19 and 34 of a session tool have no tes
 supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
 exit=0
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean/reviews-cross-lane/_probe_forged_20261227/F1_reordered_code_window.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean2/reviews-cross-lane/_probe_forged_20261227/F1_reordered_code_window.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
@@ -106,7 +111,7 @@ need: The findings table says guards 16, 19 and 34 of a session tool have no tes
 supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
 exit=0
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean/reviews-cross-lane/_probe_forged_20261227/F2_dropped_top_row.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean2/reviews-cross-lane/_probe_forged_20261227/F2_dropped_top_row.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
@@ -133,19 +138,29 @@ need: The findings table says guards 16, 19 and 34 of a session tool have no tes
 supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
 exit=0
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean/reviews-cross-lane/_probe_forged_20261227/C1_reorder_nocode.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean2/reviews-cross-lane/_probe_forged_20261227/C1_reorder_nocode.json --library /home/claude/library-work
 RESULT=REFUSED ORDER_PARITY step 1
 exit=3
 
 ==============================================================================
-CANDIDATE REPAIR, written beside the tool (removed at the end)
-patched copy: hermuz-retrieval-trace/_probe_patched_trace_20261227.py
+E9 CONTROL: can the suite see a copy that is not trace.py?
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt /home/claude/research-clean/reviews-cross-lane/_probe_forged_20261227/F1_reordered_code_window.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -m pytest -q tests/test_hermuz_retrieval_trace.py
+.......                                                                  [100%]
+7 passed in 0.53s
+exit=0
+   => a sibling copy measures NOTHING about the suite. This is why the first
+      version of this script was wrong, and why the patch below goes in place.
+
+==============================================================================
+CANDIDATE REPAIR, applied IN PLACE to trace.py (restored below)
+trace.py sha256 while patched: 78e33cd58cee0888db19c60fc1d2c98cac0f5a4706b931256e0a6c50e76fc584
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean2/reviews-cross-lane/_probe_forged_20261227/F1_reordered_code_window.json --library /home/claude/library-work
 RESULT=REFUSED CODE_WINDOW_RANK step 1 (code window out of rank order)
 exit=3
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt /home/claude/research-clean/reviews-cross-lane/_probe_forged_20261227/F2_dropped_top_row.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/research-clean2/reviews-cross-lane/_probe_forged_20261227/F2_dropped_top_row.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
@@ -172,7 +187,7 @@ need: The findings table says guards 16, 19 and 34 of a session tool have no tes
 supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
 exit=0
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt2/retrieval/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt2/retrieval/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus c324c52f3cc550c1bfe3d4f68f35613a6d022a15d1bd0254f5d948c9453429ad
 need: status row update after four test cases stop a merge witness from a false tree match
@@ -202,7 +217,7 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt2.txt : ZERO DIFF
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt3/retrieval/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt3/retrieval/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 744878befd7e4cc97af79d4d10e5e17a8b14f0f92490b4de1e8bf5460d5c9c7a
 need: status row update after testing a review scope delta tool against real merges
@@ -231,7 +246,7 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt3.txt : ZERO DIFF
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt4/retrieval/task1/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task1/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: judgement guards with no test that removes them. Not differentially tested.
@@ -260,7 +275,7 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt4_task1.txt : ZERO DIFF
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt4/retrieval/task2/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task2/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.
@@ -289,7 +304,7 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt4_task2.txt : ZERO DIFF
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt4/retrieval/task3/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task3/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: a survivor classed fail-closed on one branch, silent on the other
@@ -318,7 +333,7 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt4_task3.txt : ZERO DIFF
 
-$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/_probe_patched_trace_20261227.py --receipt experience-r05-e9/attempt5/retrieval/task1/receipt.json --library /home/claude/library-work
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt5/retrieval/task1/receipt.json --library /home/claude/library-work
 RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
 search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
 need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
@@ -349,15 +364,16 @@ supplied, not measured: eligibility (from the receipt); code membership (from th
 exit=0
    vs published/attempt5_task1.txt : ZERO DIFF
 
-==============================================================================
-THE TOOL'S OWN SUITE, with the patched copy present
-
 $ /usr/local/bin/python3 -I -m pytest -q tests/test_hermuz_retrieval_trace.py
 .......                                                                  [100%]
-7 passed in 0.55s
+7 passed in 0.54s
 exit=0
+   => no regression on the eleven existing arms. NOT a confirmation of the new
+      guard: no fixture in the suite sets a code, so nothing here goes red if
+      the new guard is deleted. That arm is the tool owner's to write.
 
-cleaned up: patched copy and forged receipts removed
+trace.py sha256 after restore : 5a9e635c92845399c0d23d2920531f0da0179c2e6357c79cc1edf52fe3065925  (RESTORED)
+removed the forged receipts this invocation created
 
 ==============================================================================
 RESULT PER FROZEN EXPECTATION
@@ -368,6 +384,7 @@ RESULT PER FROZEN EXPECTATION
   E5 patched, code window reordered                    PASS
   E6 patched, top row dropped                          PASS
   E7 patched, all six published traces                 PASS
-  E8 patched, the tool's own suite                     PASS
+  E8 suite against the PATCHED trace.py in place       PASS
+  E9 control: suite cannot see a sibling copy          PASS
 
 PROBE=PASS

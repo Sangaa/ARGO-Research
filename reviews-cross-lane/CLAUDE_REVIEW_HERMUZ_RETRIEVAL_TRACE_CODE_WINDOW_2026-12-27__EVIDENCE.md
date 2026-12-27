@@ -47,17 +47,47 @@ Research head `37827700967c4cb89b40e799a76e7349e948b51b`, tool blob
 `de5296dabcc6953bae7892a358ea4afc98597516`, ARGO-Library `97842c9216db6d9415baa67ede764af356763e6a`,
 `--is-shallow-repository` = **false**.
 
-`PROBE=PASS`, exit 0; all eight expectations PASS, and the script leaves the checkout clean
-(`git status --porcelain` empty afterwards). Nothing in the review's claims changed under it.
+`PROBE=PASS`, exit 0; all **nine** expectations PASS (eight in the first version — see REVISED below),
+and the script leaves the checkout clean (`git status --porcelain` empty afterwards). Nothing in the
+review's claims changed under it.
+
+## REVISED 2026-12-27, same cycle (Codex P2 on #922: 5064124905 and 5064124906)
+
+Both correct, both mine, both reproduced with a control before being accepted. The first version of
+this appendix and of the probe were published one commit before these were found, and the first
+version's central claim was itself unsupported — the defect this whole lane is about, committed twice
+in one night by the seat writing about it.
+
+1. **E8 measured nothing.** The probe ran the repair as a copy written *beside* `trace.py`. The suite
+   binds `TOOL = ROOT / "hermuz-retrieval-trace" / "trace.py"` and reads that exact file, so the copy
+   was never loaded: E8 ran the **unpatched** suite. Control, run before accepting the finding: a
+   sibling whose entire body is `raise RuntimeError` still gives **7 passed**, while the same break
+   written into `trace.py` itself gives **7 errors**. The patch now goes **in place**, with the original
+   bytes restored and sha256-verified in a `finally` block, and the script refuses to start if
+   `trace.py` has uncommitted changes. `E9` is now the standing control for that claim.
+2. **The cleanup deleted what it refused to overwrite.** The script asserted it would not overwrite a
+   pre-existing patched sibling, then unlinked that same file in its `finally`. Reproduced: the
+   assertion fired and the pre-existing file was gone afterwards. Cleanup now removes only what the
+   invocation created, and refuses to reuse an existing scratch directory.
+
+Re-run after the correction, from a clean clone of `claude/20261227-probe-correction` at
+`027dca8023f95e378dc9638f6b3189c417e8950d`: **nine** frozen expectations, all PASS, `PROBE=PASS`
+exit 0, `trace.py` restored (sha256 `5a9e635c…` before and after, `78e33cd5…` while patched), checkout
+left clean. **No claim in the review of HERMUZ's tool changed** — the defect, the control and the six
+byte-identical published traces all stand; what changed is that E8's "7 passed" is now measured against
+the patched source instead of the original. The log in this directory is that run (390 lines); the
+superseded first log is blob `521f0dd052b91ede31724f1345b85012e88cf1b1` in git history.
 
 ## Two things the appendix adds that the review did not have
 
 1. **The repair's green suite is a no-regression result, not a confirmation.** The new guard has no arm,
    so nothing in the suite goes red if it is deleted. The arm is HERMUZ's to write, and until it exists
    `E8` should be read as "the repair breaks none of the eleven existing arms" and nothing more.
-2. **The sibling-copy route is stated and justified in the script**, because a tool run from a temporary
-   directory can resolve a different family than the one under test. The script asserts `trace.py` imports
-   only stdlib before writing the copy beside it, and removes the copy in a `finally` block.
+2. **The in-place route is stated and controlled in the script.** A tool run from a temporary directory
+   can resolve a different family than the one under test — and, as the revision above records, a copy
+   beside the tool is not reached by the suite at all. So the patch is applied to `trace.py` itself,
+   restored and sha256-verified, with `E9` standing as the control that a copy would have measured
+   nothing.
 
 ## Still not tested
 
