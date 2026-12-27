@@ -45,6 +45,7 @@ evidence and never over-state it.
     python3 -I tools/self_observation.py <file.json>  # audit records in a file
 """
 import json
+import re
 import sys
 
 MEASURED = 'MEASURED'
@@ -133,22 +134,60 @@ def strength(evidence_class):
         return -1
 
 
-def declared_class(row):
-    """The class the record claims for itself, in whatever field it used.
+# The fields a record may state its class in. `evidence` is kept apart: in the
+# records of this house it holds a reference or a sentence, not a class.
+CLASS_FIELDS = ('declared', 'evidence_class', 'class', 'declared_class',
+                'EVIDENCE_CLASS')
+MIXED_FIELDS = ('evidence',)
+_NAMES = '|'.join(sorted(ORDER, key=len, reverse=True))
+# `-` and `_` join a word: SESSION-DERIVED and UNMEASURED name other things.
+_LEADING = re.compile(r'(%s)(?![\w-])' % _NAMES)
+_ANYWHERE = re.compile(r'(?<![\w-])(%s)(?![\w-])' % _NAMES)
 
-    `authoritative: true` is one way to claim MEASURED and was the only way
-    this tool read. These are the field names records here actually use. An
-    unknown string is returned as given, so strength() scores it -1 and it
-    cannot be mistaken for a claim above anything.
+
+def class_in(text, mixed=False):
+    """The class a label states: alone, or first with a qualifier after it.
+
+    `MEASURED (one run)` still claims MEASURED. In a mixed field a qualified
+    class counts only in capitals, so `derived from run.log` stays a sentence.
     """
-    for key in ('declared', 'evidence_class', 'evidence', 'class',
-                'declared_class', 'EVIDENCE_CLASS'):
+    text = text.strip()
+    if text.upper() in ORDER:
+        return text.upper()
+    found = _LEADING.match(text if mixed else text.upper())
+    return found.group(1) if found else None
+
+
+def declared_class(row):
+    """The strongest class the record claims for itself, in any field it used.
+
+    Until 2026-12-27 this returned the first NON-EMPTY field, so a reference in
+    `evidence` hid a MEASURED in `class`, and `MEASURED (one run)` was an
+    unknown string; both passed with exit 0 (HERMUZ on #669, THOTH's re-run).
+    The strongest is taken, not the first known: a weak class written earlier
+    would otherwise hide a stronger one the same way.
+
+    A class field that names a class without leading with it (`NOT MEASURED`)
+    is refused: reading it either way would be a guess. A string naming no
+    class at all is returned as given, and strength() scores it -1.
+    """
+    known, unknown = [], None
+    for key in CLASS_FIELDS + MIXED_FIELDS:
         value = row.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip().upper()
+        if not isinstance(value, str) or not value.strip():
+            continue
+        mixed = key in MIXED_FIELDS
+        found = class_in(value, mixed)
+        if found:
+            known.append(found)
+        elif not mixed:
+            if _ANYWHERE.search(value.upper()):
+                raise ProvenanceError('%s names a class without stating it: %r'
+                                      % (key, value.strip()[:60]))
+            unknown = unknown or value.strip().upper()
     if row.get('authoritative'):
-        return MEASURED
-    return None
+        known.append(MEASURED)
+    return max(known, key=strength) if known else unknown
 
 
 def audit(row, asserted_by):
