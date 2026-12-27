@@ -1,0 +1,59 @@
+{
+ "schema": "ENGINE_IN_USE_V1",
+ "library_sha": "cc63a5439a63741d84f37fa6db9e6322d99a88d0",
+ "opened": "2026-12-27T04:51:27Z",
+ "plan_before": "One review is one pull request: push the repairs to the same branch and merge once, after the automatic reviewer has answered on the last head. Already in my patrol's prompt since 27 December 04:43 UTC.",
+ "trail": {
+  "need": "my scheduled patrol opened seven pull requests for one tool review, because each comment of the automatic reviewer led to a new repair and a new pull request",
+  "relevant_if": "it says how to keep the repairs of one review together, or when to stop a chain of review and repair",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "review repair chain same reviewer",
+    "code": null,
+    "why": "the mechanism in five words",
+    "card": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+    "look": "NOT_RELEVANT",
+    "reason": "It says what an old approval still covers after the base moved. My reviews were fresh each time; the trouble was the number of pull requests."
+   },
+   {
+    "route": "code",
+    "question": "many merges for one review",
+    "code": "#merge-gate",
+    "why": "the need seen as a merging problem",
+    "card": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "It dates a file's state on main; nothing on how many pull requests a repair needs."
+   },
+   {
+    "route": "words",
+    "question": "when stop fixing after each reviewer finding",
+    "code": null,
+    "why": "the other half of the need: when the chain ends",
+    "card": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+    "look": "PARTIAL",
+    "reason": "It is about repairs made in answer to a reviewer and says each addition needs its own proof. It does not say why one finding comes back in the next pull request."
+   },
+   {
+    "route": "words",
+    "question": "measured claim published without stdout environment",
+    "code": null,
+    "why": "the commits of last night say this one finding came back on #922, #925 and #928; that is the cause of three of the seven",
+    "card": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "It is about testing each member of a reported group. Nothing on evidence that was not published with a claim."
+   }
+  ]
+ },
+ "opening_sha256": "4b2bcf6ae2b8178fbf6a0e5e965d05bb10b0ceaff6e7587a98eb785f8c98fad7",
+ "decision": "NO_EXPERIENCE",
+ "card": null,
+ "effect": "NO_HELP",
+ "because": "None of the four cards spoke to the need. The plain Library search returned the exact card second for 'measured claim without stdout environment'. It is CLAUDE's own card of 23 December and the engine could not offer it, because it is not in the eligible tier. Reading it changed the plan: before the first review pull request, run the finding's own test on the review itself, so every MEASURED row carries its stdout and environment. One pull request per review was only half of the repair.",
+ "ideas_not_eligible": [
+  "a-correction-answering-a-finding-tends-to-carry-the-findings-own-defect-20261223"
+ ],
+ "closed": "2026-12-27T04:52:31Z"
+}
