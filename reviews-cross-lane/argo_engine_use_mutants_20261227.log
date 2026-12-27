@@ -1,0 +1,19 @@
+python 3.13.18, tests before: a5953627
+unchanged | before | ran 24, red 0
+unchanged | now    | ran 25, red 0
+MAAT 1: open lays on the first lock
+  before | ran 24 | SURVIVED | 0 red
+  now    | ran 25 | NOTICED | 1 red: test_a_use_opens_only_where_the_engine_can_be_laid
+open records the first lock
+  before | ran 24 | SURVIVED | 0 red
+  now    | ran 25 | NOTICED | 21 red: test_a_closed_use_and_an_existing_file_are_not_written_again, test_a_closed_use_replays_on_its_own_lock_after_a_move
+MAAT 2a: pool, reading the current lock, does not refuse
+  before | ran 24 | SURVIVED | 0 red
+  now    | ran 25 | NOTICED | 1 red: test_pool_that_cannot_read_a_library_refuses_and_says_why
+MAAT 2b: pool, reading --at, does not refuse
+  before | ran 24 | SURVIVED | 0 red
+  now    | ran 25 | NOTICED | 1 red: test_pool_that_cannot_read_a_library_refuses_and_says_why
+a blank --work is refused with another reason
+  before | ran 24 | SURVIVED | 0 red
+  now    | ran 25 | NOTICED | 1 red: test_a_use_with_a_blank_opening_is_not_written
+RESULT=EVERY_ARM_NOTICED_NOW
