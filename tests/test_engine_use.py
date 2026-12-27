@@ -40,7 +40,7 @@ class Use(unittest.TestCase):
         self.m, self.tmp = load(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.file = Path(self.tmp.name) / "u.json"
-        self.m.LOCKS = [("older", "older ids", "v1"), ("lock", "ids", "v1")]  # two, so the first and the current one differ (MAAT, Research #955 8124405010)
+        self.m.LOCKS = [("older", "older ids", "v2"), ("lock", "ids", "v1")]  # two, so the first and the current one differ, in rule too (MAAT, Research #955 8124405010, #962 8125164658)
         self.blobs, self.laid, self.cannot_lay = {"a.py": "1"}, [], None
         test = self
         class Runner:

@@ -14,6 +14,7 @@ Expected, written before the first run: A one label off at 544d96ca, and the pla
 B `_effect_claim` survives on 544d96ca and 0804b458 and is killed on c3ab0b74; the others killed; neutral arms green.
 C v2 changes another place than the one meant, or says N/A, in all four files. D refuses or finds the right place in all four.
 The judge must call a skipped test and an unexpected success the harness, not green (added after WASL's note, after the first run).
+Two of MAAT's shapes (Research #966 8132259444) were added after her review, with the fix to the locator of D that they asked for.
 Exit 0 only if every one of these came out as written."""
 import ast, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -100,7 +101,8 @@ def strict_line(code, qualified):
                 calls.append(c.lineno)
             if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
                 own(c)
-    own(found[0])
+    for statement in found[0].body:  # not the defaults or the decorators: they run when the function is made (MAAT, Research #966 8132259444)
+        own(ast.Module([statement], []))
     return calls[0] if len(calls) == 1 else "REFUSED: %d calls" % len(calls)
 
 FILES = [  # what is meant, the name v2 takes, the full name, the file, the line meant, what the strict locator should say
@@ -108,6 +110,9 @@ FILES = [  # what is meant, the name v2 takes, the full name, the file, the line
     ("the method of the second class", "step", "B.step", "class A:\n    def step(self, now):\n        finite_clock(now)\nclass B:\n    def step(self, now):\n        finite_clock(now)\n", 6, 6),
     ("the function's own check, after an inner function", "outer", "outer", "def outer(now):\n    def inner(now):\n        finite_clock(now)\n    if now:\n        if now > 0:\n            finite_clock(now)\n    return inner\n", 6, 6),
     ("an async function", "step", "step", "async def step(now):\n    finite_clock(now)\n", 2, 2),
+    # Two shapes of MAAT's, where the first strict locator failed: it took the default for the function's own call, and refused the decorated one.
+    ("no check in the body, one call in a default", "step", "step", "def step(now, t=finite_clock(0)):\n    return t\n", None, "REFUSED: 0 calls"),
+    ("the body's check, under a decorator that calls it too", "step", "step", "@mark(finite_clock(0))\ndef step(now):\n    if now:\n        finite_clock(now)\n", 4, 4),
 ]
 
 def main():
@@ -156,7 +161,7 @@ def main():
     print("C and D. files where a name is not one place")
     for what, func, qualified, code, line, strict in FILES:
         got = v2_line(code, func)
-        print("  meant: %s, line %d. v2: %s" % (what, line, got))
+        print("  meant: %s, line %s. v2: %s" % (what, line, got))
         expect("v2 misses it", got != line, True)
         expect("the strict locator", strict_line(code, qualified), strict)
     print("RESULT=%s" % ("AS_EXPECTED" if not wrong else "NOT_AS_EXPECTED: " + "; ".join(wrong)))

@@ -72,5 +72,11 @@ C and D. files where a name is not one place
   meant: an async function, line 2. v2: None
   ok  v2 misses it: True
   ok  the strict locator: 2
+  meant: no check in the body, one call in a default, line None. v2: 1
+  ok  v2 misses it: True
+  ok  the strict locator: REFUSED: 0 calls
+  meant: the body's check, under a decorator that calls it too, line 4. v2: 1
+  ok  v2 misses it: True
+  ok  the strict locator: 4
 RESULT=AS_EXPECTED
 exit 0
