@@ -1,0 +1,15 @@
+M1 real copy in the private TMPDIR (new form) exit=1
+  FAIL  two completed runs leave no copy behind in their own TMPDIR (found 1: subject.bin.copy)
+  ok    a foreign file in the shared temp directory is not counted as a copy left behind
+  RESULT=VALIDATOR_FAILED
+    FAILED: two completed runs leave no copy behind in their own TMPDIR (found 1: subject.bin.copy)
+M3 foreign file in shared /tmp during the runs (old form) exit=1
+  FAIL  two completed runs leave no copy behind (found 1)
+  RESULT=VALIDATOR_FAILED
+    FAILED: two completed runs leave no copy behind (found 1)
+M4 new form reverted to a shared-dir diff exit=1
+  FAIL  two completed runs leave no copy behind in their own TMPDIR (found 1: claude_leak_decoy_5245.tmp)
+  FAIL  a foreign file in the shared temp directory is not counted as a copy left behind
+  RESULT=VALIDATOR_FAILED
+    FAILED: two completed runs leave no copy behind in their own TMPDIR (found 1: claude_leak_decoy_5245.tmp)
+    FAILED: a foreign file in the shared temp directory is not counted as a copy left behind
