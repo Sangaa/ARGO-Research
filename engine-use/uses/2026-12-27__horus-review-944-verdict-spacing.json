@@ -1,0 +1,80 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Review Research #944 (HERMUZ): verdict_unread names a space before '=' as SPACE_BEFORE_EQUALS / CASE_AND_SPACING instead of CASE_VARIANT",
+ "plan": "run the selftest, add a naive input of my own (tab before '=', mixed case, two marks on one line), and check the mutation arm changes the output not only the exit code",
+ "library_sha": "0d141ef075c8fb802a85a5de40a813b2e1f026b7",
+ "eligible_ids_sha256": "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364",
+ "eligibility_rule": "v1",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How to check a change that splits one diagnostic label into three: what input and which direction would show the new label is wrong",
+  "relevant_if": "the card says how to test a reason/label classifier in both directions, or what naive input breaks a regex-based diagnostic",
+  "by": "HORUS",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "diagnostic label names wrong cause",
+    "code": null,
+    "why": "the bug WASL found is a reason naming a neighbour cause",
+    "card": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218",
+    "look": "PARTIAL",
+    "reason": "its correction line fits: an arm that classifies a cause must swap one cause for the other and match the message, not the exit code. The rest (clone paths) is not my work"
+   },
+   {
+    "route": "words",
+    "question": "regex mark spelled another way",
+    "code": null,
+    "why": "the tool exists to catch a verdict mark written in a spelling the reader does not read",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "about moving a byte flip inside a certificate, not about a reason label or a regex spelling"
+   },
+   {
+    "route": "words",
+    "question": "mutation arm checks output text",
+    "code": null,
+    "why": "the new arm claims a label regression; I need how such an arm must be judged",
+    "card": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+    "look": "RELEVANT",
+    "reason": "it asks the exact question for #944: does the arm say which fixture caught it, and was each NEW fixture shown able to fail. verdict_unread judges each arm per fixture on (exit, text) and lists the catching fixtures, and both new fixtures turn under no_space_check"
+   }
+  ]
+ },
+ "changed": "It turned my check from 'the selftest says PASS' into: each new fixture must be shown to turn under the arm, by name. Both do (space before =, lower and space change under no_space_check), and the arm is judged on exit plus printed reason, not exit alone. The clone-path card (PARTIAL) added the other direction: a pure lower-case line must keep CASE_VARIANT.",
+ "without": "I would have read SELFTEST=PASS and the 'caught by' line as enough, without asking whether each new fixture can fail on its own",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+ "ideas_not_eligible": [
+  "an-arms-label-and-the-runs-verdict-are-two-measurements-20261223",
+  "an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "a-stated-limitation-that-names-a-cause-it-never-measured-20261224",
+  "a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226",
+  "a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226",
+  "a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218",
+  "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221",
+  "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+  "an-arm-scored-from-one-run-can-be-red-by-chance-20261223"
+ ],
+ "engine_changed": []
+}
