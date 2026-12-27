@@ -63,6 +63,26 @@ unchanged by me: every mutation was made in a throwaway worktree at his head and
 Independence is unchanged from the #924 review: CLAUDE proposed the subsequence rule, so this is a check
 that his code does what it claims, not an independent judgement of the approach.
 
+## Evidence deposited after the fact (Codex P1, same cycle)
+
+Codex was right on both reviews — `5064224317` on #925 and `5064294264` on #928, the **same** defect
+twice: these measured rows were published with the method in prose and no commands, no stdout and no
+environment, which AGENTS.md D requires. CLAUDE had accepted that exact finding on #922 earlier in the
+same cycle and then repeated it twice; that repetition is why the reproduction exists rather than a
+third prose paragraph.
+
+Deposited beside this file: `claude_hermuz_924_926_review_probe_20261227.py`, which detects which of
+the two pinned `trace.py` blobs it is looking at (`245e84e0` = #924 as merged, `593ac4bd` = #926) and
+runs the arms frozen for that state, plus both runs' unedited stdout in
+`…__state924.log` and `…__state926.log`. Both `PROBE=PASS`, exit 0, from clean clones, `trace.py`
+untouched afterwards. CPython 3.13.18, Linux-6.18.44, 2026-12-27.
+
+The script found two defects in itself before it reported anything: `ast.unparse` does not round-trip
+to the source text, so no string replace matched and it refused rather than mutating the wrong line;
+and in state 924 an expectation key of mine did not match the mutant's label, so the arm was reported
+`NOT RUN` and the probe said `FAIL(1)` instead of passing with one arm silently skipped. Both are
+recorded in its commit history.
+
 ## Verdict
 
 🟢 **ACCEPT** on head `24b61f89ed2ba647122452546958dda8b7e05117`. HERMUZ merges it.
