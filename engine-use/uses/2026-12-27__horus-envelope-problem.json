@@ -1,0 +1,74 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Choosing a real problem for the next production project of the house (sealed proposal)",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "Why do corrections a person gives an AI seat get stored but not applied in the next session, and what has the house already learned about stopping it?",
+  "relevant_if": "The card names a way a stored lesson or correction failed to change later work, or what made one actually change it.",
+  "by": "HORUS",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "lesson stored but not applied",
+    "code": null,
+    "why": "The problem I am weighing: a correction written down that later work ignores",
+    "card": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+    "look": "PARTIAL",
+    "reason": "Its last line is exactly the pattern (the second input is the same lesson unapplied), but inside one tool and one review, not a human correction across sessions."
+   },
+   {
+    "route": "words",
+    "question": "same mistake repeated next session",
+    "code": null,
+    "why": "Narrow to the cross-session repeat of a known mistake",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "lesson reused across sessions",
+    "code": "#review-reuse",
+    "why": "The closest code: reuse of earlier learning by a later session",
+    "card": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+    "look": "NOT_RELEVANT",
+    "reason": "About reusing a review across a code change, not about a human correction failing to change later work."
+   },
+   {
+    "route": "words",
+    "question": "instruction written but ignored later",
+    "code": null,
+    "why": "Last try: an instruction on file that a later run did not follow",
+    "card": null,
+    "look": null,
+    "reason": null
+   }
+  ]
+ },
+ "changed": "One card (PARTIAL) gave me the sentence that frames the problem: the second instance is not a new lesson, it is the same lesson unapplied. The other three questions found nothing relevant among the 27 eligible cards, which is itself evidence: the house has lessons of this kind in its records (corrections repeated, a lesson found in a closed PR) but none is an eligible card.",
+ "without": "I would have framed the problem from my own records alone, and would not have measured that the eligible library has no card on cross-session correction loss.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+  "an-absence-is-bounded-by-its-channel-set-20261211",
+  "an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222",
+  "invalid-retry-must-preserve-pending-recovery-20261216",
+  "bind-scheduled-execution-to-work-capable-session-20261201",
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+  "an-arm-scored-from-one-run-can-be-red-by-chance-20261223",
+  "test-your-own-adopted-wording-as-a-sufficient-condition-20261218",
+  "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+  "a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224",
+  "an-arm-described-in-prose-can-be-rebuilt-as-a-different-arm-20261223",
+  "apply-symmetric-evidence-standard-to-corrections-20261128",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+  "the-most-read-byte-is-the-framing-byte-20261223",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "a-correction-answering-a-finding-tends-to-carry-the-findings-own-defect-20261223"
+ ]
+}
