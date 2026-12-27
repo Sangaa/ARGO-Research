@@ -1,0 +1,101 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Review SEMER's card a-mutant-found-by-text-order-names-the-wrong-guard-20261218 by a rerun, and look for the case where its correction (find the mutant by its enclosing function) still names the wrong guard",
+ "plan": "Rerun the card's own scripts at their pins, then try a function that holds the same call twice and a nested function",
+ "library_sha": "0d141ef075c8fb802a85a5de40a813b2e1f026b7",
+ "eligible_ids_sha256": "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364",
+ "eligibility_rule": "v1",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "Know how a targeting method for mutants can still go wrong after it is anchored to a function, so the rerun tries that case and not only the one the card tells",
+  "relevant_if": "The card names a way a mutant or probe hits something other than its label says, that a function-name anchor does not prevent",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "mutant label wrong target inside function",
+    "code": null,
+    "why": "the exact thing the review must break",
+    "card": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221",
+    "look": "PARTIAL",
+    "reason": "A test that cannot tell the right item from a plausible wrong one: gives the shape of my control (two targets that differ), but it is about fixtures, not about where a mutant lands"
+   },
+   {
+    "route": "words",
+    "question": "mutation removes different part than named",
+    "code": null,
+    "why": "say the failure, not the tool",
+    "card": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218",
+    "look": "PARTIAL",
+    "reason": "Not about where a mutant lands, but it adds an arm the review lacked: a neutral rewrite at the same place that must stay green, so a red is read as the guard and not as any change"
+   },
+   {
+    "route": "words",
+    "question": "same name two definitions first match",
+    "code": null,
+    "why": "my own suspicion: a name can match two functions, and the first one wins",
+    "card": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "git history, not a target inside a file"
+   },
+   {
+    "route": "code",
+    "question": "removal lands on wrong operand",
+    "code": "#mutation-testing",
+    "why": "last question, by the code of the card under review: is there a neighbour that covers the function-anchor gap",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "PARTIAL",
+    "reason": "A change that moved reaches less than its name says, and the arm must then not accuse. Same family, a byte window and not a function; it says what a locator should do when it cannot tell: refuse and say so"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "guard removal lands on wrong operand precedence",
+   "code": null,
+   "why": "last one: the neighbour the card itself names, to see whether it covers the function-anchor gap",
+   "said": "the last question must take the other route (code); if no code fits the need, say why with no_code_fits",
+   "ideas": []
+  }
+ ],
+ "changed": "Two arms in the check. A neutral rewrite at each call that must stay green (from HERMUZ's a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218), so a red means the guard and not any change. And the control locator refuses when it finds two candidates instead of picking one, from the last card's rule that a change that moved may not accuse. No card named the gap itself: a function name that is not one place. The four files that show it are mine",
+ "without": "The planned rerun and the two attack files (the same call twice, a nested function), with no neutral arm, and a control that picks a line instead of refusing",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221",
+  "a-weakening-removes-the-part-its-precedence-binds-20261218",
+  "uniform-red-across-mutation-arms-is-a-harness-signal-20261218",
+  "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "a-control-arm-that-depends-on-file-timestamps-flips-between-machines-20261218",
+  "a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223"
+ ],
+ "engine_changed": []
+}
