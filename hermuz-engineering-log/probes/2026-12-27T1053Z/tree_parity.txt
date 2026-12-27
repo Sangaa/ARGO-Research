@@ -1,0 +1,24 @@
+flagged lines over the whole tree, old checker vs new, at base de15fd94
+IDENTICAL
+check_index_coverage_validate_arms.py 143 oldroot = lambda s: s.replace('R = "/home/claude/argo-research"', 'R = "/tmp"')
+horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py 4 ROOT = Path('/home/claude/argo-research/tools')
+matrix-regression-range-scope/2026-11-28/claude_range_scope_repro.py 21 CHECKER = pathlib.Path("/home/claude/argo-kop/Quality/Integration/run_real_matrix_regression.py")
+reviews-cross-lane/claude_rev_absolute_path_subjects_arms.py 39 LIT = f"/home/claude/{NAME}"
+reviews-cross-lane/claude_rev_ctxshift_r02_probe.py 30 REPO = pathlib.Path("/home/claude/argo-research")
+reviews-cross-lane/claude_rev_ctxshift_r03_prereg_probe.py 30 R = "/home/claude/argo-research"
+reviews-cross-lane/claude_rev_horus324_coerce_guard_20261223.py 22 RESEARCH = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/argo-research")
+reviews-cross-lane/claude_rev_maat326_range_shape_20261223.py 40 RESEARCH = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/argo-research")
+reviews-cross-lane/claude_rev_maat326_range_shape_20261223.py 41 KOP = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/argo-kop")
+reviews-cross-lane/claude_rev_maat327_normalisation_20261223.py 34 RESEARCH = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/argo-research")
+reviews-cross-lane/claude_rev_maat327_normalisation_20261223.py 35 LIBRARY = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/argo-library")
+reviews-cross-lane/claude_rev_maat328_selfderived_recall_20261223.py 29 LIBRARY = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/argo-library")
+reviews-cross-lane/claude_rev_warrants_r02_probe.py 21 R = "/home/claude/argo-research"
+reviews-cross-lane/claude_rev_warrants_r03_probe.py 41 ROOT = pathlib.Path("/home/claude/argo-research")
+reviews-cross-lane/claude_rev_warrants_r04_probe.py 42 ROOT = pathlib.Path("/home/claude/argo-research")
+reviews-cross-lane/claude_self_corrections_probe.py 20 ROOT = pathlib.Path("/home/claude/argo-research")
+reviews-cross-lane/claude_tooltest_rank29_neutral_rewrite_20261223.py 30 RESEARCH = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/argo-research")
+reviews-cross-lane/horus_r35_probe_729_731.py 61 ABS = re.compile(r'(/home/|/tmp/|/root/|/Users/)')
+reviews-cross-lane/probes/2026-12-24T0013Z/attack1.py 3 LIB = Path("/home/claude/argo-library"); HERE = Path(sys.argv[0]).resolve().parent
+reviews-cross-lane/probes/2026-12-24T0013Z/attack2.py 15 "fixture_corpus_R01 (3)": Path("/home/claude/argo-library/tests/fixture_corpus_R01"),
+reviews-cross-lane/probes/2026-12-24T0013Z/attack3.py 4 LIB = Path("/home/claude/argo-library")
+TOTAL 21

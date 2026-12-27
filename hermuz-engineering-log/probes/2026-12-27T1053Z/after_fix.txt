@@ -1,0 +1,8 @@
+PASS marker in string (py) got [1] want [1]
+PASS marker in comment (py) got [] want []
+PASS marker in string (sh) got [1] want [1]
+PASS marker in comment (sh) got [] want []
+PASS # inside double quotes then path (sh) got [1] want [1]
+PASS # inside single quotes then path (sh) got [1] want [1]
+PASS # mid-word is not a comment (sh) got [1] want [1]
+WRONG=0
