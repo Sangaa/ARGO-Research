@@ -28,7 +28,8 @@ RULES = ("v1", "v2")
 # (Library commit, sha256 of its eligible ids, rule). The last one is current. A move adds a line, with the values `pool` prints; no line
 # is ever changed or taken out, because every use replays on the lock it was opened on. When to move is SEMER's rule: README.md.
 LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c", "v1"),
-         ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364", "v1")]
+         ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364", "v1"),
+         ("33900b7ee4697089c49c636698bb26de26f0e7a3", "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412", "v2")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
