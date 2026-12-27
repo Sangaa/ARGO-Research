@@ -1,0 +1,70 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Asking the seats to try the accepted engine on their real work, in the patrols they already run, and later judging whether it helped",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "The seats will use a new tool in their rounds and write down what each use changed. When we count those records and say the tool helps, how can the count be wrong, and what must each record hold?",
+  "relevant_if": "It names a way in which records of use or reuse can say that something helped when it did not, or what a record must hold so that a count of uses can be trusted.",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "reuse record counted without change",
+    "code": null,
+    "why": "the count is of records that say something was used; the danger is a use that changed nothing",
+    "card": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+    "look": "NOT_RELEVANT",
+    "reason": "It is about what a review approved, not about records of use or a count of them. It came on the words change and record."
+   },
+   {
+    "route": "words",
+    "question": "self reported benefit no comparison",
+    "code": null,
+    "why": "each seat reports its own benefit and nothing says what would have happened without the tool",
+    "card": "retrieval-selfderived-query-20261127",
+    "look": "PARTIAL",
+    "reason": "It says where a flattering number comes from: questions taken from the cards themselves. That bears on who may write the questions, but it is about a retrieval score, not about records that say a use helped."
+   },
+   {
+    "route": "code",
+    "question": "record says it helped",
+    "code": "#evidence-class",
+    "why": "each use record is a seat's own report, so the question is what it really proves; the code for that (#evidence-class)",
+    "card": "a-red-is-not-a-guard-being-noticed-20261218",
+    "look": "PARTIAL",
+    "reason": "Its general rule carries over: a signal counts only if it would be absent without the change. So a use record must say what the seat would have done without the tool. The card itself is about red tests, not about records of use."
+   },
+   {
+    "route": "code",
+    "question": "outcome counted without a control",
+    "code": "#causal-design",
+    "why": "the last question: the cause of a benefit needs something to compare with",
+    "card": "matrix-range-wide-attribution-failure-20261128",
+    "look": "NOT_RELEVANT",
+    "reason": "It is about blaming one change for another in a range check. Nothing about records of use."
+   }
+  ]
+ },
+ "changed": "The form of the use record: it now asks what the work would have been without the engine, and a use that found nothing is kept and counted. The engine found no relevant card; two cards read as PARTIAL (a-red-is-not-a-guard-being-noticed-20261218, retrieval-selfderived-query-20261127) led to it.",
+ "without": "I would have asked each seat only what the engine changed, and counted the answers.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+  "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222",
+  "author-owned-closure-through-cross-seat-reuse-20261214",
+  "a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+  "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "rejection-control-must-isolate-cause-20261216",
+  "the-repaired-tools-own-layer-switch-is-the-reviewers-control-20261223",
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222"
+ ]
+}

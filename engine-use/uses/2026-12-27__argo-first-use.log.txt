@@ -1,0 +1,35 @@
+Replay of the first use, run after it (2026-12-27). The live session's own terminal output was not saved.
+Python 3.13.18
+Linux x86_64
+Research e70b62b6f2f1d297c6550a867046e7d84f03b975, use_engine.py blob a9fb55f16436197a14c066ad1b1bf19704322c08, run_e9.py blob e3d35cfbd8f2291ad818ab8e687cb970e5353290
+Library lock f197f809427c854ba179b9fabc79ffa43f309a08: 269 cards
+
+$ close on the published trail (every question is asked again by the engine)
+{
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+  "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222",
+  "author-owned-closure-through-cross-seat-reuse-20261214",
+  "a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+  "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "rejection-control-must-isolate-cause-20261216",
+  "the-repaired-tools-own-layer-switch-is-the-reviewers-control-20261223",
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222"
+ ],
+ "changed": "replay",
+ "without": "replay",
+ "stopped": null
+}
+exit 0
+
+$ ask --question 'record says it happened' --code '#receipt-vs-effect', after the first two questions
+REFUSED (nothing was written): no eligible card is left under #receipt-vs-effect; not eligible, as an idea only: a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221, a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221, a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221, historical-merge-witness-is-not-current-effect-20261216, receipt-consistency-is-not-effect-reconciliation-20261216
+exit 1
