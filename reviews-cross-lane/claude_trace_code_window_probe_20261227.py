@@ -10,15 +10,31 @@ which AGENTS.md D requires. This script is that evidence, and it is executable.
 It prints every command it runs and every command's real stdout and exit status, then a
 PASS/FAIL line per frozen expectation. Expectations are written below, before any run.
 
-The patched copy of the tool is written BESIDE the original inside hermuz-retrieval-trace/
-and removed in a finally block -- not into a temp directory, because a tool run from a temp
-directory can pick up a different family than the one under test. The script first asserts
-that trace.py imports nothing local, which is what makes a sibling copy equivalent here.
+The candidate repair is applied IN PLACE to trace.py and the original bytes are restored and
+sha256-verified in a finally block. In place, not a copy: the suite binds to that exact path
+(TOOL = ROOT / "hermuz-retrieval-trace" / "trace.py"), so any copy elsewhere measures nothing.
+E9 is the control for that claim. The script refuses to start if trace.py has uncommitted
+changes, so a local edit can never be what gets restored.
+
+CORRECTION 2026-12-27 (Codex P2 on #922, review comments 5064124905 and 5064124906; both
+reproduced here with a control before being accepted):
+
+  1. The first version ran the patched tool as a SIBLING copy beside trace.py. The suite
+     hardcodes `TOOL = ROOT / "hermuz-retrieval-trace" / "trace.py"` and reads that file, so
+     the sibling was never loaded: E8 ran the UNPATCHED suite and measured nothing about the
+     repair. Verified: a sibling whose whole body is `raise RuntimeError` still gives 7 passed,
+     while the same break written into trace.py itself gives 7 errors. The patch is now applied
+     IN PLACE to trace.py for the patched phase and the original bytes are restored and
+     sha256-verified in the finally block, because the path is what the suite binds to.
+  2. The first version asserted it would not overwrite a pre-existing patched sibling and then
+     deleted that same file in its finally block. Verified: the assertion fired and the
+     pre-existing file was gone afterwards. Cleanup now removes only what this invocation
+     created, and the script refuses to start if its scratch directory already exists.
 
 SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 04:13
 Africa/Cairo), SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed).
 """
-import argparse, ast, json, platform, subprocess, sys, copy
+import argparse, hashlib, json, platform, subprocess, sys, copy
 from pathlib import Path
 
 TOOL = "hermuz-retrieval-trace/trace.py"
@@ -55,7 +71,8 @@ EXPECTED = {
     "E5 patched, code window reordered": "exit 3, REFUSED CODE_WINDOW_RANK",
     "E6 patched, top row dropped": "exit 0, RESULT=TRACED (not closable without the CODES map)",
     "E7 patched, all six published traces": "exit 0 and zero diff on every one",
-    "E8 patched, the tool's own suite": "7 passed",
+    "E8 suite against the PATCHED trace.py in place": "7 passed (no regression only; the new guard has no arm)",
+    "E9 control: suite cannot see a sibling copy": "a raising sibling still gives 7 passed, so a sibling measures nothing",
 }
 
 results = {}
@@ -104,8 +121,8 @@ def main():
     ap.add_argument("--library", required=True)
     a = ap.parse_args()
     research, library = Path(a.research).resolve(), Path(a.library).resolve()
+    tool = research / TOOL
     forged = research / "reviews-cross-lane" / "_probe_forged_20261227"
-    patched = research / "hermuz-retrieval-trace" / "_probe_patched_trace_20261227.py"
 
     print("=" * 78)
     print("ENVIRONMENT")
@@ -121,20 +138,22 @@ def main():
     for k, v in EXPECTED.items():
         print("  %-52s %s" % (k, v))
 
-    src = (research / TOOL).read_text()
-    local = [n for n in ast.walk(ast.parse(src))
-             if isinstance(n, (ast.Import, ast.ImportFrom))
-             and any((getattr(n, "module", None) or getattr(al, "name", "")).split(".")[0]
-                     not in sys.stdlib_module_names for al in getattr(n, "names", []))]
-    assert not local, "trace.py imports something non-stdlib; a sibling copy is not equivalent"
-    print("\ntrace.py imports: stdlib only, so a copy beside it runs the same family.")
+    # This script edits trace.py IN PLACE for the patched phase, because the suite binds to that
+    # path. Refuse to start on a dirty tool file: a local edit must never be what gets restored.
+    dirty = run("dirty", ["git", "-C", research, "status", "--porcelain", "--", TOOL], research)[1].strip()
+    assert not dirty, "%s has uncommitted changes; refusing to touch it (%r)" % (TOOL, dirty)
+    original = tool.read_bytes()
+    original_sha = hashlib.sha256(original).hexdigest()
+    print("\ntrace.py sha256 before anything: %s" % original_sha)
 
-    forged.mkdir(parents=True, exist_ok=True)
+    assert not forged.exists(), "%s already exists; refusing to reuse another run's directory" % forged
+    forged.mkdir(parents=True)          # created by THIS invocation, so this invocation may remove it
+    created_forge_dir, patch_applied = True, False
     try:
         print("\n" + "=" * 78 + "\nBUILDING THE FORGERIES (ask_look only; no digest covers it)")
         forge(research, forged)
 
-        print("\n" + "=" * 78 + "\nUNPATCHED TOOL  (blob as committed on main)")
+        print("\n" + "=" * 78 + "\nUNPATCHED TOOL  (trace.py exactly as committed)")
         c, o = run("E1", [sys.executable, "-I", "-B", TOOL, "--receipt", R5, "--library", library], research)
         pub = (research / "hermuz-retrieval-trace/published/attempt5_task1.txt").read_text()
         results["E1 unpatched, true attempt-5 receipt"] = (c == 0 and o == pub)
@@ -151,40 +170,58 @@ def main():
                           "--library", library], research)
         results["E4 unpatched, same reorder on a receipt with NO code"] = (c == 3 and "ORDER_PARITY" in o)
 
-        print("\n" + "=" * 78 + "\nCANDIDATE REPAIR, written beside the tool (removed at the end)")
-        assert not patched.exists(), "%s already exists; refusing to overwrite" % patched
-        assert src.count(PATCH_FROM) == 1, "the gated order check is not where the patch expects it"
-        patched.write_text(src.replace(PATCH_FROM, PATCH_TO))
-        rel = TOOL.rsplit("/", 1)[0] + "/" + patched.name
-        print("patched copy: %s" % rel)
+        print("\n" + "=" * 78 + "\nE9 CONTROL: can the suite see a copy that is not trace.py?")
+        sibling = research / "hermuz-retrieval-trace" / "_probe_sibling_control_20261227.py"
+        assert not sibling.exists(), "%s already exists; refusing to reuse it" % sibling
+        sibling.write_text('raise RuntimeError("a sibling must never be what the suite loads")\n')
+        try:
+            c, o = run("E9", [sys.executable, "-I", "-m", "pytest", "-q", SUITE], research)
+        finally:
+            sibling.unlink()
+        results["E9 control: suite cannot see a sibling copy"] = (c == 0 and "7 passed" in o)
+        print("   => a sibling copy measures NOTHING about the suite. This is why the first")
+        print("      version of this script was wrong, and why the patch below goes in place.")
 
-        c, o = run("E5", [sys.executable, "-I", "-B", rel, "--receipt", forged / "F1_reordered_code_window.json",
+        print("\n" + "=" * 78 + "\nCANDIDATE REPAIR, applied IN PLACE to trace.py (restored below)")
+        src = original.decode()
+        assert src.count(PATCH_FROM) == 1, "the gated order check is not where the patch expects it"
+        tool.write_text(src.replace(PATCH_FROM, PATCH_TO))
+        patch_applied = True
+        print("trace.py sha256 while patched: %s" % hashlib.sha256(tool.read_bytes()).hexdigest())
+
+        c, o = run("E5", [sys.executable, "-I", "-B", TOOL, "--receipt", forged / "F1_reordered_code_window.json",
                           "--library", library], research)
         results["E5 patched, code window reordered"] = (c == 3 and "CODE_WINDOW_RANK" in o)
 
-        c, o = run("E6", [sys.executable, "-I", "-B", rel, "--receipt", forged / "F2_dropped_top_row.json",
+        c, o = run("E6", [sys.executable, "-I", "-B", TOOL, "--receipt", forged / "F2_dropped_top_row.json",
                           "--library", library], research)
         results["E6 patched, top row dropped"] = (c == 0 and "RESULT=TRACED" in o)
 
         ok = True
         for receipt, name in PUBLISHED:
-            c, o = run(name, [sys.executable, "-I", "-B", rel, "--receipt", receipt, "--library", library], research)
+            c, o = run(name, [sys.executable, "-I", "-B", TOOL, "--receipt", receipt, "--library", library], research)
             same = o == (research / ("hermuz-retrieval-trace/published/%s.txt" % name)).read_text()
             print("   vs published/%s.txt : %s" % (name, "ZERO DIFF" if same else "**DIFF**"))
             ok = ok and c == 0 and same
         results["E7 patched, all six published traces"] = ok
 
-        print("\n" + "=" * 78 + "\nTHE TOOL'S OWN SUITE, with the patched copy present")
         c, o = run("E8", [sys.executable, "-I", "-m", "pytest", "-q", SUITE], research)
-        results["E8 patched, the tool's own suite"] = (c == 0 and "7 passed" in o)
+        results["E8 suite against the PATCHED trace.py in place"] = (c == 0 and "7 passed" in o)
+        print("   => no regression on the eleven existing arms. NOT a confirmation of the new")
+        print("      guard: no fixture in the suite sets a code, so nothing here goes red if")
+        print("      the new guard is deleted. That arm is the tool owner's to write.")
     finally:
-        if patched.exists():
-            patched.unlink()
-        for f in forged.glob("*.json"):
-            f.unlink()
-        if forged.exists():
+        if patch_applied:
+            tool.write_bytes(original)
+            back = hashlib.sha256(tool.read_bytes()).hexdigest()
+            print("\ntrace.py sha256 after restore : %s  (%s)"
+                  % (back, "RESTORED" if back == original_sha else "** NOT RESTORED **"))
+            assert back == original_sha, "failed to restore %s to %s" % (TOOL, original_sha)
+        if created_forge_dir and forged.exists():
+            for f in forged.glob("*.json"):
+                f.unlink()
             forged.rmdir()
-        print("\ncleaned up: patched copy and forged receipts removed")
+            print("removed the forged receipts this invocation created")
 
     print("\n" + "=" * 78 + "\nRESULT PER FROZEN EXPECTATION")
     bad = 0
