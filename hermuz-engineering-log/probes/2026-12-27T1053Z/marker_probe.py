@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0, sys.argv[1]); import hardcoded_clone_path as h
-C="/home/claude/"+"argo"
+C="/home/claude/"+"argo"  # clone-path: not a path (probe input)
 cases=[("x.py",'R = "%s"; print("clone-path: not a path")\n'%C,"marker in string (py)",[1]),
 ("x.py",'R = "%s"  # clone-path: not a path\n'%C,"marker in comment (py)",[]),
 ("x.sh",'R="%s"; echo "clone-path: not a path"\n'%C,"marker in string (sh)",[1]),
