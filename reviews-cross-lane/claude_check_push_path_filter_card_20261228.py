@@ -225,24 +225,49 @@ check("D2 every file of C is excluded by it",
 check("D3 the exclusion is the Original_Events one, and only that",
       drop == ["Memory/Family_House/*/Original_Events/**"], "excludes=%s" % drop)
 
-# ---- F: the counterexample this probe's own conclusion predicted away
-fruns, err = gh("repos/%s/actions/runs?branch=%s&event=push&per_page=100" % (REPO, BRANCH_F))
+# ---- F: the counterexample this probe's own conclusion predicted away.
+# Everything below is pinned to ONE revision, F_HEAD, resolved from the ref now:
+# the runs are selected by that head, the files are the diff from the commit the
+# branch was cut from to that head, and both workflow files are read AT that head.
+# (Codex P2 on 2824532b: the first version mixed yesterday's head with F's.)
+fref, err = gh("repos/%s/git/ref/heads/%s" % (REPO, BRANCH_F))
+if fref is None:
+    stop("cannot resolve %s: %s" % (BRANCH_F, err))
+F_HEAD = fref["object"]["sha"]
+
+own = []
+cur = F_HEAD
+while True:
+    c, err = gh("repos/%s/commits/%s" % (REPO, cur))
+    if c is None:
+        stop("cannot read commit %s: %s" % (cur[:8], err))
+    own.append(c)
+    if len(c["parents"]) == 2:          # the one merge; its first parent is the cut
+        break
+    if len(own) > 10:
+        stop("walked 10 commits of %s without finding its merge" % BRANCH_F)
+    cur = c["parents"][0]["sha"]
+merge = own[-1]
+F_BASE = merge["parents"][0]["sha"]
+F_SIDE = merge["parents"][1]["sha"]
+
+fruns, err = gh("repos/%s/actions/runs?head_sha=%s&event=push&per_page=100" % (REPO, F_HEAD))
 if fruns is None:
-    stop("cannot read the push runs of %s: %s" % (BRANCH_F, err))
+    stop("cannot read the push runs of %s: %s" % (F_HEAD[:8], err))
 if len(fruns["workflow_runs"]) != fruns["total_count"]:
-    stop("%s: read %d push runs of %d reported, coverage not established"
-         % (BRANCH_F, len(fruns["workflow_runs"]), fruns["total_count"]))
-fhead = fruns["workflow_runs"][0]["head_sha"] if fruns["workflow_runs"] else None
-cmp_, err = gh("repos/%s/compare/main...%s" % (REPO, BRANCH_F))
+    stop("head %s: read %d push runs of %d reported, coverage not established"
+         % (F_HEAD[:8], len(fruns["workflow_runs"]), fruns["total_count"]))
+
+cmp_, err = gh("repos/%s/compare/%s...%s" % (REPO, F_BASE, F_HEAD))
 if cmp_ is None:
-    stop("cannot compare main with %s: %s" % (BRANCH_F, err))
+    stop("cannot compare %s with %s: %s" % (F_BASE[:8], F_HEAD[:8], err))
 f_files = [f["filename"] for f in cmp_["files"]]
 
 fpats = []
 for rel in (WORKFLOW, WORKFLOW_F):
-    w, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, rel, HEADS["B"]))
+    w, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, rel, F_HEAD))
     if w is None:
-        stop("cannot read %s: %s" % (rel, err))
+        stop("cannot read %s at %s: %s" % (rel, F_HEAD[:8], err))
     blk = base64.b64decode(w["content"]).decode("utf-8").split("push:", 1)[1].split("pull_request:", 1)[0]
     fpats += [l.strip().lstrip("- ").strip("'\"") for l in blk.splitlines() if l.strip().startswith("- ")]
 fkeep = [x for x in fpats if not x.startswith("!")]
@@ -256,17 +281,30 @@ def matched_f(path):
     return hit and not out
 
 
-unmatched = [f for f in f_files if not matched_f(f)]
-check("F1 not one file of this branch is matched by either workflow's push filter",
-      f_files and not [f for f in f_files if matched_f(f)],
-      "%d files, %d unmatched: %s" % (len(f_files), len(unmatched), f_files))
-check("F2 and it started push runs anyway, so the path filter is not the whole rule",
+hits = [f for f in f_files if matched_f(f)]
+check("F1 at that head, not one file is matched by either workflow's push filter",
+      bool(f_files) and not hits,
+      "%d files, %d matched, patterns read at %s: %s" % (len(f_files), len(hits), F_HEAD[:8], f_files))
+check("F2 and that same head started push runs anyway: the path filter is not the whole rule",
       fruns["total_count"] == 2,
-      "%d push runs on %s: %s" % (fruns["total_count"], (fhead or "?")[:8],
+      "%d push runs on %s: %s" % (fruns["total_count"], F_HEAD[:8],
                                   ", ".join(r["name"] for r in fruns["workflow_runs"])))
-check("F3 the branch is not behind main, so no catch-up merge of main happened on it",
-      cmp_["behind_by"] == 0 and cmp_["ahead_by"] == 5,  # 3 from the envelope branch, the merge, and the memory commit
-      "ahead_by=%d behind_by=%d" % (cmp_["ahead_by"], cmp_["behind_by"]))
+
+# F3: behind_by == 0 proves nothing on its own -- merging main is one way to reach it
+# (Codex P2 on 2824532b). So look at the merge parents themselves.
+base_main, err = gh("repos/%s/compare/%s...main" % (REPO, F_BASE))
+side_main, err2 = gh("repos/%s/compare/%s...main" % (REPO, F_SIDE))
+if base_main is None or side_main is None:
+    stop("cannot compare the merge parents with main: %s" % (err or err2))
+check("F3 the one merge joins the commit cut from main to a side branch that is NOT on main, "
+      "so nothing of main's entered after the cut",
+      len(own) == 2 and len([c for c in own if len(c["parents"]) == 2]) == 1
+      and base_main["behind_by"] == 0 and side_main["behind_by"] > 0,
+      "own commits=%d merges=%d; base %s is %s main (behind_by=%d); side %s is %s main (behind_by=%d)"
+      % (len(own), len([c for c in own if len(c["parents"]) == 2]),
+         F_BASE[:8], base_main["status"], base_main["behind_by"],
+         F_SIDE[:8], side_main["status"], side_main["behind_by"]))
+print("F head=%s base=%s side=%s" % (F_HEAD[:8], F_BASE[:8], F_SIDE[:8]))
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
