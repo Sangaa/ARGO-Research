@@ -1,0 +1,76 @@
+$ python3 -I -B reviews-cross-lane/argo_check_card_mutant_order_20261228.py
+python 3.13.18
+  ok  blob of SEMER's v2: 748faabda523e0114dcada711dc64488eacd0a28
+544d96ca (main after #567): the text is on lines [8, 49, 74, 230]
+  ok  unchanged: green
+  A. by order
+     place 1, labelled claim()             is in def finite_clock    syntax error
+  ok  the first place: ('def finite_clock', 'syntax error')
+     place 2, labelled _effect_claim()     is in claim               test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing
+     place 3, labelled complete()          is in _effect_claim       green
+  ok  the place labelled complete(): ('_effect_claim', 'green')
+  B. by function
+  ok  v2: {'claim': 'KILLED', '_effect_claim': 'SURVIVED', 'complete': 'KILLED', 'release_unprepared': 'N/A'}
+  ok  neutral rewrite in claim: green
+  ok  v2 and the strict locator on claim: (49, 49)
+  ok  neutral rewrite in _effect_claim: green
+  ok  v2 and the strict locator on _effect_claim: (74, 74)
+  ok  neutral rewrite in complete: green
+  ok  v2 and the strict locator on complete: (230, 230)
+0804b458 (#608 as SEMER read it): the text is on lines [8, 49, 74, 238, 254]
+  ok  unchanged: green
+  A. by order
+     place 1, labelled claim()             is in def finite_clock    syntax error
+  ok  the first place: ('def finite_clock', 'syntax error')
+     place 2, labelled _effect_claim()     is in claim               test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing
+     place 3, labelled release_unprepared() is in _effect_claim       green
+     place 4, labelled complete()          is in release_unprepared  test_refuses_non_finite_clock
+  B. by function
+  ok  v2: {'claim': 'KILLED', '_effect_claim': 'SURVIVED', 'complete': 'KILLED', 'release_unprepared': 'KILLED'}
+  ok  neutral rewrite in claim: green
+  ok  v2 and the strict locator on claim: (49, 49)
+  ok  neutral rewrite in _effect_claim: green
+  ok  v2 and the strict locator on _effect_claim: (74, 74)
+  ok  neutral rewrite in release_unprepared: green
+  ok  v2 and the strict locator on release_unprepared: (238, 238)
+  ok  neutral rewrite in complete: green
+  ok  v2 and the strict locator on complete: (254, 254)
+c3ab0b74 (#608 with the added test): the text is on lines [8, 49, 74, 238, 254]
+  ok  unchanged: green
+  A. by order
+     place 1, labelled claim()             is in def finite_clock    syntax error
+  ok  the first place: ('def finite_clock', 'syntax error')
+     place 2, labelled _effect_claim()     is in claim               test_claim_refuses_nonfinite_or_nonnumeric_clock_and_writes_nothing
+     place 3, labelled release_unprepared() is in _effect_claim       test_prepare_effect_refuses_nan_after_lease_expired
+     place 4, labelled complete()          is in release_unprepared  test_refuses_non_finite_clock
+  B. by function
+  ok  v2: {'claim': 'KILLED', '_effect_claim': 'KILLED', 'complete': 'KILLED', 'release_unprepared': 'KILLED'}
+  ok  neutral rewrite in claim: green
+  ok  v2 and the strict locator on claim: (49, 49)
+  ok  neutral rewrite in _effect_claim: green
+  ok  v2 and the strict locator on _effect_claim: (74, 74)
+  ok  neutral rewrite in release_unprepared: green
+  ok  v2 and the strict locator on release_unprepared: (238, 238)
+  ok  neutral rewrite in complete: green
+  ok  v2 and the strict locator on complete: (254, 254)
+     red with the _effect_claim call out: test_prepare_effect_refuses_nan_after_lease_expired
+the judge itself, on a planted test file
+  ok   pass: green
+  ok   self.fail(): test_x
+  ok   self.skipTest('s'): HARNESS_UNVERIFIED
+  ok  @unittest.expectedFailure pass: HARNESS_UNVERIFIED
+C and D. files where a name is not one place
+  meant: the second check of a function with two, line 4. v2: 2
+  ok  v2 misses it: True
+  ok  the strict locator: REFUSED: 2 calls
+  meant: the method of the second class, line 6. v2: 3
+  ok  v2 misses it: True
+  ok  the strict locator: 6
+  meant: the function's own check, after an inner function, line 6. v2: 3
+  ok  v2 misses it: True
+  ok  the strict locator: 6
+  meant: an async function, line 2. v2: None
+  ok  v2 misses it: True
+  ok  the strict locator: 2
+RESULT=AS_EXPECTED
+exit 0
