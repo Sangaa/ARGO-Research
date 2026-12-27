@@ -339,7 +339,7 @@ def main() -> int:
         if not ok:
             bad.append('%s: exit %s, wanted %s' % (label, r.returncode, want))
 
-    # D8-D19: the shapes HERMUZ found on #669 and THOTH re-ran, their
+    # D8-D25: the shapes HERMUZ found on #669 and THOTH re-ran, their
     # neighbours, and the quiet side of each. Author is MAAT, observer is MAAT,
     # so only SELF_REPORTED is supported. The text is asserted as well as the
     # exit, because a refusal and a crash can share one.
@@ -367,10 +367,26 @@ def main() -> int:
             ('D19 a whole class in `evidence`, lower case, is a claim',
              {'evidence': 'measured'}, 1, 'FAIL'),
             ('D18 NOT MEASURED is refused, not guessed',
-             {'evidence_class': 'NOT MEASURED'}, 2, 'names a class without')):
+             {'evidence_class': 'NOT MEASURED'}, 2, 'names a class without'),
+            ('D20 an unclear label does not hide a clear overclaim',
+             {'declared': 'MEASURED', 'class': 'NOT MEASURED'}, 1, 'FAIL'),
+            ('D21 a clean row beside an unclear one is not a PASS',
+             [{'class': 'NOT MEASURED'}, {'declared': 'SELF_REPORTED'}], 2,
+             'SELF_OBSERVATION=UNVERIFIED (1 of 2'),
+            ('D22 an unclear row beside an overclaim still says FAIL',
+             [{'class': 'NOT MEASURED'}, {'declared': 'MEASURED'}], 1, 'FAIL'),
+            ('D23 a path in `evidence` is not a class, by folder',
+             {'declared': 'SELF_REPORTED', 'evidence': 'MEASURED/run.log'}, 0,
+             'PASS'),
+            ('D24 a path in `evidence` is not a class, by file name',
+             {'declared': 'SELF_REPORTED', 'evidence': 'MEASURED.log'}, 0,
+             'PASS'),
+            ('D25 `MEASURED.` closing a sentence in `evidence` is a claim',
+             {'evidence': 'MEASURED. One run.'}, 1, 'FAIL')):
         (d / 'rows.json').write_text(
-            json.dumps([dict(claim='x', observed_by='MAAT', **extra)]),
-            encoding='utf-8')
+            json.dumps([dict(claim='x', observed_by='MAAT', **one)
+                        for one in (extra if isinstance(extra, list)
+                                    else [extra])]), encoding='utf-8')
         r = subprocess.run([sys.executable, '-I', str(TOOL), str(d / 'rows.json'),
                             'MAAT'], capture_output=True, text=True, timeout=120)
         ok = r.returncode == want and says in r.stdout

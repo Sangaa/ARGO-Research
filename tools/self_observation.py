@@ -63,6 +63,10 @@ class ProvenanceError(ValueError):
     """The record asks for more authority than its provenance can carry."""
 
 
+class AmbiguousClass(ProvenanceError):
+    """A class field names a class without stating one, so nothing was weighed."""
+
+
 def classify(claim, asserted_by, observed_by=None, declared=MEASURED,
              evidence_id=None):
     """Return the record with the strongest class its provenance supports.
@@ -142,6 +146,9 @@ MIXED_FIELDS = ('evidence',)
 _NAMES = '|'.join(sorted(ORDER, key=len, reverse=True))
 # `-` and `_` join a word: SESSION-DERIVED and UNMEASURED name other things.
 _LEADING = re.compile(r'(%s)(?![\w-])' % _NAMES)
+# In a mixed field a class must be followed by prose, not by a path: the
+# reference MEASURED/run.log states nothing.
+_LEADING_PROSE = re.compile(r'(%s)(?=$|[\s(,;:]|\.(?:\s|$))' % _NAMES)
 _ANYWHERE = re.compile(r'(?<![\w-])(%s)(?![\w-])' % _NAMES)
 
 
@@ -154,7 +161,8 @@ def class_in(text, mixed=False):
     text = text.strip()
     if text.upper() in ORDER:
         return text.upper()
-    found = _LEADING.match(text if mixed else text.upper())
+    found = (_LEADING_PROSE.match(text) if mixed
+             else _LEADING.match(text.upper()))
     return found.group(1) if found else None
 
 
@@ -167,9 +175,9 @@ def declared_class(row):
     The strongest is taken, not the first known: a weak class written earlier
     would otherwise hide a stronger one the same way.
 
-    A class field that names a class without leading with it (`NOT MEASURED`)
-    is refused: reading it either way would be a guess. A string naming no
-    class at all is returned as given, and strength() scores it -1.
+    A string naming no class at all is returned as given, and strength()
+    scores it -1. One that names a class without leading with it is left to
+    ambiguous_class().
     """
     known, unknown = [], None
     for key in CLASS_FIELDS + MIXED_FIELDS:
@@ -181,13 +189,23 @@ def declared_class(row):
         if found:
             known.append(found)
         elif not mixed:
-            if _ANYWHERE.search(value.upper()):
-                raise ProvenanceError('%s names a class without stating it: %r'
-                                      % (key, value.strip()[:60]))
             unknown = unknown or value.strip().upper()
     if row.get('authoritative'):
         known.append(MEASURED)
     return max(known, key=strength) if known else unknown
+
+
+def ambiguous_class(row):
+    """A class field like `NOT MEASURED`, as (field, text); None if there is none.
+
+    Reading it either way would be a guess, so it is never read as a class.
+    """
+    for key in CLASS_FIELDS:
+        value = row.get(key)
+        if (isinstance(value, str) and not class_in(value)
+                and _ANYWHERE.search(value.upper())):
+            return key, value.strip()[:60]
+    return None
 
 
 def audit(row, asserted_by):
@@ -215,11 +233,17 @@ def audit(row, asserted_by):
     declared = declared_class(row)
     lowered = (declared is not None
                and strength(declared) > strength(verdict['evidence_class']))
+    overclaimed = (bool(lowered)
+                   or (claimed and verdict['evidence_class'] != MEASURED))
+    # Asked after the overclaim, not before: an unclear label must not hide a
+    # clear claim beside it (Codex on #951).
+    unclear = ambiguous_class(row)
+    if unclear and not overclaimed:
+        raise AmbiguousClass('%s names a class without stating it: %r' % unclear)
     return {'supported': verdict['evidence_class'],
             'declared': declared,
             'claims_authoritative': claimed,
-            'overclaimed': bool(lowered)
-                           or (claimed and verdict['evidence_class'] != MEASURED),
+            'overclaimed': overclaimed,
             'why': verdict['why']}
 
 
@@ -325,12 +349,14 @@ def main(argv) -> int:
     over = 0
     weighed = 0
     refused = 0
+    unclear = 0
     for i, row in enumerate(rows):
         try:
             got = audit(row, asserted_by)
         except ProvenanceError as exc:
             print('  [%d] UNVERIFIED: %s' % (i, exc))
             refused += 1
+            unclear += isinstance(exc, AmbiguousClass)
             continue
         weighed += 1
         flag = 'OVERCLAIM' if got['overclaimed'] else 'ok       '
@@ -341,6 +367,15 @@ def main(argv) -> int:
         print('\nSELF_OBSERVATION=UNVERIFIED (all %d record(s) were refused as '
               'unreadable, so no provenance was weighed. This is not a clean '
               'result.)' % refused)
+        return 2
+
+    # A label nobody could read may hold the overclaim, so the rows beside it
+    # cannot turn the file into a PASS (Codex on #951).
+    if unclear and not over:
+        print('\nSELF_OBSERVATION=UNVERIFIED (%d of %d record(s) name a class '
+              'without stating it; the %d weighed claim no more than their '
+              'provenance carries. This is not a clean result.)'
+              % (unclear, len(rows), weighed))
         return 2
 
     # The denominator is what was WEIGHED, not what was offered; a refusal is
