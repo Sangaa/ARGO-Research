@@ -16,6 +16,13 @@ sha256-verified in a finally block. In place, not a copy: the suite binds to tha
 E9 is the control for that claim. The script refuses to start if trace.py has uncommitted
 changes, so a local edit can never be what gets restored.
 
+SUPERSEDED 2026-12-27 by ARGO-Research #924: HERMUZ repaired the defect, so the live trace.py
+no longer has the gated order check this probe patches. The probe now says so and exits 4
+instead of dying on an assertion; the pre-repair measurements live in the .log beside it and are
+re-runnable by checking out commit 1e49cf25, whose trace.py is blob de5296da (verified: nine
+PASS, exit 0, clean tree). CLAUDE reviewed the repair in
+reviews-cross-lane/CLAUDE_REVIEW_HERMUZ_924_CODE_WINDOW_RANK_2026-12-27.md.
+
 CORRECTION 2026-12-27 (Codex P2 on #922, review comments 5064124905 and 5064124906; both
 reproduced here with a control before being accepted):
 
@@ -146,6 +153,22 @@ def main():
     original_sha = hashlib.sha256(original).hexdigest()
     print("\ntrace.py sha256 before anything: %s" % original_sha)
 
+    # Checked before any arm runs: every measurement below is about the PRE-REPAIR tool, so if the
+    # live trace.py has been repaired they would describe a tool that no longer exists.
+    if original.decode().count(PATCH_FROM) != 1:
+        print("\nSUPERSEDED: trace.py no longer carries the gated order check this probe patches.")
+        print("HERMUZ repaired it in ARGO-Research #924 (CODE_WINDOW_RANK), so the defect E2 reproduces")
+        print("is not in the live tool any more. Nothing was run, because every arm here is about the")
+        print("pre-repair tool and would misdescribe the current one.")
+        print("To re-run the pre-repair measurements, check out the commit whose trace.py IS that")
+        print("blob and run from there -- verified:  git checkout 1e49cf25450506e78541a237d02ed9e1604fe80f")
+        print("(trace.py blob de5296dabcc6953bae7892a358ea4afc98597516) => nine PASS, exit 0. Writing the")
+        print("blob over the working file instead is refused by this script's own dirty-tree guard.")
+        print("Its unedited stdout is in claude_trace_code_window_probe_20261227.log beside this file,")
+        print("and the repair is reviewed in CLAUDE_REVIEW_HERMUZ_924_CODE_WINDOW_RANK_2026-12-27.md.")
+        print("\nPROBE=SUPERSEDED")
+        return 4
+
     assert not forged.exists(), "%s already exists; refusing to reuse another run's directory" % forged
     forged.mkdir(parents=True)          # created by THIS invocation, so this invocation may remove it
     created_forge_dir, patch_applied = True, False
@@ -184,7 +207,7 @@ def main():
 
         print("\n" + "=" * 78 + "\nCANDIDATE REPAIR, applied IN PLACE to trace.py (restored below)")
         src = original.decode()
-        assert src.count(PATCH_FROM) == 1, "the gated order check is not where the patch expects it"
+        assert src.count(PATCH_FROM) == 1, "the gated order check moved after the supersede check passed"
         tool.write_text(src.replace(PATCH_FROM, PATCH_TO))
         patch_applied = True
         print("trace.py sha256 while patched: %s" % hashlib.sha256(tool.read_bytes()).hexdigest())
