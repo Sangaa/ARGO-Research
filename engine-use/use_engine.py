@@ -1,28 +1,60 @@
 #!/usr/bin/env python3
 """Use the engine's ask, look, ask again on any real piece of work, not only on the frozen E9 tasks.
 
-  python3 -I -B engine-use/use_engine.py open  --use u.json --seat SEAT --work "..." --need "..." --relevant-if "..."
+  python3 -I -B engine-use/use_engine.py open  --use u.json --seat SEAT --work "..." --need "..." --relevant-if "..." [--plan "what you will do if it finds nothing"]
   python3 -I -B engine-use/use_engine.py ask   --use u.json --library <ARGO-Library clone> --question "2 to 7 words" [--code '#code'] --why "..."
   python3 -I -B engine-use/use_engine.py look  --use u.json --library <clone> --word RELEVANT|PARTIAL|NOT_RELEVANT --why "..."
   python3 -I -B engine-use/use_engine.py no_code --use u.json --library <clone> --why "..."
   python3 -I -B engine-use/use_engine.py close --use u.json --library <clone> --changed "what it changed in the work, or: nothing" \
-      --without "what you would have done with no engine" [--stopped "why, when the questions were not finished"]
+      --without "what you would have done with no engine" [--stopped "why, when the questions were not finished"] [--helped CARD_ID]
+  python3 -I -B engine-use/use_engine.py replay --use u.json --library <clone>          a closed use again, on its own lock; writes nothing
+  python3 -I -B engine-use/use_engine.py pool   --library <clone> --at <Library commit>  who would be eligible there; writes nothing
 
-It adds no search of its own. It lays the accepted engine with run_e9.lay (same Library lock, same 27 eligible cards, same rules)
-and calls its functions. It has no effect: nothing is pushed, opened or approved, and a card found here is an idea for the seat
+It adds no search of its own. It lays the accepted engine with run_e9.lay (same rules) on the last lock in LOCKS and calls its
+functions. LOCKS is this door's own: run_e9.py keeps the lock of E9, which is frozen (SEMER, Research #130 8113378201). It has no effect: nothing is pushed, opened or approved, and a card found here is an idea for the seat
 that asked, not a permission. See README.md.
 """
-import argparse, importlib.util, json, sys, tempfile
+import argparse, importlib.util, json, re, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SHOWN = ("id", "title", "problem", "failure", "correction", "transfer", "limits")
+
+# (Library commit, sha256 of its eligible ids). The last one is current. A move adds a line, with the two values `pool` prints; no line
+# is ever changed or taken out, because every use replays on the lock it was opened on. When to move is SEMER's rule: README.md.
+LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+def at(lock):
+    """The runner on that lock. This copy of the module is ours alone, so E9's own lock does not move."""
+    known = dict(LOCKS)
+    if lock not in known:
+        raise SystemExit("REFUSED: %s is not a lock of engine-use" % lock)
+    m = runner()
+    m.LIB_SHA, m.LOCK_IDS_SHA256 = lock, known[lock]
+    return m
+
+def pool(m, library, commit):
+    """(eligible ids, their sha256) at any Library commit, by the runner's own rule and its bar of 15, without the locked-set check."""
+    fingerprint = m.ids_sha256
+    m.LIB_SHA, m.ids_sha256 = commit, lambda ids: m.LOCK_IDS_SHA256
+    ids = m.eligible_ids(m.card_texts(library))
+    return ids, fingerprint(ids)
+
+def engine(m):
+    """Which engine files answer: a use can be opened today and closed on another day."""
+    return {**m.engine_blobs(), "run_e9.py": m.git_blob(Path(m.__file__).read_bytes())}
+
+def outcome(L, trail):
+    """What the finished questions gave, with every question asked again."""
+    receipt = L.trail_receipt(trail)
+    chosen = receipt["selection"]["selected_id"]
+    return dict(outcome=receipt["reason"], card=chosen, ideas_not_eligible=ideas(receipt["ask_look"]["searched"], chosen))
 
 def ideas(searched, chosen):
     """Cards that came up and are not eligible: experience that exists and no other seat has confirmed. In order, once each."""
@@ -33,7 +65,7 @@ def ideas(searched, chosen):
                 out.append(cid)
     return out
 
-def step(a, use, L, texts):
+def step(a, use, L, texts, m):
     trail = use["trail"]
     if a.phase == "ask":
         card = L.ask(trail, "code" if a.code else "words", a.question, a.code, a.why)
@@ -51,48 +83,88 @@ def step(a, use, L, texts):
         last = trail["steps"][-1] if trail["steps"] else None
         waiting = last is not None and last["card"] is not None and last["look"] is None  # a card nobody judged yet (Codex on #931)
         finished = last is not None and not waiting and (last["look"] == "RELEVANT" or len(trail["steps"]) == L.MAX_ASKS)
-        if finished and a.stopped:
+        moved = use["library_sha"] != LOCKS[-1][0]  # main() lets a moved use come this far only with --stopped: nothing is asked again
+        if finished and a.stopped and not moved:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
             raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or say why you stop with --stopped" % (len(trail["steps"]), L.MAX_ASKS))
-        use.update(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
-        if finished:
-            receipt = L.trail_receipt(trail)  # every question is asked again here
-            chosen = receipt["selection"]["selected_id"]
-            use.update(outcome=receipt["reason"], card=chosen, ideas_not_eligible=ideas(receipt["ask_look"]["searched"], chosen))
+        got = dict(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
+        if finished and not moved:
+            try:
+                got.update(outcome(L, trail))
+            except ValueError as e:  # a finished use must have a way to end, or it drops out of the count (HERMUZ, Research #931 8112605018)
+                got.update(outcome="REPLAY_FAILED", card=None, replay_error=str(e))
         else:
-            use.update(outcome="STOPPED", card=None)
-        print(json.dumps({k: use[k] for k in ("outcome", "card", "ideas_not_eligible", "changed", "without", "stopped") if k in use}, ensure_ascii=False, indent=1))
+            got.update(outcome="STOPPED", card=None)
+        if "engine" in use:
+            now = engine(m)
+            got["engine_changed"] = sorted(n for n in {**use["engine"], **now} if use["engine"].get(n) != now.get(n))
+        if a.helped:
+            seen = got.get("ideas_not_eligible", []) + [c for q in use.get("refused", []) for c in q["ideas"]]
+            if a.helped not in seen:
+                raise ValueError("--helped names a not-eligible card this use showed; these are: %s" % (", ".join(seen) or "none"))
+            got["helped"] = a.helped
+        use.update(got)
+        print(json.dumps({k: use[k] for k in ("outcome", "card", "ideas_not_eligible", "changed", "without", "stopped", "replay_error", "engine_changed", "helped") if k in use}, ensure_ascii=False, indent=1))
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("phase", choices=("open", "ask", "look", "no_code", "close"))
-    ap.add_argument("--use", type=Path, required=True)
-    for name in ("--seat", "--work", "--need", "--relevant-if", "--question", "--code", "--word", "--why", "--changed", "--without", "--stopped"):
+    ap.add_argument("phase", choices=("open", "ask", "look", "no_code", "close", "replay", "pool"))
+    ap.add_argument("--use", type=Path)
+    for name in ("--seat", "--work", "--need", "--relevant-if", "--question", "--code", "--word", "--why", "--changed", "--without", "--stopped", "--plan", "--helped", "--at"):
         ap.add_argument(name)
     ap.add_argument("--library", type=Path)
     a = ap.parse_args(argv)
     needs = {"open": ("seat", "work", "need", "relevant_if"), "ask": ("library", "question", "why"), "look": ("library", "word", "why"),
-             "no_code": ("library", "why"), "close": ("library", "changed", "without")}[a.phase]
+             "no_code": ("library", "why"), "close": ("library", "changed", "without"), "replay": ("library",), "pool": ("library", "at")}[a.phase]
+    needs += () if a.phase == "pool" else ("use",)
     missing = [n for n in needs if not getattr(a, n)]
     if missing:
         ap.error("%s needs %s" % (a.phase, ", ".join("--" + n.replace("_", "-") for n in missing)))
+    if a.phase == "pool":
+        now, _ = pool(at(LOCKS[-1][0]), a.library.resolve(), LOCKS[-1][0])
+        ids, fingerprint = pool(at(LOCKS[-1][0]), a.library.resolve(), a.at)
+        print(json.dumps({"at": a.at, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": LOCKS[-1][0],
+                          "comes_in": sorted(ids - now), "goes_out": sorted(now - ids)}, indent=1))
+        return
     if a.phase == "open":
         if a.use.exists():
             raise SystemExit("REFUSED: %s exists; one file for each use" % a.use)
-        use = {"schema": "ARGO-ENGINE-USE/V1", "work": a.work, "library_sha": runner().LIB_SHA,
+        lock, fingerprint = LOCKS[-1]
+        use = {"schema": "ARGO-ENGINE-USE/V1", "work": a.work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "engine": engine(at(lock)),
                "trail": {"need": a.need.strip(), "relevant_if": a.relevant_if.strip(), "by": a.seat.strip(), "no_code": None, "steps": []}}
         print("opened")
     else:
         use = json.loads(a.use.read_text(encoding="utf-8"))
-        if "outcome" in use:
-            raise SystemExit("REFUSED: this use is closed")
+        if ("outcome" in use) != (a.phase == "replay"):
+            raise SystemExit("REFUSED: this use is %s" % ("closed" if "outcome" in use else "still open"))
+        if a.phase == "replay" and use["outcome"] in ("STOPPED", "REPLAY_FAILED"):
+            raise SystemExit("REFUSED: %s, so there is no result to compare" % use["outcome"])
+        if use["library_sha"] != LOCKS[-1][0] and a.phase != "replay" and not (a.phase == "close" and (a.stopped or "").strip()):
+            raise SystemExit("REFUSED (nothing was written): the lock moved from %s to %s after this use was opened. "
+                             "Close it with --stopped and open a new one" % (use["library_sha"][:8], LOCKS[-1][0][:8]))
+        m = at(use["library_sha"])
+        if use.get("eligible_ids_sha256", m.LOCK_IDS_SHA256) != m.LOCK_IDS_SHA256:
+            raise SystemExit("REFUSED: this use was opened with other eligible cards than its lock has")
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, texts, _, _ = runner().lay(Path(tmp).resolve() / "engine_r05", a.library.resolve())
+            L, texts, _, _ = m.lay(Path(tmp).resolve() / "engine_r05", a.library.resolve())
             try:
-                step(a, use, L, texts)
+                if a.phase == "replay":
+                    differs = [k for k, v in outcome(L, use["trail"]).items() if use.get(k) != v]
+                    if differs:
+                        raise SystemExit("DIFFERS on %s: %s" % (use["library_sha"][:8], ", ".join(differs)))
+                    print("SAME on %s" % use["library_sha"][:8])
+                    return
+                step(a, use, L, texts, m)
             except ValueError as e:
-                raise SystemExit("REFUSED (nothing was written): %s" % e)
+                if a.phase != "ask":
+                    raise SystemExit("REFUSED (nothing was written): %s" % e)
+                # Kept beside the trail, not in it: no question was spent and nothing replays it, and the ideas it named are not lost.
+                named = set(re.findall(r"[\w-]+", str(e)))
+                use.setdefault("refused", []).append({"question": a.question, "code": a.code, "why": a.why, "said": str(e),
+                                                      "ideas": sorted(c for c in L.CODES if a.code in L.CODES[c] and c in named)})
+                a.use.write_text(json.dumps(use, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                raise SystemExit("REFUSED (no question was spent; it is kept under `refused`): %s" % e)
     a.use.write_text(json.dumps(use, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
