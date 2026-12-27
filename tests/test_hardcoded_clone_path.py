@@ -76,6 +76,13 @@ class Text(unittest.TestCase):
     def test_a_hash_after_an_unescaped_separator_is_a_comment(self):
         self.assertEqual(self.sh("true;# %s\ntrue&&# %s\n" % (CLONE, CLONE)), [])
 
+    def test_an_escaped_apostrophe_inside_ansi_c_quotes_does_not_close_them(self):
+        # Codex P2 on 441c9843: $'it\\'s;#' /root/x passes /root/x as an argument
+        self.assertEqual(self.sh("printf x $'it\\'s;#' %s\n" % CLONE), [1])
+
+    def test_ansi_c_quotes_close_and_a_later_comment_counts(self):
+        self.assertEqual(self.sh("printf x $'a\\tb' # %s\n" % CLONE), [])
+
     def test_a_hash_inside_a_word_is_not_a_comment(self):
         self.assertEqual(self.sh('echo a#b %s\n' % CLONE), [1])
 

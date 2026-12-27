@@ -9,6 +9,8 @@ M = {
  "M6_sh_hash_midword": ("        elif c == \"#\" and start:", "        elif c == \"#\":"),
  "M7_sh_boundary_from_raw_previous_char": ("        elif c == \"#\" and start:", "        elif c == \"#\" and (i == 0 or line[i - 1] in \" \\t;&|()\"):"),
  "M8_sh_separator_sets_no_boundary": ("            boundary = True\n", "            boundary = False\n"),
+ "M9_ansi_c_no_escape": ("            if c == \"\\\\\":\n                i += 1\n            elif c == \"'\":\n                quote = None", "            if False:\n                i += 1\n            elif c == \"'\":\n                quote = None"),
+ "M10_no_ansi_c": ("        elif c == \"'\" and after_dollar:", "        elif False:"),
 }
 base = src.read_text()
 for name, (a, b) in M.items():

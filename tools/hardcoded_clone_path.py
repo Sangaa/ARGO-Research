@@ -25,7 +25,7 @@ or --base. A base that does not resolve is a failure, never a pass.
 
 WHAT IT IS NOT. Text only: it does not see a path built from pieces ("/home/" + "claude"), and it does
 not judge whether a flagged literal is ever read. It is the published shape, no wider. The shell split is
-a small lexer, not a shell: it follows quotes and backslashes within one line, so a quote opened on an
+a small lexer, not a shell: it follows '...', "...", $'...' and backslashes within one line, so a quote opened on an
 earlier line (a multi-line string, a heredoc) is not tracked. A Python file that does not tokenize falls
 back to plain lines, where a marker counts only after a #.
 
@@ -68,19 +68,28 @@ def flagged_python(text):
 
 def split_shell_comment(line):
     """(code, comment) of one shell line: the comment starts at a # that begins a word outside quotes."""
-    quote, i, n, boundary = None, 0, len(line), True   # boundary: the next character starts a word
+    quote, i, n, boundary, dollar = None, 0, len(line), True, False   # boundary: the next character starts a word
     while i < n:
-        c, start, boundary = line[i], boundary, False
+        c, start, boundary, after_dollar, dollar = line[i], boundary, False, dollar, False
         if quote == "'":
             if c == "'":
+                quote = None
+        elif quote == "$'":         # ANSI-C $'...': a backslash escapes, so \' does not close (Codex P2 on 441c9843)
+            if c == "\\":
+                i += 1
+            elif c == "'":
                 quote = None
         elif c == "\\":
             i += 1                  # the escaped character is a literal, never a separator (Codex P2 on 2de07d3b)
         elif quote == '"':
             if c == '"':
                 quote = None
+        elif c == "'" and after_dollar:
+            quote = "$'"
         elif c in "'\"":
             quote = c
+        elif c == "$":
+            dollar = True
         elif c == "#" and start:
             return line[:i], line[i:]
         elif c in " \t;&|()<>":
