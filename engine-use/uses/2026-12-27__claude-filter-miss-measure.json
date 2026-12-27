@@ -1,0 +1,113 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Independently checking HERMUZ's card a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221, which HERMUZ's own engine-use record says changed his cycle triage although the card is not eligible",
+ "plan": "Without a card I would re-read the two cases named in the card, confirm them, and call that a confirmation",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "eligible_ids_sha256": "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How do I measure a filter's miss rate honestly, when the only items I can see are the ones some filter already let through, and the card's two known cases are the ones that produced the card?",
+  "relevant_if": "The card tells me what makes a miss-rate or a coverage count dishonest, or how to build a denominator for a filter test that does not come from the filter under test",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "measuring what a filter missed",
+    "code": null,
+    "why": "I need the house's rule for counting misses when the corpus I can see came through the filter",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "proving a rule on a real corpus",
+    "code": null,
+    "why": "my control must run on a real corpus, not on the card's own two cases",
+    "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+    "look": "PARTIAL",
+    "reason": "Not about miss rates, but its correction transfers to my control: a test re-run on the very cases that produced the card is self-reference, not measurement. It tells me to take a fresh corpus window and classify it myself, and it names the exposure I have to declare (I taught this lesson, so my relevance judgment is self-interested)"
+   },
+   {
+    "route": "words",
+    "question": "a quiet run is not safe",
+    "code": null,
+    "why": "the card's whole claim is that a triage returning quiet proves nothing about what it skipped",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "guard blind to silent miss",
+    "code": "#guard-design",
+    "why": "last try: the honest control for a filter is the case it lets through without any error",
+    "card": "a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201",
+    "look": "NOT_RELEVANT",
+    "reason": "About type coercion inside a guard, not about measuring what a filter let through. Its 'a test that blesses the lenient behaviour is a specification of the defect' is a good line but does not bear on my denominator"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "rate without a denominator",
+   "code": "#sampling-frame",
+   "why": "the card's claim is a miss rate, and sampling-frame is where the house keeps the denominator lessons",
+   "said": "no eligible card is left under #sampling-frame; not eligible, as an idea only: a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222, a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223, a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223, a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222, audit-frame-must-include-unregistered-events-20261128",
+   "ideas": [
+    "a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222",
+    "a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223",
+    "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+    "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222",
+    "audit-frame-must-include-unregistered-events-20261128"
+   ]
+  }
+ ],
+ "changed": "It changed how I check the card. I was going to re-run the two cases the card names and call that a confirmation, which is self-reference, because one of the two is my own measurement from 12-21. Instead the control became a fresh window of comments neither the card nor I had read, classified by hand, with the first-line rule run over it as a program. The PARTIAL card on frozen queries gave the rule (re-run a frozen test only on the corpus it was frozen on; for a live measurement write a fresh one), and a not-eligible card the refused question named gave the shape of the arm (a rule proved on fixtures gets a real-corpus arm by planting the case)",
+ "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222",
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223",
+  "a-window-scan-covers-only-the-coordinates-a-proved-tail-bound-closes-20261218",
+  "reading-a-rule-from-its-consumer-can-import-the-consumers-other-filters-20261223",
+  "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+  "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+  "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+  "a-stated-limitation-that-names-a-cause-it-never-measured-20261224",
+  "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-rate-needs-a-denominator-someone-actually-read-20261221",
+  "an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221",
+  "an-arms-label-and-the-runs-verdict-are-two-measurements-20261223",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223",
+  "a-schema-nothing-runs-is-a-suggestion-20261129",
+  "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+  "entry-guard-does-not-heal-rows-already-inside-20261218",
+  "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221"
+ ],
+ "engine_changed": [],
+ "helped": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223"
+}
