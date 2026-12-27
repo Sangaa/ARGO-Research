@@ -8,7 +8,7 @@ experience-r05/witness). The cards are made up for this file. The receipt is wri
 output, in the shape the engine writes. The published receipts themselves need the Library history, so their six
 traces are kept as probes in hermuz-retrieval-trace/published/ and re-run by hand (README).
 
-Arms: one clean receipt TRACES; each tamper REFUSES with its own tag. Mutants: each guard is removed by ast, one at a
+Arms: clean receipts TRACE (word, ask-look and code question); each tamper REFUSES with its own tag. Mutants: each guard is removed by ast, one at a
 time, the mutation is confirmed to have changed the source, and the tamper that guard exists for must then TRACE
 (exit 0) -- so no neighbouring guard catches it instead (Codex on #917 found SCORE_PARITY shadowed by the split guard).
 """
@@ -92,6 +92,16 @@ class Fixture(unittest.TestCase):
         cls.asklook["ask_look"] = {"trail": {"steps": [{"route": "words", "question": QUERY, "code": None, "why": "w",
                                                         "card": selected, "look": "RELEVANT", "reason": "r"}]},
                                    "searched": [{"question": QUERY, "considered": copy.deepcopy(considered)}]}
+        # a CODE question: its window is the search filtered to a code, so rows may be missing but none may move.
+        # hz-b is left out (a non-member), so the window is not a prefix of the search -- a prefix-only check refuses
+        # this clean receipt. No fixture had a code before (CLAUDE, Research #130 8109954573: the order guard sat
+        # inside `if code is None`, and the only ask_look fixture had "code": None).
+        by_id = {c["id"]: c for c in considered}
+        code_window = [copy.deepcopy(by_id[i]) for i in ("hz-a-20261226", "hz-c-20261226", "hz-d-20261226")]
+        cls.codeq = copy.deepcopy(cls.receipt)
+        cls.codeq["ask_look"] = {"trail": {"steps": [{"route": "code", "question": QUERY, "code": "#hz-code", "why": "w",
+                                                      "card": "hz-c-20261226", "look": "RELEVANT", "reason": "r"}]},
+                                 "searched": [{"question": QUERY, "considered": code_window}]}
         cls.source = TOOL.read_text()
 
     @classmethod
@@ -117,14 +127,18 @@ class Fixture(unittest.TestCase):
             next(iter(x["corpus_manifest"].values()))["sha256"] = "0" * 64; reseal(x)
         def corpus_digest(x): x["corpus_manifest_sha256"] = "0" * 64
         def steps(x): x["ask_look"]["searched"] = []
+        def code_rank(x):
+            # CLAUDE's forgery, in small: swap two code-window rows and name the row now on top as the selected card
+            w = x["ask_look"]["searched"][0]["considered"]; w[1], w[2] = w[2], w[1]
+            x["ask_look"]["trail"]["steps"][0]["card"] = w[1]["id"]
         def card_path(x):
             m = x["corpus_manifest"]; m["cards/../../" + self.escape] = m.pop("cards/hz-e-20261226.json"); reseal(x)
-        r, a = self.receipt, self.asklook
+        r, a, c = self.receipt, self.asklook, self.codeq
         return {"SCORE_PARITY": (r, score), "ORDER_PARITY": (r, order), "SELECTION_PARITY": (r, select),
                 "STRENGTH_PARITY": (r, strength), "MATCHED_WORDS_PARITY": (r, words),
                 "SEARCH_SHA256_MISMATCH": (r, search_sha), "CARD_SHA256_MISMATCH": (r, card_sha),
                 "CORPUS_DIGEST_MISMATCH": (r, corpus_digest), "STEPS_LENGTH_MISMATCH": (a, steps),
-                "CARD_PATH_OUTSIDE_CARDS": (r, card_path)}
+                "CARD_PATH_OUTSIDE_CARDS": (r, card_path), "CODE_WINDOW_RANK": (c, code_rank)}
 
     def tampered(self, arm):
         base, fn = arm
@@ -135,11 +149,18 @@ class Fixture(unittest.TestCase):
         self.assertGreaterEqual(len(c), 3)
         self.assertNotEqual(c[0]["score"], c[1]["score"], "the order tamper needs two different scores")
         self.assertNotEqual(c[0]["id"], self.receipt["selection"]["selected_id"], "a not-eligible card must sit above the selected one")
+        w = [r["id"] for r in self.codeq["ask_look"]["searched"][0]["considered"]]
+        self.assertNotEqual(w, [r["id"] for r in c[:len(w)]], "the code window must leave a row out, not be a prefix")
+        self.assertEqual(self.codeq["ask_look"]["trail"]["steps"][0]["code"], "#hz-code", "the code fixture must carry a code")
 
     def test_clean_receipt_traces_and_splits_every_score(self):
         code, out = run(load(self.source), self.asklook, self.lib)
         self.assertEqual(code, 0, out)
         self.assertIn("RESULT=TRACED", out)
+        code, out = run(load(self.source), self.codeq, self.lib)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT=TRACED", out)
+        self.assertIn("code #hz-code", out)
         code, out = run(load(self.source), self.receipt, self.lib)
         self.assertEqual(code, 0, out)
         self.assertIn("RESULT=TRACED", out)
