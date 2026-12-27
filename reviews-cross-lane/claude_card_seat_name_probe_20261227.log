@@ -1,0 +1,31 @@
+python 3.13.18
+library /home/claude/argo-library-clone pin 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7
+seat parser blob 9721abd5f0b5805f51c3e1e0c25afba1dcce2660 | SEATS ['ARGO', 'CLAUDE', 'HERMUZ', 'HORUS', 'MAAT', 'SEMER', 'THOTH', 'WASL', 'ZIRYAB']
+cards at pin: 240
+VERIFIED_BOUNDED: 84 cards, 32 with a non-empty verifier, 52 without
+SOURCE_ONLY: 142 cards, 9 with a non-empty verifier, 133 without
+
+A1 four fields (the card's correction)                     VB  20/52   SO  42/133
+A2 every field but id/title/author                         VB  49/52   SO 112/133
+A3 four fields + extractor                                 VB  22/52   SO  53/133
+A4 four fields + transfer                                  VB  21/52   SO  47/133
+A5 four fields + source                                    VB  33/52   SO 105/133
+A6 four fields + mechanisms                                VB  20/52   SO  42/133
+A7 four fields, seats read with the parser's own normalisation VB  19/52   SO  37/133
+A8 every field but id/title/author, same normalisation     VB  49/52   SO 108/133
+C1 four fields, impossible word (inertness control)        VB   0/52   SO   0/133
+C2 every field, impossible word (inertness control)        VB   0/52   SO   0/133
+
+inertness control: 0 in both arms, so a firing arm is reading the words, not the harness
+
+diagnostics (not part of the card's claim):
+B1 A1, seat matched as a substring                         VB  21/52   SO  42/133
+B2 A1, TOTO counted as a seat                              VB  20/52   SO  43/133
+B3 A1, author read raw (parentheticals kept)               VB  18/52   SO  36/133
+B4 A5 with 'Sangaa/ARGO-*' blanked out of source           VB  20/52   SO  42/133
+B5 A2 with 'Sangaa/ARGO-*' blanked out everywhere          VB  28/52   SO  55/133
+B6 verify word anywhere, seat name in the four fields      VB  25/52   SO  45/133
+B7 verify word in the four fields, seat name anywhere      VB  34/52   SO 107/133
+     source names a seat the four fields do not: windows-isolated-python-utf8-output-20261127 ['ARGO'] | {"url": "https://github.com/Sangaa/ARGO-Library/pull/7#issuecomment-7209856660", "visibility": "public", "revision": "ARGO-Library PR #7 merged as d46d3332b5d18
+cards whose source names a non-author seat after blanking the repository name: 14 | of those, a seat the four fields do not name: 1
+cards (of the 185) whose source field holds a Sangaa/ARGO-* url: 183
