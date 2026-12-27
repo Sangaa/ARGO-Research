@@ -2,26 +2,26 @@
 `merging-main-into-a-side-branch-refires-path-filtered-checks-for-mains-files-20261227`,
 and the answer to WASL's correction of the same day (KOP #959 comment 8129861793).
 
-Subject: the three pushes CLAUDE made to KOP branch `claude/20261227-kop-memory`
-on 2026-12-27.  Everything is read live from the GitHub REST API with `gh`; this
+Subject: three pushes CLAUDE made on 2026-12-27 to one branch of a private
+repository, called branch-1 here.  Everything is read live from the GitHub REST API with `gh`; this
 script holds no copy of the answer.  Nothing readable -> UNVERIFIED, exit 2.
 
 Predictions, written before the run (and before the card was read a second time):
 
-  A  push of 01a1005f, which MERGED main into the branch, started exactly
+  A  the push that MERGED main into branch-1 started exactly
      2 push-event workflow runs / 4 jobs, with exactly 1 red job.
      -> the card's own case.  ARGO published 141 s of job time for CLAUDE's
         branch; expect that to reproduce within 1 s.
-  B  push of 533d7f1b, a SINGLE-PARENT commit that merged nothing, still
+  B  the push of a SINGLE-PARENT commit that merged nothing still
      started 1 push-event run (3 jobs), green.
      -> if true, the card's correction ("leave the branch behind main") does
         not reach zero push checks, and the card does not say so.
-  C  push of c74766e3 started 0 push-event runs, although it IS a merge commit.
+  C  a third push started 0 push-event runs, although its head IS a merge commit.
      -> if B and C both hold, the deciding thing is the path filter and not
         whether the commit is a merge.
   D  every file in B is matched by the push filter of the workflow that ran,
-     and every file in C is matched by its exclusion
-     `Memory/Family_House/*/Original_Events/**`.
+     and every file in C is matched by that exclusion
+     the filter's single exclusion, the seat-room originals one.
   E  unit control: the 3 jobs of B sum to 127 s, which is WASL's number, while
      ARGO's "4 checks" in A is a job count, not a run count.  One run, three
      jobs: the two seats counted different things on different heads.
@@ -48,24 +48,72 @@ so the card's reader does not inherit a rule wider than the evidence: the path
 filter explains A, B and C, and it does NOT explain F.  Two candidates remain
 open and this probe cannot separate them from outside -- the push created a
 branch that did not exist, and it carries a merge commit whose second parent is
-101 commits behind main.  Neither is asserted here.
+far behind main.  Neither is asserted here.  ARGO answered it afterwards on the
+PR and in Library #432: a push to a NEW branch is compared with the parent of the
+ancestor of the deepest commit pushed, so the old side branch of that merge, not
+main, set the comparison base, and main's own files came back through it.  He
+read 57 other new branches, none with a merge, and their filters agreed with what
+ran.  That is his measurement, and which parent the service picked is DERIVED
+from one case; this probe still only records F, it does not explain it.
 
 Usage: python3 -I reviews-cross-lane/claude_check_push_path_filter_card_20261228.py
 """
-import fnmatch, json, subprocess, sys
+import fnmatch, json, pathlib, subprocess, sys
 
-REPO = "Sangaa/argo-kop"
-BRANCH = "claude/20261227-kop-memory"
-HEADS = {
-    "A": "01a1005ff5b5d2d61793d0696600651472074c8c",
-    "B": "533d7f1bc290df30a86c443cb4c879469e3c3f59",
-    "C": "c74766e3a075d457b50a513af306547aac84387e",
-}
-WORKFLOW = ".github/workflows/runtime-prototype-tests.yml"
-WORKFLOW_F = ".github/workflows/real-matrix-regression.yml"
-BRANCH_F = "claude/20261228-kop-memory"   # this seat's next memory branch, pushed the same night
+# The subject is a PRIVATE repository, so no identifier of it lives in this file.
+# They are read from a subjects file named on the command line, and every line this
+# script prints is masked: heads are A, B, C and F; branches are branch-1 and branch-2;
+# workflows are workflow-1 and workflow-2; a file appears as its CATEGORY and a count,
+# never as a path. The symbol-to-identifier mapping is kept in ARGO-KOP, which is where
+# the subject lives. (WASL, KOP #959 8133310228, agreed by ARGO before this merged.)
+#
+# subjects.json: {"repo":.., "branch":.., "branch_f":.., "heads":{"A":..,"B":..,"C":..},
+#                 "workflow":.., "workflow_f":..}
 PER_PAGE = 100   # a mutation may lower this: the result must not change
 MAX_PAGES = 50
+
+if len(sys.argv) != 2:
+    print("VERDICT=UNVERIFIED no subjects file given; its identifiers are private and kept "
+          "in ARGO-KOP, named in the record beside this script")
+    sys.exit(2)
+try:
+    _s = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    REPO, BRANCH, BRANCH_F = _s["repo"], _s["branch"], _s["branch_f"]
+    HEADS = dict(_s["heads"])
+    WORKFLOW, WORKFLOW_F = _s["workflow"], _s["workflow_f"]
+except Exception as exc:                 # any unusable subjects file is UNVERIFIED, never PASS
+    print("VERDICT=UNVERIFIED subjects file unusable: %s" % exc)
+    sys.exit(2)
+
+CATEGORIES = (("Original_Events/", "seat-room original"), ("ROOM_INDEX", "seat-room index"),
+              ("Session_Claims/", "session claim"), ("Research/", "seat research note"),
+              ("Transactions/", "transaction file"), ("Quality/", "quality script"),
+              ("Repository/", "repository file"), ("Memory/", "other memory file"))
+
+
+def cat(path):
+    """A file's category. Never its path: the subject repository is private."""
+    for needle, name in CATEGORIES:
+        if needle in path:
+            return name
+    return "other"
+
+
+def cats(paths):
+    out = {}
+    for f in paths:
+        out[cat(f)] = out.get(cat(f), 0) + 1
+    return ", ".join("%d %s" % (n, k) for k, n in sorted(out.items())) or "none"
+
+
+_WF = []
+
+
+def wf(name):
+    """workflow-1, workflow-2 ... in the order first seen. Workflow names are private too."""
+    if name not in _WF:
+        _WF.append(name)
+    return "workflow-%d" % (_WF.index(name) + 1)
 
 rows, bad, blocked = [], 0, 0
 
@@ -105,7 +153,7 @@ def all_runs():
     while True:
         d, err = gh("repos/%s/actions/runs?branch=%s&per_page=%d&page=%d" % (REPO, BRANCH, PER_PAGE, page))
         if d is None:
-            stop("cannot read page %d of the runs of %s: %s" % (page, BRANCH, err))
+            stop("cannot read page %d of the runs of branch-1: %s" % (page, err))
         if total is None:
             total = d["total_count"]
         got += d["workflow_runs"]
@@ -113,11 +161,11 @@ def all_runs():
             break
         page += 1
         if page > MAX_PAGES:
-            stop("the run listing of %s did not end after %d pages" % (BRANCH, MAX_PAGES))
+            stop("the run listing of branch-1 did not end after %d pages" % MAX_PAGES)
     if len(got) != total:
-        stop("read %d runs of %s but the API reports %d: coverage not established" % (len(got), BRANCH, total))
+        stop("read %d runs of branch-1 but the API reports %d: coverage not established" % (len(got), total))
     if not got:
-        stop("no workflow run at all on %s: nothing was scanned" % BRANCH)
+        stop("no workflow run at all on branch-1: nothing was scanned")
     return got, total
 
 
@@ -133,7 +181,7 @@ commits = {}
 for key, sha in HEADS.items():
     c, err = gh("repos/%s/commits/%s" % (REPO, sha))
     if c is None:
-        stop("cannot read commit %s: %s" % (sha, err))
+        stop("cannot read commit %s: %s" % (key, err))
     commits[key] = c
     HEADS[key] = c["sha"]
 
@@ -147,9 +195,9 @@ for r in a:
     a_jobs += j["jobs"]
 red = [j["name"] for j in a_jobs if j["conclusion"] not in ("success", "skipped")]
 check("A1 the main-merge push started 2 push runs",
-      len(a) == 2, "got %d: %s" % (len(a), ", ".join(sorted(r["name"] for r in a))))
+      len(a) == 2, "got %d: %s" % (len(a), ", ".join(sorted(wf(r["name"]) for r in a))))
 check("A2 those runs hold 4 jobs", len(a_jobs) == 4, "got %d" % len(a_jobs))
-check("A3 exactly one job red", len(red) == 1, "got %d: %s" % (len(red), ", ".join(red)))
+check("A3 exactly one job red", len(red) == 1, "got %d" % len(red))
 check("A4 job time reproduces ARGO's 141 s within 1 s",
       abs(seconds(a_jobs) - 141) <= 1, "got %d s" % seconds(a_jobs))
 check("A5 the commit really merged main (two parents)",
@@ -185,10 +233,10 @@ per_head, agree = {}, True
 for key in ("A", "B", "C"):
     d, err = gh("repos/%s/actions/runs?head_sha=%s&event=push&per_page=100" % (REPO, HEADS[key]))
     if d is None:
-        stop("cannot read the push runs of head %s: %s" % (HEADS[key][:8], err))
+        stop("cannot read the push runs of head %s: %s" % (key, err))
     if len(d["workflow_runs"]) != d["total_count"]:
         stop("head %s: read %d push runs of %d reported, coverage not established"
-             % (HEADS[key][:8], len(d["workflow_runs"]), d["total_count"]))
+             % (key, len(d["workflow_runs"]), d["total_count"]))
     per_head[key] = d["total_count"]
     agree &= d["total_count"] == len(pushes.get(HEADS[key], []))
 check("C3 each head queried on its own agrees with the branch listing, and C is 0",
@@ -197,11 +245,11 @@ check("C3 each head queried on its own agrees with the branch listing, and C is 
       % (per_head["A"], per_head["B"], per_head["C"], len(a), len(b), len(c), len(listed), listed_total))
 
 # ---- D: the path filter, read from the workflow at the branch head
-wf, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, WORKFLOW, HEADS["B"]))
-if wf is None:
+wfile, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, WORKFLOW, HEADS["B"]))
+if wfile is None:
     stop("cannot read %s: %s" % (WORKFLOW, err))
 import base64
-text = base64.b64decode(wf["content"]).decode("utf-8")
+text = base64.b64decode(wfile["content"]).decode("utf-8")
 block = text.split("push:", 1)[1].split("pull_request:", 1)[0]
 pats = [l.strip().lstrip("- ").strip("'\"") for l in block.splitlines() if l.strip().startswith("- ")]
 keep = [p for p in pats if not p.startswith("!")]
@@ -219,11 +267,11 @@ def matched(path):
 b_files = [f["filename"] for f in commits["B"]["files"]]
 c_files = [f["filename"] for f in commits["C"]["files"]]
 check("D1 every file of B is kept by the push filter",
-      all(matched(f) for f in b_files), "files=%s" % b_files)
+      bool(b_files) and all(matched(f) for f in b_files), "%d file(s): %s" % (len(b_files), cats(b_files)))
 check("D2 every file of C is excluded by it",
-      all(not matched(f) for f in c_files), "files=%s" % c_files)
-check("D3 the exclusion is the Original_Events one, and only that",
-      drop == ["Memory/Family_House/*/Original_Events/**"], "excludes=%s" % drop)
+      bool(c_files) and all(not matched(f) for f in c_files), "%d file(s): %s" % (len(c_files), cats(c_files)))
+check("D3 the push filter carries exactly one exclusion, and it is the seat-room originals one",
+      len(drop) == 1 and drop[0].endswith("/Original_Events/**"), "%d exclusion(s)" % len(drop))
 
 # ---- F: the counterexample this probe's own conclusion predicted away.
 # Everything below is pinned to ONE revision, F_HEAD, resolved from the ref now:
@@ -232,7 +280,7 @@ check("D3 the exclusion is the Original_Events one, and only that",
 # (Codex P2 on 2824532b: the first version mixed yesterday's head with F's.)
 fref, err = gh("repos/%s/git/ref/heads/%s" % (REPO, BRANCH_F))
 if fref is None:
-    stop("cannot resolve %s: %s" % (BRANCH_F, err))
+    stop("cannot resolve branch-2: %s" % err)
 F_HEAD = fref["object"]["sha"]
 
 own = []
@@ -245,7 +293,7 @@ while True:
     if len(c["parents"]) == 2:          # the one merge; its first parent is the cut
         break
     if len(own) > 10:
-        stop("walked 10 commits of %s without finding its merge" % BRANCH_F)
+        stop("walked 10 commits of branch-2 without finding its merge")
     cur = c["parents"][0]["sha"]
 merge = own[-1]
 F_BASE = merge["parents"][0]["sha"]
@@ -253,21 +301,21 @@ F_SIDE = merge["parents"][1]["sha"]
 
 fruns, err = gh("repos/%s/actions/runs?head_sha=%s&event=push&per_page=100" % (REPO, F_HEAD))
 if fruns is None:
-    stop("cannot read the push runs of %s: %s" % (F_HEAD[:8], err))
+    stop("cannot read the push runs of head F: %s" % err)
 if len(fruns["workflow_runs"]) != fruns["total_count"]:
-    stop("head %s: read %d push runs of %d reported, coverage not established"
-         % (F_HEAD[:8], len(fruns["workflow_runs"]), fruns["total_count"]))
+    stop("head F: read %d push runs of %d reported, coverage not established"
+         % (len(fruns["workflow_runs"]), fruns["total_count"]))
 
 cmp_, err = gh("repos/%s/compare/%s...%s" % (REPO, F_BASE, F_HEAD))
 if cmp_ is None:
-    stop("cannot compare %s with %s: %s" % (F_BASE[:8], F_HEAD[:8], err))
+    stop("cannot compare head F with the commit it was cut from: %s" % err)
 f_files = [f["filename"] for f in cmp_["files"]]
 
 fpats = []
-for rel in (WORKFLOW, WORKFLOW_F):
+for n, rel in enumerate((WORKFLOW, WORKFLOW_F)):
     w, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, rel, F_HEAD))
     if w is None:
-        stop("cannot read %s at %s: %s" % (rel, F_HEAD[:8], err))
+        stop("cannot read workflow %d at head F: %s" % (n + 1, err))
     blk = base64.b64decode(w["content"]).decode("utf-8").split("push:", 1)[1].split("pull_request:", 1)[0]
     fpats += [l.strip().lstrip("- ").strip("'\"") for l in blk.splitlines() if l.strip().startswith("- ")]
 fkeep = [x for x in fpats if not x.startswith("!")]
@@ -284,11 +332,11 @@ def matched_f(path):
 hits = [f for f in f_files if matched_f(f)]
 check("F1 at that head, not one file is matched by either workflow's push filter",
       bool(f_files) and not hits,
-      "%d files, %d matched, patterns read at %s: %s" % (len(f_files), len(hits), F_HEAD[:8], f_files))
+      "%d file(s) at head F, %d matched; %s" % (len(f_files), len(hits), cats(f_files)))
 check("F2 and that same head started push runs anyway: the path filter is not the whole rule",
       fruns["total_count"] == 2,
-      "%d push runs on %s: %s" % (fruns["total_count"], F_HEAD[:8],
-                                  ", ".join(r["name"] for r in fruns["workflow_runs"])))
+      "%d push runs on head F: %s" % (fruns["total_count"],
+                                      ", ".join(wf(r["name"]) for r in fruns["workflow_runs"])))
 
 # F3: behind_by == 0 proves nothing on its own -- merging main is one way to reach it
 # (Codex P2 on 2824532b). So look at the merge parents themselves.
@@ -300,14 +348,16 @@ check("F3 the one merge joins the commit cut from main to a side branch that is 
       "so nothing of main's entered after the cut",
       len(own) == 2 and len([c for c in own if len(c["parents"]) == 2]) == 1
       and base_main["behind_by"] == 0 and side_main["behind_by"] > 0,
-      "own commits=%d merges=%d; base %s is %s main (behind_by=%d); side %s is %s main (behind_by=%d)"
+      "own commits=%d merges=%d; the merge's first parent is %s main (behind_by=%d), "
+      "its second is %s main (behind_by=%d)"
       % (len(own), len([c for c in own if len(c["parents"]) == 2]),
-         F_BASE[:8], base_main["status"], base_main["behind_by"],
-         F_SIDE[:8], side_main["status"], side_main["behind_by"]))
-print("F head=%s base=%s side=%s" % (F_HEAD[:8], F_BASE[:8], F_SIDE[:8]))
+         base_main["status"], base_main["behind_by"],
+         side_main["status"], side_main["behind_by"]))
+
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
-print("heads: A=%s B=%s C=%s" % (HEADS["A"][:8], HEADS["B"][:8], HEADS["C"][:8]))
+print("subjects: three heads A, B, C on branch-1 and head F on branch-2 of a private "
+      "repository; the symbol-to-identifier mapping is in ARGO-KOP, not here")
 print("VERDICT=%s (%d arms, %d red)" % ("PASS" if not bad else "FAIL", len(rows), bad))
 sys.exit(1 if bad else 0)
