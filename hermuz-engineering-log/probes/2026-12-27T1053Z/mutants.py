@@ -5,8 +5,10 @@ M = {
  "M2_fallback_marker_anywhere": ("not MARKER_AFTER_HASH.search(l)]", "MARKER not in l]"),
  "M3_sh_marker_anywhere": ("        if MARKER in comment:\n", "        if MARKER in line:\n"),
  "M4_sh_no_quotes": ("        elif c in \"'\\\"\":\n            quote = c\n", "        elif False:\n            quote = c\n"),
- "M5_sh_no_escape": ("        elif c == \"\\\\\":\n            i += 1\n", "        elif False:\n            i += 1\n"),
- "M6_sh_hash_midword": ("        elif c == \"#\" and (i == 0 or line[i - 1] in \" \\t;&|()\"):", "        elif c == \"#\":"),
+ "M5_sh_no_escape": ("        elif c == \"\\\\\":\n            i += 1", "        elif False:\n            i += 1"),
+ "M6_sh_hash_midword": ("        elif c == \"#\" and start:", "        elif c == \"#\":"),
+ "M7_sh_boundary_from_raw_previous_char": ("        elif c == \"#\" and start:", "        elif c == \"#\" and (i == 0 or line[i - 1] in \" \\t;&|()\"):"),
+ "M8_sh_separator_sets_no_boundary": ("            boundary = True\n", "            boundary = False\n"),
 }
 base = src.read_text()
 for name, (a, b) in M.items():

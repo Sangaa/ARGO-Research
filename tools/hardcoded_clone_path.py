@@ -68,21 +68,23 @@ def flagged_python(text):
 
 def split_shell_comment(line):
     """(code, comment) of one shell line: the comment starts at a # that begins a word outside quotes."""
-    quote, i, n = None, 0, len(line)
+    quote, i, n, boundary = None, 0, len(line), True   # boundary: the next character starts a word
     while i < n:
-        c = line[i]
+        c, start, boundary = line[i], boundary, False
         if quote == "'":
             if c == "'":
                 quote = None
         elif c == "\\":
-            i += 1
+            i += 1                  # the escaped character is a literal, never a separator (Codex P2 on 2de07d3b)
         elif quote == '"':
             if c == '"':
                 quote = None
         elif c in "'\"":
             quote = c
-        elif c == "#" and (i == 0 or line[i - 1] in " \t;&|()"):
+        elif c == "#" and start:
             return line[:i], line[i:]
+        elif c in " \t;&|()<>":
+            boundary = True
         i += 1
     return line, ""
 

@@ -69,6 +69,13 @@ class Text(unittest.TestCase):
         # echo \" # old root ...: the quote is literal, so the # starts a real comment
         self.assertEqual(self.sh('echo \\" # %s\n' % CLONE), [])
 
+    def test_a_hash_after_an_escaped_separator_is_not_a_comment(self):
+        # Codex P2 on 2de07d3b: foo\\;# /root/x passes /root/x as an argument
+        self.assertEqual(self.sh("printf x foo\\;# %s\nprintf x foo\\ # %s\n" % (CLONE, CLONE)), [1, 2])
+
+    def test_a_hash_after_an_unescaped_separator_is_a_comment(self):
+        self.assertEqual(self.sh("true;# %s\ntrue&&# %s\n" % (CLONE, CLONE)), [])
+
     def test_a_hash_inside_a_word_is_not_a_comment(self):
         self.assertEqual(self.sh('echo a#b %s\n' % CLONE), [1])
 
