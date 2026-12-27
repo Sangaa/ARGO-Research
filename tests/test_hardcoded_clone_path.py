@@ -52,6 +52,53 @@ class Text(unittest.TestCase):
     def test_a_root_from_file_passes(self):
         self.assertEqual(self.py('import pathlib\nR = pathlib.Path(__file__).resolve().parent\n'), [])
 
+    def test_the_marker_inside_a_python_string_does_not_exempt(self):
+        # WASL, KOP #959 8117776761: the marker is a comment a reviewer sees, not any text on the line.
+        self.assertEqual(self.py('R = "%s"; print("%s")\n' % (CLONE, h.MARKER)), [1])
+
+    def test_the_marker_inside_a_shell_string_does_not_exempt(self):
+        self.assertEqual(self.sh('R="%s"; echo "%s"\n' % (CLONE, h.MARKER)), [1])
+
+    def test_the_marker_in_a_shell_comment_exempts(self):
+        self.assertEqual(self.sh('R="%s"  # %s\n' % (CLONE, h.MARKER)), [])
+
+    def test_a_hash_inside_shell_quotes_is_not_a_comment(self):
+        self.assertEqual(self.sh("echo \"a #b\" %s\necho 'a #b' %s\necho a\\ \\#b %s\n" % (CLONE, CLONE, CLONE)), [1, 2, 3])
+
+    def test_an_escaped_quote_opens_no_quote(self):
+        # echo \" # old root ...: the quote is literal, so the # starts a real comment
+        self.assertEqual(self.sh('echo \\" # %s\n' % CLONE), [])
+
+    def test_a_hash_after_an_escaped_separator_is_not_a_comment(self):
+        # Codex P2 on 2de07d3b: foo\\;# /root/x passes /root/x as an argument
+        self.assertEqual(self.sh("printf x foo\\;# %s\nprintf x foo\\ # %s\n" % (CLONE, CLONE)), [1, 2])
+
+    def test_a_hash_after_an_unescaped_separator_is_a_comment(self):
+        self.assertEqual(self.sh("true;# %s\ntrue&&# %s\n" % (CLONE, CLONE)), [])
+
+    def test_an_escaped_apostrophe_inside_ansi_c_quotes_does_not_close_them(self):
+        # Codex P2 on 441c9843: $'it\\'s;#' /root/x passes /root/x as an argument
+        self.assertEqual(self.sh("printf x $'it\\'s;#' %s\n" % CLONE), [1])
+
+    def test_ansi_c_quotes_close_and_a_later_comment_counts(self):
+        self.assertEqual(self.sh("printf x $'a\\tb' # %s\n" % CLONE), [])
+
+    def test_a_nested_expansion_before_a_hash_fails_closed(self):
+        # Codex P2 on 9b292609: "$(printf "%s;#" x)" /root/x passes /root/x as an argument
+        self.assertEqual(self.sh('printf x "$(printf "%%s;#" x)" %s\necho `echo #` %s\necho ${A:-#} %s\n' % (CLONE, CLONE, CLONE)), [1, 2, 3])
+        self.assertEqual(self.sh('X="$(date)" # %s %s\n' % (CLONE, h.MARKER)), [1])
+
+    def test_a_plain_line_still_has_its_comment(self):
+        self.assertEqual(self.sh('X="$Y" # %s\n' % CLONE), [])
+
+    def test_a_hash_inside_a_word_is_not_a_comment(self):
+        self.assertEqual(self.sh('echo a#b %s\n' % CLONE), [1])
+
+    def test_an_unparseable_python_file_needs_the_marker_after_a_hash(self):
+        bad = 'def f(:\n'
+        self.assertEqual(self.py(bad + 'R = "%s"; x = "%s"\n' % (CLONE, h.MARKER)), [2])
+        self.assertEqual(self.py(bad + 'R = "%s"  # %s\n' % (CLONE, h.MARKER)), [])
+
     def test_shell(self):
         self.assertEqual(self.sh('#!/bin/sh\n# R=%s\nR=%s\nX=1 # %s\n' % (CLONE, CLONE, CLONE)), [3])
 

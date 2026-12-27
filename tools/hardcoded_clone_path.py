@@ -11,9 +11,11 @@ found the defect again after the card (5e0fd0b, 800c412).
 
 WHAT IT FLAGS. In a *.py or *.sh file, a line of code (not a comment, not a docstring) that holds
 /home/claude/ or /root/. Python is read with tokenize: only string tokens that are not docstrings
-count. Shell: a line whose first non-blank character is # does not count, nor the text after " #".
-A line that must hold such text for another reason (a detector's own pattern, a test of the old root)
-ends with the marker comment `clone-path: not a path`, which is visible to every reviewer.
+count. Shell: a line is split at its comment, a # that starts a word outside single and double quotes
+(and not escaped); only the part before it counts. A line that must hold such text for another reason
+(a detector's own pattern, a test of the old root) carries the marker `clone-path: not a path` IN A
+COMMENT on that line, which is visible to every reviewer. The marker anywhere else (inside a string,
+an echo, a print) does not exempt the line (WASL, KOP #959 8117776761).
 
 WHICH LINES. Only what a change ADDS. Research holds frozen probes from before the card, which are
 evidence and are not rewritten; so for each *.py / *.sh file the change touches, the flagged lines at
@@ -22,7 +24,12 @@ and only the surplus fails. The base is origin/$GITHUB_BASE_REF on a pull reques
 or --base. A base that does not resolve is a failure, never a pass.
 
 WHAT IT IS NOT. Text only: it does not see a path built from pieces ("/home/" + "claude"), and it does
-not judge whether a flagged literal is ever read. It is the published shape, no wider.
+not judge whether a flagged literal is ever read. It is the published shape, no wider. The shell split is
+a small lexer, not a shell: it follows '...', "...", $'...' and backslashes within one line, so a quote opened on an
+earlier line (a multi-line string, a heredoc) is not tracked. It fails closed where it is unsure: a line
+whose code before the # holds $( or a backtick or ${ has no comment at all, so the whole line counts
+and the marker cannot exempt it; write such a line differently or split it. A Python file that does not tokenize falls
+back to plain lines, where a marker counts only after a #.
 
     python3 -I tools/hardcoded_clone_path.py [--base REF] [--head REF]     exit 1 on any added line
 """
@@ -30,6 +37,7 @@ import argparse, collections, io, os, re, subprocess, sys, tokenize
 
 PATTERN = re.compile(r"/home/claude/|/root/")  # clone-path: not a path (the checker's own pattern)
 MARKER = "clone-path: not a path"
+MARKER_AFTER_HASH = re.compile("#.*" + re.escape(MARKER))
 SUFFIXES = (".py", ".sh")
 
 
@@ -39,7 +47,8 @@ def flagged_python(text):
     try:
         toks = list(tokenize.generate_tokens(io.StringIO(text).readline))
     except (tokenize.TokenError, IndentationError, SyntaxError):
-        return [i + 1 for i, l in enumerate(lines) if PATTERN.search(l) and MARKER not in l]
+        return [i + 1 for i, l in enumerate(lines) if PATTERN.search(l) and not MARKER_AFTER_HASH.search(l)]
+    marked = {t.start[0] for t in toks if t.type == tokenize.COMMENT and MARKER in t.string}
     out, prev = set(), tokenize.NEWLINE
     for i, t in enumerate(toks):
         if t.type == tokenize.STRING or getattr(tokenize, "FSTRING_START", -1) == t.type:
@@ -56,16 +65,52 @@ def flagged_python(text):
                     out.add(n)
         if t.type not in (tokenize.NL, tokenize.COMMENT):
             prev = t.type
-    return sorted(n for n in out if MARKER not in lines[n - 1])
+    return sorted(n for n in out if n not in marked)
+
+
+NESTED = ("$(", "`", "${")   # command substitution and parameter expansion open a quote context of their own
+
+
+def split_shell_comment(line):
+    """(code, comment) of one shell line: the comment starts at a # that begins a word outside quotes."""
+    quote, i, n, boundary, dollar = None, 0, len(line), True, False   # boundary: the next character starts a word
+    while i < n:
+        c, start, boundary, after_dollar, dollar = line[i], boundary, False, dollar, False
+        if quote == "'":
+            if c == "'":
+                quote = None
+        elif quote == "$'":         # ANSI-C $'...': a backslash escapes, so \' does not close (Codex P2 on 441c9843)
+            if c == "\\":
+                i += 1
+            elif c == "'":
+                quote = None
+        elif c == "\\":
+            i += 1                  # the escaped character is a literal, never a separator (Codex P2 on 2de07d3b)
+        elif quote == '"':
+            if c == '"':
+                quote = None
+        elif c == "'" and after_dollar:
+            quote = "$'"
+        elif c in "'\"":
+            quote = c
+        elif c == "$":
+            dollar = True
+        elif c == "#" and start:
+            if any(x in line[:i] for x in NESTED):
+                return line, ""     # nesting this lexer does not follow: no comment, the whole line counts (Codex P2 on 9b292609)
+            return line[:i], line[i:]
+        elif c in " \t;&|()<>":
+            boundary = True
+        i += 1
+    return line, ""
 
 
 def flagged_shell(text):
     out = []
     for i, line in enumerate(text.splitlines()):
-        code = line.strip()
-        if not code or code.startswith("#") or MARKER in line:
+        code, comment = split_shell_comment(line)
+        if MARKER in comment:
             continue
-        code = re.split(r"\s#", code, maxsplit=1)[0]
         if PATTERN.search(code):
             out.append(i + 1)
     return out
