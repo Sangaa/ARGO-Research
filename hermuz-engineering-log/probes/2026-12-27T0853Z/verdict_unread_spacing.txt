@@ -1,0 +1,26 @@
+HEAD before: 02f34115df8509afbbee8414b9d02b4285a8f196
+## selftest
+fixture good               want exit 0                      got 0 ok
+fixture good list          want exit 0                      got 0 ok
+fixture text after scope   want exit 1 TEXT_AFTER_SCOPE     got 1 ok
+fixture quote in scope     want exit 1 QUOTE_IN_SCOPE       got 1 ok
+fixture extra field after  want exit 1 TEXT_AFTER_SCOPE     got 1 ok
+fixture bare #N witness    want exit 1 WITNESS_FORM         got 1 ok
+fixture lower case         want exit 1 CASE_VARIANT         got 1 ok
+fixture space before =     want exit 1 SPACE_BEFORE_EQUALS  got 1 ok
+fixture lower and space    want exit 1 CASE_AND_SPACING     got 1 ok
+fixture two on one line    want exit 1 TWO_RECORDS_ON_ONE_LINE got 1 ok
+fixture bad word           want exit 1 VERDICT_WORD         got 1 ok
+fixture empty scope        want exit 1 SCOPE_EMPTY          got 1 ok
+fixture prefix             want exit 1 TEXT_BEFORE_VERDICT  got 1 ok
+arm exit_zero       the exit code no longer binds the finding               caught by text after scope,quote in scope,extra field after,bare #N witness,lower case,space before =,lower and space,two on one line,bad word,empty scope,prefix
+arm no_case_check   a lower-case 'verdict=' line is lost silently again     caught by lower case,space before =,lower and space
+arm no_quote_check  a quote inside SCOPE is reported as text after SCOPE    caught by quote in scope
+arm no_space_check  'VERDICT =' is reported as a case problem again         caught by space before =,lower and space
+input guard (no cards/, empty cards/) -> REFUSED
+SELFTEST=PASS
+## live ARGO-Library 0d141ef, before vs after: identical output
+cards read: 297 | unread verdict lines: 1
+UNREAD git-log-follow-with-reverse-drops-the-pre-rename-history-20261223
+  reason: QUOTE_IN_SCOPE (a double quote inside SCOPE ends it; use ' instead)
+  line:   VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/852 SCOPE="re-run by the author of the fix this card refutes, at the card's own subject identity: probe blob 95b24622992d1993705c2de321600d4284572d70 confirmed by git hash-object on the fetched copy, Library m

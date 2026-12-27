@@ -35,6 +35,17 @@ HEAD = re.compile(r"^\s*VERDICT=(\S*)")
 def reason(line, mut=None):
     """First part of the template the line misses. Order follows the template, left to right."""
     if "VERDICT=" not in line:
+        # Two separate causes can hide 'VERDICT='; name the one measured, not a neighbour
+        # (WASL, KOP #959 comment 8114450172: 'VERDICT =' was reported as a case problem).
+        m = LOOKS.search(line)
+        word, spaced = m[0][:7], len(m[0]) > 8
+        if mut == "no_space_check":
+            spaced = False
+        case = word != "VERDICT"
+        if case and spaced:
+            return "CASE_AND_SPACING (write upper-case 'VERDICT=' with no space before '=')"
+        if spaced:
+            return "SPACE_BEFORE_EQUALS (write 'VERDICT=' with no space before '=')"
         return "CASE_VARIANT (the reader only looks at upper-case 'VERDICT=')"
     m = HEAD.match(line)
     if not m:
@@ -124,6 +135,9 @@ FIX = {
     "extra field after": ([GOOD + ' CORRECTION="see y"'], 1, "TEXT_AFTER_SCOPE"),
     "bare #N witness": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=#812 SCOPE="x"'], 1, "WITNESS_FORM"),
     "lower case": (['verdict=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="x"' % U], 1, "CASE_VARIANT"),
+    "space before =": (['VERDICT =CONFIRMED_BOUNDED SEAT=MAAT WITNESS=%s SCOPE="x"' % U], 1,
+                       "SPACE_BEFORE_EQUALS"),
+    "lower and space": (['verdict =REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="x"' % U], 1, "CASE_AND_SPACING"),
     "two on one line": ([GOOD + "; " + GOOD], 1, "TWO_RECORDS_ON_ONE_LINE"),
     "bad word": (['VERDICT=CONFIRMED SEAT=HERMUZ WITNESS=%s SCOPE="x"' % U], 1, "VERDICT_WORD"),
     "empty scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE=" "' % U], 1, "SCOPE_EMPTY"),
@@ -133,6 +147,7 @@ ARMS = {  # each arm removes one part; it must change at least one fixture's res
     "exit_zero": "the exit code no longer binds the finding",
     "no_case_check": "a lower-case 'verdict=' line is lost silently again",
     "no_quote_check": "a quote inside SCOPE is reported as text after SCOPE",
+    "no_space_check": "'VERDICT =' is reported as a case problem again",
 }
 
 
