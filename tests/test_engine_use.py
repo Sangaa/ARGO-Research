@@ -20,6 +20,9 @@ class Engine:
         if not v or not v.strip(): raise ValueError(name)
         return v.strip()
     @staticmethod
+    def open_trail(need, relevant_if, by):
+        return {"need": Engine._text("need", need), "relevant_if": Engine._text("relevant_if", relevant_if), "by": Engine._text("by", by), "no_code": None, "steps": []}
+    @staticmethod
     def ask(t, route, q, code, why):
         if code == "#none": raise ValueError("no eligible card is left under #none; not eligible, as an idea only: named-r02, other")
         t["steps"].append({"route": route, "question": q, "code": code, "card": "near", "look": None}); return "near"
@@ -38,17 +41,22 @@ class Use(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.file = Path(self.tmp.name) / "u.json"
         self.m.LOCKS = [("lock", "ids", "v1")]
-        self.blobs, self.laid = {"a.py": "1"}, []
+        self.blobs, self.laid, self.cannot_lay = {"a.py": "1"}, [], None
         test = self
         class Runner:
             LIB_SHA, LOCK_IDS_SHA256, __file__ = "e9", "e9 ids", __file__
             engine_blobs = staticmethod(lambda: dict(test.blobs))
             git_blob = staticmethod(lambda b: "b")
             def lay(self, eng, lib):
+                if test.cannot_lay: raise test.cannot_lay
                 test.laid.append((self.LIB_SHA, self.LOCK_IDS_SHA256))
                 return Engine, {"near": b'{"id": "near"}'}, None, None
         self.m.runner = Runner
-        self.go("open", "--seat", "ARGO", "--work", "w", "--need", "n", "--relevant-if", "r")
+        self.open()
+        self.laid.clear()
+    def open(self, **over):
+        given = {**{"library": ".", "seat": "ARGO", "work": "w", "need": "n", "relevant-if": "r"}, **over}
+        return self.go("open", *[x for k, v in given.items() if v is not None for x in ("--" + k, v)])
     def go(self, phase, *a):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.m.main([phase, "--use", str(self.file), *a])
@@ -194,7 +202,32 @@ class Use(unittest.TestCase):
     def test_a_closed_use_and_an_existing_file_are_not_written_again(self):
         self.ask(); self.look("RELEVANT"); self.close()
         self.refused(self.ask)
-        self.refused(self.go, "open", "--seat", "S", "--work", "w", "--need", "n", "--relevant-if", "r")
+        self.refused(self.open)
+    def test_a_use_opens_only_where_the_engine_can_be_laid(self):  # else ask and close both refuse, and nobody counts the open use
+        self.file.unlink()
+        for error in (ValueError("pinned"), OSError("no such library"), KeyError("k"), SystemExit("blob mismatch")):
+            with self.subTest(repr(error)):
+                self.cannot_lay = error
+                with self.assertRaises(SystemExit) as e: self.open()
+                self.assertIn(str(error), str(e.exception.code))
+                self.assertFalse(self.file.exists())
+        self.cannot_lay = None
+        self.assertEqual((self.open()["trail"]["steps"], self.laid), ([], [("lock", "ids")]))  # laid on the lock it is opened on
+    def test_a_later_step_that_cannot_lay_refuses_and_the_use_closes_once_it_can(self):
+        for error in (ValueError("pinned"), OSError("no such library")):
+            with self.subTest(repr(error)):
+                self.cannot_lay = error
+                self.refused(self.ask); self.refused(self.close, "--stopped", "s")
+        self.cannot_lay = None
+        self.assertEqual(self.close("--stopped", "s")["outcome"], "STOPPED")
+    def test_a_use_with_a_blank_opening_is_not_written(self):
+        self.file.unlink()
+        for k in ("library", "seat", "work", "need", "relevant-if"):
+            for blank in (None,) if k == "library" else (None, " "):
+                with self.subTest(k, blank=blank):
+                    with self.assertRaises(SystemExit) as e: self.open(**{k: blank})
+                    self.assertNotIn(e.exception.code, (0, None))
+                    self.assertFalse(self.file.exists())
 
 if __name__ == "__main__":
     unittest.main()
