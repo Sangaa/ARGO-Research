@@ -48,7 +48,7 @@ EXPECTED = {
          "C1 same reorder on a receipt with no code": "exit 3 REFUSED ORDER_PARITY",
          "the six published traces": "exit 0 and zero diff on every one",
          "the suite, unmutated": "7 passed",
-         "in_rank_order -> return True": "suite RED, and F1 traces exit 0"},
+         "the subsequence check -> return True": "suite RED, and F1 traces exit 0"},
  "926": {"Z1 clean receipt with a real score-0 coded tail": "exit 0 TRACED -- the regression is gone",
          "F1 reordered code window": "exit 3 REFUSED CODE_WINDOW_RANK -- still closed",
          "C1 same reorder on a receipt with no code": "exit 3 REFUSED ORDER_PARITY",
@@ -223,12 +223,11 @@ def main():
             c, o = run([sys.executable, "-I", "-m", "pytest", "-q", SUITE], research)
             red = (c != 0)
             if label == "the subsequence check -> return True" and state == "924":
+                # in state 924 this IS the whole guard, so also show the forgery traces again
                 c2, o2 = run([sys.executable, "-I", "-B", TOOL, "--receipt", forged / "F1.json",
                               "--library", library], research)
                 red = red and c2 == 0 and "RESULT=TRACED" in o2
-                results["in_rank_order -> return True"] = red
-            else:
-                results[label] = red
+            results[label] = red
             tool.write_bytes(original); applied = False
             back = hashlib.sha256(tool.read_bytes()).hexdigest()
             assert back == original_sha, "failed to restore %s" % TOOL
