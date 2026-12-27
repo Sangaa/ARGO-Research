@@ -1,0 +1,5 @@
+Research main 02f3411
+1 head as is: fail/run = (0, 2)
+2 mutant without the catch: fail/run = (2, 2) (must be >0)
+3 finished use, replay raises KeyError: close -> CRASH KeyError | close --stopped -> REFUSED exit REFUSED (nothing was written): the questions are finished: --stopped does not apply
+  file outcome after both: None
