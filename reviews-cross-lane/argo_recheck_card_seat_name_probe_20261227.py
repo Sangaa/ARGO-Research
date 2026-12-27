@@ -11,7 +11,7 @@ Uses the card reader and the pinned seat parser from CLAUDE's script beside this
 usage: python3 -I <this file> <ARGO-Library clone with full history>
 exit 0 ran; anything else: not measured.
 """
-import importlib.util, itertools, os, re, sys
+import importlib.util, itertools, os, platform, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location(
@@ -28,6 +28,8 @@ GROUPS = [[c for c in cards.values() if c["status"] == st and not (c.get("verifi
 F4 = ("problem", "failure", "correction", "limits")
 ALL = ("mechanisms", "problem", "failure", "correction", "transfer", "limits", "source",
        "status", "extractor", "verifier", "supersedes")
+print(platform.python_implementation(), platform.python_version(), "|", platform.system(), platform.machine(),
+      "| seat parser blob", P.ROUTES_BLOB)
 print("pin", P.PIN_DEFAULT, "| no verifier: VB %d, SO %d" % tuple(map(len, GROUPS)))
 
 S = list(er.SEATS)
