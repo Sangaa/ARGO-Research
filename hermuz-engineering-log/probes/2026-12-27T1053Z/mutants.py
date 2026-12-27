@@ -11,6 +11,7 @@ M = {
  "M8_sh_separator_sets_no_boundary": ("            boundary = True\n", "            boundary = False\n"),
  "M9_ansi_c_no_escape": ("            if c == \"\\\\\":\n                i += 1\n            elif c == \"'\":\n                quote = None", "            if False:\n                i += 1\n            elif c == \"'\":\n                quote = None"),
  "M10_no_ansi_c": ("        elif c == \"'\" and after_dollar:", "        elif False:"),
+ "M11_no_fail_closed_on_nesting": ("            if any(x in line[:i] for x in NESTED):", "            if False:"),
 }
 base = src.read_text()
 for name, (a, b) in M.items():

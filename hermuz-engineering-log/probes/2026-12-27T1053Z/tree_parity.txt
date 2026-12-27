@@ -1,4 +1,4 @@
-flagged lines over the whole tree, checker at base de15fd94 vs this head (after both Codex P2 fixes)
+flagged lines over the whole tree, checker at base de15fd94 vs this head (after the three Codex P2 fixes)
 IDENTICAL
 check_index_coverage_validate_arms.py 143 oldroot = lambda s: s.replace('R = "/home/claude/argo-research"', 'R = "/tmp"')
 horus-cycle-exchange/reviews/claude_rev_402_independent_20261216.py 4 ROOT = Path('/home/claude/argo-research/tools')

@@ -26,7 +26,9 @@ or --base. A base that does not resolve is a failure, never a pass.
 WHAT IT IS NOT. Text only: it does not see a path built from pieces ("/home/" + "claude"), and it does
 not judge whether a flagged literal is ever read. It is the published shape, no wider. The shell split is
 a small lexer, not a shell: it follows '...', "...", $'...' and backslashes within one line, so a quote opened on an
-earlier line (a multi-line string, a heredoc) is not tracked. A Python file that does not tokenize falls
+earlier line (a multi-line string, a heredoc) is not tracked. It fails closed where it is unsure: a line
+whose code before the # holds $( or a backtick or ${ has no comment at all, so the whole line counts
+and the marker cannot exempt it; write such a line differently or split it. A Python file that does not tokenize falls
 back to plain lines, where a marker counts only after a #.
 
     python3 -I tools/hardcoded_clone_path.py [--base REF] [--head REF]     exit 1 on any added line
@@ -66,6 +68,9 @@ def flagged_python(text):
     return sorted(n for n in out if n not in marked)
 
 
+NESTED = ("$(", "`", "${")   # command substitution and parameter expansion open a quote context of their own
+
+
 def split_shell_comment(line):
     """(code, comment) of one shell line: the comment starts at a # that begins a word outside quotes."""
     quote, i, n, boundary, dollar = None, 0, len(line), True, False   # boundary: the next character starts a word
@@ -91,6 +96,8 @@ def split_shell_comment(line):
         elif c == "$":
             dollar = True
         elif c == "#" and start:
+            if any(x in line[:i] for x in NESTED):
+                return line, ""     # nesting this lexer does not follow: no comment, the whole line counts (Codex P2 on 9b292609)
             return line[:i], line[i:]
         elif c in " \t;&|()<>":
             boundary = True

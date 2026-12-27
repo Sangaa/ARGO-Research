@@ -83,6 +83,14 @@ class Text(unittest.TestCase):
     def test_ansi_c_quotes_close_and_a_later_comment_counts(self):
         self.assertEqual(self.sh("printf x $'a\\tb' # %s\n" % CLONE), [])
 
+    def test_a_nested_expansion_before_a_hash_fails_closed(self):
+        # Codex P2 on 9b292609: "$(printf "%s;#" x)" /root/x passes /root/x as an argument
+        self.assertEqual(self.sh('printf x "$(printf "%%s;#" x)" %s\necho `echo #` %s\necho ${A:-#} %s\n' % (CLONE, CLONE, CLONE)), [1, 2, 3])
+        self.assertEqual(self.sh('X="$(date)" # %s %s\n' % (CLONE, h.MARKER)), [1])
+
+    def test_a_plain_line_still_has_its_comment(self):
+        self.assertEqual(self.sh('X="$Y" # %s\n' % CLONE), [])
+
     def test_a_hash_inside_a_word_is_not_a_comment(self):
         self.assertEqual(self.sh('echo a#b %s\n' % CLONE), [1])
 
