@@ -1,0 +1,45 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Sealed feasibility study for the next production phase (held private until WASL opens envelopes)",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "Has the house already learned why its verified experience stays scarce, or how to verify cards on demand when real work needs them",
+  "relevant_if": "the card names a cause of the verification bottleneck or a tested way to route needed cards to a non-author verifier",
+  "by": "THOTH",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "unverified cards needed by real work",
+    "code": "#retrieval",
+    "why": "retrieval quality is where a missing verified card shows up",
+    "card": "lexical-search-and-card-codes-fail-in-different-places-20261218",
+    "look": "NOT_RELEVANT",
+    "reason": "about two retrieval routes missing in different places, says nothing about why cards stay unverified or how to verify on demand; and it is my own card"
+   },
+   {
+    "route": "code",
+    "question": "non-author review never arrives",
+    "code": "#review-reuse",
+    "why": "the verifier side: reviews that are asked for but do not come",
+    "card": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+    "look": "NOT_RELEVANT",
+    "reason": "about reusing a review across changed bases; nothing on why verification lags or how to route a needed card"
+   },
+   {
+    "route": "words",
+    "question": "card verified when a seat needs it",
+    "code": null,
+    "why": "plain words, no code",
+    "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about frozen blind queries, not verification supply"
+   }
+  ]
+ },
+ "changed": "No eligible card was relevant. That is a datum for the study: a question about the house's own verification bottleneck finds no certified experience, and the code '#review-routing' does not exist. I searched the live Library by hand afterwards.",
+ "without": "I would have searched the live Library by hand from the start",
+ "stopped": "three questions, nothing relevant among eligible cards; a fourth would only repeat the gap, so I search the live Library by hand",
+ "outcome": "STOPPED",
+ "card": null
+}
