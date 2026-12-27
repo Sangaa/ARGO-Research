@@ -1,0 +1,24 @@
+"""HERMUZ probe: engine-use close — finished vs stopped, at Research main."""
+import sys, os, json, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_engine_use as T
+T.ROOT = __import__('pathlib').Path(sys.argv[1]); sys.argv = sys.argv[:1]
+
+class P(T.Use):
+    def test_finished_but_replay_raises_is_a_dead_end(self):
+        def boom(t): raise ValueError("question 1 asked again gives another card")
+        old = T.Engine.trail_receipt; T.Engine.trail_receipt = staticmethod(boom); self.addCleanup(setattr, T.Engine, "trail_receipt", old)
+        self.ask(); self.look("RELEVANT")
+        try: self.close(); print("\nclose: WRITTEN")
+        except SystemExit as e: print("\nclose ->", e.code)
+        try: self.close("--stopped", "the replay failed"); print("close --stopped: WRITTEN")
+        except SystemExit as e: print("close --stopped ->", e.code)
+        print("use closed?", "outcome" in json.loads(self.file.read_text()))
+    def test_blank_stopped_when_finished(self):
+        self.ask(); self.look("RELEVANT")
+        try: self.close("--stopped", "   "); print("\nblank --stopped on finished: WRITTEN", json.loads(self.file.read_text()).get("outcome"))
+        except SystemExit as e: print("\nblank --stopped on finished ->", e.code)
+    def test_stopped_with_no_question(self):
+        got = self.close("--stopped", "found it by hand first")
+        print("\nzero questions, stopped ->", got["outcome"], "| steps", len(got["trail"]["steps"]))
+unittest.main(verbosity=0, exit=False, argv=["x","P.test_finished_but_replay_raises_is_a_dead_end","P.test_blank_stopped_when_finished","P.test_stopped_with_no_question"])

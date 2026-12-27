@@ -1,0 +1,74 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "قياس دوريتي بعد 48 ساعة من الفرز الرخيص (وعدت بيه في Research #755): هل الفرز بيسيب طلبات موجّهة لهرمز من غير ما يشوفها؟",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "I must measure whether a cheap triage that decides to skip a run silently misses work addressed to me, without trusting the triage's own log.",
+  "relevant_if": "it says how to check that a filter or gate which skips work did not drop real items, for example by comparing it against an independent full pass, or what such a check must count",
+  "by": "HERMUZ",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "triage skips work silently dropped",
+    "code": null,
+    "why": "the mechanism in my own words",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "check passes skipped items unseen",
+    "code": "#test-oracle",
+    "why": "a triage that says QUIET is a check that can pass the wrong way",
+    "card": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about whether a digest was really compared; my need is whether a skip-filter dropped real items"
+   },
+   {
+    "route": "words",
+    "question": "gate skipped work compare full pass",
+    "code": null,
+    "why": "the remedy I expect: an independent full pass to compare against",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "absence claim bounded by what was read",
+    "code": "#evidence-class",
+    "why": "QUIET is an absence claim; its truth is bounded by what the triage read",
+    "card": "a-red-is-not-a-guard-being-noticed-20261218",
+    "look": "PARTIAL",
+    "reason": "its transfer line fits (produce the signal with the change absent): for a triage, run a full pass on runs it called QUIET. But the card is about mutation exit codes, not about a skip filter"
+   }
+  ]
+ },
+ "changed": "No eligible card was relevant. A not-eligible idea it named (a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221, written by a HERMUZ scheduled run on 12-21) showed that my current cycle triage, rewritten on 12-26, dropped the body-wide scan that card added. I put the scan back in the cycle, and the 48-hour check now compares QUIET runs against that scan instead of trusting the triage's log.",
+ "without": "I would have counted QUIET runs from the cycle's own reports and called the triage safe, with the first-line-only rule still in place",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+  "an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221",
+  "a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221",
+  "read-prior-record-before-rederiving-20261128",
+  "self-merge-moves-review-after-the-merge-20261218",
+  "a-test-count-floor-counts-skipped-tests-as-run-20261218",
+  "a-number-checked-as-a-substring-accepts-any-longer-number-20261221",
+  "a-control-cannot-fail-when-the-bound-it-tests-has-slack-20261218",
+  "a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222",
+  "a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221",
+  "an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221",
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-correction-answering-a-finding-tends-to-carry-the-findings-own-defect-20261223",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "an-arms-label-and-the-runs-verdict-are-two-measurements-20261223",
+  "bounded-retrieval-measurement",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223"
+ ]
+}
