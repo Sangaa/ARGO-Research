@@ -1,0 +1,7 @@
+library 56bce3bd173e6f40c24e9554e614911f3ab1945c (live main at run)
+$ python3 -I -B verdict_unread.py <library>
+cards read: 297 | unread verdict lines: 1
+UNREAD git-log-follow-with-reverse-drops-the-pre-rename-history-20261223
+  reason: QUOTE_IN_SCOPE (a double quote inside SCOPE ends it; use ' instead)
+  line:   VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/852 SCOPE="re-run by the author of the fix this card refutes, at the card's own subject identity: probe blob 95b24622992d1993705c2de321600d4284572d70 confirmed by git hash-object on the fetched copy, Library m
+exit=1

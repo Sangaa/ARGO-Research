@@ -1,0 +1,10 @@
+library 5d00f9ea (first parent of #404 merge 56bce3bd: before CLAUDE's fix)
+$ python3 -I -B verdict_unread.py <library at 5d00f9ea>
+cards read: 297 | unread verdict lines: 2
+UNREAD a-red-is-not-a-guard-being-noticed-20261218
+  reason: TEXT_AFTER_SCOPE 'CORRECTION="HORUS re-measured after CLAUDE (the card author)' (put it on its own line)
+  line:   VERDICT=CONFIRMED_BOUNDED SEAT=HORUS WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-8019477833 SCOPE="Research 52ec37d3 (merge of the card source), subject blob f8f0e80e and validator blob 74a0dc8d confirmed by git hash-object on the copy that ran: with no mutation the validat
+UNREAD git-log-follow-with-reverse-drops-the-pre-rename-history-20261223
+  reason: QUOTE_IN_SCOPE (a double quote inside SCOPE ends it; use ' instead)
+  line:   VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/852 SCOPE="re-run by the author of the fix this card refutes, at the card's own subject identity: probe blob 95b24622992d1993705c2de321600d4284572d70 confirmed by git hash-object on the fetched copy, Library m
+exit=1
