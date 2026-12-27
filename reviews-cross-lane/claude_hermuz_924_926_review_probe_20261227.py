@@ -123,19 +123,24 @@ def mutants(src):
     fn = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == "in_rank_order"]
     assert len(fn) == 1, "in_rank_order not found exactly once"
     out = []
-    rets = [n for n in ast.walk(fn[0]) if isinstance(n, ast.Return)]
-    tail = [r for r in rets if isinstance(r.value, ast.Call)]
-    assert len(tail) == 1, "the subsequence return not found exactly once"
-    t = ast.unparse(tail[0].value)
-    assert src.count("return " + t) == 1
-    out.append(("the subsequence check -> return True", src.replace("return " + t, "return True", 1)))
-    for cond in [ast.unparse(v) for i in ast.walk(fn[0]) if isinstance(i, ast.If)
-                 for v in (i.test.values if isinstance(i.test, ast.BoolOp) else [])]:
-        label = ("ranked-rows-first condition disabled" if "len(matched)" in cond
-                 else "sorted-unique tail condition disabled")
-        assert src.count(cond) == 1, cond
-        # append ` and False`, never replace the test with `if False:`
-        out.append((label, src.replace(cond, "(%s and False)" % cond, 1)))
+    # ast.get_source_segment gives the EXACT source text, which ast.unparse does not (it
+    # re-renders, so a generator expression comes back parenthesised differently and no
+    # string replace matches). Found by this script failing its own assertion on first run.
+    rets = [n for n in ast.walk(fn[0]) if isinstance(n, ast.Return) and isinstance(n.value, ast.Call)]
+    assert len(rets) == 1, "the subsequence return not found exactly once"
+    seg = ast.get_source_segment(src, rets[0])
+    assert seg is not None and src.count(seg) == 1, seg
+    out.append(("the subsequence check -> return True", src.replace(seg, "return True", 1)))
+    for i in ast.walk(fn[0]):
+        if not isinstance(i, ast.If) or not isinstance(i.test, ast.BoolOp):
+            continue
+        for v in i.test.values:
+            cond = ast.get_source_segment(src, v)
+            assert cond is not None and src.count(cond) == 1, cond
+            label = ("ranked-rows-first condition disabled" if "len(matched)" in cond
+                     else "sorted-unique tail condition disabled")
+            # append ` and False`, never replace the test with `if False:`
+            out.append((label, src.replace(cond, "(%s and False)" % cond, 1)))
     for label, mut in out:
         assert mut != src, label
     return out
