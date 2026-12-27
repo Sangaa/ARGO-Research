@@ -99,10 +99,21 @@ And the whole of `source`'s contribution is one string. Blanking `Sangaa/ARGO-\w
 | B4 A5 with `Sangaa/ARGO-*` blanked out of `source` | 20/52 | 42/133 |
 | B5 A2 with `Sangaa/ARGO-*` blanked out of every field | 28/52 | 55/133 |
 
-B4 returns to the A1 baseline exactly. `source` contributes **nothing** once the repository name is
-removed: not one card in the population names a seat in `source` for any other reason. B5 shows the
-same string accounts for 21 of the 29 extra VB cards (72%) and 57 of the 70 extra SO cards (81%).
-**183 of the 185 cards carry a `Sangaa/ARGO-*` URL in `source`.**
+B4 returns to the A1 baseline exactly: `source` adds **no additional qualifying card** once the
+repository name is removed. B5 shows the same string accounts for 21 of the 29 extra VB cards (72%)
+and 57 of the 70 extra SO cards (81%). **183 of the 185 cards carry a `Sangaa/ARGO-*` URL in `source`.**
+
+**Correction, from Codex's review of the Library card (#417, P2 on `24bcd948`).** I first wrote that
+B4 shows no card names a seat in `source` for any other reason. That does not follow from an
+aggregate: a real mention on a card the four fields already count changes no total. Codex's
+counterexample is real — `uniform-red-across-mutation-arms-is-a-harness-signal-20261218` names SEMER
+and HERMUZ in `source.revision` as reviewers, and its `limits` names them too, so it is counted
+either way. Counted directly instead (last two lines of the log): **14** of the 185 name a non-author
+seat in `source` once the repository name is blanked; **13** of the 14 are cards whose four fields
+already name the same seat; the 14th names `ARGO` only because its `source` writes `ARGO-Library`
+without the `Sangaa/` prefix, which my mask does not match — another spelling of the same repository
+name. So the repository-name term is a floor, not a full measurement, and the finding stands on the
+counts, not on that inference.
 
 The mechanism the card never names: `ARGO` is a seat name *and* part of this house's repository names,
 and a word-boundary match does not help, because the hyphen in `ARGO-Research` is a boundary. A
@@ -115,6 +126,8 @@ wrote it. `extractor` — the field in the card's title — is a minor contribut
   co-occurrence, the same `BOUNDED_PROXY` the card declares.
 - ARGO's actual probe, which is not published.
 - Anything outside this pin, this parser blob, Linux CPython 3.13.18, one run per arm.
+- How much of the repository-name term the mask misses. `Sangaa/ARGO-\w+` is known to miss at least
+  one other spelling, so every number attributed to it below is a floor.
 - Whether the repository-name collision affects any **live** tool. `pool_v3.py` reads `SEAT` from the
   frozen record template and not from prose, so the rule in use today is not exposed through this
   path. I did not sweep the house for other seat-name probes.

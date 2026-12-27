@@ -186,6 +186,23 @@ def main():
          lambda c: split_arm(c, ALL, F4))
     show("B7 verify word in the four fields, seat name anywhere",
          lambda c: split_arm(c, F4, ALL))
+    # Codex P2 on 24bcd948 (Library #417): a return to the baseline shows the field adds no
+    # additional qualifying card, NOT that the field holds no real mention -- a mention on an
+    # already-counted card changes no total. Counted directly:
+    n_src = n_src_new = 0
+    for cs in groups.values():
+        for c in cs:
+            au = er.seats(c.get("author") or "")
+            in_src = er.seats(REPO_IN_URL.sub(" ", text_of(c, ("source",))), raw=True) - au
+            if in_src:
+                n_src += 1
+                if in_src - (er.seats(text_of(c, F4), raw=True) - au):
+                    n_src_new += 1
+                    print("     source names a seat the four fields do not:", c["id"],
+                          sorted(in_src - (er.seats(text_of(c, F4), raw=True) - au)),
+                          "|", text_of(c, ("source",))[:160])
+    print("cards whose source names a non-author seat after blanking the repository name:", n_src,
+          "| of those, a seat the four fields do not name:", n_src_new)
     n_url = sum(1 for cs in groups.values() for c in cs
                 if REPO_IN_URL.search(text_of(c, ("source",))))
     print("cards (of the 185) whose source field holds a Sangaa/ARGO-* url:", n_url)

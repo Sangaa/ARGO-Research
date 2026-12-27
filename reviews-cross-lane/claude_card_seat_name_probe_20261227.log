@@ -26,4 +26,6 @@ B4 A5 with 'Sangaa/ARGO-*' blanked out of source           VB  20/52   SO  42/13
 B5 A2 with 'Sangaa/ARGO-*' blanked out everywhere          VB  28/52   SO  55/133
 B6 verify word anywhere, seat name in the four fields      VB  25/52   SO  45/133
 B7 verify word in the four fields, seat name anywhere      VB  34/52   SO 107/133
+     source names a seat the four fields do not: windows-isolated-python-utf8-output-20261127 ['ARGO'] | {"url": "https://github.com/Sangaa/ARGO-Library/pull/7#issuecomment-7209856660", "visibility": "public", "revision": "ARGO-Library PR #7 merged as d46d3332b5d18
+cards whose source names a non-author seat after blanking the repository name: 14 | of those, a seat the four fields do not name: 1
 cards (of the 185) whose source field holds a Sangaa/ARGO-* url: 183
