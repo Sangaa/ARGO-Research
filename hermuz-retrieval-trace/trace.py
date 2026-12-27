@@ -176,10 +176,18 @@ def queries_of(receipt):
 
 
 def in_rank_order(window, ranked):
-    """True when `window` is `ranked` with some ids left out and none moved. The tool has no CODES map, so it cannot
-    say which ids a code filter SHOULD have kept; it can only refuse a window whose order the search did not give."""
+    """True when `window` is the engine's code window shape: ids from `ranked` with some left out and none moved, then
+    the coded cards that matched no word (score 0, which the search does not list), by id and each once (it is built
+    from a set; Codex on #926) -- `_coded()` in
+    experience-r05-ask-look/library_search_receipt.py (Codex on #924). A row's score itself is held by SCORE_PARITY.
+    The tool has no CODES map, so it cannot say which ids the code filter SHOULD have kept; it can only refuse a window
+    whose order the engine would not have written."""
+    matched = [w for w in window if w in ranked]
+    unmatched = window[len(matched):]
+    if window[:len(matched)] != matched or unmatched != sorted(set(unmatched)):
+        return False
     rest = iter(ranked)
-    return all(any(w == r for r in rest) for w in window)
+    return all(any(w == r for r in rest) for w in matched)
 
 
 def reason_for(row, code, turned_down, already, named=None):

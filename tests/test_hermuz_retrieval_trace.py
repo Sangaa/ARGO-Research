@@ -27,9 +27,11 @@ CARDS = {
     # matches no query word, so it is never in a window: the path tamper moves THIS card, and nothing but the
     # path guard reads its path (ARGO's arm on #918 8102481318: "a card not in the window")
     "hz-e-20261226": (["nothing"], "outside every window"),
+    # matches no word either: with hz-e it forms the code window's score-0 tail, which the engine orders by id
+    "hz-f-20261226": (["nothing"], "outside every word window too"),
 }
 STATUS = {"hz-e-20261226": "VERIFIED_BOUNDED", "hz-a-20261226": "SOURCE_ONLY", "hz-b-20261226": "VERIFIED_BOUNDED",
-          "hz-c-20261226": "VERIFIED_BOUNDED", "hz-d-20261226": "VERIFIED_BOUNDED"}
+          "hz-c-20261226": "VERIFIED_BOUNDED", "hz-d-20261226": "VERIFIED_BOUNDED", "hz-f-20261226": "VERIFIED_BOUNDED"}
 QUERY = "guard test coverage mutant"
 
 
@@ -98,6 +100,10 @@ class Fixture(unittest.TestCase):
         # inside `if code is None`, and the only ask_look fixture had "code": None).
         by_id = {c["id"]: c for c in considered}
         code_window = [copy.deepcopy(by_id[i]) for i in ("hz-a-20261226", "hz-c-20261226", "hz-d-20261226")]
+        # then the coded cards that matched no word, score 0, by id (the engine's _coded(); Codex on #924: a guard
+        # checking only the search's ranking refused this valid tail)
+        code_window += [{"id": i, "score": 0, "status": "VERIFIED_BOUNDED", "matched_query_words": [],
+                         "match_strength": "WEAK_MATCH"} for i in ("hz-e-20261226", "hz-f-20261226")]
         cls.codeq = copy.deepcopy(cls.receipt)
         cls.codeq["ask_look"] = {"trail": {"steps": [{"route": "code", "question": QUERY, "code": "#hz-code", "why": "w",
                                                       "card": "hz-c-20261226", "look": "RELEVANT", "reason": "r"}]},
@@ -197,6 +203,20 @@ class Fixture(unittest.TestCase):
             for rel in json.loads(p.read_text())["corpus_manifest"]:
                 self.assertTrue(tool.card_path_ok(rel), (p, rel)); seen += 1
         self.assertGreaterEqual(seen, 7, "the published receipts were not found")
+
+    def test_code_window_tail_out_of_shape_is_refused(self):
+        # the score-0 tail must stay after the matched rows, in id order, each id once; every break is CODE_WINDOW_RANK
+        tool = load(self.source)
+        for name, edit in (("tail out of id order", lambda w: w.__setitem__(slice(3, 5), [w[4], w[3]])),
+                           ("score-0 row above a matched row", lambda w: w.insert(1, w.pop(3))),
+                           # the engine builds the tail from a set of ids, so a repeated id is not its window (Codex on #926)
+                           ("score-0 row repeated", lambda w: w.__setitem__(4, copy.deepcopy(w[3])))):
+            x = copy.deepcopy(self.codeq); w = x["ask_look"]["searched"][0]["considered"]; edit(w)
+            # the selected card follows the edit (w[0] is not eligible), so SELECTION_PARITY cannot catch it instead
+            x["ask_look"]["trail"]["steps"][0]["card"] = w[1]["id"]
+            code, out = run(tool, x, self.lib)
+            self.assertEqual(code, 3, (name, out))
+            self.assertIn("RESULT=REFUSED CODE_WINDOW_RANK", out, name)
 
     def test_broken_split_is_refused(self):
         bad = self.source.replace('points = 3 * ("mech" in where)', 'points = 2 * ("mech" in where)', 1)
