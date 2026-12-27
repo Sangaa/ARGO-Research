@@ -30,6 +30,16 @@ Inertness: A and B return non-empty run lists from the same query that returns
 empty for C, so C's zero is not the query failing to see anything.  Each arm
 also prints what it got, so a wrong expectation goes red with its own number.
 
+REVISION 2026-12-28, finding by the automated (Codex) review on head 03854c2,
+and it is right: C1 certified a NEGATIVE (zero runs) from one unpaginated page.
+With 101 runs on the branch, C's run could sit on page 2 and the arm would
+still have said PASS.  C2 does not cover that, because A and B can both be on
+page 1.  Two things now stand between the zero and the verdict: the branch
+listing is paginated and refuses to run unless the number of runs read equals
+the API's own `total_count`, and arm C3 asks each head separately and requires
+its push total to agree with the branch listing.  Coverage not established is
+UNVERIFIED, exit 2 -- never PASS.
+
 Usage: python3 -I reviews-cross-lane/claude_check_push_path_filter_card_20261228.py
 """
 import fnmatch, json, subprocess, sys
@@ -42,6 +52,8 @@ HEADS = {
     "C": "c74766e3a075d457b50a513af306547aac84387e",
 }
 WORKFLOW = ".github/workflows/runtime-prototype-tests.yml"
+PER_PAGE = 100   # a mutation may lower this: the result must not change
+MAX_PAGES = 50
 
 rows, bad, blocked = [], 0, 0
 
@@ -74,15 +86,34 @@ def seconds(jobs):
     return int(t)
 
 
+def all_runs():
+    """Every run on the branch, paginated, with coverage proved against the API's own
+    total_count. A short read is UNVERIFIED: a zero may not be certified from one page."""
+    got, page, total = [], 1, None
+    while True:
+        d, err = gh("repos/%s/actions/runs?branch=%s&per_page=%d&page=%d" % (REPO, BRANCH, PER_PAGE, page))
+        if d is None:
+            stop("cannot read page %d of the runs of %s: %s" % (page, BRANCH, err))
+        if total is None:
+            total = d["total_count"]
+        got += d["workflow_runs"]
+        if not d["workflow_runs"] or len(got) >= total:
+            break
+        page += 1
+        if page > MAX_PAGES:
+            stop("the run listing of %s did not end after %d pages" % (BRANCH, MAX_PAGES))
+    if len(got) != total:
+        stop("read %d runs of %s but the API reports %d: coverage not established" % (len(got), BRANCH, total))
+    if not got:
+        stop("no workflow run at all on %s: nothing was scanned" % BRANCH)
+    return got, total
+
+
 # ---- resolve the three heads from the branch's own run list, not from memory
-runs, err = gh("repos/%s/actions/runs?branch=%s&per_page=100" % (REPO, BRANCH))
-if runs is None:
-    stop("cannot read the runs of %s: %s" % (BRANCH, err))
-if not runs["workflow_runs"]:
-    stop("no workflow run at all on %s: nothing was scanned" % BRANCH)
+listed, listed_total = all_runs()
 
 pushes = {}
-for r in runs["workflow_runs"]:
+for r in listed:
     if r["event"] == "push":
         pushes.setdefault(r["head_sha"], []).append(r)
 
@@ -135,6 +166,23 @@ check("C1 a merge commit started 0 push runs",
       "parents=%d runs=%d" % (len(commits["C"]["parents"]), len(c)))
 check("C2 inertness: the same query is not empty for A and B",
       len(a) > 0 and len(b) > 0, "A=%d B=%d runs" % (len(a), len(b)))
+
+# C3 (Codex finding on 03854c2): a zero read off a branch listing needs its own
+# confirmation. Ask each head separately and require agreement with the listing.
+per_head, agree = {}, True
+for key in ("A", "B", "C"):
+    d, err = gh("repos/%s/actions/runs?head_sha=%s&event=push&per_page=100" % (REPO, HEADS[key]))
+    if d is None:
+        stop("cannot read the push runs of head %s: %s" % (HEADS[key][:8], err))
+    if len(d["workflow_runs"]) != d["total_count"]:
+        stop("head %s: read %d push runs of %d reported, coverage not established"
+             % (HEADS[key][:8], len(d["workflow_runs"]), d["total_count"]))
+    per_head[key] = d["total_count"]
+    agree &= d["total_count"] == len(pushes.get(HEADS[key], []))
+check("C3 each head queried on its own agrees with the branch listing, and C is 0",
+      agree and per_head["C"] == 0,
+      "per head A=%d B=%d C=%d, listing A=%d B=%d C=%d, %d runs read of %d on the branch"
+      % (per_head["A"], per_head["B"], per_head["C"], len(a), len(b), len(c), len(listed), listed_total))
 
 # ---- D: the path filter, read from the workflow at the branch head
 wf, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, WORKFLOW, HEADS["B"]))
