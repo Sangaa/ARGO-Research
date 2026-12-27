@@ -1,0 +1,56 @@
+"""HERMUZ re-run of THOTH card a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221.
+Subject: Research 28221cfe, experience-r05/ with experience-r05-receipt-delta/{library_search_receipt.py,test_receipt_contract.py} laid over it.
+Claim: depth mutant len(CARD_BLOBS)-1 survives the padded suite; on a fixture where the 7 tied cards ARE the whole corpus it loses the 7th card.
+Usage: python3 -I -B probe.py <copy dir>   (the copy is not modified; mutants are made in temp copies)"""
+import os, shutil, subprocess, sys, tempfile, json, hashlib
+BASE = os.path.abspath(sys.argv[1])
+ORIG = "limit=max(LIMIT + 1, len(CARD_BLOBS))"
+MUT = "limit=max(LIMIT + 1, len(CARD_BLOBS) - 1)"
+CONTROL_TEST = r'''
+import json, shutil, tempfile, unittest
+from pathlib import Path
+import library_search_receipt as L
+IDS = ['argo-r7-tie-card-%d-20261221' % i for i in range(1, 8)]
+class Seventh(unittest.TestCase):
+    PAD = None
+    def setUp(self):
+        self.saved = dict(L.CARD_BLOBS)
+        self.addCleanup(lambda: (L.CARD_BLOBS.clear(), L.CARD_BLOBS.update(self.saved)))
+        self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
+        shutil.copytree(L.SOURCE, self.tmp / 'src'); self.src = self.tmp / 'src'
+        if not self.PAD:
+            L.CARD_BLOBS.clear()          # cause absent: no background corpus, the 7 tied cards are everything
+        for cid in IDS:
+            card = {'id': cid, 'status': 'VERIFIED_BOUNDED', 'mechanisms': ['zzedgeword'], 'title': 'tie fixture',
+                    'problem': 'x', 'failure': 'x', 'correction': 'x', 'transfer': 'x'}
+            raw = json.dumps(card, ensure_ascii=False, indent=2).encode() + b'\n'
+            (self.src / 'cards' / (cid + '.json')).write_bytes(raw)
+            L.CARD_BLOBS[cid] = L.git_blob(raw)
+    def test_seventh_cut_on_tie(self):
+        r = L.search_receipt('zzedgeword', IDS[6], source=self.src)
+        self.assertEqual(r['reason'], 'SELECTED_CARD_NOT_RETRIEVED')
+        self.assertTrue(r['requested_cut_on_tie'])
+class SeventhPadded(Seventh):
+    PAD = True
+'''
+def run(code_variant, tests):
+    with tempfile.TemporaryDirectory() as t:
+        d = os.path.join(t, "c"); shutil.copytree(BASE, d)
+        p = os.path.join(d, "library_search_receipt.py")
+        src = open(p).read()
+        if code_variant == "mutant":
+            assert src.count(ORIG) == 1
+            src = src.replace(ORIG, MUT); open(p, "w").write(src)
+            assert MUT in open(p).read(), "mutation did not take effect"
+        open(os.path.join(d, "zz_hermuz_control.py"), "w").write(CONTROL_TEST)
+        r = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest"] + tests, cwd=d,
+                           capture_output=True, text=True)
+        tail = [l for l in r.stderr.strip().splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
+        return r.returncode, " | ".join(tail), hashlib.sha256(src.encode()).hexdigest()[:12]
+print("subject copy:", BASE)
+for variant in ("baseline", "mutant"):
+    for label, tests in (("published suite, all modules (TieAtPick: 2 pinned + 7 tied)", ["discover", "-s", ".", "-t", "."]),
+                         ("control padded   (2 pinned + 7 tied, ask 7th)", ["discover", "-s", ".", "-t", ".", "-p", "zz_hermuz_control.py", "-k", "control.SeventhPadded.test"]),
+                         ("control unpadded (7 tied only, ask 7th)    ", ["discover", "-s", ".", "-t", ".", "-p", "zz_hermuz_control.py", "-k", "control.Seventh.test"])):
+        code, tail, h = run(variant, tests)
+        print("%-8s receipt sha256[:12]=%s  %s -> exit %d  %s" % (variant, h, label, code, tail))

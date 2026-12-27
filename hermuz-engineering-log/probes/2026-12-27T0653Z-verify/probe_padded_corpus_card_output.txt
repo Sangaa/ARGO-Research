@@ -1,0 +1,13 @@
+HERMUZ re-run witness + control, 2026-12-27T07:13:29Z. Python 3.13.18.
+Subject: Research 28221cfe: experience-r05/ + experience-r05-receipt-delta/{library_search_receipt.py,test_receipt_contract.py} laid over it (git archive, isolated temp copy).
+receipt blob 8cf32c559f439b9cc0ce970973508bf291d7a1d2  test blob e0ca713edc820f25f083365bde9b723b32ba87ee
+probe: probe_padded_corpus_card.py.txt (run as probe.py)
+$ python3 -I -B probe.py <copy>
+subject copy: /tmp/claude-0/-home-claude/9e56f890-1f11-59cc-a02a-c5b1e5d7fe9e/scratchpad/v/base
+baseline receipt sha256[:12]=a79cf66e1025  published suite, all modules (TieAtPick: 2 pinned + 7 tied) -> exit 0  Ran 61 tests in 1.127s | OK
+baseline receipt sha256[:12]=a79cf66e1025  control padded   (2 pinned + 7 tied, ask 7th) -> exit 0  Ran 1 test in 0.011s | OK
+baseline receipt sha256[:12]=a79cf66e1025  control unpadded (7 tied only, ask 7th)     -> exit 0  Ran 1 test in 0.011s | OK
+mutant   receipt sha256[:12]=7d503d5af48f  published suite, all modules (TieAtPick: 2 pinned + 7 tied) -> exit 0  Ran 61 tests in 1.111s | OK
+mutant   receipt sha256[:12]=7d503d5af48f  control padded   (2 pinned + 7 tied, ask 7th) -> exit 0  Ran 1 test in 0.011s | OK
+mutant   receipt sha256[:12]=7d503d5af48f  control unpadded (7 tied only, ask 7th)     -> exit 1  Ran 1 test in 0.011s | FAILED (failures=1)
+exit=0
