@@ -1,0 +1,21 @@
+# follow-up (Codex P2 on #924): previous merged tool (main 8c476e46) vs the clean code fixture with a score-0 tail
+previous tool: test_clean_receipt_traces... FAILED: RESULT=REFUSED CODE_WINDOW_RANK step 1 (exit 3) -- Codex reproduced
+
+# repaired tool
+Ran 8 tests in 0.627s
+
+OK
+attempt2 exit=0 ZERO_DIFF
+attempt3 exit=0 ZERO_DIFF
+attempt4_task1 exit=0 ZERO_DIFF
+attempt4_task2 exit=0 ZERO_DIFF
+attempt4_task3 exit=0 ZERO_DIFF
+attempt5_task1 exit=0 ZERO_DIFF
+F1_reordered_code_window.json    exit=3 RESULT=REFUSED CODE_WINDOW_RANK step 1           AS_EXPECTED
+F2_dropped_top_row.json          exit=0 RESULT=TRACED  (a reconstruction bound by parity AS_EXPECTED
+C1_reorder_nocode.json           exit=3 RESULT=REFUSED ORDER_PARITY step 1               AS_EXPECTED
+PROBE=PASS
+
+# per-part mutants of the repaired guard (removed after)
+drop 'window[:len(matched)] != matched'  -> score-0 row above a matched row TRACES exit 0 (validator red)
+drop 'unmatched != sorted(unmatched)'    -> tail out of id order TRACES exit 0 (validator red)
