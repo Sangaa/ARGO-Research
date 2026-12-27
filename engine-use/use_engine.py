@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Use the engine's ask, look, ask again on any real piece of work, not only on the frozen E9 tasks.
 
-  python3 -I -B engine-use/use_engine.py open  --use u.json --seat SEAT --work "..." --need "..." --relevant-if "..." [--plan "what you will do if it finds nothing"]
-  python3 -I -B engine-use/use_engine.py ask   --use u.json --library <ARGO-Library clone> --question "2 to 7 words" [--code '#code'] --why "..."
+  python3 -I -B engine-use/use_engine.py open  --use u.json --library <ARGO-Library clone> --seat SEAT --work "..." --need "..." --relevant-if "..." [--plan "what you will do if it finds nothing"]
+  python3 -I -B engine-use/use_engine.py ask   --use u.json --library <clone> --question "2 to 7 words" [--code '#code'] --why "..."
   python3 -I -B engine-use/use_engine.py look  --use u.json --library <clone> --word RELEVANT|PARTIAL|NOT_RELEVANT --why "..."
   python3 -I -B engine-use/use_engine.py no_code --use u.json --library <clone> --why "..."
   python3 -I -B engine-use/use_engine.py close --use u.json --library <clone> --changed "what it changed in the work, or: nothing" \
@@ -68,6 +68,13 @@ def pool(rule, library, commit):
     m.LIB_SHA, m.ids_sha256 = commit, lambda ids: m.LOCK_IDS_SHA256
     ids = m.eligible_ids(m.card_texts(library))
     return ids, fingerprint(ids)
+
+def or_refuse(f, *a):
+    """What the door needs before it can write anything. The reason may be of any kind (a pinned file, a wrong path, a missing commit)."""
+    try:
+        return f(*a)
+    except Exception as e:
+        raise SystemExit("REFUSED (nothing was written): the engine cannot be laid here: %s: %s" % (type(e).__name__, e))
 
 def engine(m):
     """Which engine files answer: a use can be opened today and closed on another day."""
@@ -138,7 +145,7 @@ def main(argv=None):
         ap.add_argument(name)
     ap.add_argument("--library", type=Path)
     a = ap.parse_args(argv)
-    needs = {"open": ("seat", "work", "need", "relevant_if"), "ask": ("library", "question", "why"), "look": ("library", "word", "why"),
+    needs = {"open": ("library", "seat", "work", "need", "relevant_if"), "ask": ("library", "question", "why"), "look": ("library", "word", "why"),
              "no_code": ("library", "why"), "close": ("library", "changed", "without"), "replay": ("library",), "pool": ("library", "at")}[a.phase]
     needs += () if a.phase == "pool" else ("use",)
     missing = [n for n in needs if not getattr(a, n)]
@@ -147,8 +154,8 @@ def main(argv=None):
     if a.phase == "pool":
         lock, now_rule = current()
         rule = a.rule or now_rule
-        now, _ = pool(now_rule, a.library.resolve(), lock)
-        ids, fingerprint = pool(rule, a.library.resolve(), a.at)
+        now, _ = or_refuse(pool, now_rule, a.library.resolve(), lock)
+        ids, fingerprint = or_refuse(pool, rule, a.library.resolve(), a.at)
         print(json.dumps({"at": a.at, "rule": rule, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": lock, "current_rule": now_rule,
                           "comes_in": sorted(ids - now), "goes_out": sorted(now - ids)}, indent=1))
         return
@@ -156,9 +163,16 @@ def main(argv=None):
         if a.use.exists():
             raise SystemExit("REFUSED: %s exists; one file for each use" % a.use)
         lock, fingerprint, rule = LOCKS[-1]
-        use = {"schema": "ARGO-ENGINE-USE/V1", "work": a.work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "eligibility_rule": rule,
-               "engine": engine(at(lock, rule)),
-               "trail": {"need": a.need.strip(), "relevant_if": a.relevant_if.strip(), "by": a.seat.strip(), "no_code": None, "steps": []}}
+        m = at(lock, rule)
+        # Close needs the engine laid, so a use is opened only where it can be (HERMUZ, Research #130 8117705884).
+        with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
+            L, _, _, _ = or_refuse(m.lay, Path(tmp).resolve() / "engine_r05", a.library.resolve())
+            try:
+                work, trail = L._text("work", a.work), L.open_trail(a.need, a.relevant_if, a.seat)
+            except ValueError as e:
+                raise SystemExit("REFUSED (nothing was written): %s" % e)
+        use = {"schema": "ARGO-ENGINE-USE/V1", "work": work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "eligibility_rule": rule,
+               "engine": engine(m), "trail": trail}
         print("opened")
     else:
         use = json.loads(a.use.read_text(encoding="utf-8"))
@@ -173,7 +187,7 @@ def main(argv=None):
         if use.get("eligible_ids_sha256", m.LOCK_IDS_SHA256) != m.LOCK_IDS_SHA256:
             raise SystemExit("REFUSED: this use was opened with other eligible cards than its lock has")
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, texts, _, _ = m.lay(Path(tmp).resolve() / "engine_r05", a.library.resolve())
+            L, texts, _, _ = or_refuse(m.lay, Path(tmp).resolve() / "engine_r05", a.library.resolve())
             try:
                 if a.phase == "replay":
                     differs = [k for k, v in outcome(L, use["trail"]).items() if use.get(k) != v]

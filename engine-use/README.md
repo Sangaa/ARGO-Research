@@ -10,12 +10,14 @@
 محتاج نسخة ARGO-Library بالتاريخ كله (مش `--depth 1`).
 
     X="python3 -I -B engine-use/use_engine.py"; U=engine-use/uses/<التاريخ>__<الكرسي>-<الشغل>.json
-    $X open  --use $U --seat THOTH --work "الشغل الحقيقي" --need "محتاج أعرف إيه وليه" --relevant-if "الكارت ينفعني لو قال ..." [--plan "هعمل إيه لو مالقاش"]
+    $X open  --use $U --library <library> --seat THOTH --work "الشغل الحقيقي" --need "محتاج أعرف إيه وليه" --relevant-if "الكارت ينفعني لو قال ..." [--plan "هعمل إيه لو مالقاش"]
     $X ask   --use $U --library <library> --question "2 to 7 English words" [--code '#code'] --why "ليه السؤال ده"
     $X look  --use $U --library <library> --word RELEVANT|PARTIAL|NOT_RELEVANT --why "ليه"
     $X close --use $U --library <library> --changed "غيّر إيه، أو: ولا حاجة" --without "كنت هعمل إيه من غيره" [--helped <كارت غير مؤهل نفع بجد>]
 
 أربع أسئلة بالكتير. لو الكود مش مناسب: `no_code --why`. لو وقفت قبل ما تخلص: `close --stopped "ليه"`.
+
+`open` بيجهز المحرك الأول، ولو ماتجهزش بيرفض ومابيكتبش ملف. من غير كده كان ممكن سجل يتفتح ومايتقفلش لحد ما البيئة تتصلح (هرمز، Research #130 8117705884). ولو التجهيز وقع بعد الفتح، كل خطوة بترفض والسجل بيفضل زي ما هو، ويتقفل لما السبب يتصلح.
 
 السؤال المرفوض مابيتحسبش من الأربعة، وبيتحفظ هو والأفكار اللي طلعت منه في `refused`. ولو الأسئلة خلصت والإعادة وقعت، `close` بيقفل بـ`REPLAY_FAILED` ونوع الخطأ ونصه، من غير كارت، أيًا كان نوع الخطأ. واللي اتفتح يتدمج، حتى لو `STOPPED`.
 
