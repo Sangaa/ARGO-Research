@@ -48,11 +48,13 @@ def step(a, use, L, texts):
     elif a.phase == "no_code":
         L.no_code_fits(trail, a.why)
     else:
-        finished = bool(trail["steps"]) and (trail["steps"][-1]["look"] == "RELEVANT" or len(trail["steps"]) == L.MAX_ASKS)
+        last = trail["steps"][-1] if trail["steps"] else None
+        waiting = last is not None and last["card"] is not None and last["look"] is None  # a card nobody judged yet (Codex on #931)
+        finished = last is not None and not waiting and (last["look"] == "RELEVANT" or len(trail["steps"]) == L.MAX_ASKS)
         if finished and a.stopped:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
-            raise ValueError("%d of %d questions and no relevant card: go on, or say why you stop with --stopped" % (len(trail["steps"]), L.MAX_ASKS))
+            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or say why you stop with --stopped" % (len(trail["steps"]), L.MAX_ASKS))
         use.update(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
         if finished:
             receipt = L.trail_receipt(trail)  # every question is asked again here

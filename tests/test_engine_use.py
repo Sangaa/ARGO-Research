@@ -73,6 +73,11 @@ class Use(unittest.TestCase):
         for _ in range(4): self.ask(); self.look("PARTIAL")
         got = self.close()
         self.assertEqual((got["outcome"], got["card"], got["ideas_not_eligible"]), ("NOTHING", None, ["idea", "other"]))
+    def test_a_fourth_card_not_looked_at_can_only_be_stopped(self):
+        for _ in range(3): self.ask(); self.look("PARTIAL")
+        self.ask()
+        self.refused(self.close)
+        self.assertEqual(self.close("--stopped", "called away")["outcome"], "STOPPED")
     def test_what_changed_and_what_without_are_both_asked_for(self):
         self.ask(); self.look("RELEVANT")
         self.refused(self.go, "close", "--library", ".", "--changed", "c")
