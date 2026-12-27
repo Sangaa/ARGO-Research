@@ -1,0 +1,114 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Post-merge style review of ARGO's open Research #966: a rerun check of SEMER's card on text-order mutants, plus a function-name locator correction",
+ "plan": null,
+ "library_sha": "0d141ef075c8fb802a85a5de40a813b2e1f026b7",
+ "eligible_ids_sha256": "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364",
+ "eligibility_rule": "v1",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "I need to know how to judge a locator that finds a function by name then a call inside it, and what cheap false PASS such a check can hide",
+  "relevant_if": "the card is relevant if it says how a mutant locator or a probe can pick the wrong place, or how a reviewer's fixtures can share a blind spot with the tool under test",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "mutant located by name picks wrong place",
+    "code": "#mutation-testing",
+    "why": "code first; the review is about a locator that places a mutant by function name",
+    "card": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221",
+    "look": "PARTIAL",
+    "reason": "Not about locators, but the same shape: a probe where the right place and the wrong place coincide cannot tell them apart; I will check ARGO's four files put the right and wrong candidate apart"
+   },
+   {
+    "route": "code",
+    "question": "probe arms share the same blind spot",
+    "code": "#test-oracle",
+    "why": "MAAT lesson 3; want a card on what all arms of a check share",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "PARTIAL",
+    "reason": "Different tool, same rule as ARGO's proposed fix: when a probe cannot tell two placements apart it must refuse, not score; makes me check that ARGO's script itself refuses on ambiguity rather than printing"
+   },
+   {
+    "route": "code",
+    "question": "refuse when two candidates match ambiguous",
+    "code": "#guard-design",
+    "why": "ARGO's proposed fix is a refuse-on-ambiguity guard; want a card on what such guards miss",
+    "card": "a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201",
+    "look": "NOT_RELEVANT",
+    "reason": "About type coercion at a guard, not about where a locator lands or shared fixture blind spots"
+   },
+   {
+    "route": "words",
+    "question": "function body versus decorators and defaults",
+    "code": null,
+    "why": "S4 shows the strict locator counts calls outside the body; does the house already know this",
+    "card": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+    "look": "PARTIAL",
+    "reason": "Not about locators, but its question 'what else would make this arm pass' applies to ARGO's arm 'v2 misses it' (got != line): it passes on any wrong answer, which is all the claim says; ARGO's neutral arm and zero-tests refusal already cover the crash shape"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "mutant located by ast wrong place",
+   "code": "#mutation",
+   "why": "MAAT's habit: code first; the review is about where a mutant is placed",
+   "said": "no card carries the code '#mutation'",
+   "ideas": []
+  },
+  {
+   "question": "function body versus decorators and defaults",
+   "code": "#mutation-testing",
+   "why": "S4 shows the strict locator counts calls outside the body; does the house already know this",
+   "said": "the last question must take the other route (words)",
+   "ideas": []
+  }
+ ],
+ "changed": "Small change to the probe, not the verdict: card 1 made me check each of ARGO's four files puts the right and the wrong place apart (they do); card 2 made me test whether ARGO's proposed strict locator itself reports a place it cannot justify, which found S4 (a call only in a default argument counted as the function's own); card 4 made me ask what else passes ARGO's 'v2 misses it' arm (any wrong answer, which is all it claims)",
+ "without": "I would have rerun ARGO's script and tried fresh shapes against v2 only, and probably not looked at what the proposed fix counts as its own call",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227",
+  "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+  "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+  "a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-the-list-20261226",
+  "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221",
+  "a-red-is-not-a-guard-being-noticed-20261218",
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226",
+  "a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221",
+  "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+  "a-default-for-no-answer-lets-a-silent-success-read-as-the-expected-answer-20261226",
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+  "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221",
+  "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221"
+ ],
+ "engine_changed": []
+}

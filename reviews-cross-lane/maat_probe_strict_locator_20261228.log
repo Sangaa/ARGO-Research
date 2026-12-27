@@ -1,0 +1,7 @@
+ok  S1 redefined function (Python keeps the last): right=5 v2=2 strict=REFUSED: 2 functions -> strict is refused
+ok  S2 call inside a lambda, then the own call: right=3 v2=3 strict=3 -> strict is right
+NOT S3 call in a decorator, then the own call: right=3 v2=3 strict=REFUSED: 2 calls -> strict is refused
+ok  S4 call only in a default argument (no own call): right=None v2=1 strict=1 -> strict is WRONG PLACE
+ok  S5 own call through an attribute: right=3 v2=None strict=REFUSED: 0 calls -> strict is refused
+RESULT=NOT_AS_PREDICTED: S3 call in a decorator, then the own call
+exit 1
