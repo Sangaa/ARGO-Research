@@ -37,7 +37,7 @@ class Use(unittest.TestCase):
         self.m, self.tmp = load(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.file = Path(self.tmp.name) / "u.json"
-        self.m.LOCKS = [("lock", "ids")]
+        self.m.LOCKS = [("lock", "ids", "v1")]
         self.blobs, self.laid = {"a.py": "1"}, []
         test = self
         class Runner:
@@ -87,8 +87,8 @@ class Use(unittest.TestCase):
         self.ask()
         self.refused(self.close)
         self.assertEqual(self.close("--stopped", "called away")["outcome"], "STOPPED")
-    def broken_replay(self):
-        def broken(t): raise ValueError("question 1 now returns another card")
+    def broken_replay(self, error=ValueError("question 1 now returns another card")):
+        def broken(t): raise error
         saved = Engine.trail_receipt
         self.addCleanup(setattr, Engine, "trail_receipt", staticmethod(saved))
         Engine.trail_receipt = staticmethod(broken)
@@ -96,11 +96,19 @@ class Use(unittest.TestCase):
         for w in looks: self.ask(); self.look(w)
         self.broken_replay()
         got = self.close()
-        self.assertEqual((got["outcome"], got["card"], got["replay_error"]), ("REPLAY_FAILED", None, "question 1 now returns another card"))
+        self.assertEqual((got["outcome"], got["card"], got["replay_error"]), ("REPLAY_FAILED", None, "ValueError: question 1 now returns another card"))
         self.assertNotIn("ideas_not_eligible", got)
         self.refused(self.go, "replay", "--library", ".")
     def test_a_found_use_whose_replay_fails_still_closes_and_says_so(self): self.finished_then_broken("RELEVANT")
     def test_a_full_use_whose_replay_fails_still_closes_and_says_so(self): self.finished_then_broken(*["PARTIAL"] * 4)
+    def test_a_replay_that_fails_with_any_kind_of_error_still_closes(self):
+        self.ask(); self.look("RELEVANT")
+        before = self.file.read_bytes()
+        for error, said in ((KeyError("selection"), "KeyError: 'selection'"), (TypeError("x"), "TypeError: x"), (OSError("gone"), "OSError: gone")):
+            with self.subTest(said):
+                self.file.write_bytes(before); self.broken_replay(error)
+                got = self.close()
+                self.assertEqual((got["outcome"], got["card"], got["replay_error"]), ("REPLAY_FAILED", None, said))
     def test_a_refused_question_is_kept_with_its_ideas_and_not_in_the_trail(self):
         with self.assertRaises(SystemExit): self.ask("--code", "#none")
         use = json.loads(self.file.read_text())
@@ -120,7 +128,7 @@ class Use(unittest.TestCase):
         self.assertEqual(self.laid, [("lock", "ids")])  # not E9's
     def test_after_the_lock_moves_an_open_use_can_only_be_stopped(self):
         self.ask(); self.look("RELEVANT")
-        self.m.LOCKS.append(("new", "new ids"))
+        self.m.LOCKS.append(("new", "new ids", "v1"))
         self.refused(self.ask); self.refused(self.look, "PARTIAL"); self.refused(self.close); self.refused(self.close, "--stopped", " ")
         self.refused(self.go, "no_code", "--library", ".", "--why", "y")
         self.broken_replay()  # nothing may be asked again on the way out
@@ -129,7 +137,7 @@ class Use(unittest.TestCase):
     def test_a_closed_use_replays_on_its_own_lock_after_a_move(self):
         self.ask(); self.look("RELEVANT")
         self.refused(self.go, "replay", "--library", ".")
-        self.close(); self.m.LOCKS.append(("new", "new ids")); self.laid.clear()
+        self.close(); self.m.LOCKS.append(("new", "new ids", "v1")); self.laid.clear()
         before = self.file.read_bytes()
         self.go("replay", "--library", ".")
         self.assertEqual((self.laid, self.file.read_bytes()), ([("lock", "ids")], before))
@@ -137,10 +145,41 @@ class Use(unittest.TestCase):
             with self.subTest(k):
                 self.file.write_text(json.dumps({**json.loads(before), k: v}))
                 self.refused(self.go, "replay", "--library", ".")
+    def test_a_new_rule_on_the_same_library_commit_is_a_move(self):
+        self.ask(); self.look("RELEVANT")
+        self.assertEqual(json.loads(self.file.read_text())["eligibility_rule"], "v1")
+        self.m.LOCKS.append(("lock", "v2 ids", "v2"))
+        self.refused(self.ask); self.refused(self.close)
+        self.assertEqual(self.close("--stopped", "the rule changed")["outcome"], "STOPPED")
+    def test_each_use_replays_on_its_own_rule(self):
+        self.ask(); self.look("RELEVANT"); self.close()
+        old = json.loads(self.file.read_text()); del old["eligibility_rule"]  # as the uses of the first day
+        self.m.LOCKS.append(("lock", "v2 ids", "v2")); self.laid.clear()
+        self.file.write_text(json.dumps(old)); self.go("replay", "--library", ".")
+        new = {**old, "eligibility_rule": "v2", "eligible_ids_sha256": "v2 ids"}
+        self.file.write_text(json.dumps(new)); self.go("replay", "--library", ".")
+        self.assertEqual(self.laid, [("lock", "ids"), ("lock", "v2 ids")])
+        for bad in ("v1", "v3"):  # the other rule, and one that is not a rule
+            with self.subTest(bad):
+                self.file.write_text(json.dumps({**new, "eligibility_rule": bad}))
+                self.refused(self.go, "replay", "--library", ".")
+    def test_v2_drops_the_e9_word_clause_and_v1_and_the_runner_keep_it(self):
+        real = load()  # the real run_e9.py, with a stand-in tier: every card is T2 except `low`
+        cards = {"c%02d" % i: {"id": "c%02d" % i} for i in range(15)}
+        cards.update(e9={"id": "e9", "t": "seen in E9"}, low={"id": "low"})
+        texts = {c: json.dumps(v).encode() for c, v in cards.items()}
+        got = {}
+        for rule in ("v1", "v2"):
+            m = real.ruled(rule)
+            m.rule_tier = lambda: (lambda card: "T0" if card["id"] == "low" else "T2")
+            m.ids_sha256 = lambda ids, m=m: m.LOCK_IDS_SHA256
+            got[rule] = m.eligible_ids(texts)
+        self.assertEqual((got["v2"] - got["v1"], got["v1"] - got["v2"], "low" in got["v2"]), ({"e9"}, set(), False))
+        self.assertTrue(real.runner().SELFREF_RE.search("seen in e9"))
     def test_an_older_use_without_the_new_fields_still_closes_and_replays(self):
         self.ask(); self.look("RELEVANT")
         use = json.loads(self.file.read_text())
-        for k in ("eligible_ids_sha256", "engine", "plan"): del use[k]
+        for k in ("eligible_ids_sha256", "eligibility_rule", "engine", "plan"): del use[k]
         self.file.write_text(json.dumps(use))
         self.assertNotIn("engine_changed", self.close())
         self.go("replay", "--library", ".")

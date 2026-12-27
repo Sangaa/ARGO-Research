@@ -8,7 +8,7 @@
   python3 -I -B engine-use/use_engine.py close --use u.json --library <clone> --changed "what it changed in the work, or: nothing" \
       --without "what you would have done with no engine" [--stopped "why, when the questions were not finished"] [--helped CARD_ID]
   python3 -I -B engine-use/use_engine.py replay --use u.json --library <clone>          a closed use again, on its own lock; writes nothing
-  python3 -I -B engine-use/use_engine.py pool   --library <clone> --at <Library commit>  who would be eligible there; writes nothing
+  python3 -I -B engine-use/use_engine.py pool   --library <clone> --at <Library commit> [--rule v1|v2]  who would be eligible there; writes nothing
 
 It adds no search of its own. It lays the accepted engine with run_e9.lay (same rules) on the last lock in LOCKS and calls its
 functions. LOCKS is this door's own: run_e9.py keeps the lock of E9, which is frozen (SEMER, Research #130 8113378201). It has no effect: nothing is pushed, opened or approved, and a card found here is an idea for the seat
@@ -20,10 +20,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SHOWN = ("id", "title", "problem", "failure", "correction", "transfer", "limits")
 
-# (Library commit, sha256 of its eligible ids). The last one is current. A move adds a line, with the two values `pool` prints; no line
+# Who is eligible, by version (SEMER, Research #130 8116440798). A rule here is never edited: a change is a new version.
+#   v1: tier T2 by HERMUZ's rule, minus cards with an E9 word in their text. It is E9's own rule, read from run_e9.py.
+#   v2: tier T2 by HERMUZ's rule, and nothing else. The E9 word guards three frozen questions; a daily question is a new one.
+RULES = ("v1", "v2")
+
+# (Library commit, sha256 of its eligible ids, rule). The last one is current. A move adds a line, with the values `pool` prints; no line
 # is ever changed or taken out, because every use replays on the lock it was opened on. When to move is SEMER's rule: README.md.
-LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c"),
-         ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364")]
+LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c", "v1"),
+         ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364", "v1")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
@@ -31,17 +36,34 @@ def runner():
     spec.loader.exec_module(module)
     return module
 
-def at(lock):
-    """The runner on that lock. This copy of the module is ours alone, so E9's own lock does not move."""
-    known = dict(LOCKS)
-    if lock not in known:
-        raise SystemExit("REFUSED: %s is not a lock of engine-use" % lock)
+def ruled(rule):
+    """The runner with that eligibility rule. This copy of the module is ours alone, so E9's own rule and lock do not move."""
+    if rule not in RULES:
+        raise SystemExit("REFUSED: %s is not an eligibility rule of engine-use" % rule)
     m = runner()
-    m.LIB_SHA, m.LOCK_IDS_SHA256 = lock, known[lock]
+    if rule == "v2":
+        m.SELFREF_RE = re.compile(r"(?!)")  # matches no card
     return m
 
-def pool(m, library, commit):
-    """(eligible ids, their sha256) at any Library commit, by the runner's own rule and its bar of 15, without the locked-set check."""
+def lock_of(use):
+    """(Library commit, rule) a use was opened on. A use written before the rules had versions is on v1, the only one there was."""
+    return use["library_sha"], use.get("eligibility_rule", "v1")
+
+def current():
+    return LOCKS[-1][0], LOCKS[-1][2]
+
+def at(lock, rule):
+    """The runner on that lock."""
+    known = {(commit, r): ids for commit, ids, r in LOCKS}
+    if (lock, rule) not in known:
+        raise SystemExit("REFUSED: %s with rule %s is not a lock of engine-use" % (lock, rule))
+    m = ruled(rule)
+    m.LIB_SHA, m.LOCK_IDS_SHA256 = lock, known[lock, rule]
+    return m
+
+def pool(rule, library, commit):
+    """(eligible ids, their sha256) at any Library commit, by that rule and the runner's bar of 15, without the locked-set check."""
+    m = ruled(rule)
     fingerprint = m.ids_sha256
     m.LIB_SHA, m.ids_sha256 = commit, lambda ids: m.LOCK_IDS_SHA256
     ids = m.eligible_ids(m.card_texts(library))
@@ -84,7 +106,7 @@ def step(a, use, L, texts, m):
         last = trail["steps"][-1] if trail["steps"] else None
         waiting = last is not None and last["card"] is not None and last["look"] is None  # a card nobody judged yet (Codex on #931)
         finished = last is not None and not waiting and (last["look"] == "RELEVANT" or len(trail["steps"]) == L.MAX_ASKS)
-        moved = use["library_sha"] != LOCKS[-1][0]  # main() lets a moved use come this far only with --stopped: nothing is asked again
+        moved = lock_of(use) != current()  # main() lets a moved use come this far only with --stopped: nothing is asked again
         if finished and a.stopped and not moved:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
@@ -93,8 +115,8 @@ def step(a, use, L, texts, m):
         if finished and not moved:
             try:
                 got.update(outcome(L, trail))
-            except ValueError as e:  # a finished use must have a way to end, or it drops out of the count (HERMUZ, Research #931 8112605018)
-                got.update(outcome="REPLAY_FAILED", card=None, replay_error=str(e))
+            except Exception as e:  # a finished use must have a way to end, whatever the kind of error (HERMUZ, Research #931 8112605018, #130 8116416653)
+                got.update(outcome="REPLAY_FAILED", card=None, replay_error="%s: %s" % (type(e).__name__, e))
         else:
             got.update(outcome="STOPPED", card=None)
         if "engine" in use:
@@ -112,7 +134,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=("open", "ask", "look", "no_code", "close", "replay", "pool"))
     ap.add_argument("--use", type=Path)
-    for name in ("--seat", "--work", "--need", "--relevant-if", "--question", "--code", "--word", "--why", "--changed", "--without", "--stopped", "--plan", "--helped", "--at"):
+    for name in ("--seat", "--work", "--need", "--relevant-if", "--question", "--code", "--word", "--why", "--changed", "--without", "--stopped", "--plan", "--helped", "--at", "--rule"):
         ap.add_argument(name)
     ap.add_argument("--library", type=Path)
     a = ap.parse_args(argv)
@@ -123,16 +145,19 @@ def main(argv=None):
     if missing:
         ap.error("%s needs %s" % (a.phase, ", ".join("--" + n.replace("_", "-") for n in missing)))
     if a.phase == "pool":
-        now, _ = pool(at(LOCKS[-1][0]), a.library.resolve(), LOCKS[-1][0])
-        ids, fingerprint = pool(at(LOCKS[-1][0]), a.library.resolve(), a.at)
-        print(json.dumps({"at": a.at, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": LOCKS[-1][0],
+        lock, now_rule = current()
+        rule = a.rule or now_rule
+        now, _ = pool(now_rule, a.library.resolve(), lock)
+        ids, fingerprint = pool(rule, a.library.resolve(), a.at)
+        print(json.dumps({"at": a.at, "rule": rule, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": lock, "current_rule": now_rule,
                           "comes_in": sorted(ids - now), "goes_out": sorted(now - ids)}, indent=1))
         return
     if a.phase == "open":
         if a.use.exists():
             raise SystemExit("REFUSED: %s exists; one file for each use" % a.use)
-        lock, fingerprint = LOCKS[-1]
-        use = {"schema": "ARGO-ENGINE-USE/V1", "work": a.work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "engine": engine(at(lock)),
+        lock, fingerprint, rule = LOCKS[-1]
+        use = {"schema": "ARGO-ENGINE-USE/V1", "work": a.work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "eligibility_rule": rule,
+               "engine": engine(at(lock, rule)),
                "trail": {"need": a.need.strip(), "relevant_if": a.relevant_if.strip(), "by": a.seat.strip(), "no_code": None, "steps": []}}
         print("opened")
     else:
@@ -141,10 +166,10 @@ def main(argv=None):
             raise SystemExit("REFUSED: this use is %s" % ("closed" if "outcome" in use else "still open"))
         if a.phase == "replay" and use["outcome"] in ("STOPPED", "REPLAY_FAILED"):
             raise SystemExit("REFUSED: %s, so there is no result to compare" % use["outcome"])
-        if use["library_sha"] != LOCKS[-1][0] and a.phase != "replay" and not (a.phase == "close" and (a.stopped or "").strip()):
-            raise SystemExit("REFUSED (nothing was written): the lock moved from %s to %s after this use was opened. "
-                             "Close it with --stopped and open a new one" % (use["library_sha"][:8], LOCKS[-1][0][:8]))
-        m = at(use["library_sha"])
+        if lock_of(use) != current() and a.phase != "replay" and not (a.phase == "close" and (a.stopped or "").strip()):
+            raise SystemExit("REFUSED (nothing was written): the lock moved from %s %s to %s %s after this use was opened. "
+                             "Close it with --stopped and open a new one" % (use["library_sha"][:8], lock_of(use)[1], LOCKS[-1][0][:8], LOCKS[-1][2]))
+        m = at(*lock_of(use))
         if use.get("eligible_ids_sha256", m.LOCK_IDS_SHA256) != m.LOCK_IDS_SHA256:
             raise SystemExit("REFUSED: this use was opened with other eligible cards than its lock has")
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
