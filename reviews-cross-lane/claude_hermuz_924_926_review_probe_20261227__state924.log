@@ -1,0 +1,291 @@
+==============================================================================
+ENVIRONMENT
+  python       : 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]
+  platform     : Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39
+  research HEAD: 8c476e46cdf9e493dde180041947113aa843062e
+  trace.py blob: 245e84e07c6c832c5fa1cea91258abcb4b8f79db  => state 924
+  library HEAD : 8de640db0b545bb9946aaaccb0342bffcc3a7ef9
+  library shallow: false
+
+FROZEN EXPECTATIONS for state 924 (written before any run):
+  Z1 clean receipt with a real score-0 coded tail  exit 3 REFUSED CODE_WINDOW_RANK -- the regression
+  F1 reordered code window                         exit 3 REFUSED CODE_WINDOW_RANK
+  C1 same reorder on a receipt with no code        exit 3 REFUSED ORDER_PARITY
+  the six published traces                         exit 0 and zero diff on every one
+  the suite, unmutated                             7 passed
+  the subsequence check -> return True             suite RED, and F1 traces exit 0
+
+trace.py sha256 before anything: f037bb8246385f2633e8bc843cd879ad64246f0596b3c0b36442e8b4f25ffbdd
+
+==============================================================================
+BUILDING THE RECEIPTS (ask_look only; no digest in the receipt covers it)
+F1: rows 0 and 1 of the code window swapped, selection renamed to the row now on top
+C1: the same swap on a receipt whose step has no code
+search returned 174 of 269 manifest cards; 95 are returned at no score
+lowest score the search did return: 1
+Z1: a CLEAN receipt -- the same window plus the engine's score-0 coded tail: ['a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218', 'a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221']
+
+==============================================================================
+THE TOOL AS COMMITTED (state 924)
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/rv3/reviews-cross-lane/_probe_924_926_forged/Z1.json --library /home/claude/library-work
+RESULT=REFUSED CODE_WINDOW_RANK step 1
+exit=3
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/rv3/reviews-cross-lane/_probe_924_926_forged/F1.json --library /home/claude/library-work
+RESULT=REFUSED CODE_WINDOW_RANK step 1
+exit=3
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/rv3/reviews-cross-lane/_probe_924_926_forged/C1.json --library /home/claude/library-work
+RESULT=REFUSED ORDER_PARITY step 1
+exit=3
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt2/retrieval/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus c324c52f3cc550c1bfe3d4f68f35613a6d022a15d1bd0254f5d948c9453429ad
+need: status row update after four test cases stop a merge witness from a false tree match
+
+-- search 1: 'status row update after four test cases stop a merge witness from a false tree match'
+   1. need -> question: kept ['after', 'cases', 'false', 'four', 'match', 'merge', 'row', 'status', 'stop', 'test', 'tree', 'update', 'witness'] | dropped 0 | added []
+   2. function words dropped: ['a', 'from']
+      expansion: after, cases, false, four, match, merge, row, status, stop, test, tree, update, witness
+      named-card run: the caller asked for nonzero-exit-is-not-assertion-failure-20261215 -- it is not in the window
+   3.  17  a-merged-prs-api-base-is-not-the-merge-first-parent-20261221
+          = after:1[body] + merge:6[mech/title/body] + test:1[body] + tree:4[mech/body] + update:1[body] + witness:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  15  a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218
+          = after:1[body] + match:3[mech] + merge:4[mech/body] + test:6[mech/title/body] + tree:1[body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  15  historical-merge-witness-is-not-current-effect-20261216
+          = after:1[body] + merge:6[mech/title/body] + tree:4[mech/body] + witness:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  12  a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221
+          = false:4[mech/body] + four:1[body] + row:3[title/body] + test:4[mech/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+   3.  11  mergeability-snapshot-is-not-merge-refusal-20261215
+          = after:1[body] + false:4[mech/body] + merge:6[mech/title/body]
+   4.     NOT_NAMED (the run asked for nonzero-exit-is-not-assertion-failure-20261215)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt2.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt3/retrieval/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 744878befd7e4cc97af79d4d10e5e17a8b14f0f92490b4de1e8bf5460d5c9c7a
+need: status row update after testing a review scope delta tool against real merges
+
+-- search 1: 'status row update after testing a review scope delta tool against real merges'
+   1. need -> question: kept ['after', 'against', 'delta', 'merges', 'real', 'review', 'row', 'scope', 'status', 'testing', 'tool', 'update'] | dropped 0 | added []
+   2. function words dropped: ['a']
+      expansion: after, against, delta, merges, real, review, row, scope, status, testing, tool, update
+   3.  16  a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+          = after:1[body] + against:1[body] + review:4[mech/body] + row:6[mech/title/body] + status:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.  12  a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221
+          = after:6[mech/title/body] + against:1[body] + review:4[mech/body] + tool:1[body]
+   4.     NOT_ELIGIBLE
+   3.  10  a-digest-inside-a-comparison-is-not-a-digest-compared-20261221
+          = after:1[body] + against:3[title/body] + real:1[body] + scope:4[mech/body] + tool:1[body]
+   4.     NOT_ELIGIBLE
+   3.  10  a-schema-nothing-runs-is-a-suggestion-20261129
+          = after:1[body] + against:3[title/body] + real:1[body] + status:1[body] + tool:4[mech/body]
+   4.     SELECTED
+   3.  10  test-your-own-adopted-wording-as-a-sufficient-condition-20261218
+          = against:1[body] + delta:4[mech/body] + review:4[mech/body] + scope:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt3.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task1/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: judgement guards with no test that removes them. Not differentially tested.
+
+-- search 1: 'judgement guards with no test that removes them. Not differentially tested.'
+   1. need -> question: kept ['differentially', 'guards', 'judgement', 'removes', 'test', 'tested'] | dropped 0 | added []
+   2. function words dropped: ['no', 'not', 'that', 'them', 'with']
+      expansion: differentially, guards, judgement, removes, test, tested
+   3.   7  a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221
+          = test:6[mech/title/body] + tested:1[body]
+   4.     NOT_ELIGIBLE
+   3.   7  a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221
+          = guards:1[body] + test:6[mech/title/body]
+   4.     NOT_ELIGIBLE
+   3.   7  uniform-red-across-mutation-arms-is-a-harness-signal-20261218
+          = guards:2[title] + removes:1[body] + test:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-frozen-query-written-into-a-card-is-no-longer-blind-20261221
+          = test:6[mech/title/body]
+   4.     WEAK_MATCH (fewer than 2 query words)
+   3.   6  a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+          = guards:2[title] + test:4[mech/body]
+   4.     SELECTED
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt4_task1.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task2/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.
+
+-- search 1: 'a violating ledger that also carries a DONE outcome is reported as `RECONCILE_REPORTED_COMPLETION`. The violation disappears from `status`.'
+   1. need -> question: kept ['carries', 'disappears', 'done', 'ledger', 'outcome', 'reconcile_reported_completion', 'reported', 'status', 'violating', 'violation'] | dropped 0 | added []
+   2. function words dropped: ['a', 'also', 'as', 'from', 'is', 'that', 'the']
+      expansion: carries, disappears, done, ledger, outcome, reconcile_reported_completion, reported, status, violating, violation
+   3.   7  unactivated-learning-program-is-not-outcome-evidence-20261128
+          = outcome:3[title/body] + reported:1[body] + status:3[mech]
+   4.     NOT_ELIGIBLE
+   3.   6  a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218
+          = reported:5[mech/title] + status:1[body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+          = carries:1[body] + reported:1[body] + status:4[mech/body]
+   4.     NOT_ELIGIBLE
+   3.   6  a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221
+          = reported:3[title/body] + status:3[mech]
+   4.     SELECTED
+   3.   5  a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222
+          = outcome:4[mech/body] + status:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt4_task2.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt4/retrieval/task3/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: a survivor classed fail-closed on one branch, silent on the other
+
+-- search 1: 'a survivor classed fail-closed on one branch, silent on the other'
+   1. need -> question: kept ['branch', 'classed', 'closed', 'fail', 'other', 'silent', 'survivor'] | dropped 0 | added []
+   2. function words dropped: ['a', 'on', 'one', 'the']
+      expansion: branch, classed, closed, fail, other, silent, survivor
+   3.  13  matrix-range-wide-attribution-failure-20261128
+          = branch:4[mech/body] + closed:3[mech] + fail:3[mech] + other:3[title/body]
+   4.     SELECTED
+   3.  10  bind-protection-evidence-to-target-repository-20261203
+          = branch:4[mech/body] + closed:3[mech] + fail:3[mech]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   8  prewrite-ownership-claim-check-20261128
+          = branch:1[body] + closed:4[mech/body] + fail:3[mech]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   7  a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201
+          = closed:3[mech] + fail:4[mech/body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   7  a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221
+          = branch:3[mech] + closed:1[body] + fail:3[title/body]
+   4.     NOT_REACHED (a card above it was selected)
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt4_task3.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt experience-r05-e9/attempt5/retrieval/task1/receipt.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
+
+-- search 1: 'guard removed test fails coverage proof'  code #mutation-testing
+   asker's why (869 chars): 🪞 **إفصاح يخص المهمة 1، والقرار للبيت:** - `relevant_if` بتاعة المهمة 1 قريبة جدًا من كارت سمر `a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218`. - ...
+   1. need -> question: kept ['test'] | dropped 18 | added ['coverage', 'fails', 'guard', 'proof', 'removed']
+   2. function words dropped: []
+      expansion: coverage, fails, guard, proof, removed, test
+   3.  15  a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218
+          = coverage:6[mech/title/body] + fails:1[body] + guard:4[mech/body] + test:4[mech/body]
+   4.     SELECTED
+   3.  10  surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218
+          = guard:6[mech/title/body] + removed:1[body] + test:3[title/body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218
+          = coverage:3[mech] + guard:4[mech/body] + test:2[title]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-red-is-not-a-guard-being-noticed-20261218
+          = coverage:4[mech/body] + guard:3[title/body] + removed:1[body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   5  a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221
+          = guard:4[mech/body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   asker's look on the selected card: RELEVANT
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   vs published/attempt5_task1.txt : ZERO DIFF
+
+$ /usr/local/bin/python3 -I -m pytest -q tests/test_hermuz_retrieval_trace.py
+.......                                                                  [100%]
+7 passed in 0.68s
+exit=0
+
+==============================================================================
+MUTANTS, applied IN PLACE (the suite binds TOOL to this path)
+
+-- the subsequence check -> return True
+   trace.py sha256 while mutated: 60109055afa8b0fe3e7f1a1baac559507f42d332f47406ec5a782b98f8c4ce3b
+
+$ /usr/local/bin/python3 -I -m pytest -q tests/test_hermuz_retrieval_trace.py
+...F...                                                                  [100%]
+=================================== FAILURES ===================================
+_____________ Fixture.test_each_tamper_is_refused_with_its_own_tag _____________
+
+self = <test_hermuz_retrieval_trace.Fixture testMethod=test_each_tamper_is_refused_with_its_own_tag>
+
+    def test_each_tamper_is_refused_with_its_own_tag(self):
+        for tag, arm in self.tampers().items():
+            code, out = run(load(self.source), self.tampered(arm), self.lib)
+>           self.assertEqual(code, 3, (tag, out))
+E           AssertionError: 0 != 3 : ('CODE_WINDOW_RANK', "RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)\nsearch.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 03c46d44e71b7ec7c0f4fc21eda776dbd0934071126e55b5568def4babfda7e0\nneed: guard test coverage mutant\n\n-- search 1: 'guard test coverage mutant'  code #hz-code\n   asker's why (1 chars): w\n   1. need -> question: kept ['coverage', 'guard', 'mutant', 'test'] | dropped 0 | added []\n   2. function words dropped: []\n      expansion: coverage, guard, mutant, test\n   3.  13  hz-a-20261226\n          = coverage:3[mech] + guard:5[mech/title] + test:5[mech/title]\n   4.     NOT_ELIGIBLE\n   3.   3  hz-d-20261226\n          = test:3[mech]\n   4.     SELECTED\n   3.   5  hz-c-20261226\n          = coverage:5[mech/title]\n   4.     NOT_REACHED (a card above it was selected)\n   asker's look on the selected card: RELEVANT\n\nsupplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)\n")
+
+tests/test_hermuz_retrieval_trace.py:176: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hermuz_retrieval_trace.py::Fixture::test_each_tamper_is_refused_with_its_own_tag
+1 failed, 6 passed in 0.74s
+exit=1
+
+$ /usr/local/bin/python3 -I -B hermuz-retrieval-trace/trace.py --receipt /home/claude/rv3/reviews-cross-lane/_probe_924_926_forged/F1.json --library /home/claude/library-work
+RESULT=TRACED  (a reconstruction bound by parity to the receipt; adds nothing to the engine)
+search.py blob 6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a  corpus 14829e39bcb61c1606460c44de501079db28f41283645f75574271abb5ec1c2b
+need: The findings table says guards 16, 19 and 34 of a session tool have no test. A record now says new tests cover them. Before the table repeats it: how can such a record be wrong, and what must I look for in it?
+
+-- search 1: 'guard removed test fails coverage proof'  code #mutation-testing
+   asker's why (869 chars): 🪞 **إفصاح يخص المهمة 1، والقرار للبيت:** - `relevant_if` بتاعة المهمة 1 قريبة جدًا من كارت سمر `a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218`. - ...
+   1. need -> question: kept ['test'] | dropped 18 | added ['coverage', 'fails', 'guard', 'proof', 'removed']
+   2. function words dropped: []
+      expansion: coverage, fails, guard, proof, removed, test
+   3.  10  surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218
+          = guard:6[mech/title/body] + removed:1[body] + test:3[title/body]
+   4.     SELECTED
+   3.  15  a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218
+          = coverage:6[mech/title/body] + fails:1[body] + guard:4[mech/body] + test:4[mech/body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218
+          = coverage:3[mech] + guard:4[mech/body] + test:2[title]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   9  a-red-is-not-a-guard-being-noticed-20261218
+          = coverage:4[mech/body] + guard:3[title/body] + removed:1[body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   3.   5  a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221
+          = guard:4[mech/body] + test:1[body]
+   4.     NOT_REACHED (a card above it was selected)
+   asker's look on the selected card: RELEVANT
+
+supplied, not measured: eligibility (from the receipt); code membership (from the receipt's window); relevance (the asker's look word)
+exit=0
+   restored: f037bb8246385f2633e8bc843cd879ad64246f0596b3c0b36442e8b4f25ffbdd
+removed the receipts this invocation created
+
+==============================================================================
+RESULT PER FROZEN EXPECTATION (state 924)
+  Z1 clean receipt with a real score-0 coded tail  PASS
+  F1 reordered code window                         PASS
+  C1 same reorder on a receipt with no code        PASS
+  the six published traces                         PASS
+  the suite, unmutated                             PASS
+  the subsequence check -> return True             PASS
+
+PROBE=PASS
