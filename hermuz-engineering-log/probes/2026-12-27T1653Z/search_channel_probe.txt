@@ -1,0 +1,25 @@
+# probe: MAAT card #421 correction, place 2 (PR search) - HERMUZ 2026-12-27T17Z
+# method: gh api -X GET search/issues -f q='is:pr "<id>" org:Sangaa'
+Q a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218
+  total=5
+  ARGO-Library#422
+  ARGO-Library#421
+  ARGO-Library#411
+  ARGO-Library#213
+  ARGO-Library#295
+Q a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227
+  total=1
+  ARGO-Library#422
+Q a-nonexistent-card-id-zz-20261227
+  total=0
+# note: Library #421 adds cards/a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227.json, merged 16:42:17Z; its body names only the HERMUZ card id
+# code search (default branch):
+  total=6
+  cards/a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218.json
+  index/card_codes.txt
+  evaluation/SEMER_REV_laterstage_20261227.md
+  cards/a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227.json
+  cards/a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223.json
+  cards/a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221.json
+# git grep evaluation/ at Library main 6edefa6531027f089f09736c2e754127c8d8b18a:
+origin/main:evaluation/SEMER_REV_laterstage_20261227.md
