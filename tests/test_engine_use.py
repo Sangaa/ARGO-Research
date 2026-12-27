@@ -209,8 +209,11 @@ class Use(unittest.TestCase):
             with self.subTest(repr(error)):
                 self.cannot_lay = error
                 with self.assertRaises(SystemExit) as e: self.open()
-                self.assertIn(str(error), str(e.exception.code))
+                self.assertRegex(str(e.exception.code), r"^REFUSED \(nothing was written\).*" + str(error))
                 self.assertFalse(self.file.exists())
+        self.cannot_lay = SystemExit("REFUSED: said already")
+        with self.assertRaises(SystemExit) as e: self.open()
+        self.assertEqual(e.exception.code, "REFUSED: said already")
         self.cannot_lay = None
         self.assertEqual((self.open()["trail"]["steps"], self.laid), ([], [("lock", "ids")]))  # laid on the lock it is opened on
     def test_a_later_step_that_cannot_lay_refuses_and_the_use_closes_once_it_can(self):

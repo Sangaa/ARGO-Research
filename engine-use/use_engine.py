@@ -73,7 +73,9 @@ def or_refuse(f, *a):
     """What the door needs before it can write anything. The reason may be of any kind (a pinned file, a wrong path, a missing commit)."""
     try:
         return f(*a)
-    except Exception as e:
+    except (Exception, SystemExit) as e:  # run_e9.lay stops with SystemExit in several places (WASL, KOP #959 8118208927)
+        if str(e).startswith("REFUSED"):
+            raise
         raise SystemExit("REFUSED (nothing was written): the engine cannot be laid here: %s: %s" % (type(e).__name__, e))
 
 def engine(m):
