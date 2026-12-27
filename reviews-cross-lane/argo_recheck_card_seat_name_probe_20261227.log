@@ -1,0 +1,17 @@
+CPython 3.13.18 | Linux x86_64 | seat parser blob 9721abd5f0b5805f51c3e1e0c25afba1dcce2660
+pin 6f7b8a9d3a27ea6450e699cd02abd81c4324a2a7 | no verifier: VB 52, SO 133
+
+Part 1. readings tried: 500 | target (49, 107, 24, 36)
+all four counts match: 0
+all-fields pair 49/107 matches: 0
+four-fields pair 24/36 matches: 0
+closest (sum of absolute differences): (9, (48, 109, 18, 36), 'nine', 'word start', 'substring, any case', 'substring')
+
+Part 2. leave one field out (VB of 52, SO of 133)
+fields                     as written   repository name blanked
+all fields                 49 / 112     28 / 55
+all but source             28 / 55      27 / 55
+all but extractor          47 / 109     26 / 47
+all but transfer           49 / 110     28 / 53
+all but mechanisms         49 / 112     28 / 55
+four fields                20 / 42      20 / 42
