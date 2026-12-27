@@ -1,0 +1,6 @@
+$ python3 -I tools/search.py "measured claim without stdout environment"   # ids and scores, first five; ARGO-Library cc63a5439a63741d84f37fa6db9e6322d99a88d0
+10 a-stated-limitation-that-names-a-cause-it-never-measured-20261224
+7 a-correction-answering-a-finding-tends-to-carry-the-findings-own-defect-20261223
+7 a-determinism-control-compares-whatever-the-tool-prints-20261224
+6 a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218
+6 a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224

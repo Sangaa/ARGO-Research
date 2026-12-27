@@ -1,13 +1,13 @@
 """Ask the house's engine about a real problem, in four commands, and write down whether it helped. See README.md.
 
     use.py open  --library LIB --record R --by SEAT --need ... --relevant-if ... --plan ...
-    use.py ask   --library LIB --record R --words "..." [--code "#code"] --why ...
+    use.py ask   --library LIB --record R --words "..." [--code "#code"] --why ... [--no-code-fits "why no code fits"]
     use.py look  --library LIB --record R --word RELEVANT|PARTIAL|NOT_RELEVANT --reason ...
-    use.py close --library LIB --record R --effect CHANGED_PLAN|CONFIRMED_PLAN|NO_HELP --because ... [--no-code-fits ...] [--idea CARD ...]
+    use.py close --library LIB --record R --effect CHANGED_PLAN|CONFIRMED_PLAN|NO_HELP --because ... [--idea CARD ...]
 
 The search is experience-r05-ask-look, unchanged. Every command asks the whole trail again from the record.
 """
-import argparse, contextlib, importlib, json, shutil, subprocess, sys, tempfile
+import argparse, contextlib, hashlib, importlib, json, shutil, subprocess, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +25,13 @@ def text(name, value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("%s must say something" % name)
     return value.strip()
+
+
+def opening_sha256(rec):
+    """Everything written before the first question, the plan included. It catches an edit, not a seat that rewrites both."""
+    t = rec["trail"]
+    seen = [rec["library_sha"], rec["opened"], rec["plan_before"], t["need"], t["relevant_if"], t["by"]]
+    return hashlib.sha256(json.dumps(seen, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def commit_of(library, ref):
@@ -58,16 +65,18 @@ def engine(library, library_sha):
 def replay(L, rec):
     """The trail built again by the engine; a record edited by hand is refused."""
     t = rec["trail"]
+    if rec["opening_sha256"] != opening_sha256(rec):
+        raise ValueError("the opening was changed after it was written")
     again = L.open_trail(t["need"], t["relevant_if"], t["by"])
+    if t["no_code"] is not None:  # said before the questions it frees, as the engine's own receipt does
+        L.no_code_fits(again, t["no_code"])
     for n, s in enumerate(t["steps"], 1):
         got = L.ask(again, s["route"], s["question"], s["code"], s["why"])
         if got != s["card"]:
             raise ValueError("question %d returns %r, the record says %r" % (n, got, s["card"]))
         if s["look"] is not None:
             L.look(again, s["look"], s["reason"])
-    if t["no_code"] is not None:
-        L.no_code_fits(again, t["no_code"])
-    if again != t or rec["opening_sha256"] != L.opening_sha256(again):
+    if again != t:
         raise ValueError("the record holds something the engine did not write")
     return again
 
@@ -82,9 +91,9 @@ def main(argv=None):
         return p
     cmd("open", "by", "need", "relevant-if", "plan").add_argument("--library-ref", default="origin/main")
     cmd("ask", "words", "why").add_argument("--code")
+    sub.choices["ask"].add_argument("--no-code-fits", help="why no problem code fits the need; frees all four questions for words")
     cmd("look", "word", "reason", word=("RELEVANT", "PARTIAL", "NOT_RELEVANT"))
     cmd("close", "effect", "because", effect=EFFECTS)
-    sub.choices["close"].add_argument("--no-code-fits")
     sub.choices["close"].add_argument("--idea", action="append", default=[], help="a card that is not eligible and was of use, as an idea only")
     a = ap.parse_args(argv)
     lib, path = Path(a.library).resolve(), Path(a.record)
@@ -99,11 +108,13 @@ def main(argv=None):
     with engine(lib, rec["library_sha"]) as (L, texts):
         if a.cmd == "open":
             rec["trail"] = L.open_trail(a.need, a.relevant_if, a.by)
-            rec["opening_sha256"] = L.opening_sha256(rec["trail"])
+            rec["opening_sha256"] = opening_sha256(rec)
             print("open: %d cards, %d eligible" % (len(texts), len(L.ELIGIBLE_IDS)))
         else:
             rec["trail"] = trail = replay(L, rec)
         if a.cmd == "ask":
+            if a.no_code_fits:
+                L.no_code_fits(trail, a.no_code_fits)
             card = L.ask(trail, "code" if a.code else "words", a.words, a.code, a.why)
             left = L.MAX_ASKS - len(trail["steps"])
             print("card: %s (questions left: %d)" % (card, left))
@@ -112,8 +123,6 @@ def main(argv=None):
         elif a.cmd == "look":
             L.look(trail, a.word, a.reason)
         elif a.cmd == "close":
-            if a.no_code_fits:
-                L.no_code_fits(trail, a.no_code_fits)
             receipt = L.trail_receipt(trail)  # refuses a trail that is neither relevant nor finished
             found = receipt["decision"] == "FOUND"
             if a.effect != "NO_HELP" and not any(s["look"] in ("RELEVANT", "PARTIAL") for s in trail["steps"]):

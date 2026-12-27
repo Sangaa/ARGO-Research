@@ -98,7 +98,24 @@ class EngineInUse(unittest.TestCase):
         d = self.data()
         d["trail"]["need"] = "another need"
         self.rec.write_text(json.dumps(d))
-        self.refused("did not write", "look", "--word", "RELEVANT", "--reason", "x")
+        self.refused("opening was changed", "look", "--word", "RELEVANT", "--reason", "x")
+
+    def test_a_plan_rewritten_after_a_card_was_seen_is_refused(self):
+        self.start()
+        self.ask()
+        d = self.data()
+        d["plan_before"] = "repair it, as the card says"
+        self.rec.write_text(json.dumps(d))
+        self.refused("opening was changed", "look", "--word", "RELEVANT", "--reason", "x")
+
+    def test_four_word_questions_when_no_code_fits(self):
+        self.start()
+        for words in ("violet anchor", "anchor drift", "violet drift"):
+            self.assertIn("card: None", self.ask(words))
+        self.refused("must take the other route", "ask", "--words", "violet anchor drift", "--why", "last")
+        self.assertIn("questions left: 0", self.ask("violet anchor drift", "--no-code-fits", "no code speaks of anchors"))
+        self.run_it("close", "--effect", "NO_HELP", "--because", "nothing on it")
+        self.assertEqual((self.data()["decision"], self.data()["trail"]["no_code"]), ("NO_EXPERIENCE", "no code speaks of anchors"))
 
     def test_a_line_added_to_the_trail_by_hand_is_refused(self):
         self.start()
