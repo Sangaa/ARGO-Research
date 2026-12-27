@@ -1,0 +1,18 @@
+== 1. control: lay works, open, then close --stopped
+$ open --use $TMP/use.json --seat HERMUZ --work probe --need probe need --relevant-if never --plan probe --library /home/claude/argo-library
+opened
+$ close --use $TMP/use.json --library /home/claude/argo-library --changed nothing --without nothing --stopped probe control
+}
+== 2. the engine cannot be laid (one byte added to the pinned rule file)
+$ open --use $TMP/use.json --seat HERMUZ --work probe --need probe need --relevant-if never --plan probe --library /home/claude/argo-library
+opened
+$ ask --use $TMP/use.json --library /home/claude/argo-library --question probe question --code  --word probe --why probe
+ValueError: eligibility rule file hermuz-e9-eligibility-rule/pool_v3.py is 79bb825c, pinned b3a61ff9
+$ close --use $TMP/use.json --library /home/claude/argo-library --changed nothing --without nothing --stopped engine cannot be laid
+ValueError: eligibility rule file hermuz-e9-eligibility-rule/pool_v3.py is 79bb825c, pinned b3a61ff9
+== 3. restored: the same use closes
+$ close --use $TMP/use.json --library /home/claude/argo-library --changed nothing --without nothing --stopped engine cannot be laid
+}
+== 4. wrong library path
+$ replay --use engine-use/uses/2026-12-27__hermuz-triage-check.json --library /nonexistent
+FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/nonexistent')
