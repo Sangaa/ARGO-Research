@@ -1,0 +1,14 @@
+python 3.13.18 | use.py blob baadc6ccdb75418b1087666ddeb1b71fd95a7d6b | suite blob 7950a2ba583869184dbbbb43d64bf2449f7e5a9a
+CONTROL exit 0 ['Ran 11 tests in 8.404s'] []
+exit 1 | a record opened twice | FAIL ['test_a_record_is_not_opened_twice'] | ERROR []
+exit 1 | a closed record | FAIL ['test_a_relevant_card_closes_the_record'] | ERROR []
+exit 1 | an empty plan | FAIL ['test_the_plan_is_written_before_the_first_question'] | ERROR []
+exit 1 | a card that differs on replay | FAIL ['test_a_card_edited_into_the_record_is_refused'] | ERROR []
+exit 1 | a trail that differs on replay | FAIL ['test_a_line_added_to_the_trail_by_hand_is_refused'] | ERROR []
+exit 1 | an opening that differs | FAIL ['test_a_need_rewritten_after_opening_is_refused', 'test_a_plan_rewritten_after_a_card_was_seen_is_refused'] | ERROR []
+exit 1 | the plan inside the fingerprint | FAIL ['test_a_plan_rewritten_after_a_card_was_seen_is_refused'] | ERROR []
+exit 1 | no_code replayed before the questions | FAIL [] | ERROR ['test_four_word_questions_when_no_code_fits'] ValueError: the last question must take the other route (code); if no code fits the need, say why with no_code_fits
+exit 1 | an idea that is eligible or unknown | FAIL ['test_an_eligible_or_unknown_card_is_not_an_idea'] | ERROR []
+exit 1 | an effect with no card behind it | FAIL ['test_no_help_from_the_cards_cannot_be_called_a_change'] | ERROR []
+exit 1 | the pinned Library commit | FAIL ['test_the_record_stays_on_the_library_it_was_opened_on'] | ERROR []
+RESULT=ALL_RED_CONTROL_GREEN

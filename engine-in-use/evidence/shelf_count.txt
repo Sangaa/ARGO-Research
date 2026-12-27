@@ -1,0 +1,25 @@
+python 3.13.18 | library cc63a5439a63741d84f37fa6db9e6322d99a88d0
+cards 296 | tiers {'T0': 6, 'T1': 263, 'T2': 27}
+codes in use 40 | with no T2 card 22
+#branch-freshness
+#destructive-change
+#event-study
+#evidence-class
+#github-api
+#identifiability
+#index-freshness
+#information-value
+#observational-equivalence
+#ownership-claim
+#prior-art
+#publication-rights
+#receipt-vs-effect
+#sampling-frame
+#scale-phase
+#scheduled-task
+#scheduling-buffer
+#schema-contract
+#session-identity
+#source-verification
+#time-date
+#transition-barrier
