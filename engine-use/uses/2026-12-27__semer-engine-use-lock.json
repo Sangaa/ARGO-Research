@@ -1,0 +1,46 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Decide ARGO's question: should engine-use get its own Library lock separate from run_e9, and after how many newly confirmed cards should it move",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "Whether a frozen/pinned reference should move on every confirmed change or wait for a batch, and what keeps old records reproducible",
+  "relevant_if": "the card says when to move a pinned reference (per change vs batch) or how to keep past results reproducible after the pin moves",
+  "by": "SEMER",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "when to move a pinned lock",
+    "code": null,
+    "why": "the decision is exactly when the engine-use lock should move",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "frozen reference blocks new evidence",
+    "code": null,
+    "why": "the risk is that a frozen lock hides cards confirmed after it",
+    "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+    "look": "RELEVANT",
+    "reason": "it says bind a frozen run to the corpus revision it was made on and re-run it only there: that is the condition that lets the engine-use lock move without breaking past records"
+   }
+  ]
+ },
+ "changed": "added a condition to the ruling: a use record replays only on its own library_sha, and use_engine.py must refuse to ask/look/close an open record whose library_sha differs from the current lock",
+ "without": "I would have answered with the count alone (move on every confirmed card) and left open records exposed to a silent lock change mid-use",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+ "ideas_not_eligible": [
+  "a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221",
+  "lock-name-is-not-storage-object-identity-20261216",
+  "a-rule-that-swings-between-false-alarm-and-false-pass-is-removed-not-patched-again-20261221",
+  "a-verdict-carries-the-conditions-that-produced-it-20261218",
+  "a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222",
+  "a-clean-population-census-does-not-bound-a-new-rule-20261221",
+  "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+  "target-directed-measurement-selection-20261129-r02"
+ ]
+}
