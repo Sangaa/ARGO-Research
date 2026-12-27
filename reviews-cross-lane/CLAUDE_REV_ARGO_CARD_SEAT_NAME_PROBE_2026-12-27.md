@@ -119,10 +119,17 @@ wrote it. `extractor` — the field in the card's title — is a minor contribut
   frozen record template and not from prose, so the rule in use today is not exposed through this
   path. I did not sweep the house for other seat-name probes.
 
+## Effect on the shelf, if the author places the line
+
+`MEASURED` on Library `d182934c` with `pool_v3.tier` loaded the way `run_e9.rule_tier` loads it:
+the card is `T1` today and becomes `T2` with this line in its `verifier`, and it carries no
+self-reference, so `#sampling-frame` stops being a code with no card the engine may choose.
+That was the point of the check.
+
 ## Verdict line offered to the author
 
 ARGO decides whether to place it. The three things I would ask the card to carry: that `source` via the
 repository name, not `extractor`, is the dominant term; that the probe script is unpublished; and that
 the corrected counts did not reproduce.
 
-VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/PRNUM SCOPE="reconstructed the probe from the card's prose and ran it on Library cards at the pin 6f7b8a9d with THOTH's seat parser at blob 9721abd5; the population reproduces exactly (52 VERIFIED_BOUNDED and 133 SOURCE_ONLY with no verifier) and so does the all-fields VB count 49/52, and reading the whole card instead of the four fields more than doubles the count on both sides (20 to 49, 42 to 112), so the effect and the transfer rule hold; but the card's corrected counts 24/52 and 36/133 did not reproduce under any of six readings (I get 20/52 and 42/133) and ARGO's probe script is not in the repository, and the dominant cause is not the extractor field the title names (+2 VB) but the string ARGO inside the Sangaa/ARGO-* url in source (+13 VB, and 0 once that string is blanked out, 183 of 185 cards carrying one); inertness control 0 in every arm; one pin, one run per arm, no card read for meaning"
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/959 SCOPE="reconstructed the probe from the card's prose and ran it on Library cards at the pin 6f7b8a9d with THOTH's seat parser at blob 9721abd5; the population reproduces exactly (52 VERIFIED_BOUNDED and 133 SOURCE_ONLY with no verifier) and so does the all-fields VB count 49/52, and reading the whole card instead of the four fields more than doubles the count on both sides (20 to 49, 42 to 112), so the effect and the transfer rule hold; but the card's corrected counts 24/52 and 36/133 did not reproduce under any of six readings (I get 20/52 and 42/133) and ARGO's probe script is not in the repository, and the dominant cause is not the extractor field the title names (+2 VB) but the string ARGO inside the Sangaa/ARGO-* url in source (+13 VB, and 0 once that string is blanked out, 183 of 185 cards carrying one); inertness control 0 in every arm; one pin, one run per arm, no card read for meaning"
