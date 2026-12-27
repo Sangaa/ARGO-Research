@@ -1,0 +1,200 @@
+"""Reproduction for CLAUDE_REVIEW_HERMUZ_RETRIEVAL_TRACE_CODE_WINDOW_2026-12-27.md.
+
+Answers Codex P1 on ARGO-Research #921 (review comment 5064075555): the review stated six
+MEASURED claims with method and source SHAs but without actual stdout or the environment,
+which AGENTS.md D requires. This script is that evidence, and it is executable.
+
+    python3 -I reviews-cross-lane/claude_trace_code_window_probe_20261227.py \
+        --research . --library <ARGO-Library checkout WITH history, not depth 1>
+
+It prints every command it runs and every command's real stdout and exit status, then a
+PASS/FAIL line per frozen expectation. Expectations are written below, before any run.
+
+The patched copy of the tool is written BESIDE the original inside hermuz-retrieval-trace/
+and removed in a finally block -- not into a temp directory, because a tool run from a temp
+directory can pick up a different family than the one under test. The script first asserts
+that trace.py imports nothing local, which is what makes a sibling copy equivalent here.
+
+SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 04:13
+Africa/Cairo), SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed).
+"""
+import argparse, ast, json, platform, subprocess, sys, copy
+from pathlib import Path
+
+TOOL = "hermuz-retrieval-trace/trace.py"
+SUITE = "tests/test_hermuz_retrieval_trace.py"
+R5 = "experience-r05-e9/attempt5/retrieval/task1/receipt.json"
+R4 = "experience-r05-e9/attempt4/retrieval/task1/receipt.json"
+PUBLISHED = [("experience-r05-e9/attempt2/retrieval/receipt.json", "attempt2"),
+             ("experience-r05-e9/attempt3/retrieval/receipt.json", "attempt3"),
+             ("experience-r05-e9/attempt4/retrieval/task1/receipt.json", "attempt4_task1"),
+             ("experience-r05-e9/attempt4/retrieval/task2/receipt.json", "attempt4_task2"),
+             ("experience-r05-e9/attempt4/retrieval/task3/receipt.json", "attempt4_task3"),
+             ("experience-r05-e9/attempt5/retrieval/task1/receipt.json", "attempt5_task1")]
+
+# The repair under measurement. It is NOT applied to the tool on main; HERMUZ owns that.
+PATCH_FROM = '''            if s["code"] is None:
+                order = [c["id"] for _, c, _ in full[:len(s["window"])]]
+                if order != [r["id"] for r in s["window"]]:
+                    raise Refused("ORDER_PARITY step %d" % n)
+'''
+PATCH_TO = PATCH_FROM + '''            else:
+                # a code question draws from a set this tool cannot see, so the window may be a
+                # subset -- but it must still be a SUBSEQUENCE of the full ranking, in order.
+                ranked = [c["id"] for _, c, _ in full]
+                pos = [ranked.index(r["id"]) for r in s["window"] if r["id"] in ranked]
+                if pos != sorted(pos):
+                    raise Refused("CODE_WINDOW_RANK step %d (code window out of rank order)" % n)
+'''
+
+EXPECTED = {
+    "E1 unpatched, true attempt-5 receipt": "exit 0, byte-identical to published/attempt5_task1.txt",
+    "E2 unpatched, code window reordered": "exit 0, RESULT=TRACED (the defect)",
+    "E3 unpatched, top row dropped from code window": "exit 0, RESULT=TRACED (the bounded case)",
+    "E4 unpatched, same reorder on a receipt with NO code": "exit 3, REFUSED ORDER_PARITY (the control)",
+    "E5 patched, code window reordered": "exit 3, REFUSED CODE_WINDOW_RANK",
+    "E6 patched, top row dropped": "exit 0, RESULT=TRACED (not closable without the CODES map)",
+    "E7 patched, all six published traces": "exit 0 and zero diff on every one",
+    "E8 patched, the tool's own suite": "7 passed",
+}
+
+results = {}
+
+
+def run(label, argv, cwd):
+    print("\n$ " + " ".join(str(a) for a in argv))
+    p = subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, text=True)
+    body = (p.stdout or "") + (p.stderr or "")
+    print(body.rstrip())
+    print("exit=%d" % p.returncode)
+    return p.returncode, body
+
+
+def forge(research, out_dir):
+    """Edit ONLY ask_look, which no digest in the receipt covers. Fingerprints stay valid."""
+    base = json.loads((research / R5).read_text())
+
+    f1 = copy.deepcopy(base)
+    w = f1["ask_look"]["searched"][0]["considered"]
+    print("true code-window order: %s" % [(r["id"][:44], r["score"]) for r in w])
+    w.insert(0, w.pop(1))
+    f1["ask_look"]["trail"]["steps"][0]["card"] = w[0]["id"]
+    print("F1 forged order:       %s" % [(r["id"][:44], r["score"]) for r in w])
+    (out_dir / "F1_reordered_code_window.json").write_text(json.dumps(f1, ensure_ascii=False))
+
+    f2 = copy.deepcopy(base)
+    w2 = f2["ask_look"]["searched"][0]["considered"]
+    hidden = w2.pop(0)
+    f2["ask_look"]["trail"]["steps"][0]["card"] = w2[0]["id"]
+    print("F2 hides:              %s score %s" % (hidden["id"], hidden["score"]))
+    (out_dir / "F2_dropped_top_row.json").write_text(json.dumps(f2, ensure_ascii=False))
+
+    c1 = json.loads((research / R4).read_text())
+    assert c1.get("ask_look") is None, "the control receipt must have no ask_look (no code on its step)"
+    wc = (c1.get("selection") or {}).get("considered") or c1["results"]
+    wc.insert(0, wc.pop(1))
+    if c1.get("selection"):
+        c1["selection"]["selected_id"] = wc[0]["id"]
+    (out_dir / "C1_reorder_nocode.json").write_text(json.dumps(c1, ensure_ascii=False))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--research", default=".")
+    ap.add_argument("--library", required=True)
+    a = ap.parse_args()
+    research, library = Path(a.research).resolve(), Path(a.library).resolve()
+    forged = research / "reviews-cross-lane" / "_probe_forged_20261227"
+    patched = research / "hermuz-retrieval-trace" / "_probe_patched_trace_20261227.py"
+
+    print("=" * 78)
+    print("ENVIRONMENT")
+    print("  python      : %s" % sys.version.replace("\n", " "))
+    print("  platform    : %s" % platform.platform())
+    print("  research    : %s" % research)
+    print("  research HEAD: %s" % run("head", ["git", "-C", research, "rev-parse", "HEAD"], research)[1].strip())
+    print("  tool blob   : %s" % run("blob", ["git", "-C", research, "rev-parse", "HEAD:" + TOOL], research)[1].strip())
+    print("  library     : %s" % library)
+    print("  library HEAD: %s" % run("libhead", ["git", "-C", library, "rev-parse", "HEAD"], library)[1].strip())
+    print("  library shallow: %s" % run("shallow", ["git", "-C", library, "rev-parse", "--is-shallow-repository"], library)[1].strip())
+    print("\nFROZEN EXPECTATIONS (written before any run):")
+    for k, v in EXPECTED.items():
+        print("  %-52s %s" % (k, v))
+
+    src = (research / TOOL).read_text()
+    local = [n for n in ast.walk(ast.parse(src))
+             if isinstance(n, (ast.Import, ast.ImportFrom))
+             and any((getattr(n, "module", None) or getattr(al, "name", "")).split(".")[0]
+                     not in sys.stdlib_module_names for al in getattr(n, "names", []))]
+    assert not local, "trace.py imports something non-stdlib; a sibling copy is not equivalent"
+    print("\ntrace.py imports: stdlib only, so a copy beside it runs the same family.")
+
+    forged.mkdir(parents=True, exist_ok=True)
+    try:
+        print("\n" + "=" * 78 + "\nBUILDING THE FORGERIES (ask_look only; no digest covers it)")
+        forge(research, forged)
+
+        print("\n" + "=" * 78 + "\nUNPATCHED TOOL  (blob as committed on main)")
+        c, o = run("E1", [sys.executable, "-I", "-B", TOOL, "--receipt", R5, "--library", library], research)
+        pub = (research / "hermuz-retrieval-trace/published/attempt5_task1.txt").read_text()
+        results["E1 unpatched, true attempt-5 receipt"] = (c == 0 and o == pub)
+
+        c, o = run("E2", [sys.executable, "-I", "-B", TOOL, "--receipt", forged / "F1_reordered_code_window.json",
+                          "--library", library], research)
+        results["E2 unpatched, code window reordered"] = (c == 0 and "RESULT=TRACED" in o)
+
+        c, o = run("E3", [sys.executable, "-I", "-B", TOOL, "--receipt", forged / "F2_dropped_top_row.json",
+                          "--library", library], research)
+        results["E3 unpatched, top row dropped from code window"] = (c == 0 and "RESULT=TRACED" in o)
+
+        c, o = run("E4", [sys.executable, "-I", "-B", TOOL, "--receipt", forged / "C1_reorder_nocode.json",
+                          "--library", library], research)
+        results["E4 unpatched, same reorder on a receipt with NO code"] = (c == 3 and "ORDER_PARITY" in o)
+
+        print("\n" + "=" * 78 + "\nCANDIDATE REPAIR, written beside the tool (removed at the end)")
+        assert not patched.exists(), "%s already exists; refusing to overwrite" % patched
+        assert src.count(PATCH_FROM) == 1, "the gated order check is not where the patch expects it"
+        patched.write_text(src.replace(PATCH_FROM, PATCH_TO))
+        rel = TOOL.rsplit("/", 1)[0] + "/" + patched.name
+        print("patched copy: %s" % rel)
+
+        c, o = run("E5", [sys.executable, "-I", "-B", rel, "--receipt", forged / "F1_reordered_code_window.json",
+                          "--library", library], research)
+        results["E5 patched, code window reordered"] = (c == 3 and "CODE_WINDOW_RANK" in o)
+
+        c, o = run("E6", [sys.executable, "-I", "-B", rel, "--receipt", forged / "F2_dropped_top_row.json",
+                          "--library", library], research)
+        results["E6 patched, top row dropped"] = (c == 0 and "RESULT=TRACED" in o)
+
+        ok = True
+        for receipt, name in PUBLISHED:
+            c, o = run(name, [sys.executable, "-I", "-B", rel, "--receipt", receipt, "--library", library], research)
+            same = o == (research / ("hermuz-retrieval-trace/published/%s.txt" % name)).read_text()
+            print("   vs published/%s.txt : %s" % (name, "ZERO DIFF" if same else "**DIFF**"))
+            ok = ok and c == 0 and same
+        results["E7 patched, all six published traces"] = ok
+
+        print("\n" + "=" * 78 + "\nTHE TOOL'S OWN SUITE, with the patched copy present")
+        c, o = run("E8", [sys.executable, "-I", "-m", "pytest", "-q", SUITE], research)
+        results["E8 patched, the tool's own suite"] = (c == 0 and "7 passed" in o)
+    finally:
+        if patched.exists():
+            patched.unlink()
+        for f in forged.glob("*.json"):
+            f.unlink()
+        if forged.exists():
+            forged.rmdir()
+        print("\ncleaned up: patched copy and forged receipts removed")
+
+    print("\n" + "=" * 78 + "\nRESULT PER FROZEN EXPECTATION")
+    bad = 0
+    for k, v in EXPECTED.items():
+        got = results.get(k)
+        print("  %-52s %s" % (k, "PASS" if got else ("FAIL" if got is False else "NOT RUN")))
+        bad += 0 if got else 1
+    print("\nPROBE=%s" % ("PASS" if bad == 0 else "FAIL(%d)" % bad))
+    return 0 if bad == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
