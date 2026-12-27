@@ -40,7 +40,7 @@ class Use(unittest.TestCase):
         self.m, self.tmp = load(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.file = Path(self.tmp.name) / "u.json"
-        self.m.LOCKS = [("lock", "ids", "v1")]
+        self.m.LOCKS = [("older", "older ids", "v1"), ("lock", "ids", "v1")]  # two, so the first and the current one differ (MAAT, Research #955 8124405010)
         self.blobs, self.laid, self.cannot_lay = {"a.py": "1"}, [], None
         test = self
         class Runner:
@@ -229,8 +229,19 @@ class Use(unittest.TestCase):
             for blank in (None,) if k == "library" else (None, " "):
                 with self.subTest(k, blank=blank):
                     with self.assertRaises(SystemExit) as e: self.open(**{k: blank})
-                    self.assertNotIn(e.exception.code, (0, None))
+                    if blank is None: self.assertEqual(e.exception.code, 2)  # the argument is asked for
+                    else: self.assertEqual(e.exception.code, "REFUSED (nothing was written): " + {"seat": "by", "relevant-if": "relevant_if"}.get(k, k))  # by its own check, not by another refusal
                     self.assertFalse(self.file.exists())
+    def test_pool_that_cannot_read_a_library_refuses_and_says_why(self):  # each of its two reads on its own (MAAT, Research #955 8124405010)
+        for broken in ("lock", "asked"):
+            for error in (ValueError("shallow"), OSError("no such library"), SystemExit("blob mismatch")):
+                with self.subTest(broken, error=repr(error)):
+                    def pool(rule, library, commit):
+                        if commit == broken: raise error
+                        return {"near"}, "ids"
+                    self.m.pool = pool
+                    with self.assertRaises(SystemExit) as e: self.go("pool", "--library", ".", "--at", "asked")
+                    self.assertRegex(str(e.exception.code), r"^REFUSED \(nothing was written\).*" + str(error))
 
 if __name__ == "__main__":
     unittest.main()
