@@ -19,3 +19,7 @@ PROBE=PASS
 # per-part mutants of the repaired guard (removed after)
 drop 'window[:len(matched)] != matched'  -> score-0 row above a matched row TRACES exit 0 (validator red)
 drop 'unmatched != sorted(unmatched)'    -> tail out of id order TRACES exit 0 (validator red)
+
+# second follow-up (Codex P2 on #926): a repeated score-0 id in the tail traced on head 5055603f
+repaired: tail must be sorted(set(...)); validator 8 OK; six published ZERO_DIFF; forgery probe PASS
+mutant 'sorted(set(unmatched))' -> 'sorted(unmatched)': score-0 row repeated TRACES exit 0 (validator red)

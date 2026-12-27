@@ -205,10 +205,12 @@ class Fixture(unittest.TestCase):
         self.assertGreaterEqual(seen, 7, "the published receipts were not found")
 
     def test_code_window_tail_out_of_shape_is_refused(self):
-        # the score-0 tail must stay after the matched rows and in id order; both breaks are CODE_WINDOW_RANK
+        # the score-0 tail must stay after the matched rows, in id order, each id once; every break is CODE_WINDOW_RANK
         tool = load(self.source)
         for name, edit in (("tail out of id order", lambda w: w.__setitem__(slice(3, 5), [w[4], w[3]])),
-                           ("score-0 row above a matched row", lambda w: w.insert(1, w.pop(3)))):
+                           ("score-0 row above a matched row", lambda w: w.insert(1, w.pop(3))),
+                           # the engine builds the tail from a set of ids, so a repeated id is not its window (Codex on #926)
+                           ("score-0 row repeated", lambda w: w.__setitem__(4, copy.deepcopy(w[3])))):
             x = copy.deepcopy(self.codeq); w = x["ask_look"]["searched"][0]["considered"]; edit(w)
             # the selected card follows the edit (w[0] is not eligible), so SELECTION_PARITY cannot catch it instead
             x["ask_look"]["trail"]["steps"][0]["card"] = w[1]["id"]
