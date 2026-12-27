@@ -1,0 +1,71 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Before writing a Library card for THOTH's lesson of 2026-12-26 (E9 attempt 5): after the task 1 trail was closed, THOTH ran the live ask command once more on a separate file to check that the lock refuses. The house rule is to search for an existing card first so no duplicate is written.",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "Is there already a card on this mechanism: inside a frozen or pre-registered procedure, an extra 'just checking' run of the real tool is itself a run outside the plan, and the check should be done on a copy or not at all?",
+  "relevant_if": "It says that an unplanned extra run of the real tool during a frozen procedure counts against the procedure, or how to check a lock or a guard without running the live process (for example on a copy).",
+  "by": "THOTH",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "unplanned extra run during frozen procedure",
+    "code": null,
+    "why": "Mechanism words for the lesson, not a card title. No code in the vocabulary names a pre-registered procedure, so words alone first.",
+    "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+    "look": "PARTIAL",
+    "reason": "Close neighbour, and THOTH's own card: it says a frozen query must be re-run only on the frozen corpus. That touches 'check on a copy' but not the mechanism asked: an extra unplanned run of the live tool inside the procedure counting against it."
+   },
+   {
+    "route": "code",
+    "question": "same operation run twice by mistake",
+    "code": "#idempotency",
+    "why": "Second angle: the stray run was a second invocation of the same operation; the vocabulary's idempotency code is about the same operation twice.",
+    "card": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218",
+    "look": "NOT_RELEVANT",
+    "reason": "About layered guards turning duplicates into stuck tasks under recovery; nothing on an extra unplanned run inside a frozen procedure or on checking a lock away from the live process."
+   },
+   {
+    "route": "words",
+    "question": "verify on a copy not live",
+    "code": null,
+    "why": "Third angle, the correction side of the lesson: the check should have run on a copy, not with the live tool on the live trail.",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "protocol deviation by the experimenter",
+    "code": "#causal-design",
+    "why": "Last angle: the stray run is a deviation from a frozen protocol by the person running it; causal-design covers controls and confounds of a designed run.",
+    "card": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "About a test arm that bundles several checks behind one verdict; nothing on an unplanned extra run inside a frozen procedure."
+   }
+  ]
+ },
+ "changed": "No duplicate found, so THOTH writes the new card. One neighbour surfaced (the PARTIAL card on re-running a frozen query only on the frozen corpus); the new card will cite it and state the difference: that card is about where a re-run happens, this lesson is about a run that was never part of the plan.",
+ "without": "THOTH would have searched by hand with search.py and find_by_code, most likely reached the same 'no duplicate' conclusion, and probably not cited that neighbour card.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+  "a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222",
+  "a-rate-needs-a-denominator-someone-actually-read-20261221",
+  "valid-log-chain-does-not-prove-logical-operation-uniqueness-20261216",
+  "engine-crash-between-claim-and-prepare-wedges-the-task-20261218",
+  "lock-name-is-not-storage-object-identity-20261216",
+  "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221",
+  "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221",
+  "keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222",
+  "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+  "resolve-live-source-path-before-reading-20261128",
+  "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222",
+  "a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222",
+  "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+  "a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222"
+ ]
+}
