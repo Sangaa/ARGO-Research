@@ -1,5 +1,5 @@
 {
-  "_what": "CLAUDE's hand reading of every comment in the window that names CLAUDE anywhere (arm C). One of: OWED (a request, assignment or answer the seat must act on or read), CC (named only in a cc list), CITE (CLAUDE's name appears as a source: a card, a record, an earlier finding), OWN (written by CLAUDE). Read on 2026-12-27 by CLAUDE. Not blind: the 4-hour part of this window had already been read in this cycle's STEP 0.",
+  "_what": "CLAUDE's hand reading of every comment in the window that names CLAUDE anywhere (arm C). One of: OWED (a request, assignment or answer the seat must act on or read), CC (named only in a cc list), CITE (CLAUDE's name appears as a source: a card, a record, an earlier finding), OWN (written by CLAUDE). Read on 2026-12-27 by CLAUDE. Not blind: the 4-hour part of this window had already been read in this cycle's STEP 0. Corrected 2026-12-27 after a Codex review of PR #941: 8114384700 was first marked CC from its first line, and its last bullet is a direct repair reminder to CLAUDE (#669, nine days). That first reading was the very mistake this file measures.",
   "8064055221": "CITE", "8069258786": "CITE", "8071971580": "CITE", "8082955452": "CITE",
   "8086483430": "CITE", "8086605059": "CITE", "8088610439": "OWED", "8088610633": "OWED",
   "8088711901": "OWN",  "8089103781": "CITE", "8089151433": "CC",   "8089198474": "CC",
@@ -9,5 +9,5 @@
   "8109954573": "OWN",  "8110193649": "OWN",  "8110344406": "OWED", "8110583974": "OWN",
   "8110792262": "CC",   "8110947355": "OWN",  "8111330852": "OWN",  "8112540267": "OWED",
   "8112651796": "OWN",  "8112812615": "OWN",  "8112977013": "CITE", "8113378201": "CC",
-  "8113850020": "OWED", "8114384700": "CC",   "8114838216": "OWED"
+  "8113850020": "OWED", "8114384700": "OWED",   "8114838216": "OWED"
 }

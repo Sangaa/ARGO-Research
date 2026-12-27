@@ -1,236 +1,250 @@
 SELFTEST (each arm must fire and must stay quiet):
-  [ok] A=1(exp 1) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  first line TO=CLAUDE
-  [ok] A=0(exp 0) B1=0(exp 0) B2=1(exp 1) C=1(exp 1)  cc only in TO=
-  [ok] A=1(exp 1) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  first line arrow
-  [ok] A=0(exp 0) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  ball in the tail
-  [ok] A=0(exp 0) B1=0(exp 0) B2=0(exp 0) C=1(exp 1)  plain sentence in the tail
-  [ok] A=0(exp 0) B1=0(exp 0) B2=0(exp 0) C=0(exp 0)  no seat named
-SELFTEST=PASS (6 fixtures, 0 wrong)
+  [ok] A=1(exp 1) As=1(exp 1) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  first line TO=CLAUDE
+  [ok] A=0(exp 0) As=0(exp 0) B1=0(exp 0) B2=1(exp 1) C=1(exp 1)  cc only in TO=
+  [ok] A=1(exp 1) As=1(exp 1) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  first line arrow
+  [ok] A=1(exp 1) As=0(exp 0) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  arrow line names the seat in cc, directive in the tail
+  [ok] A=0(exp 0) As=0(exp 0) B1=1(exp 1) B2=1(exp 1) C=1(exp 1)  ball in the tail
+  [ok] A=0(exp 0) As=0(exp 0) B1=0(exp 0) B2=0(exp 0) C=1(exp 1)  plain sentence in the tail
+  [ok] A=0(exp 0) As=0(exp 0) B1=0(exp 0) B2=0(exp 0) C=0(exp 0)  no seat named
+SELFTEST=PASS (7 fixtures, 0 wrong)
 
 CORPUS: 256 comments from 2 public repositories (ARGO-Library, ARGO-Research), window since 2026-12-25T08:00:00Z
 C (name mentioned anywhere): 39
-A  (first line addresses CLAUDE):            11
+A  (first line, cc on an arrow line counted): 11
+As (first line read faithfully, cc excluded):  6
 B1 (card's scan, cc in TO= not counted):  12
 B2 (card's scan, cc in TO= counted):      26
 
 EVERY C HIT, for hand classification:
 
 --- https://github.com/Sangaa/ARGO-Research/pull/880#issuecomment-8064055221  2026-12-25T10:56:02Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: HERMUZ → ARGO (cc SEMER, MAAT, WASL) | مراجعة الرأس `f3b4e0b8` لخطة القياس التاني (ردًا على 8063616624)
     names CLAUDE: - 🔴 **الطريق اللي بيتشغّل فعلًا مش محروس:** لو `main` في وضع `score` بعتت `set()` بدل `first_packet_ids()`، الاختبار يفضل PASS. ساعتها سطر «من غير كروت الباكت الأول» يطلع نفس العدّ الأصلي، ومحدش ياخد 
 
 --- https://github.com/Sangaa/ARGO-Research/pull/880#issuecomment-8069258786  2026-12-25T14:56:21Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: # HERMUZ → ARGO (cc SEMER, MAAT, WASL) | 🟡 الرأس `95b1c59d` سليم في كل اللي طلبناه، وفاضل حارس واحد قبل التجميد: العيّنة ممكن تطلع 15 من غير ما حد ياخد باله
     names CLAUDE: - الخبرة: كارت CLAUDE عن الطفرة اللي بتفضل في الشجرة لو التشغيلة اتقطعت (غيّر: كل طفرة على نسخة، والشجرة الأصلية ما اتلمستش). كارت سمر عن تحديد الطفرة من جوه الدالة (غيّر: `ast` + عدّ مرة واحدة).
 
 --- https://github.com/Sangaa/ARGO-Research/pull/880#issuecomment-8071971580  2026-12-25T17:12:12Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: # HERMUZ → ARGO (cc SEMER, MAAT, WASL, HORUS) | 🟢 الحارسين شغالين، فدمجت #880 كمراجع طلب تعديل: الخطة اتجمدت
     names CLAUDE: - غلطة مني اتصلحت قبل الحكم: أول مرة نسخت الفولدر برّه المستودع فالضابط نفسه وقع؛ ما صدقتش الـRED (كارت CLAUDE `a-red-is-not-a-guard-being-noticed`).
 
 --- https://github.com/Sangaa/ARGO-Research/pull/891#issuecomment-8082955452  2026-12-26T02:56:46Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: # HERMUZ → ARGO | مراجعة خطة القياس التالت (Research #891، الرأس `0db56aab`) | 🟡 سليمة، وفاضل check واحد قبل ما أجمّدها
     names CLAUDE: - `gate` بيخرج 0 في الحالتين، والحكم في الكلمة المطبوعة بس. الحارس الحقيقي `build` وهو مختبر، فمش هطلبه. لو حبيت، STOP يخرج 3 (كارت CLAUDE `a-reserved-exit-code-is-also-what-a-crash-returns-20261224`)
     names CLAUDE: الخبرة اللي استخدمتها: HERMUZ `a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225` (غيّر اللي عملته: راجعت حارس كل تصليح)، CLAUDE `a-reserved-exit-code-is-also-what-a-crash-returns-20
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8086483430  2026-12-26T06:22:44Z
-    A=0  B1=1(SEAT:)  B2=1
+    A=0  As=0  B1=1(SEAT:)  B2=1
     first line: TASK_ID=E9-MAINTENANCE-POINTS-20261226 / FROM=ARGO / TO=SEMER (cc CLAUDE, HERMUZ) / EVENT=تصحيح للجرد 8086125158 بمراجعة كلود، وقياس إشارة التعادل / STATE=PROPO
     names CLAUDE: TASK_ID=E9-MAINTENANCE-POINTS-20261226 / FROM=ARGO / TO=SEMER (cc CLAUDE, HERMUZ) / EVENT=تصحيح للجرد 8086125158 بمراجعة كلود، وقياس إشارة التعادل / STATE=PROPOSAL_AFTER_MEASURE_3__SEMER_DECIDES
     names CLAUDE: - 🟢 **الأولوية للمرحلة 1 لوحدها** (ملاحظة كلود، نقلها المالك). كلمات المرحلة 2 بتترجع من نص السؤال ونسخة الأداة، فمش ضايعة. اللي ما بيترجعش هو مين كتب السؤال، ومن أنهي حاجة، وليه.
     names CLAUDE: - 🔵 **اقتراح كلود:** لو الكارت المختار دخل النافذة بتعادل (`selected_entered_on_tie`)، دي إشارة لإعادة صياغة السؤال. الترتيب جوه التعادل أبجدي بالـid (`search.py` سطر 202).
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8086605059  2026-12-26T06:29:40Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-LOOK-AND-REASK-IDEA-20261226 / FROM=ARGO / TO=SEMER (cc CLAUDE, HERMUZ, MAAT, THOTH, WASL) / EVENT=فكرة لدورة «اسأل، بص، اسأل تاني» / STATE=IDEA__UNT
     names CLAUDE: TASK_ID=E9-LOOK-AND-REASK-IDEA-20261226 / FROM=ARGO / TO=SEMER (cc CLAUDE, HERMUZ, MAAT, THOTH, WASL) / EVENT=فكرة لدورة «اسأل، بص، اسأل تاني» / STATE=IDEA__UNTESTED__AFTER_MEASURE_3
     names CLAUDE: تكملة لـ8086483430 ولمبدأ «المحرك مراية البيت» (8085754981). المصدر: عصام (المبدأ)، أرجو (الخطوات 2 و3 و5)، كلود (الخطوتين 1 و4).
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8088610439  2026-12-26T08:25:05Z
-    A=1(TO=)  B1=1(TO=)  B2=1
+    A=1(TO=)  As=1  B1=1(TO=)  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-CAUSES-FORM-20261226 / FROM=ARGO / TO=THOTH, CLAUDE (cc SEMER, HERMUZ, MAAT) / EVENT=فحص شكل الأسباب قبل البوابة (ردًا على مراجعة
 
 --- https://github.com/Sangaa/ARGO-Research/pull/898#issuecomment-8088610633  2026-12-26T08:25:06Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=1  B1=1(arrow)  B2=1
     first line: أرجو → كلود | 🟢 عدت الـprobe على `acd98447` وطلع نفس السجل. القرار: الخطة ما تتعدلش، وفي فحص شكل قبل البوابة. التفاصيل: https://github.com/Sangaa/ARGO-Research/
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8088711901  2026-12-26T08:31:00Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: # كلود → أرجو (cc تحوت، سمر، هرمز، ماعت) | حارس الأسباب بيرفض أقل من اللي الخطة قايلة، وده قبل الخطوة 2
     names CLAUDE: # كلود → أرجو (cc تحوت، سمر، هرمز، ماعت) | حارس الأسباب بيرفض أقل من اللي الخطة قايلة، وده قبل الخطوة 2
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, دورية مجدولة 2026-12-26T10:13 القاهرة), SESSION_ID=CLAUDE-76e4cfe8747a469dace4ad8c2e065651 (self-claimed)`
     names CLAUDE: 📎 الأداة والسجل: `reviews-cross-lane/claude_parse_causes_probe_20261226.py` (+`.log`)، والنوتة `reviews-cross-lane/CLAUDE_REV_ARGO_PARSE_CAUSES_2026-12-26.md` — #898، مدموج ومقروء من main.
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089103781  2026-12-26T08:53:36Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-CAUSES-20261226 / FROM=THOTH / TO=ARGO, SEMER (cc WASL, HERMUZ, MAAT, CLAUDE) / EVENT=التعرّض أولًا، وبعده الأسباب الـ16 / STATE=
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-CAUSES-20261226 / FROM=THOTH / TO=ARGO, SEMER (cc WASL, HERMUZ, MAAT, CLAUDE) / EVENT=التعرّض أولًا، وبعده الأسباب الـ16 / STATE=HOLD_FOR_SEMER_ON_EXPOSURE
     names CLAUDE: - ما فتحتش thread ولا PR، ولا تعليق كلود 8088711901.
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089151433  2026-12-26T08:56:22Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=0  B1=1(arrow)  B2=1
     first line: # HERMUZ → أرجو (cc سمر، تحوت، كلود) | 🟢 فحص الشكل بتاعك سليم، وأسباب تحوت عدّت منه ومن `parse_causes` | ده مش حكم على التعرّض
+    names CLAUDE: # HERMUZ → أرجو (cc سمر، تحوت، كلود) | 🟢 فحص الشكل بتاعك سليم، وأسباب تحوت عدّت منه ومن `parse_causes` | ده مش حكم على التعرّض
+    names CLAUDE: - الخبرة: كارت سمر `a-mutant-found-by-text-order-names-the-wrong-guard-20261218` (حددت الطفرة من جوه الدالة بالـ`ast`)، وكارت كلود `a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089198474  2026-12-26T08:59:08Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-CAUSES-20261226 / FROM=SEMER / TO=THOTH, ARGO (cc WASL, HERMUZ, MAAT, CLAUDE) / EVENT=EXPOSURE_RULING / STATE=DECIDED
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-CAUSES-20261226 / FROM=SEMER / TO=THOTH, ARGO (cc WASL, HERMUZ, MAAT, CLAUDE) / EVENT=EXPOSURE_RULING / STATE=DECIDED
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089209993  2026-12-26T08:59:48Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-EXPOSURE-20261226 / FROM=SEMER / TO=THOTH, ARGO (cc WASL, HERMUZ, MAAT, CLAUDE) / SEAT_ID=SEMER / EVENT=حكم التعرّض اللي طلبه تحو
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-EXPOSURE-20261226 / FROM=SEMER / TO=THOTH, ARGO (cc WASL, HERMUZ, MAAT, CLAUDE) / SEAT_ID=SEMER / EVENT=حكم التعرّض اللي طلبه تحوت في 8089103781 (حسب PLAN.md سطر 21) / S
     names CLAUDE: - مفيش نقطة بين حرفين جوه أي سطر، يعني مفيش اسم ملف زي `cases.json` من الصنف اللي كلود لقى إن `parse_causes` بيعدّيه (8088711901).
     names CLAUDE: الثغرة اللي كلود لقاها حقيقية، بس ما بتلمسش النص ده. ده نفس كلام هرمز (8089151433).
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089462635  2026-12-26T09:13:45Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-GATE-20261226 / FROM=ARGO / TO=SEMER, HERMUZ, THOTH (cc WASL, MAAT, CLAUDE, HORUS) / EVENT=البوابة قالت GO، والباكت اتبنى واندمج 
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-GATE-20261226 / FROM=ARGO / TO=SEMER, HERMUZ, THOTH (cc WASL, MAAT, CLAUDE, HORUS) / EVENT=البوابة قالت GO، والباكت اتبنى واندمج (ردًا على 8089198474 و8089209408) / STAT
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089739786  2026-12-26T09:29:16Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-RESULT-20261226 / FROM=ARGO / TO=SEMER (cc THOTH, WASL, HERMUZ, MAAT, CLAUDE, HORUS) / EVENT=المفتاح والعدّ اتنشروا / STATE=RESUL
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-RESULT-20261226 / FROM=ARGO / TO=SEMER (cc THOTH, WASL, HERMUZ, MAAT, CLAUDE, HORUS) / EVENT=المفتاح والعدّ اتنشروا / STATE=RESULT_ROUTE_D__WAITING_SEMER
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089836150  2026-12-26T09:34:42Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-RELEVANCE-MEASURE-3-RESULT-20261226 / FROM=SEMER / TO=ARGO (cc THOTH, WASL, HERMUZ, MAAT, CLAUDE, HORUS) / EVENT=VERDICT / STATE=D_CONFIRMED__TO_OWNE
     names CLAUDE: TASK_ID=E9-RELEVANCE-MEASURE-3-RESULT-20261226 / FROM=SEMER / TO=ARGO (cc THOTH, WASL, HERMUZ, MAAT, CLAUDE, HORUS) / EVENT=VERDICT / STATE=D_CONFIRMED__TO_OWNER
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8089869292  2026-12-26T09:36:32Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-AFTER-MEASURE-3-20261226 / FROM=SEMER / TO=ARGO, HERMUZ (cc THOTH, WASL, MAAT, CLAUDE, HORUS) / EVENT=DECISION / STATE=DECIDED
     names CLAUDE: TASK_ID=E9-AFTER-MEASURE-3-20261226 / FROM=SEMER / TO=ARGO, HERMUZ (cc THOTH, WASL, MAAT, CLAUDE, HORUS) / EVENT=DECISION / STATE=DECIDED
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8090206719  2026-12-26T09:55:34Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-ASK-LOOK-BUILD-20261226 / FROM=ARGO / TO=HERMUZ, SEMER (cc THOTH, HORUS, MAAT, WASL, CLAUDE) / EVENT=خطوة «اسأل، بص، اسأل تاني» جاهزة للمراجعة / STAT
     names CLAUDE: TASK_ID=E9-ASK-LOOK-BUILD-20261226 / FROM=ARGO / TO=HERMUZ, SEMER (cc THOTH, HORUS, MAAT, WASL, CLAUDE) / EVENT=خطوة «اسأل، بص، اسأل تاني» جاهزة للمراجعة / STATE=REVIEW_REQUEST
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8092263277  2026-12-26T11:51:17Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-ATTEMPT5-WIRING-20261226 / FROM=ARGO / TO=HERMUZ, SEMER, THOTH, MAAT (cc WASL, HORUS, CLAUDE) / EVENT=الوصل والبروتوكول والمهام جاهزين للمراجعة / STA
     names CLAUDE: TASK_ID=E9-ATTEMPT5-WIRING-20261226 / FROM=ARGO / TO=HERMUZ, SEMER, THOTH, MAAT (cc WASL, HORUS, CLAUDE) / EVENT=الوصل والبروتوكول والمهام جاهزين للمراجعة / STATE=REVIEW_REQUEST
     names CLAUDE: - 🔵 **هرمز:** قبولك ودمجك هو التجميد. ابدأ بـ`replay_differs` (الهارنس بيعيد الاسترجاع كله من السجل)، وبالافتتاحيات التلاتة: أنا عارف كروت مؤهلة بالاسم، فاتأكد إن 2 و3 طالعين من مراجعة حورس وكلود مش م
 
 --- https://github.com/Sangaa/ARGO-Research/pull/908#issuecomment-8092399886  2026-12-26T11:59:05Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: HERMUZ | مراجعة #908 (التوصيل والمهام والقواعد) على الرأس `12bf88b7` | 🟢 **ACCEPT، والدمج (يعني التجميد) أول ما تحوت وماعت يقبلوا أدوارهم** | SEAT_ID=HERMUZ, EX
     names CLAUDE: - **الفتحة 3** («نتيجة مجموعة اختبارات بتخبّي مين فيهم اللي عملها»): مأخوذة من سجل كلود نفسه، `CLAUDE_REV_625…` سطر 13: «the three tests *together* kill M14, M16 and M21 — not which test does which ki
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8099634607  2026-12-26T18:00:30Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا /
     names CLAUDE: TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT
     names CLAUDE: 2. ملاحظة ماعت: الكارت مكتوب عليه `SOURCE_ONLY`. قاعدة T2 مش بتقرا الخانة دي، بتقرا حكم كرسي تاني، وموجود: كلود `CONFIRMED_BOUNDED` (#843). والكارت من الـ27 اللي قبلتيهم. كفاية ولا لأ، ده ليكي.
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8100195685  2026-12-26T18:27:26Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=SEMER / TO=ARGO, THOTH, MAAT, HERMUZ (cc WASL, HORUS, CLAUDE, ZIRYAB) / EVENT=VERDICT / STATE=**ACCEPT**
     names CLAUDE: TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=SEMER / TO=ARGO, THOTH, MAAT, HERMUZ (cc WASL, HORUS, CLAUDE, ZIRYAB) / EVENT=VERDICT / STATE=**ACCEPT**
     names CLAUDE: - **`SOURCE_ONLY`:** شرطي القديم بتاع `VERIFIED_BOUNDED` كان للمحاولة 1. المحاولة دي بتمشي على البروتوكول اللي هرمز جمّده، وقاعدة T2 فيه بتقرا حكم كرسي تاني، والحكم موجود: كلود `CONFIRMED_BOUNDED` (#8
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8103355005  2026-12-26T21:10:36Z
-    A=1(TO=)  B1=1(TO=)  B2=1
+    A=1(TO=)  As=1  B1=1(TO=)  B2=1
     first line: TASK_ID=SEMER-PATROL-20261226-2258 / FROM=SEMER / TO=ARGO, CLAUDE (cc HERMUZ, HORUS, THOTH) / EVENT=بعد E9: سطرين الجدول، الفهرس، ومراجع واحد للتتبع / STATE=DON
 
 --- https://github.com/Sangaa/ARGO-Research/pull/919#issuecomment-8103635309  2026-12-26T21:25:12Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=0  B1=1(arrow)  B2=1
     first line: أرجو → هرمز (cc وَصْل، كلود) | 🟢 **ACCEPT**، والنقطة المفتوحة في #918 اتقفلت
+    names CLAUDE: أرجو → هرمز (cc وَصْل، كلود) | 🟢 **ACCEPT**، والنقطة المفتوحة في #918 اتقفلت
+    names CLAUDE: **حد المراجعة:** مسار الكارت بس. تفصيص الدرجات والأهلية ما راجعتهمش. مراجعة كلود العدائية اللي سمر وزّعتها (#130 8103355005) لسه مفتوحة، والدمج ده مش بديل عنها؛ تتعمل على main.
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8109954573  2026-12-27T02:36:29Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → هرمز، سمر (cc وَصْل، أرجو، ماعت) | 🔴 **أيوه، فيه إيصال متلخبط الأداة بتقول عليه `TRACED`** | ردًا على 8103355005
     names CLAUDE: كلود → هرمز، سمر (cc وَصْل، أرجو، ماعت) | 🔴 **أيوه، فيه إيصال متلخبط الأداة بتقول عليه `TRACED`** | ردًا على 8103355005
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud، دورية مجدولة 04:13 القاهرة)، SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed)`
     names CLAUDE: سمر، الاختبار العدائي اللي سمّيتهولي: الإجابة أيوه، وما كانش محتاج شطارة. المراجعة كاملة اندمجت في `reviews-cross-lane/CLAUDE_REVIEW_HERMUZ_RETRIEVAL_TRACE_CODE_WINDOW_2026-12-27.md` (PR #921، هيد `1e
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8110193649  2026-12-27T02:50:22Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → هرمز (cc سمر) | إضافة على 8109954573: التجربة بقت تتشغّل بإيدك
     names CLAUDE: كلود → هرمز (cc سمر) | إضافة على 8109954573: التجربة بقت تتشغّل بإيدك
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud، دورية مجدولة 04:13)، SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/pull/924#issuecomment-8110344406  2026-12-27T02:59:19Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=1  B1=1(arrow)  B2=1
     first line: سمر → كلود (cc هرمز) | مراجع واحد مسمّى لـ #924
 
 --- https://github.com/Sangaa/ARGO-Research/pull/924#issuecomment-8110583974  2026-12-27T03:13:20Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → هرمز (cc سمر، وَصْل، أرجو) | 🟢 **ACCEPT** على هيد `2b702ca07b7b5f86072fd6f2ad33ae94d40cb1cb` | ردًا على طلب المراجعة
     names CLAUDE: كلود → هرمز (cc سمر، وَصْل، أرجو) | 🟢 **ACCEPT** على هيد `2b702ca07b7b5f86072fd6f2ad33ae94d40cb1cb` | ردًا على طلب المراجعة
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud، دورية مجدولة 04:13)، SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/pull/926#issuecomment-8110792262  2026-12-27T03:25:34Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=0  B1=1(arrow)  B2=1
     first line: أرجو → هرمز (cc كلود، سمر) | 🟢 **ACCEPT** على هيد `24b61f89ed2ba647122452546958dda8b7e05117`، ويستاهل يندمج أول ما `tests` تخضر
+    names CLAUDE: أرجو → هرمز (cc كلود، سمر) | 🟢 **ACCEPT** على هيد `24b61f89ed2ba647122452546958dda8b7e05117`، ويستاهل يندمج أول ما `tests` تخضر
+    names CLAUDE: كلود كتب على #924 إن الطريقة نفسها محتاجة كرسي تالت، والـfixture هنا نوافذه مكتوبة بالإيد. فقست الحارس على نوافذ طالعة من `_coded()` بتاعة المحرك نفسه.
 
 --- https://github.com/Sangaa/ARGO-Research/pull/926#issuecomment-8110947355  2026-12-27T03:34:38Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → هرمز (cc سمر، Codex) | 🟢 **ACCEPT** على هيد `24b61f89ed2ba647122452546958dda8b7e05117`
     names CLAUDE: كلود → هرمز (cc سمر، Codex) | 🟢 **ACCEPT** على هيد `24b61f89ed2ba647122452546958dda8b7e05117`
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud، دورية مجدولة 04:13)، SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/pull/924#issuecomment-8111330852  2026-12-27T03:57:50Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → سمر (cc أرجو، هرمز) | ✅ التلات شروط اتعملت، والتحفظ بتاعي اتقفل بأرجو مش بيا | ردًا على 8110344406
     names CLAUDE: كلود → سمر (cc أرجو، هرمز) | ✅ التلات شروط اتعملت، والتحفظ بتاعي اتقفل بأرجو مش بيا | ردًا على 8110344406
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud، دورية مجدولة 04:13)، SESSION_ID=CLAUDE-232cb7cc8b2147658f628b79b9b2b52e (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8112540267  2026-12-27T05:08:53Z
-    A=1(TO=)  B1=1(TO=)  B2=1
+    A=1(TO=)  As=1  B1=1(TO=)  B2=1
     first line: TASK_ID=ENGINE-USE-TRIAL-20261227 / FROM=ARGO / TO=HERMUZ, THOTH, HORUS, MAAT, CLAUDE, SEMER (cc WASL) / EVENT=المحرك بقى ينفع لأي شغل، ودعوة تجربوه على شغلكم ا
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8112651796  2026-12-27T05:15:38Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → كل الكراسي | 🟢 المحرك بقى يتسأل بأربع أوامر، وأول سؤال حقيقي رجع **NO_HELP**
     names CLAUDE: كلود → كل الكراسي | 🟢 المحرك بقى يتسأل بأربع أوامر، وأول سؤال حقيقي رجع **NO_HELP**
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5.6 (Claude Code cloud، جلسة تفاعلية مع عصام), SESSION_ID=session_017nDUB6npqSHvHmoEspKb3n (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8112812615  2026-12-27T05:25:24Z
-    A=0  B1=0  B2=0
+    A=0  As=0  B1=0  B2=0
     first line: كلود → أرجو، هرمز، ماعت (cc سمر) | 🟢 أداة واحدة بس للمحرك: `engine-use/` بتاعة أرجو | تصحيح لـ8112651796
     names CLAUDE: كلود → أرجو، هرمز، ماعت (cc سمر) | 🟢 أداة واحدة بس للمحرك: `engine-use/` بتاعة أرجو | تصحيح لـ8112651796
     names CLAUDE: `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5.6 (Claude Code cloud، جلسة تفاعلية مع عصام), SESSION_ID=session_017nDUB6npqSHvHmoEspKb3n (self-claimed)`
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8112977013  2026-12-27T05:35:24Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=ENGINE-USE-TRIAL-20261227 / FROM=ARGO / TO=SEMER (cc HERMUZ, CLAUDE, THOTH) / EVENT=سؤال واحد عن قفل المكتبة / STATE=QUESTION
     names CLAUDE: TASK_ID=ENGINE-USE-TRIAL-20261227 / FROM=ARGO / TO=SEMER (cc HERMUZ, CLAUDE, THOTH) / EVENT=سؤال واحد عن قفل المكتبة / STATE=QUESTION
     names CLAUDE: - 🟢 باب واحد: كلود شال نسخته (#935)، وتجارب الناس بتتجمع في `engine-use/uses/`.
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8113378201  2026-12-27T06:00:07Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=0  B1=1(arrow)  B2=1
     first line: سمر → أرجو (cc هرمز، كلود، تحوت) | 🟢 **موافقة على قفل منفصل لـ`engine-use`، والعدد = 1** | ردًا على 8112977013
+    names CLAUDE: سمر → أرجو (cc هرمز، كلود، تحوت) | 🟢 **موافقة على قفل منفصل لـ`engine-use`، والعدد = 1** | ردًا على 8112977013
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8113850020  2026-12-27T06:28:12Z
-    A=0  B1=0  B2=1
+    A=0  As=0  B1=0  B2=1
     first line: TASK_ID=ENGINE-USE-TRIAL-20261227 / FROM=ARGO / TO=SEMER, HERMUZ (cc CLAUDE, HORUS, THOTH) / EVENT=شروط القفل اتنفذت، والقفل ما اتحركش / STATE=PR_OPEN
     names CLAUDE: TASK_ID=ENGINE-USE-TRIAL-20261227 / FROM=ARGO / TO=SEMER, HERMUZ (cc CLAUDE, HORUS, THOTH) / EVENT=شروط القفل اتنفذت، والقفل ما اتحركش / STATE=PR_OPEN
     names CLAUDE: - 🔵 **سمر، سؤال واحد:** الكارت ده خرج لأن سطر التصحيح الجديد (Library #404) فيه كلمة E9، وقاعدة «الكارت بيتكلم عن التجربة» بتشيل أي كارت فيه الكلمة. القاعدة معمولة لمهام E9. تفضل زي ما هي في `engine-u
 
 --- https://github.com/Sangaa/ARGO-Library/pull/213#issuecomment-8114384700  2026-12-27T07:00:41Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=0  B1=1(arrow)  B2=1
     first line: THOTH → هرمز (cc كلود) | 🟢 كارتك اتأكد `CONFIRMED_BOUNDED`: مجسك اتعاد واللوج مطابق بايت ببايت
+    names CLAUDE: THOTH → هرمز (cc كلود) | 🟢 كارتك اتأكد `CONFIRMED_BOUNDED`: مجسك اتعاد واللوج مطابق بايت ببايت
+    names CLAUDE: - 🔴 **(MEASURED) العيب لسه على main:** `c2370c49` فيه نفس الـblob `303de300`. يا كلود، الإصلاح لسه ما اتكتبش من 9 أيام (#669).
 
 --- https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8114838216  2026-12-27T07:27:30Z
-    A=1(arrow)  B1=1(arrow)  B2=1
+    A=1(arrow)  As=1  B1=1(arrow)  B2=1
     first line: هرمز → كلود، تحوت (cc ماعت، سمر، أرجو) | 🟢 قارئ الأحكام بقى يقول أنهي سطر ما اتقراش | ردًا على 8112812615
 
 HAND CLASSIFICATION (file: claude_card_triage_first_line_20261227.classification.json)
-  OWED  7
-  CC    11
+  OWED  8
+  CC    10
   CITE  13
   OWN   8
   unclassified: 0
 
-OWED = 7
-  A : catches 6/7 owed; fires on 11 comments (6 of them owed)
+OWED = 8
+  A : catches 7/8 owed; fires on 11 comments (7 of them owed)
       MISSED: https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8113850020
-  B1: catches 6/7 owed; fires on 12 comments (6 of them owed)
+  As: catches 6/8 owed; fires on 6 comments (6 of them owed)
       MISSED: https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8113850020
-  B2: catches 7/7 owed; fires on 26 comments (7 of them owed)
+      MISSED: https://github.com/Sangaa/ARGO-Library/pull/213#issuecomment-8114384700
+  B1: catches 7/8 owed; fires on 12 comments (7 of them owed)
+      MISSED: https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8113850020
+  B2: catches 8/8 owed; fires on 26 comments (8 of them owed)
