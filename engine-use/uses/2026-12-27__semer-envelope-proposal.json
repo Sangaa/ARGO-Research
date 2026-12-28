@@ -1,0 +1,69 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Choosing the house's next productive project: does house experience transfer to a different project and user",
+ "library_sha": "f197f809427c854ba179b9fabc79ffa43f309a08",
+ "trail": {
+  "need": "Has the house learned how experience cards behave when used outside the case they came from, and what makes a transfer claim honest?",
+  "relevant_if": "The card says when a lesson does or does not carry to a new context, or how to test that it carried",
+  "by": "SEMER",
+  "no_code": "No code in the vocabulary names transfer of a lesson to another project or user; closest #claim-scope is about claims, not transfer",
+  "steps": [
+   {
+    "route": "words",
+    "question": "lesson transfer new context",
+    "code": null,
+    "why": "first short question, house way",
+    "card": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "About perturbation class, not transfer of lessons to a new context; matched only on generic words"
+   },
+   {
+    "route": "words",
+    "question": "card applies outside original case",
+    "code": null,
+    "why": "rephrase toward applicability",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "Again perturbation validity; the word 'reaches' matched, not the need"
+   },
+   {
+    "route": "words",
+    "question": "reuse lesson different project",
+    "code": null,
+    "why": "third question: name the new-project case directly",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "read prior record before rederiving",
+    "code": null,
+    "why": "fourth: the closest house habit to reuse",
+    "card": null,
+    "look": null,
+    "reason": null
+   }
+  ]
+ },
+ "changed": "Engine gave nothing relevant in 4 questions; plain search.py surfaced handoff-readback-is-not-behavioral-transfer (SOURCE_ONLY, not eligible) which shaped the success criterion",
+ "without": "I would have defined success as 'cards were cited', which the card says is not transfer",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+  "handoff-readback-is-not-behavioral-transfer-20261128",
+  "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223",
+  "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218",
+  "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+  "a-found-decision-on-an-unnamed-query-is-not-relevance-20261218",
+  "author-owned-closure-through-cross-seat-reuse-20261214",
+  "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+  "a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223",
+  "read-prior-record-before-rederiving-20261128",
+  "container-retrieval-order-prior-art-gate-20261128",
+  "keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222",
+  "the-most-read-byte-is-the-framing-byte-20261223"
+ ]
+}
