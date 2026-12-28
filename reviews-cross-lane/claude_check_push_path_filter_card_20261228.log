@@ -10,6 +10,7 @@ Four rounds of automated (Codex) review, every finding real and fixed in this PR
   P2  2824532b  arm F mixed three revisions; behind_by==0 does not exclude a catch-up merge
   P2  1921bc40  merged filter lists; a refusal leaked a private path; F2 ignored workflow identity
   P2  3722b825  one refusal still leaked; F3 compared against a MOVING main; H2 reimplemented F2
+  P2  a527515e  H1 reimplemented the filter combiner, the same defect as H2's -> both call production now
 Arms G and the pinned heads came from my own later push moving the branch tip under the probe.
 
 === baseline, unmutated ===
@@ -109,4 +110,15 @@ VERDICT=PASS (20 arms, 0 red)
     nothing certified had changed. This data cannot show that, and M19 is what guards the pin.
 M14b/M15b without arms H1 and H2: merging the filters, or dropping F2's identity clause, leaves
     this subject's own arms green. That is why the reviewer's fixtures are arms and not only
-    mutations: on this data those two defects are real but inert.
+    mutations: on this data those two defects are real but inert. H1 and H2 both now call the
+    production functions (matched_f and f2_ok), after the reviewer pointed out that a control
+    which reimplements the rule it guards protects nothing -- it found that twice, once per arm.
+
+=== re-run after the H1 repair (round five) ===
+--- baseline
+VERDICT=PASS (20 arms, 0 red)
+exit=0
+--- M14 the PRODUCTION combiner regressed to one merged list (H1 fires)
+  FAIL  H1 Codex's fixture, through the production combiner: one workflow's exclusion must not cancel another's include  (matched_f says False with the filters kept apart and False with them merged; merging loses the second workflow's match
+VERDICT=FAIL (20 arms, 1 red)
+exit=1

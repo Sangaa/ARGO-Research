@@ -410,16 +410,23 @@ check("G1 a later ordinary push to the same branch, adding only unwatched files,
 # ---- H: the two repairs the automated (Codex) review asked for on head 1921bc40.
 # Mutating them back stays GREEN on this subject -- the defects are real but this
 # data does not exercise them -- so the reviewer's own fixture is the arm instead.
+# H1 drives the PRODUCTION combiner, matched_f, by swapping what it reads -- a control
+# that reimplements the rule it is guarding protects nothing, which is the same finding
+# the reviewer made about H2. (Codex P2 on a527515e.)
 cx_keep_a, cx_drop_a = ["**"], ["Memory/**"]        # workflow A: everything but Memory
 cx_keep_b, cx_drop_b = ["Memory/**"], []            # workflow B: Memory only
 cx_path = "Memory/example.md"
-independent = any(matched_one(cx_path, k, d)
-                  for k, d in ((cx_keep_a, cx_drop_a), (cx_keep_b, cx_drop_b)))
-merged = matched_one(cx_path, cx_keep_a + cx_keep_b, cx_drop_a + cx_drop_b)
-check("H1 Codex's fixture: one workflow's exclusion must not cancel another's include",
+_real_filters = filters
+filters = [(cx_keep_a, cx_drop_a), (cx_keep_b, cx_drop_b)]      # as the two workflows are
+independent = matched_f(cx_path)
+filters = [(cx_keep_a + cx_keep_b, cx_drop_a + cx_drop_b)]      # the regression: one merged filter
+merged = matched_f(cx_path)
+filters = _real_filters
+check("H1 Codex's fixture, through the production combiner: one workflow's exclusion must not "
+      "cancel another's include",
       independent and not merged,
-      "independent=%s merged=%s -- merging the lists loses the second workflow's match"
-      % (independent, merged))
+      "matched_f says %s with the filters kept apart and %s with them merged; merging loses the "
+      "second workflow's match" % (independent, merged))
 
 fake = [{"path": ".github/workflows/unrelated-one.yml"}, {"path": ".github/workflows/unrelated-two.yml"}]
 check("H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not "
