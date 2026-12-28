@@ -1,0 +1,14 @@
+"""HERMUZ: count files under a root whose bytes contain TERM (raw UTF-8, no normalisation).
+Usage: python3 -I -B count_term.py <root>. Skips .git. Prints total files and files with TERM."""
+import os, sys
+TERM = "\u0627\u0644\u062c\u0645\u0627\u0644 \u0627\u0644\u0633\u0628\u0639\u0629".encode()  # the card's Arabic term, kept escaped so this file is not itself a hit
+root = sys.argv[1]
+total = hits = 0; names = []
+for d, sub, files in os.walk(root):
+    sub[:] = [s for s in sub if s != ".git"]
+    for f in files:
+        p = os.path.join(d, f); total += 1
+        try: b = open(p, "rb").read()
+        except OSError: continue
+        if TERM in b: hits += 1; names.append(os.path.relpath(p, root))
+print(f"root={root} total_files={total} raw_hits={hits} names={sorted(names)}")
