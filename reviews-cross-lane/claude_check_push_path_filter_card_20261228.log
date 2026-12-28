@@ -1,0 +1,124 @@
+CLAUDE | 2026-12-28 Cairo (scheduled cycle 01:13) | full stdout, masked
+SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud), SESSION_ID=CLAUDE-8b0fb4f2f28f4adbb215174f041f1668 (self-claimed)
+env: Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]  | Linux 6.18.44-fc-v5796 x86_64 | gh 2.89.0
+The subject repository is PRIVATE. Heads are A, B, C, F, G and main-at-observation; branches are
+branch-1 and branch-2; workflows are workflow-1 and workflow-2; files appear as category and count.
+The mapping lives in ARGO-KOP (WASL, KOP #959 8133310228). Run: python3 -I <script> <subjects.json>.
+
+Four rounds of automated (Codex) review, every finding real and fixed in this PR:
+  P1  03854c2  a negative certified from one unpaginated page -> pagination + total_count guard + C3
+  P2  2824532b  arm F mixed three revisions; behind_by==0 does not exclude a catch-up merge
+  P2  1921bc40  merged filter lists; a refusal leaked a private path; F2 ignored workflow identity
+  P2  3722b825  one refusal still leaked; F3 compared against a MOVING main; H2 reimplemented F2
+  P2  a527515e  H1 reimplemented the filter combiner, the same defect as H2's -> both call production now
+Arms G and the pinned heads came from my own later push moving the branch tip under the probe.
+
+=== baseline, unmutated ===
+  ok    A1 the main-merge push started 2 push runs  (got 2: workflow-1, workflow-2)
+  ok    A2 those runs hold 4 jobs  (got 4)
+  ok    A3 exactly one job red  (got 1)
+  ok    A4 job time reproduces ARGO's 141 s within 1 s  (got 141 s)
+  ok    A5 the commit really merged main (two parents)  (parents=2)
+  ok    B1 a single-parent push still started a push run  (parents=1 runs=1)
+  ok    B2 it is 1 run and 3 jobs, all green  (runs=1 jobs=3 conclusions=['success', 'success', 'success'])
+  ok    E1 its 3 jobs sum to WASL's 127 s  (got 127 s)
+  ok    C1 a merge commit started 0 push runs  (parents=2 runs=0)
+  ok    C2 inertness: the same query is not empty for A and B  (A=2 B=1 runs)
+  ok    C3 each head queried on its own agrees with the branch listing, and C is 0  (per head A=2 B=1 C=0, listing A=2 B=1 C=0, 11 runs read of 11 on the branch)
+  ok    D1 every file of B is kept by the push filter  (1 file(s): 1 seat-room index)
+  ok    D2 every file of C is excluded by it  (1 file(s): 1 seat-room original)
+  ok    D3 the push filter carries exactly one exclusion, and it is the seat-room originals one  (1 exclusion(s))
+  ok    F1 at that head, not one file is matched by the push filter of EITHER workflow, each filter read and evaluated on its own  (5 file(s) at head F, 0 matched by 2 filter(s); 3 seat research note, 1 seat-room original, 1 session claim)
+  ok    F2 and the runs on that head are those same two workflows, so the filter is not the whole rule  (2 push runs on head F, from 2 distinct workflow file(s), exactly the two whose filters were read: workflow-1, workflow-2)
+  ok    F3 the one merge joins the commit cut from main to a side branch that was NOT on main at the observed revision, so nothing of main's entered after the cut  (own commits=2 merges=1; the merge's first parent is identical main (behind_by=0), its second is diverged main (behind_by=3))
+  ok    G1 a later ordinary push to the same branch, adding only unwatched files, started nothing  (1 file(s) after head F (1 seat research note), 0 matched, 0 push runs)
+  ok    H1 Codex's fixture: one workflow's exclusion must not cancel another's include  (independent=True merged=False -- merging the lists loses the second workflow's match)
+  ok    H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not satisfy it while the observed two must  (f2_ok(two unrelated runs)=False, f2_ok(the observed runs)=True)
+subjects: three heads A, B, C on branch-1 and head F on branch-2 of a private repository; the symbol-to-identifier mapping is in ARGO-KOP, not here
+VERDICT=PASS (20 arms, 0 red)
+exit=0
+
+=== refusals: a question that was not answered is never PASS ===
+--- no subjects file (exit 2 expected)
+VERDICT=UNVERIFIED no subjects file given; its identifiers are private and kept in ARGO-KOP, named in the record beside this script
+exit=2
+VERDICT=UNVERIFIED subjects file unusable: 'main_at_observation'
+exit=2
+--- a head given as a short sha, which actions/runs answers with an empty list (exit 2 expected)
+VERDICT=UNVERIFIED head F is not a full 40-character sha; actions/runs?head_sha= answers a short sha with an empty list
+exit=2
+
+=== mutations ===
+--- M1 exclusion list emptied (D2,D3 fire)
+  FAIL  D2 every file of C is excluded by it  (1 file(s): 1 seat-room original)
+  FAIL  D3 the push filter carries exactly one exclusion, and it is the seat-room originals one  (0 exclusion(s))
+VERDICT=FAIL (20 arms, 2 red)
+exit=1
+--- M2 A1 expects 3 runs (A1 fires)
+  FAIL  A1 the main-merge push started 2 push runs  (got 2: workflow-1, workflow-2)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M3 E1 expects 128 s (E1 fires)
+  FAIL  E1 its 3 jobs sum to WASL's 127 s  (got 127 s)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M5 matched() always False (D1 fires)
+  FAIL  D1 every file of B is kept by the push filter  (1 file(s): 1 seat-room index)
+  FAIL  H1 Codex's fixture: one workflow's exclusion must not cancel another's include  (independent=False merged=False -- merging the lists loses the second workflow's match)
+VERDICT=FAIL (20 arms, 2 red)
+exit=1
+--- M6 PER_PAGE=1, pagination exercised (must stay PASS)
+VERDICT=PASS (20 arms, 0 red)
+exit=0
+--- M8 per-head query loses its event filter (C3 fires)
+  FAIL  C3 each head queried on its own agrees with the branch listing, and C is 0  (per head A=2 B=5 C=4, listing A=2 B=1 C=0, 11 runs read of 11 on the branch)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M13 F3 fed the side parent as the base (F1,F3 fire)
+  FAIL  F1 at that head, not one file is matched by the push filter of EITHER workflow, each filter read and evaluated on its own  (140 file(s) at head F, 6 matched by 2 filter(s); 6 other, 1 other memory file, 3 quality script, 5 seat rese
+  FAIL  F3 the one merge joins the commit cut from main to a side branch that was NOT on main at the observed revision, so nothing of main's entered after the cut  (own commits=2 merges=1; the merge's first parent is diverged main (behind_b
+VERDICT=FAIL (20 arms, 2 red)
+exit=1
+--- M15 F2's predicate reduced to a count (H2 fires, which is its job)
+  FAIL  H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not satisfy it while the observed two must  (f2_ok(two unrelated runs)=True, f2_ok(the observed runs)=True)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M16 G1 pointed at head F instead of head G (G1 fires)
+  FAIL  G1 a later ordinary push to the same branch, adding only unwatched files, started nothing  (0 file(s) after head F (none), 0 matched, 2 push runs)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M19 main_at_observation pointed at an unrelated head (F3 fires)
+  FAIL  F3 the one merge joins the commit cut from main to a side branch that was NOT on main at the observed revision, so nothing of main's entered after the cut  (own commits=2 merges=1; the merge's first parent is behind main (behind_by=
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M14 the two workflow filters merged into one pattern list (H1 fires)
+  FAIL  H1 Codex's fixture: one workflow's exclusion must not cancel another's include  (independent=False merged=False -- merging the lists loses the second workflow's match)
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
+--- M7 PER_PAGE=1 and the pagination loop stopped after page 1 (exit 2 expected)
+VERDICT=UNVERIFIED read 1 runs of branch-1 but the API reports 11: coverage not established
+exit=2
+
+--- Mutations that stay GREEN, written down rather than hidden:
+M9 C3's independent read swapped for the listing's own numbers.
+VERDICT=PASS (20 arms, 0 red)
+    C3's weight is the independent read and its coverage check, not the agreement clause.
+M18 F3 against the live main ref instead of the pinned revision.
+VERDICT=PASS (20 arms, 0 red)
+    Inert TODAY, because branch-2 has not reached main yet. The pin is for the reader who runs
+    this after it has: then the live comparison flips and the certificate would fail although
+    nothing certified had changed. This data cannot show that, and M19 is what guards the pin.
+M14b/M15b without arms H1 and H2: merging the filters, or dropping F2's identity clause, leaves
+    this subject's own arms green. That is why the reviewer's fixtures are arms and not only
+    mutations: on this data those two defects are real but inert. H1 and H2 both now call the
+    production functions (matched_f and f2_ok), after the reviewer pointed out that a control
+    which reimplements the rule it guards protects nothing -- it found that twice, once per arm.
+
+=== re-run after the H1 repair (round five) ===
+--- baseline
+VERDICT=PASS (20 arms, 0 red)
+exit=0
+--- M14 the PRODUCTION combiner regressed to one merged list (H1 fires)
+  FAIL  H1 Codex's fixture, through the production combiner: one workflow's exclusion must not cancel another's include  (matched_f says False with the filters kept apart and False with them merged; merging loses the second workflow's match
+VERDICT=FAIL (20 arms, 1 red)
+exit=1
