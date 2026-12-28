@@ -32,9 +32,9 @@ def locks():
             return [(c, r) for c, _fp, r in ast.literal_eval(node.value)]
     raise SystemExit("UNVERIFIED: engine-use/use_engine.py no longer holds a LOCKS table")
 
-def merges(repo, lo, hi):
-    got, page = [], 1
-    while page <= 20:
+def merges(repo, lo, hi, max_pages):
+    got, page, covered = [], 1, False
+    while page <= max_pages:
         out = subprocess.run(["gh", "api", "repos/Sangaa/%s/pulls?state=closed&sort=updated"
                               "&direction=desc&per_page=100&page=%d" % (repo, page)],
                              capture_output=True, text=True)
@@ -45,8 +45,15 @@ def merges(repo, lo, hi):
             break
         got += rows
         if all((r["updated_at"] or "") < lo for r in rows):
+            covered = True       # a whole page older than the window: nothing newer is behind it
             break
         page += 1
+    if not covered:
+        # Codex, review of this pull request: without that page the count is a floor, not a
+        # count, and a wider --from or a later re-run is exactly where the cap is reached.
+        print("UNVERIFIED: %s was not paged back past %s within the page cap; the count"
+              " would be a floor, not a measurement" % (repo, lo))
+        sys.exit(2)
     hit = sorted((r["merged_at"], r["number"]) for r in got
                  if r.get("merged_at") and lo <= r["merged_at"] <= hi)
     return hit, len(got)
@@ -65,6 +72,8 @@ ap.add_argument("--library", type=Path, required=True)
 ap.add_argument("--from", dest="lo", default="2026-12-27T15:38:00Z")
 ap.add_argument("--to", dest="hi", default="2026-12-28T03:52:00Z")
 ap.add_argument("--no-net", action="store_true", help="skip claim A")
+# A knob only so the refusal in merges() can be exercised: 1 page makes it fire.
+ap.add_argument("--max-pages", type=int, default=20)
 a = ap.parse_args()
 
 print("A. merges in [%s, %s]   (the page's start; its end is not written, this is the"
@@ -74,7 +83,7 @@ if a.no_net:
     print("   skipped (--no-net)")
 else:
     for repo in REPOS:
-        hit, scanned = merges(repo, a.lo, a.hi)
+        hit, scanned = merges(repo, a.lo, a.hi, a.max_pages)
         total += len(hit)
         print("   %-14s %3d   (scanned %d closed pull requests)" % (repo, len(hit), scanned))
         print("      %s" % " ".join("#%d" % n for _, n in hit))
@@ -91,12 +100,16 @@ for commit, lock_rule in locks():
               % (commit[:8], rule, d["eligible"], d["ids_sha256"][:12],
                  "   <- this lock's own rule" if rule == lock_rule else ""))
 first, last = locks()[0][0][:8], locks()[-1][0][:8]
-print("   the step the page calls 27 -> 39:")
+print("   the step the page calls 27 -> 39, split by the dimension that moved:")
 print("     %2d  at %s under v1, the first lock" % (seen[(first, "v1")], first))
-print("     %2d  at %s under v1: the same rule, a later Library  -> +%d cards confirmed since"
+print("     %2d  at %s under v1: the rule held, the corpus moved  -> +%d net from the corpus"
       % (seen[(last, "v1")], last, seen[(last, "v1")] - seen[(first, "v1")]))
-print("     %2d  at %s under v2: the same commit, the new rule   -> +%d already-confirmed"
-      " cards that v1 withheld" % (seen[(last, "v2")], last, seen[(last, "v2")] - seen[(last, "v1")]))
+print("     %2d  at %s under v2: the corpus held, the rule moved  -> +%d from the rule"
+      % (seen[(last, "v2")], last, seen[(last, "v2")] - seen[(last, "v1")]))
+print("     the cards v1 excludes grew from %d to %d over the same interval, so WHEN any of"
+      % (seen[(first, "v2")] - seen[(first, "v1")], seen[(last, "v2")] - seen[(last, "v1")]))
+print("     these cards reached T2 is NOT established here (Codex, review of this pull"
+      " request): this is a split by dimension, not by confirmation history.")
 
 # The page writes "27" as if it were one set.  The two v1 locks are both 27 and their
 # fingerprints differ above, so the membership moved while the size did not.  `pool` gives

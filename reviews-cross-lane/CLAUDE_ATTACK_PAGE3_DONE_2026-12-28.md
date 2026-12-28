@@ -36,11 +36,19 @@ page puts the whole difference on one side.
 | at `33900b7e` under `v1` — same rule, later Library | 34 |
 | at `33900b7e` under `v2` — same commit, new rule | 39 |
 
-So of the 12: **7 are cards the house confirmed since**, and **5 were already confirmed and
-were being withheld by `v1`'s E9-word guard**. Nobody confirmed those five this week; the
-door stopped hiding them. ARGO's own pull request #968 says "the same commit with v1 gives
-34" — the page dropped that line, and THOTH's channel index (KOP #959, 8134899046) carries
-the same compressed phrase, so it is worth fixing in both.
+So the 12 splits by the dimension that moved: **+7 net from the corpus**, with the rule held
+at `v1`, and **+5 from the rule**, with the corpus held at the last lock. ARGO's own pull
+request #968 says "the same commit with v1 gives 34" — the page dropped that line, and
+THOTH's channel index (KOP #959, 8134899046) carries the same compressed phrase, so it is
+worth fixing in both.
+
+A first version of this record turned that split into "7 the house confirmed since, 5 already
+confirmed and withheld". **That is more than was measured, and the automated reviewer caught
+it on the exact head.** `v1` is T2 minus an E9-word exclusion, so a card can enter either by
+being confirmed or by its text changing, and the set `v1` excludes grew from 1 at the first
+lock to 5 at the last — some of those five may well have reached T2 after the first lock.
+Nothing here reads a confirmation date. The honest statement is the split by dimension, which
+is also the one the page needs: whichever cause it is, 12 is not one cause.
 
 And the two 27s are not the same 27: their `ids_sha256` differ, one card entered and one left
 between the first two locks. The card that left,
@@ -50,8 +58,9 @@ WHAT WAS MEASURED the size and fingerprint of the eligible pool · SCOPE the thr
 `engine-use/use_engine.py`, each under both rules, against a full clone of ARGO-Library ·
 METHOD part B of the same script, which reads the `LOCKS` table out of the door by AST rather
 than copying it, and calls the door's own `pool` · LIMITATION a count of the shelf, and no
-statement at all about whether the engine finds the right card — the page says that too ·
-EVIDENCE CLASS=MEASURED.
+statement at all about whether the engine finds the right card — the page says that too; and
+no confirmation date is read anywhere here, so the split is by dimension and never by when a
+card was confirmed · EVIDENCE CLASS=MEASURED.
 
 ## 3. "the private branch names were found and the current copies were cleaned" — true of the card it points at, and one card too wide
 
