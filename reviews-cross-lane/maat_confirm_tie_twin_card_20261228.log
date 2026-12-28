@@ -1,0 +1,23 @@
+# run 1: subject ARGO-Research 43792ab8 (PR #785 head), CPython Python 3.13.18
+== original
+  suite: (0, ['Ran 75 tests in 1.236s', 'OK'])
+  parity: (0, ['Ran 5 tests in 0.474s', 'OK'])
+  witness: {"C": {"row": [4, "VERIFIED_BOUNDED", "MULTI_TOKEN"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-c-verified-two-words-tied"], "tied_with": ["maat-c-verified-two-words-tied"]}, "W1": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": [], "tied_with": ["maat-w1-verified-one-word-gamma"]}, "W2": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": [], "tied_with": ["maat-w2-verified-one-word-alpha"]}}
+== mutant
+  dropped: c['match_strength'] == 'MULTI_TOKEN'
+  suite: (0, ['Ran 75 tests in 1.176s', 'OK'])
+  parity-tree mutant dropped: c['match_strength'] == 'MULTI_TOKEN'
+  parity: (0, ['Ran 5 tests in 0.422s', 'OK'])
+  witness: {"C": {"row": [4, "VERIFIED_BOUNDED", "MULTI_TOKEN"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-c-verified-two-words-tied"], "tied_with": ["maat-c-verified-two-words-tied"]}, "W1": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-w1-verified-one-word-gamma"], "tied_with": ["maat-w1-verified-one-word-gamma"]}, "W2": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-w2-verified-one-word-alpha"], "tied_with": ["maat-w2-verified-one-word-alpha"]}}
+
+# run 2: current main e901f4ae (after Item5WeakTwinIsNotTiedEligible landed)
+== original
+  suite: (0, ['Ran 76 tests in 1.190s', 'OK'])
+  parity: (0, ['Ran 5 tests in 0.492s', 'OK'])
+  witness: {"C": {"row": [4, "VERIFIED_BOUNDED", "MULTI_TOKEN"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-c-verified-two-words-tied"], "tied_with": ["maat-c-verified-two-words-tied"]}, "W1": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": [], "tied_with": ["maat-w1-verified-one-word-gamma"]}, "W2": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": [], "tied_with": ["maat-w2-verified-one-word-alpha"]}}
+== mutant
+  dropped: c['match_strength'] == 'MULTI_TOKEN'
+  suite: (1, ['Ran 76 tests in 1.172s', 'FAILED (failures=1)'])
+  parity-tree mutant dropped: c['match_strength'] == 'MULTI_TOKEN'
+  parity: (0, ['Ran 5 tests in 0.480s', 'OK'])
+  witness: {"C": {"row": [4, "VERIFIED_BOUNDED", "MULTI_TOKEN"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-c-verified-two-words-tied"], "tied_with": ["maat-c-verified-two-words-tied"]}, "W1": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-w1-verified-one-word-gamma"], "tied_with": ["maat-w1-verified-one-word-gamma"]}, "W2": {"row": [4, "VERIFIED_BOUNDED", "WEAK_MATCH"], "selected": "argo-e9a3-c-verified-two-words-20261221", "tied_eligible": ["maat-w2-verified-one-word-alpha"], "tied_with": ["maat-w2-verified-one-word-alpha"]}}
