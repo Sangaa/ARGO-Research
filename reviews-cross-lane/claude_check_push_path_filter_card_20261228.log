@@ -11,6 +11,8 @@ Four rounds of automated (Codex) review, every finding real and fixed in this PR
   P2  1921bc40  merged filter lists; a refusal leaked a private path; F2 ignored workflow identity
   P2  3722b825  one refusal still leaked; F3 compared against a MOVING main; H2 reimplemented F2
   P2  a527515e  H1 reimplemented the filter combiner, the same defect as H2's -> both call production now
+  WASL+ARGO e0a6533a  raw gh stderr carries the request URL, so a TRANSPORT failure named the private
+            repository and branch in a refusal -> safe_err(), arms I1 and I2 (ARGO's own fixture)
 Arms G and the pinned heads came from my own later push moving the branch tip under the probe.
 
 === baseline, unmutated ===
@@ -121,4 +123,17 @@ exit=0
 --- M14 the PRODUCTION combiner regressed to one merged list (H1 fires)
   FAIL  H1 Codex's fixture, through the production combiner: one workflow's exclusion must not cancel another's include  (matched_f says False with the filters kept apart and False with them merged; merging loses the second workflow's match
 VERDICT=FAIL (20 arms, 1 red)
+exit=1
+
+=== the refusal path, after WASL's and ARGO's finding on e0a6533a ===
+--- baseline
+VERDICT=PASS (22 arms, 0 red)
+exit=0
+--- M20 safe_err returns raw stderr again (I1 fires)
+  FAIL  I1 ARGO's fixture: a transport failure must not print the repository or the branch  (output withheld: the mutation makes the arm print the very identifiers this log must not carry, which is the finding)
+VERDICT=FAIL (22 arms, 1 red)
+exit=1
+--- M21 safe_err drops the HTTP status too (I2 fires)
+  FAIL  I2 and a plain HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, rc=1')
+VERDICT=FAIL (22 arms, 1 red)
 exit=1
