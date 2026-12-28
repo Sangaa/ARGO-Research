@@ -1,0 +1,87 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "مراجعة نطاق تصريح النشر لكروت مكتبة عامة مصدرها KOP وفيها هويات كوميت خاصة (طلب وصل)",
+ "plan": "أحكم بقاعدة وصل: من غير تصريح صريح بالراس، الرمز والتاريخ بس",
+ "library_sha": "33900b7ee4697089c49c636698bb26de26f0e7a3",
+ "eligible_ids_sha256": "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "هل تصريح نشر درس ومصادره يشمل نشر هوية الكوميت الخام من المستودع الخاص؟",
+  "relevant_if": "الكارت ينفعني لو قال حاجة عن حدود تصريح النشر أو تسريب معرّفات من مصدر خاص لنسخة عامة",
+  "by": "SEMER",
+  "no_code": "الكود الوحيد المناسب #publication-rights مفيهوش كارت مؤهل",
+  "steps": [
+   {
+    "route": "words",
+    "question": "private identifiers leak into public card",
+    "code": null,
+    "why": "عايزة أعرف لو فيه درس عن تسريب معرّفات خاصة لنسخة عامة",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "publication clearance scope source",
+    "code": null,
+    "why": "صياغة تانية: حدود تصريح النشر",
+    "card": "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "عن مجس اسم الكرسي، مش عن تصريح النشر ولا تسريب المعرّفات"
+   },
+   {
+    "route": "words",
+    "question": "commit id of private repository",
+    "code": null,
+    "why": "آخر محاولة بالكلمات اللي في الموضوع نفسه",
+    "card": null,
+    "look": null,
+    "reason": null
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "public copy keeps only reference",
+   "code": null,
+   "why": "السؤال الأخير: النسخة العامة تحتفظ بالمرجع بس",
+   "said": "the last question must take the other route (code); if no code fits the need, say why with no_code_fits",
+   "ideas": []
+  },
+  {
+   "question": "publication rights private source",
+   "code": "#publication-rights",
+   "why": "الكود الأقرب لنطاق تصريح النشر",
+   "said": "no eligible card is left under #publication-rights; not eligible, as an idea only: evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221",
+   "ideas": [
+    "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221"
+   ]
+  }
+ ],
+ "changed": "ولا حاجة في الحكم",
+ "without": "نفس الحكم بقاعدة وصل: من غير تصريح صريح بالراس الخام، الهوية تتشال ويفضل التاريخ ورقم الطلب",
+ "stopped": "3 أسئلة بالكلام مارجعوش كارت مناسب، والرابع لازم بكود والكود المناسب الوحيد (#publication-rights) مفيهوش كارت مؤهل",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": [],
+ "helped": "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221"
+}
