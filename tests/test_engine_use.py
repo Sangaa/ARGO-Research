@@ -50,7 +50,7 @@ class Use(unittest.TestCase):
             def lay(self, eng, lib):
                 if test.cannot_lay: raise test.cannot_lay
                 test.laid.append((self.LIB_SHA, self.LOCK_IDS_SHA256))
-                return Engine, {"near": b'{"id": "near"}'}, None, None
+                return Engine, {"near": b'{"id": "near", "verifier": "CONFIRMED, only on Linux"}'}, None, None
         self.m.runner = Runner
         self.open()
         self.laid.clear()
@@ -69,6 +69,14 @@ class Use(unittest.TestCase):
         with self.assertRaises(SystemExit) as e: f(*a)
         self.assertNotIn(e.exception.code, (0, None))
         self.assertEqual(self.file.read_bytes(), before)
+
+    def test_the_verdict_with_its_limits_is_shown_after_the_word_and_not_before(self):
+        said = []
+        for phase, more in (("ask", ("--question", "two words", "--why", "y")), ("look", ("--word", "PARTIAL", "--why", "y"))):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.m.main([phase, "--use", str(self.file), "--library", ".", *more])
+            said.append("only on Linux" in out.getvalue())
+        self.assertEqual(said, [False, True])
 
     def test_a_found_use_closes_with_its_card_and_the_ideas_once_each(self):
         self.ask(); self.look("RELEVANT")
