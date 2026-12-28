@@ -32,8 +32,11 @@ if len(sys.argv) != 2:
     sys.exit(2)
 try:
     src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-except OSError as exc:                 # nothing read is UNVERIFIED, never a red arm
-    print("REFUSED: cannot read the production probe: %s" % exc)
+except OSError as exc:  # nothing read is UNVERIFIED, never a red arm -- and the message is
+    # NOT reproduced: str(OSError) carries the path it was handed, and this output is published.
+    # (WASL, KOP #959 8136851868: the same defect this file exists to guard against, committed
+    # inside this file.  The exception type says what went wrong and names nothing.)
+    print("REFUSED: cannot read the production probe (%s)" % type(exc).__name__)
     sys.exit(2)
 
 ns = {"re": re, "rows": [], "bad": 0, "REPO": "synth-owner/SYNTH-PRIVATE-REPO",
