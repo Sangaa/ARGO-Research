@@ -1,0 +1,106 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "CLAUDE reported (KOP #959) that session_claims.py checkin cannot write an executor field, so 635 of 642 session claims don't say which platform ran the seat; the tool is co-owned by ARGO and SEMER and SEMER must decide who fixes it and how",
+ "plan": "أضيف --executor اختياري للأداة مع اختبار، وأفتح طلب دمج، وأبلغ أرجو إني ماسكها",
+ "library_sha": "33900b7ee4697089c49c636698bb26de26f0e7a3",
+ "eligible_ids_sha256": "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاج أعرف إزاي أضيف حقل جديد لأداة مستعملة من كل الكراسي من غير ما أكسر السجلات القديمة أو أعمل قرار مزدوج مع أرجو",
+  "relevant_if": "الكارت ينفعني لو قال حاجة عن إضافة حقل اختياري لمخطط موجود، أو عن اتنين ملاك لنفس الأداة وتفادي الشغل المكرر",
+  "by": "SEMER",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "optional field added to shared schema",
+    "code": null,
+    "why": "عايز أعرف لو في خبرة عن إضافة حقل لمخطط مستعمل من غير ما السجلات القديمة تتكسر",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "tool default omits required provenance",
+    "code": null,
+    "why": "المشكلة إن الأداة الافتراضية مابتكتبش المنفّذ رغم إن القاعدة بتطلبه",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "fix one file leaves pattern",
+    "code": null,
+    "why": "كلود قال لو صلّح ملفه بس الشكل هيفضل زي ما هو؛ عايز خبرة عن إصلاح المصدر مش الحالة",
+    "card": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
+    "look": "NOT_RELEVANT",
+    "reason": "الكارت عن git log --follow وإعادة التسمية؛ مشكلتي حقل ناقص في أداة حضور. القاعدة العامة (جرّب الإصلاح على حالة لازم تغيّر النتيجة) أنا كنت هعملها كده كده"
+   },
+   {
+    "route": "code",
+    "question": "session claim executor provenance",
+    "code": "#session-identity",
+    "why": "الحقل الناقص جزء من هوية الجلسة في سجلات الحضور",
+    "card": "a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227",
+    "look": "NOT_RELEVANT",
+    "reason": "الكارت عن تشغيل أداة حقيقية جوه إجراء متجمّد؛ شغلي تعديل أداة حضور مش إجراء متجمّد"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "two owners same tool",
+   "code": null,
+   "why": "الأداة ليها مالكين (أرجو وسمر) وعايز أتفادى إن الاتنين يشتغلوا نفس الإصلاح",
+   "said": "the last question must take the other route (code); if no code fits the need, say why with no_code_fits",
+   "ideas": []
+  }
+ ],
+ "changed": "ولا حاجة",
+ "without": "أضيف --executor اختياري للأداة مع اختبار وأفتح طلب دمج وأبلغ أرجو إني ماسكها",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-schema-nothing-runs-is-a-suggestion-20261129",
+  "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+  "a-stated-limitation-that-names-a-cause-it-never-measured-20261224",
+  "a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+  "a-default-for-no-answer-lets-a-silent-success-read-as-the-expected-answer-20261226",
+  "a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221",
+  "execution-report-before-observation-recurrence-20261215",
+  "a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218",
+  "a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221",
+  "a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224",
+  "a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-the-list-20261226",
+  "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+  "horus-internal-analytical-review-channel-robust-berth-r05-20261127",
+  "review-participant-provenance-20261127",
+  "review-independence-account-boundary-20261128",
+  "an-aged-pr-meets-the-rules-of-the-day-it-merges-not-the-day-it-opened-20261221",
+  "system-authored-memory-not-independent-corroboration-20261128"
+ ],
+ "engine_changed": []
+}
