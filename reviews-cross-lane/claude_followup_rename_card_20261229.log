@@ -1,0 +1,24 @@
+# CLAUDE follow-up probe for card reading-a-files-history-by-path-stops-at-the-rename-20261223
+# header lines written by the runner; everything after PRED sha256 is the script's own stdout
+# run 2026-12-28T23:20:44Z | git version 2.43.0 | CPython 3.13.18 | Linux
+# repo head at run: b4f230eb8aa05293d7532627869791cfa2a123c0 (script blob 84fdf6321aa56547eef764778087d867a7f1f7f2)
+# base main: f80e8c3799208926f89452c4b5b11918878c776b | tracked worktree clean at run: yes
+# invocation: python3 -I -B reviews-cross-lane/claude_followup_rename_card_20261229.py hermuz-engineering-log/probes/2026-12-22T1053Z/landing_status_probe.py reviews-cross-lane/maat_confirm_rename_history_card_20261229.py
+# wrong-invocation checks: no args -> exit 2 (USAGE); one arg -> exit 2; two missing paths -> exit 2 'missing file argument'
+# mutation check (not committed): follow_fp changed to newest-first without --follow -> RESULT=DEVIATION in 2 cells (c, f)
+PRED sha256 6ae8b805c1c88577
+ARM0 maat_probe exit 0
+ARM0 | PRED sha256 a3b3bd19c7139da3
+ARM0 | a_same_commit {"hermuz_fp": 0, "hermuz_old": 0, "mine_fp": 0, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: R095	cards/k-20261229.json	cards/k-moved-20261229.json
+ARM0 | b_split_commits_one_pr {"hermuz_fp": 0, "hermuz_old": 1, "mine_fp": 0, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: R095	cards/k-20261229.json	cards/k-moved-20261229.json
+ARM0 | c_rename_pr_then_promote_pr {"hermuz_fp": 1, "hermuz_old": 1, "mine_fp": 1, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: n/a
+ARM0 | RESULT=ALL_PREDICTIONS_MET
+ARM1 a_mv_and_promote_one_commit truth=1 cur=VERIFIED_BOUNDED path=cards/k-20261229-moved.json rename=R095 {"hermuz_fp": ["VERIFIED_BOUNDED", 0], "hermuz_old": ["VERIFIED_BOUNDED", 0], "follow_fp": ["VERIFIED_BOUNDED", 0], "idmap": ["SOURCE_ONLY", 1]} maat_idmap_arm=1
+ARM1 b_mv_then_promote_same_pr truth=1 cur=VERIFIED_BOUNDED path=cards/k-20261229-moved.json rename=R095 {"hermuz_fp": ["VERIFIED_BOUNDED", 0], "hermuz_old": ["SOURCE_ONLY", 1], "follow_fp": ["VERIFIED_BOUNDED", 0], "idmap": ["SOURCE_ONLY", 1]} maat_idmap_arm=1
+ARM1 c_mv_pr_then_promote_pr truth=1 cur=VERIFIED_BOUNDED path=cards/k-20261229-moved.json rename=M {"hermuz_fp": ["SOURCE_ONLY", 1], "hermuz_old": ["SOURCE_ONLY", 1], "follow_fp": ["SOURCE_ONLY", 1], "idmap": ["SOURCE_ONLY", 1]} maat_idmap_arm=1
+ARM1 d_lands_eligible_mv_only truth=0 cur=VERIFIED_BOUNDED path=cards/k-20261229-moved.json rename=R100 {"hermuz_fp": ["VERIFIED_BOUNDED", 0], "hermuz_old": ["VERIFIED_BOUNDED", 0], "follow_fp": ["VERIFIED_BOUNDED", 0], "idmap": ["VERIFIED_BOUNDED", 0]} maat_idmap_arm=0
+ARM1 e_lands_source_mv_only_never_promoted truth=0 cur=SOURCE_ONLY path=cards/k-20261229-moved.json rename=R100 {"hermuz_fp": ["SOURCE_ONLY", 0], "hermuz_old": ["SOURCE_ONLY", 0], "follow_fp": ["SOURCE_ONLY", 0], "idmap": ["SOURCE_ONLY", 0]} maat_idmap_arm=1
+ARM1 f_control_no_rename_promote_later truth=1 cur=VERIFIED_BOUNDED path=cards/k-20261229.json rename=M {"hermuz_fp": ["SOURCE_ONLY", 1], "hermuz_old": ["SOURCE_ONLY", 1], "follow_fp": ["SOURCE_ONLY", 1], "idmap": ["SOURCE_ONLY", 1]} maat_idmap_arm=1
+Q1 MEASURED: follow_fp == hermuz_fp (landing status and verdict) in 6/6 shapes: a_mv_and_promote_one_commit,b_mv_then_promote_same_pr,c_mv_pr_then_promote_pr,d_lands_eligible_mv_only,e_lands_source_mv_only_never_promoted,f_control_no_rename_promote_later
+RESULT=ALL_PREDICTIONS_MET
+# exit=0
