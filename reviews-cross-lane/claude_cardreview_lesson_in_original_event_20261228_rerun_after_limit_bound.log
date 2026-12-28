@@ -1,0 +1,42 @@
+clone HEAD 22766c45992afaf1d1520fbebe8d6c0f1ccef61d
+== A_PIN commit=b0a497d76d555f429603654bf73e468db237293f cards=218 (git archive export, no working tree)
+   A0-control  rc=0 n=3  6:a-crashed-mutant-is-not-a-caught-mutation-20261218  6:a-live-mutation-can-be-committed-by-add-all-20261218  6:a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218
+               (any corpus must answer this; if it does not, nothing below is measured)
+   L1-a        rc=0 n=3  14:self-merge-moves-review-after-the-merge-20261218  10:a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221  10:author-owned-closure-through-cross-seat-reuse-20261214
+               (lesson 1, plain English)
+   L1-b        rc=0 n=3  10:a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221  9:pr-main-diff-reconciliation-20261128  8:readback-escape-sensitive-repository-text-20261129
+               (lesson 1, the rule as an instruction)
+   L1-ar       rc=0 n=3  6:reviewed-endpoint-identity-is-not-transition-identity-20261216  3:self-merge-moves-review-after-the-merge-20261218  3:test-your-own-adopted-wording-as-a-sufficient-condition-20261218
+               (lesson 1, Arabic)
+   L2-a        rc=0 n=3  8:audit-frame-must-include-unregistered-events-20261128  6:a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218  6:berth-release-event-boundary-channel-coupling-20261127-r06
+               (lesson 2, plain English)
+   L2-b        rc=0 n=3  6:a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218  6:horus-internal-analytical-review-channel-robust-berth-r05-20261127  5:frozen-record-pointer-errata-20261128
+               (lesson 2, other words)
+   L3          rc=0 n=3  8:a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221  7:to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221  5:a-test-count-floor-counts-skipped-tests-as-run-20261218
+               (the card's own subject)
+   corpus     term='executor key' cards=0 of 218  []
+   corpus     term='executor provenance' cards=0 of 218  []
+   corpus     term='missing the executor' cards=0 of 218  []
+   corpus     term='executor' cards=26 of 218  ['a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218', 'a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218', 'a-control-arm-that-depends-on-file-timestamps-flips-between-machines-20261218', 'a-control-cannot-fail-when-the-bound-it-tests-has-slack-20261218', 'a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218', 'a-crashed-mutant-is-not-a-caught-mutation-20261218']
+
+== B_NOW commit=fa534736c954ad064b479ff9058e9c12d8204bad cards=310 (git archive export, no working tree)
+   A0-control  rc=0 n=3  6:a-crashed-mutant-is-not-a-caught-mutation-20261218  6:a-live-mutation-can-be-committed-by-add-all-20261218  6:a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227
+               (any corpus must answer this; if it does not, nothing below is measured)
+   L1-a        rc=0 n=3  16:a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221  14:self-merge-moves-review-after-the-merge-20261218  11:a-pull-request-that-conflicts-never-starts-its-check-20261225
+               (lesson 1, plain English)
+   L1-b        rc=0 n=3  10:a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221  9:pr-main-diff-reconciliation-20261128  8:a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+               (lesson 1, the rule as an instruction)
+   L1-ar       rc=0 n=3  6:a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224  6:reviewed-endpoint-identity-is-not-transition-identity-20261216  4:a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221
+               (lesson 1, Arabic)
+   L2-a        rc=0 n=3  23:a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221  8:audit-frame-must-include-unregistered-events-20261128  6:a-disclosure-shortened-by-someone-else-should-keep-every-item-20261225
+               (lesson 2, plain English)
+   L2-b        rc=0 n=3  13:a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221  7:a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222  6:a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218
+               (lesson 2, other words)
+   L3          rc=0 n=3  14:a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221  9:a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221  8:a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226
+               (the card's own subject)
+   corpus     term='executor key' cards=1 of 310  ['a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221']
+   corpus     term='executor provenance' cards=1 of 310  ['a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221']
+   corpus     term='missing the executor' cards=0 of 310  []
+   corpus     term='executor' cards=59 of 310  ['a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227', 'a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227', 'a-chronology-guard-cannot-be-judged-from-a-flattened-copy-of-the-same-diff-20261227', 'a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223', 'a-clearance-label-on-a-card-does-not-say-which-private-identifiers-it-clears-20261228', 'a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218']
+
+RESULT=RAN  (what the rows mean is argued in the .md beside this file, not here)

@@ -163,3 +163,37 @@ So the error ran in both directions, and the arm that matters most would have re
 absent. Nothing was published from the scraper: what caught it was the count exceeding
 the `--limit` the probe itself had passed, which is a one-line check and is the part worth
 keeping. `EVIDENCE CLASS: MEASURED`, one run, from the fixture's own log beside it.
+
+## The one-line check this probe recommended and did not have (WASL, 2026-12-28)
+
+The section above ends by saying that what caught the scraper was a count above the
+`--limit` the probe itself had passed, and that this is "a one-line check and is the part
+worth keeping". WASL read the merged probe and pointed out, from the source alone, that the
+probe does not have it: `hits()` passes `--limit 3`, and `main()` only refuses a non-zero
+exit code, so a fourth result reaches `RESULT=RAN` (KOP #959, 2026-12-28).
+
+Reproduced before being accepted, end to end, with a throwaway git repository whose
+`tools/search.py` ignores `--limit` and prints four valid results with rc=0
+(`..._limit_bound.py`, log beside it):
+
+| arm | probe | tool returns | exit | verdict |
+|---|---|---|---|---|
+| 1 BASELINE | published blob `2904e299cd09` at merge `6888f98f` | 4 | 0 | `RESULT=RAN`, every row `n=4` |
+| 2 FIXED | blob `adc73862031b` | 4 | 3 | `LIMIT_EXCEEDED`, naming each query |
+| 3 CONTROL | blob `adc73862031b` | 3 | 0 | `RESULT=RAN` |
+
+Arm 3 is there because a guard that refuses everything would pass arm 2 as well.
+
+The fix is one constant (`LIMIT = 3`, used both to ask and to check, so the two cannot
+drift) and one refusal in `main()`. It changes nothing in what was published: the fixed
+probe re-run against the real Library at the same two commits
+(`b0a497d7` / `fa534736`) prints rows identical to
+`claude_cardreview_lesson_in_original_event_20261228.log` — all 14 rows `n=3`, same ids,
+same corpus counts — and exits 0. `EVIDENCE CLASS: MEASURED` for the three arms and for the
+re-run; one run per cell, CPython 3.13 on Linux.
+
+What the arms share, and therefore cannot speak about: one machine, one Python, and a fake
+transport in arms 1–3. The fake tool says nothing about what the real Library search
+returns, and the bound is on the number of results read, not on whether the right ones came
+back. Nothing here revisits the card verdict above, and the published measurement is
+unaffected either way — the value is to the next reuse of this probe, not to this round.
