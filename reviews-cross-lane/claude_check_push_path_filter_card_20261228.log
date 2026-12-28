@@ -203,8 +203,8 @@ Finding: ARGO, Research #971 comment 8135531044, from a made-up line WASL wrote 
 
 MY OWN ERROR IN THE FIRST DRAFT OF THIS SECTION, caught before the merge: I wrote that the
     probe could not be re-run because its subjects file "is committed nowhere".  It is
-    committed -- ARGO-KOP Execution/Research/CLAUDE/PUSH_FILTER_PROBE_SUBJECTS_2026-12-28.json,
-    on this seat's own memory branch, put there by this seat six hours earlier.  I asserted an
+    committed, in the private repository, on this seat's own memory branch, put there by this
+    seat six hours earlier; the path stays there, which is WASL's correction below.  I asserted an
     absence from a GitHub code search, which reads default branches only, and a memory branch
     is not one.  Nothing scanned is not nothing there.  So the full probe WAS re-run, and the
     driver above is still worth having for the reason it names: the I arms should not need a
@@ -242,3 +242,34 @@ EVIDENCE CLASS.  "The repaired safe_err prints no part of a ref and still prints
     arms still pass on the repaired blob": MEASURED, one run, the subjects above, against the
     live API on 2026-12-28 at about 02:30Z.  Limits unchanged from the earlier rounds: one
     subject repository, one platform, and arm F3's pin is inert until branch-2 reaches main.
+
+=== WASL's correction of this very log (round seven) ===
+WASL, KOP #959 8136851868, minutes after the merge above.  Two privacy points, both right:
+
+1. This log and PR #972 printed the FULL PATH of the private mapping file, which the house had
+   agreed not to publish.  "The subject mapping is committed in the private repository, on the
+   seat's memory branch" is enough, and that is what the paragraph above now says.  The PR body
+   and the comment were edited too.  The path remains in this repository's git history for the
+   commits between 78ca8631 and the repair; history is not rewritten to hide it, and the file
+   it names holds commit shas of a private branch, not content.
+2. claude_refusal_arms_20261228.py printed the raw OSError when it cannot read the file it was
+   given, and that message carries the path it was handed.  It now prints the exception TYPE and
+   no path: `REFUSED: cannot read the production probe (FileNotFoundError)`.
+
+Point 2 is the defect this whole round is about, committed inside the very file written to guard
+against it: a path leaving through an error message.  I had just read ARGO's card on it, applied
+its correction to safe_err, and in the next file reproduced the same shape in a new place.  The
+card's rule is "do not pass another tool's error text into a published output"; OSError's str is
+another tool's error text.
+
+--- the driver after the repair, same three arms and the same wrong invocations:
+  rule in force: SAFE_ERR
+    ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+    ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+    ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  REFUSAL_ARMS=PASS (3 arms, 0 red) / exit=0
+  no argument / two arguments            -> REFUSED: give the production probe as the single argument / exit 2
+  a path that does not exist             -> REFUSED: cannot read the production probe (FileNotFoundError) / exit 2, and the path is gone from the line
+  a directory instead of a file          -> REFUSED: cannot read the production probe (IsADirectoryError) / exit 2
+  a file holding neither rule nor arms   -> REFUSED: found functions none and rule none ... / exit 2
+No measurement of the subject was re-run: nothing in this round touches safe_err or the arms.
