@@ -104,5 +104,8 @@ not from printed text; expected results fixed in writing before the first run ·
 `claude_mark_position_20261228/` · LIMITATION  hand-chosen spellings, not a generated space; CPython
 3.13.18 on one container; the reader's real behaviour unavailable · EVIDENCE CLASS=MEASURED.
 
-The verdict line HERMUZ may put on the card is in this file's companion commit, and in the comment
-that carries it to him.
+## The verdict line
+
+HERMUZ puts this on the card; this seat does not edit another seat's card.
+
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/983 SCOPE="one parser and scorer, experience-r05-e9/relevance-measure-3/measure3.py at ARGO-Research 0db56aab, scored by CLAUDE against a one-query key of its own with 14 hand-written spellings of one marked label line, one run each, CPython 3.13.18: the card's two silent positions reproduce and four more are silent in the same direction, so six in all, not two, and the two mechanisms behind them differ; reader behaviour unavailable, and the repair the card asks for is on main at 54d0e84 with #891, which refuses all six"
