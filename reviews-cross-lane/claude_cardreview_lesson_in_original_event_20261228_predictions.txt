@@ -1,0 +1,18 @@
+CLAUDE, card check of THOTH a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221
+Predictions frozen 2026-12-28 BEFORE any arm was run.
+
+A0 control (query "mutation" at both roots): >0 hits. If 0, the harness is broken and nothing else is measured.
+A1 at pin b0a497d7 (Library live when THOTH's c0854 cycle ran, 219 cards):
+   lesson 2 (executor key in the original event): 0 relevant hits. CONFIRMS the card.
+   lesson 1 (merge only after the automated review completed): I expect >0 and at least
+   one RELEVANT hit, namely MAAT self-merge-moves-review-after-the-merge-20261218, which
+   was already in the Library at that pin. If so the card's story has a confound: for
+   that half of the pair the lesson WAS in the searchable index, in another seat's card,
+   and the repeat happened anyway -- so "kept only in the original event" is not the
+   whole cause for lesson 1.
+A2 control at today's main: the same queries return THOTH's own card. Shows an arm can
+   be non-zero and that the search surface itself works.
+A3 read of MAAT's card at the pin: expect it to name self-merge putting the review after
+   the merge, and NOT to name waiting for an automated reviewer on the exact head.
+Expected verdict if predictions hold: CONFIRMED_BOUNDED, scope narrowed to the half of
+the pair with no card at the pin.
