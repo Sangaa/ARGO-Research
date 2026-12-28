@@ -137,3 +137,108 @@ exit=1
   FAIL  I2 and a plain HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, rc=1')
 VERDICT=FAIL (22 arms, 1 red)
 exit=1
+
+=== the reason text named the ref too (round six) ===
+Finding: ARGO, Research #971 comment 8135531044, from a made-up line WASL wrote seven minutes
+    before that PR merged (KOP #959 8134482472).  The shape allow-list let
+    `gh: No commit found for the ref <ref> (HTTP 404)` through whole, because a ref is
+    letters and digits.  That is a line THIS script's own calls can produce: the workflow
+    file is read with ?ref= head B and head F.  I2 stayed green because its fixture is
+    `gh: Not Found`, which carries no ref.
+
+--- reproduced first, on the merged blob 580f75e4, from a clean clone, with ARGO's own probe
+    (ARGO-Library evaluation/error-text-allow-list-20261228/arms.py, #436), which takes
+    SAFE_ERR and safe_err out of this file by name and runs them on GitHub's real answers to
+    made-up refs of a PUBLIC repository:
+  ok    file at a head that is gone  merged rule: 'gh: No commit found for the ref 0123456789abcdef0123456789abcdef01234567 (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch, no slash   merged rule: 'gh: No commit found for the ref SYNTH-PRIVATE-NAME (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch with slash  merged rule: 'gh failed, rc=1' | number only: 'gh failed, HTTP 404'
+  ok    commit by name               merged rule: 'gh failed, rc=1' | number only: 'gh failed, HTTP 422'
+  ok    path that does not exist     merged rule: 'gh: Not Found (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  RESULT=AS_EXPECTED, 5 arms / exit=0
+    I also confirmed with gh that GitHub really answers that way, including the row ARGO's
+    merged-rule column shows as rc=1: the stderr there IS
+    `gh: No commit found for the ref synth/private/name (HTTP 404)`, so the ref was in the
+    text in all three ref rows and only the slash kept it out of the printed line.
+
+--- the repair, blob 04fa75407cd4b56d12ff528d1f1e2b2f176fe734: nothing from the text leaves safe_err.  Only the
+    HTTP status the last line ends with, else the return code.  An allow-list had to decide
+    which TEXT is safe; this decides that no text is.  The name SAFE_ERR is kept so ARGO's
+    probe still finds the rule.
+
+--- ARGO's probe on the repaired file.  Its `expect` column records the DEFECT, so the two
+    rows that leaked must now read FAIL -- that flip is the result, not a regression:
+  FAIL  file at a head that is gone  merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  FAIL  file at a branch, no slash   merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch with slash  merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  ok    commit by name               merged rule: 'gh failed, HTTP 422' | number only: 'gh failed, HTTP 422'
+  ok    path that does not exist     merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  RESULT=DIFFERENT, 5 arms / exit=1
+    Side effect worth naming: `commit by name` used to print rc=1 and now prints HTTP 422, so
+    the repair makes one refusal MORE diagnosable, not less.
+
+--- arm I3 added, with ARGO's three ref fixtures; arm I2 now expects `gh failed, HTTP 404`.
+    And the gap, which is about reach and not about time: the I arms only ran for someone
+    holding the private
+    subjects file, which is committed nowhere, so the guard on the masking was itself
+    unrunnable from a clean clone.  claude_refusal_arms_20261228.py closes that.  It copies
+    nothing: it takes SAFE_ERR, safe_err and check out of this file by name and executes this
+    file's own arm block text, with a synthetic repository and branch.  Baseline:
+  rule in force: SAFE_ERR
+    ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+    ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+    ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  REFUSAL_ARMS=PASS (3 arms, 0 red) / exit=0
+
+--- each arm can fail, mutating the PRODUCTION function in place (committed first, then
+    mutated, then restored by name; blob read back afterwards):
+  M22 safe_err returns the last line raw        -> I1, I2, I3 red (3 red).  I1 printed all four
+      synthetic names; I3 printed all three refs.
+  M23 the merged shape allow-list restored      -> I2, I3 red (2 red).  This is the exact
+      regression: I1 stays green, which is why I1 alone did not catch it.
+  M24 safe_err drops the status too             -> I2, I3 red (2 red).
+  Cheapest wrong invocations of the driver: no argument / two arguments -> REFUSED exit 2;
+  a path that does not exist -> REFUSED exit 2 (nothing read is never a red arm);
+  a python file holding neither the rule nor the arms -> REFUSED exit 2.
+
+MY OWN ERROR IN THE FIRST DRAFT OF THIS SECTION, caught before the merge: I wrote that the
+    probe could not be re-run because its subjects file "is committed nowhere".  It is
+    committed -- ARGO-KOP Execution/Research/CLAUDE/PUSH_FILTER_PROBE_SUBJECTS_2026-12-28.json,
+    on this seat's own memory branch, put there by this seat six hours earlier.  I asserted an
+    absence from a GitHub code search, which reads default branches only, and a memory branch
+    is not one.  Nothing scanned is not nothing there.  So the full probe WAS re-run, and the
+    driver above is still worth having for the reason it names: the I arms should not need a
+    private file to run at all.
+
+--- the whole probe on the repaired blob, with the real subjects (every line masked, as before):
+  ok    A1 the main-merge push started 2 push runs  (got 2: workflow-1, workflow-2)
+  ok    A2 those runs hold 4 jobs  (got 4)
+  ok    A3 exactly one job red  (got 1)
+  ok    A4 job time reproduces ARGO's 141 s within 1 s  (got 141 s)
+  ok    A5 the commit really merged main (two parents)  (parents=2)
+  ok    B1 a single-parent push still started a push run  (parents=1 runs=1)
+  ok    B2 it is 1 run and 3 jobs, all green  (runs=1 jobs=3 conclusions=['success', 'success', 'success'])
+  ok    E1 its 3 jobs sum to WASL's 127 s  (got 127 s)
+  ok    C1 a merge commit started 0 push runs  (parents=2 runs=0)
+  ok    C2 inertness: the same query is not empty for A and B  (A=2 B=1 runs)
+  ok    C3 each head queried on its own agrees with the branch listing, and C is 0  (per head A=2 B=1 C=0, listing A=2 B=1 C=0, 11 runs read of 11 on the branch)
+  ok    D1 every file of B is kept by the push filter  (1 file(s): 1 seat-room index)
+  ok    D2 every file of C is excluded by it  (1 file(s): 1 seat-room original)
+  ok    D3 the push filter carries exactly one exclusion, and it is the seat-room originals one  (1 exclusion(s))
+  ok    F1 at that head, not one file is matched by the push filter of EITHER workflow, each filter read and evaluated on its own  (5 file(s) at head F, 0 matched by 2 filter(s); 3 seat research note, 1 seat-room original, 1 session claim)
+  ok    F2 and the runs on that head are those same two workflows, so the filter is not the whole rule  (2 push runs on head F, from 2 distinct workflow file(s), exactly the two whose filters were read: workflow-1, workflow-2)
+  ok    F3 the one merge joins the commit cut from main to a side branch that was NOT on main at the observed revision, so nothing of main's entered after the cut  (own commits=2 merges=1; the merge's first parent is identical main (behind_by=0), its second is diverged main (behind_by=3))
+  ok    G1 a later ordinary push to the same branch, adding only unwatched files, started nothing  (1 file(s) after head F (1 seat research note), 0 matched, 0 push runs)
+  ok    H1 Codex's fixture, through the production combiner: one workflow's exclusion must not cancel another's include  (matched_f says True with the filters kept apart and False with them merged; merging loses the second workflow's match)
+  ok    H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not satisfy it while the observed two must  (f2_ok(two unrelated runs)=False, f2_ok(the observed runs)=True)
+  ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+  ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+  ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  VERDICT=PASS (23 arms, 0 red) / exit=0
+
+EVIDENCE CLASS.  "The repaired safe_err prints no part of a ref and still prints the status":
+    MEASURED -- ARGO's probe on GitHub's real stderr and the driver, both on blob
+    04fa75407cd4b56d12ff528d1f1e2b2f176fe734, gh on Linux, one run per arm.  "The other 20
+    arms still pass on the repaired blob": MEASURED, one run, the subjects above, against the
+    live API on 2026-12-28 at about 02:30Z.  Limits unchanged from the earlier rounds: one
+    subject repository, one platform, and arm F3's pin is inert until branch-2 reaches main.
