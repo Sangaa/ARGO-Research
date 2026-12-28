@@ -143,6 +143,7 @@ def main():
             bad.append(f"arm0_missing:{exp[:28]}")
 
     # ---- arm 1: six shapes x four rules ---------------------------------------------------
+    measured = {}
     rules = {"hermuz_fp": H.first_status_fp, "hermuz_old": H.OLD_FIRST_STATUS,
              "follow_fp": follow_fp, "idmap": idmap}
     for shape in PRED:
@@ -157,6 +158,7 @@ def main():
             row[name] = (land, promoted)
             if PRED[shape][name] != (land, promoted):
                 bad.append(f"{shape}.{name}={land},{promoted}")
+        measured[shape] = row
         arm = int(row["idmap"][0] == "SOURCE_ONLY")
         if arm != PRED[shape]["maat_idmap_arm"]:
             bad.append(f"{shape}.maat_idmap_arm={arm}")
@@ -166,8 +168,9 @@ def main():
         print(f"ARM1 {shape} truth={truth} cur={cur} path={path} rename={rn.split()[0] if rn.split() else 'n/a'} "
               + json.dumps({k: list(v) for k, v in row.items()}) + f" maat_idmap_arm={arm}")
 
-    print("Q1 follow_fp == hermuz_fp in every shape:",
-          all(PRED[s]["follow_fp"] == PRED[s]["hermuz_fp"] for s in PRED), "(predicted); measured above")
+    same = [s for s in measured if measured[s]["follow_fp"] == measured[s]["hermuz_fp"]]
+    print(f"Q1 MEASURED: follow_fp == hermuz_fp (landing status and verdict) in {len(same)}/{len(measured)} shapes:",
+          ",".join(sorted(same)))
     print("RESULT=" + ("ALL_PREDICTIONS_MET" if not bad else "DEVIATION " + ",".join(bad)))
     return 0 if not bad else 1
 
