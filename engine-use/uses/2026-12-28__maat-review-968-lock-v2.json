@@ -1,0 +1,101 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "post-merge review of Research #968 (ARGO): engine-use lock moved to Library 33900b7e with eligibility rule v2; claim 39 eligible (was 27), 12 in, 0 out, v1 on same commit gives 34; all closed uses replay SAME",
+ "plan": "recompute pool on both locks and both rules myself, diff the card sets, and mutate the LOCKS line / rule to see the tests notice",
+ "library_sha": "33900b7ee4697089c49c636698bb26de26f0e7a3",
+ "eligible_ids_sha256": "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "how to check a claim that a pinned pool grew by N cards after a rule-version change, and the cheapest way such a lock move can be wrong while its own replay still says SAME",
+  "relevant_if": "the card names a way a moved pin or a versioned rule can pass its own replay check while being wrong, or how to verify a count over a pinned corpus",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "replay passes after pinned version changes",
+    "code": "#test-oracle",
+    "why": "ARGO's evidence that the move is safe is that every closed use replays SAME on its own lock; I want the way that check could pass by construction",
+    "card": "a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about a padded fixture making an exhaustiveness bound slack; my question is whether replay-on-own-lock can pass by construction after a lock move"
+   },
+   {
+    "route": "code",
+    "question": "pinned corpus count changed which cards entered",
+    "code": "#hash-identity",
+    "why": "the claim is 12 in, 0 out between two pins; I want how to check set membership, not only the count",
+    "card": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "a static digest-comparison check; says nothing about verifying set membership across two pins"
+   },
+   {
+    "route": "code",
+    "question": "unit test replaces the real constant",
+    "code": "#test-oracle",
+    "why": "test_engine_use overwrites LOCKS in setUp, so my LOCKS-row mutants stay 25/25 green; is there a card on a test that never touches the real value",
+    "card": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+    "look": "PARTIAL",
+    "reason": "real-path arm vs fixtures: matches what I already did (the LOCKS-row mutants run through open on the real Library and are refused, while the unit suite stays green); it names the approach, not a lock-move failure"
+   },
+   {
+    "route": "words",
+    "question": "nested function defaults run in enclosing scope",
+    "code": null,
+    "why": "my fresh shape F4: the repaired locator skips nested defs whole, so a nested def's default (which runs in the outer body) is missed and two own calls look like one",
+    "card": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+    "look": "NOT_RELEVANT",
+    "reason": "it is the subject of the check whose locator I am reviewing, not a card about a nested def's defaults"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "nested function defaults run in enclosing scope",
+   "code": "#guard-design",
+   "why": "my fresh shape F4: the repaired locator skips nested defs whole, so a nested def's default (which runs in the outer body) is missed and two own calls look like one",
+   "said": "the last question must take the other route (words)",
+   "ideas": []
+  }
+ ],
+ "changed": "nothing in the verdict or the probe; one card (real-path arm) named the approach I had already taken, the others were the subject or off-topic",
+ "without": "the same review: recompute pool on both locks and rules, replay every use, mutate the LOCKS row through open, fresh frozen shapes on the locator",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-number-checked-as-a-substring-accepts-any-longer-number-20261221",
+  "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221",
+  "a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225",
+  "a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226",
+  "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218",
+  "a-determinism-control-compares-whatever-the-tool-prints-20261224",
+  "a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224",
+  "verify-artifact-identity-before-execution-20261128",
+  "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221",
+  "a-control-cannot-fail-when-the-bound-it-tests-has-slack-20261218",
+  "a-test-count-floor-counts-skipped-tests-as-run-20261218",
+  "a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218"
+ ],
+ "engine_changed": []
+}
