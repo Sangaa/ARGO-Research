@@ -1,0 +1,22 @@
+subject: experience-r05-e9/relevance-measure-3/measure3.py
+revision under test: 5d2e8fc7cfb0faad5f4ba9b4f0417d298831b698
+python: 3.13.18
+
+case                                         verdict   s marked  word
+A1 mark before the word                      KEPT      0      1  RELEVANT
+A2 mark after the word                       REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+A3 in brackets after the word                REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+A4 lowercase, before the word                REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+A5 hyphen, before the word                   REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B1 own line, after the label line            REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B2 own line, before the word                 KEPT      0      1  RELEVANT
+B3 space for underscore, after the word      REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B4 space for underscore, before the word     REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B5 mark before the label                     REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B6 mark twice, both sides                    REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+B7 lowercase, after the word                 REFUSED  None   None  SAME_INCIDENT stands somewhere else than between a label and its word
+C1 control: no mark                          DROPPED   1      0  RELEVANT
+C2 control: mark kept, word PARTIAL          KEPT      0      1  PARTIAL
+
+unmarked baseline s = 1
+positions where the mark vanished and the count stayed at the baseline: 0

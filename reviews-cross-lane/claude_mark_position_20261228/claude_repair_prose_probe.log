@@ -1,0 +1,13 @@
+# live main 5d2e8fc7cfb0faad5f4ba9b4f0417d298831b698 (repaired)
+D1 correct mark, reason in English naming the same incident    REFUSED   SAME_INCIDENT stands somewhere else than between a label and its word
+D2 no mark, reason in English naming the same incident         REFUSED   SAME_INCIDENT stands somewhere else than between a label and its word
+D3 no mark, reason in Arabic saying the same thing             ACCEPTED  s=0 marked=0
+D4 no mark, reason mentioning a card the reader knew           ACCEPTED  s=1 marked=0
+D5 correct mark, reason with no trigger words                  ACCEPTED  s=0 marked=1
+
+# 0db56aab (before the repair)
+D1 correct mark, reason in English naming the same incident    ACCEPTED  s=0 marked=1
+D2 no mark, reason in English naming the same incident         ACCEPTED  s=0 marked=0
+D3 no mark, reason in Arabic saying the same thing             ACCEPTED  s=0 marked=0
+D4 no mark, reason mentioning a card the reader knew           ACCEPTED  s=1 marked=0
+D5 correct mark, reason with no trigger words                  ACCEPTED  s=0 marked=1
