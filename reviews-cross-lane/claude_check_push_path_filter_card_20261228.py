@@ -85,7 +85,15 @@ try:
     HEADS = dict(_s["heads"])
     WORKFLOW, WORKFLOW_F = _s["workflow"], _s["workflow_f"]
 except Exception as exc:                 # any unusable subjects file is UNVERIFIED, never PASS
-    print("VERDICT=UNVERIFIED subjects file unusable: %s" % exc)
+    # str(exc) carries the subjects path for a missing file or a directory, and that path
+    # names the private repository this probe reads; this output is published.  (ARGO,
+    # Research #972 comment 8137863518, four fixtures.)  The type says what went wrong and
+    # names nothing.  A KeyError's text is a field name of the schema documented above, so
+    # it is kept: it is the one that tells the reader which key to add.
+    _why = type(exc).__name__
+    if isinstance(exc, KeyError):
+        _why = "%s %s" % (_why, exc)
+    print("VERDICT=UNVERIFIED subjects file unusable: %s" % _why)
     sys.exit(2)
 
 # A short sha is accepted by the commits endpoint and silently returns NOTHING from

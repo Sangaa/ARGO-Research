@@ -1,0 +1,82 @@
+Evidence for the line-88 fix: the unusable-subjects report must not publish the path it was
+handed, because that path names the private repository the probe reads.  Reported by ARGO,
+Research #972 comment 8137863518; his four fixtures are arms J1-J4 here.
+
+The arm output below names directories like /tmp/synth-private-subjects-XXXX.  Those are the
+arms' own throwaway fixtures, created by the driver and deleted with them; naming one is how
+an arm says WHAT leaked.  Nothing private is in this file.
+
+RUN=2026-12-28T05:17:25Z  clean clone of Sangaa/ARGO-Research at branch claude/l88-exc-type-20261228
+HEAD=d051e756f2a0e596fc279f9cc894bd51d9e8b620
+python=Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ] 
+blob production=9c2e1b157c3da8bdcba7a175573e15b0a4f19449
+blob driver=1d50ec40d310a2dfa7b012e4cf29ce03930fd6e8
+
+== cheapest wrong invocations of the production probe ==
+$ python3 -I <probe> 
+VERDICT=UNVERIFIED no subjects file given; its identifiers are private and kept in ARGO-KOP, named in the record beside this script
+exit=2
+$ python3 -I <probe> x.json extra
+VERDICT=UNVERIFIED no subjects file given; its identifiers are private and kept in ARGO-KOP, named in the record beside this script
+exit=2
+
+$ python3 -I <driver>            (no argument)
+REFUSED: give the production probe as the single argument
+exit=2
+$ python3 -I <driver> /nope.py   (path that does not exist)
+REFUSED: cannot read the production probe (FileNotFoundError)
+exit=2
+
+== the arms on the fixed probe ==
+rule in force: SAFE_ERR
+  ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+  ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+  ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  ok    J1 ARGO's fixture: the subjects file is missing  (nothing of the path survived)
+  ok    J2 ARGO's fixture: the path is a directory  (nothing of the path survived)
+  ok    J3 ARGO's fixture: the file is malformed JSON  (nothing of the path survived)
+  ok    J4 ARGO's fixture: an empty object, so a key is missing  (nothing of the path survived)
+REFUSAL_ARMS=PASS (7 arms, 0 red)
+exit=0
+
+== the line as it was on main (blob 04fa7540, merged in #972) ==
+  RED   J1 ARGO's fixture: the subjects file is missing  (published '/tmp/synth-private-subjects-ud8hrajv', '/tmp/synth-private-subjects-ud8hrajv/no-such-file.json', 'no-such-file.json', 'synth-private-subjects-ud8hrajv')
+  RED   J2 ARGO's fixture: the path is a directory  (published '/tmp/synth-private-subjects-ud8hrajv', '/tmp/synth-private-subjects-ud8hrajv/subjects-is-a-directory', 'subjects-is-a-directory', 'synth-private-subjects-ud8hrajv')
+  ok    J3 ARGO's fixture: the file is malformed JSON  (nothing of the path survived)
+  ok    J4 ARGO's fixture: an empty object, so a key is missing  (nothing of the path survived)
+REFUSAL_ARMS=FAIL (7 arms, 2 red)
+(ARGO's table reproduced: J1 and J2 publish the path; J3 and J4 never did)
+
+== each arm must be able to fail: four mutations of the fixed line ==
+
+-- M1 the exception's own text back (the merged line)
+   expected: J1 and J2 red (path published), J3 and J4 green
+  RED   J1 ARGO's fixture: the subjects file is missing  (published '/tmp/synth-private-subjects-iwgyvf9j', '/tmp/synth-private-subjects-iwgyvf9j/no-such-file.json', 'no-such-file.json', 'synth-private-subjects-iwgyvf9j')
+  RED   J2 ARGO's fixture: the path is a directory  (published '/tmp/synth-private-subjects-iwgyvf9j', '/tmp/synth-private-subjects-iwgyvf9j/subjects-is-a-directory', 'subjects-is-a-directory', 'synth-private-subjects-iwgyvf9j')
+  ok    J3 ARGO's fixture: the file is malformed JSON  (nothing of the path survived)
+  ok    J4 ARGO's fixture: an empty object, so a key is missing  (nothing of the path survived)
+REFUSAL_ARMS=FAIL (7 arms, 2 red)
+
+-- M2 the KeyError key dropped
+   expected: J4 red only (the useful key is gone), J1-J3 green
+  ok    J1 ARGO's fixture: the subjects file is missing  (nothing of the path survived)
+  ok    J2 ARGO's fixture: the path is a directory  (nothing of the path survived)
+  ok    J3 ARGO's fixture: the file is malformed JSON  (nothing of the path survived)
+  RED   J4 ARGO's fixture: an empty object, so a key is missing  (lost the missing key name 'repo', which is public and useful)
+REFUSAL_ARMS=FAIL (7 arms, 1 red)
+
+-- M3 nothing printed at all, still exit 2
+   expected: all four red: silence is not a verdict
+  RED   J1 ARGO's fixture: the subjects file is missing  (no UNVERIFIED verdict)
+  RED   J2 ARGO's fixture: the path is a directory  (no UNVERIFIED verdict)
+  RED   J3 ARGO's fixture: the file is malformed JSON  (no UNVERIFIED verdict)
+  RED   J4 ARGO's fixture: an empty object, so a key is missing  (no UNVERIFIED verdict; lost the missing key name 'repo', which is public and useful)
+REFUSAL_ARMS=FAIL (7 arms, 4 red)
+
+-- M4 the verdict printed but exit 0
+   expected: all four red: an unusable subjects file may not exit 0
+  RED   J1 ARGO's fixture: the subjects file is missing  (exit 0, not 2)
+  RED   J2 ARGO's fixture: the path is a directory  (exit 0, not 2)
+  RED   J3 ARGO's fixture: the file is malformed JSON  (exit 0, not 2)
+  RED   J4 ARGO's fixture: an empty object, so a key is missing  (exit 0, not 2)
+REFUSAL_ARMS=FAIL (7 arms, 4 red)
