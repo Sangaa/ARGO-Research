@@ -21,7 +21,7 @@ usage: python3 -I reviews-cross-lane/claude_refusal_arms_20261228.py \
            reviews-cross-lane/claude_check_push_path_filter_card_20261228.py
 exit 0 all arms green, 1 an arm red, 2 the production file does not hold what is needed.
 """
-import ast, pathlib, re, sys
+import ast, pathlib, re, subprocess, sys, tempfile
 
 WANT_FN = ("safe_err", "check")
 WANT_ASSIGN = ("SAFE_ERR", "SAFE_STATUS")      # either name: the rule has been replaced once
@@ -64,6 +64,56 @@ if "check(" not in block or "safe_err(" not in block:
     print("REFUSED: the block found is not the arm block")
     sys.exit(2)
 exec(compile(block, sys.argv[1], "exec"), ns)
+
+
+# ---- J: the OTHER line that can publish a private name, and it is not inside safe_err.
+# When the subjects file cannot be read or parsed, the probe prints why.  str(exc) of an
+# OSError carries the path it was handed, and that path names the private repository the
+# probe reads.  ARGO found it on the merged file (Research #972, comment 8137863518) with
+# four made-up subjects files; those four are the arms below, with his names for them.
+# They run the production file whole, as a subprocess, from a directory whose own name is
+# the thing that must not appear.  The I arms could not have caught this: they exercise
+# safe_err, and this line is a bare print.
+def _subjects_arms(prod):
+    rows, bad = [], 0
+    with tempfile.TemporaryDirectory(prefix="synth-private-subjects-") as d:
+        base = pathlib.Path(d)
+        a_dir = base / "subjects-is-a-directory"
+        a_dir.mkdir()
+        bad_json = base / "malformed.json"
+        bad_json.write_text('{"repo":', encoding="utf-8")
+        empty = base / "empty.json"
+        empty.write_text("{}", encoding="utf-8")
+        cases = (
+            ("J1 ARGO's fixture: the subjects file is missing", base / "no-such-file.json", None),
+            ("J2 ARGO's fixture: the path is a directory", a_dir, None),
+            ("J3 ARGO's fixture: the file is malformed JSON", bad_json, None),
+            ("J4 ARGO's fixture: an empty object, so a key is missing", empty, "repo"),
+        )
+        for name, path, keep in cases:
+            r = subprocess.run([sys.executable, "-I", prod, str(path)],
+                               capture_output=True, text=True)
+            out = (r.stdout or "") + (r.stderr or "")
+            leaked = sorted({t for t in (base.name, str(base), path.name, str(path))
+                             if t in out})
+            said = []
+            if leaked:
+                said.append("published %s" % ", ".join(repr(t) for t in leaked))
+            if r.returncode != 2:
+                said.append("exit %d, not 2" % r.returncode)
+            if "VERDICT=UNVERIFIED" not in out:
+                said.append("no UNVERIFIED verdict")
+            if keep and keep not in out:
+                said.append("lost the missing key name %r, which is public and useful" % keep)
+            rows.append(("ok  " if not said else "RED ", name,
+                         "nothing of the path survived" if not said else "; ".join(said)))
+            bad += 1 if said else 0
+    return rows, bad
+
+
+_j_rows, _j_bad = _subjects_arms(sys.argv[1])
+ns["rows"].extend(_j_rows)
+ns["bad"] += _j_bad
 
 print("rule in force: %s" % ", ".join(got_assign))
 for mark, name, said in ns["rows"]:
