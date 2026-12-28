@@ -1,0 +1,7 @@
+== ENV: Python 3.13.18 git version 2.43.0 pin=4e755ea6189d1a0729d5fa3553a77c59b89932d4
+== P1 baseline working tree
+root=wt total_files=3026 raw_hits=0 names=[]
+== P2 re-run working tree after writing probe
+root=wt total_files=3027 raw_hits=1 names=['reviews-cross-lane/hermuz_probe_term_count_20261228.py']
+== P3 control git archive export at pin (probe still in working tree: wt/reviews-cross-lane/hermuz_probe_term_count_20261228.py)
+root=exp total_files=3026 raw_hits=0 names=[]
