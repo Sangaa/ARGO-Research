@@ -13,7 +13,10 @@ For every record under `engine-use/uses/*.json` it separates:
 
   CHOSEN   a card id at `trail.steps[n].card` -- the engine picked it and printed it to the seat
   JUDGED   that same step carries a non-empty `look` (the seat's own verdict on what it read)
-  NAMED_INELIGIBLE  an id under `ideas_not_eligible` -- surfaced by the use, outside the lock
+  NAMED_INELIGIBLE  an id the use surfaced and could not have. TWO sources, unioned per record:
+                    `ideas_not_eligible`, and `refused[].ideas` for a question the engine refused
+                    (`use_engine.py` unions both when it validates `--helped`, so a nomination
+                    list built on the first alone understates the ask -- Codex review on #995).
 
 The candidate window (`ask_look.searched[n].considered`) is NOT read here: the ordinary use
 record does not keep it, so for these records that part of the question is UNKNOWN and is
@@ -24,7 +27,11 @@ a `verifier` line today, so the list of cards a real use put in front of a seat 
 write them, and that nobody has confirmed, can be read off instead of guessed.
 
 usage: claude_chosen_vs_eligible_20261228.py <research-root> [<library-root>]
-exit 0 ran; 2 nothing was scanned (no records found: UNVERIFIED, not an answer); 4 input refused.
+A card's `verifier` may be a string OR a list of records: `pool_v3.rtext` reads both, so this
+probe normalises the same way instead of calling a string method on a list.
+
+exit 0 ran; 2 nothing was scanned -- no record files, or none that could be read (UNVERIFIED, not
+     an answer); 4 input refused.
 """
 import json, os, sys
 from collections import OrderedDict
@@ -33,6 +40,18 @@ from collections import OrderedDict
 def refuse(msg):
     print("INPUT_REFUSED: %s ; NOT MEASURED" % msg)
     sys.exit(4)
+
+
+def verdict_text(card):
+    """The verifier as the frozen reader sees it: a list gives one record per item (pool_v3.rtext)."""
+    v = card.get("verifier")
+    if isinstance(v, list):
+        return "\n".join(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in v).strip()
+    return (v or "").strip() if isinstance(v, str) else ("" if v is None else json.dumps(v, ensure_ascii=False).strip())
+
+
+def has_verdict(card):
+    return bool(verdict_text(card))
 
 
 def main():
@@ -74,22 +93,35 @@ def main():
             if look:
                 rec_judged += 1
             chosen.setdefault(cid, []).append((name, seat, look or "-"))
-        for cid in (d.get("ideas_not_eligible") or []):
+        named = list(d.get("ideas_not_eligible") or [])
+        from_refused = [c for q in (d.get("refused") or []) for c in (q.get("ideas") or [])]
+        union, seen_here = [], set()
+        for cid in named + from_refused:
+            if cid not in seen_here:
+                seen_here.add(cid); union.append(cid)
+        for cid in union:
             ineligible.setdefault(cid, []).append(name)
         per_record.append((name, seat, len(steps), len(rec_chosen), rec_judged,
-                           len(d.get("ideas_not_eligible") or []), d.get("outcome")))
+                           len(named), len(from_refused), len(union), d.get("outcome")))
 
     print("records scanned: %d of %d *.json in engine-use/uses%s"
           % (len(per_record), len(names), ("  (unreadable: %s)" % ", ".join(bad)) if bad else ""))
+    if not per_record:
+        # Files existed and none could be read: nothing was measured, and the empty report that
+        # would follow reads exactly like an empty backlog (Codex review on #995).
+        print("NOTHING_SCANNED: %d record file(s) present, none readable ; UNVERIFIED" % len(names))
+        sys.exit(2)
     print()
-    print("%-52s %-7s %5s %6s %6s %6s  %s" % ("record", "seat", "steps", "chosen", "judged", "inelig", "outcome"))
-    for name, seat, nst, nch, nj, nie, out in per_record:
-        print("%-52s %-7s %5d %6d %6d %6d  %s" % (name[:52], seat, nst, nch, nj, nie, out))
+    print("%-52s %-7s %5s %6s %6s %6s %7s %6s  %s"
+          % ("record", "seat", "steps", "chosen", "judged", "inelig", "refused", "union", "outcome"))
+    for name, seat, nst, nch, nj, nie, nref, nun, out in per_record:
+        print("%-52s %-7s %5d %6d %6d %6d %7d %6d  %s"
+              % (name[:52], seat, nst, nch, nj, nie, nref, nun, out))
     print()
     print("distinct cards CHOSEN by the engine and printed to a seat: %d" % len(chosen))
     print("distinct cards JUDGED (the choosing step carries a look):  %d"
           % len({c for c, rows in chosen.items() if any(l != "-" for _, _, l in rows)}))
-    print("distinct ids NAMED_INELIGIBLE by a use:                    %d" % len(ineligible))
+    print("distinct ids NAMED_INELIGIBLE by a use (both sources):      %d" % len(ineligible))
     both = [c for c in chosen if c in ineligible]
     print("ids in both lists (chosen somewhere, ineligible elsewhere): %d  %s" % (len(both), both))
     print("candidate window (ask_look considered): UNKNOWN for every record -- the ordinary use")
@@ -105,7 +137,7 @@ def main():
         if os.path.exists(p):
             c = json.load(open(p, encoding="utf-8"))
             author = (c.get("author") or "?").split("(")[0].strip()[:28]
-            ver = "yes" if (c.get("verifier") or "").strip() else "NO"
+            ver = "yes" if has_verdict(c) else "NO"
         else:
             author, ver = "<not in this library>", "?"
         seats = sorted({s for _, s, _ in rows})
@@ -124,13 +156,14 @@ def main():
         if not os.path.exists(p):
             continue
         c = json.load(open(p, encoding="utf-8"))
-        if not (c.get("verifier") or "").strip():
+        if not has_verdict(c):
             n += 1
             print("   UNEXPECTED, no verdict line: %s  chosen by %s"
                   % (cid, ", ".join(sorted({s for _, s, _ in rows}))))
     print("   count: %d  (anything above 0 means the lock and the library disagree; look at it)" % n)
     print()
     print("THE LIST THAT CAN NOMINATE: ids a use NAMED INELIGIBLE, most-surfaced first.")
+    print("   Both sources: ideas_not_eligible and refused[].ideas, unioned once per record.")
     print("   These are the cards real work wanted and could not have. Author and verdict read from")
     print("   today's library; a card confirmed since the use was recorded shows a verdict here.")
     print("%-72s %4s %-10s %-22s %s" % ("card named ineligible", "uses", "verifier?", "author seat", "seats who wanted it"))
@@ -141,14 +174,14 @@ def main():
         if os.path.exists(p):
             c = json.load(open(p, encoding="utf-8"))
             author = (c.get("author") or "?").split("(")[0].strip()[:22]
-            ver = "yes" if (c.get("verifier") or "").strip() else "NO"
+            ver = "yes" if has_verdict(c) else "NO"
         else:
             author, ver = "<not in this library>", "?"
         seats = sorted({seat_of.get(r, "?") for r in recs})
         print("%-72s %4d %-10s %-22s %s" % (cid[:72], len(recs), ver, author, ",".join(seats)))
     waiting = [cid for cid, _ in order
                if os.path.exists(os.path.join(cards_dir, cid + ".json"))
-               and not (json.load(open(os.path.join(cards_dir, cid + ".json"), encoding="utf-8")).get("verifier") or "").strip()]
+               and not has_verdict(json.load(open(os.path.join(cards_dir, cid + ".json"), encoding="utf-8")))]
     print()
     print("named ineligible and STILL carrying no verdict line today: %d of %d"
           % (len(waiting), len(ineligible)))

@@ -1,27 +1,27 @@
 records scanned: 16 of 16 *.json in engine-use/uses
 
-record                                               seat    steps chosen judged inelig  outcome
-2026-12-27__argo-first-use.json                      ARGO        4      4      4     14  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-27__claude-filter-miss-measure.json          CLAUDE      4      2      2     19  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-27__hermuz-triage-check.json                 HERMUZ      4      2      2     18  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-27__horus-envelope-problem.json              HORUS       4      2      2     18  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-27__horus-review-944-verdict-spacing.json    HORUS       3      3      3     10  ASKED_LOOKED_RELEVANT
-2026-12-27__maat-review-955.json                     MAAT        4      3      3     19  ASKED_LOOKED_RELEVANT
-2026-12-27__semer-e9-word-rule.json                  SEMER       1      1      1      4  ASKED_LOOKED_RELEVANT
-2026-12-27__semer-engine-use-lock.json               SEMER       2      1      1      8  ASKED_LOOKED_RELEVANT
-2026-12-27__semer-envelope-proposal.json             SEMER       4      2      2     13  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-27__thoth-feasibility-study.json             THOTH       3      3      3      0  STOPPED
-2026-12-27__thoth-lock-check-card.json               THOTH       4      3      3     15  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-28__argo-review-mutant-order-card.json       ARGO        4      4      4     13  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-28__maat-review-968-lock-v2.json             MAAT        4      4      4     13  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-28__maat-review-argo-mutant-order-check.json MAAT        4      4      4     19  ASKED_LOOKED_NOTHING_RELEVANT
-2026-12-28__semer-kop-ids-in-cleared-cards.json      SEMER       3      1      1      0  STOPPED
-2026-12-28__semer-mutant-card-limit.json             SEMER       2      2      2      7  ASKED_LOOKED_RELEVANT
+record                                               seat    steps chosen judged inelig refused  union  outcome
+2026-12-27__argo-first-use.json                      ARGO        4      4      4     14       0     14  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-27__claude-filter-miss-measure.json          CLAUDE      4      2      2     19       5     22  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-27__hermuz-triage-check.json                 HERMUZ      4      2      2     18       0     18  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-27__horus-envelope-problem.json              HORUS       4      2      2     18       0     18  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-27__horus-review-944-verdict-spacing.json    HORUS       3      3      3     10       0     10  ASKED_LOOKED_RELEVANT
+2026-12-27__maat-review-955.json                     MAAT        4      3      3     19       0     19  ASKED_LOOKED_RELEVANT
+2026-12-27__semer-e9-word-rule.json                  SEMER       1      1      1      4       0      4  ASKED_LOOKED_RELEVANT
+2026-12-27__semer-engine-use-lock.json               SEMER       2      1      1      8       0      8  ASKED_LOOKED_RELEVANT
+2026-12-27__semer-envelope-proposal.json             SEMER       4      2      2     13       0     13  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-27__thoth-feasibility-study.json             THOTH       3      3      3      0       0      0  STOPPED
+2026-12-27__thoth-lock-check-card.json               THOTH       4      3      3     15       0     15  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-28__argo-review-mutant-order-card.json       ARGO        4      4      4     13       0     13  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-28__maat-review-968-lock-v2.json             MAAT        4      4      4     13       0     13  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-28__maat-review-argo-mutant-order-check.json MAAT        4      4      4     19       0     19  ASKED_LOOKED_NOTHING_RELEVANT
+2026-12-28__semer-kop-ids-in-cleared-cards.json      SEMER       3      1      1      0       1      1  STOPPED
+2026-12-28__semer-mutant-card-limit.json             SEMER       2      2      2      7       0      7  ASKED_LOOKED_RELEVANT
 
 distinct cards CHOSEN by the engine and printed to a seat: 23
 distinct cards JUDGED (the choosing step carries a look):  23
-distinct ids NAMED_INELIGIBLE by a use:                    101
-ids in both lists (chosen somewhere, ineligible elsewhere): 5  ['a-red-is-not-a-guard-being-noticed-20261218', 'a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221', 'a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223', 'a-mutant-found-by-text-order-names-the-wrong-guard-20261218', 'a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218']
+distinct ids NAMED_INELIGIBLE by a use (both sources):      104
+ids in both lists (chosen somewhere, ineligible elsewhere): 6  ['a-red-is-not-a-guard-being-noticed-20261218', 'a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221', 'a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223', 'a-mutant-found-by-text-order-names-the-wrong-guard-20261218', 'a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222', 'a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218']
 candidate window (ask_look considered): UNKNOWN for every record -- the ordinary use
    record does not keep it; nothing here re-ran a search to reconstruct one.
 
@@ -59,6 +59,7 @@ CHOSEN AND STILL UNCONFIRMED TODAY: expected to be 0 BY CONSTRUCTION, and printe
    count: 0  (anything above 0 means the lock and the library disagree; look at it)
 
 THE LIST THAT CAN NOMINATE: ids a use NAMED INELIGIBLE, most-surfaced first.
+   Both sources: ideas_not_eligible and refused[].ideas, unioned once per record.
    These are the cards real work wanted and could not have. Author and verdict read from
    today's library; a card confirmed since the use was recorded shows a verdict here.
 card named ineligible                                                    uses verifier?  author seat            seats who wanted it
@@ -106,6 +107,7 @@ an-arm-scored-from-one-run-can-be-red-by-chance-20261223                    2 NO
 an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221       2 NO         HORUS                  MAAT
 author-owned-closure-through-cross-seat-reuse-20261214                      2 NO         HORUS; credited Owner, ARGO,SEMER
 entry-guard-does-not-heal-rows-already-inside-20261218                      2 NO         HERMUZ                 CLAUDE,MAAT
+evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221    2 NO         the Codex reviewer     HORUS,SEMER
 git-log-follow-with-reverse-drops-the-pre-rename-history-20261223           2 yes        MAAT                   ARGO,MAAT
 read-prior-record-before-rederiving-20261128                                2 NO         CLAUDE experience ledg HERMUZ,SEMER
 reading-a-files-history-by-path-stops-at-the-rename-20261223                2 NO         CLAUDE                 CLAUDE,HORUS
@@ -118,6 +120,7 @@ a-clean-population-census-does-not-bound-a-new-rule-20261221                1 ye
 a-control-arm-that-depends-on-file-timestamps-flips-between-machines-202    1 NO         ARGO                   ARGO
 a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221    1 NO         HERMUZ                 MAAT
 a-found-decision-on-an-unnamed-query-is-not-relevance-20261218              1 NO         THOTH                  SEMER
+a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-2026122    1 NO         HERMUZ                 CLAUDE
 a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised    1 NO         HORUS                  MAAT
 a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-fr    1 NO         HERMUZ                 MAAT
 a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-2    1 NO         CLAUDE                 MAAT
@@ -131,6 +134,7 @@ a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221            1 NO
 a-rule-that-swings-between-false-alarm-and-false-pass-is-removed-not-pat    1 yes        Codex reviewer, CLAUDE SEMER
 a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-the-    1 NO         CLAUDE                 MAAT
 a-schema-nothing-runs-is-a-suggestion-20261129                              1 NO         CLAUDE; the defect, bo CLAUDE
+a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-2    1 yes        ARGO                   CLAUDE
 a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221       1 NO         CLAUDE                 MAAT
 a-task-order-gate-that-counts-any-refusal-lets-a-stop-refusal-open-the-n    1 NO         MAAT                   MAAT
 a-verdict-carries-the-conditions-that-produced-it-20261218                  1 NO         THOTH                  SEMER
@@ -146,11 +150,11 @@ an-arm-described-in-prose-can-be-rebuilt-as-a-different-arm-20261223        1 NO
 an-attribution-probe-samples-both-sides-and-confirms-its-baseline-202612    1 NO         THOTH                  HORUS
 an-author-filter-shows-who-wrote-the-card-not-whose-words-are-in-it-2026    1 NO         ARGO                   SEMER
 apply-symmetric-evidence-standard-to-corrections-20261128                   1 NO         CLAUDE error ledger; s HORUS
+audit-frame-must-include-unregistered-events-20261128                       1 NO         TOTO research derivati CLAUDE
 bind-scheduled-execution-to-work-capable-session-20261201                   1 NO         User-reported          HORUS
 bounded-retrieval-measurement                                               1 NO         ARGO working record    HERMUZ
 container-retrieval-order-prior-art-gate-20261128                           1 yes        HORUS proposed the can SEMER
 engine-crash-between-claim-and-prepare-wedges-the-task-20261218             1 NO         HERMUZ                 THOTH
-evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221    1 NO         the Codex reviewer     HORUS
 handoff-readback-is-not-behavioral-transfer-20261128                        1 NO         Owner-originated proto SEMER
 invalid-retry-must-preserve-pending-recovery-20261216                       1 yes        HERMUZ implemented tex HORUS
 reading-a-rule-from-its-consumer-can-import-the-consumers-other-filters-    1 NO         HERMUZ                 CLAUDE
@@ -164,5 +168,5 @@ uniform-red-across-mutation-arms-is-a-harness-signal-20261218               1 NO
 valid-log-chain-does-not-prove-logical-operation-uniqueness-20261216        1 NO         SEMER; underlying prot THOTH
 verify-artifact-identity-before-execution-20261128                          1 NO         CLAUDE error ledger; g MAAT
 
-named ineligible and STILL carrying no verdict line today: 72 of 101
+named ineligible and STILL carrying no verdict line today: 74 of 104
 RESULT=RAN  (scope: these records only; one read of today's library for author/verifier)
