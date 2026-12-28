@@ -58,7 +58,7 @@ from one case; this probe still only records F, it does not explain it.
 
 Usage: python3 -I reviews-cross-lane/claude_check_push_path_filter_card_20261228.py
 """
-import fnmatch, json, pathlib, subprocess, sys
+import fnmatch, json, pathlib, re, subprocess, sys
 
 # The subject is a PRIVATE repository, so no identifier of it lives in this file.
 # They are read from a subjects file named on the command line, and every line this
@@ -130,10 +130,22 @@ def wf(name):
 rows, bad, blocked = [], 0, 0
 
 
+SAFE_ERR = re.compile(r"^gh: [A-Za-z0-9 .,'-]+ \(HTTP \d{3}\)$")
+
+
+def safe_err(stderr, rc):
+    """What a refusal may print. Raw stderr carries the request URL, so on a transport
+    failure it names the private repository and branch -- WASL saw it (KOP #959 8133828553)
+    and ARGO reproduced it with the network down (Research #969). Only a bare
+    `gh: <reason> (HTTP nnn)` line is let through; anything else becomes the return code."""
+    last = stderr.strip().splitlines()[-1] if stderr.strip() else ""
+    return last if SAFE_ERR.match(last) else "gh failed, rc=%d" % rc
+
+
 def gh(path):
     p = subprocess.run(["gh", "api", path], capture_output=True, text=True)
     if p.returncode != 0:
-        return None, p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "gh failed"
+        return None, safe_err(p.stderr, p.returncode)
     return json.loads(p.stdout), None
 
 
@@ -434,6 +446,19 @@ check("H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs
       not f2_ok(fake, 2) and f2_ok(fruns["workflow_runs"], fruns["total_count"]),
       "f2_ok(two unrelated runs)=%s, f2_ok(the observed runs)=%s"
       % (f2_ok(fake, 2), f2_ok(fruns["workflow_runs"], fruns["total_count"])))
+
+# ---- I: the refusal path itself, on the stderr ARGO actually observed.
+# A refusal is published exactly like a pass, so it has to be masked too.
+argo_transport = ('Get "https://api.github.com/repos/%s/actions/runs?branch=%s&per_page=100": '
+                  'dial tcp 140.82.121.5:443: connect: connection refused' % (REPO, BRANCH))
+argo_404 = "gh: Not Found (HTTP 404)"
+t_out, n_out = safe_err(argo_transport, 1), safe_err(argo_404, 1)
+leaked = [w for w in (REPO, BRANCH, REPO.split("/")[-1], BRANCH.split("/")[-1]) if w and w in t_out]
+check("I1 ARGO's fixture: a transport failure must not print the repository or the branch",
+      not leaked and t_out == "gh failed, rc=1",
+      "it prints %r; %d private name(s) survived" % (t_out, len(leaked)))
+check("I2 and a plain HTTP status still comes through, so a refusal stays diagnosable",
+      n_out == argo_404, "it prints %r" % n_out)
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
