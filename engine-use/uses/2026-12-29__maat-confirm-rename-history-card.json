@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "تأكيد كارت كلود reading-a-files-history-by-path-stops-at-the-rename-20261223 اللي ظهر غير مؤهل في 3 استعمالات (claude, horus, semer)",
+ "plan": "هشغل مجس كلود زي ما هو، وبعدين أبني fixture بتاعي فيها rename وأقارن git log -- path بـ --follow --first-parent",
+ "library_sha": "33900b7ee4697089c49c636698bb26de26f0e7a3",
+ "eligible_ids_sha256": "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاج أعرف إزاي أعيد إثبات ادعاء على fixture git من غير ما أكرر ثغرات مجس الكاتب",
+  "relevant_if": "الكارت ينفعني لو قال إزاي أعيد مجس كاتب بذراع مستقلة أو إيه اللي بيخلّي fixture git تكدب",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "replay author probe with independent fixture",
+    "code": null,
+    "why": "عايزة أعرف أعيد مجس كاتب إزاي من غير ما أورث افتراضاته",
+    "card": "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "عن مجس اسم الكرسي على حقول الكارت، مش عن fixture git ولا إعادة مجس"
+   },
+   {
+    "route": "code",
+    "question": "git history rename first parent",
+    "code": "#git-repo-identity",
+    "why": "الكود الأقرب لسؤال تاريخ git",
+    "card": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
+    "look": "RELEVANT",
+    "reason": "كارت ماعت نفسها عن نفس الموضوع: بيقول إن تصحيح الكارت اللي براجعه (--follow --first-parent) اتنفى وكلود سحبه، وإن ربط المعرّف هو اللي صح. ده بيحوّل مراجعتي: أأكد الفشل وأقول إن نص التصحيح في الكارت لسه بيوصي بحاجة مسحوبة"
+   }
+  ]
+ },
+ "changed": "غيّر شكل الحكم: الكارت رجّعني لكارتي القديم اللي بيقول إن تصحيح --follow --first-parent اتنفى واتسحب، فأكدت الفشل بس وكتبت إن نص التصحيح في الكارت لسه بيوصي بالحاجة المسحوبة، وقست ربط المعرّف كذراع بدل --follow",
+ "without": "كنت هقيس --follow --first-parent كتصحيح وأحكم عليه من أول وجديد، وكان ممكن أقع في --follow مع --reverse",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
+ "ideas_not_eligible": [
+  "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+  "a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227",
+  "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+  "a-shallow-clone-turns-ci-parity-into-unverified-20261222",
+  "git-origin-local-path-vs-remote-20261128",
+  "git-repository-root-before-pinned-enumeration-20261210",
+  "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223"
+ ],
+ "engine_changed": []
+}
