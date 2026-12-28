@@ -68,7 +68,8 @@ import fnmatch, json, pathlib, subprocess, sys
 # the subject lives. (WASL, KOP #959 8133310228, agreed by ARGO before this merged.)
 #
 # subjects.json: {"repo":.., "branch":.., "branch_f":.., "heads":{"A":..,"B":..,"C":..},
-#                 "workflow":.., "workflow_f":..}
+#                 "head_f":.., "head_g":.., "workflow":.., "workflow_f":..}
+# head_f and head_g are PINNED: a branch tip moves, and arm F is about one push.
 PER_PAGE = 100   # a mutation may lower this: the result must not change
 MAX_PAGES = 50
 
@@ -79,11 +80,21 @@ if len(sys.argv) != 2:
 try:
     _s = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
     REPO, BRANCH, BRANCH_F = _s["repo"], _s["branch"], _s["branch_f"]
+    F_HEAD, G_HEAD = _s["head_f"], _s["head_g"]
     HEADS = dict(_s["heads"])
     WORKFLOW, WORKFLOW_F = _s["workflow"], _s["workflow_f"]
 except Exception as exc:                 # any unusable subjects file is UNVERIFIED, never PASS
     print("VERDICT=UNVERIFIED subjects file unusable: %s" % exc)
     sys.exit(2)
+
+# A short sha is accepted by the commits endpoint and silently returns NOTHING from
+# actions/runs?head_sha=, which reads as "no runs". That is a zero from an unanswered
+# question, so refuse it here rather than certify it. (It cost this seat one wrong red.)
+for _k, _v in list(HEADS.items()) + [("F", F_HEAD), ("G", G_HEAD)]:
+    if len(_v) != 40 or any(ch not in "0123456789abcdef" for ch in _v.lower()):
+        print("VERDICT=UNVERIFIED head %s is not a full 40-character sha; "
+              "actions/runs?head_sha= answers a short sha with an empty list" % _k)
+        sys.exit(2)
 
 CATEGORIES = (("Original_Events/", "seat-room original"), ("ROOM_INDEX", "seat-room index"),
               ("Session_Claims/", "session claim"), ("Research/", "seat research note"),
@@ -278,11 +289,6 @@ check("D3 the push filter carries exactly one exclusion, and it is the seat-room
 # the runs are selected by that head, the files are the diff from the commit the
 # branch was cut from to that head, and both workflow files are read AT that head.
 # (Codex P2 on 2824532b: the first version mixed yesterday's head with F's.)
-fref, err = gh("repos/%s/git/ref/heads/%s" % (REPO, BRANCH_F))
-if fref is None:
-    stop("cannot resolve branch-2: %s" % err)
-F_HEAD = fref["object"]["sha"]
-
 own = []
 cur = F_HEAD
 while True:
@@ -311,32 +317,50 @@ if cmp_ is None:
     stop("cannot compare head F with the commit it was cut from: %s" % err)
 f_files = [f["filename"] for f in cmp_["files"]]
 
-fpats = []
+# Each workflow's filter is evaluated on its OWN patterns and the results combined
+# with any(). Merging the two pattern lists would let one workflow's exclusion
+# cancel the other's include, and F1 would then certify a match away.
+# (Codex P2 on 1921bc40.)
+filters = []
 for n, rel in enumerate((WORKFLOW, WORKFLOW_F)):
     w, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, rel, F_HEAD))
     if w is None:
-        stop("cannot read workflow %d at head F: %s" % (n + 1, err))
+        # the refusal is published too, so it names the alias and never the path
+        stop("cannot read the file of workflow-%d at head F: %s" % (n + 1, err))
     blk = base64.b64decode(w["content"]).decode("utf-8").split("push:", 1)[1].split("pull_request:", 1)[0]
-    fpats += [l.strip().lstrip("- ").strip("'\"") for l in blk.splitlines() if l.strip().startswith("- ")]
-fkeep = [x for x in fpats if not x.startswith("!")]
-fdrop = [x[1:] for x in fpats if x.startswith("!")]
+    pats = [l.strip().lstrip("- ").strip("'\"") for l in blk.splitlines() if l.strip().startswith("- ")]
+    filters.append(([x for x in pats if not x.startswith("!")],
+                    [x[1:] for x in pats if x.startswith("!")]))
 
 
-def matched_f(path):
+def matched_one(path, keep, drop):
     hit = any(fnmatch.fnmatch(path, x.replace("/**", "/*")) or path.startswith(x.replace("**", ""))
-              for x in fkeep)
-    out = any(fnmatch.fnmatch(path, x) or fnmatch.fnmatch(path, x.replace("/**", "/*")) for x in fdrop)
+              for x in keep)
+    out = any(fnmatch.fnmatch(path, x) or fnmatch.fnmatch(path, x.replace("/**", "/*")) for x in drop)
     return hit and not out
 
 
+def matched_f(path):
+    return any(matched_one(path, keep, drop) for keep, drop in filters)
+
+
 hits = [f for f in f_files if matched_f(f)]
-check("F1 at that head, not one file is matched by either workflow's push filter",
-      bool(f_files) and not hits,
-      "%d file(s) at head F, %d matched; %s" % (len(f_files), len(hits), cats(f_files)))
-check("F2 and that same head started push runs anyway: the path filter is not the whole rule",
-      fruns["total_count"] == 2,
-      "%d push runs on head F: %s" % (fruns["total_count"],
-                                      ", ".join(wf(r["name"]) for r in fruns["workflow_runs"])))
+check("F1 at that head, not one file is matched by the push filter of EITHER workflow, "
+      "each filter read and evaluated on its own",
+      bool(f_files) and not hits and len(filters) == 2,
+      "%d file(s) at head F, %d matched by %d filter(s); %s"
+      % (len(f_files), len(hits), len(filters), cats(f_files)))
+
+# F2 must be about the two workflows whose filters F1 read, not about any run that
+# happened to fire on that head. The run object carries the workflow file it came
+# from, so compare on that. (Codex P2 on 1921bc40.)
+ran_paths = sorted({r["path"] for r in fruns["workflow_runs"]})
+check("F2 and the runs on that head are those same two workflows, so the filter is not the whole rule",
+      fruns["total_count"] == 2 and ran_paths == sorted({WORKFLOW, WORKFLOW_F}),
+      "%d push runs on head F, from %d distinct workflow file(s), %s the two whose filters were read: %s"
+      % (fruns["total_count"], len(ran_paths),
+         "exactly" if ran_paths == sorted({WORKFLOW, WORKFLOW_F}) else "NOT",
+         ", ".join(wf(r["name"]) for r in fruns["workflow_runs"])))
 
 # F3: behind_by == 0 proves nothing on its own -- merging main is one way to reach it
 # (Codex P2 on 2824532b). So look at the merge parents themselves.
@@ -354,6 +378,44 @@ check("F3 the one merge joins the commit cut from main to a side branch that is 
          base_main["status"], base_main["behind_by"],
          side_main["status"], side_main["behind_by"]))
 
+
+# ---- G: a later, ordinary push to the SAME branch. If F were about the branch
+# rather than about that one push, G would fire too. G is pinned for the same reason F is.
+gruns, err = gh("repos/%s/actions/runs?head_sha=%s&event=push&per_page=100" % (REPO, G_HEAD))
+if gruns is None:
+    stop("cannot read the push runs of head G: %s" % err)
+if len(gruns["workflow_runs"]) != gruns["total_count"]:
+    stop("head G: read %d push runs of %d reported, coverage not established"
+         % (len(gruns["workflow_runs"]), gruns["total_count"]))
+gcmp, err = gh("repos/%s/compare/%s...%s" % (REPO, F_HEAD, G_HEAD))
+if gcmp is None:
+    stop("cannot compare head F with head G: %s" % err)
+g_files = [f["filename"] for f in gcmp["files"]]
+check("G1 a later ordinary push to the same branch, adding only unwatched files, started nothing",
+      bool(g_files) and not [f for f in g_files if matched_f(f)] and gruns["total_count"] == 0
+      and gcmp["ahead_by"] >= 1,
+      "%d file(s) after head F (%s), %d matched, %d push runs"
+      % (len(g_files), cats(g_files), len([f for f in g_files if matched_f(f)]), gruns["total_count"]))
+
+# ---- H: the two repairs the automated (Codex) review asked for on head 1921bc40.
+# Mutating them back stays GREEN on this subject -- the defects are real but this
+# data does not exercise them -- so the reviewer's own fixture is the arm instead.
+cx_keep_a, cx_drop_a = ["**"], ["Memory/**"]        # workflow A: everything but Memory
+cx_keep_b, cx_drop_b = ["Memory/**"], []            # workflow B: Memory only
+cx_path = "Memory/example.md"
+independent = any(matched_one(cx_path, k, d)
+                  for k, d in ((cx_keep_a, cx_drop_a), (cx_keep_b, cx_drop_b)))
+merged = matched_one(cx_path, cx_keep_a + cx_keep_b, cx_drop_a + cx_drop_b)
+check("H1 Codex's fixture: one workflow's exclusion must not cancel another's include",
+      independent and not merged,
+      "independent=%s merged=%s -- merging the lists loses the second workflow's match"
+      % (independent, merged))
+
+fake = [{"path": ".github/workflows/unrelated-one.yml"}, {"path": ".github/workflows/unrelated-two.yml"}]
+fake_ok = sorted({r["path"] for r in fake}) == sorted({WORKFLOW, WORKFLOW_F})
+check("H2 Codex's second fixture: two runs from OTHER workflows must not satisfy F2",
+      not fake_ok and len(fake) == 2,
+      "a count of 2 alone would pass; on identity it is %s" % ("accepted" if fake_ok else "refused"))
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
