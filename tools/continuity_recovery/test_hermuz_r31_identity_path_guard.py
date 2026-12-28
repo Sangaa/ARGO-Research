@@ -61,6 +61,23 @@ class CanonicalStore(unittest.TestCase):
         self.assertTrue(audit(self.p,self.w))
 
 
+    def test_one_file_with_all_tables_as_primary_and_witness(self):
+        """MAAT Library #155 8139327232 (M5): a single file holding events,
+        anchor and intent passes the table check for both roles, so only the
+        same-inode refusal stops it. Without it the call wrote an event."""
+        one = self.root/'one'
+        setup(str(one), str(one))
+        alias = self.root/'one-alias'
+        alias.symlink_to(one)
+        self.assertTrue(m.has_tables(str(one), m.PRIMARY_TABLES | m.WITNESS_TABLES))
+        for p, w in ((one, alias), (one, one), (alias, one)):
+            with self.subTest(p=p, w=w):
+                self.assertEqual(m.request(p, w, 'same', 'payload'), 'INVALID_STORE')
+        with closing(sqlite3.connect(one)) as d:
+            self.assertEqual(d.execute('SELECT count(*) FROM events').fetchone()[0], 0)
+        self.assertFalse(Path(str(one) + '.primary.lock').exists())
+
+
 
 
 class PrimaryKeyedExclusion(unittest.TestCase):
