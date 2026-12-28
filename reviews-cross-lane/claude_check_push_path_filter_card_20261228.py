@@ -130,16 +130,27 @@ def wf(name):
 rows, bad, blocked = [], 0, 0
 
 
-SAFE_ERR = re.compile(r"^gh: [A-Za-z0-9 .,'-]+ \(HTTP \d{3}\)$")
+# An allow-list on the SHAPE of the line was not enough, and the reason it failed is the
+# point: a ref is letters and digits, so `gh: No commit found for the ref <ref> (HTTP 404)`
+# passed the shape test and printed a 40-character head verbatim. WASL saw the shape from a
+# made-up line (KOP #959 8134482472) and ARGO reproduced it on GitHub's real answers
+# (Research #971 8135531044; probe and log in ARGO-Library #436). Nothing from the text
+# leaves this function now -- only the HTTP status the line ends with, which names nothing
+# and still tells the reader a 404 from a 422.  The NAME stays SAFE_ERR: ARGO's probe
+# (ARGO-Library #436) takes this rule out of this file by that name, and a rename would
+# turn his guard into a refusal instead of a result.
+SAFE_ERR = re.compile(r"\(HTTP (\d{3})\)$")
 
 
 def safe_err(stderr, rc):
-    """What a refusal may print. Raw stderr carries the request URL, so on a transport
-    failure it names the private repository and branch -- WASL saw it (KOP #959 8133828553)
-    and ARGO reproduced it with the network down (Research #969). Only a bare
-    `gh: <reason> (HTTP nnn)` line is let through; anything else becomes the return code."""
-    last = stderr.strip().splitlines()[-1] if stderr.strip() else ""
-    return last if SAFE_ERR.match(last) else "gh failed, rc=%d" % rc
+    """What a refusal may print: the HTTP status, or the return code when there is none.
+    Raw stderr carries the request URL and the reason text carries the ref; both name the
+    private subject, so neither is reproduced. (Earlier: raw stderr -- WASL, KOP #959
+    8133828553, ARGO with the network down, Research #969. Then a shape allow-list, which
+    this replaces.)"""
+    last = stderr.strip().splitlines()[-1].strip() if stderr.strip() else ""
+    m = SAFE_ERR.search(last)
+    return "gh failed, HTTP %s" % m.group(1) if m else "gh failed, rc=%d" % rc
 
 
 def gh(path):
@@ -457,8 +468,21 @@ leaked = [w for w in (REPO, BRANCH, REPO.split("/")[-1], BRANCH.split("/")[-1]) 
 check("I1 ARGO's fixture: a transport failure must not print the repository or the branch",
       not leaked and t_out == "gh failed, rc=1",
       "it prints %r; %d private name(s) survived" % (t_out, len(leaked)))
-check("I2 and a plain HTTP status still comes through, so a refusal stays diagnosable",
-      n_out == argo_404, "it prints %r" % n_out)
+check("I2 and the HTTP status still comes through, so a refusal stays diagnosable",
+      n_out == "gh failed, HTTP 404", "it prints %r" % n_out)
+
+# I3: the ref is carried by the REASON TEXT, not only by a URL, and a shape allow-list lets
+# it through. ARGO's fixtures, which are GitHub's own answers to made-up refs of a public
+# repository (Research #971 8135531044; probe and log in ARGO-Library #436, run here on this
+# file before the repair). The first line is one this script's own calls can produce: the
+# workflow file is read with ?ref= head B and head F.
+argo_refs = ["0123456789abcdef0123456789abcdef01234567", "SYNTH-PRIVATE-NAME",
+             "synth/private/name"]
+r_out = [(safe_err("gh: No commit found for the ref %s (HTTP 404)" % r, 1), r) for r in argo_refs]
+check("I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive "
+      "either, and the status must still come through",
+      all(o == "gh failed, HTTP 404" and r not in o for o, r in r_out),
+      "it prints %s" % ", ".join(repr(o) for o, _ in r_out))
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))

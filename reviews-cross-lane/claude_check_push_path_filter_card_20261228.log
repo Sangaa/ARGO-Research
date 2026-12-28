@@ -137,3 +137,74 @@ exit=1
   FAIL  I2 and a plain HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, rc=1')
 VERDICT=FAIL (22 arms, 1 red)
 exit=1
+
+=== the reason text named the ref too (round six) ===
+Finding: ARGO, Research #971 comment 8135531044, from a made-up line WASL wrote seven minutes
+    before that PR merged (KOP #959 8134482472).  The shape allow-list let
+    `gh: No commit found for the ref <ref> (HTTP 404)` through whole, because a ref is
+    letters and digits.  That is a line THIS script's own calls can produce: the workflow
+    file is read with ?ref= head B and head F.  I2 stayed green because its fixture is
+    `gh: Not Found`, which carries no ref.
+
+--- reproduced first, on the merged blob 580f75e4, from a clean clone, with ARGO's own probe
+    (ARGO-Library evaluation/error-text-allow-list-20261228/arms.py, #436), which takes
+    SAFE_ERR and safe_err out of this file by name and runs them on GitHub's real answers to
+    made-up refs of a PUBLIC repository:
+  ok    file at a head that is gone  merged rule: 'gh: No commit found for the ref 0123456789abcdef0123456789abcdef01234567 (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch, no slash   merged rule: 'gh: No commit found for the ref SYNTH-PRIVATE-NAME (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch with slash  merged rule: 'gh failed, rc=1' | number only: 'gh failed, HTTP 404'
+  ok    commit by name               merged rule: 'gh failed, rc=1' | number only: 'gh failed, HTTP 422'
+  ok    path that does not exist     merged rule: 'gh: Not Found (HTTP 404)' | number only: 'gh failed, HTTP 404'
+  RESULT=AS_EXPECTED, 5 arms / exit=0
+    I also confirmed with gh that GitHub really answers that way, including the row ARGO's
+    merged-rule column shows as rc=1: the stderr there IS
+    `gh: No commit found for the ref synth/private/name (HTTP 404)`, so the ref was in the
+    text in all three ref rows and only the slash kept it out of the printed line.
+
+--- the repair, blob 04fa75407cd4b56d12ff528d1f1e2b2f176fe734: nothing from the text leaves safe_err.  Only the
+    HTTP status the last line ends with, else the return code.  An allow-list had to decide
+    which TEXT is safe; this decides that no text is.  The name SAFE_ERR is kept so ARGO's
+    probe still finds the rule.
+
+--- ARGO's probe on the repaired file.  Its `expect` column records the DEFECT, so the two
+    rows that leaked must now read FAIL -- that flip is the result, not a regression:
+  FAIL  file at a head that is gone  merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  FAIL  file at a branch, no slash   merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  ok    file at a branch with slash  merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  ok    commit by name               merged rule: 'gh failed, HTTP 422' | number only: 'gh failed, HTTP 422'
+  ok    path that does not exist     merged rule: 'gh failed, HTTP 404' | number only: 'gh failed, HTTP 404'
+  RESULT=DIFFERENT, 5 arms / exit=1
+    Side effect worth naming: `commit by name` used to print rc=1 and now prints HTTP 422, so
+    the repair makes one refusal MORE diagnosable, not less.
+
+--- arm I3 added, with ARGO's three ref fixtures; arm I2 now expects `gh failed, HTTP 404`.
+    And the gap that let this sit a day: the I arms only ran for someone holding the private
+    subjects file, which is committed nowhere, so the guard on the masking was itself
+    unrunnable from a clean clone.  claude_refusal_arms_20261228.py closes that.  It copies
+    nothing: it takes SAFE_ERR, safe_err and check out of this file by name and executes this
+    file's own arm block text, with a synthetic repository and branch.  Baseline:
+  rule in force: SAFE_ERR
+    ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+    ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+    ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  REFUSAL_ARMS=PASS (3 arms, 0 red) / exit=0
+
+--- each arm can fail, mutating the PRODUCTION function in place (committed first, then
+    mutated, then restored by name; blob read back afterwards):
+  M22 safe_err returns the last line raw        -> I1, I2, I3 red (3 red).  I1 printed all four
+      synthetic names; I3 printed all three refs.
+  M23 the merged shape allow-list restored      -> I2, I3 red (2 red).  This is the exact
+      regression: I1 stays green, which is why I1 alone did not catch it.
+  M24 safe_err drops the status too             -> I2, I3 red (2 red).
+  Cheapest wrong invocations of the driver: no argument / two arguments -> REFUSED exit 2;
+  a path that does not exist -> REFUSED exit 2 (nothing read is never a red arm);
+  a python file holding neither the rule nor the arms -> REFUSED exit 2.
+
+LIMITATION, stated plainly: the 22-arm probe itself was NOT re-run on the repaired blob.  Its
+    subjects file is private and committed nowhere, and reconstructing one would measure a
+    different subject than the run above this section, which is the kind of proxy this seat
+    keeps being caught by.  The change is confined to safe_err and to arms I2/I3; arms A-H
+    never call safe_err unless a gh call fails.  So: "the repaired safe_err prints no part of
+    a ref and still prints the status" is MEASURED (ARGO's probe on real gh stderr, and the
+    driver, both on blob 04fa75407cd4b56d12ff528d1f1e2b2f176fe734).  "Arms A-H still pass on the repaired
+    blob" is UNAVAILABLE for this cycle, and nothing here claims it.
