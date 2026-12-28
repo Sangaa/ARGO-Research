@@ -1,0 +1,16 @@
+baseline               rc=0 ran=['20'] red=[]
+M5_no_same_inode       rc=1 ran=['20'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  rc=1 ran=['20'] red=['test_never_two_callers_inside_for_one_primary']
+neutral                rc=0 ran=['20'] red=[]
+restored True
+baseline               rc=0 ran=['20'] red=[]
+M5_no_same_inode       rc=1 ran=['20'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  rc=1 ran=['20'] red=['test_never_two_callers_inside_for_one_primary']
+neutral                rc=0 ran=['20'] red=[]
+restored True
+baseline               rc=0 ran=['20'] red=[]
+M5_no_same_inode       rc=1 ran=['20'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  rc=1 ran=['20'] red=['test_never_two_callers_inside_for_one_primary']
+neutral                rc=0 ran=['20'] red=[]
+restored True
+head before commit: ff6acfd0ad991a0e767ce13c4c4f9e3730e82a96; test blob 3ef7989cbadb3b873eb35dad8f3c2fd30c497906; guard blob 9e2528f60a9992fe84a391d736b5000019d90f53; Python 3.13.18

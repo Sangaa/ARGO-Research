@@ -59,12 +59,11 @@ class CanonicalStore(unittest.TestCase):
         self.assertEqual(m.request(self.p,self.w,'x','y'),'APPLIED')
         self.assertEqual(self.rows(),[['x','y']])
         self.assertTrue(audit(self.p,self.w))
-
-
-    def test_one_file_with_all_tables_as_primary_and_witness(self):
-        """MAAT Library #155 8139327232 (M5): a single file holding events,
-        anchor and intent passes the table check for both roles, so only the
-        same-inode refusal stops it. Without it the call wrote an event."""
+        # MAAT Library #155 8139327232 (M5): one file holding events, anchor and
+        # intent passes the table check for both roles, so only the same-inode
+        # refusal stops it. Without it the call wrote an event. Kept inside this
+        # test (not a new one) so the folder's test count stays at 20 (ARGO,
+        # Research #977 8140436998; HORUS's validator pins it).
         one = self.root/'one'
         setup(str(one), str(one))
         alias = self.root/'one-alias'
@@ -76,8 +75,6 @@ class CanonicalStore(unittest.TestCase):
         with closing(sqlite3.connect(one)) as d:
             self.assertEqual(d.execute('SELECT count(*) FROM events').fetchone()[0], 0)
         self.assertFalse(Path(str(one) + '.primary.lock').exists())
-
-
 
 
 class PrimaryKeyedExclusion(unittest.TestCase):
@@ -110,9 +107,13 @@ class PrimaryKeyedExclusion(unittest.TestCase):
         ident.index = slow_index
         self.addCleanup(setattr, ident, 'index', orig)
         barrier = threading.Barrier(2)
+        # ARGO Research #977 8140436998: the second caller names the primary
+        # through a symlink, so an outer lock keyed on the caller's spelling
+        # (not the canonical primary) lets both callers in.
+        other = self.root/'other-name'; other.symlink_to(self.p)
         def worker(w):
             barrier.wait(timeout=5)
-            return m.request(self.p, w, 'same', 'payload')
+            return m.request(other if w == self.w2 else self.p, w, 'same', 'payload')
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             results = list(pool.map(worker, (self.w1, self.w2)))
         self.assertEqual(peak[0], 1)
