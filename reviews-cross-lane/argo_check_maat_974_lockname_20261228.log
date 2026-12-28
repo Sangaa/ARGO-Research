@@ -1,0 +1,50 @@
+$ cd tools/continuity_recovery && python3 -I -B <repo>/reviews-cross-lane/argo_check_maat_974_lockname_20261228.py   # Research 2be4ba42, guard blob 9e2528f6, Python 3.13.18
+-- run 1
+original               suite rc=0 ran=['8'] red=[] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=0 ran=['8'] red=[]
+M1_no_realpath         suite rc=1 ran=['8'] red=['test_alias_race', 'test_canonical_identity'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_canonical_identity', 'test_never_two_callers_inside_for_one_primary']
+M2_lock_on_witness     suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M3_no_outer_flock      suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M6_hardlink_allowed    suite rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores'] | arm symlink=WAITS hardlink=APPLIED | changed test rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  suite rc=0 ran=['8'] red=[] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M8_shared_lock         suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+exit 0
+-- run 2
+original               suite rc=0 ran=['8'] red=[] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=0 ran=['8'] red=[]
+M1_no_realpath         suite rc=1 ran=['8'] red=['test_canonical_identity'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_alias_race', 'test_canonical_identity', 'test_never_two_callers_inside_for_one_primary']
+M2_lock_on_witness     suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M3_no_outer_flock      suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M6_hardlink_allowed    suite rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores'] | arm symlink=WAITS hardlink=APPLIED | changed test rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  suite rc=0 ran=['8'] red=[] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M8_shared_lock         suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+exit 0
+-- run 3
+original               suite rc=0 ran=['8'] red=[] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=0 ran=['8'] red=[]
+M1_no_realpath         suite rc=1 ran=['8'] red=['test_alias_race', 'test_canonical_identity'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_alias_race', 'test_canonical_identity', 'test_never_two_callers_inside_for_one_primary']
+M2_lock_on_witness     suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M3_no_outer_flock      suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M6_hardlink_allowed    suite rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores'] | arm symlink=WAITS hardlink=APPLIED | changed test rc=1 ran=['8'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  suite rc=0 ran=['8'] red=[] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+M8_shared_lock         suite rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=1 ran=['8'] red=['test_never_two_callers_inside_for_one_primary']
+exit 0
+
+-- the same, on Research #977 head ff6acfd0 (HERMUZ's same-inode test added), one run
+original               suite rc=0 ran=['9'] red=[] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=0 ran=['9'] red=[]
+M1_no_realpath         suite rc=1 ran=['9'] red=['test_canonical_identity'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['9'] red=['test_alias_race', 'test_canonical_identity', 'test_never_two_callers_inside_for_one_primary']
+M2_lock_on_witness     suite rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary']
+M3_no_outer_flock      suite rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary']
+M6_hardlink_allowed    suite rc=1 ran=['9'] red=['test_refuse_ambiguous_or_missing_stores'] | arm symlink=WAITS hardlink=APPLIED | changed test rc=1 ran=['9'] red=['test_refuse_ambiguous_or_missing_stores']
+M7_lock_on_given_name  suite rc=0 ran=['9'] red=[] | arm symlink=APPLIED hardlink=INVALID_STORE | changed test rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary']
+M8_shared_lock         suite rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary'] | arm symlink=WAITS hardlink=INVALID_STORE | changed test rc=1 ran=['9'] red=['test_never_two_callers_inside_for_one_primary']
+exit 0
+
+-- MAAT's own script again at 2be4ba42
+baseline suite 0 ['Ran 8 tests in 0.375s', 'OK']
+baseline arm tables=['anchor', 'events', 'intent'] result=INVALID_STORE events=0
+M1_no_realpath suite rc=1 ['Ran 8 tests in 0.377s', 'FAILED (failures=1)']
+M2_lock_on_witness suite rc=1 ['Ran 8 tests in 0.374s', 'FAILED (failures=1)']
+M3_no_outer_flock suite rc=1 ['Ran 8 tests in 0.383s', 'FAILED (failures=1)']
+M4_raw_uri suite rc=1 ['Ran 8 tests in 0.366s', 'FAILED (failures=3, errors=1)']
+M5_same_inode_allowed suite rc=0 ['Ran 8 tests in 0.377s', 'OK']
+M5_same_inode_allowed arm tables=['anchor', 'events', 'intent'] result=APPLIED events=1
+restored True
+ALIAS_LOG_IDENTICAL
