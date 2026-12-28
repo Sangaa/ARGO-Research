@@ -1,0 +1,32 @@
+# HERMUZ re-run witness + control, 2026-12-28T0853Z
+# tool_before = tools/printed_identity_runtime.py at ff8948fd (blob f088e8d1976e, the blob the card names)
+# tool_after  = same file at d072cfe1 (merge of #802)
+# command: python3 -I -B bytes_class_rerun_and_control.py <tmpdir>  (tools copied into <tmpdir> as tool_before.py / tool_after.py)
+# WITNESS 1 (re-run): rows tool_before x {hangul_je_EC_A0, e1_low_cont_E1_80}
+# WITNESS 2 (control, claimed cause absent: the low-bit flip keeps the sequence valid): rows tool_before x {hangul_ga_EA_B0, ascii_A}
+
+python 3.13.18
+SUBJECT hangul_je_EC_A0    first3=eca09c flipped_byte0=ed -> NOT_DECODABLE (invalid continuation byte)
+SUBJECT e1_low_cont_E1_80  first3=e18480 flipped_byte0=e0 -> NOT_DECODABLE (invalid continuation byte)
+SUBJECT hangul_ga_EA_B0    first3=eab080 flipped_byte0=eb -> decodes
+SUBJECT ascii_A            first3=526570 flipped_byte0=53 -> decodes
+tool_before.py  T1_text_read           hangul_je_EC_A0    RESULT=CHECKED over the 1 arm(s) run. exit=0  
+tool_before.py  T1_text_read           e1_low_cont_E1_80  RESULT=CHECKED over the 1 arm(s) run. exit=0  
+tool_before.py  T1_text_read           hangul_ga_EA_B0    RESULT=DEFECT                exit=1  
+tool_before.py  T1_text_read           ascii_A            RESULT=DEFECT                exit=1  
+tool_before.py  T2_text_read_guarded   hangul_je_EC_A0    RESULT=CHECKED over the 1 arm(s) run. exit=0  
+tool_before.py  T2_text_read_guarded   e1_low_cont_E1_80  RESULT=CHECKED over the 1 arm(s) run. exit=0  
+tool_before.py  T2_text_read_guarded   hangul_ga_EA_B0    RESULT=DEFECT                exit=1  
+tool_before.py  T2_text_read_guarded   ascii_A            RESULT=DEFECT                exit=1  
+tool_after.py   T1_text_read           hangul_je_EC_A0    RESULT=DEFECT                exit=1  
+tool_after.py   T1_text_read           e1_low_cont_E1_80  RESULT=DEFECT                exit=1  
+tool_after.py   T1_text_read           hangul_ga_EA_B0    RESULT=DEFECT                exit=1  
+tool_after.py   T1_text_read           ascii_A            RESULT=DEFECT                exit=1  
+tool_after.py   T2_text_read_guarded   hangul_je_EC_A0    RESULT=DEFECT                exit=1  
+tool_after.py   T2_text_read_guarded   e1_low_cont_E1_80  RESULT=DEFECT                exit=1  
+tool_after.py   T2_text_read_guarded   hangul_ga_EA_B0    RESULT=DEFECT                exit=1  
+tool_after.py   T2_text_read_guarded   ascii_A            RESULT=DEFECT                exit=1  
+
+# arm labels, tool_before, hangul_je_EC_A0:
+#   T1_text_read          -> REFUSED_BY_EXCEPTION exit 1 (verdict block: CHECKED, exit 0)
+#   T2_text_read_guarded  -> REFUSED exit 2 (verdict block: CHECKED, exit 0)

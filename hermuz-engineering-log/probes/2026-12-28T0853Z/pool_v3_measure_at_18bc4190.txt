@@ -1,0 +1,72 @@
+# pool_v3.py measure, base Library 21cf298a (main) vs head 18bc4190 (hermuz/verify-claude-bytes-class-20261228)
+# T2 42 -> 43; added: keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222; removed: none; malformed 0
+
+## head
+eligibility_routes.py git-blob 8bbbbcf92e3d13bbea3d40d7e96405d3e71fb343 sha256 a7139ae4604a73b55052a0c8d08f95cd26cf3e95bb401fe18b8fa023df7478d1
+fixture record confirmed       want T2     got T2     ok
+fixture record refuted         want T2_NEG got T2_NEG ok
+fixture record inconclusive    want T2_NEG got T2_NEG ok
+fixture record by author       want T1     got T1     ok
+fixture mixed: author+other    want T2     got T2     ok
+fixture confirm vs refute      want T2_NEG got T2_NEG ok
+fixture witness bare #N        want T1     got T1     ok
+fixture witness date           want T1     got T1     ok
+fixture witness other host     want T1     got T1     ok
+fixture witness commit url     want T2     got T2     ok
+fixture scope empty            want T1     got T1     ok
+fixture unknown seat           want T1     got T1     ok
+fixture author unparsed        want T1     got T1     ok
+fixture lowercase verdict      want T1     got T1     ok
+fixture wasl confirm+link      want T1     got T1     ok
+fixture wasl reject+link       want T1     got T1     ok
+fixture wasl pending+link      want T1     got T1     ok
+fixture wasl confirm-nolink    want T1     got T1     ok
+fixture maat did not confirm   want T1     got T1     ok
+fixture maat not yet confirmed want T1     got T1     ok
+fixture maat date as sha       want T1     got T1     ok
+fixture maat failures fixed    want T1     got T1     ok
+fixture wasl receipt           want T1     got T1     ok
+fixture wasl red expected      want T1     got T1     ok
+fixture no verifier            want T0     got T0     ok
+fixture scope with ;           want T2     got T2     ok
+fixture refute scope ;         want T2_NEG got T2_NEG ok
+fixture two on one line ;      want T1     got T1     ok
+fixture list verifier          want T2     got T2     ok
+fixture list confirm+refute    want T2_NEG got T2_NEG ok
+mutant drop_non_author: changes ['record by author', 'author unparsed'] -> CAUGHT
+mutant witness_any: changes ['witness bare #N', 'witness date', 'witness other host', 'scope empty', 'two on one line ;'] -> CAUGHT
+mutant drop_conflict: changes ['confirm vs refute', 'refute scope ;', 'list confirm+refute'] -> CAUGHT
+mutant prose_promotes: changes ['witness bare #N', 'witness date', 'witness other host', 'lowercase verdict', 'wasl confirm+link', 'maat did not confirm', 'maat not yet confirmed', 'maat date as sha', 'wasl receipt', 'two on one line ;'] -> CAUGHT
+mutant split_semicolon: changes ['scope with ;', 'refute scope ;', 'two on one line ;'] -> CAUGHT
+mutant list_on_one_line: changes ['list verifier', 'list confirm+refute'] -> CAUGHT
+pool    pool author record     want True  got True  ok
+pool    pool unknown seat      want True  got True  ok
+pool    pool author unparsed   want True  got True  ok
+pool    pool no record         want True  got True  ok
+pool    pool malformed         want True  got True  ok
+pool    pool T2                want False got False ok
+pool    pool T2_NEG            want False got False ok
+pool    pool no route          want False got False ok
+mutant pool_any_record: changes ['pool author record', 'pool unknown seat', 'pool author unparsed'] -> CAUGHT
+input guard missing path -> REFUSED (library path is not a directory)
+input guard empty cards/ -> REFUSED (cards/ holds no *.json)
+input guard no git HEAD  -> REFUSED (not a git checkout (no HEAD to pin))
+SELFTEST=PASS
+library HEAD 18bc4190779dfd2dab7993a8c3dc183641505812
+n 310 tiers {'T0': 6, 'T1': 261, 'T2': 43}
+T2 ids: ['a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227', 'a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218', 'a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218', 'a-crashed-mutant-is-not-a-caught-mutation-20261218', 'a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222', 'a-digest-inside-a-comparison-is-not-a-digest-compared-20261221', 'a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221', 'a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218', 'a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221', 'a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221', 'a-frozen-query-written-into-a-card-is-no-longer-blind-20261221', 'a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201', 'a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218', 'a-mutant-found-by-text-order-names-the-wrong-guard-20261218', 'a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218', 'a-pass-on-a-raising-mutant-is-not-a-disabled-guard-20261218', 'a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221', 'a-red-is-not-a-guard-being-noticed-20261218', 'a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218', 'a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218', 'a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221', 'a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223', 'a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222', 'a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222', 'a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221', 'a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222', 'a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221', 'an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221', 'arabic-article-blindness-20261126', 'card-id-citation-20261126', 'git-log-follow-with-reverse-drops-the-pre-rename-history-20261223', 'keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222', 'lexical-search-and-card-codes-fail-in-different-places-20261218', 'lock-name-is-not-storage-object-identity-20261216', 'matrix-range-wide-attribution-failure-20261128', 'merging-main-into-a-side-branch-refires-path-filtered-checks-for-mains-files-20261227', 'moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222', 'retrieval-selfderived-query-20261127', 'reviewed-endpoint-identity-is-not-transition-identity-20261216', 'stopword-scoring-20261126', 'surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218', 'the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222', 'your-audit-tool-can-be-less-careful-than-the-tool-it-audits-20261130']
+T2_NEG ids: []
+cards with a valid record: 43 | with a malformed record: 0
+legacy triage (v2 frozen words, no effect): {'T0': 6, 'T1': 286, 'T2': 9, 'T2_NEG': 9}
+sweep pool (rerun route, tier not T2/T2_NEG): 79 | 08a39a3f predicate: 79 | same ids: True
+batch-1 (first 10 by sha256(id) of the pool at this library HEAD):
+   a-functions-own-call-is-in-its-body-not-its-defaults-or-decorators-20261228 | author: MAAT | triage: T1
+   a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 | author: MAAT | triage: T1
+   replay-the-remedy-on-the-measured-cases-before-paying-for-it-20261226 | author: ARGO | triage: T1
+   an-unexpected-success-exits-1-and-names-no-test-so-a-judge-of-names-calls-it-green-20261228 | author: ARGO,WASL | triage: T1
+   a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222 | author: HERMUZ | triage: T1
+   a-count-compared-across-two-changed-dimensions-reads-as-one-cause-20261228 | author: CLAUDE | triage: T1
+   a-routine-a-gate-suppressed-does-not-restart-when-the-gate-opens-20261227 | author: CLAUDE | triage: T1
+   a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221 | author: HERMUZ | triage: T1
+   a-stated-limitation-that-names-a-cause-it-never-measured-20261224 | author: CLAUDE | triage: T1
+   a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225 | author: ARGO | triage: T1
