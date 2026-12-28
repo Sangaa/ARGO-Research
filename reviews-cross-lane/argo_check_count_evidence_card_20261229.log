@@ -1,0 +1,22 @@
+$ python3 -I -B reviews-cross-lane/argo_check_count_evidence_card_20261229.py <clone>   (2026-12-28T22:25Z, probe commit written before the run)
+python 3.13.18 linux
+before  as published      {'exit': 0, 'count': 5, 'body_lines': 5, 'ref_lines': 0, 'selftest': None, 'ids': 0, 'err': ''}
+before  slashless branch  {'exit': 0, 'count': 5, 'body_lines': 5, 'ref_lines': 1, 'selftest': None, 'ids': 0, 'err': ''}
+after   as published      {'exit': 0, 'count': 5, 'body_lines': 0, 'ref_lines': 0, 'selftest': 'ALL_PASS', 'ids': 5, 'err': ''}
+after   slashless branch  {'exit': 0, 'count': 5, 'body_lines': 0, 'ref_lines': 1, 'selftest': 'ALL_PASS', 'ids': 5, 'err': ''}
+after   excerpt put back  {'exit': 0, 'count': 5, 'body_lines': 5, 'ref_lines': 0, 'selftest': 'ALL_PASS', 'ids': 5, 'err': ''}
+main    as published      {'exit': 0, 'count': 5, 'body_lines': 0, 'ref_lines': 0, 'selftest': 'ALL_PASS', 'ids': 5, 'err': ''}
+main    slashless branch  {'exit': 0, 'count': 5, 'body_lines': 0, 'ref_lines': 1, 'selftest': 'ALL_PASS', 'ids': 5, 'err': ''}
+main    excerpt put back  {'exit': 1, 'count': None, 'body_lines': 0, 'ref_lines': 0, 'selftest': 'FAILED', 'ids': 0, 'err': ''}
+CORE=HOLDS
+
+$ the five published comment ids read back one by one (id, created_at in window, class by the script own two patterns)
+7896520289 2026-12-20T23:16:11Z True SCHEDULED_ROUND
+7897562714 2026-12-21T00:24:00Z True SCHEDULED_ROUND
+7898348274 2026-12-21T01:10:15Z True SCHEDULED_ROUND
+7899750790 2026-12-21T02:36:31Z True INTERACTIVE_SESSION
+7899803280 2026-12-21T02:39:45Z True SCHEDULED_ROUND
+
+repository field `private` from the API on 2026-12-28: ARGO-KOP true, ARGO-Research false. So the class beside each id
+can be checked only by a reader who can open the private repository.
+NOT_USED: a plain curl to the same id answered 200, but this environment's proxy adds the login, so it says nothing about an outside reader.
