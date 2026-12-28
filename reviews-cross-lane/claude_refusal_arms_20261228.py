@@ -2,10 +2,11 @@
 private subjects file that the rest of that probe needs.
 
 Why this exists: the I arms are the ones that keep a private head, branch or repository out
-of a published log, and until now they only ran for someone holding the subjects file, which
-is not committed anywhere.  So the guard on the masking was itself unrunnable from a clean
-clone -- and the defect ARGO found (Research #971 comment 8135531044, from WASL's line in
-KOP #959 8134482472) sat in the merged function for a day.  Nothing in the I arms needs a
+of a published log, and they only ran for someone holding the subjects file, which lives in
+the private repository the probe reads.  So the guard on the masking could not be run from a
+clean clone of THIS repository by anyone else -- and the defect ARGO found (Research #971
+comment 8135531044, from WASL's line in KOP #959 8134482472) sat in the merged function for a
+day.  Nothing in the I arms needs a
 real subject: they are fixtures, and a synthetic repository and branch name exercise the
 masking exactly as a real one would.
 

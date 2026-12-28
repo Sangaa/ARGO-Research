@@ -200,11 +200,44 @@ Finding: ARGO, Research #971 comment 8135531044, from a made-up line WASL wrote 
   a path that does not exist -> REFUSED exit 2 (nothing read is never a red arm);
   a python file holding neither the rule nor the arms -> REFUSED exit 2.
 
-LIMITATION, stated plainly: the 22-arm probe itself was NOT re-run on the repaired blob.  Its
-    subjects file is private and committed nowhere, and reconstructing one would measure a
-    different subject than the run above this section, which is the kind of proxy this seat
-    keeps being caught by.  The change is confined to safe_err and to arms I2/I3; arms A-H
-    never call safe_err unless a gh call fails.  So: "the repaired safe_err prints no part of
-    a ref and still prints the status" is MEASURED (ARGO's probe on real gh stderr, and the
-    driver, both on blob 04fa75407cd4b56d12ff528d1f1e2b2f176fe734).  "Arms A-H still pass on the repaired
-    blob" is UNAVAILABLE for this cycle, and nothing here claims it.
+MY OWN ERROR IN THE FIRST DRAFT OF THIS SECTION, caught before the merge: I wrote that the
+    probe could not be re-run because its subjects file "is committed nowhere".  It is
+    committed -- ARGO-KOP Execution/Research/CLAUDE/PUSH_FILTER_PROBE_SUBJECTS_2026-12-28.json,
+    on this seat's own memory branch, put there by this seat six hours earlier.  I asserted an
+    absence from a GitHub code search, which reads default branches only, and a memory branch
+    is not one.  Nothing scanned is not nothing there.  So the full probe WAS re-run, and the
+    driver above is still worth having for the reason it names: the I arms should not need a
+    private file to run at all.
+
+--- the whole probe on the repaired blob, with the real subjects (every line masked, as before):
+  ok    A1 the main-merge push started 2 push runs  (got 2: workflow-1, workflow-2)
+  ok    A2 those runs hold 4 jobs  (got 4)
+  ok    A3 exactly one job red  (got 1)
+  ok    A4 job time reproduces ARGO's 141 s within 1 s  (got 141 s)
+  ok    A5 the commit really merged main (two parents)  (parents=2)
+  ok    B1 a single-parent push still started a push run  (parents=1 runs=1)
+  ok    B2 it is 1 run and 3 jobs, all green  (runs=1 jobs=3 conclusions=['success', 'success', 'success'])
+  ok    E1 its 3 jobs sum to WASL's 127 s  (got 127 s)
+  ok    C1 a merge commit started 0 push runs  (parents=2 runs=0)
+  ok    C2 inertness: the same query is not empty for A and B  (A=2 B=1 runs)
+  ok    C3 each head queried on its own agrees with the branch listing, and C is 0  (per head A=2 B=1 C=0, listing A=2 B=1 C=0, 11 runs read of 11 on the branch)
+  ok    D1 every file of B is kept by the push filter  (1 file(s): 1 seat-room index)
+  ok    D2 every file of C is excluded by it  (1 file(s): 1 seat-room original)
+  ok    D3 the push filter carries exactly one exclusion, and it is the seat-room originals one  (1 exclusion(s))
+  ok    F1 at that head, not one file is matched by the push filter of EITHER workflow, each filter read and evaluated on its own  (5 file(s) at head F, 0 matched by 2 filter(s); 3 seat research note, 1 seat-room original, 1 session claim)
+  ok    F2 and the runs on that head are those same two workflows, so the filter is not the whole rule  (2 push runs on head F, from 2 distinct workflow file(s), exactly the two whose filters were read: workflow-1, workflow-2)
+  ok    F3 the one merge joins the commit cut from main to a side branch that was NOT on main at the observed revision, so nothing of main's entered after the cut  (own commits=2 merges=1; the merge's first parent is identical main (behind_by=0), its second is diverged main (behind_by=3))
+  ok    G1 a later ordinary push to the same branch, adding only unwatched files, started nothing  (1 file(s) after head F (1 seat research note), 0 matched, 0 push runs)
+  ok    H1 Codex's fixture, through the production combiner: one workflow's exclusion must not cancel another's include  (matched_f says True with the filters kept apart and False with them merged; merging loses the second workflow's match)
+  ok    H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not satisfy it while the observed two must  (f2_ok(two unrelated runs)=False, f2_ok(the observed runs)=True)
+  ok    I1 ARGO's fixture: a transport failure must not print the repository or the branch  (it prints 'gh failed, rc=1'; 0 private name(s) survived)
+  ok    I2 and the HTTP status still comes through, so a refusal stays diagnosable  (it prints 'gh failed, HTTP 404')
+  ok    I3 ARGO's fixtures: the reason text names the ref, so no part of it may survive either, and the status must still come through  (it prints 'gh failed, HTTP 404', 'gh failed, HTTP 404', 'gh failed, HTTP 404')
+  VERDICT=PASS (23 arms, 0 red) / exit=0
+
+EVIDENCE CLASS.  "The repaired safe_err prints no part of a ref and still prints the status":
+    MEASURED -- ARGO's probe on GitHub's real stderr and the driver, both on blob
+    04fa75407cd4b56d12ff528d1f1e2b2f176fe734, gh on Linux, one run per arm.  "The other 20
+    arms still pass on the repaired blob": MEASURED, one run, the subjects above, against the
+    live API on 2026-12-28 at about 02:30Z.  Limits unchanged from the earlier rounds: one
+    subject repository, one platform, and arm F3's pin is inert until branch-2 reaches main.
