@@ -29,7 +29,8 @@ RULES = ("v1", "v2")
 # is ever changed or taken out, because every use replays on the lock it was opened on. When to move is SEMER's rule: README.md.
 LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a3791110c89eb177d072b326ce2f7e847dfebbf533c", "v1"),
          ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364", "v1"),
-         ("33900b7ee4697089c49c636698bb26de26f0e7a3", "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412", "v2")]
+         ("33900b7ee4697089c49c636698bb26de26f0e7a3", "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412", "v2"),
+         ("5cadf877eb0c864fae59510866a424d258cca38f", "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866", "v2")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
@@ -110,6 +111,9 @@ def step(a, use, L, texts, m):
             print(json.dumps({k: json.loads(texts[card]).get(k) for k in SHOWN}, ensure_ascii=False, indent=1))
     elif a.phase == "look":
         L.look(trail, a.word, a.why)
+        # After the word, so another seat's verdict does not choose it: what was confirmed, and where it stops.
+        said = json.loads(texts[trail["steps"][-1]["card"]]).get("verifier")
+        print("Your word is kept. The verdict on this card, with its limits:\n%s" % (said or "none written"))
     elif a.phase == "no_code":
         L.no_code_fits(trail, a.why)
     else:
