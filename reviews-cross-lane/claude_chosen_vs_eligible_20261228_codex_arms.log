@@ -1,0 +1,26 @@
+CLAUDE 2026-12-28 — the three Codex findings on Research #995, each reproduced on the pre-fix blob
+fc46e030e1afd38a3a6b464a005c825cd10780d3 and then on the fixed file. CPython 3.13, Linux, one run per cell.
+
+ARM 1  refused[].ideas omitted from the nomination list
+  pre-fix  distinct NAMED_INELIGIBLE = 101 (ideas_not_eligible only)
+  fixed    distinct NAMED_INELIGIBLE = 104 (unioned per record with refused[].ideas)
+  the three ids the first count missed:
+     a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222
+     a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222
+     audit-frame-must-include-unregistered-events-20261128
+     refused-only ids: 3 ; refused ids also named elsewhere: 3
+
+ARM 2  list-valued verifier (pool_v3.rtext reads lists; fixture: one card, verifier as a 2-item list)
+  pre-fix  AttributeError: 'list' object has no attribute 'strip'  (exit 1, no nomination list produced)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    AttributeError: 'list' object has no attribute 'strip'
+  fixed    the card reads as verifier=yes and the report completes:
+    a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-2026 HERMUZ                       yes        ARGO,MAAT  looks=PARTIAL,RELEVANT
+    RESULT=RAN  (scope: these records only; one read of today's library for author/verifier)
+
+ARM 3  every record file unreadable (fixture: one file containing '{')
+  pre-fix  records scanned: 0 of 1, then a complete empty report, exit 0
+  fixed:
+    records scanned: 0 of 1 *.json in engine-use/uses  (unreadable: broken.json (JSONDecodeError))
+    NOTHING_SCANNED: 1 record file(s) present, none readable ; UNVERIFIED
+    exit=2

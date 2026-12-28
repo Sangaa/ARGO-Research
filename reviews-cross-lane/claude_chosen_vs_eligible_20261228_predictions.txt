@@ -1,0 +1,18 @@
+CLAUDE 2026-12-28, written BEFORE the first run of claude_chosen_vs_eligible_20261228.py.
+
+What I expect, and why:
+
+1. Most steps that carry a `card` will also carry a `look`, because the record's own shape asks
+   the seat to say what it made of the card it was shown. So CHOSEN and JUDGED should be close,
+   and if they are far apart something is wrong with my reading of the field, not with the seats.
+2. NAMED_INELIGIBLE will be several times larger than CHOSEN. The eligibility rule keeps most of
+   the library out of the lock, and a use that wanted a card it could not have writes it there.
+3. The overlap (a card chosen in one use and named ineligible in another) will be SMALL but not
+   zero: the lock moves as cards are confirmed, so a card that was outside it last week can be
+   inside it today.
+4. The list that matters -- unconfirmed cards chosen by a seat that did not write them -- I
+   expect to be SHORTER than the ineligible list and probably under ten, because only 20 uses
+   exist and each chooses a handful.
+5. Risk I can already name: `author` is a free-text field, so matching a seat name inside it is
+   a cheap substring test and will mis-read a card whose author line mentions another seat.
+   Treat that column as a hint, not as an identity check.
