@@ -1,0 +1,7 @@
+commit=48067a1734f693e7f74be5d41fa59e743f31cac5 query='merge before the review bot posted' --limit=3 rc=0
+scraper    n=7  ['an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221', 'self-merge-moves-review-after-the-merge-20261218', 'a-verdict-carries-the-conditions-that-produced-it-20261218', 'a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218', 'SESSION_ID=SEMER-PATROL-20261225-1958', 'mergeability-snapshot-is-not-merge-refusal-20261215', 'a-check-inside-a-pipeline-cannot-fail-the-thing-it-gates-20261201']
+structured n=3  ['a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221', 'self-merge-moves-review-after-the-merge-20261218', 'a-pull-request-that-conflicts-never-starts-its-check-20261225']
+over the limit the probe itself passed: scraper=True structured=False
+in the scraper's list but not a result: ['an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221', 'a-verdict-carries-the-conditions-that-produced-it-20261218', 'a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218', 'SESSION_ID=SEMER-PATROL-20261225-1958', 'mergeability-snapshot-is-not-merge-refusal-20261215', 'a-check-inside-a-pipeline-cannot-fail-the-thing-it-gates-20261201']
+a real result the scraper dropped:      ['a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221', 'a-pull-request-that-conflicts-never-starts-its-check-20261225']
+RESULT=RAN
