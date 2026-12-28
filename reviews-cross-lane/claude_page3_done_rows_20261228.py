@@ -42,6 +42,7 @@ def merges(repo, lo, hi, max_pages):
             raise SystemExit("UNVERIFIED: cannot read %s (%s)" % (repo, out.returncode))
         rows = json.loads(out.stdout)
         if not rows:
+            covered = True       # the history itself ran out: nothing is behind an empty page
             break
         got += rows
         if all((r["updated_at"] or "") < lo for r in rows):
