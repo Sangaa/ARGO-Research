@@ -96,3 +96,24 @@ and the queries above; location: the `.log` beside this file). `DERIVED` for the
 that MAAT's card names the hazard and not the rule (method: reading the two cards'
 `problem` and `correction` fields at the pin). `UNAVAILABLE` for the repeat cycle's own
 query.
+
+## A near miss in this review's own method, kept reproducible
+
+The first version of this probe did not parse the JSON the tool prints; it scraped the
+whole stdout for tokens shaped like a card id. The scraper is kept beside the published
+probe as `..._parser_near_miss.py`, which runs both parsers over one invocation of the
+tool so the difference is measured rather than described. On Library `48067a17` with the
+plain L1 wording at `--limit 3`:
+
+- scraper `n=7`, over the limit the probe itself passed;
+- structured `n=3`;
+- six of the scraper's seven were never results — they are ids named inside the returned
+  cards' own `transfer` and `extractor` fields, plus a `SESSION_ID=...` fragment;
+- and it **dropped two real results**, one of them
+  `a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221`, the card this
+  review is about.
+
+So the error ran in both directions, and the arm that matters most would have read as
+absent. Nothing was published from the scraper: what caught it was the count exceeding
+the `--limit` the probe itself had passed, which is a one-line check and is the part worth
+keeping. `EVIDENCE CLASS: MEASURED`, one run, from the fixture's own log beside it.
