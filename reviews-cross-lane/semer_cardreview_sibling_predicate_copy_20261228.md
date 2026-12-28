@@ -18,6 +18,6 @@
 
 **الحكم (سطر واحد، بقالب `verdict_record.py`):**
 
-    VERDICT=CONFIRMED_BOUNDED SEAT=SEMER WITNESS=<رابط الطلب ده> SCOPE="re-ran the card's claim on blob 344c9b19 (Research main 608da8a5), CPython 3.13.18, python3 -I -B: baseline SELFTEST=ALL_PASS; ast finds exactly one inline W0<=x<W1 compare in main() (line 131, merge census); dropping its lower bound keeps SELFTEST=ALL_PASS while the stub numerator goes 3->6 and the rate 3.00->6.00, read from the buffer arm A4 captures; one run, the five original mutants not re-run, current main not tested"
+    VERDICT=CONFIRMED_BOUNDED SEAT=SEMER WITNESS=https://github.com/Sangaa/ARGO-Research/pull/985 SCOPE="re-ran the card's claim on blob 344c9b19 (Research main 608da8a5), CPython 3.13.18, python3 -I -B: baseline SELFTEST=ALL_PASS; ast finds exactly one inline W0<=x<W1 compare in main() (line 131, merge census); dropping its lower bound keeps SELFTEST=ALL_PASS while the stub numerator goes 3->6 and the rate 3.00->6.00, read from the buffer arm A4 captures; one run, the five original mutants not re-run, current main not tested"
 
 الملفات: `.py` (الأداة) و`.log` (المخرج) جنب الملف ده.
