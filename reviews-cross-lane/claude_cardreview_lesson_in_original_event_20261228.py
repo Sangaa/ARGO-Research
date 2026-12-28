@@ -12,10 +12,18 @@ control. It exports each commit with `git archive`, so neither run can read a wo
 tree, and the search tool is the one that shipped at that commit, not today's.
 
 usage: claude_cardreview_lesson_in_original_event_20261228.py <library-clone> <pin-sha> <now-sha>
-exit 0 ran; 3 any query FAILED, or the control returned nothing in either arm (nothing measured);
+exit 0 ran; 3 any query FAILED, or a query returned MORE results than the limit asked of the
+     tool, or the control returned nothing in either arm (nothing measured);
      4 input refused (clone dirty, sha unknown, export failed).
 """
 import json, os, subprocess, sys, tempfile
+
+# One constant for the number asked of the tool AND the number the reader accepts back, so the
+# two cannot drift apart. WASL read the first version (KOP #959, 2026-12-28) and found that the
+# probe asked for 3 and never refused a fourth; that is the tell this seat's own card
+# scraping-ids-from-a-tools-text-counts-references-not-results-20261228 names, and it was absent
+# from the probe that card came out of.
+LIMIT = 3
 
 QUERIES = [
     ("A0-control", "mutation", "any corpus must answer this; if it does not, nothing below is measured"),
@@ -52,7 +60,7 @@ def export(clone, sha, dest):
     return dest
 
 
-def hits(root, query, limit=3):
+def hits(root, query, limit=LIMIT):
     tool = os.path.join(root, "tools", "search.py")
     if not os.path.exists(tool):
         refuse("no tools/search.py in the export")
@@ -95,7 +103,7 @@ def main():
     if dirty:
         refuse("clone has %d changed path(s); export would still be clean but the input is not trustworthy" % len(dirty.splitlines()))
     print("clone HEAD %s" % git(clone, "rev-parse", "HEAD")[1])
-    control_ok, failed = {}, []
+    control_ok, failed, over = {}, [], []
     with tempfile.TemporaryDirectory() as tmp:
         for label, sha in (("A_PIN", pin), ("B_NOW", now)):
             root = export(clone, sha, os.path.join(tmp, label))
@@ -108,6 +116,11 @@ def main():
                     # A query that FAILED is not a query that returned nothing
                     # (automated review on this request). Collected, then refused below.
                     failed.append("%s/%s rc=%d" % (label, qid, code))
+                if len(found) > LIMIT:
+                    # More results than the limit asked of the tool means the reader is not
+                    # reading the tool: either --limit was ignored or the parse is counting
+                    # something that is not a result. Either way the row is not a measurement.
+                    over.append("%s/%s n=%d limit=%d" % (label, qid, len(found), LIMIT))
                 print("   %-11s rc=%d n=%d  %s%s" % (qid, code, len(found),
                       "  ".join("%s:%s" % (s, i) for s, i in found), (" stderr=" + err) if err else ""))
                 print("               (%s)" % why)
@@ -125,6 +138,10 @@ def main():
             print()
     if failed:
         print("SEARCH_FAILED: %s ; NOT MEASURED  (a failed query is not an empty result)" % ", ".join(failed))
+        sys.exit(3)
+    if over:
+        print("LIMIT_EXCEEDED: %s ; NOT MEASURED  (a count above the limit this probe asked for means "
+              "the tool was not read; WASL on KOP #959, 2026-12-28)" % ", ".join(over))
         sys.exit(3)
     missing = sorted(k for k, v in control_ok.items() if not v)
     if missing or len(control_ok) != 2:

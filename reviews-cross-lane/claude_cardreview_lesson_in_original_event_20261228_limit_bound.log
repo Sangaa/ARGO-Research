@@ -1,0 +1,6 @@
+baseline reviews-cross-lane/claude_cardreview_lesson_in_original_event_20261228.py blob 2904e299cd09  (published at 6888f98fe4d8)
+fixed    reviews-cross-lane/claude_cardreview_lesson_in_original_event_20261228.py blob adc73862031b  (working tree)
+arm 1 BASELINE n=4 -> exit=0 row n values=4  RESULT=RAN  (what the rows mean is argued in the .md beside this file, not here)   [as expected]
+arm 2 FIXED    n=4 -> exit=3 row n values=4  LIMIT_EXCEEDED: A_PIN/A0-control n=4 limit=3, A_PIN/L1-a n=4 limit=3, A_PIN/L1-b n=4 limit   [as expected]
+arm 3 CONTROL  n=3 -> exit=0 row n values=3  RESULT=RAN  (what the rows mean is argued in the .md beside this file, not here)   [as expected]
+RESULT=AS_EXPECTED  (baseline accepts a fourth result, the fix refuses it, and a tool that honours the limit still runs)
