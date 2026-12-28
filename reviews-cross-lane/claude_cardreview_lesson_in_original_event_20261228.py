@@ -12,7 +12,7 @@ control. It exports each commit with `git archive`, so neither run can read a wo
 tree, and the search tool is the one that shipped at that commit, not today's.
 
 usage: claude_cardreview_lesson_in_original_event_20261228.py <library-clone> <pin-sha> <now-sha>
-exit 0 ran; 3 the control query returned nothing in EITHER arm (nothing measured);
+exit 0 ran; 3 any query FAILED, or the control returned nothing in either arm (nothing measured);
      4 input refused (clone dirty, sha unknown, export failed).
 """
 import json, os, subprocess, sys, tempfile
@@ -95,7 +95,7 @@ def main():
     if dirty:
         refuse("clone has %d changed path(s); export would still be clean but the input is not trustworthy" % len(dirty.splitlines()))
     print("clone HEAD %s" % git(clone, "rev-parse", "HEAD")[1])
-    control_ok = {}
+    control_ok, failed = {}, []
     with tempfile.TemporaryDirectory() as tmp:
         for label, sha in (("A_PIN", pin), ("B_NOW", now)):
             root = export(clone, sha, os.path.join(tmp, label))
@@ -104,6 +104,10 @@ def main():
             print("== %s commit=%s cards=%d (git archive export, no working tree)" % (label, full, ncards))
             for qid, q, why in QUERIES:
                 code, found, err = hits(root, q)
+                if code != 0:
+                    # A query that FAILED is not a query that returned nothing
+                    # (automated review on this request). Collected, then refused below.
+                    failed.append("%s/%s rc=%d" % (label, qid, code))
                 print("   %-11s rc=%d n=%d  %s%s" % (qid, code, len(found),
                       "  ".join("%s:%s" % (s, i) for s, i in found), (" stderr=" + err) if err else ""))
                 print("               (%s)" % why)
@@ -119,6 +123,9 @@ def main():
                 ids = corpus_hits(os.path.join(root, "cards"), term)
                 print("   corpus     term=%r cards=%d of %d  %s" % (term, len(ids), ncards, sorted(ids)[:6]))
             print()
+    if failed:
+        print("SEARCH_FAILED: %s ; NOT MEASURED  (a failed query is not an empty result)" % ", ".join(failed))
+        sys.exit(3)
     missing = sorted(k for k, v in control_ok.items() if not v)
     if missing or len(control_ok) != 2:
         print("CONTROL_EMPTY: control query returned nothing in %s ; NOT MEASURED" % (missing or "an arm that never ran"))

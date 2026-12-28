@@ -20,3 +20,10 @@ mutation was inert; the guard was not absent. Checked by running the tool direct
   "qqzzxvwk"                      -> 0 results
   "zzqqxv-no-such-token-anywhere" -> 3 results, scores 4 4 3
   "token"                         -> the same 3 results
+
+Third finding, same request, fixed head: a failed query accepted as an empty result.
+baseline, unmutated
+    exit=0   RESULT=RAN
+m3, an unknown flag appended to every non-control query (controls left intact)
+    exit=3   SEARCH_FAILED: A_PIN/L1-a rc=2, A_PIN/L1-b rc=2, A_PIN/L1-ar rc=2, A_PIN/L2-a rc=2,
+             A_PIN/L2-b rc=2, A_PIN/L3 rc=2, B_NOW/... ; NOT MEASURED  (a failed query is not an empty result)

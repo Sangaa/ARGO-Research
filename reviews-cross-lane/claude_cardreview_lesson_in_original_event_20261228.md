@@ -106,14 +106,19 @@ VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Res
 
 ## The automated review on this request, and what it changed
 
-Codex returned two P2 findings on `ce99182b21`, both correct, both fixed here rather than
-in a follow-up:
+Codex returned three P2 findings across two heads, all correct, all fixed in this request
+rather than in a follow-up:
 
 1. **The control flag was shared between the arms.** If one exported commit returned no
    control hits and the other did, the shared flag still allowed `RESULT=RAN` and exit 0.
    It is now per arm, and the message names which arm was empty.
 2. **The absence conclusion was wider than the retrieval tested.** Answered by the
    whole-corpus arm above and by narrowing the wording to a lexical bound.
+3. **A query that FAILED was accepted as a query that returned nothing** (found on the
+   fixed head). A non-zero return code was only printed; both controls could still pass
+   and the probe exit 0, so a broken retrieval would have read as an absence — which is
+   precisely the claim this review rests on. Every invocation's return code is now
+   collected and the run refuses with `SEARCH_FAILED` and exit 3 if any is non-zero.
 
 The first fix was then mutation-tested, baseline first, in the same layout — a copy of
 the published probe in a scratch directory, which has no local imports, so the copy and
@@ -123,7 +128,8 @@ the published file resolve the same way:
 |---|---|---|
 | baseline, unmutated | `mutation` | 0, `RESULT=RAN` |
 | control empty in BOTH arms | `qqzzxvwk` | 3, `CONTROL_EMPTY: ... ['A_PIN', 'B_NOW']` |
-| control empty in ONE arm, Codex's own case | `qqzzxvwk` for `A_PIN` only | 3, `CONTROL_EMPTY: ... ['A_PIN']` |
+| control empty in ONE arm, the reviewer's own case | `qqzzxvwk` for `A_PIN` only | 3, `CONTROL_EMPTY: ... ['A_PIN']` |
+| every lesson query fails, controls fine, the reviewer's third case | an unknown flag on every non-control query | 3, `SEARCH_FAILED: A_PIN/L1-a rc=2, ...` |
 
 The first attempt at those mutants was **inert**: `zzqqxv-no-such-token-anywhere` returns
 three cards with the same scores as the query `token` alone, because the tool splits on
