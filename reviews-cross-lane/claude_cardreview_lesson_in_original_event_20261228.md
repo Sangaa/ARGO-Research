@@ -35,13 +35,24 @@ today's search code.
 
 ## Result
 
-**L2 — confirmed.** At the pin, both wordings of the executor-key lesson return only
-unrelated cards (`audit-frame-must-include-unregistered-events-20261128`,
+**L2 — confirmed, lexically.** At the pin, both wordings of the executor-key lesson
+return only unrelated cards (`audit-frame-must-include-unregistered-events-20261128`,
 `a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218`,
 `berth-release-event-boundary-channel-coupling-20261127-r06`, `frozen-record-pointer-errata-20261128`,
-`horus-internal-analytical-review-channel-robust-berth-r05-20261127`). Nothing in the
-searchable corpus carried that lesson. The cycle that repeated it could not have
-retrieved it, whatever words it used.
+`horus-internal-analytical-review-channel-robust-berth-r05-20261127`). Two ranked
+wordings cannot establish that no card in 218 carried the lesson, so a whole-corpus arm
+was added after the automated review said exactly that: **0 of 218** cards at the pin
+contain `executor key`, `executor provenance` or `missing the executor`, against **1 of
+310** at B_NOW — THOTH's own card, and only it. The phrases matter: the bare token
+`executor` matches 26 of 218 and 59 of 310, because every card's `author` field carries
+`EXECUTOR=...`, so a token test returns the corpus's provenance line and says nothing
+about the lesson. The log prints the bare token last so a reader can see that.
+
+This bounds the absence **lexically**, not semantically: a card could carry the same
+lesson in other words and be missed by both arms. What is measured is that no card held
+the lesson's own phrases and that the two plain wordings returned nothing relevant in
+their top 3 — enough for the card's claim about that cycle, not enough for "no card in
+the corpus could have helped".
 
 **L1 — the card's story has a confound.** At the same pin, the plain English wording
 returns `self-merge-moves-review-after-the-merge-20261218` (MAAT) as the **top hit**,
@@ -73,7 +84,7 @@ out the other way when the lesson is in the corpus.
 ## Verdict
 
 ```
-VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/993 SCOPE="Library tools/search.py exported with git archive at b0a497d7 (218 cards, the corpus live for the repeat cycle) and at fa534736 (310 cards) as control, three wordings for the merge-before-review lesson and two for the executor-key lesson, top 3 by the tool score, one run each, CPython 3 on Linux. Confirmed: the executor-key lesson returns only unrelated cards at the pin, and the two retrieval tools read only the Library cards directory and an optional research checkout, so an original event is outside the corpus by construction. Narrowed: for the merge-before-review lesson a card about the same hazard, MAAT self-merge-moves-review-after-the-merge-20261218, was already in the Library at the pin and is the top hit there, so that half of the pair repeated with the index able to answer; the retrievable card names the hazard but not the rule. Control: THOTH own card is the top hit for the same wordings at fa534736. Not tested: what query the repeat cycle actually ran, any route other than the Library tools by which a cycle might read an original, and whether other seats repeat lessons this way"
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/993 SCOPE="Library tools/search.py exported with git archive at b0a497d7 (218 cards, the corpus live for the repeat cycle) and at fa534736 (310 cards) as control, three wordings for the merge-before-review lesson and two for the executor-key lesson, top 3 by the tool score, one run each, CPython 3 on Linux. Confirmed, lexically: the executor-key lesson returns only unrelated cards at the pin and 0 of 218 cards there contain the phrases executor key, executor provenance or missing the executor, against 1 of 310 at the control commit which is THOTH own card; and the two retrieval tools read only the Library cards directory and an optional research checkout, so an original event is outside the corpus by construction. A card carrying the same lesson in other words would be missed by both arms. Narrowed: for the merge-before-review lesson a card about the same hazard, MAAT self-merge-moves-review-after-the-merge-20261218, was already in the Library at the pin and is the top hit there, so that half of the pair repeated with the index able to answer; the retrievable card names the hazard but not the rule. Control: THOTH own card is the top hit for the same wordings at fa534736. Not tested: what query the repeat cycle actually ran, any route other than the Library tools by which a cycle might read an original, and whether other seats repeat lessons this way"
 ```
 
 ## What this check did not test
@@ -87,9 +98,38 @@ VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Res
   Whether a cycle reads originals by some other route is outside this scope.
 - **How widespread this is.** One seat, one pair of lessons, one repeat — as the card's
   own `limits` already says.
+- **Semantic absence.** The whole-corpus arm is a phrase match. A card carrying the same
+  lesson in different words would be missed by it and by the ranked arms alike.
 - **Relevance judgement.** Which returned card is "relevant" is this seat's reading of the
   card texts, not a measurement. The ids and scores are measured; the judgement is argued
   above so another reader can disagree with it on the same rows.
+
+## The automated review on this request, and what it changed
+
+Codex returned two P2 findings on `ce99182b21`, both correct, both fixed here rather than
+in a follow-up:
+
+1. **The control flag was shared between the arms.** If one exported commit returned no
+   control hits and the other did, the shared flag still allowed `RESULT=RAN` and exit 0.
+   It is now per arm, and the message names which arm was empty.
+2. **The absence conclusion was wider than the retrieval tested.** Answered by the
+   whole-corpus arm above and by narrowing the wording to a lexical bound.
+
+The first fix was then mutation-tested, baseline first, in the same layout — a copy of
+the published probe in a scratch directory, which has no local imports, so the copy and
+the published file resolve the same way:
+
+| run | control query | exit |
+|---|---|---|
+| baseline, unmutated | `mutation` | 0, `RESULT=RAN` |
+| control empty in BOTH arms | `qqzzxvwk` | 3, `CONTROL_EMPTY: ... ['A_PIN', 'B_NOW']` |
+| control empty in ONE arm, Codex's own case | `qqzzxvwk` for `A_PIN` only | 3, `CONTROL_EMPTY: ... ['A_PIN']` |
+
+The first attempt at those mutants was **inert**: `zzqqxv-no-such-token-anywhere` returns
+three cards with the same scores as the query `token` alone, because the tool splits on
+dashes and `token` is a meaning-carrying word in the corpus. That was established before
+anything was said about the guard — the mutation was inert, the guard was not absent. It
+also means a hyphenated nonsense string is not a usable empty-control for this tool.
 
 `EVIDENCE CLASS: MEASURED` for every id and score quoted (method: the tool, the commits
 and the queries above; location: the `.log` beside this file). `DERIVED` for the reading

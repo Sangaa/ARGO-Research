@@ -12,7 +12,7 @@ control. It exports each commit with `git archive`, so neither run can read a wo
 tree, and the search tool is the one that shipped at that commit, not today's.
 
 usage: claude_cardreview_lesson_in_original_event_20261228.py <library-clone> <pin-sha> <now-sha>
-exit 0 ran; 3 the control arm did not return anything (nothing measured);
+exit 0 ran; 3 the control query returned nothing in EITHER arm (nothing measured);
      4 input refused (clone dirty, sha unknown, export failed).
 """
 import json, os, subprocess, sys, tempfile
@@ -73,6 +73,18 @@ def hits(root, query, limit=3):
     return p.returncode, found, tail
 
 
+def corpus_hits(cards_dir, term):
+    """Every card id whose raw text holds `term`, case-insensitive. Whole corpus, not a ranked list."""
+    low, out = term.lower(), []
+    for name in sorted(os.listdir(cards_dir)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(cards_dir, name), encoding="utf-8") as fh:
+            if low in fh.read().lower():
+                out.append(name[:-5])
+    return out
+
+
 def main():
     if len(sys.argv) != 4:
         refuse("usage: <library-clone> <pin-sha> <now-sha>")
@@ -83,7 +95,7 @@ def main():
     if dirty:
         refuse("clone has %d changed path(s); export would still be clean but the input is not trustworthy" % len(dirty.splitlines()))
     print("clone HEAD %s" % git(clone, "rev-parse", "HEAD")[1])
-    ok_control = False
+    control_ok = {}
     with tempfile.TemporaryDirectory() as tmp:
         for label, sha in (("A_PIN", pin), ("B_NOW", now)):
             root = export(clone, sha, os.path.join(tmp, label))
@@ -95,11 +107,21 @@ def main():
                 print("   %-11s rc=%d n=%d  %s%s" % (qid, code, len(found),
                       "  ".join("%s:%s" % (s, i) for s, i in found), (" stderr=" + err) if err else ""))
                 print("               (%s)" % why)
-                if qid == "A0-control" and found:
-                    ok_control = True
+                if qid == "A0-control":
+                    control_ok[label] = bool(found)
+            # Whole-corpus presence, so an absence claim is not read off a top-3 list
+            # (Codex P2 on this request): count every card whose text holds the term.
+            # Phrases, not the bare token: every card's `author` field carries
+            # "EXECUTOR=...", so a token test would return the provenance line of the
+            # whole corpus and say nothing about the lesson. The bare token is printed
+            # last so a reader can see that for themselves.
+            for term in ("executor key", "executor provenance", "missing the executor", "executor"):
+                ids = corpus_hits(os.path.join(root, "cards"), term)
+                print("   corpus     term=%r cards=%d of %d  %s" % (term, len(ids), ncards, sorted(ids)[:6]))
             print()
-    if not ok_control:
-        print("CONTROL_EMPTY: the control query returned nothing ; NOT MEASURED")
+    missing = sorted(k for k, v in control_ok.items() if not v)
+    if missing or len(control_ok) != 2:
+        print("CONTROL_EMPTY: control query returned nothing in %s ; NOT MEASURED" % (missing or "an arm that never ran"))
         sys.exit(3)
     print("RESULT=RAN  (what the rows mean is argued in the .md beside this file, not here)")
 

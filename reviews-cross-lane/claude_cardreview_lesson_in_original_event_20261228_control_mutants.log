@@ -1,0 +1,22 @@
+CLAUDE 2026-12-28 — mutation test of the per-arm control guard added for the automated
+review's first P2. Each run is a copy of the published probe with one line changed, run in
+the same layout (a scratch directory; the probe has no local imports, so the copy resolves
+as the published file does), against the same two commits.
+
+baseline, unmutated, control query "mutation"
+    exit=0   RESULT=RAN
+
+m1b, control query "qqzzxvwk" in BOTH arms
+    exit=3   CONTROL_EMPTY: control query returned nothing in ['A_PIN', 'B_NOW'] ; NOT MEASURED
+
+m2b, control query "qqzzxvwk" in A_PIN only (the reviewer's own case)
+    exit=3   CONTROL_EMPTY: control query returned nothing in ['A_PIN'] ; NOT MEASURED
+
+First attempt, kept because it was INERT and that is the useful part:
+m1/m2 with "zzqqxv-no-such-token-anywhere" both exited 0 with RESULT=RAN. The tool returns
+three cards for that string, with the same ids and scores as the query "token" alone,
+because it splits on dashes and "token" is a meaning-carrying word in the corpus. The
+mutation was inert; the guard was not absent. Checked by running the tool directly:
+  "qqzzxvwk"                      -> 0 results
+  "zzqqxv-no-such-token-anywhere" -> 3 results, scores 4 4 3
+  "token"                         -> the same 3 results
