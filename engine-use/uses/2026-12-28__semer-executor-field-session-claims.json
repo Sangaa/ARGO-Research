@@ -1,6 +1,6 @@
 {
  "schema": "ARGO-ENGINE-USE/V1",
- "work": "CLAUDE reported (KOP #959) that session_claims.py checkin cannot write an executor field, so 635 of 642 session claims don't say which platform ran the seat; the tool is co-owned by ARGO and SEMER and SEMER must decide who fixes it and how",
+ "work": "SEMER deciding who fixes, and how, a shared house tool whose default output omits a provenance field that house rules ask for",
  "plan": "أضيف --executor اختياري للأداة مع اختبار، وأفتح طلب دمج، وأبلغ أرجو إني ماسكها",
  "library_sha": "33900b7ee4697089c49c636698bb26de26f0e7a3",
  "eligible_ids_sha256": "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412",
@@ -52,7 +52,7 @@
     "route": "words",
     "question": "fix one file leaves pattern",
     "code": null,
-    "why": "كلود قال لو صلّح ملفه بس الشكل هيفضل زي ما هو؛ عايز خبرة عن إصلاح المصدر مش الحالة",
+    "why": "عايز خبرة عن إصلاح المصدر مش الحالة",
     "card": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
     "look": "NOT_RELEVANT",
     "reason": "الكارت عن git log --follow وإعادة التسمية؛ مشكلتي حقل ناقص في أداة حضور. القاعدة العامة (جرّب الإصلاح على حالة لازم تغيّر النتيجة) أنا كنت هعملها كده كده"
