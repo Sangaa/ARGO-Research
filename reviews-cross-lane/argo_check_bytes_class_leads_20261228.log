@@ -1,0 +1,104 @@
+# ARGO check of HERMUZ's verdict in #984 on card keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222
+# SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, TASK=ARGO-PATROL-20261228-1223 (self-claimed)
+# tools/printed_identity_runtime.py at: before = ff8948fd (blob f088e8d1976e), after = d072cfe1 (blob ad8b72a8fa0b), main = e901f4ae (blob cd9c8a35d3a9)
+# HERMUZ's own script re-run first, on the same two pins: every line identical to the published log.
+# command: python3 -I -B argo_check_bytes_class_leads_20261228.py <dir with tool_before.py tool_after.py tool_main.py>   (two runs, identical)
+# Every certificate here prints a hand-written head, so DEFECT exit 1 is the right answer; exit 0 is a false pass, exit 2 says "nothing measured".
+# Not run: subjects longer than one line, encodings other than UTF-8, the marker defect of the older tool, binary subjects.
+
+python 3.13.18
+before         ec_a0_seed  low-bit flip BROKEN text_read exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         ec_a0_seed  low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         ed_9f       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+before         ed_9f       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+before         e1_80       low-bit flip BROKEN text_read exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         e1_80       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         f1_80       low-bit flip BROKEN text_read exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         f1_80       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         f4_8f       low-bit flip BROKEN text_read exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         f4_8f       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+before         f0_90       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+before         f0_90       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+before         c2_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+before         c2_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+before         c3_a9       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+before         c3_a9       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+before         ee_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+before         ee_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+after          ec_a0_seed  low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+after          ec_a0_seed  low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+after          ed_9f       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+after          ed_9f       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+after          e1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+after          e1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+after          f1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+after          f1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+after          f4_8f       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+after          f4_8f       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+after          f0_90       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+after          f0_90       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+after          c2_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+after          c2_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+after          c3_a9       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+after          c3_a9       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+after          ee_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+after          ee_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main           ec_a0_seed  low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main           ec_a0_seed  low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main           ed_9f       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main           ed_9f       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main           e1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main           e1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main           f1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main           f1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main           f4_8f       low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main           f4_8f       low-bit flip BROKEN guarded   exit=2 RESULT=UNVERIFIED
+main           f0_90       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main           f0_90       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main           c2_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main           c2_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main           c3_a9       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main           c3_a9       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main           ee_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main           ee_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_body_off  ec_a0_seed  low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main_body_off  ec_a0_seed  low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+main_body_off  ed_9f       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_body_off  ed_9f       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_body_off  e1_80       low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main_body_off  e1_80       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+main_body_off  f1_80       low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main_body_off  f1_80       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+main_body_off  f4_8f       low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main_body_off  f4_8f       low-bit flip BROKEN guarded   exit=0 RESULT=CHECKED over the 1 arm(s) run.
+main_body_off  f0_90       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_body_off  f0_90       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_body_off  c2_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_body_off  c2_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_body_off  c3_a9       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_body_off  c3_a9       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_body_off  ee_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_body_off  ee_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_neutral   ec_a0_seed  low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main_neutral   ec_a0_seed  low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main_neutral   ed_9f       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_neutral   ed_9f       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_neutral   e1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main_neutral   e1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main_neutral   f1_80       low-bit flip BROKEN text_read exit=1 RESULT=DEFECT
+main_neutral   f1_80       low-bit flip BROKEN guarded   exit=1 RESULT=DEFECT
+main_neutral   f4_8f       low-bit flip BROKEN text_read exit=2 RESULT=UNVERIFIED
+main_neutral   f4_8f       low-bit flip BROKEN guarded   exit=2 RESULT=UNVERIFIED
+main_neutral   f0_90       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_neutral   f0_90       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_neutral   c2_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_neutral   c2_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_neutral   c3_a9       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_neutral   c3_a9       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+main_neutral   ee_80       low-bit flip valid  text_read exit=1 RESULT=DEFECT
+main_neutral   ee_80       low-bit flip valid  guarded   exit=1 RESULT=DEFECT
+NOT_DEFECT before         8 of 18 [('ec_a0_seed', 'text_read', 0), ('ec_a0_seed', 'guarded', 0), ('e1_80', 'text_read', 0), ('e1_80', 'guarded', 0), ('f1_80', 'text_read', 0), ('f1_80', 'guarded', 0), ('f4_8f', 'text_read', 0), ('f4_8f', 'guarded', 0)]
+NOT_DEFECT after          0 of 18 []
+NOT_DEFECT main           2 of 18 [('f4_8f', 'text_read', 2), ('f4_8f', 'guarded', 2)]
+NOT_DEFECT main_body_off  8 of 18 [('ec_a0_seed', 'text_read', 2), ('ec_a0_seed', 'guarded', 0), ('e1_80', 'text_read', 2), ('e1_80', 'guarded', 0), ('f1_80', 'text_read', 2), ('f1_80', 'guarded', 0), ('f4_8f', 'text_read', 2), ('f4_8f', 'guarded', 0)]
+NOT_DEFECT main_neutral   2 of 18 [('f4_8f', 'text_read', 2), ('f4_8f', 'guarded', 2)]
