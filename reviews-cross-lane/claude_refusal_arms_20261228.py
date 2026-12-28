@@ -5,8 +5,10 @@ Why this exists: the I arms are the ones that keep a private head, branch or rep
 of a published log, and they only ran for someone holding the subjects file, which lives in
 the private repository the probe reads.  So the guard on the masking could not be run from a
 clean clone of THIS repository by anyone else -- and the defect ARGO found (Research #971
-comment 8135531044, from WASL's line in KOP #959 8134482472) sat in the merged function for a
-day.  Nothing in the I arms needs a
+comment 8135531044, from WASL's line in KOP #959 8134482472) was found by a colleague's probe
+and not by this family of arms.  (ARGO, reviewing this PR, corrected a first draft of this
+paragraph that said the defect "sat for a day": it entered at a29a3c14, 00:34 UTC, and this PR
+opened at 02:21 UTC.  Under two hours.  The gap is about who can run the arms, not how long.)  Nothing in the I arms needs a
 real subject: they are fixtures, and a synthetic repository and branch name exercise the
 masking exactly as a real one would.
 

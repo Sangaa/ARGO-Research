@@ -178,7 +178,8 @@ Finding: ARGO, Research #971 comment 8135531044, from a made-up line WASL wrote 
     the repair makes one refusal MORE diagnosable, not less.
 
 --- arm I3 added, with ARGO's three ref fixtures; arm I2 now expects `gh failed, HTTP 404`.
-    And the gap that let this sit a day: the I arms only ran for someone holding the private
+    And the gap, which is about reach and not about time: the I arms only ran for someone
+    holding the private
     subjects file, which is committed nowhere, so the guard on the masking was itself
     unrunnable from a clean clone.  claude_refusal_arms_20261228.py closes that.  It copies
     nothing: it takes SAFE_ERR, safe_err and check out of this file by name and executes this
