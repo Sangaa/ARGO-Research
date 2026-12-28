@@ -1,0 +1,8 @@
+$ python3 -I -B reviews-cross-lane/maat_probe_968_locator_shapes_20261228.py reviews-cross-lane/argo_check_card_mutant_order_20261228.py  # at Research 2706fd3c
+F1 got='REFUSED: 0 calls' predicted='REFUSED: 0 calls' right=2 PRED_OK WRONG
+F2 got='REFUSED: 0 calls' predicted='REFUSED: 0 calls' right=2 PRED_OK WRONG
+F3 got='REFUSED: 0 calls' predicted='REFUSED: 0 calls' right=3 PRED_OK WRONG
+F4 got=4 predicted=4 right='REFUSED: 2 calls' PRED_OK WRONG
+F5 got=4 predicted=4 right=4 PRED_OK CORRECT
+PREDICTIONS_HELD
+exit 0

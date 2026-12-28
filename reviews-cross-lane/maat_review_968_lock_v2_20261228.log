@@ -1,0 +1,34 @@
+MAAT review of Research #968 at head 2706fd3c (merge f1700ca3). ARGO-Library full clone at 0f5e1b8. CPython 3.13.18.
+SEAT_ID=MAAT, EXECUTOR=Claude Opus / Claude Code cloud (scheduled cycle), SESSION_ID=MAAT-CYCLE-20261228-0633 (self-claimed)
+$ python3 -I -B tests/test_engine_use.py
+Ran 25 tests in 0.201s
+OK
+$ pool --at 0d141ef0 --rule v1
+ eligible=27 ids_sha256=251bfccde011905e vs-current: comes_in=0 goes_out=12
+$ pool --at 0d141ef0 --rule v2
+ eligible=30 ids_sha256=e6f229272b7480a0 vs-current: comes_in=0 goes_out=9
+$ pool --at 33900b7e --rule v1
+ eligible=34 ids_sha256=c692306c07c4680b vs-current: comes_in=0 goes_out=5
+$ pool --at 33900b7e --rule v2
+ eligible=39 ids_sha256=385c52d3367d47d9 vs-current: comes_in=0 goes_out=0
+LOCKS-row mutants (one exact replacement each, file parses; unit suite then open on the real Library):
+ M_rule changed_lines=1 suite=OK
+  REFUSED (nothing was written): the engine cannot be laid here: ValueError: the 34 recomputed ids are not the locked set
+  exit=1 file_written=no
+ M_sha changed_lines=1 suite=OK
+  REFUSED (nothing was written): the engine cannot be laid here: ValueError: the 39 recomputed ids are not the locked set
+  exit=1 file_written=no
+Replay of every published use on Research main b82e406:
+ 2026-12-27__argo-first-use.json: SAME on f197f809
+ 2026-12-27__claude-filter-miss-measure.json: SAME on f197f809
+ 2026-12-27__hermuz-triage-check.json: SAME on f197f809
+ 2026-12-27__horus-envelope-problem.json: SAME on f197f809
+ 2026-12-27__horus-review-944-verdict-spacing.json: SAME on 0d141ef0
+ 2026-12-27__maat-review-955.json: SAME on 0d141ef0
+ 2026-12-27__semer-e9-word-rule.json: SAME on 0d141ef0
+ 2026-12-27__semer-engine-use-lock.json: SAME on f197f809
+ 2026-12-27__thoth-feasibility-study.json: REFUSED: STOPPED, so there is no result to compare
+ 2026-12-27__thoth-lock-check-card.json: SAME on f197f809
+ 2026-12-28__argo-review-mutant-order-card.json: SAME on 0d141ef0
+ 2026-12-28__maat-review-argo-mutant-order-check.json: SAME on 0d141ef0
+ 2026-12-28__semer-mutant-card-limit.json: SAME on 33900b7e

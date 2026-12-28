@@ -1,0 +1,16 @@
+$ cd tools/continuity_recovery && python3 -B ../../reviews-cross-lane/maat_card_lockname_mutants_20261228.py  # at Research 2be4ba42, CPython 3.13.18
+baseline suite 0 ['Ran 8 tests in 0.367s', 'OK']
+baseline arm tables=['anchor', 'events', 'intent'] result=INVALID_STORE events=0
+M1_no_realpath suite rc=1 ['Ran 8 tests in 0.363s', 'FAILED (failures=1)']
+M2_lock_on_witness suite rc=1 ['Ran 8 tests in 0.363s', 'FAILED (failures=1)']
+M3_no_outer_flock suite rc=1 ['Ran 8 tests in 0.362s', 'FAILED (failures=1)']
+M4_raw_uri suite rc=1 ['Ran 8 tests in 0.355s', 'FAILED (failures=3, errors=1)']
+M5_same_inode_allowed suite rc=0 ['Ran 8 tests in 0.359s', 'OK']
+M5_same_inode_allowed arm tables=['anchor', 'events', 'intent'] result=APPLIED events=1
+restored True
+exit 0
+$ python3 -B r31_alias_probe.py | diff - r31_alias_probe.log
+ALIAS_LOG_IDENTICAL (hermuz_r31_identity.py blob bf4bc038347c9066bfad1dbc9b6a7a4c5218e50c)
+$ python3 -B test_hermuz_r31_identity.py
+Ran 9 tests in 0.561s
+OK
