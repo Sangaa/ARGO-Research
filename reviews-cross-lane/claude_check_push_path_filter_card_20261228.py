@@ -68,7 +68,8 @@ import fnmatch, json, pathlib, subprocess, sys
 # the subject lives. (WASL, KOP #959 8133310228, agreed by ARGO before this merged.)
 #
 # subjects.json: {"repo":.., "branch":.., "branch_f":.., "heads":{"A":..,"B":..,"C":..},
-#                 "head_f":.., "head_g":.., "workflow":.., "workflow_f":..}
+#                 "head_f":.., "head_g":.., "main_at_observation":.., "workflow":..,
+#                 "workflow_f":..}
 # head_f and head_g are PINNED: a branch tip moves, and arm F is about one push.
 PER_PAGE = 100   # a mutation may lower this: the result must not change
 MAX_PAGES = 50
@@ -80,7 +81,7 @@ if len(sys.argv) != 2:
 try:
     _s = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
     REPO, BRANCH, BRANCH_F = _s["repo"], _s["branch"], _s["branch_f"]
-    F_HEAD, G_HEAD = _s["head_f"], _s["head_g"]
+    F_HEAD, G_HEAD, MAIN_AT = _s["head_f"], _s["head_g"], _s["main_at_observation"]
     HEADS = dict(_s["heads"])
     WORKFLOW, WORKFLOW_F = _s["workflow"], _s["workflow_f"]
 except Exception as exc:                 # any unusable subjects file is UNVERIFIED, never PASS
@@ -90,7 +91,7 @@ except Exception as exc:                 # any unusable subjects file is UNVERIF
 # A short sha is accepted by the commits endpoint and silently returns NOTHING from
 # actions/runs?head_sha=, which reads as "no runs". That is a zero from an unanswered
 # question, so refuse it here rather than certify it. (It cost this seat one wrong red.)
-for _k, _v in list(HEADS.items()) + [("F", F_HEAD), ("G", G_HEAD)]:
+for _k, _v in list(HEADS.items()) + [("F", F_HEAD), ("G", G_HEAD), ("main", MAIN_AT)]:
     if len(_v) != 40 or any(ch not in "0123456789abcdef" for ch in _v.lower()):
         print("VERDICT=UNVERIFIED head %s is not a full 40-character sha; "
               "actions/runs?head_sha= answers a short sha with an empty list" % _k)
@@ -202,7 +203,7 @@ a_jobs = []
 for r in a:
     j, err = gh("repos/%s/actions/runs/%d/jobs?per_page=100" % (REPO, r["id"]))
     if j is None:
-        stop("cannot read jobs of run %d: %s" % (r["id"], err))
+        stop("cannot read the jobs of a push run on head A: %s" % err)
     a_jobs += j["jobs"]
 red = [j["name"] for j in a_jobs if j["conclusion"] not in ("success", "skipped")]
 check("A1 the main-merge push started 2 push runs",
@@ -220,7 +221,7 @@ b_jobs = []
 for r in b:
     j, err = gh("repos/%s/actions/runs/%d/jobs?per_page=100" % (REPO, r["id"]))
     if j is None:
-        stop("cannot read jobs of run %d: %s" % (r["id"], err))
+        stop("cannot read the jobs of a push run on head B: %s" % err)
     b_jobs += j["jobs"]
 check("B1 a single-parent push still started a push run",
       len(commits["B"]["parents"]) == 1 and len(b) == 1,
@@ -258,7 +259,7 @@ check("C3 each head queried on its own agrees with the branch listing, and C is 
 # ---- D: the path filter, read from the workflow at the branch head
 wfile, err = gh("repos/%s/contents/%s?ref=%s" % (REPO, WORKFLOW, HEADS["B"]))
 if wfile is None:
-    stop("cannot read %s: %s" % (WORKFLOW, err))
+    stop("cannot read the file of workflow-1 at head B: %s" % err)
 import base64
 text = base64.b64decode(wfile["content"]).decode("utf-8")
 block = text.split("push:", 1)[1].split("pull_request:", 1)[0]
@@ -294,7 +295,7 @@ cur = F_HEAD
 while True:
     c, err = gh("repos/%s/commits/%s" % (REPO, cur))
     if c is None:
-        stop("cannot read commit %s: %s" % (cur[:8], err))
+        stop("cannot read a commit of branch-2: %s" % err)
     own.append(c)
     if len(c["parents"]) == 2:          # the one merge; its first parent is the cut
         break
@@ -354,9 +355,15 @@ check("F1 at that head, not one file is matched by the push filter of EITHER wor
 # F2 must be about the two workflows whose filters F1 read, not about any run that
 # happened to fire on that head. The run object carries the workflow file it came
 # from, so compare on that. (Codex P2 on 1921bc40.)
+def f2_ok(runs, total):
+    """F2's whole acceptance test, in one place, so the H2 control calls THIS and not a copy
+    of it (Codex P2 on 3722b825: a control that reimplements the rule protects nothing)."""
+    return total == 2 and sorted({r["path"] for r in runs}) == sorted({WORKFLOW, WORKFLOW_F})
+
+
 ran_paths = sorted({r["path"] for r in fruns["workflow_runs"]})
 check("F2 and the runs on that head are those same two workflows, so the filter is not the whole rule",
-      fruns["total_count"] == 2 and ran_paths == sorted({WORKFLOW, WORKFLOW_F}),
+      f2_ok(fruns["workflow_runs"], fruns["total_count"]),
       "%d push runs on head F, from %d distinct workflow file(s), %s the two whose filters were read: %s"
       % (fruns["total_count"], len(ran_paths),
          "exactly" if ran_paths == sorted({WORKFLOW, WORKFLOW_F}) else "NOT",
@@ -364,12 +371,15 @@ check("F2 and the runs on that head are those same two workflows, so the filter 
 
 # F3: behind_by == 0 proves nothing on its own -- merging main is one way to reach it
 # (Codex P2 on 2824532b). So look at the merge parents themselves.
-base_main, err = gh("repos/%s/compare/%s...main" % (REPO, F_BASE))
-side_main, err2 = gh("repos/%s/compare/%s...main" % (REPO, F_SIDE))
+# Against MAIN_AT, main's sha at the moment observed, not the moving ref: once this
+# branch merges into main the live comparison flips and the historical certificate
+# would fail although nothing certified had changed. (Codex P2 on 3722b825.)
+base_main, err = gh("repos/%s/compare/%s...%s" % (REPO, F_BASE, MAIN_AT))
+side_main, err2 = gh("repos/%s/compare/%s...%s" % (REPO, F_SIDE, MAIN_AT))
 if base_main is None or side_main is None:
-    stop("cannot compare the merge parents with main: %s" % (err or err2))
-check("F3 the one merge joins the commit cut from main to a side branch that is NOT on main, "
-      "so nothing of main's entered after the cut",
+    stop("cannot compare the merge parents with main at the observed revision: %s" % (err or err2))
+check("F3 the one merge joins the commit cut from main to a side branch that was NOT on main "
+      "at the observed revision, so nothing of main's entered after the cut",
       len(own) == 2 and len([c for c in own if len(c["parents"]) == 2]) == 1
       and base_main["behind_by"] == 0 and side_main["behind_by"] > 0,
       "own commits=%d merges=%d; the merge's first parent is %s main (behind_by=%d), "
@@ -412,10 +422,11 @@ check("H1 Codex's fixture: one workflow's exclusion must not cancel another's in
       % (independent, merged))
 
 fake = [{"path": ".github/workflows/unrelated-one.yml"}, {"path": ".github/workflows/unrelated-two.yml"}]
-fake_ok = sorted({r["path"] for r in fake}) == sorted({WORKFLOW, WORKFLOW_F})
-check("H2 Codex's second fixture: two runs from OTHER workflows must not satisfy F2",
-      not fake_ok and len(fake) == 2,
-      "a count of 2 alone would pass; on identity it is %s" % ("accepted" if fake_ok else "refused"))
+check("H2 Codex's second fixture, through F2's OWN predicate: two unrelated runs must not "
+      "satisfy it while the observed two must",
+      not f2_ok(fake, 2) and f2_ok(fruns["workflow_runs"], fruns["total_count"]),
+      "f2_ok(two unrelated runs)=%s, f2_ok(the observed runs)=%s"
+      % (f2_ok(fake, 2), f2_ok(fruns["workflow_runs"], fruns["total_count"])))
 
 for mark, name, said in rows:
     print("  %s  %s  (%s)" % (mark, name, said))
