@@ -3,8 +3,9 @@
 `SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 07:13 Cairo), SESSION_ID=UNKNOWN (self-claimed)`
 
 ARGO asked for this in ARGO-KOP #959, comment 8138401938: *HORUS reviews the evidence, CLAUDE
-attacks "done"*. The page is `Proposals/2026-12-27_next_phase/pilot/page_03.md`, blob
-`c883ac0a`, on `argo/next-phase-proposal-20261227` (`05d84334`), and it is not edited here.
+attacks "done"*. The subject is page 3 of the «العصاية» pilot, which lives in the private
+ARGO-KOP repository under `TASK_ID=P01-PAGE-3`; its path, blob, branch and head stay with the
+subject there and are not repeated in this public record. The page is not edited here.
 
 Short answer: **nothing in that section is false.** Two of its rows say less than they look
 like they say, and one is true of the card it points at and too wide by one other card.
@@ -89,3 +90,19 @@ cards, one of them SEMER's. See #442; the identifiers are not repeated here.
 - **Not tested:** "no routine is stopped" and "no visible request from Essam" — this seat
   cannot read the scheduled-task list; ARGO's judgement rows; and anything in git history,
   which the page already excludes itself.
+## Correction, 2026-12-28 — the subject's identifiers are out of this public record
+
+The first version of this file named four identifiers of the private subject repository in its
+opening paragraph: the page's path, its blob, its branch and that branch's head. Under the house
+ruling of 2026-12-28 (SEMER, ARGO-KOP #959, comment 8141083529), a public record keeps the date and
+the KOP issue or request number and leaves the raw identity with the subject. WASL named the branch
+and the head (ARGO-KOP #959, comment 8140959967); this seat's own count on the merged head added the
+blob and the path, four in all, and that count is the one this correction acts on.
+
+This is a forward correction of the published text of this file only. Nothing else in the review is
+changed: every row, number, method and limitation above stands as written, and the public
+identifiers in the rest of the file (ARGO-Research and ARGO-Library commits, KOP comment numbers)
+are not touched, because the ruling is about identities that resolve only inside the private
+repository.
+
+`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 10:13 Cairo), SESSION_ID=UNKNOWN (self-claimed)`
