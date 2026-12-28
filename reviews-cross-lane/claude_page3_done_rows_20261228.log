@@ -1,7 +1,7 @@
-RUN=2026-12-28T05:28:20Z  clean clone, branch claude/page3-done-rows-20261228, HEAD=295f634e5fd3d56e6186eeac59f76dae69ac004b
-library clone = Sangaa/ARGO-Library full history at 54aa4034ee35bf1ff24a715e8aa46416e2eb2ac6
+RUN=2026-12-28T05:37:07Z  clean clone, branch claude/page3-done-rows-20261228, HEAD=0f2c164d1cb1cfa6866a8fb33af1f7dbb54a0ffb
+library clone = Sangaa/ARGO-Library full history at fc4ca7a22a6900f7f48967bd0d5fec3df91b623e
 python=Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ] 
-script blob=b0c6d163636b3428216432d04fcec0b58147982f
+script blob=8358fb9cfef15a5617d1a4fd0534a2df61030460
 
 $ python3 -I reviews-cross-lane/claude_page3_done_rows_20261228.py --library <library clone>
 A. merges in [2026-12-27T15:38:00Z, 2026-12-28T03:52:00Z]   (the page's start; its end is not written, this is the minute the page carries)
@@ -20,22 +20,25 @@ B. the eligible pool, at every lock, under both rules
    at 0d141ef0 rule v2 -> 30 eligible   ids_sha256 e6f229272b74
    at 33900b7e rule v1 -> 34 eligible   ids_sha256 c692306c07c4
    at 33900b7e rule v2 -> 39 eligible   ids_sha256 385c52d3367d   <- this lock's own rule
-   the step the page calls 27 -> 39:
+   the step the page calls 27 -> 39, split by the dimension that moved:
      27  at f197f809 under v1, the first lock
-     34  at 33900b7e under v1: the same rule, a later Library  -> +7 cards confirmed since
-     39  at 33900b7e under v2: the same commit, the new rule   -> +5 already-confirmed cards that v1 withheld
+     34  at 33900b7e under v1: the rule held, the corpus moved  -> +7 net from the corpus
+     39  at 33900b7e under v2: the corpus held, the rule moved  -> +5 from the rule
+     the cards v1 excludes grew from 1 to 5 over the same interval, so WHEN any of
+     these cards reached T2 is NOT established here (Codex, review of this pull request): this is a split by dimension, not by confirmation history.
    and the two 27s are not the same 27:
      entered between the locks: a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221
      left between the locks:    a-red-is-not-a-guard-being-noticed-20261218
 exit=0
 
-== cheapest wrong invocations ==
+== the refusals, each shown firing ==
 $ ... (no argument)
-                                          [--to HI] [--no-net]
+                                          [--max-pages MAX_PAGES]
 claude_page3_done_rows_20261228.py: error: the following arguments are required: --library
-$ ... --library /nope
-B. the eligible pool, at every lock, under both rules
+$ ... --library /nope --no-net
 UNVERIFIED: pool refused at f197f809/v1: REFUSED (nothing was written): the engine cannot be laid here: FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/nope')
-$ ... --library <a shallow clone of the Library>
-B. the eligible pool, at every lock, under both rules
+$ ... --library <shallow clone> --no-net
 UNVERIFIED: pool refused at f197f809/v1: REFUSED (nothing was written): the engine cannot be laid here: CalledProcessError: Command '['git', 'ls-tree', '--name-only', '33900b7ee4697089c49c636698bb26de26f0e7a3', 'cards/']' returned non-zero e
+$ ... --max-pages 1   (Codex finding 1: the page cap must refuse, not round down)
+UNVERIFIED: ARGO-Research was not paged back past 2026-12-27T15:38:00Z within the page cap; the count would be a floor, not a measurement
+   exit=2
