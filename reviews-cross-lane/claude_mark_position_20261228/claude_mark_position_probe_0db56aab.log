@@ -1,0 +1,28 @@
+subject: experience-r05-e9/relevance-measure-3/measure3.py
+revision under test: 0db56aab
+python: 3.13.18
+
+case                                         verdict   s marked  word
+A1 mark before the word                      KEPT      0      1  RELEVANT
+A2 mark after the word                       DROPPED   1      0  RELEVANT
+A3 in brackets after the word                DROPPED   1      0  RELEVANT
+A4 lowercase, before the word                REFUSED  None   None  the reading does not cover the packet one word per card
+A5 hyphen, before the word                   REFUSED  None   None  the reading does not cover the packet one word per card
+B1 own line, after the label line            DROPPED   1      0  RELEVANT
+B2 own line, before the word                 KEPT      0      1  RELEVANT
+B3 space for underscore, after the word      DROPPED   1      0  RELEVANT
+B4 space for underscore, before the word     REFUSED  None   None  the reading does not cover the packet one word per card
+B5 mark before the label                     DROPPED   1      0  RELEVANT
+B6 mark twice, both sides                    KEPT      0      1  RELEVANT
+B7 lowercase, after the word                 DROPPED   1      0  RELEVANT
+C1 control: no mark                          DROPPED   1      0  RELEVANT
+C2 control: mark kept, word PARTIAL          KEPT      0      1  PARTIAL
+
+unmarked baseline s = 1
+positions where the mark vanished and the count stayed at the baseline: 6
+   silent: A2 mark after the word
+   silent: A3 in brackets after the word
+   silent: B1 own line, after the label line
+   silent: B3 space for underscore, after the word
+   silent: B5 mark before the label
+   silent: B7 lowercase, after the word
