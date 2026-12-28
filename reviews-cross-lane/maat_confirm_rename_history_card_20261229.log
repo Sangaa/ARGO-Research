@@ -1,0 +1,5 @@
+PRED sha256 a3b3bd19c7139da3
+a_same_commit {"hermuz_fp": 0, "hermuz_old": 0, "mine_fp": 0, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: R095	cards/k-20261229.json	cards/k-moved-20261229.json
+b_split_commits_one_pr {"hermuz_fp": 0, "hermuz_old": 1, "mine_fp": 0, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: R095	cards/k-20261229.json	cards/k-moved-20261229.json
+c_rename_pr_then_promote_pr {"hermuz_fp": 1, "hermuz_old": 1, "mine_fp": 1, "idmap": 1} idmap_landing_at: ('cards/k-20261229.json', 'merge p1') rename_detect: n/a
+RESULT=ALL_PREDICTIONS_MET
