@@ -1,0 +1,23 @@
+"""HERMUZ second witness for CLAUDE's card a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227.
+Independent of CLAUDE's mask: replaces every 'ARGO-' (repository-name spelling, any prefix) with 'REPO-' and re-counts
+the whole-card arm A2; a neutral rewrite (github.com -> gh.example) is the inert control and must change nothing.
+Also asks the pinned parser directly which separators it treats as a boundary.
+usage: hermuz_control.py <research_worktree> <library_dir>   (probe blob 8e84ff16 loaded from the worktree)"""
+import importlib.util, sys, os, re, json
+wt, lib = sys.argv[1], os.path.abspath(sys.argv[2])
+spec = importlib.util.spec_from_file_location("p", os.path.join(wt, "reviews-cross-lane/claude_card_seat_name_probe_20261227.py"))
+p = importlib.util.module_from_spec(spec); spec.loader.exec_module(p)
+er = p.load_routes(wt, p.ROUTES_BLOB)
+cards = p.cards_at(lib, p.PIN_DEFAULT)
+ALL = ("mechanisms", "problem", "failure", "correction", "transfer", "limits", "source", "status", "extractor", "verifier")
+def rewrite(c, fn):
+    return {k: (fn(v) if isinstance(v, str) else json.loads(fn(json.dumps(v, ensure_ascii=False)))) for k, v in c.items()}
+pop = {st: [c for c in cards.values() if c.get("status") == st and not (c.get("verifier") or "").strip()] for st in ("VERIFIED_BOUNDED", "SOURCE_ONLY")}
+arms = [("as-is (A2)", lambda s: s),
+        ("cause absent: 'ARGO-' -> 'REPO-' everywhere", lambda s: re.sub(r"(?i)ARGO-", "REPO-", s)),
+        ("inert control: 'github.com' -> 'gh.example'", lambda s: s.replace("github.com", "gh.example"))]
+for name, fn in arms:
+    row = {st: sum(1 for c in cs if p.fires(rewrite(c, fn), ALL, er)) for st, cs in pop.items()}
+    print("%-48s VB %2d/%d  SO %3d/%d" % (name, row["VERIFIED_BOUNDED"], len(pop["VERIFIED_BOUNDED"]), row["SOURCE_ONLY"], len(pop["SOURCE_ONLY"])))
+for s in ("Sangaa/ARGO-Library", "ARGO-Library", "argo/library", "argo.py", "ARGO_Library", "ARGOLibrary", "REPO-Library"):
+    print("seats(%r, raw=True) = %s" % (s, sorted(er.seats(s, raw=True))))

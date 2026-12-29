@@ -1,0 +1,11 @@
+as-is (A2)                                       VB 49/52  SO 112/133
+cause absent: 'ARGO-' -> 'REPO-' everywhere      VB 20/52  SO  51/133
+inert control: 'github.com' -> 'gh.example'      VB 49/52  SO 112/133
+seats('Sangaa/ARGO-Library', raw=True) = ['ARGO']
+seats('ARGO-Library', raw=True) = ['ARGO']
+seats('argo/library', raw=True) = ['ARGO']
+seats('argo.py', raw=True) = ['ARGO']
+seats('ARGO_Library', raw=True) = []
+seats('ARGOLibrary', raw=True) = []
+seats('REPO-Library', raw=True) = []
+rc=0
