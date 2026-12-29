@@ -1,0 +1,6 @@
+G pinned dcce2ee663ca tools/engine_link1 (validator blob d6aab656989aaf60551f76444de6e55fb1ee2565), nonexistent Library — expectation written post hoc after case C mismatched: rc 0, RESULT=DISCRIMINATING (CLAUDE's narrowing 2 at its pin)
+stage-C defect -> Library control reads STOPPED EARLIER at C: True
+accepting kernel -> main --controls: tamper NOT CAUGHT, rc != 0 (altered 1 call, rc 1): True
+M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT: True
+RESULT=DISCRIMINATING
+rc=0
