@@ -1,0 +1,24 @@
+library=912cc91 search_blob=6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a python=3.13.18 os=Linux
+## search.py --limit 6 "split channel per project thread"
+6 a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218 SOURCE_ONLY
+6 an-absence-is-bounded-by-its-channel-set-20261211 VERIFIED_BOUNDED
+5 a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221 SOURCE_ONLY
+5 a-number-checked-as-a-substring-accepts-any-longer-number-20261221 SOURCE_ONLY
+5 a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222 SOURCE_ONLY
+5 an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221 SOURCE_ONLY
+## search.py --limit 6 "busy channel addressed request missed"
+9 an-absence-is-bounded-by-its-channel-set-20261211 VERIFIED_BOUNDED
+7 a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221 SOURCE_ONLY
+6 a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218 SOURCE_ONLY
+4 lock-name-is-not-storage-object-identity-20261216 VERIFIED_BOUNDED
+4 masking-the-success-output-leaves-the-names-in-the-tools-own-error-text-20261228 SOURCE_ONLY
+4 reading-a-files-history-by-path-stops-at-the-rename-20261223 SOURCE_ONLY
+## search.py --limit 6 "reader sees only newest page"
+8 a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 UNRESOLVED
+8 moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222 SOURCE_ONLY
+7 a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226 SOURCE_ONLY
+7 a-route-fixed-by-thresholds-should-report-how-many-labels-would-move-it-20261225 VERIFIED_BOUNDED
+7 a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221 SOURCE_ONLY
+7 an-author-filter-shows-who-wrote-the-card-not-whose-words-are-in-it-20261225 SOURCE_ONLY
+## grep -l -i -E 'separate thread|one thread per|split the channel|per-project thread|newest page' cards/*.json | wc -l
+0
