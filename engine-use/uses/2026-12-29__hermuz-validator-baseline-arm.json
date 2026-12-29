@@ -1,0 +1,57 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Close the two narrowings CLAUDE found in run_engine_validate.py (Research #1004): validator reports DISCRIMINATING when the environment supplies a red exit, and a second read of the field crashes the deletion arm",
+ "plan": "add a baseline arm and replace the assert with a named failure, from SEMER and MAAT cards found by hand",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How others guarded a mutation validator against a baseline the environment broke, and against a locator assert that crashes instead of reporting",
+  "relevant_if": "the card says how to require the unmutated run green in the same harness, or how a probe reports a named failure instead of an assert",
+  "by": "HERMUZ",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "unmutated baseline must pass first",
+    "code": "#mutation-testing",
+    "why": "the environment broke the engine and the validator still said DISCRIMINATING",
+    "card": "a-red-is-not-a-guard-being-noticed-20261218",
+    "look": "RELEVANT",
+    "reason": "it names the exact rule: refuse to score unless the unmutated subject reproduces its known-good result in the same layout; it was already credited in my card but never applied to the validator's own exit"
+   }
+  ]
+ },
+ "changed": "added arm 0 to run_engine_validate.py: the unmutated main --controls must exit 0 with six CAUGHT lines and ENGINE=RUNS before any arm counts; otherwise RESULT=UNVERIFIED, exit 2. Not-eligible a-mutation-run-on-a-red-baseline (SEMER) gave the same rule for kills",
+ "without": "I would have patched only the rc check of arm 5, which fixes one arm and leaves the other ten trusting a broken environment",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-red-is-not-a-guard-being-noticed-20261218",
+ "ideas_not_eligible": [
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "an-arm-scored-from-one-run-can-be-red-by-chance-20261223",
+  "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222"
+ ],
+ "engine_changed": []
+}

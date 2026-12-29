@@ -27,7 +27,14 @@
    missing echo to the designed query must pass D with query null.
 11. (HORUS on Research #130, 8097074687) when the engine cannot run (rc 2 at A, as on a shallow clone) every
    control must read NOT RUN, never NOT CAUGHT; with that branch removed they read NOT CAUGHT.
+0. (CLAUDE on Research #1004, narrowing 2) every arm below reads a verdict off main() or engine(), so
+   the unmutated main --controls must first give its known-good result in the same process and paths:
+   exit 0, six CONTROL lines all CAUGHT, ENGINE=RUNS. Otherwise nothing is scored: RESULT=UNVERIFIED,
+   exit 2 (a red the environment supplies is not a mutant noticed; SEMER's and CLAUDE's red-baseline cards).
+6b. (CLAUDE on #1004, narrowing 1) when the field is read outside the located block, the deletion arm
+   reports main-arm-guard-not-isolated instead of crashing on an assert.
 Run: python3 -I run_engine_validate.py --research R --library L
+Exit: 0 DISCRIMINATING, 1 NOT_DISCRIMINATING, 2 UNVERIFIED (baseline not green).
 """
 import argparse, importlib.util, json, pathlib, sys
 
@@ -46,6 +53,32 @@ args = a.parse_args()
 R, L = pathlib.Path(args.research).resolve(), pathlib.Path(args.library).resolve()
 src = (HERE / 'run_engine.py').read_text()
 bad = []
+
+import io, contextlib
+
+
+def baseline(source, tag):
+    """Arm 0: the unmutated main --controls in this process and these paths."""
+    m = load(source, tag)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            brc = m.main(['--research', str(R), '--library', str(L), '--controls'])
+    except Exception as e:  # a crash is not a green baseline
+        return False, 'raised %s' % type(e).__name__
+    out = buf.getvalue().splitlines()
+    cl = [l for l in out if l.startswith('CONTROL ')]
+    ok = (brc == 0 and len(cl) == 6 and all(l.endswith(' CAUGHT') and not l.endswith('NOT CAUGHT') for l in cl)
+          and 'ENGINE=RUNS' in out)
+    return ok, 'rc %s, %d CONTROL lines, %d CAUGHT, ENGINE=RUNS %s' % (
+        brc, len(cl), sum(1 for l in cl if l.endswith(' CAUGHT') and not l.endswith('NOT CAUGHT')), 'ENGINE=RUNS' in out)
+
+
+ok0, why0 = baseline(src, 'baseline')
+print('baseline: unmutated main --controls -> rc 0, 6 CAUGHT, ENGINE=RUNS (%s):' % why0, ok0)
+if not ok0:
+    print('RESULT=UNVERIFIED baseline-not-green')
+    sys.exit(2)
 
 real = load(src, 'real')
 rc, st, rep = real.engine(R, L, drop_row=True)
@@ -81,7 +114,6 @@ print('mutant kernel accepting a tampered receipt -> kernel_refused False:', ok)
 
 # 4. CLAUDE #586 IMPROVE: with a stage-C defect, the Library-revision control
 #    must say STOPPED EARLIER at C, not NOT CAUGHT.
-import io, contextlib
 m3 = load(src.replace("and out.get('unverified_completion_attempts') == ['a1'],",
                       "and out.get('unverified_completion_attempts') == ['NEVER'],"), 'mut_stage_c')
 buf = io.StringIO()
@@ -133,11 +165,16 @@ if len(hits) != 1:
 else:
     lines = src.splitlines(keepends=True)
     m1_src = ''.join(lines[:hits[0].lineno - 1] + lines[hits[0].end_lineno:])
-    assert m1_src != src and "crep.get('kernel_refused')" not in m1_src
-    ok6, n6, tl6, mrc6 = main_uses_kernel_refusal(m1_src, 'mut_m1')
-    ok = (not ok6) and n6 == 1 and bool(tl6) and tl6[0].endswith(' CAUGHT') and not tl6[0].endswith('NOT CAUGHT')
-    print('M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT:', ok)
-    bad += [] if ok else ['main-arm-cannot-fail']
+    if m1_src == src or "crep.get('kernel_refused')" in m1_src:
+        # main() reads the field outside the located block too: deleting the block does not remove
+        # the consumer, so this arm cannot say what it claims. Report, do not crash (#1004, narrowing 1).
+        print('M1 locator: kernel_refused is still read in main() after deleting the located block: False')
+        bad += ['main-arm-guard-not-isolated']
+    else:
+        ok6, n6, tl6, mrc6 = main_uses_kernel_refusal(m1_src, 'mut_m1')
+        ok = (not ok6) and n6 == 1 and bool(tl6) and tl6[0].endswith(' CAUGHT') and not tl6[0].endswith('NOT CAUGHT')
+        print('M1 (main ignores kernel_refused) -> main() arm false, tamper line reads CAUGHT:', ok)
+        bad += [] if ok else ['main-arm-cannot-fail']
 
 # 7. ARGO on #664 (7843423389): the stage-C condition next.task == 'T2' survived removal.
 rc7, st7, rep7 = real.engine(R, L, other_first=True)

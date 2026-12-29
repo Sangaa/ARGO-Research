@@ -1,0 +1,14 @@
+A new validator, real Library | expect rc 0, last 'RESULT=DISCRIMINATING', traceback False | got rc 0, last 'RESULT=DISCRIMINATING', traceback False | MATCH
+   validator sha256 da29e6b06261c85d
+B new validator, nonexistent Library | expect rc 2, last 'RESULT=UNVERIFIED baseline-not-green', traceback False | got rc 2, last 'RESULT=UNVERIFIED baseline-not-green', traceback False | MATCH
+   validator sha256 da29e6b06261c85d
+C control: old validator, nonexistent Library (CLAUDE narrowing 2) | expect rc 0, last 'RESULT=DISCRIMINATING', traceback False | got rc 1, last 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail', traceback False | MISMATCH
+   validator sha256 749063ba520a42f2
+D mutant: new validator with the baseline gate removed, nonexistent Library | expect rc 0, last 'RESULT=DISCRIMINATING', traceback False | got rc 1, last 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail', traceback False | MISMATCH
+   validator sha256 28431ba94c180b10
+E new validator, engine reads the field a second time outside the block | expect rc 1, last 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', traceback False | got rc 1, last 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', traceback False | MATCH
+   validator sha256 da29e6b06261c85d
+F control: old validator, same second read (CLAUDE narrowing 1) | expect rc 1, last None, traceback True | got rc 1, last 'accepting kernel -> main --controls: tamper NOT CAUGHT, rc != 0 (altered 1 call, rc 1): True', traceback True | MATCH
+   validator sha256 749063ba520a42f2
+PROBE=2 MISMATCH
+rc=1
