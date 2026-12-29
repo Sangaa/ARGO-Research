@@ -4,7 +4,7 @@ Pins tools/cycle_pulse.py, the reader of the cycle pulses.
 
 Arms that must read as trouble: a run that started and did not finish, a seat with no line, a stale finished line,
 two writers, a malformed line, a time after now or after the comment's own edit, END before START, STATE/END
-disagreement, a run that found its predecessor unfinished. Arms that must read as fine: a finished run, a run
+disagreement, a run that found its predecessor unfinished, a PREV_UNFINISHED that is not before START. Arms that must read as fine: a finished run, a run
 inside its deadline, a discussion comment without a line. Refusals: a partial read, a broken seats file, nothing
 to judge.
 
@@ -69,13 +69,16 @@ ARMS = {
     "running_with_end": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:30:00Z END=2026-12-29T11:40:00Z STATE=running"), ARGO_OK],
     "prev_unfinished": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:50:00Z END=- STATE=running "
                              "PREV_UNFINISHED=2026-12-29T09:50:00Z"), ARGO_OK],
+    "prev_not_before_start": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:50:00Z END=- STATE=running "
+                                   "PREV_UNFINISHED=2026-12-29T11:50:00Z"), ARGO_OK],
     "fine": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK,
              {"id": 9, "body": "a discussion comment", "updated_at": "2026-12-29T11:00:00Z"}],
     "running_in_time": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:30:00Z END=- STATE=running"), ARGO_OK],
 }
 EXPECT = {"stuck": "STUCK", "missing_seat": "MISSING", "stale_finished": "MISSING", "two_writers": "TWO_WRITERS",
           "malformed": "BAD_LINE", "future_start": "BAD_LINE", "after_edit": "BAD_LINE", "end_before_start": "BAD_LINE",
-          "running_with_end": "BAD_LINE", "prev_unfinished": "PREV_UNFINISHED", "fine": "OK", "running_in_time": "RUNNING"}
+          "running_with_end": "BAD_LINE", "prev_unfinished": "PREV_UNFINISHED",
+          "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING"}
 
 
 class Arms(unittest.TestCase):
@@ -145,6 +148,7 @@ MUTANTS = {
     "missing seat": ('rows.append((seat, "MISSING" if interval else "NOT_MEASURED", None, "no PULSE line"))',
                      'rows.append((seat, "NOT_MEASURED", None, "no PULSE line"))', "missing_seat"),
     "prev unfinished": ('if f["prev"] is not None:', "if False:", "prev_unfinished"),
+    "PREV before START": ("if prev is not None and prev >= start:", "if False:", "prev_not_before_start"),
     "nothing to judge": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if False:", "nothing"),
     "unmeasured only": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if not rows:", "unmeasured"),
 }

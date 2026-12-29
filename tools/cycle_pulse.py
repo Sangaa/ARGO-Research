@@ -14,6 +14,9 @@ THE LINE. Exactly one per comment, alone on its line (backticks around it are al
   skipped  : the run finished but left a step that needs a permission.
   PREV_UNFINISHED : written by a run that, at its own start, found its seat's previous line still running.
            Without it, the next start overwrites the only trace of the stopped run.
+  THE WRITER, at its last step: read the comment again and write END only if START there is still its own
+           start. If a later run of the same seat has replaced it, leave that line alone (an old END over a newer
+           START would erase the newer run's signal). The reader cannot see this; only the writer can.
 
 THE DEADLINES (per seat, in cycle_pulse_seats.json; a seat adds its own entry with its line).
   interval_minutes : how often the seat starts. null = not declared.
@@ -27,7 +30,8 @@ that does not parse; --now that is not a UTC time; nothing to judge (no line, an
 with a declared interval).
 A bad line is the seat's verdict BAD_LINE, not a refusal, so one seat's typo does not blind the others. A line
 is bad when it does not match, when a time is after --now or after the comment's own updated_at (both + 5 min),
-when END is before START, or when STATE and END disagree. Two comments for one seat is TWO_WRITERS.
+when END is before START, when PREV_UNFINISHED is not before START (it names an earlier run), or when STATE
+and END disagree. Two comments for one seat is TWO_WRITERS.
 
 EXIT. 0 nothing needs a look (finished, running inside its deadline, skipped is listed). 1 something does:
 STUCK, MISSING, BAD_LINE, TWO_WRITERS, PREV_UNFINISHED. 2 refused (a usage error from argparse is also 2: bad input).
@@ -42,7 +46,7 @@ in the seats file and the lines it is given: a seat with no entry and no line is
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "1"
+VERSION = "2"
 SKEW = dt.timedelta(minutes=5)
 GRACE = dt.timedelta(minutes=30)
 MAX_RUN_CAP = 90
@@ -97,6 +101,8 @@ def read_line(text, edited, now):
             return None, "%s is after the comment's last edit" % name
     if end is not None and end < start:
         return None, "END is before START"
+    if prev is not None and prev >= start:
+        return None, "PREV_UNFINISHED is not before START"
     return {"seat": seat, "start": start, "end": end, "state": state, "prev": prev}, None
 
 
