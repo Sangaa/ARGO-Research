@@ -117,6 +117,12 @@ class Refusals(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("nothing was measured", out)
 
+    def test_only_undeclared_seats_and_no_line_is_refused_not_ok(self):
+        # Codex on #1010: NOT_MEASURED rows alone used to pass the emptiness check and read RESULT=OK.
+        code, out = run(load(), [], seats={"seats": {"HERMUZ": {"interval_minutes": None}}})
+        self.assertEqual(code, 2)
+        self.assertNotIn("RESULT=OK", out)
+
     def test_not_a_list_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "c.json")
@@ -139,13 +145,16 @@ MUTANTS = {
     "missing seat": ('rows.append((seat, "MISSING" if interval else "NOT_MEASURED", None, "no PULSE line"))',
                      'rows.append((seat, "NOT_MEASURED", None, "no PULSE line"))', "missing_seat"),
     "prev unfinished": ('if f["prev"] is not None:', "if False:", "prev_unfinished"),
-    "nothing to judge": ("if not rows:", "if False:", "nothing"),
+    "nothing to judge": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if False:", "nothing"),
+    "unmeasured only": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if not rows:", "unmeasured"),
 }
 
 
 def outcome(mod, arm):
     if arm == "partial":
         return run(mod, ARMS["fine"], expected=7)
+    if arm == "unmeasured":
+        return run(mod, [], seats={"seats": {"HERMUZ": {"interval_minutes": None}}})
     if arm == "nothing":
         return run(mod, [{"id": 9, "body": "talk", "updated_at": NOW}], seats={"seats": {}})
     return run(mod, ARMS[arm])

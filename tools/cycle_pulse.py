@@ -23,7 +23,8 @@ THE DEADLINES (per seat, in cycle_pulse_seats.json; a seat adds its own entry wi
 
 WHAT IT REFUSES (exit 2, no verdict): input that is not a JSON list of comments; a count that differs from
 --expected-count (the issue's own comment count, so a truncated read cannot read as "missing"); a seats file
-that does not parse; --now that is not a UTC time; nothing to judge (no line and no declared seat).
+that does not parse; --now that is not a UTC time; nothing to judge (no line, and no seat
+with a declared interval).
 A bad line is the seat's verdict BAD_LINE, not a refusal, so one seat's typo does not blind the others. A line
 is bad when it does not match, when a time is after --now or after the comment's own updated_at (both + 5 min),
 when END is before START, or when STATE and END disagree. Two comments for one seat is TWO_WRITERS.
@@ -189,8 +190,8 @@ def main(argv=None):
             raise Refused("read %d comments, the issue says %d: a partial read is not an absence"
                           % (len(comments), a.expected_count))
         rows, ignored = judge(comments, seats, now)
-        if not rows:
-            raise Refused("no PULSE line and no declared seat: nothing was measured, which is not OK")
+        if all(r[1] == "NOT_MEASURED" for r in rows):
+            raise Refused("no PULSE line and no declared interval: nothing was measured, which is not OK")
     except Refused as e:
         print("RESULT=REFUSED why=%s" % e)
         return 2
