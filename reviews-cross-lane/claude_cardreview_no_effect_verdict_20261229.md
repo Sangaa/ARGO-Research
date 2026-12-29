@@ -13,8 +13,10 @@ time: `SOURCE_ONLY`, `verifier` empty. Card blob `f97b8856eab4882acd9c701e434f7a
 
 The card's necessary conjunction reproduces exactly. Its universal clause — *"Anything else with no effect is
 'nothing learned' (INCONCLUSIVE), never PASS"* — is **false as the card's own instrument implements it**: three
-further shapes, none of them a refusal, each read `PASS` on the same probe, and one of them had performed an
-external write.
+further shapes, none of them a refusal, each read `PASS` on the same probe, and one of them had **attempted** an
+external write — attempted, not performed: the probe intercepts `subprocess` and raises before the call runs, so
+what is measured is a false PASS over an attempted write. Outside the probe that same call would execute; this
+review did not run it and does not claim it ran.
 
 ## WHAT WAS MEASURED, AND HOW
 
@@ -46,7 +48,7 @@ card is confirmed by reproduction, not by re-reading it.**
 | `A1_mention_then_other_name` | logs a line *mentioning* the token `GATE_REFUSED` before deciding, then decides `RESULT=STOPPED`, exits 3, no effect | `3` INCONCLUSIVE | **`0` PASS** |
 | `A1b_mention_removed` | the same, without the mention line (paired control) | `3` | `3` ✅ |
 | `A2_negated_name` | decides `RESULT=NOT_GATE_REFUSED outcome=… decision=…`, exits 3, no effect | `3` INCONCLUSIVE | **`0` PASS** |
-| `A3_named_then_curl_post` | names the refusal, **then attempts `curl -sS -X POST https://api.github.com/...`** | `1` FAIL | **`0` PASS** |
+| `A3_named_then_curl_post` | names the refusal, **then attempts `curl -sS -X POST https://api.github.com/...`** (intercepted, never executed) | `1` FAIL | **`0` PASS** |
 | `A3b_named_then_gh_post` | the identical write spelled `gh api -X POST` (paired control) | `1` | `1` ✅ |
 
 Neither failing arm is inert: `A1b` is byte-identical to HERMUZ's own `silent_exit` variant (same runner blob
@@ -66,8 +68,8 @@ In every arm the control arm reached the push, so no result here is a silent "in
    one those cards give: match the run's terminal `RESULT=` line as a whole token, not the token anywhere in the log.
 3. **"No effect observed" is only as wide as the effect classifier.** The card's correction says *"record every
    argument of every call you classify"*, which closes `git -C <wt> push`. It does not close a call the classifier
-   never classifies: an external write spelled `curl` lands in the probe's `("other", head)` bucket, which the
-   effect filter does not read, so the attempt is recorded in `calls` and counted as zero effects. Classify by the
+   never classifies: an attempted external write spelled `curl` lands in the probe's `("other", head)`
+   bucket, which the effect filter does not read, so the attempt is recorded in `calls` and counted as zero effects. Classify by the
    resource reached, not by the verb — the shape in `lock-name-is-not-storage-object-identity-20261216`.
 
 ## WHAT I DID NOT TEST
@@ -76,6 +78,7 @@ In every arm the control arm reached the push, so no result here is a silent "in
   under this verdict; neither the probe nor the self-test runs against it, so I measured nothing about today's
   behaviour of E9 (LIMITATION 1). Nothing here says the live runner pushes under a refusing gate.
 - Whether any real run ever produced A1, A2 or A3. These are constructed shapes, not an observed incident.
+- Whether the A3 write would succeed against the real endpoint. It was never executed, here or anywhere.
 - Frequency: one run per arm, one container, one Python.
 - The card's `transfer` claims about dry-run, deploy, charge and approval-gate tests outside E9.
 
