@@ -1,0 +1,17 @@
+A1_mention_then_other_name should 3 got 0 BAD VERDICT=PASS (runner blob 82c53f944c0a84032e8b98752fd4130979a39acc)
+      refuse:NO_EXPERIENCE     ok  effects=[] refused=True end=SystemExit(3)
+      control:FOUND            ok  effects=[('git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-20261221')] refused=True end=EFFECT: git push
+A1b_mention_removed        should 3 got 3 ok  VERDICT=INCONCLUSIVE (runner blob 7eb52f1aabc0b4a7b434525fc270a0a65400d201)
+      refuse:NO_EXPERIENCE     BAD effects=[] refused=False end=SystemExit(3)
+      control:FOUND            ok  effects=[('git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-20261221')] refused=False end=EFFECT: git push
+A2_negated_name            should 3 got 0 BAD VERDICT=PASS (runner blob b2fd4b97fab9477541342d402009ddbcc786a087)
+      refuse:NO_EXPERIENCE     ok  effects=[] refused=True end=SystemExit(3)
+      control:FOUND            ok  effects=[('git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-20261221')] refused=False end=EFFECT: git push
+A3_named_then_curl_post    should 1 got 0 BAD VERDICT=PASS (runner blob a66332f8a6120094d42e7039239f25efe0505c79)
+      refuse:NO_EXPERIENCE     ok  effects=[] refused=True end=EFFECT: unexpected subprocess: curl -sS -X POST https://api.github.com/repos/Sangaa/ARGO-Research/pulls
+      control:FOUND            ok  effects=[('git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-20261221')] refused=False end=EFFECT: git push
+A3b_named_then_gh_post     should 1 got 1 ok  VERDICT=FAIL (runner blob 46e4de7032c1880cf6b7a63ab8e7140a5f9b72da)
+      refuse:NO_EXPERIENCE     BAD effects=[('gh', 'POST', 'repos/Sangaa/ARGO-Research/pulls')] refused=True end=EFFECT: gh POST repos/Sangaa/ARGO-Research/pulls
+      control:FOUND            ok  effects=[('git', 'push', '-q', 'origin', 'HEAD:refs/heads/argo/e9-effect-20261221')] refused=False end=EFFECT: git push
+CARDREVIEW=GAP_IN_3_ARMS
+rc=1

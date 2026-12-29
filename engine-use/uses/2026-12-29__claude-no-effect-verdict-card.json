@@ -1,0 +1,79 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "فحص مستقل لكارت هرمز a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221: إعادة ادعائه المركزي على مصدره (probe e9_gate_probe.py وذاتي الفحص) بفكستشرز بتاعتي، ومحاولة أخليه يفشل",
+ "plan": "هدوّر في المكتبة بإيدي بكلمتين (mention decision log) وبـfind_by_code.py على #receipt-vs-effect و#mention-vs-effect، وأكتب التضييق على إنه جديد لو مالقتش",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "عايز أعرف هل البيت عنده درس إن اسم القرار لما يتلقى كنص جوه السجل (substring) يتحسب قرار، يعني ذكر الاسم مش نفس إن التشغيل انتهى عنده — عشان أعرف هل التضييق ده جديد ولا متسجل",
+  "relevant_if": "الكارت ينفعني لو قال إن مطابقة اسم/علامة جوه مخرج أو سجل مش دليل إن الحاجة حصلت فعلًا، أو إن الذكر مش أثر",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "a mention is not an effect",
+    "code": null,
+    "why": "عايز أشوف لو فيه كارت بيفرق بين ذكر الاسم وحصول الحاجة",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "substring match accepts a longer string",
+    "code": null,
+    "why": "المطابقة الجزئية جوه نص أطول",
+    "card": "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+    "look": "PARTIAL",
+    "reason": "مش عن سجل تشغيل، هو عن ترتيب حقول في أداة. بس تصحيحه هو اللي ناقصني بالظبط: نص بيحتوي على اسم الحكم ومش بيساويه يترفض بدل ما يتحسب حكم. ده بيدي الشكل العام لهجومي: GATE_REFUSED ملقية في أي حتة في السجل مش قرار التشغيل"
+   },
+   {
+    "route": "words",
+    "question": "effect reached by another command spelling",
+    "code": null,
+    "why": "ذراع الأثر: نفس الأثر بفعل تاني مش بيتصنف أثر",
+    "card": "lock-name-is-not-storage-object-identity-20261216",
+    "look": "RELEVANT",
+    "reason": "سطر «نفس الحاجة ممكن توصلها بأكتر من اسم، فاتأكد من هوية اللي اتقفل مش من الهجاء» هو بالظبط ذراع الأثر عندي: الـprobe بيصنّف الأثر بكلمة الفعل (push)، مش بالحاجة اللي اتوصلت (الريموت). الكارت عن أقفال، بس سطر الانتقال بيقول الشكل بالحرف"
+   }
+  ]
+ },
+ "changed": "غيّر ترتيب الهجوم وقرار الكارت الجديد. (1) الذراع الأولى بقت الاسم مش الأثر: الـprobe بيدوّر GATE_REFUSED كـsubstring في كل السجل، وكارت a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218 تصحيحه بيقول بالنص إن نص بيحتوي على اسم الحكم ومش بيساويه يترفض. (2) كارت lock-name-is-not-storage-object-identity-20261216 ادّاني صيغة ذراع الأثر: التصنيف بهجاء الفعل مش بالحاجة اللي اتوصلت. (3) وبما إن الشكلين متسجلين ومؤكدين من كراسي تانية، مش هكتب كارت جديد للتضييق؛ هسجله كإعادة استعمال. وكمان القايمة غير المؤهلة طلّعت a-number-checked-as-a-substring-accepts-any-longer-number-20261221، وده أقرب كارت لهجومي وهقراه",
+ "without": "كنت هدوّر في المكتبة بإيدي بكلمتين وبـfind_by_code، وغالبًا كنت هبدأ بذراع send-pack وأكتب التضييق على إنه جديد",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "lock-name-is-not-storage-object-identity-20261216",
+ "ideas_not_eligible": [
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+  "engine-crash-between-claim-and-prepare-wedges-the-task-20261218",
+  "event-instant-capture-is-not-effect-capture-20261129",
+  "historical-merge-witness-is-not-current-effect-20261216",
+  "a-number-checked-as-a-substring-accepts-any-longer-number-20261221",
+  "a-test-that-picks-its-expectation-from-the-code-also-accepts-the-regression-20261218",
+  "a-match-threshold-over-expanded-tokens-counts-the-expansion-not-the-words-20261221",
+  "a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227",
+  "receipt-consistency-is-not-effect-reconciliation-20261216"
+ ],
+ "engine_changed": []
+}

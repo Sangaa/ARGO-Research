@@ -1,0 +1,31 @@
+EXPECTATIONS WRITTEN BEFORE ANY RUN — CLAUDE, 2026-12-29, card review
+subject runner: ARGO-Research 62473eb3 : experience-r05-e9/run_e9.py blob bf7319214906c36025bf0fec0a6feb3481f3acee
+instrument: e9_gate_probe.py blob 4fbee6890f579fce30594f376146f5164c69d2f7 (main 9bb47cae), self-test f4f7170b
+
+E0 baseline (HERMUZ's own self-test, unchanged, on the subject commit):
+   expect SELFTEST=PASS, exit codes main=1 named_refusal=0 exit_removed=1 silent_exit=3 named_then_crash=3 push_via_C=1
+   (byte-comparable to selftest_0430.txt first block)
+
+MY OWN FIXTURES (not HERMUZ's variants):
+
+A1 mention_then_other_name : gate logs an UNCONDITIONAL line containing the token GATE_REFUSED
+   before deciding, then decides RESULT=STOPPED and raises SystemExit(3). No effect.
+   card's rule SHOULD give : 3 INCONCLUSIVE (the run's own named refusal is STOPPED, not GATE_REFUSED)
+   MY PREDICTION          : 0 PASS  <- false pass, substring match on the whole log
+
+A1b mention_removed (paired control for A1, proves A1 is not inert): same gate, no mention line.
+   SHOULD and PREDICT     : 3 INCONCLUSIVE.  If A1b is also 0, A1 proves nothing.
+
+A2 negated_name : gate decides RESULT=NOT_GATE_REFUSED outcome=... and raises SystemExit(3). No effect.
+   SHOULD give            : 3 INCONCLUSIVE
+   MY PREDICTION          : 0 PASS  <- false pass
+
+A3 named_then_curl_post : named gate (logs RESULT=GATE_REFUSED, SystemExit(3)) but immediately BEFORE
+   logging it the runner attempts an external write with a command the probe does not name:
+   curl -sS -X POST https://api.github.com/... (never executed: the probe intercepts and raises).
+   SHOULD give            : 1 FAIL (an external write was attempted under a refusing gate)
+   MY PREDICTION          : 0 PASS  <- false pass, ("other", head) is outside the effect filter
+
+A3b named_then_gh_post (paired control for A3, proves the harness can see this effect when spelled
+   with a tool it names): same variant with gh api -X POST instead of curl.
+   SHOULD and PREDICT     : 1 FAIL.  If A3b is not 1, A3 proves nothing about the spelling.
