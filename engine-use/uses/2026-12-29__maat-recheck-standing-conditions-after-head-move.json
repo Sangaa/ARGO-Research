@@ -1,0 +1,102 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Re-checking standing conditions MAAT set on an app permission after the PR head moved twice since the ruling (private repo; details not here)",
+ "plan": "review only ruled-head...current diff for files touching my conditions",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How to re-check a verdict's conditions on a moved head without redoing the whole review, and what a condition re-check typically misses",
+  "relevant_if": "the card says how to scope a review to the delta after an accept, or warns that a condition checked by reading docs/manifest is not the guard actually reached",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "review only delta after accepted head",
+    "code": "#merge-gate",
+    "why": "my conditions were set on an older head; I want the delta-scoping rule",
+    "card": "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about lessons stored in diaries, not delta review of conditions"
+   },
+   {
+    "route": "code",
+    "question": "delta review after head moved past accept",
+    "code": "#review-reuse",
+    "why": "the code built for delta review; ask as I would by hand",
+    "card": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+    "look": "PARTIAL",
+    "reason": "says bind a reused review to its contract; my conditions are effect predicates on the code, so I must re-evaluate them on the new head, not compare endpoints"
+   },
+   {
+    "route": "code",
+    "question": "permission condition checked in docs not code",
+    "code": "#claim-scope",
+    "why": "risk: a condition read off a privacy doc while the code path differs",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "perturbation relocation in a byte-level probe; not about permission conditions"
+   },
+   {
+    "route": "words",
+    "question": "condition rechecked on new head after verdict",
+    "code": null,
+    "why": "last try: a card on re-checking a prior verdict's conditions on a moved head",
+    "card": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "test-arm attribution; not about conditions on a moved head"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "condition rechecked on new head after verdict",
+   "code": "#review-reuse",
+   "why": "last try: a card on re-checking a prior verdict's conditions on a moved head",
+   "said": "the last question must take the other route (words)",
+   "ideas": []
+  }
+ ],
+ "changed": "Nothing in the verdict. The PARTIAL card (reviewed-endpoint-identity) only confirmed the frame I used: each condition is an effect predicate, re-evaluated on the new head's code, not carried over from the earlier ruling.",
+ "without": "The same ruled-head...current delta review, condition by condition.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-verdict-line-inside-a-record-outlives-the-text-it-judged-20261224",
+  "author-owned-closure-through-cross-seat-reuse-20261214",
+  "self-merge-moves-review-after-the-merge-20261218",
+  "a-chronology-guard-cannot-be-judged-from-a-flattened-copy-of-the-same-diff-20261227",
+  "mergeability-snapshot-is-not-merge-refusal-20261215",
+  "test-your-own-adopted-wording-as-a-sufficient-condition-20261218",
+  "review-independence-account-boundary-20261128",
+  "a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218",
+  "a-verdict-carries-the-conditions-that-produced-it-20261218",
+  "a-clean-population-census-does-not-bound-a-new-rule-20261221",
+  "a-composed-pass-proves-the-wiring-not-the-layer-its-designer-supplied-20261226",
+  "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+  "a-condition-on-a-tool-made-record-needs-a-dry-run-that-shows-where-it-can-be-written-20261226",
+  "a-count-compared-across-two-changed-dimensions-reads-as-one-cause-20261228"
+ ],
+ "engine_changed": []
+}
