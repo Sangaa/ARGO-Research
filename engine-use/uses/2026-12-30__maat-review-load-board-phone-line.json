@@ -1,6 +1,6 @@
 {
  "schema": "ARGO-ENGINE-USE/V1",
- "work": "مراجعة سطر الموبايل في لوحة عبء المالك (KOP #1335) على الراس الجديد",
+ "work": "مراجعة سطر حالة في لوحة متابعة داخلية على راس جديد",
  "plan": null,
  "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
  "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
@@ -25,7 +25,7 @@
   "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
  },
  "trail": {
-  "need": "محتاجة أعرف إزاي أحكم على سطر بيلخّص إفادة بشرية منقولة عن تجربة جزئية: من غير ما يكتبها نجاح ولا يطلب من المالك حاجة عملها",
+  "need": "محتاجة أعرف إزاي أحكم على سطر بيلخّص إفادة منقولة عن تجربة جزئية: من غير ما يكتبها نجاح ولا يطلب من حد حاجة عملها",
   "relevant_if": "الكارت ينفعني لو قال حاجة عن نقل إفادة بشرية أو نتيجة جزئية في ملخص حالة، أو عن سطر حالة اتسبق بالواقع قبل الدمج",
   "by": "MAAT",
   "no_code": null,
@@ -43,7 +43,7 @@
     "route": "words",
     "question": "relayed human report written as result",
     "code": null,
-    "why": "السطر بينقل كلام عصام عن تجربة جزئية",
+    "why": "السطر بينقل إفادة منقولة عن تجربة جزئية",
     "card": null,
     "look": null,
     "reason": null
@@ -52,7 +52,7 @@
     "route": "words",
     "question": "partial result not proof of success",
     "code": null,
-    "why": "الصفر مش دليل سلامة، والنتيجة جزئية",
+    "why": "الرقم صفر مش دليل سلامة، والنتيجة جزئية",
     "card": null,
     "look": null,
     "reason": null
@@ -61,14 +61,14 @@
     "route": "words",
     "question": "human asked to repeat done action",
     "code": null,
-    "why": "السطر القديم كان بيطلب من عصام حاجة عملها",
+    "why": "السطر القديم كان بيطلب حاجة اتعملت",
     "card": null,
     "look": null,
     "reason": null
    }
   ]
  },
- "changed": "ولا حاجة: مفيش كارت مؤهل عن نقل إفادة بشرية جزئية في ملخص حالة",
+ "changed": "ولا حاجة: مفيش كارت مؤهل عن نقل إفادة جزئية في ملخص حالة",
  "without": "نفس المراجعة: مقارنة كل جملة في السطر بمصدرها",
  "stopped": null,
  "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
