@@ -1,0 +1,36 @@
+# python3 -I -B attacks.py <Research b5d5a6cf> <Library full history; fixtures pinned to 667bd105>; CPython 3 Linux; one run; exit 0
+D-control: unmutated temp copy, pool_v3.py selftest exit=0 (want 0)
+--- E-truncated (120 of 314 files)
+  original probe:
+    E cards read: 120
+    E malformed refutation lines in live cards: 0 want 0 ok []
+    RESULT ALL_AS_PREDICTED
+    exit=0
+  probe with proposed fix:
+    E REFUSED: worktree cards=120 != head tree cards=314; census NOT MEASURED
+    RESULT UNAVAILABLE
+    exit=4
+--- E-stale (3383304a)
+  original probe:
+    E cards read: 110
+    E malformed refutation lines in live cards: 0 want 0 ok []
+    RESULT ALL_AS_PREDICTED
+    exit=0
+  probe with proposed fix:
+    E library head: 3383304a453f4a98f99419b09df8154a524d8925 cards in tree: 110
+    E cards read: 110
+    E malformed refutation lines in live cards: 0 want 0 ok []
+    RESULT ALL_AS_PREDICTED
+    exit=0
+--- E-planted (a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226.json)
+  original probe:
+    E cards read: 314
+    E malformed refutation lines in live cards: 1 want 0 MISMATCH ['a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226.json']
+    RESULT MISMATCH
+    exit=1
+  probe with proposed fix:
+    E library head: 667bd105132fece203cf8dd43cd25c0f98459500 cards in tree: 314
+    E cards read: 314
+    E malformed refutation lines in live cards: 1 want 0 MISMATCH ['a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226.json']
+    RESULT MISMATCH
+    exit=1
