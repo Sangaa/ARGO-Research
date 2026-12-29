@@ -124,18 +124,27 @@ def main():
                   'reported instead of crashed' if root is pr else 'the crash CLAUDE reported, reproduced')
 
         # 9. shallow clone: HORUS's real-world case (item 11 exists because of it).
-        sl = wd / 'shallow'
-        r = sh(['git', 'clone', '-q', '--depth', '1', '--branch', 'main', 'file://%s' % research, str(sl)])
+        #    Pinned to the reviewed revision, not to a branch (Codex P2 on this PR: --branch main
+        #    would make this historical experiment test whatever main holds later).  git 2.43 has no
+        #    `clone --revision`, so the SHA is pushed to a bare repo this run owns and cloned at
+        #    depth 1 from there; the supplied clone's refs and config are not touched.
+        sl, src = wd / 'shallow', wd / 'src.git'
+        r = sh(['git', 'init', '-q', '--bare', str(src)])
+        if not r.returncode:
+            r = sh(['git', '-C', str(research), 'push', '-q', str(src), '%s:refs/heads/pinned' % PR_HEAD])
+        if not r.returncode:
+            r = sh(['git', 'clone', '-q', '--depth', '1', '--branch', 'pinned', 'file://%s' % src, str(sl)])
         if r.returncode:
-            print('9 shallow clone              SKIPPED: clone failed: %s' % r.stderr.strip())
+            print('9 shallow clone              SKIPPED: fixture build failed: %s' % r.stderr.strip())
             results.append(False)
         else:
             blob = sh(['git', '-C', str(sl), 'rev-parse', 'HEAD:' + VAL]).stdout.strip()
             shallow = (sl / '.git' / 'shallow').exists()
             rc, out = run_validator(sl, library)
-            check(results, '9 shallow clone of main', (shallow, blob, rc, verdict(out)),
-                  (True, MERGED_VAL_BLOB, 2, 'RESULT=UNVERIFIED baseline-not-green'),
-                  'refuses to score instead of reporting an all-red run; blob equals the reviewed head')
+            head = sh(['git', '-C', str(sl), 'rev-parse', 'HEAD']).stdout.strip()
+            check(results, '9 shallow clone, pinned', (shallow, head, blob, rc, verdict(out)),
+                  (True, PR_HEAD, MERGED_VAL_BLOB, 2, 'RESULT=UNVERIFIED baseline-not-green'),
+                  'refuses to score instead of reporting an all-red run, at the reviewed revision')
 
         # 10. cheapest wrong invocations, before any mutant.
         got = []

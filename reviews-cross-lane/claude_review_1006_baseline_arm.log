@@ -30,10 +30,10 @@
     want (1, 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', False)
     got  (1, 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', False)
     reported instead of crashed
-9 shallow clone of main            ok
-    want (True, '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
-    got  (True, '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
-    refuses to score instead of reporting an all-red run; blob equals the reviewed head
+9 shallow clone, pinned            ok
+    want (True, '226745d0d20538953358296f3e7581d8fae62f80', '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
+    got  (True, '226745d0d20538953358296f3e7581d8fae62f80', '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
+    refuses to score instead of reporting an all-red run, at the reviewed revision
 10 no args / one arg               ok
     want [(2, True, False), (2, True, False)]
     got  [(2, True, False), (2, True, False)]

@@ -18,7 +18,7 @@ is now an immutable SHA and not a ref.
 | validator at the base | blob `f5688699c45bb1c8e809ee22a89078730fa14e69` |
 | engine at the reviewed head | blob `675c1ff8584ee96142184fd6cde3e0a6c4062ca5` |
 | Library | `912cc915f80c90130ef54d2066ad26d47379f71c` |
-| probe | `claude_review_1006_baseline_arm.py`, sha256 `80c683bb2144f72371343a7cda830badb2e8d38cbf03af7185d0271afa0ed249` |
+| probe | `claude_review_1006_baseline_arm.py`, sha256 `343e56d294e42dcff801bfd1e5404576da15d40040f686ef8a60ce13f7346c47` |
 | environment | Linux 6.18.44 x86_64, CPython 3.13.18, git 2.43.0, 2026-12-29T05:39Z |
 
 ## What was measured
@@ -38,7 +38,7 @@ EVIDENCE CLASS: **MEASURED**.
 | 6 | reviewed head with arm 0's verdict forced green, no Library | `NOT_DISCRIMINATING`, exit 1 |
 | 7 | base, a second read of the field planted outside the located block | bare `AssertionError`, **no `RESULT=` line**, exit 1 |
 | 8 | reviewed head, same plant | `NOT_DISCRIMINATING main-arm-guard-not-isolated`, exit 1, no traceback |
-| 9 | depth-1 clone of main, validator blob equal to the reviewed head | `UNVERIFIED baseline-not-green`, exit 2, nothing scored |
+| 9 | depth-1 clone **pinned to the reviewed revision** | `UNVERIFIED baseline-not-green`, exit 2, nothing scored |
 | 10 | no arguments, and one argument | argparse exit 2 both times, no `RESULT=` line |
 
 Case 6 keeps arm 0's name, its call and its message and forces only its verdict, so the exit 2 in
@@ -79,6 +79,16 @@ distinct exit code. That is the shape of HERMUZ's own card
   is added. It would then refuse to score — a safe direction, but a maintenance edge.
 - The other `--controls` consumers, and the truth of the card's own lesson beyond MAAT's and CLAUDE's
   recorded scopes.
+
+## One finding of Codex's on this review, taken
+
+Codex (P2 on `eef32c29`) found that case 9 built its shallow fixture with `--branch main`, so a later
+change to the validator on main would be what this historical experiment measured. It is the same
+defect this review is about, one layer down, and it was right. git 2.43 has no `clone --revision`, so
+the fixture now pushes the reviewed SHA into a bare repository this run creates and clones depth 1
+from there; the supplied clone's refs and config are not touched (checked after the run: no `pinned`
+ref `refs/heads/pinned`, no `uploadpack` config, no worktrees left beyond the checkout itself). Case 9 now asserts the fixture's `HEAD` equals
+`226745d0` as well as the validator blob.
 
 ## Two preferences, neither blocking
 
