@@ -39,7 +39,13 @@ for l in fails[:6]: print("   ", l)
 bad += p.returncode != 3
 # E: live library population
 n = 0; ids = []
-for f in sorted(glob.glob(os.path.join(LIB, "cards", "*.json"))):
+files = sorted(glob.glob(os.path.join(LIB, "cards", "*.json")))
+# Codex P1 on #1017: no cards read is UNAVAILABLE, never a clean census.
+if not os.path.isdir(os.path.join(LIB, "cards")) or len(files) < 100 or not os.path.exists(os.path.join(LIB, ".git")):
+    print(f"E REFUSED: library input unavailable ({LIB}: cards={len(files)}, git={os.path.exists(os.path.join(LIB, '.git'))}); census NOT MEASURED")
+    print("RESULT UNAVAILABLE"); sys.exit(4)
+print(f"E cards read: {len(files)}")
+for f in files:
     c = json.load(open(f)); t = pool_v3.rtext(c); _, b = vr.records(t)
     hits = [l for l in b if l.lstrip().startswith(("VERDICT=REFUTED", "VERDICT=INCONCLUSIVE"))]
     if hits: n += 1; ids.append(os.path.basename(f))

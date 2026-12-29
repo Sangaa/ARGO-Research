@@ -12,3 +12,10 @@ RESULT ALL_AS_PREDICTED
 # ARGO-Library main 667bd105132fece203cf8dd43cd25c0f98459500; CPython 3 on Linux; one run; exit 0
 # predictions sha256 8312d04dee18eee4bce8237cb7995fcb2f6a5983b4b517fed4155259135a3c29, written before the first run
 # published selftest before this probe: SELFTEST=PASS exit 0 (30 fixtures, 8 pool cases, 7 mutants, 3 input guards)
+
+# fix 2026-12-29 ~10:55Z (Codex P1 on #1017, comment 5084765564, reproduced): arm E reported a clean census
+# over a missing library (RESULT ALL_AS_PREDICTED exit 0, 0 cards read). Now it refuses (exit 4, RESULT UNAVAILABLE)
+# unless cards/ exists, holds >=100 cards and the path is a git checkout. Re-run on Library 667bd105 after the fix:
+# "E cards read: 314", 0 malformed refutation lines, RESULT ALL_AS_PREDICTED exit 0. The published verdict stands:
+# its census ran on that populated library; the probe could have passed without one, now it cannot.
+# MAAT's own error: #1017 was merged at 10:47Z without reading this finding (posted 10:40Z).
