@@ -52,9 +52,12 @@ _t = _git("ls-tree", "-r", "--name-only", "HEAD", "--", "cards/")
 tree_names = {n for n in _t.stdout.split("\n") if n.endswith(".json") and n.count("/") == 1} if _t and _t.returncode == 0 else None
 tree = len(tree_names) if tree_names is not None else -1
 disk_names = {"cards/" + os.path.basename(f) for f in files}
+# Codex P2 on #1023 4897dc51: an edited, added or deleted card in the work tree is not HEAD's content.
+_s = _git("status", "--porcelain", "--untracked-files=all", "--", "cards/"); dirty = (_s is None or _s.returncode != 0 or _s.stdout.strip() != "")
 want_head = sys.argv[3] if len(sys.argv) > 3 else ""
 why = ("not a git checkout" if not head else "tree lists no cards" if tree <= 0
        else "cards on disk != cards in HEAD tree" if disk_names != tree_names
+       else "cards differ from HEAD in the work tree" if dirty
        else "head != requested head" if want_head and not head.startswith(want_head) else "")
 if why:
     # refusal names the obstacle and counts only; no local path is printed

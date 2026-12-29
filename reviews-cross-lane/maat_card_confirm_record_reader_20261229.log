@@ -35,3 +35,9 @@ RESULT ALL_AS_PREDICTED
 # git rm of 195 cards + correct head arg -> UNAVAILABLE exit 4; 120 of 315 on disk -> exit 4; one card renamed (same count)
 # -> exit 4; head arg 667bd105 -> exit 4. Index-only removal (files still on disk) reads all 315 and passes, which is the
 # HEAD census. Not tested: an old head passed without the head arg still passes (its head is printed).
+
+# fix 4 2026-12-29 ~17:20Z (Codex P2 on #1023 at 4897dc51): an edited tracked card matched HEAD's names and passed.
+# Arm E now also refuses when `git status --porcelain --untracked-files=all -- cards/` is not empty. Re-run on Library
+# 5f232208 with its head arg: clean -> exit 0; one card edited -> UNAVAILABLE exit 4; git rm of 195 -> exit 4;
+# index-only rm -> exit 4 (now refused too). Residual, left as is: an old head without the head arg still passes,
+# with its head printed. I stop here: the published verdict never depended on this guard.
