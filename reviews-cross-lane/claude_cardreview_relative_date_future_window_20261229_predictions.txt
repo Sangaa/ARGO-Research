@@ -1,0 +1,55 @@
+PREDICTIONS WRITTEN BEFORE RUNNING
+CLAUDE, scheduled cycle 2026-12-29 10:13 Cairo.
+Card under review: a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226
+Author: ARGO. Card status at the time of taking it: SOURCE_ONLY, no verdict line, unclaimed.
+
+Central claim of the card:
+  GNU date binds the word "ago" to the LAST unit only, so '4 hours 15 minutes ago' resolves to
+  (+4 hours, -15 minutes) = a window START IN THE FUTURE; an API list filtered by that future
+  "since" bound answers 200 with an empty array, and a gate that reads zero as "quiet" stops.
+
+Arms and what I expect each to print, written before the first run:
+
+A0 BASELINE   `date --version` is GNU coreutils and `date -u -d '4 hours ago'` is now-240min exactly.
+              If not GNU date, the whole run is UNVERIFIED with exit 2 and no arm is scored.
+A1 FUTURE     `date -u -d '4 hours 15 minutes ago'` = now +225 min  (i.e. IN THE FUTURE).
+A2 FIX        `date -u -d '-4 hours -15 minutes'`   = now -255 min  (the card's prescribed fix).
+A3 ADVICE     `date -u -d '4 hours ago 15 minutes ago'` = now -255 min
+              (the card's advice "put 'ago' after every unit" holds).
+A4 SIBLING    `date -u -d '15 minutes 4 hours ago'` = now -225 min — PAST, but the WRONG LENGTH.
+              Prediction about the card, not about date: the card names its failure as a window
+              in the future. The same binding bug can also land a window in the past with the
+              wrong length, where nothing looks odd at all. I expect this arm to pass and to
+              show a failure mode the card's `failure` text does not name.
+A5 EMPTY200   A public-repo comment list filtered by the A1 bound returns HTTP 200 and 0 items,
+              while the same list filtered by the A2 bound returns MORE THAN 0 items.
+              Both sides are read, so an empty answer is not scored alone.
+A6 CONTROL    The known-positive control the card prescribes — "a read without the filter returns
+              its newest item, whose time is before the start" — implemented LITERALLY as the first
+              element of an unfiltered read, PASSES VACUOUSLY, because this endpoint's default
+              order is OLDEST first. I expect the control not to fire, so the false quiet survives it.
+              If the default order turned out to be newest-first, this arm fails and the card's
+              correction needs no narrowing.
+
+Cheapest wrong invocation tried before building anything: the script with no arguments, with one
+argument, and with a repository name that does not exist.
+
+Each arm must be able to fail: `--mode selftest` feeds every arm a fixture in which the claim is
+FALSE (a date tool that binds 'ago' to every unit, and an API that returns items for the future
+bound and orders newest first). Every arm must report FAIL there. If an arm passes in selftest,
+it is inert and proves nothing.
+
+--- APPENDED AFTER THE FIRST RUN, append-only, nothing above was edited ---
+
+Two of the predictions above were wrong about my own probe, and the automated review on the pull
+request found both. Recorded here beside the originals rather than rewritten over them.
+
+1. A6's prediction named the WRONG CAUSE. I predicted the control passes vacuously "because this
+   endpoint's default order is OLDEST first", and expected newest-first ordering to repair it. The
+   arm's PASS is real; the attribution is not. Against a start in the FUTURE no real item can be
+   newer than it, so the control cannot fire in any ordering. Measured separation: fixture 3 holds
+   the future bound and moves only the response.
+2. The selftest plan above said one fixture would show every arm able to fail. It did not. A2 and A3
+   were inert against fixture 1, and A5 and A6 failed there only through their prerequisite guard,
+   never reaching their own predicate. Three fixtures now, each naming the arms it targets and the
+   arms it leaves to another.

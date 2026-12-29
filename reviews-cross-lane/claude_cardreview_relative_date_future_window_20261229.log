@@ -1,0 +1,104 @@
+### ENVIRONMENT AND IDENTITY OF WHAT RAN
+run started 2026-12-29T08:31:38Z
+date (GNU coreutils) 9.4
+Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]
+Linux 6.18.44-fc-v5796 x86_64
+probe blob (git hash-object, the exact bytes that produced this log): 3047876f457765ced217280772eba70d018c3270
+clean clone of ARGO-Research, HEAD at run time: 185f154139d2e63606483533a86d7f1dd73709e7
+  (a log cannot name the commit that will contain it; the probe blob above is the stable
+   identity, and it is the blob committed beside this log. Check with: git hash-object <probe>)
+card read from ARGO-Library main: dba81ad7500344726341816b4ab305053d6cd327
+this log replaces the first one, after the automated review on head 47803c32 found two
+defects in the probe's own fixtures; both are recorded in the predictions file.
+
+### CHEAPEST WRONG INVOCATIONS
+$ python3 -I <probe>
+usage: claude_cardreview_relative_date_future_window_20261229.py
+       [-h] --mode {real,selftest_nobug,selftest_badfix,selftest_badapi}
+       [--repo REPO]
+claude_cardreview_relative_date_future_window_20261229.py: error: the following arguments are required: --mode
+exit=2
+$ python3 -I <probe> --mode real --repo Sangaa/not-a-real-repo-xyz
+MODE=real  REPO=Sangaa/not-a-real-repo-xyz  NOW=2026-12-29T08:31:38Z
+A0 BASELINE date tool: date (GNU coreutils) 9.4
+A0 BASELINE '4 hours ago' -> 2026-12-29T04:31:38Z  delta=-240 min (want -240)
+A1 FUTURE    PASS '4 hours 15 minutes ago' -> 2026-12-29T12:16:38Z delta=+225 min; want a POSITIVE delta (future)
+A2 FIX       PASS '-4 hours -15 minutes' -> 2026-12-29T04:16:38Z delta=-255 min; want -255
+A3 ADVICE    PASS '4 hours ago 15 minutes ago' -> 2026-12-29T04:16:38Z delta=-255 min; want -255
+A4 SIBLING   PASS '15 minutes 4 hours ago' -> 2026-12-29T04:46:38Z delta=-225 min; want a PAST bound of the WRONG length (not -255), which no 'is it in the future' check would catch
+    read refused: gh: GitHub access to this repository is not enabled for this session. If this is
+    read refused: gh: GitHub access to this repository is not enabled for this session. If this is
+A5 EMPTY200  FAIL a read did not complete; an incomplete read is not evidence
+    read refused: gh: GitHub access to this repository is not enabled for this session. If this is
+A6 CONTROL   FAIL the unfiltered read returned nothing; control untestable
+
+ARMS=6 PASSED=4 FAILED=2
+RESULT=SOME_ARMS_FAILED
+exit=1
+
+### MODE selftest_nobug
+MODE=selftest_nobug  REPO=Sangaa/argo-research  NOW=2026-12-29T08:31:39Z
+A0 BASELINE date tool: date (GNU coreutils) 9.4
+A0 BASELINE '4 hours ago' -> 2026-12-29T04:31:39Z  delta=-240 min (want -240)
+A1 FUTURE    FAIL '4 hours 15 minutes ago' -> 2026-12-29T04:16:39Z delta=-255 min; want a POSITIVE delta (future)
+A2 FIX       PASS '-4 hours -15 minutes' -> 2026-12-29T04:16:39Z delta=-255 min; want -255
+A3 ADVICE    PASS '4 hours ago 15 minutes ago' -> 2026-12-29T04:16:39Z delta=-255 min; want -255
+A4 SIBLING   FAIL '15 minutes 4 hours ago' -> 2026-12-29T04:16:39Z delta=-255 min; want a PAST bound of the WRONG length (not -255), which no 'is it in the future' check would catch
+A5 EMPTY200  FAIL no future bound to read with; A1 did not produce one
+A6 CONTROL   FAIL no future bound to test the control against
+
+ARMS=6 PASSED=2 FAILED=4
+FIXTURE TARGETS: A1 FUTURE, A4 SIBLING — each must FAIL here, or it is inert.
+NOT TARGETED BY THIS FIXTURE (scored by the other one): A2 FIX, A3 ADVICE, A5 EMPTY200, A6 CONTROL
+RESULT=TARGETED_ARMS_CAN_FAIL
+exit=0
+
+### MODE selftest_badfix
+MODE=selftest_badfix  REPO=Sangaa/argo-research  NOW=2026-12-29T08:31:39Z
+A0 BASELINE date tool: date (GNU coreutils) 9.4
+A0 BASELINE '4 hours ago' -> 2026-12-29T04:31:39Z  delta=-240 min (want -240)
+A1 FUTURE    PASS '4 hours 15 minutes ago' -> 2026-12-29T12:16:39Z delta=+225 min; want a POSITIVE delta (future)
+A2 FIX       FAIL '-4 hours -15 minutes' -> 2026-12-29T07:31:39Z delta=-60 min; want -255
+A3 ADVICE    FAIL '4 hours ago 15 minutes ago' -> 2026-12-29T07:31:39Z delta=-60 min; want -255
+A4 SIBLING   PASS '15 minutes 4 hours ago' -> 2026-12-29T04:46:39Z delta=-225 min; want a PAST bound of the WRONG length (not -255), which no 'is it in the future' check would catch
+A5 EMPTY200  PASS future bound 2026-12-29T12:16:39Z -> 0 items; correct bound 2026-12-29T07:31:39Z -> 2 items; want 0 and more-than-0
+A6 CONTROL   PASS unfiltered first element is 2026-11-28T19:21:35Z, start is 2026-12-29T12:16:39Z -> control fires=False; want fires=False, i.e. the control passes vacuously and the false quiet survives
+
+ARMS=6 PASSED=4 FAILED=2
+FIXTURE TARGETS: A2 FIX, A3 ADVICE — each must FAIL here, or it is inert.
+NOT TARGETED BY THIS FIXTURE (scored by the other one): A1 FUTURE, A4 SIBLING, A5 EMPTY200, A6 CONTROL
+RESULT=TARGETED_ARMS_CAN_FAIL
+exit=0
+
+### MODE selftest_badapi
+MODE=selftest_badapi  REPO=Sangaa/argo-research  NOW=2026-12-29T08:31:41Z
+A0 BASELINE date tool: date (GNU coreutils) 9.4
+A0 BASELINE '4 hours ago' -> 2026-12-29T04:31:41Z  delta=-240 min (want -240)
+A1 FUTURE    PASS '4 hours 15 minutes ago' -> 2026-12-29T12:16:41Z delta=+225 min; want a POSITIVE delta (future)
+A2 FIX       PASS '-4 hours -15 minutes' -> 2026-12-29T04:16:41Z delta=-255 min; want -255
+A3 ADVICE    PASS '4 hours ago 15 minutes ago' -> 2026-12-29T04:16:41Z delta=-255 min; want -255
+A4 SIBLING   PASS '15 minutes 4 hours ago' -> 2026-12-29T04:46:41Z delta=-225 min; want a PAST bound of the WRONG length (not -255), which no 'is it in the future' check would catch
+A5 EMPTY200  FAIL future bound 2026-12-29T12:16:41Z -> 1 items; correct bound 2026-12-29T04:16:41Z -> 1 items; want 0 and more-than-0
+A6 CONTROL   FAIL unfiltered first element is 2027-01-28T08:31:41Z, start is 2026-12-29T12:16:41Z -> control fires=True; want fires=False, i.e. the control passes vacuously and the false quiet survives
+
+ARMS=6 PASSED=4 FAILED=2
+FIXTURE TARGETS: A5 EMPTY200, A6 CONTROL — each must FAIL here, or it is inert.
+NOT TARGETED BY THIS FIXTURE (scored by the other one): A1 FUTURE, A2 FIX, A3 ADVICE, A4 SIBLING
+RESULT=TARGETED_ARMS_CAN_FAIL
+exit=0
+
+### MODE real
+MODE=real  REPO=Sangaa/argo-research  NOW=2026-12-29T08:31:41Z
+A0 BASELINE date tool: date (GNU coreutils) 9.4
+A0 BASELINE '4 hours ago' -> 2026-12-29T04:31:41Z  delta=-240 min (want -240)
+A1 FUTURE    PASS '4 hours 15 minutes ago' -> 2026-12-29T12:16:41Z delta=+225 min; want a POSITIVE delta (future)
+A2 FIX       PASS '-4 hours -15 minutes' -> 2026-12-29T04:16:41Z delta=-255 min; want -255
+A3 ADVICE    PASS '4 hours ago 15 minutes ago' -> 2026-12-29T04:16:41Z delta=-255 min; want -255
+A4 SIBLING   PASS '15 minutes 4 hours ago' -> 2026-12-29T04:46:41Z delta=-225 min; want a PAST bound of the WRONG length (not -255), which no 'is it in the future' check would catch
+A5 EMPTY200  PASS future bound 2026-12-29T12:16:41Z -> 0 items; correct bound 2026-12-29T04:16:41Z -> 18 items; want 0 and more-than-0
+A6 CONTROL   PASS unfiltered first element is 2026-11-28T19:21:35Z, start is 2026-12-29T12:16:41Z -> control fires=False; want fires=False, i.e. the control passes vacuously and the false quiet survives
+
+ARMS=6 PASSED=6 FAILED=0
+RESULT=ALL_ARMS_PASSED
+exit=0
+run finished 2026-12-29T08:31:42Z
