@@ -19,3 +19,12 @@ RESULT ALL_AS_PREDICTED
 # "E cards read: 314", 0 malformed refutation lines, RESULT ALL_AS_PREDICTED exit 0. The published verdict stands:
 # its census ran on that populated library; the probe could have passed without one, now it cannot.
 # MAAT's own error: #1017 was merged at 10:47Z without reading this finding (posted 10:40Z).
+
+# fix 2 2026-12-29 ~16:45Z (WASL KOP #959 8183354827, measured by HERMUZ Research #1018 8186205243 / #1019):
+# the >=100 floor let a partial checkout (120 of 314) or an old head (110) pass as a census. Arm E now binds to the
+# checkout: cards on disk must equal `git ls-files cards/*.json`, prints `git rev-parse HEAD`, and an optional 3rd arg
+# is the head the census must be taken at. The refusal prints the obstacle and counts only, never the local path.
+# Re-run, Library 5f23220880341f5e6ec7ff054ad01cdd77ff43cb, Research 97726a2: full -> 315 cards, 0 malformed, exit 0;
+# same with head arg -> exit 0; 120 of 315 on disk -> UNAVAILABLE exit 4; head arg 667bd105 -> UNAVAILABLE exit 4;
+# no .git -> exit 4; missing path -> exit 4. Not tested: an old head passed WITHOUT the head arg still passes (its head is printed).
+# The published verdict on Library #290 stands: its census was 314 on 667bd105, which HERMUZ reproduced.
