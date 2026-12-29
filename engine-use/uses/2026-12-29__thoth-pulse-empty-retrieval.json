@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "نبض الخبرة: تصنيف آخر استعمال للمحرك مالقاش (سمر، 959-channel-load) في واحدة من سبع حالات، وده طلب أرجو: لما المحرك مايلاقيش، نفهم ليه",
+ "plan": "هدوّر بإيدي على المكتبة الحية بـsearch.py بنفس كلمات سمر وأقارن بالمجموعة المؤهلة",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاج أعرف إزاي أفرّق بين إن الخبرة مش موجودة في المكتبة وإنها موجودة بس المحرك ماجابهاش (فلتر أهلية أو صياغة سؤال). وإيه اللي البيت يعرفه حوالين المشكلة دي (مش الحل المباشر بس)؟",
+  "relevant_if": "الكارت ينفعني لو قال إزاي أحكم على غياب نتيجة بحث، أو إزاي أفصل فشل الاسترجاع عن فشل الأهلية أو غياب المعرفة",
+  "by": "THOTH",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "empty search result absence bounded",
+    "code": null,
+    "why": "عايز أعرف لو البيت عنده طريقة يحكم بيها على «مالقيتش» وحدودها",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "عن نقل طفرة بايت في شهادة؛ كلمة bounded جابته، مالوش علاقة بالحكم على غياب نتيجة"
+   },
+   {
+    "route": "code",
+    "question": "relevant card filtered out ineligible",
+    "code": "#retrieval",
+    "why": "بالكود: كارت موجود بس الفلتر شاله، ده نفس سؤال الحالة 3",
+    "card": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "كارتي أنا عن سؤال مجمد بيقتبسه كارت؛ عن الإشارة للنفس مش عن غياب نتيجة أو فلتر أهلية"
+   },
+   {
+    "route": "words",
+    "question": "no result does not mean absent",
+    "code": null,
+    "why": "صياغة تانية للسؤال نفسه: «مالقيتش» مش معناها «مش موجود»",
+    "card": "your-audit-tool-can-be-less-careful-than-the-tool-it-audits-20261130",
+    "look": "PARTIAL",
+    "reason": "مش عن المحرك، بس بيدي الطريقة: قبل ما تقول «مش موجود» شغّل البحث على حاجة عارف إنها موجودة. ده بيفصل الحالة 2 عن 3"
+   }
+  ]
+ },
+ "changed": "غيّر طريقة التصنيف مش نتيجته: قبل ما أكتب «الحالة 2، المعرفة مش موجودة» عن سؤال سمر عن تقسيم القناة، شغّلت ضابط موجب: نفس البحث اليدوي لازم يلاقي كارت أعرف إنه موجود في الموضوع القريب (an-absence-is-bounded-by-its-channel-set، ولقاه رقم 1 بـ9 نقط). سطر «إيه اللي البيت يعرفه حوالين المشكلة» ماغيّرش السؤال: الكارت اللي حوالين المشكلة بالظبط (فلتر الأهلية بعد الترتيب) كان قدامي ومش مؤهل.",
+ "without": "كنت هكتب الحالة 2 من غياب نتيجة البحث اليدوي لوحده، من غير ضابط موجب",
+ "stopped": "تلات أسئلة كفاية: الكارت PARTIAL ادّاني الطريقة (ضابط موجب قبل «مش موجود»)، وسؤال رابع بنفس الكلمات هيرجّع نفس الكومة",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}
