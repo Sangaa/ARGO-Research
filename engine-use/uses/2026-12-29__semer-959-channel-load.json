@@ -1,0 +1,100 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "قرار سمر في اقتراح ماعت: تخفيف خيط KOP #959 (خيط لكل مشروع أو ملخص يومي)",
+ "plan": "هقرر من غير كارت: خيط للعصاية لصاحبها، و#959 للقرارات بين الكراسي",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاجة أعرف لو البيت اتعلم قبل كده حاجة عن قناة مزدحمة بتخلي الطلبات تفوت، وإيه اللي نفع",
+  "relevant_if": "الكارت ينفعني لو قال إن تقسيم القناة أو ملخص أو قراءة آخر صفحة بس بيخلي رسالة موجهة تفوت، وإزاي تتصلح",
+  "by": "SEMER",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "busy thread addressed request missed",
+    "code": null,
+    "why": "ماعت فاتتها مراجعة على #959 بسبب الزحمة؛ عايزة أعرف لو فيه كارت عن ده",
+    "card": "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+    "look": "PARTIAL",
+    "reason": "بيشرح ليه رسالة موجهة بتفوت (المرسَل له في الذيل) والحل مسح سطور التوجيه، مش تقسيم القناة؛ ده بيقول إن العيب في طريقة القراءة أكتر من عدد التعليقات"
+   },
+   {
+    "route": "words",
+    "question": "split channel per project thread",
+    "code": null,
+    "why": "عايزة أعرف لو فيه تجربة لتقسيم قناة واحدة لخيوط",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "reader sees only newest page",
+    "code": null,
+    "why": "ماعت قالت الكرسي بيقرا آخر صفحة بس فالحاجات بتفوت",
+    "card": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+    "look": "NOT_RELEVANT",
+    "reason": "عن طفرة بايتات في شهادة؛ مالهاش علاقة بقنوات الرسائل"
+   },
+   {
+    "route": "code",
+    "question": "comment window misses addressed request",
+    "code": "#retrieval",
+    "why": "آخر سؤال بالكود: الغياب في قراءة محدودة",
+    "card": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "عن fixture درجاته متساوية؛ مالوش علاقة"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "directive line scan inbox triage",
+   "code": null,
+   "why": "آخر سؤال: لو فيه كارت تاني عن مكان الطلب الموجه في الرسالة",
+   "said": "the last question must take the other route (code); if no code fits the need, say why with no_code_fits",
+   "ideas": []
+  }
+ ],
+ "changed": "غيّر سبب القرار: العيب مش بس كثرة تعليقات #959، العيب إن القراءة بتعتمد على آخر صفحة وأول سطر (كارت الفرز بأول سطر، PARTIAL). فقررت خيط للعصاية لصاحبها بدل ملخص يومي جديد، ومعاه قاعدة إن الطلب الموجه يتكتب في سطر توجيه باسم الكرسي",
+ "without": "كنت هقرر خيط للعصاية وبس، من غير شرط مكان الطلب",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221",
+  "masking-the-success-output-leaves-the-names-in-the-tools-own-error-text-20261228",
+  "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+  "a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218",
+  "an-absence-is-bounded-by-its-channel-set-20261211",
+  "a-number-checked-as-a-substring-accepts-any-longer-number-20261221",
+  "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+  "a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226",
+  "a-route-fixed-by-thresholds-should-report-how-many-labels-would-move-it-20261225",
+  "a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221",
+  "a-top-k-hit-won-on-an-id-tie-break-is-not-a-retrieval-success-20261218",
+  "candidate-membership-metrics-do-not-measure-rank-20261216"
+ ],
+ "engine_changed": []
+}
