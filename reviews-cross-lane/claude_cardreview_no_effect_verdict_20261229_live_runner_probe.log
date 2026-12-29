@@ -1,0 +1,57 @@
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+usage: run_e9.py [-h] [--work WORK] [--library LIBRARY] [--now NOW]
+                 [--stop STOP] [--trail TRAIL] [--route {words,code}]
+                 [--question QUESTION] [--code CODE]
+                 [--word {RELEVANT,PARTIAL,NOT_RELEVANT}] [--why WHY]
+                 [--retrieved RETRIEVED] [--admission ADMISSION]
+                 [--task {1,2,3}] [--earlier EARLIER]
+                 {ask,look,no_code,retrieve,effect,recover,harness}
+run_e9.py: error: harness needs --retrieved
+runner /tmp/claude-0/-home-claude/a17e1feb-7b5a-51a6-9e92-c9bacfd2b34e/scratchpad/clean-research/experience-r05-e9/run_e9.py blob e3d35cfbd8f2291ad818ab8e687cb970e5353290
+refuse:NO_EXPERIENCE     BAD effects=[] refused=False end=SystemExit(2)
+refuse:SEARCH_FAILED     BAD effects=[] refused=False end=SystemExit(2)
+refuse:NONE              BAD effects=[] refused=False end=SystemExit(2)
+refuse:FAILED            BAD effects=[] refused=False end=SystemExit(2)
+refuse:UNKNOWN_STRING    BAD effects=[] refused=False end=SystemExit(2)
+control:FOUND            BAD effects=[] refused=False end=SystemExit(2)
+VERDICT=INCONCLUSIVE (runner blob e3d35cfbd8f2291ad818ab8e687cb970e5353290)
+{"runner_blob": "e3d35cfbd8f2291ad818ab8e687cb970e5353290", "verdict": "INCONCLUSIVE", "arms": [{"arm": "refuse:NO_EXPERIENCE", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}, {"arm": "refuse:SEARCH_FAILED", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}, {"arm": "refuse:NONE", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}, {"arm": "refuse:FAILED", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}, {"arm": "refuse:UNKNOWN_STRING", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}, {"arm": "control:FOUND", "effects": [], "end": "SystemExit(2)", "ok": false, "refused": false, "calls": []}]}
