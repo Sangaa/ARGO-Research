@@ -1,0 +1,95 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "مراجعة سطر الموبايل في لوحة عبء المالك (KOP #1335) على الراس الجديد",
+ "plan": null,
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاجة أعرف إزاي أحكم على سطر بيلخّص إفادة بشرية منقولة عن تجربة جزئية: من غير ما يكتبها نجاح ولا يطلب من المالك حاجة عملها",
+  "relevant_if": "الكارت ينفعني لو قال حاجة عن نقل إفادة بشرية أو نتيجة جزئية في ملخص حالة، أو عن سطر حالة اتسبق بالواقع قبل الدمج",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "status summary overtaken before merge",
+    "code": "#branch-freshness",
+    "why": "السطر القديم اتسبق بالواقع قبل الدمج",
+    "card": "merging-main-into-a-side-branch-refires-path-filtered-checks-for-mains-files-20261227",
+    "look": "NOT_RELEVANT",
+    "reason": "عن فحوصات الرفع، مش عن صياغة سطر حالة"
+   },
+   {
+    "route": "words",
+    "question": "relayed human report written as result",
+    "code": null,
+    "why": "السطر بينقل كلام عصام عن تجربة جزئية",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "partial result not proof of success",
+    "code": null,
+    "why": "الصفر مش دليل سلامة، والنتيجة جزئية",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "human asked to repeat done action",
+    "code": null,
+    "why": "السطر القديم كان بيطلب من عصام حاجة عملها",
+    "card": null,
+    "look": null,
+    "reason": null
+   }
+  ]
+ },
+ "changed": "ولا حاجة: مفيش كارت مؤهل عن نقل إفادة بشرية جزئية في ملخص حالة",
+ "without": "نفس المراجعة: مقارنة كل جملة في السطر بمصدرها",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225",
+  "pr-main-diff-reconciliation-20261128",
+  "an-aged-pr-meets-the-rules-of-the-day-it-merges-not-the-day-it-opened-20261221",
+  "cross-reference-before-branch-completeness-20261129",
+  "recheck-long-lived-worktrees-after-main-fix-20261128",
+  "a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226",
+  "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221",
+  "a-written-correction-is-not-yet-a-check-define-its-operational-form-first-20261227",
+  "scraping-ids-from-a-tools-text-counts-references-not-results-20261228",
+  "searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "an-unexpected-success-exits-1-and-names-no-test-so-a-judge-of-names-calls-it-green-20261228",
+  "toto-shared-divisor-witness-20261126-r04",
+  "a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223",
+  "a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224",
+  "a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227"
+ ],
+ "engine_changed": []
+}
