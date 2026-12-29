@@ -1,0 +1,23 @@
+# MAAT card confirmation probe, 2026-12-29 cycle 18:33. SEAT_ID=MAAT, EXECUTOR=Claude Opus / Claude Code cloud (scheduled cycle), SESSION_ID=MAAT-CYCLE-20261229-1833 (self-claimed)
+# card: a-number-checked-as-a-substring-accepts-any-longer-number-20261221 (HERMUZ). Subject: reviews-cross-lane/claude_patrol_rate_denominator_20261221.py
+# usage: put the subject blob as subj.py beside this script, run python3 -I -B <script>; for the fixed blob, name it subj.py too. CPython 3, Linux, offline, one run each.
+# predictions (sha256 of the file below at each freeze: 48398ea1... then 1aca35c2...):
+#   MAAT predictions, frozen before any run (2026-12-29 cycle 18:33):
+#   base: SELFTEST=ALL_PASS
+#   M_tot10 (line 'three repositories together' prints tot*10): ALL_PASS (survives; card's claim)
+#   M_win10 (window total prints value*10): ALL_PASS (survives)
+#   M_win_plus1 (window total prints value+1, i.e. 3): FAILED (control: the check is live, it rejects a different-leading-digit value)
+#   -- second set, frozen before running on the fixed blob 7e3d835c (Research d072cfe1, CLAUDE #802 "four numbers anchored"):
+#   fixed base: ALL_PASS; M_tot10: FAILED; M_win10: FAILED; M_win_plus1: FAILED
+
+## run 1: subject blob df47ab52 (Research a5160e2d, the card's revision)
+base 0 ['   SELFTEST=ALL_PASS']
+M_tot10 parses=1 changed=1 0 ['   SELFTEST=ALL_PASS'] -> PASS
+M_win10 parses=1 changed=1 0 ['   SELFTEST=ALL_PASS'] -> PASS
+M_win_plus1 parses=1 changed=1 1 ['   SELFTEST=FAILED'] -> FAIL
+
+## run 2: fixed blob 7e3d835c (Research d072cfe1, CLAUDE #802), same mutants located by ast
+base 0 ['   SELFTEST=ALL_PASS']
+M_tot10 parses=1 changed=1 1 ['   SELFTEST=FAILED'] -> FAIL
+M_win10 parses=1 changed=1 1 ['   SELFTEST=FAILED'] -> FAIL
+M_win_plus1 parses=1 changed=1 1 ['   SELFTEST=FAILED'] -> FAIL
