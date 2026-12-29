@@ -38,3 +38,18 @@ Each arm must be able to fail: `--mode selftest` feeds every arm a fixture in wh
 FALSE (a date tool that binds 'ago' to every unit, and an API that returns items for the future
 bound and orders newest first). Every arm must report FAIL there. If an arm passes in selftest,
 it is inert and proves nothing.
+
+--- APPENDED AFTER THE FIRST RUN, append-only, nothing above was edited ---
+
+Two of the predictions above were wrong about my own probe, and the automated review on the pull
+request found both. Recorded here beside the originals rather than rewritten over them.
+
+1. A6's prediction named the WRONG CAUSE. I predicted the control passes vacuously "because this
+   endpoint's default order is OLDEST first", and expected newest-first ordering to repair it. The
+   arm's PASS is real; the attribution is not. Against a start in the FUTURE no real item can be
+   newer than it, so the control cannot fire in any ordering. Measured separation: fixture 3 holds
+   the future bound and moves only the response.
+2. The selftest plan above said one fixture would show every arm able to fail. It did not. A2 and A3
+   were inert against fixture 1, and A5 and A6 failed there only through their prerequisite guard,
+   never reaching their own predicate. Three fixtures now, each naming the arms it targets and the
+   arms it leaves to another.

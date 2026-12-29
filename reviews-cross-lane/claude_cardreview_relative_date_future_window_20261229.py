@@ -64,11 +64,29 @@ def fake_date_badfix(expr):
     return table[expr].strftime("%Y-%m-%dT%H:%M:%SZ") if expr in table else None
 
 
-# Which arms each fixture is built to falsify. An arm is shown able to fail if it FAILS in
-# the fixture that targets it. An arm that passes where it is targeted is inert.
+def fake_list_badapi(repo, params):
+    """Fixture 3 seam: the date bug stands, so A1 still yields a FUTURE bound, but the API
+    falsifies the two predicates that read it. Needed because fixture 1 makes A5 and A6 fail
+    through their prerequisite guard ("no future bound") without ever evaluating their own
+    predicate -- found by the automated review on this pull request, and it was right.
+      - the future bound returns an item, so A5's "0 items" predicate must fail;
+      - the unfiltered read's first element is NEWER than the future start, so the control
+        fires and A6's "the control passes vacuously" predicate must fail."""
+    import re as _re
+    m = _re.search(r"since=([0-9TZ:-]+)", params)
+    if m:                                   # a filtered read: answer the future bound with an item
+        return True, [{"created_at": m.group(1), "updated_at": m.group(1)}]
+    # the unfiltered read: an element later than any bound this probe builds
+    later = (now_utc() + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return True, [{"created_at": later, "updated_at": later}]
+
+
+# Which arms each fixture is built to falsify. An arm is shown able to fail if it FAILS in the
+# fixture that targets it, BY ITS OWN PREDICATE and not through a prerequisite guard.
 TARGETS = {
-    "selftest_nobug": {"A1 FUTURE", "A4 SIBLING", "A5 EMPTY200", "A6 CONTROL"},
+    "selftest_nobug": {"A1 FUTURE", "A4 SIBLING"},
     "selftest_badfix": {"A2 FIX", "A3 ADVICE"},
+    "selftest_badapi": {"A5 EMPTY200", "A6 CONTROL"},
 }
 
 
@@ -107,7 +125,9 @@ def minutes_from_now(stamp, base):
 
 def main():
     ap = argparse.ArgumentParser(description="Independent check of one ARGO Library card.")
-    ap.add_argument("--mode", choices=["real", "selftest_nobug", "selftest_badfix"], required=True,
+    ap.add_argument("--mode",
+                    choices=["real", "selftest_nobug", "selftest_badfix", "selftest_badapi"],
+                    required=True,
                     help="real = measure the system. selftest_nobug / selftest_badfix = feed a "
                          "fixture in which part of the card's claim is false; every arm that "
                          "fixture targets must FAIL there, or it is inert.")
@@ -119,8 +139,10 @@ def main():
         d, lst = real_date, real_list
     elif args.mode == "selftest_nobug":
         d, lst = fake_date_nobug, fake_list_nobug
-    else:
+    elif args.mode == "selftest_badfix":
         d, lst = fake_date_badfix, real_list
+    else:
+        d, lst = real_date, fake_list_badapi
 
     base = now_utc()
     print("MODE=%s  REPO=%s  NOW=%s" % (args.mode, args.repo, base.strftime("%Y-%m-%dT%H:%M:%SZ")))
