@@ -1,0 +1,41 @@
+1 pr head, real library            ok
+    want (0, 'RESULT=DISCRIMINATING')
+    got  (0, 'RESULT=DISCRIMINATING')
+    the unmutated tool still passes all its arms with arm 0 in front
+2 pr head, no library              ok
+    want (2, 'RESULT=UNVERIFIED baseline-not-green')
+    got  (2, 'RESULT=UNVERIFIED baseline-not-green')
+    narrowing 2 answered: the broken environment is refused before any arm is scored
+3 PINNED, no library               ok
+    want (0, 'RESULT=DISCRIMINATING')
+    got  (0, 'RESULT=DISCRIMINATING')
+    POST HOC: the symptom CLAUDE published holds at the pinned commit
+4 log head, no library             ok
+    want (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    got  (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    POST HOC: at the head CLAUDE own log names, arms added after the pin already turned it red
+5 pre-PR main, no library          ok
+    want (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    got  (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    POST HOC: so #1006 does not stop a silent exit 0 on main; it replaces an accidental red with a refusal
+6 arm 0 forced green, no library   ok
+    want (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    got  (1, 'RESULT=NOT_DISCRIMINATING query-source-clean,query-source-derived,query-source-arm-cannot-fail,p1-real,p1-arm-cannot-fail,p2-real,p2-arm-cannot-fail')
+    the exit 2 in case 2 comes from arm 0 and from nothing else
+7 pre-PR, second read planted      ok
+    want (1, 'NO_RESULT_LINE', True)
+    got  (1, 'NO_RESULT_LINE', True)
+    the crash CLAUDE reported, reproduced
+8 pr head, second read planted     ok
+    want (1, 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', False)
+    got  (1, 'RESULT=NOT_DISCRIMINATING main-arm-guard-not-isolated', False)
+    reported instead of crashed
+9 shallow clone, pinned            ok
+    want (True, '226745d0d20538953358296f3e7581d8fae62f80', '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
+    got  (True, '226745d0d20538953358296f3e7581d8fae62f80', '10cc54953bec178621ceaa4dd4eddc74d5d93b7e', 2, 'RESULT=UNVERIFIED baseline-not-green')
+    refuses to score instead of reporting an all-red run, at the reviewed revision
+10 no args / one arg               ok
+    want [(2, True, False), (2, True, False)]
+    got  [(2, True, False), (2, True, False)]
+    argparse exits 2 as well, with no RESULT line: exit 2 alone cannot tell a bad command from a bad checkout
+RESULT=ALL_EXPECTATIONS_MET
