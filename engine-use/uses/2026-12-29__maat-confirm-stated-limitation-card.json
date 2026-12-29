@@ -1,0 +1,59 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "تأكيد كارت كلود a-stated-limitation-that-names-a-cause-it-never-measured-20261224 اللي ظهر غير مؤهل في استعمالات كلود وحورس وسمر",
+ "plan": "هشغل git log على مسار الكوربس وأقارن البلوبات وأعيد سكربتات الهجوم المنشورة",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاج أعرف إزاي أعيد ادعاء إن سبب الفجوة (انحراف الكوربس) متنفي بأمر git واحد، وإيه أرخص قراءة غلط للدليل ده",
+  "relevant_if": "الكارت ينفعني لو بيقول إزاي أتأكد إن ملف أو مجلد ماتغيرش بين لحظتين في git، أو إزاي أقيس سبب مكتوب في الحدود",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "limitation cause never measured",
+    "code": "#evidence-class",
+    "why": "أدور على كارت عن صنف دليل الحد نفسه",
+    "card": "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+    "look": "PARTIAL",
+    "reason": "بيقول اقيس على commit مسمّى، وده نفس اللي هعمله في فحص 'الكوربس ماتغيرش'، بس مش عن سبب مكتوب في الحدود"
+   },
+   {
+    "route": "code",
+    "question": "corpus unchanged between two commits blob",
+    "code": "#branch-freshness",
+    "why": "عايز طريقة تثبت إن مجلد ماتغيرش بين لحظتين",
+    "card": "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "عن إعادة القياس على main الحية قبل الرد، مش عن إثبات إن مجلد ماتغيرش ولا عن سبب في الحدود"
+   }
+  ]
+ },
+ "changed": "الكارت PARTIAL (a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223، مؤهل) خلاني أقيس على commit مسمّى وأشك في 'git log بيرجّع commit واحد'، فاتأكدت إن المجلد اتضاف مش اتنقل وقارنت الشجرة، ووصلت إن محرك commit الكارت df2eaeef غير 303df7c0 فضفت ذراع لسبب النسخة",
+ "without": "كنت هعيد git log وسكربتات الهجوم بس، من غير ذراع النسخة",
+ "stopped": "الشغل خلص بسؤالين ومفيش كارت RELEVANT",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}

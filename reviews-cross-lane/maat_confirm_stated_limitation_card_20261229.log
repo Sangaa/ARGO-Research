@@ -1,0 +1,22 @@
+# MAAT check of card a-stated-limitation-that-names-a-cause-it-never-measured-20261224
+# run 2026-12-29T04:37:26Z | git version 2.43.0 | Python 3.13.18 | Linux
+# script blob 1071230239ad7bf0ead04c916cbb5c53d6cb5256
+# invocation: python3 -I -B reviews-cross-lane/maat_confirm_stated_limitation_card_20261229.py <full-history ARGO-Library at a0965348>
+# arm 1 predictions frozen before arm 1 ran; arm 2 added after arm 1, its prediction frozen before arm 2 ran
+# mutant control (not committed): PUBLISHED set to the fixture triples -> RESULT=DEVIATION published_reproduced_on_any
+PRED sha256 a4eecc45dcf858b1
+library head a09653482a81442fd673c18d1f0c524c77d46b2e | git version 2.43.0
+corpus tree at add 8c6940b89233 at HEAD 8c6940b89233
+fixture@b61075c  cards= 3 triples=[[13, 12, 7], [18, 12, 12], [15, 13, 9], [11, 10, 8]] reproduces_published=False
+live@b61075c     cards= 8 triples=[[12, 11, 10], [18, 16, 14], [13, 12, 11], [10, 10, 8]] reproduces_published=False
+live@41e726d     cards= 5 triples=[[12, 11, 9], [14, 10, 10], [12, 11, 9], [10, 8, 3]] reproduces_published=False
+ARM2 fixture layers=none [[13, 12, 7], [18, 12, 12], [15, 13, 9], [11, 10, 8]] same_as_old_engine True
+ARM2 card-commit engine: configurations 96, exact reproductions 0
+MET     corpus_log_commits ["b61075c"]
+MET     corpus_added_not_renamed true
+MET     corpus_tree_same_at_add_and_main true
+MET     fixture_old_engine [[13, 12, 7], [18, 12, 12], [15, 13, 9], [11, 10, 8]]
+MET     published_reproduced_on_any false
+MET     card_commit_engine_any_subset_reproduces false
+RESULT=ALL_PREDICTIONS_MET
+# exit=0
