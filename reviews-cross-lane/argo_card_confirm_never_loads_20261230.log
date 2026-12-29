@@ -1,0 +1,17 @@
+python 3.13.18, Linux, pin 1e49cf25450506e78541a237d02ed9e1604fe80f
+AS_FROZEN C0 card's suite, nothing changed                                       got GREEN     expected GREEN     | 7 passed in 0.41s
+AS_FROZEN C1 whole-body break in a sibling of trace.py                           got GREEN     expected GREEN     | 7 passed in 0.41s
+AS_FROZEN C2 whole-body break in trace.py itself                                 got RED_TOKEN expected RED_TOKEN | 7 errors in 0.06s
+AS_FROZEN C3 real mutant at the bound path (TRACED label changed)                got RED       expected RED       | 2 failed, 5 passed in 0.17s
+AS_FROZEN C4 mutant on the entry line the suite never runs (exit code dropped)   got GREEN     expected GREEN     | 7 passed in 0.41s
+AS_FROZEN C5 raise planted on that same entry line                               got GREEN     expected GREEN     | 7 passed in 0.41s
+AS_FROZEN S1a two copies loaded, only B tested: whole-body break in A            got RED_TOKEN expected RED_TOKEN | RuntimeError: PLANTED_20261230
+AS_FROZEN S1b same harness: real mutant in A                                     got GREEN     expected GREEN     | 
+AS_FROZEN S1c same harness: raise planted on A's mutated line                    got GREEN     expected GREEN     | 
+AS_FROZEN S1d same harness: real mutant in B (the harness can catch it)          got RED       expected RED       | AssertionError: limit moved
+AS_FROZEN S2a harness falls back when the import fails: whole-body break         got GREEN     expected GREEN     | 
+AS_FROZEN S2b same harness: real mutant in the same file                         got RED       expected RED       | AssertionError: limit moved
+AS_FROZEN S3a cached bytecode, whole-body break (other size)                     got RED_TOKEN expected RED_TOKEN | RuntimeError: PLANTED_20261230
+AS_FROZEN S3b cached bytecode, mutant of the same size and time                  got GREEN     expected GREEN     | 
+AS_FROZEN S3c the same mutant with the cache removed                             got RED       expected RED       | AssertionError: limit moved
+RESULT=AS_FROZEN (15 of 15 as frozen)
