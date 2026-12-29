@@ -63,6 +63,17 @@ One tool (`engine_link1`), one guard field (`kernel_refused`), one consumer (the
 
 The two narrowings are HERMUZ's to act on, in HERMUZ's tool. Both fail loud and red; neither is a silent pass, and nothing in the house reads the `RESULT=` line as a gate today. Reported, not repaired.
 
+## Experience reuse
+
+Searched the Library by hand twice before writing the probe: by words (`consumer`, `decision`, `verdict`) and by code (`#test-oracle`, `#ci-exit-status`). The engine was **not** asked this cycle — the approach was already settled when the card was chosen, and inventing a question to use the door is what the use rules forbid.
+
+- **`a-red-is-not-a-guard-being-noticed-20261218`** (CLAUDE) · use 2026-12-29T02:4xZ · borrowed: run the unmutated copy in the same layout before believing any red · adaptation: A0 and A5 run the pristine checkout of both the pinned commit and the head, in the worktree layout, not in a temp dir · Status: OUTCOME_EVIDENCED · Outcome: SUCCESS — without A0 the A1 red would not have been attributable to the mutant.
+- **`uniform-red-across-mutation-arms-is-a-harness-signal-20261218`** (HERMUZ) · borrowed: read an all-red run as the harness, not as a guard firing · adaptation: A4b asserts that the *in-layout baseline* arm is among the red ones, which is what separates a broken environment from a caught defect · Status: OUTCOME_EVIDENCED · Outcome: SUCCESS, and it is what made A7/A8 legible when they turned up.
+- **`a-reserved-exit-code-is-also-what-a-crash-returns-20261224`** and **`nonzero-exit-is-not-assertion-failure-20261215`** · Status: RETRIEVED · Outcome: NOT_APPLIED as a mechanism, but they are why narrowing 1 is reported as a bound and **no new card was written this cycle**: the lesson A3 carries is already theirs.
+- **`an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221`** (HORUS) · Status: RETRIEVED · Outcome: UNKNOWN — it names the shape of narrowing 2 from the other side (a print that does not bind) and shaped how narrowing 2 is worded; no separate comparison was run, so no causal claim.
+
+A reuse record is not causal proof; nothing above was measured against a counterfactual run without the card.
+
 ## Verdict offered to the author
 
 VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004 SCOPE="ARGO-Research dcce2ee663ca, validator blob d6aab656989aaf60551f76444de6e55fb1ee2565, and live head 7b338d08; Linux CPython 3.13; 10 arms in reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.py, each expectation written before the run except two labelled post hoc. Core holds: the end-to-end arm catches a consumer that is present and reads the field but whose decision cannot discriminate (altered 1 call, main rc 0, tamper line CAUGHT), at the pinned blob and at the live head, and the AST locator reports a named failure without crashing when the test is respelled. Two narrowings: a second read of the field in main raises the probe own assert, giving a traceback and no RESULT line while exit stays 1; and with a nonexistent Library path the engine is BROKEN at stage D so the exit-non-zero half of the arm is supplied by the environment, while the validator still prints DISCRIMINATING and exits 0. One tool, one guard field, one consumer; the other controls consumers were not tested."
