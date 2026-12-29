@@ -1,0 +1,32 @@
+# Witness: ARGO card a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223
+# Inputs: ARGO-Library b5f0b41b (git archive), ARGO-Research d01c10e1 (git archive: hermuz-e9-eligibility-rule, thoth-eligibility-study, the attempt-3 runner file). python3 3.13.18, run with -I -B in a temp dir.
+# Library b5f0b41b full sha: b5f0b41bbcc4a5bdda5a53bb3fdb2f62a4202f26; Research d01c10e1 full sha: d01c10e114059a02a6e2b9a34d4dc73a0660e679
+# Modes: claim = both later filters (readable author, self-reference); control = both absent; author_only = self-reference absent.
+MODE claim pool 75 SELFREF_RE \be9\b|run_e9\.py|experience-r05-auto-select|experience-r05-e9|protocol_attempt[23]\.md
+  rank 4 selfref a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222
+  rank 11 selfref a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221
+  rank 14 selfref a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221
+  rank 18 no-author codespaces-scoped-trust-dependency-fallback-20261202
+  rank 30 selfref a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222
+upto 10 usable 9
+upto 20 usable 16
+upto 25 usable 21
+upto 30 usable 25
+upto 32 usable 27
+upto 35 usable 30
+upto 36 usable 31
+upto 40 usable 35
+whole pool usable 66
+MODE control pool 75 SELFREF_RE \be9\b|run_e9\.py|experience-r05-auto-select|experience-r05-e9|protocol_attempt[23]\.md
+upto 10 usable 10
+upto 20 usable 20
+upto 25 usable 25
+upto 30 usable 30
+upto 32 usable 32
+upto 35 usable 35
+upto 36 usable 36
+upto 40 usable 40
+whole pool usable 75
+MODE author_only pool 75 SELFREF_RE \be9\b|run_e9\.py|experience-r05-auto-select|experience-r05-e9|protocol_attempt[23]\.md
+upto 30 usable 29
+whole pool usable 73

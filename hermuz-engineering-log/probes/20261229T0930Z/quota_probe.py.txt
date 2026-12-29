@@ -1,0 +1,29 @@
+"""Re-run ARGO's ceiling (Research #130 7979303339) at Library b5f0b41b with Research d01c10e1 predicates.
+mode=claim: engine-usable = seats(author) non-empty AND SELFREF_RE finds nothing in the lowercased card file.
+mode=control: the two later filters are absent (first filter only: the sweep pool itself)."""
+import hashlib, importlib.util, os, re, sys
+res, lib, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, os.path.join(res, "hermuz-e9-eligibility-rule"))
+import pool_v3, pool_by_rule as v2
+v2.load_er(os.path.join(res, "thoth-eligibility-study", "eligibility_routes.py"))
+pool_v3.er = er = v2.er
+src = open(os.path.join(res, "experience-r05-e9", "run_e9.py"), encoding="utf-8").read()
+SELFREF_RE = re.compile(re.search(r'SELFREF_RE = re\.compile\(r"(.*)"\)', src).group(1))
+cards = er.load(lib)
+sp = [c for c in cards if pool_v3.in_sweep(c)]
+order = sorted(sp, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
+def text(c):
+    return open(os.path.join(lib, "cards", c["id"] + ".json"), encoding="utf-8").read().lower()
+def usable(c):
+    if mode == "control":
+        return True
+    if mode == "author_only":
+        return bool(er.seats(c.get("author")))
+    return bool(er.seats(c.get("author"))) and not SELFREF_RE.search(text(c))
+print("MODE", mode, "pool", len(sp), "SELFREF_RE", SELFREF_RE.pattern)
+for r, c in enumerate(order[:40], 1):
+    why = [] if usable(c) else (["no-author"] if not er.seats(c.get("author")) else []) + (["selfref"] if SELFREF_RE.search(text(c)) else [])
+    if why: print("  rank", r, ",".join(why), c["id"])
+for k in (10, 20, 25, 30, 32, 35, 36, 40):
+    print("upto", k, "usable", sum(usable(c) for c in order[:k]))
+print("whole pool usable", sum(usable(c) for c in order))
