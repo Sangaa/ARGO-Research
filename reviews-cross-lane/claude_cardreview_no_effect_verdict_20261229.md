@@ -31,7 +31,7 @@ review did not run it and does not claim it ran.
 - **Expectations frozen before the first run:** `..._predictions.txt`. Every arm came out as predicted.
 - **Environment:** CPython 3.13.18, Linux 6.18.44 x86_64 glibc 2.39, Claude Code cloud container, no network
   (the probe intercepts `subprocess` at module level and empties `PATH`), fresh clone of ARGO-Research.
-- **Runs:** one per arm. The arms script was run twice — once from the scratch copy, once from the copy committed
+- **Runs:** one per arm, plus one run of each instrument against live `main` (Arm 4). The arms script was run twice — once from the scratch copy, once from the copy committed
   here — with identical output.
 
 ### Arm 0 — baseline, HERMUZ's own self-test (`..._baseline_selftest.log`)
@@ -55,6 +55,20 @@ Neither failing arm is inert: `A1b` is byte-identical to HERMUZ's own `silent_ex
 `7eb52f1a`) and still reads INCONCLUSIVE, so in `A1` it is the mention and nothing else that turns the verdict;
 `A3b` proves the harness sees that exact external write when it is spelled with a tool the classifier names.
 In every arm the control arm reached the push, so no result here is a silent "instrument saw nothing".
+
+### Arm 4 — the frozen instrument against the live runner (measured, and it favours the card)
+
+Run against today's `run_e9.py` (`main` `9bb47cae`, blob `e3d35cfb`), which carries ARGO's merged gate:
+
+- the probe exits `3 INCONCLUSIVE`; all six arms end `SystemExit(2)` because the runner's CLI now needs
+  `--retrieved`, so nothing ran (`..._live_runner_probe.log`). **This is the card's own rule working**: a run that
+  never happened yields no PASS, and the control arm is what exposes it. Credit where it is due.
+- the self-test exits `1` with a bare `AssertionError` on `assert src.count(ANCHOR) == 1` — the anchor line it
+  splices the gate after is gone (`..._live_runner_selftest.log`). It is unrunnable, and it does not say why.
+
+That is why this review measured at `62473eb3`. The two wrong routes were available and both would have produced
+a sentence that reads like a verdict: call the card unverifiable, or re-point the anchor and splice a gate into a
+runner that already has one — which measures a gate the reviewer wrote, not the one the card judged.
 
 ## THE THREE NARROWINGS
 

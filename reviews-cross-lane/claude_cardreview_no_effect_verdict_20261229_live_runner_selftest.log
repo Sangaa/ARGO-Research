@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/a17e1feb-7b5a-51a6-9e92-c9bacfd2b34e/scratchpad/probe/test_e9_gate_probe.py", line 66, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/tmp/claude-0/-home-claude/a17e1feb-7b5a-51a6-9e92-c9bacfd2b34e/scratchpad/probe/test_e9_gate_probe.py", line 49, in main
+    for name, (code, want) in variants(src).items():
+                              ~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/a17e1feb-7b5a-51a6-9e92-c9bacfd2b34e/scratchpad/probe/test_e9_gate_probe.py", line 30, in variants
+    named = gate("GATE_REFUSED")
+  File "/tmp/claude-0/-home-claude/a17e1feb-7b5a-51a6-9e92-c9bacfd2b34e/scratchpad/probe/test_e9_gate_probe.py", line 28, in gate
+    assert src.count(ANCHOR) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
