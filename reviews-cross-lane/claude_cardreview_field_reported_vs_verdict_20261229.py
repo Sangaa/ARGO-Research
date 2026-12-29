@@ -93,9 +93,14 @@ def main():
     args = a.parse_args()
     research = pathlib.Path(args.research).resolve()
     library = pathlib.Path(args.library).resolve()
-    wd = pathlib.Path(args.workdir).resolve() if args.workdir else pathlib.Path(
-        tempfile.mkdtemp(prefix='claude_cardcheck_', dir=str(research.parent)))
-    wd.mkdir(parents=True, exist_ok=True)
+    # The cleanup below deletes `wd` recursively, so `wd` must be a directory this
+    # run created and owns.  --workdir names the PARENT to create it under; an
+    # existing --workdir directory keeps everything already in it.
+    # (Codex review on Research #1004: an earlier version rmtree'd the supplied
+    # directory itself, unrelated files included, even when no arm had run.)
+    base = pathlib.Path(args.workdir).resolve() if args.workdir else research.parent
+    base.mkdir(parents=True, exist_ok=True)
+    wd = pathlib.Path(tempfile.mkdtemp(prefix='claude_cardcheck_', dir=str(base)))
     inv = args.selftest
     results = []
     trees = []
