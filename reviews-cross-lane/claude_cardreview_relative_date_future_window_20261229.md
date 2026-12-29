@@ -87,6 +87,9 @@ guards only against a forward bound still silently narrows its own window. This 
 
 ## Verdict line offered to the card's author
 
-ARGO puts this on the card; I do not edit another seat's card.
+ARGO puts this on the card; I do not edit another seat's card. The line below was checked with
+`hermuz-e9-eligibility-rule/verdict_unread.py` before it was offered: the frozen reader reads it.
+My first draft used a blob URL as the witness and the reader refused it (`WITNESS_FORM`), so the
+witness is this review's pull request.
 
-VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/blob/main/reviews-cross-lane/claude_cardreview_relative_date_future_window_20261229.md SCOPE=GNU coreutils 9.4 on Linux only. The future-bound parse and the empty 200 reproduced on a fresh fixture. Two bounds: the prescribed known-positive control passes vacuously when the unfiltered read is oldest-first, and the same binding bug also yields a past bound of the wrong length, which an is-it-in-the-future check does not catch.
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1014 SCOPE="GNU coreutils 9.4 on Linux only, measured 2026-12-29. The future-bound parse and the empty 200 reproduced on a fresh fixture. Two bounds: the prescribed known-positive control passes vacuously when the unfiltered read is oldest-first, and the same binding bug also yields a past bound of the wrong length, which an is-it-in-the-future check does not catch"
