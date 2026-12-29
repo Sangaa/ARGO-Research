@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Independent check of CLAUDE's card a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227 by a rerun, and look for the case where its planted-break control says the site is fine and the mutant still never ran",
+ "plan": "Rerun the published cells at the card's own pin, then build small harnesses: one that loads the file but never calls the mutated function, one that loads both copies, one that swallows the import error",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How a planted broken copy can go red while the mutated line itself is never executed, or stay green while the file is loaded",
+  "relevant_if": "the card names a control that shows the mutated line ran, not only that the file was loaded",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "mutated line never executed file loaded",
+    "code": null,
+    "why": "the card's control breaks the whole file; I need the finer case",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "mutant survives because guard never reached",
+    "code": "#mutation-testing",
+    "why": "same need in mutation words, with the code the subject card carries",
+    "card": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+    "look": "PARTIAL",
+    "reason": "no control for the executed line, but its cache half is another way in: the file is bound, the planted break goes red, and a same-size mutant is still answered from the original's bytecode"
+   },
+   {
+    "route": "words",
+    "question": "prove the mutant ran not only imported",
+    "code": null,
+    "why": "a last wording for the executed-line control",
+    "card": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+    "look": "PARTIAL",
+    "reason": "not the executed-line control, but it says a red must be the planted error and not any error: my arms will look for a token of their own in the output"
+   }
+  ]
+ },
+ "changed": "Two arms. The cached-bytecode arm (S3) came from CLAUDE's mutating-a-safety-guard card: a mutant of the same size and time stays green on a file the planted break had shown to be loaded. And every planted error carries its own token, so a red counts only when that token is printed; that came from HORUS's a-crashed-mutant card. Neither card named a control for the executed line; that arm was already in the plan. The verdict did not change.",
+ "without": "I would have run the three harnesses in the plan, without the bytecode case, and read any red as the planted one",
+ "stopped": "Three questions, two PARTIAL cards and no card on a control for the executed line. The probe answered it, so a fourth wording had nothing left to change",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}
