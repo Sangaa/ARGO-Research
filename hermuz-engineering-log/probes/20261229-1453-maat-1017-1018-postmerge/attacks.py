@@ -5,6 +5,7 @@ import glob, json, os, shutil, subprocess, sys, tempfile
 R, L = map(os.path.abspath, sys.argv[1:3])
 P = os.path.join(R, "reviews-cross-lane/maat_card_confirm_record_reader_20261229.py")
 work = tempfile.mkdtemp()
+BASE = "667bd105132fece203cf8dd43cd25c0f98459500"  # Library baseline the fixtures are built from (Codex P2 on #1020)
 def sh(*a, **k): return subprocess.run(a, capture_output=True, text=True, **k)
 def clone(name, rev=None):
     d = os.path.join(work, name); sh("git", "clone", "-q", L, d)
@@ -30,12 +31,12 @@ t = os.path.join(work, "d"); shutil.copytree(os.path.join(R, "hermuz-e9-eligibil
 p = sh(sys.executable, "-I", "-B", os.path.join(t, "pool_v3.py"), os.path.join(R, "thoth-eligibility-study/eligibility_routes.py"), "selftest")
 print("D-control: unmutated temp copy, pool_v3.py selftest exit=%d (want 0)" % p.returncode)
 # E-truncated: keep the first 120 card files in sorted order, delete the rest
-a = clone("trunc"); fs = sorted(glob.glob(os.path.join(a, "cards", "*.json")))
+a = clone("trunc", BASE); fs = sorted(glob.glob(os.path.join(a, "cards", "*.json")))
 for f in fs[120:]: os.remove(f)
 # E-stale: Library checked out at 3383304a (110 cards in its tree)
 b = clone("stale", "3383304a453f4a98f99419b09df8154a524d8925")
 # E-planted: first card (sorted) gets a REFUTED line whose SCOPE holds an inner quote
-c = clone("planted"); f = sorted(glob.glob(os.path.join(c, "cards", "*.json")))[0]
+c = clone("planted", BASE); f = sorted(glob.glob(os.path.join(c, "cards", "*.json")))[0]
 card = json.load(open(f))
 card["verifier"] = (card.get("verifier") or "") + '\nVERDICT=REFUTED SEAT=HORUS WITNESS=https://github.com/Sangaa/ARGO-Research/pull/812 SCOPE="ran "x.py" twice"'
 json.dump(card, open(f, "w"))

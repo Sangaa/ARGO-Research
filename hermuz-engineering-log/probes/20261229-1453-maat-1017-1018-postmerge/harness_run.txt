@@ -1,4 +1,4 @@
-# python3 -I -B attacks.py <Research b5d5a6cf> <Library 667bd105, full history>; CPython 3 Linux; one run; exit 0
+# python3 -I -B attacks.py <Research b5d5a6cf> <Library full history; fixtures pinned to 667bd105>; CPython 3 Linux; one run; exit 0
 D-control: unmutated temp copy, pool_v3.py selftest exit=0 (want 0)
 --- E-truncated (120 of 314 files)
   original probe:
