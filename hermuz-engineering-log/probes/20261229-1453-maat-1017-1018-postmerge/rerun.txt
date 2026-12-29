@@ -1,0 +1,10 @@
+# HERMUZ re-run of MAAT probe on Research b5d5a6cf (merge of #1018), Library 667bd105; python3 -I -B; one run
+A inner quote  want T2     got T2     ok
+B ; tab CRLF   want T2_NEG got T2_NEG ok
+C lower seat   want T2     got T2     ok
+D reader mutant parses=1 behaviour_changed=True selftest_exit=3 want 3 ok
+    SELFTEST=FAIL
+E cards read: 314
+E malformed refutation lines in live cards: 0 want 0 ok []
+RESULT ALL_AS_PREDICTED
+exit=0
