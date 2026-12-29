@@ -47,10 +47,14 @@ def _git(*a):
     try: return subprocess.run(["git", "-C", LIB, *a], capture_output=True, text=True, timeout=60)
     except Exception: return None
 _h = _git("rev-parse", "HEAD"); head = _h.stdout.strip() if _h and _h.returncode == 0 else ""
-_t = _git("ls-files", "cards/*.json"); tree = len(_t.stdout.split()) if _t and _t.returncode == 0 else -1
+# Codex P2 on #1023: ls-files reads the index; read HEAD's tree and compare names, not counts.
+_t = _git("ls-tree", "-r", "--name-only", "HEAD", "--", "cards/")
+tree_names = {n for n in _t.stdout.split("\n") if n.endswith(".json") and n.count("/") == 1} if _t and _t.returncode == 0 else None
+tree = len(tree_names) if tree_names is not None else -1
+disk_names = {"cards/" + os.path.basename(f) for f in files}
 want_head = sys.argv[3] if len(sys.argv) > 3 else ""
 why = ("not a git checkout" if not head else "tree lists no cards" if tree <= 0
-       else "cards on disk != cards in tree" if len(files) != tree
+       else "cards on disk != cards in HEAD tree" if disk_names != tree_names
        else "head != requested head" if want_head and not head.startswith(want_head) else "")
 if why:
     # refusal names the obstacle and counts only; no local path is printed
