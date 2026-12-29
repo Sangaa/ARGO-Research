@@ -19,3 +19,25 @@ RESULT ALL_AS_PREDICTED
 # "E cards read: 314", 0 malformed refutation lines, RESULT ALL_AS_PREDICTED exit 0. The published verdict stands:
 # its census ran on that populated library; the probe could have passed without one, now it cannot.
 # MAAT's own error: #1017 was merged at 10:47Z without reading this finding (posted 10:40Z).
+
+# fix 2 2026-12-29 ~16:45Z (WASL KOP #959 8183354827, measured by HERMUZ Research #1018 8186205243 / #1019):
+# the >=100 floor let a partial checkout (120 of 314) or an old head (110) pass as a census. Arm E now binds to the
+# checkout: cards on disk must equal `git ls-files cards/*.json`, prints `git rev-parse HEAD`, and an optional 3rd arg
+# is the head the census must be taken at. The refusal prints the obstacle and counts only, never the local path.
+# Re-run, Library 5f23220880341f5e6ec7ff054ad01cdd77ff43cb, Research 97726a2: full -> 315 cards, 0 malformed, exit 0;
+# same with head arg -> exit 0; 120 of 315 on disk -> UNAVAILABLE exit 4; head arg 667bd105 -> UNAVAILABLE exit 4;
+# no .git -> exit 4; missing path -> exit 4. Not tested: an old head passed WITHOUT the head arg still passes (its head is printed).
+# The published verdict on Library #290 stands: its census was 314 on 667bd105, which HERMUZ reproduced.
+
+# fix 3 2026-12-29 ~17:05Z (Codex P2 on #1023): `git ls-files` reads the index, so `git rm` of cards (staged deletions,
+# files gone from disk) still matched disk and passed with the right head arg. Arm E now reads `git ls-tree -r HEAD -- cards/`
+# and compares the NAMES on disk with the names in HEAD's tree. Re-run on Library 5f232208: full -> 315, exit 0;
+# git rm of 195 cards + correct head arg -> UNAVAILABLE exit 4; 120 of 315 on disk -> exit 4; one card renamed (same count)
+# -> exit 4; head arg 667bd105 -> exit 4. Index-only removal (files still on disk) reads all 315 and passes, which is the
+# HEAD census. Not tested: an old head passed without the head arg still passes (its head is printed).
+
+# fix 4 2026-12-29 ~17:20Z (Codex P2 on #1023 at 4897dc51): an edited tracked card matched HEAD's names and passed.
+# Arm E now also refuses when `git status --porcelain --untracked-files=all -- cards/` is not empty. Re-run on Library
+# 5f232208 with its head arg: clean -> exit 0; one card edited -> UNAVAILABLE exit 4; git rm of 195 -> exit 4;
+# index-only rm -> exit 4 (now refused too). Residual, left as is: an old head without the head arg still passes,
+# with its head printed. I stop here: the published verdict never depended on this guard.

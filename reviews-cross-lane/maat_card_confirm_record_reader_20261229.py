@@ -41,9 +41,29 @@ bad += p.returncode != 3
 n = 0; ids = []
 files = sorted(glob.glob(os.path.join(LIB, "cards", "*.json")))
 # Codex P1 on #1017: no cards read is UNAVAILABLE, never a clean census.
-if not os.path.isdir(os.path.join(LIB, "cards")) or len(files) < 100 or not os.path.exists(os.path.join(LIB, ".git")):
-    print(f"E REFUSED: library input unavailable ({LIB}: cards={len(files)}, git={os.path.exists(os.path.join(LIB, '.git'))}); census NOT MEASURED")
+# WASL 8183354827 / HERMUZ 8186205243: bind the census to the checkout's own tree and head,
+# not to a floor of 100; optional argv[3] = the library head the census must be taken at.
+def _git(*a):
+    try: return subprocess.run(["git", "-C", LIB, *a], capture_output=True, text=True, timeout=60)
+    except Exception: return None
+_h = _git("rev-parse", "HEAD"); head = _h.stdout.strip() if _h and _h.returncode == 0 else ""
+# Codex P2 on #1023: ls-files reads the index; read HEAD's tree and compare names, not counts.
+_t = _git("ls-tree", "-r", "--name-only", "HEAD", "--", "cards/")
+tree_names = {n for n in _t.stdout.split("\n") if n.endswith(".json") and n.count("/") == 1} if _t and _t.returncode == 0 else None
+tree = len(tree_names) if tree_names is not None else -1
+disk_names = {"cards/" + os.path.basename(f) for f in files}
+# Codex P2 on #1023 4897dc51: an edited, added or deleted card in the work tree is not HEAD's content.
+_s = _git("status", "--porcelain", "--untracked-files=all", "--", "cards/"); dirty = (_s is None or _s.returncode != 0 or _s.stdout.strip() != "")
+want_head = sys.argv[3] if len(sys.argv) > 3 else ""
+why = ("not a git checkout" if not head else "tree lists no cards" if tree <= 0
+       else "cards on disk != cards in HEAD tree" if disk_names != tree_names
+       else "cards differ from HEAD in the work tree" if dirty
+       else "head != requested head" if want_head and not head.startswith(want_head) else "")
+if why:
+    # refusal names the obstacle and counts only; no local path is printed
+    print(f"E REFUSED: library input unavailable ({why}: disk={len(files)} tree={tree} head={head[:12] or 'NONE'}); census NOT MEASURED")
     print("RESULT UNAVAILABLE"); sys.exit(4)
+print(f"E library head: {head} (tree cards={tree})")
 print(f"E cards read: {len(files)}")
 for f in files:
     c = json.load(open(f)); t = pool_v3.rtext(c); _, b = vr.records(t)
