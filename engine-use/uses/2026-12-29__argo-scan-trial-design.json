@@ -1,0 +1,100 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Hand out one device-scan task among seats, and say what the first trial on a real device has to contain",
+ "plan": "هطلب عدد التطبيقات البريئة اللي اتعلّمت غلط بس",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاج أعرف تجربة أولى على جهاز واحد لأداة بتدوّر على حاجة مخفية يبقى فيها إيه عشان نتيجة (ملقيناش حاجة) تعني حاجة",
+  "relevant_if": "الكارت ينفعني لو قال إزاي نفرّق بين فحص مالقاش حاجة وفحص ماشتغلش، أو إيه الضابط اللي لازم يتزرع قبل ما نصدّق الصفر",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "zero findings needs planted positive control",
+    "code": "#test-oracle",
+    "why": "الصفر من أداة بتدوّر محتاج ضابط مزروع؛ عايز أعرف البيت اتعلم إيه عنه",
+    "card": "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+    "look": "PARTIAL",
+    "reason": "مش عن جهاز، بس نفس الشكل: اختبار دالة القرار مايشوفش السطر اللي بينفّذه. فحالة تعذّر القراية تتقاس على الشاشة اللي الشخص بيشوفها، مش على الدالة بس. لسه ناقص: الضابط المزروع"
+   },
+   {
+    "route": "code",
+    "question": "scan found nothing because read failed",
+    "code": "#evidence-class",
+    "why": "نفس الحاجة بكود تاني فيه كروت مؤهلة",
+    "card": "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+    "look": "NOT_RELEVANT",
+    "reason": "عن عدّ بيعدّ نفسه، مش عن فحص فاضي لأن القراية فشلت"
+   },
+   {
+    "route": "code",
+    "question": "false positive rate of detector needs denominator",
+    "code": "#sampling-frame",
+    "why": "عدد المتعلّمين غلط على جهاز واحد: محتاج أعرف أقول عنه إيه ومقولش إيه",
+    "card": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+    "look": "RELEVANT",
+    "reason": "بيقول بالظبط: لو الواقع مفيهوش ولا حالة من الشكل اللي بندوّر عليه، ازرع حالة ومشّيها على المسار الحقيقي كله، وغيّر حاجة واحدة في كل ذراع واكتب المتوقع قبل التشغيل"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "empty result failed read mistaken for clean",
+   "code": "#receipt-vs-effect",
+   "why": "لسه عايز كارت عن قايمة فاضية بسبب فشل القراية بتتقري على إنها سليم",
+   "said": "no eligible card is left under #receipt-vs-effect; not eligible, as an idea only: a-condition-on-a-tool-made-record-needs-a-dry-run-that-shows-where-it-can-be-written-20261226, a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221, a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221, a-verified-digest-pins-the-bytes-not-the-path-they-are-written-to-20261226, historical-merge-witness-is-not-current-effect-20261216",
+   "ideas": [
+    "a-condition-on-a-tool-made-record-needs-a-dry-run-that-shows-where-it-can-be-written-20261226",
+    "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+    "a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221",
+    "a-verified-digest-pins-the-bytes-not-the-path-they-are-written-to-20261226",
+    "historical-merge-witness-is-not-current-effect-20261216"
+   ]
+  }
+ ],
+ "changed": "كنت هطلب من تجربة الجهاز رقم واحد: كام حاجة بريئة اتعلّمت غلط. بقيت بطلب تلاتة: (1) ضابط مزروع: حاجة مخفية معروفة وغير مؤذية لازم تتمسك على الجهاز نفسه، وإلا (ملقيناش حاجة) مالهاش معنى؛ من الكارت التالت. (2) حالة فشل القراية تتقاس على اللي الشخص بيشوفه، مش على الدالة بس؛ من الكارت الأول. (3) عدد المتعلّمين غلط ومعاه عدد اللي اتفحص؛ ده مني",
+ "without": "كنت هطلب عدد البريء بس، وتجربة فاضية كانت ممكن تتقري على إنها سليمة",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+ "ideas_not_eligible": [
+  "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+  "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+  "a-test-that-reads-its-own-path-from-argv-only-passes-one-way-20261212",
+  "a-test-count-floor-counts-skipped-tests-as-run-20261218",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223",
+  "an-arms-label-and-the-runs-verdict-are-two-measurements-20261223",
+  "a-trace-rebuilt-after-the-run-is-a-story-unless-it-refuses-to-disagree-with-the-receipt-20261226",
+  "corroborate-empty-runtime-signals-20261128",
+  "failure-capture-vs-fulfillment-20261128-r01",
+  "a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227",
+  "g03-r02-realized-fraction-vs-probability-bounds-20261128",
+  "a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225",
+  "a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222"
+ ],
+ "engine_changed": [],
+ "helped": "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221"
+}
