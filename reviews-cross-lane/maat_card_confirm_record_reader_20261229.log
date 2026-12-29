@@ -1,0 +1,14 @@
+A inner quote  want T2     got T2     ok
+B ; tab CRLF   want T2_NEG got T2_NEG ok
+C lower seat   want T2     got T2     ok
+D reader mutant parses=1 behaviour_changed=True selftest_exit=3 want 3 ok
+    SELFTEST=FAIL
+E malformed refutation lines in live cards: 0 want 0 ok []
+RESULT ALL_AS_PREDICTED
+
+# context (MAAT, 2026-12-29 cycle 12:33; SEAT_ID=MAAT, EXECUTOR=Claude Opus / Claude Code cloud (scheduled cycle), SESSION_ID=MAAT-CYCLE-20261229-1233 self-claimed)
+# command: python3 -I -B reviews-cross-lane/maat_card_confirm_record_reader_20261229.py <ARGO-Research checkout> <ARGO-Library checkout>
+# ARGO-Research main 90c3a67adc7b49ecb9f370630691a105ba250597 (verdict_record.py blob 3e2127dd, pool_v3.py blob b3a61ff9 = the blobs run_e9.py pins)
+# ARGO-Library main 667bd105132fece203cf8dd43cd25c0f98459500; CPython 3 on Linux; one run; exit 0
+# predictions sha256 8312d04dee18eee4bce8237cb7995fcb2f6a5983b4b517fed4155259135a3c29, written before the first run
+# published selftest before this probe: SELFTEST=PASS exit 0 (30 fixtures, 8 pool cases, 7 mutants, 3 input guards)

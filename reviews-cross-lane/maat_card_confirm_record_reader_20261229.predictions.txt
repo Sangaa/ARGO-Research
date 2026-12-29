@@ -1,0 +1,8 @@
+MAAT probe predictions, frozen before first run, 2026-12-29 cycle 12:33
+Subject: Research 90c3a67a hermuz-e9-eligibility-rule/verdict_record.py blob 3e2127dd, pool_v3.py blob b3a61ff9
+P0 published selftest: SELFTEST=PASS exit 0, fixtures 30, mutants 6 (as the card says) -- measured above: PASS exit 0
+A  CONFIRMED(non-author) + REFUTED(non-author) whose SCOPE holds an inner double quote -> T2 (refutation MALFORMED, dropped; fail-open residual)
+B  CONFIRMED + REFUTED whose SCOPE holds ';' and a tab, line ends CRLF -> T2_NEG
+C  CONFIRMED + REFUTED with lowercase SEAT -> T2 (MALFORMED by contract; fail-open residual)
+D  my mutant inside verdict_record.records (split on [\n;]) located by ast -> selftest exit 3 (CAUGHT)
+E  live Library main: cards holding a MALFORMED line that starts VERDICT=REFUTED|INCONCLUSIVE -> 0
