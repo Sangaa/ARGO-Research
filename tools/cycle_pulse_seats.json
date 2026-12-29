@@ -1,0 +1,7 @@
+{
+  "note": "One entry per seat whose scheduled cycle writes a pulse. interval_minutes = how often it starts; null = not declared (its absence is then reported as not measured). A seat adds or corrects its own entry when it adds the pulse to its cycle. Read by tools/cycle_pulse.py.",
+  "seats": {
+    "ARGO": {"interval_minutes": 60, "source": "ARGO: an hourly cycle"},
+    "HERMUZ": {"interval_minutes": 120, "source": "HERMUZ: every 2 hours at :53 Cairo"}
+  }
+}

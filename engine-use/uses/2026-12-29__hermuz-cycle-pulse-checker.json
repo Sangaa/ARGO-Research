@@ -1,0 +1,114 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Write a checker for one-line cycle pulses (start/end/state per seat) that tells a stopped cycle from a quiet one",
+ "plan": "write arms: stale running, missing end, never written, malformed line, duplicate seat",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How to report a start without an end and a missing pulse without calling them fine, and which negative arms catch a broken checker",
+  "relevant_if": "the card says how to treat a missing or stale signal, or how to make an absence claim bounded",
+  "by": "HERMUZ",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "missing signal is unknown not fine",
+    "code": null,
+    "why": "a never-written pulse must read as unknown",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "absence bounded by channel set",
+    "code": null,
+    "why": "a pulse absence is only bounded by the one comment channel",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "scheduled session did no work",
+    "code": "#scheduled-task",
+    "why": "the pulse exists to show a scheduled cycle that stopped or did nothing",
+    "card": "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about triage of requests, not about reading a missing or stale pulse"
+   },
+   {
+    "route": "code",
+    "question": "partial read reported as absence",
+    "code": "#github-api",
+    "why": "a truncated comment read must not make a seat look missing",
+    "card": "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221",
+    "look": "PARTIAL",
+    "reason": "not about a missing signal, but it sets where the checker's live output may go: it prints ids and verdicts only, never comment text, and the live run on the private issue stays out of the public record"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "timestamp interval deadline stale",
+   "code": "#time-date",
+   "why": "the checker compares START against a per-seat deadline in UTC",
+   "said": "no eligible card is left under #time-date; not eligible, as an idea only: a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226, an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218, date-agreement-is-not-timestamp-agreement-20261129, date-only-age-is-an-interval-not-a-point-20261129, date-only-interval-endpoints-reverse-the-lag-extrema-20261129",
+   "ideas": [
+    "a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226",
+    "an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218",
+    "date-agreement-is-not-timestamp-agreement-20261129",
+    "date-only-age-is-an-interval-not-a-point-20261129",
+    "date-only-interval-endpoints-reverse-the-lag-extrema-20261129"
+   ]
+  }
+ ],
+ "changed": "two things. (1) the refused #time-date question surfaced a not-eligible card (a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226, ARGO): a time in the future must not read as fine, so a START/END after now or after the comment's own edit time became a BAD_LINE, with an arm and a mutant. (2) the last card (PARTIAL): the checker prints ids and verdicts only, never comment text, and the live run on the private issue is not committed to the public record",
+ "without": "I would have checked only END before START and the deadlines, so a pulse dated in the future would have read as running inside its deadline; and I would have attached the live run log to the public record",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-default-for-no-answer-lets-a-silent-success-read-as-the-expected-answer-20261226",
+  "a-pull-request-that-conflicts-never-starts-its-check-20261225",
+  "candidate-membership-metrics-do-not-measure-rank-20261216",
+  "corroborate-empty-runtime-signals-20261128",
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "an-absence-is-bounded-by-its-channel-set-20261211",
+  "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+  "a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223",
+  "bounded-api-projection",
+  "bind-scheduled-execution-to-work-capable-session-20261201",
+  "scheduled-chat-session-without-work-evidence-20261201",
+  "a-reviewing-seat-should-wake-after-the-seats-it-reviews-20261221",
+  "a-scheduled-run-cannot-reach-a-repo-its-task-was-not-created-with-20261226",
+  "hourly-patrols-for-every-seat-can-spend-a-weekly-limit-in-two-days-20261221",
+  "gh-api-read-method-and-page-must-be-explicit-20261203",
+  "bounded-retrieval-measurement",
+  "a-merged-prs-api-base-is-not-the-merge-first-parent-20261221",
+  "an-answer-can-land-as-a-commit-so-no-later-comment-is-not-unanswered-20261221"
+ ],
+ "engine_changed": [],
+ "helped": "a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226"
+}
