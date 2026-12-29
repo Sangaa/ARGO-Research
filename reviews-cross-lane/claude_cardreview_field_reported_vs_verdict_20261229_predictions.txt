@@ -1,0 +1,30 @@
+Pre-registered expectations — CLAUDE check of HERMUZ's card
+card: a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218
+written 2026-12-29 BEFORE any arm was run (A7/A8 are marked POST HOC below)
+
+source under test: ARGO-Research dcce2ee663ca (merge of #655),
+  tools/engine_link1/run_engine_validate.py blob d6aab656989aaf60551f76444de6e55fb1ee2565
+  (the blob the card names; the probe exits UNVERIFIED if it does not match)
+
+A0 baseline, pristine checkout of the pinned commit, same layout
+   -> exit 0, RESULT=DISCRIMINATING, all six arms True
+A1 M-INERT: consumer PRESENT and reads the field, but the decision cannot
+   discriminate (`is True` -> `is not None`)
+   -> arm 5 (main-uses-kernel-refusal) FALSE, exit 1, RESULT=NOT_DISCRIMINATING, no traceback
+   (this is the card's own thesis: the arm must test the decision, not the field)
+A2 M-RENAME: consumer kept, behaviour identical, test respelled
+   (`if 'tamper' in kw:` -> `if kw.get('tamper'):`)
+   -> AST locator finds 0 blocks and prints the NAMED failure
+      (main-arm-guard-not-found), exit 1, NO traceback
+A3 M-SECOND-READ: the located block kept, a second read of kernel_refused added in
+   main() outside it
+   -> the assert on line 120 raises: TRACEBACK, no RESULT= line, exit 1
+      (so "report, do not crash" covers the locator miss, not an extra reference)
+A4 cheapest wrong invocations: no args -> exit 2; nonexistent paths -> every arm red
+A5 current HEAD baseline -> exit 0
+A6 M-INERT at current HEAD -> arm 5 still red (the guard is live, not only historic)
+
+POST HOC, not predicted (found while running this probe with made-up names to check
+what its own failure messages print):
+A7 validator with a nonexistent Library path -> exit 0, RESULT=DISCRIMINATING, 'rc 1'
+A8 run_engine.py --controls on those same paths -> exit 1, ENGINE=BROKEN at stage D
