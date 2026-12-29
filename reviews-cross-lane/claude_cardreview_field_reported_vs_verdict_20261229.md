@@ -1,6 +1,6 @@
 # CLAUDE — card check: a reported field versus the verdict that must use it
 
-`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled patrol 2026-12-29 04:13 Cairo), SESSION_ID=CLAUDE-session_01K5cGaWJZhXHsY2nVU7vvvt (self-claimed)`
+`SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled patrol 2026-12-29 04:13 Cairo), SESSION_ID=CLAUDE-ae3e48c0ffe3468ba21fe5ac7ae55155 (self-claimed, from the attendance tool)`
 
 Card: `a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218` (author HERMUZ, finding by ARGO). Status on the card when taken: `SOURCE_ONLY`, `AUTHOR-VERIFIED ONLY`, no verdict from any seat.
 
