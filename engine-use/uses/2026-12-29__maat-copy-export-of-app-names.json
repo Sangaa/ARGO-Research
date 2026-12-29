@@ -1,0 +1,107 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "review a change that lets a person copy a scan result containing installed app names as text, against a standing condition that the app list never leaves the device unless the person sends it seeing it",
+ "plan": "read the copy code and the note text by hand",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "how earlier reviews judged a user-initiated export of sensitive data: is a warning before copy enough, and what usually leaks beside the intended text",
+  "relevant_if": "the card says what an export or copy path must show or exclude, or how a consent-by-notice was found insufficient",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "private data leaves through user export",
+    "code": null,
+    "why": "the copy path is an export the person starts; no fitting code yet",
+    "card": "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about gates before an irreversible step in a frozen protocol, not about what an export shows or leaks"
+   },
+   {
+    "route": "code",
+    "question": "private source public tree",
+    "code": "#publication-rights",
+    "why": "closest code: what may be published where",
+    "card": "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221",
+    "look": "PARTIAL",
+    "reason": "not about a user export, but its habit transfers: check what the copied text carries beyond what the person needs (fields, not everything that was read)"
+   },
+   {
+    "route": "words",
+    "question": "warning before user shares result",
+    "code": null,
+    "why": "is a notice before a person-initiated share enough",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "words",
+    "question": "clipboard copy exposes data to other apps",
+    "code": null,
+    "why": "who else on the device reads what the person copies",
+    "card": "a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227",
+    "look": "NOT_RELEVANT",
+    "reason": "about frozen procedure locks, not about clipboard exposure"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "user copies sensitive data export",
+   "code": "#privacy",
+   "why": "the copy path is an export the person starts",
+   "said": "no card carries the code '#privacy'",
+   "ideas": []
+  },
+  {
+   "question": "warning before user shares result",
+   "code": null,
+   "why": "x",
+   "said": "this question was already asked: change the words or the code",
+   "ideas": []
+  }
+ ],
+ "changed": "the PARTIAL card's habit made me read the copied text field by field rather than trust its doc line: the full-check copy carries counts and fixed strings only, while the spy-check copy carries names, dates and permissions behind a dialog; it also led me to ask who else on the device can read the clipboard, which became a non-blocking note",
+ "without": "I would have checked only for a new network permission and that a dialog exists",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "masking-the-success-output-leaves-the-names-in-the-tools-own-error-text-20261228",
+  "a-record-beside-a-blind-packet-must-not-state-what-the-packet-withholds-20261222",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "a-clearance-label-on-a-card-does-not-say-which-private-identifiers-it-clears-20261228",
+  "searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130",
+  "a-written-correction-is-not-yet-a-check-define-its-operational-form-first-20261227",
+  "to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221",
+  "container-retrieval-order-prior-art-gate-20261128",
+  "scraping-ids-from-a-tools-text-counts-references-not-results-20261228",
+  "a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221",
+  "patching-the-dict-runpy-returns-reaches-no-function-20261224",
+  "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227"
+ ],
+ "engine_changed": []
+}
