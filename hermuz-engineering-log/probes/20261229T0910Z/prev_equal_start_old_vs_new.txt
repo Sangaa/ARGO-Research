@@ -1,0 +1,7 @@
+== old_pulse.py
+SEAT=HERMUZ VERDICT=PREV_UNFINISHED comment=1 why=previous START 2026-12-29T11:50:00Z | الدورية اللي قبلها ماخلصتش
+SEAT=HERMUZ VERDICT=RUNNING comment=1 why=START 10m ago | شغالة دلوقتي، لسه في ميعادها
+exit=0
+== /home/claude/ARGO-Research/tools/cycle_pulse.py
+SEAT=HERMUZ VERDICT=BAD_LINE comment=1 why=PREV_UNFINISHED is not before START | السطر مكتوب غلط
+exit=0
