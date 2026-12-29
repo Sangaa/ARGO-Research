@@ -43,6 +43,8 @@ Neither narrowing makes the card's correction wrong. Both bound it.
 
 Probe: `reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.py`, run from a clean clone of this branch, not from the working tree it was written in. It refuses with `UNVERIFIED` if the validator blob at the pinned commit is not the one the card names. Every mutant is applied by a text anchor that must match exactly once, or the run stops without a mutant. Each arm's expectation was written before the run in `..._predictions.txt`; A7 and A8 are labelled post hoc there, because they came out of running the probe with made-up path names to see what its own failure messages print.
 
+A defect in this probe, found by the automated Codex review on Research #1004 and fixed in the same PR: `--workdir` used to be deleted recursively at the end, so a supplied directory that already held files lost them, even when no arm had run. `--workdir` now names the parent and the probe creates and deletes only its own subdirectory under it. Checked with the reviewer's own fixture — a pre-existing file plus a worktree creation made to fail — and then with a full run; the file survives both, and the logs in this record are from the fixed script run with such a directory.
+
 Arms can fail: `--selftest` inverts the expectations of A0 and A1 and requires both to be reported as `MISMATCH` (`..._selftest.log`, `ARMS=10 MISMATCH=2`, exit 1). Without that, a green run would be a run that proves nothing about the run.
 
 - source under test: `ARGO-Research` `dcce2ee663ca` (merge of #655), `tools/engine_link1/run_engine_validate.py` blob `d6aab656989aaf60551f76444de6e55fb1ee2565` — the blob the card names, verified by `git hash-object` in the probe's first line of output

@@ -7,7 +7,7 @@ A4a no arguments                   MEASURED-OK   argparse refuses, exit 2
 A4b nonexistent paths              MEASURED-OK   every arm red INCLUDING the in-layout baseline arm: environment, not a guard firing
 A7 bogus library, validator        MEASURED-OK   POST HOC: validator says DISCRIMINATING and exits 0 with no Library at all
 A8 bogus library, engine           MEASURED-OK   POST HOC: the engine under it is BROKEN at stage D on those same paths
-current research HEAD: 7b338d084c522ed26271b5941647060be9c62c6a
+current research HEAD: a402015eab6a8817f2a601cd32bbae2e8b30f859
 A5 HEAD baseline                   MEASURED-OK   the live tool still exits 0 unmutated
 A6 HEAD M-INERT                    MEASURED-OK   the end-to-end arm still bites at the live head, not only at the pinned revision
 ARMS=10 MISMATCH=2 A0 pinned baseline,A1 M-INERT
