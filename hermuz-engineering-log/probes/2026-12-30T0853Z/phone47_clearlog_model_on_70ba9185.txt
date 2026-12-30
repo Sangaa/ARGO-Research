@@ -1,4 +1,0 @@
-new                    before=True after=True after+1h=True last_failed_kept=True alerts_gone=True enabled=True
-old_button_with_guard  before=True after=False after+1h=False last_failed_kept=False alerts_gone=True enabled=True
-noguard_oldbutton      before=True after=False after+1h=False last_failed_kept=False alerts_gone=True enabled=True
-mutant_clearAll        before=True after=False after+1h=False last_failed_kept=False alerts_gone=True enabled=False
