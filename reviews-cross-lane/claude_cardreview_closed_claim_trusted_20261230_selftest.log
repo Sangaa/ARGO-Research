@@ -1,0 +1,9 @@
+subject contract: SCHEMA=ARGO-SESSION-CLAIM/V0 PHASES=['CHECKPOINT', 'CLOSE', 'ENTRY', 'HANDOFF']
+R1: expect presence=STALE_UNKNOWN collision=True | got presence=STALE_UNKNOWN collision=True | OK
+R2: expect presence=RECENT_SELF_REPORTED collision=True | got presence=RECENT_SELF_REPORTED collision=True | OK
+R3: expect presence=CLOSED_SELF_REPORTED collision=True | got presence=CLOSED_SELF_REPORTED collision=False | MISMATCH
+C1: expect presence=RECENT_SELF_REPORTED collision=False | got presence=RECENT_SELF_REPORTED collision=True | MISMATCH
+registry_evidence = SELF_REPORTED_NOT_PROVIDER_AUTHENTICATED
+unknown_sessions_may_exist = True
+write_authority = HOLD_RECHECK_LIVE_MAIN_AND_HANDOFF
+MISMATCH=2
