@@ -1,0 +1,24 @@
+import sys,shutil,subprocess,tempfile,pathlib
+src=pathlib.Path(sys.argv[1])
+M={
+ 'M1 find: no lock-name check':('lock_bundle.py','        if commit != self.lock:\n            raise ValueError("this bundle is for %s, and the lock asked for is %s" % (self.lock, commit))\n',''),
+ 'M2 get: no hash check':('lock_bundle.py','        if oid(kind, body) != o:\n            raise ValueError("object %s does not hash','        if False:\n            raise ValueError("object %s does not hash'),
+ 'M3 get: no kind check':('lock_bundle.py','        if kind != want:','        if False:'),
+ 'M4 get: no missing check':('lock_bundle.py','        if o not in self.objects:','        if False:'),
+ 'M5 make: no oid check':('lock_bundle.py','        if oid(kind, body) != o:\n            raise SystemExit','        if False:\n            raise SystemExit'),
+ 'M6 answer: no trailing slash':('lock_bundle.py','len(args) == 4 and args[3].endswith("/")','len(args) == 4'),
+ 'M7 main: bundle+library allowed':('use_engine.py','    if a.bundle and (a.library or a.phase == "pool"):','    if False:'),
+ 'M8 laid: bundle ignored':('use_engine.py','        if a.bundle:\n            m.subprocess','        if False:\n            m.subprocess'),
+ 'M9 find: commit check only by tree':('lock_bundle.py','node = root_of(self.get(commit, "commit"))','node = root_of(self.get(self.lock, "commit"))'),
+}
+for name,(f,old,new) in M.items():
+    d=pathlib.Path(tempfile.mkdtemp())
+    shutil.copytree(src/'engine-use',d/'engine-use'); shutil.copytree(src/'tests',d/'tests',ignore=shutil.ignore_patterns('*'))
+    shutil.copy(src/'tests/test_engine_lock_bundle.py',d/'tests/')
+    for x in ['experience-r05-e9']: shutil.copytree(src/x,d/x)
+    p=d/'engine-use'/f; t=p.read_text()
+    assert t.count(old)==1,(name,t.count(old)); p.write_text(t.replace(old,new))
+    r=subprocess.run([sys.executable,'-I','-B',str(d/'tests/test_engine_lock_bundle.py')],capture_output=True,text=True,cwd=d)
+    last=r.stderr.strip().splitlines()[-1]
+    print(f"{name:40} exit={r.returncode} {'KILLED' if r.returncode else 'SURVIVED'} {last}")
+    shutil.rmtree(d)

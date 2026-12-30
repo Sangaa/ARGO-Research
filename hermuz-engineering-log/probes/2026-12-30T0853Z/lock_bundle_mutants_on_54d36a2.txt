@@ -1,0 +1,9 @@
+M1 find: no lock-name check              exit=1 KILLED FAILED (failures=1)
+M2 get: no hash check                    exit=1 KILLED FAILED (failures=1)
+M3 get: no kind check                    exit=1 KILLED FAILED (failures=1)
+M4 get: no missing check                 exit=1 KILLED FAILED (errors=2)
+M5 make: no oid check                    exit=1 KILLED FAILED (failures=1)
+M6 answer: no trailing slash             exit=1 KILLED FAILED (failures=1)
+M7 main: bundle+library allowed          exit=1 KILLED FAILED (failures=1)
+M8 laid: bundle ignored                  exit=1 KILLED FAILED (failures=2)
+M9 find: commit check only by tree       exit=0 SURVIVED OK
