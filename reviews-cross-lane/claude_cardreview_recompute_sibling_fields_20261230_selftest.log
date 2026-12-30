@@ -12,5 +12,11 @@ A4 the selected card's own text matches SELFREF_RE, the rule that fills the list
 A5 gate_admits reads the three lists straight from the file: True
 A5 gate_admits or harness recomputes any of them: False
 
+A6 recomputed eligible set at LIB_SHA f197f809: 27 cards
+A6 eligible cards the self_reference_cards rule would list: 0 []
+A6 eligible cards the self_reference_e9_cards rule would list: 0 []
+A6 eligible cards the same_source_cards rule would list: 0 []
+A6 so at this pin the three lists cannot change an admission that passes sel_id in ids: True
+
 the last why line, for the reader: engine_run_outcome='DONE' decision='FOUND' reason='AUTO_SELECTED' selected='a-card-about-e9-and-run_e9.py-20261224' status='LIVE' no_card_key=True self_reference=False maat='RELEVANT' rule='FIRST_IN_WINDOW_T2_MULTI_TOKEN' eligible_recomputed=21 set_matches=True selected_in_set=True frozen_identity=T
 MISMATCH=2

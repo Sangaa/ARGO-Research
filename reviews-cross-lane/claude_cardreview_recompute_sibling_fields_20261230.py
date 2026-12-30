@@ -20,13 +20,20 @@ Every arm's expected value is written in the ARMS table below, in the source, be
   A3  written same_source_cards names it                          -> refused
   C1  eligible_ids_sha256 tampered (the ONE recomputed field)     -> refused   control: the gate is bound and reached
   C2  library_sha tampered (frozen identity)                      -> refused   control
-  A4  lists written empty while the card's own text matches the rule that fills them -> admitted = the defect
+  A4  lists written empty while the card's own text matches the rule that fills them -> admitted = the gate trusts the file
   A5  read: does gate_admits or harness recompute the lists at all
+  A6  with --library at the pin: is any card of the RECOMPUTED eligible set in any of the three lists?
+      -> no, at LIB_SHA f197f809. Found by the repository's automated reviewer (Codex) on this pull request:
+      A4 supplies the eligible set by hand, and `eligible_ids` already drops every card matching SELFREF_RE,
+      so A4 alone does not show that a listed card could reach the gate at all. A6 is the measurement that
+      settles it, and it settles it against the card: at this pin the list check is backed up by `sel_id in ids`.
 
 --selftest inverts B and A4 and requires both to be reported MISMATCH, so a green run is not a run that
 looked at nothing.
 
-Usage: python3 -I -B reviews-cross-lane/claude_cardreview_recompute_sibling_fields_20261230.py [--selftest]
+Usage: python3 -I -B reviews-cross-lane/claude_cardreview_recompute_sibling_fields_20261230.py \
+           [--selftest] [--library <a full clone of ARGO-Library>]
+Without --library, A6 prints UNAVAILABLE and claims nothing.
 Exit 0 every arm as expected, 1 a mismatch, 2 refused to run.
 """
 import importlib.util, inspect, json, subprocess, sys, tempfile
@@ -37,6 +44,9 @@ REPO = Path(__file__).resolve().parent.parent
 LANE = REPO / "experience-r05-e9"
 COPY = LANE / "_cardcheck_copy_c600a85b.py"
 SELF = "--selftest" in sys.argv
+LIBRARY = None
+if "--library" in sys.argv:
+    LIBRARY = sys.argv[sys.argv.index("--library") + 1]
 
 
 def git(*a):
@@ -134,6 +144,23 @@ def main():
         if not reads or recomputes:
             print("MISMATCH: the read arm does not say what the card says")
             bad += 1
+
+        # A6: Codex's finding on this pull request. Is a listed card reachable at all at the pin?
+        print()
+        if LIBRARY is None:
+            print("A6 UNAVAILABLE: no --library, so nothing is claimed about reachability at the pin")
+        else:
+            texts = m.card_texts(LIBRARY)
+            ids = m.eligible_ids(texts)                      # raises unless it is the locked set
+            low = {c: t.decode("utf-8", "replace").lower() for c, t in texts.items()}
+            hit = {"self_reference_cards": sorted(c for c in ids if m.QUERY.lower() in low[c]),
+                   "self_reference_e9_cards": sorted(c for c in ids if m.SELFREF_RE.search(low[c])),
+                   "same_source_cards": sorted(c for c in ids if m.SAME_SOURCE_RE.search(low[c]))}
+            print("A6 recomputed eligible set at LIB_SHA %s: %d cards" % (m.LIB_SHA[:8], len(ids)))
+            for k, v in hit.items():
+                print("A6 eligible cards the %s rule would list: %d %s" % (k, len(v), v))
+            print("A6 so at this pin the three lists cannot change an admission that passes sel_id in ids: %s"
+                  % all(not v for v in hit.values()))
 
         print()
         print("the last why line, for the reader: %s" % rows[-1][3][:300])
