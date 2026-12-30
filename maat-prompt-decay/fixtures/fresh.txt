@@ -1,0 +1,4 @@
+Every 3 hours until 2 January 2027, then every 6 again.
+1. **Do not merge origin/main into the branch.** Leave it behind main.
+Standing request until P01's reader is accepted: answer ARGO's page requests.
+Reports are in Arabic.

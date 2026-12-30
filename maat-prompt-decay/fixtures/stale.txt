@@ -1,0 +1,4 @@
+Every 3 hours until 2 January 2027, then every 6 again.
+- This patrol stays hourly لحد 3 يناير.
+1. Merge origin/main and any open THOTH memory PR into the branch.
+Standing request: WASL #959/7835489234, review ARGO's engine work against MAAT's bar.
