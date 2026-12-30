@@ -1,0 +1,20 @@
+$ python3 -I -B reviews-cross-lane/argo_lock_bundle_door_20261230.py <ARGO-Library clone> da79cfb44015dc3b57e3720ec3deec6770d7130a
+Python 3.13.18
+Linux
+engine-use/use_engine.py a8765847fea51890658ef2efd1067fceaefac35e
+engine-use/lock_bundle.py e4d9256652cd38a80f8b237841e4b175bbe98f0f
+network namespace: True; git seen by the door: None
+bundles, bytes: {'f197f809': 505414, '0d141ef0': 575522, '33900b7e': 599901, '5cadf877': 629480, 'da79cfb4': 657816}
+replayed on bundles: 27 SAME; 5 not replayable by the door (open, STOPPED or REPLAY_FAILED)
+OK        refuses: THOTH's fourth: a sound bundle of a commit that is no lock, to open | REFUSED (nothing was written): the engine cannot be laid here: ValueError: this bundle is for da79cfb44015dc3b57e3720ec3deec6770d7130a, and the lock asked for is 5cadf877eb0c864fae59510866a424d258cca38f
+OK        refuses: the same bundle, and a use that names that commit too | REFUSED: da79cfb44015dc3b57e3720ec3deec6770d7130a with rule v2 is not a lock of engine-use
+OK        refuses: that bundle with the lock's name written on it | REFUSED (nothing was written): the engine cannot be laid here: ValueError: the bundle has no object 5cadf877eb0c864fae59510866a424d258cca38f
+OK        refuses: a sound bundle of an older lock | REFUSED (nothing was written): the engine cannot be laid here: ValueError: this bundle is for f197f809427c854ba179b9fabc79ffa43f309a08, and the lock asked for is 5cadf877eb0c864fae59510866a424d258cca38f
+OK        refuses: one card's bytes changed | REFUSED (nothing was written): the engine cannot be laid here: ValueError: object 311df1bc05a09cb79b27d83ee255c1575f4a46a9 does not hash to its name: the bundle was changed
+OK        refuses: not a bundle at all | REFUSED (nothing was written): the engine cannot be laid here: BadGzipFile: Not a gzipped file (b'no')
+one check out at a time; the arm named must stop giving its own reason, and only the arms listed may change
+OK        without the LOCKS check in at(): changed arms [1], a good bundle still opens: True | nothing was written): the engine cannot be laid here: ValueError: the 63 recomputed ids are not the locked set
+OK        without the bundle's own commit check: changed arms [0, 3], a good bundle still opens: True |  the engine cannot be laid here: ValueError: the bundle has no object 5cadf877eb0c864fae59510866a424d258cca38f;  the engine cannot be laid here: ValueError: the bundle has no object 5cadf877eb0c864fae59510866a424d258cca38f
+OK        without the hash check: changed arms [4], a good bundle still opens: True | cards/a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226.json was not read whole
+OK        without control: a comment only: changed arms [], a good bundle still opens: True | none
+RESULT AS WRITTEN

@@ -9,6 +9,7 @@
       --without "what you would have done with no engine" [--stopped "why, when the questions were not finished"] [--helped CARD_ID]
   python3 -I -B engine-use/use_engine.py replay --use u.json --library <clone>          a closed use again, on its own lock; writes nothing
   python3 -I -B engine-use/use_engine.py pool   --library <clone> --at <Library commit> [--rule v1|v2]  who would be eligible there; writes nothing
+  In every line but `pool`, --bundle <file> may stand in place of --library <clone>: one lock in one file, with no git (lock_bundle.py)
 
 It adds no search of its own. It lays the accepted engine with run_e9.lay (same rules) on the last lock in LOCKS and calls its
 functions. LOCKS is this door's own: run_e9.py keeps the lock of E9, which is frozen (SEMER, Research #130 8113378201). It has no effect: nothing is pushed, opened or approved, and a card found here is an idea for the seat
@@ -37,6 +38,13 @@ def runner():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+def bundled(path):
+    """That bundle in place of git, for the runner to read its lock from."""
+    spec = importlib.util.spec_from_file_location("lock_bundle", REPO / "engine-use/lock_bundle.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.Bundle(path)
 
 def ruled(rule):
     """The runner with that eligibility rule. This copy of the module is ours alone, so E9's own rule and lock do not move."""
@@ -124,7 +132,7 @@ def step(a, use, L, texts, m):
         if finished and a.stopped and not moved:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
-            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or say why you stop with --stopped" % (len(trail["steps"]), L.MAX_ASKS))
+            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or stop here with --stopped and why; stopping is a valid end, not a failure" % (len(trail["steps"]), L.MAX_ASKS))
         got = dict(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
         if finished and not moved:
             try:
@@ -151,11 +159,14 @@ def main(argv=None):
     for name in ("--seat", "--work", "--need", "--relevant-if", "--question", "--code", "--word", "--why", "--changed", "--without", "--stopped", "--plan", "--helped", "--at", "--rule"):
         ap.add_argument(name)
     ap.add_argument("--library", type=Path)
+    ap.add_argument("--bundle", type=Path)
     a = ap.parse_args(argv)
     needs = {"open": ("library", "seat", "work", "need", "relevant_if"), "ask": ("library", "question", "why"), "look": ("library", "word", "why"),
              "no_code": ("library", "why"), "close": ("library", "changed", "without"), "replay": ("library",), "pool": ("library", "at")}[a.phase]
     needs += () if a.phase == "pool" else ("use",)
-    missing = [n for n in needs if not getattr(a, n)]
+    if a.bundle and (a.library or a.phase == "pool"):
+        ap.error("--bundle stands in place of --library, and holds one lock: pool compares two and needs the clone")
+    missing = [n for n in needs if not getattr(a, n) and not (n == "library" and a.bundle)]
     if missing:
         ap.error("%s needs %s" % (a.phase, ", ".join("--" + n.replace("_", "-") for n in missing)))
     if a.phase == "pool":
@@ -166,6 +177,11 @@ def main(argv=None):
         print(json.dumps({"at": a.at, "rule": rule, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": lock, "current_rule": now_rule,
                           "comes_in": sorted(ids - now), "goes_out": sorted(now - ids)}, indent=1))
         return
+    def laid(m, tmp):
+        """The engine on m's lock, read from the clone or from the bundle. at() has already refused a commit that is not in LOCKS."""
+        if a.bundle:
+            m.subprocess = bundled(a.bundle)  # this copy of the runner only; the real module is not touched
+        return m.lay(Path(tmp).resolve() / "engine_r05", a.library.resolve() if a.library else REPO)
     if a.phase == "open":
         if a.use.exists():
             raise SystemExit("REFUSED: %s exists; one file for each use" % a.use)
@@ -173,7 +189,7 @@ def main(argv=None):
         m = at(lock, rule)
         # Close needs the engine laid, so a use is opened only where it can be (HERMUZ, Research #130 8117705884).
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, _, _, _ = or_refuse(m.lay, Path(tmp).resolve() / "engine_r05", a.library.resolve())
+            L, _, _, _ = or_refuse(laid, m, tmp)
             try:
                 work, trail = L._text("work", a.work), L.open_trail(a.need, a.relevant_if, a.seat)
             except ValueError as e:
@@ -194,7 +210,7 @@ def main(argv=None):
         if use.get("eligible_ids_sha256", m.LOCK_IDS_SHA256) != m.LOCK_IDS_SHA256:
             raise SystemExit("REFUSED: this use was opened with other eligible cards than its lock has")
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, texts, _, _ = or_refuse(m.lay, Path(tmp).resolve() / "engine_r05", a.library.resolve())
+            L, texts, _, _ = or_refuse(laid, m, tmp)
             try:
                 if a.phase == "replay":
                     differs = [k for k, v in outcome(L, use["trail"]).items() if use.get(k) != v]

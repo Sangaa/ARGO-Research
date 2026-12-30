@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Let the engine door read a lock from one checked bundle file instead of a full Library clone with git",
+ "plan": "Take THOTH's three controls and add his fourth: a sound bundle of a real commit that is not a lock",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "What goes wrong when a verifier accepts a packed copy of its source: which refusals must be shown to fail for their own reason, beyond a tampered byte",
+  "relevant_if": "The card says a control that fails for another reason, or that content matching its name does not prove it is the right source",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "hash matches but wrong source identity",
+    "code": null,
+    "why": "The new danger is a perfectly sound bundle of a commit nobody chose",
+    "card": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+    "look": "PARTIAL",
+    "reason": "Useful for how I pick each mutation (the text must occur exactly once), but not about which bundle to refuse"
+   },
+   {
+    "route": "words",
+    "question": "negative control refused for another reason",
+    "code": null,
+    "why": "THOTH's three refusals all come from the byte check, so none shows the lock check works",
+    "card": "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+    "look": "RELEVANT",
+    "reason": "Three later checks can hide a missing lock check: each refusal needs its own input and its own reason, not only a refusal"
+   }
+  ]
+ },
+ "changed": "Each refusal in the probe is checked by its own reason, and each check is taken out alone. That showed the LOCKS check has a backup behind it (the eligible-ids hash), which a bare 'it was refused' would have hidden",
+ "without": "I would have added THOTH's fourth control and one mutation, and checked only that the exit code was not zero",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+ "ideas_not_eligible": [
+  "a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224",
+  "a-determinism-control-compares-whatever-the-tool-prints-20261224",
+  "an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221",
+  "equivalent-projection-is-not-consumed-byte-identity-20261215",
+  "rejection-control-must-isolate-cause-20261216",
+  "a-verdict-carries-the-conditions-that-produced-it-20261218",
+  "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218"
+ ],
+ "engine_changed": []
+}
