@@ -1,3 +1,4 @@
+subject sha256: e67173e31f5a8869cfc3dac2a39bc36da1d22bddc13120c9f17205102dceabf8
 subject contract: SCHEMA=ARGO-SESSION-CLAIM/V0 PHASES=['CHECKPOINT', 'CLOSE', 'ENTRY', 'HANDOFF']
 R1: expect presence=STALE_UNKNOWN collision=True | got presence=STALE_UNKNOWN collision=True | OK
 R2: expect presence=RECENT_SELF_REPORTED collision=True | got presence=RECENT_SELF_REPORTED collision=True | OK
@@ -6,4 +7,5 @@ C1: expect presence=RECENT_SELF_REPORTED collision=False | got presence=RECENT_S
 registry_evidence = SELF_REPORTED_NOT_PROVIDER_AUTHENTICATED
 unknown_sessions_may_exist = True
 write_authority = HOLD_RECHECK_LIVE_MAIN_AND_HANDOFF
-MISMATCH=2
+MISMATCH=2 arms=R3,C1
+SELFTEST: mismatching set is exactly R3,C1
