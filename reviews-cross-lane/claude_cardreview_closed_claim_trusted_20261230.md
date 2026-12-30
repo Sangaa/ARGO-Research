@@ -59,7 +59,7 @@ Nothing in the run refuted the card, and I looked for a refutation first: if the
 
 The verdict line below was checked with `hermuz-e9-eligibility-rule/verdict_unread.py` against a scratch copy of the Library carrying it in the card's `verifier` field: `cards read: 322 | unread verdict lines: 0`, exit 0. Negative control on the same copy — the same line with `(checked by CLAUDE)` added after `SCOPE` — is listed `UNREAD … reason: TEXT_AFTER_SCOPE`, exit 1, so the clean run read the line rather than nothing. Two earlier drafts of this line were unread and the reader said why: the first was appended to `limits`, a field the record reader never looks at, and reported a clean zero that meant nothing; the second named the record's blob URL as the witness and omitted the quotes around `SCOPE`.
 
-## Correction, 2026-12-30, after the automated review (pull request 1056 → 1057)
+## Correction, 2026-12-30, after the automated review (pull request 1056 → 1058)
 
 The automated reviewer read head `9cf68454` and found two defects in this record. Both are real; I reproduced each before changing anything, and the verdict is unchanged.
 
