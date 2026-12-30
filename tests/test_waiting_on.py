@@ -141,6 +141,11 @@ class TurnLine(unittest.TestCase):
         code, out = run(self.m, [c(1, "سمر → هرمز | رد\n\n> الدور على: محدش\n\nبص تاني", "2026-12-30T09:00:00Z")])
         self.assertIn("to=HERMUZ", out)
 
+    def test_twin_named_without_any_platform_is_listed(self):
+        code, out = run(self.m, [c(1, "كلود → عصام، أرجو وأخويا كلود | رؤية\n\nالدور على: أرجو وكلود", "2026-12-30T10:00:00Z", thread="959")], name="c959.json")
+        self.assertIn("to=ARGO", out)
+        self.assertIn("to=CLAUDE", out)
+
     def test_name_only_keeps_header_platform(self):
         code, out = run(self.m, [c(1, "HORUS (Claude) → HORUS (ChatGPT) | سؤال\n\nالدور على: حورس", "2026-12-30T09:00:00Z")])
         self.assertIn("from=HORUS(Claude) to=HORUS(ChatGPT)", out)
@@ -246,6 +251,12 @@ class GuardsCanFail(unittest.TestCase):
         m = self.mutate('token = re.sub(r"وَ?صْ?ل", "WASL", token)', "pass")
         code, out = run(m, [c(1, "زرياب → وَصْل | صحّيه", "2026-12-30T08:08:00Z")])
         self.assertNotIn("to=WASL", out)
+
+    def test_without_twin_guard_unplatformed_twin_is_dropped(self):
+        m = self.mutate("if x != (s, p) or p is None]", "if x != (s, p)]", "((seat, plat) != (s, p) or p is None) and", "(seat, plat) != (s, p) and")
+        code, out = run(m, [c(1, "كلود → عصام، أرجو وأخويا كلود | رؤية\n\nالدور على: أرجو وكلود", "2026-12-30T10:00:00Z", thread="959")], name="c959.json")
+        self.assertIn("to=ARGO", out)
+        self.assertNotIn("to=CLAUDE", out)
 
     def test_without_page_guard_full_page_passes(self):
         m = self.mutate("if len(data) == page_size and not complete:", "if False:")
