@@ -1,0 +1,23 @@
+H=3600_000
+def late(m,la,si,now):
+    f=max(la,si); return f>0 and now-f>2*m*60_000
+class S:
+    def __init__(s,guard=True): s.p={};s.g=guard
+    def en_get(s): return s.p.get('enabled',False)
+    def en_set(s,v,now):
+        if s.g and v==s.en_get(): return
+        s.p.update(enabled=v,changed=now,auto_since=now)
+    def clearLog(s): s.p.pop('alerts',None)
+    def clearAll(s): e=s.p.get('every_minutes',60); s.p.clear(); s.p['every_minutes']=e
+def run(variant):
+    s=S(guard=variant!='noguard_oldbutton'); t0=0
+    s.en_set(True,t0); s.p['last_auto']=t0+1*H; s.p['alerts']='x'; s.p['last_failed']=t0+2*H
+    now=t0+4*H+1  # 3h since last auto, every 60 min
+    b=late(60,s.p.get('last_auto',0),s.p.get('auto_since',0),now)
+    if variant=='new': s.clearLog()
+    elif variant=='mutant_clearAll': s.clearAll()
+    else: en=s.en_get(); s.clearAll(); s.en_set(en,now)
+    a=late(60,s.p.get('last_auto',0),s.p.get('auto_since',0),now)
+    a2=late(60,s.p.get('last_auto',0),s.p.get('auto_since',0),now+H)
+    print(f"{variant:22} before={b} after={a} after+1h={a2} last_failed_kept={'last_failed' in s.p} alerts_gone={'alerts' not in s.p} enabled={s.en_get()}")
+for v in ['new','old_button_with_guard','noguard_oldbutton','mutant_clearAll']: run(v)

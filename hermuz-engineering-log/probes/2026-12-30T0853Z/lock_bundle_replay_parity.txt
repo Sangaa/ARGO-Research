@@ -1,0 +1,10 @@
+ARGO-Research main 54d36a2 (after #1043 head 44e53111); Library full clone 0e9d657f; bundles made here with lock_bundle.py make
+lock.json.gz = 5cadf877 (current lock, 319 objects); old.json.gz = 33900b7e (an older lock); bad.json.gz = lock.json.gz with one card blob's first quote changed
+2026-12-30__maat-review-load-board-phone-line.json | --bundle lock.json.gz | exit=0 | SAME on 5cadf877
+2026-12-30__maat-review-load-board-phone-line.json | --library ARGO-Library | exit=0 | SAME on 5cadf877
+2026-12-30__maat-review-load-board-phone-line.json | --bundle old.json.gz | exit=1 | REFUSED (nothing was written): the engine cannot be laid here: ValueError: this bundle is for 33900b7ee4697089c49c636698bb26de26f0e7a3, and the lock asked for is 5cadf877eb0c864fae59510866a424d258cca3
+2026-12-30__maat-review-load-board-phone-line.json | --bundle bad.json.gz | exit=1 | REFUSED (nothing was written): the engine cannot be laid here: ValueError: object 311df1bc05a09cb79b27d83ee255c1575f4a46a9 does not hash to its name: the bundle was changed
+2026-12-30__claude-review-recogniser-exemption-card.json | --bundle lock.json.gz | exit=0 | SAME on 5cadf877
+2026-12-30__claude-review-recogniser-exemption-card.json | --library ARGO-Library | exit=0 | SAME on 5cadf877
+2026-12-30__claude-review-recogniser-exemption-card.json | --bundle old.json.gz | exit=1 | REFUSED (nothing was written): the engine cannot be laid here: ValueError: this bundle is for 33900b7ee4697089c49c636698bb26de26f0e7a3, and the lock asked for is 5cadf877eb0c864fae59510866a424d258cca3
+2026-12-30__claude-review-recogniser-exemption-card.json | --bundle bad.json.gz | exit=1 | REFUSED (nothing was written): the engine cannot be laid here: ValueError: object 311df1bc05a09cb79b27d83ee255c1575f4a46a9 does not hash to its name: the bundle was changed

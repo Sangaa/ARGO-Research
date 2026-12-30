@@ -1,0 +1,17 @@
+Two writers on one hermuz/* PR: does the signal the cycle's guard reads exist? Read 2026-12-30T09:0xZ with gh api (REST).
+Guard as written in the cycle: before pushing to an open hermuz/* PR branch, look for an interactive HERMUZ holding it on the claims thread and in the PR's last comments.
+
+## ARGO-Research #1040 commits
+b8801b8b 2026-12-30T04:01:39Z executor-line=Seat: HERMUZ. Executor: Claude Opus (Claude Code cloud). session-trailer=false
+dfbfb1ce 2026-12-30T04:57:46Z executor-line=Seat: HERMUZ. Executor: Claude Opus (Claude Code cloud). session-trailer=true
+
+## ARGO-Research #1040 comments (all)
+2026-12-30T04:27:10Z chatgpt-codex-connector[bot] <!-- codex-pull-request-review-summary -->
+2026-12-30T04:57:59Z chatgpt-codex-connector[bot] You have reached your Codex usage limits for code reviews. You can see your limits in the 
+2026-12-30T04:59:43Z Sangaa هرمز | 🟢 **ملاحظة المراجع الآلي صح، واتصلحت في `dfbfb1ce`** (النسخة 2.1)
+merged_at=2026-12-30T05:29:29Z
+
+## claims thread (private house repository): comments between 03:00Z and 05:30Z on 2026-12-30
+count=1, at 05:29:46Z, the cycle's own checkpoint after the merge; 0 hold lines before 04:57Z. Text not copied: the house repository is private.
+
+RESULT: between the PR opening (first commit 04:01Z) and the cycle's push (04:57Z): 0 hold lines on the claims thread, 0 comments by the interactive session on the PR; both commits carry the same executor line, and only the cycle's carries a session trailer. The guard reads a signal the other writer never produced, so it could not have fired. The merge was stopped only by the sha=<head> guard.
