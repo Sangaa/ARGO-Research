@@ -1,0 +1,32 @@
+python 3.13.18, Linux
+same C0 old arm, nothing changed                              validator exit 0, arm ok
+       arm: two completed runs leave no copy behind in their own TMPDIR (found 0: -)
+same C1 old arm, both runs never happen                       validator exit 0, arm ok
+       arm: two completed runs leave no copy behind in their own TMPDIR (found 0: -)
+same C2 repaired arm, nothing changed                         validator exit 0, arm ok
+       arm: two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 0: -)
+same C3 repaired arm, both runs never happen                  validator exit 2, arm UNVER
+       arm: two runs that did not complete (UNVERIFIED exit 2; UNVERIFIED exit 2) cannot establish "leaves no copy behind"
+same C4 the same, completion test made vacuous                validator exit 1, arm ok
+       arm: two runs that COMPLETED as constructed (UNVERIFIED exit 2; UNVERIFIED exit 2) leave no copy behind in their own TMPDIR (found 0: -)
+       red: a run that does NOT complete as constructed (DEFECT exit 1; DEFECT exit 1) is not scored as "leaves no copy behind" even though its TMPDIR is empty (found 0)
+same C5 completion test vacuous alone                         validator exit 1, arm ok
+       arm: two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 0: -)
+       red: a run that does NOT complete as constructed (DEFECT exit 1; DEFECT exit 1) is not scored as "leaves no copy behind" even though its TMPDIR is empty (found 0)
+same X1 old arm, the subject really leaves its copies         validator exit 1, arm FAIL
+       arm: two completed runs leave no copy behind in their own TMPDIR (found 2: tmp812p_e4m, tmpeagczzza)
+       red: two completed runs leave no copy behind in their own TMPDIR (found 2: tmp812p_e4m, tmpeagczzza)
+same X2 repaired arm, the subject really leaves its copies    validator exit 1, arm FAIL
+       arm: two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 2: tmp82zaxl_6, tmphpq2krde)
+       red: two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 2: tmp82zaxl_6, tmphpq2krde)
+       red: a run that does NOT complete as constructed (DEFECT exit 1; DEFECT exit 1) is not scored as "leaves no copy behind" even though its TMPDIR is empty (found 2)
+same X3 only the second run never happens                     validator exit 2, arm UNVER
+       arm: two runs that did not complete (CHECKED exit 0; UNVERIFIED exit 2) cannot establish "leaves no copy behind"
+same X4 runs complete, copies left in another directory       validator exit 1, arm ok
+       arm: two runs that COMPLETED as constructed (CHECKED exit 0; CHECKED exit 0) leave no copy behind in their own TMPDIR (found 0: -)
+       red: TMPDIR inside the subject is UNVERIFIED, not a recursive copy (got 2)
+       copies found in the other directory after the whole validator: 57
+same X5 the loop runs zero times                              validator exit 1, arm ok
+       arm: two runs that COMPLETED as constructed (no run at all) leave no copy behind in their own TMPDIR (found 0: -)
+       red: a run that does NOT complete as constructed (no run) is not scored as "leaves no copy behind" even though its TMPDIR is empty (found 0)
+RESULT=SAME (11 of 11)
