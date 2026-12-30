@@ -17,7 +17,7 @@ One entry per mirror, appended, never rewritten. Private-repository material (li
 
 **What appeared later.**
 - The builder recorded that neither suggested fix could be done inside the transaction: the matrix is frozen after its commit and the acceptance itself pins its fingerprint, so a Limits line or a renamed case would break the very fingerprint MAAT accepted. The limit was recorded in the PR thread and the integrator's handoff instead, and "a small separate transaction if anyone wants it" was offered. Nobody opened it.
-- Neither gate file has changed since the merge; the disagreement is still structurally there on live main (both diff commands read at main `b7802260`, 2026-12-30; the test that pins the refusal passes: 12 passed, 1 skipped). `MEASURED`
+- Neither gate file has changed since the merge; the disagreement is still structurally there on live main (both diff commands read on live main, 2026-12-30; the test that pins the refusal passes: 12 passed, 1 skipped). `MEASURED`
 - No report of the refusal biting a real write since 2026-12-27 (code search of the repository's PRs and issues for the refusal string since that date: 0 hits). `BOUNDED_PROXY`: search covers indexed text, not CI logs.
 
 **Outcome: `HELD`.** The acceptance was right in its scope. Two things narrow how it was worded:
