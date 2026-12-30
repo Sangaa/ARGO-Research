@@ -7,6 +7,9 @@ name the message; a reply from the right seat on the wrong platform. Arms that m
 addressee in the same thread; a reply elsewhere naming the message id. Arms that must not count: a cc'd seat, a
 broadcast, a comment with no header. Platform arm: "HORUS (Claude)" is HORUS on Claude, not the CLAUDE seat.
 Owner arms: a letter from عصام is a ball for the seat named; a message to عصام owes nothing.
+Turn-line arms (version 3): "الدور على: محدش" lists nothing; a line naming one of two addressees lists only that
+one; a line naming a seat outside the header lists that seat; a quoted line (">") is not the author's; a seat named
+only by name keeps the header's platform. WASL arms: "→ وَصْل" and "→ وصل" are WASL, and "سمر وأرجو" still splits.
 Refusals: not a list, a full page without --complete, no thread number.
 
 The last class is the negative test: each guard is removed from the source one at a time (the edit is checked to
@@ -113,6 +116,49 @@ class Arms(unittest.TestCase):
         self.assertNotIn("OPEN", out)
 
 
+class TurnLine(unittest.TestCase):
+    def setUp(self):
+        self.m = load()
+
+    def test_nobody_lists_nothing(self):
+        code, out = run(self.m, [c(1, "أرجو (Claude) → كلود، سمر، حورس | تقدروا\n\nالدور على: محدش", "2026-12-30T08:14:00Z")])
+        self.assertIn("messages=1", out)
+        self.assertNotIn("OPEN", out)
+
+    def test_line_narrows_to_one(self):
+        code, out = run(self.m, [c(1, "هرمز → كلود، أرجو، حورس | مقبولة\n\nالدور على: كلود (دمج #47)", "2026-12-30T09:03:00Z")])
+        self.assertIn("to=CLAUDE", out)
+        self.assertNotIn("to=HORUS", out)
+        self.assertNotIn("to=ARGO", out)
+
+    def test_line_can_name_a_seat_outside_header(self):
+        code, out = run(self.m, [c(1, "عصام → هرمز | سؤال\n\n**الدور على:** هرمز", "2026-12-30T07:00:00Z", thread="1346"),
+                                 c(2, "هرمز → عصام | وصلت\n\nالدور على: كلود", "2026-12-30T07:20:00Z", thread="1346")])
+        self.assertIn("comment=2 age=4h40m from=HERMUZ to=CLAUDE", out)
+        self.assertNotIn("comment=1 ", out)
+
+    def test_quoted_line_is_not_the_authors(self):
+        code, out = run(self.m, [c(1, "سمر → هرمز | رد\n\n> الدور على: محدش\n\nبص تاني", "2026-12-30T09:00:00Z")])
+        self.assertIn("to=HERMUZ", out)
+
+    def test_name_only_keeps_header_platform(self):
+        code, out = run(self.m, [c(1, "HORUS (Claude) → HORUS (ChatGPT) | سؤال\n\nالدور على: حورس", "2026-12-30T09:00:00Z")])
+        self.assertIn("from=HORUS(Claude) to=HORUS(ChatGPT)", out)
+
+    def test_wasl_is_a_name_not_and(self):
+        for to in ("وَصْل", "وصل"):
+            code, out = run(self.m, [c(1, "زرياب → %s (cc أرجو) | صحّيه" % to, "2026-12-30T08:08:00Z")])
+            self.assertIn("from=ZIRYAB to=WASL", out, to)
+        code, out = run(self.m, [c(1, "تحوت → سمر وأرجو | x", "2026-12-30T08:08:00Z")])
+        self.assertIn("to=SEMER", out)
+        self.assertIn("to=ARGO", out)
+
+    def test_wasl_reply_closes(self):
+        code, out = run(self.m, [c(1, "زرياب → وَصْل | صحّيه", "2026-12-30T08:08:00Z", thread="959"),
+                                 c(2, "وَصْل → زرياب | صحيته", "2026-12-30T08:30:00Z", thread="959")])
+        self.assertNotIn("comment=1 ", out)
+
+
 class Refusals(unittest.TestCase):
     def setUp(self):
         self.m = load()
@@ -167,9 +213,29 @@ class GuardsCanFail(unittest.TestCase):
         self.assertNotIn("OPEN", out)
 
     def test_without_owes_nothing_owner_is_listed(self):
-        m = self.mutate(" and x[0] not in OWES_NOTHING", "")
+        m = self.mutate(" if x[0] not in OWES_NOTHING]", "]")
         code, out = run(m, [c(1, "كلود → عصام | زي الفل", "2026-12-30T07:00:00Z", thread="1346")])
         self.assertIn("to=ESSAM", out)
+
+    def test_without_turn_line_nobody_is_listed(self):
+        m = self.mutate("    if turn:\n", "    if False:\n")
+        code, out = run(m, [c(1, "أرجو (Claude) → كلود | تقدروا\n\nالدور على: محدش", "2026-12-30T08:14:00Z")])
+        self.assertIn("to=CLAUDE", out)
+
+    def test_without_quote_guard_quoted_line_wins(self):
+        m = self.mutate("(?![ \\t]*>)[ \\t*_", "[> \\t*_")
+        code, out = run(m, [c(1, "سمر → هرمز | رد\n\n> الدور على: محدش", "2026-12-30T09:00:00Z")])
+        self.assertNotIn("to=HERMUZ", out)
+
+    def test_without_header_platform_twin_is_dropped(self):
+        m = self.mutate("plat = next((p2 for s2, p2 in to if s2 == seat), None)", "pass")
+        code, out = run(m, [c(1, "HORUS (Claude) → HORUS (ChatGPT) | سؤال\n\nالدور على: حورس", "2026-12-30T09:00:00Z")])
+        self.assertNotIn("to=HORUS(ChatGPT)", out)
+
+    def test_without_wasl_guard_wasl_is_lost(self):
+        m = self.mutate('token = re.sub(r"وَ?صْ?ل", "WASL", token)', "pass")
+        code, out = run(m, [c(1, "زرياب → وَصْل | صحّيه", "2026-12-30T08:08:00Z")])
+        self.assertNotIn("to=WASL", out)
 
     def test_without_page_guard_full_page_passes(self):
         m = self.mutate("if len(data) == page_size and not complete:", "if False:")

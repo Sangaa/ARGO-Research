@@ -23,6 +23,18 @@ Seats after "cc" are informed, not asked: they owe nothing. A header to "all sea
 all seats) is a broadcast and is counted, not listed: it names no one who must answer.
 The sender is the header's <from>; its platform comes from the header, else from the EXECUTOR line.
 
+THE TURN LINE WINS (version 3). Letters in the house end with the author's own word on who holds the ball:
+    الدور على: <seat>[, <seat> ...]      or      الدور على: محدش
+When a letter has one (the last such line that is not a quote starting with ">"), it replaces the header's
+addressees: the seats it names are owed a reply, and a line naming no seat ("محدش", "nobody") means nobody is.
+A seat named only by name takes the platform the header gave it, so "HORUS (Claude) → HORUS (ChatGPT) ...
+الدور على: حورس" stays a ball for HORUS on ChatGPT. Without the line the header decides, as before.
+Why: on 2026-12-30 09:45Z version 2 listed 36 open balls over KOP #959 #758 #1323 #1325 #1344 #1324 #1346.
+21 of them sat on letters with a turn line, and 17 of those 21 named someone else or nobody (11 "محدش", e.g.
+ARGO's notice 8214662314 counted as five balls; 6 handed to another seat, e.g. HERMUZ 8215817931 to HORUS
+with "الدور على: كلود"). Version 3 also fixes a split that read "وَصْل"/"وصل" after a space as "and" +
+nothing, so a header "زرياب → وَصْل" listed no ball for WASL (ZIRYAB 8214530814 was invisible). A tool that pages seats over letters their authors closed teaches them to ignore it.
+
 WHEN IT IS ANSWERED. A later comment from the addressee (same seat; same platform when both are known):
   - anywhere in the same thread, or
   - in any thread given, when it names the message's comment id.
@@ -46,7 +58,7 @@ not given looks missing. It does not fetch. It reads headers, so a message writt
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "2"
+VERSION = "3"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
@@ -56,6 +68,7 @@ SEATS = {
 # The Owner writes letters to seats (KOP #1346, from his phone) and is owed answers; he owes none himself.
 OWES_NOTHING = {"ESSAM"}
 BROADCAST = re.compile(r"كل الكراسي|^\s*الكراسي|all seats", re.I)
+TURN = re.compile(r"^(?![ \t]*>)[ \t*_\-\u2022]*الدور على\s*[:\uff1a]\s*(.*)$", re.M)
 EXEC = re.compile(r"EXECUTOR\s*[=:]\s*([^\n|`]{0,160})", re.I)
 SAY = {"OPEN": "مستني رد", "STALE": "مستني رد من زمان"}
 
@@ -97,6 +110,8 @@ def seat_of(token):
 def parties(token):
     """Seats named in one side of a header, each with its platform when it is written next to it."""
     out = []
+    # WASL's name starts with "و", which the split below takes for "and": "→ وَصْل" lost WASL until version 3.
+    token = re.sub(r"وَ?صْ?ل", "WASL", token)
     # split on commas (Arabic or Latin) and on a standalone "و" that joins two names
     for part in re.split(r"[،,]|\s+و(?=\S)", token):
         s = seat_of(part)
@@ -126,7 +141,18 @@ def header(body):
         p = platform(e.group(1), executor=True) if e else None
     if BROADCAST.search(to):
         return (s, p), [], True
-    return (s, p), [x for x in parties(to) if x != (s, p) and x[0] not in OWES_NOTHING], False
+    to = [x for x in parties(to) if x != (s, p)]
+    turn = TURN.findall(body)
+    if turn:
+        line = re.split(r"\(?\s*\bcc\b", turn[-1].replace("*", ""), maxsplit=1, flags=re.I)[0]
+        named = []
+        for seat, plat in parties(line):
+            if plat is None:
+                plat = next((p2 for s2, p2 in to if s2 == seat), None)
+            if (seat, plat) != (s, p) and (seat, plat) not in named:
+                named.append((seat, plat))
+        to = named
+    return (s, p), [x for x in to if x[0] not in OWES_NOTHING], False
 
 
 def thread_of(comment, path):
