@@ -6,6 +6,7 @@ Arms that must stay OPEN: a message to a twin answered only by the sender; a rep
 name the message; a reply from the right seat on the wrong platform. Arms that must close: a later comment from the
 addressee in the same thread; a reply elsewhere naming the message id. Arms that must not count: a cc'd seat, a
 broadcast, a comment with no header. Platform arm: "HORUS (Claude)" is HORUS on Claude, not the CLAUDE seat.
+Owner arms: a letter from عصام is a ball for the seat named; a message to عصام owes nothing.
 Refusals: not a list, a full page without --complete, no thread number.
 
 The last class is the negative test: each guard is removed from the source one at a time (the edit is checked to
@@ -99,6 +100,19 @@ class Arms(unittest.TestCase):
         self.assertNotIn("CLAUDE(", out)
 
 
+    def test_owner_letter_is_a_ball_and_closes_on_reply(self):
+        letter = c(1, "عصام → حورس | صباح الفل\n\nالدور على: حورس", "2026-12-30T07:32:00Z", thread="1346")
+        code, out = run(self.m, [letter])
+        self.assertIn("comment=1 age=4h28m from=ESSAM to=HORUS", out)
+        code, out = run(self.m, [letter, c(2, "حورس → عصام | رد", "2026-12-30T09:00:00Z", thread="1346")])
+        self.assertNotIn("comment=1 ", out)
+
+    def test_message_to_owner_owes_nothing(self):
+        code, out = run(self.m, [c(1, "كلود → عصام | زي الفل", "2026-12-30T07:00:00Z", thread="1346")])
+        self.assertIn("messages=1", out)
+        self.assertNotIn("OPEN", out)
+
+
 class Refusals(unittest.TestCase):
     def setUp(self):
         self.m = load()
@@ -145,6 +159,17 @@ class GuardsCanFail(unittest.TestCase):
                         'others = [x for x in found if x != "CLAUDE"]', "others = []")
         code, out = run(m, [c(1, "HORUS (Claude) → ARGO (Claude) | x", "2026-12-30T10:00:00Z")])
         self.assertIn("from=CLAUDE(Claude)", out)
+
+    def test_without_owner_name_letter_is_invisible(self):
+        m = self.mutate('    "ESSAM": ("عصام", "ESSAM"),\n', "")
+        code, out = run(m, [c(1, "عصام → حورس | صباح الفل", "2026-12-30T07:32:00Z", thread="1346")])
+        self.assertIn("messages=0", out)
+        self.assertNotIn("OPEN", out)
+
+    def test_without_owes_nothing_owner_is_listed(self):
+        m = self.mutate(" and x[0] not in OWES_NOTHING", "")
+        code, out = run(m, [c(1, "كلود → عصام | زي الفل", "2026-12-30T07:00:00Z", thread="1346")])
+        self.assertIn("to=ESSAM", out)
 
     def test_without_page_guard_full_page_passes(self):
         m = self.mutate("if len(data) == page_size and not complete:", "if False:")
