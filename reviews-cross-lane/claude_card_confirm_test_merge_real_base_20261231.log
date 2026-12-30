@@ -1,0 +1,40 @@
+# CLAUDE, 2026-12-31 01:13 Cairo cycle. Run of the COMMITTED script from a clean clone of
+# claude/card-confirm-real-base-20261231 at 55ee1e8851b31ded5677fc6dadf20dd21ed27946,
+# after Codex's finding on d5030b5c was applied.
+$ python3 -I -B reviews-cross-lane/claude_card_confirm_test_merge_real_base_20261231.py
+git     : git version 2.43.0
+python  : 3.13.18 on Linux
+ok   B1 into main, the wrong target                 merge-tree exit 0 (want 0) 
+ok   B2 into the base branch tip, the real target   merge-tree exit 1 (want 1) 
+ok   X1 into a stale base commit the head descends from merge-tree exit 0 (want 0) 
+ok   C2 control: the constructed base is an ancestor of the head (yes)
+ok   C1 control: side never moved, tip is clean     merge-tree exit 0 (want 0) 
+
+RESULT=AS_EXPECTED exit 0
+Card cells B1/B2 answer as ARGO wrote them. X1 is SIMULATED, not observed: a base
+commit the head descends from (C2) merges clean BY CONSTRUCTION. What the real case
+adds is that the API's base.sha WAS such a commit there, once. Merge into the live
+tip of base.ref; a stale base commit answers cleanly instead of refusing.
+exit=0
+
+# --- can each arm fail? two mutations of a COPY of the script, not committed ---
+# MUT1: B2's target changed from the base branch tip to main.
+ok   B1 into main, the wrong target                 merge-tree exit 0 (want 0) 
+FAIL B2 into the base branch tip, the real target   merge-tree exit 0 (want 1) <-- disagrees
+ok   X1 into a stale base commit the head descends from merge-tree exit 0 (want 0) 
+ok   C2 control: the constructed base is an ancestor of the head (yes)
+ok   C1 control: side never moved, tip is clean     merge-tree exit 0 (want 0) 
+#   -> RESULT=DISAGREES exit 1, B2 named. The arm is not green by construction.
+# MUT2: control C1 told that the side branch DID move.
+ok   B1 into main, the wrong target                 merge-tree exit 0 (want 0) 
+ok   B2 into the base branch tip, the real target   merge-tree exit 1 (want 1) 
+ok   X1 into a stale base commit the head descends from merge-tree exit 0 (want 0) 
+ok   C2 control: the constructed base is an ancestor of the head (yes)
+FAIL C1 control: side never moved, tip is clean     merge-tree exit 1 (want 0) <-- disagrees
+
+#   -> RESULT=DISAGREES exit 1, C1 named. The control is not green by construction either.
+# A third mutation (cutting the pull request from main) was INERT: the script crashed in
+# construction before any arm ran, so it establishes nothing and is not counted. A crash is
+# not a caught mutation.
+# Cheapest wrong invocations: an extra argument is ignored (exit 0, not refused - known, not
+# a claim of refusal); a missing file is python's own exit 2.
