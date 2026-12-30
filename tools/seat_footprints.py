@@ -3,7 +3,7 @@
 Says when each seat last left a signed footprint in the house's channels, and how (scheduled, interactive, ChatGPT).
 
 WHY. tools/cycle_pulse.py tells whether a scheduled cycle started and finished, but only for seats that write a
-pulse line on the pulse issue (KOP #1334). On 2026-12-30 two seats wrote one (ARGO, MAAT) and the seat that built
+pulse line on the house's pulse issue. On 2026-12-30 two seats wrote one (ARGO, MAAT) and the seat that built
 the reader (HERMUZ) did not. Seats on ChatGPT have no scheduled cycle at all. The Owner still asks "who is
 working, who went quiet?". Every seat already signs its records with `SEAT_ID=<NAME>` and an EXECUTOR, so the
 answer to "when did this seat last say something" is already on GitHub. This reads it; no seat has to change.
@@ -23,9 +23,11 @@ window. With --quiet-hours H, a seat whose newest footprint is older than H hour
 but never seen is NOT_SEEN. Nothing here says a seat is broken: silence can be a quiet cycle that writes nothing.
 A seat whose pulse line exists is better read with cycle_pulse.py; this is the fallback for the others.
 Every QUIET and NOT_SEEN line ends with `looked_in=` the channels actually read, and every seat line names where its
-newest footprint was (`where=`). "Quiet" means quiet in those channels, nothing more. (HORUS, KOP #959 8208958816:
-the first published reading called HORUS quiet for 16 h while HORUS was signing on its own sibling thread #758, which
-was not read. The code said it sees only what it is given; the line did not say what that was.)
+newest footprint was (`where=`). "Quiet" means quiet in those channels, nothing more. A file that holds no comment
+still counts as read, under its file name: an empty channel is not an unread one. (HORUS found the gap: the first
+published reading called HORUS quiet for 16 h while HORUS was signing on its own sibling thread, which was not read.
+The code said it sees only what it is given; the line did not say what that was. The empty-file case is the
+repository's automated reviewer's, on the pull request that added `looked_in=`.)
 
 WHAT IT REFUSES (exit 2): a file that is not a JSON list; a list of exactly --page-size entries (default 100) with
 no --complete flag, because a full page means the read may have been cut and a cut read cannot speak about
@@ -37,13 +39,15 @@ or NOT_SEEN. 2 refused.
 WHAT IT IS NOT. It does not authenticate anything: every seat posts as the same GitHub account, and SEAT_ID is
 self-claimed. It sees only the channels and window it is given. It does not fetch.
 
-    # the house channels, then each seat's sibling thread (where a seat talks with its twin on another platform):
-    for n in 959 931 919 1334 758 1323 1324 1325 1344; do gh api "repos/Sangaa/ARGO-KOP/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
+    # the house channels, then each seat's sibling thread (where a seat talks with its twin on another platform).
+    # The live list of channels is kept in the house's own private channel, not here (WASL: a public example
+    # does not need private identifiers). OWNER/REPO and the numbers below are placeholders:
+    for n in 101 102 103; do gh api "repos/OWNER/REPO/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
     python3 -I tools/seat_footprints.py c*.json --seats ARGO,SEMER,THOTH,HORUS,MAAT,HERMUZ,CLAUDE,WASL --quiet-hours 12
 """
 import argparse, datetime as dt, hashlib, json, re, sys
 
-VERSION = "2"
+VERSION = "2.1"
 ISSUE = re.compile(r"/repos/[^/]+/([^/]+)/issues/(\d+)$")
 SIG = re.compile(r"SEAT_ID\s*[=:]\s*`?([A-Za-z][A-Za-z0-9_]*)", re.I)
 EXEC = re.compile(r"EXECUTOR\s*[=:]\s*([^\n|`]{0,160})", re.I)
@@ -93,7 +97,8 @@ def channel(comment, path):
 
 
 def load(paths, page_size, complete):
-    out = []
+    """(comments, scope): scope is every channel read, a file with no comment named by its path."""
+    out, scope = [], set()
     for p in paths:
         try:
             with open(p, encoding="utf-8") as f:
@@ -104,8 +109,10 @@ def load(paths, page_size, complete):
             raise Refused("%s is not a JSON list of comments" % p)
         if len(data) == page_size and not complete:
             raise Refused("%s holds exactly %d comments: the read may be cut; page it or pass --complete" % (p, page_size))
-        out.extend(dict(x, _channel=channel(x, p)) if isinstance(x, dict) else x for x in data)
-    return out
+        rows = [dict(x, _channel=channel(x, p)) if isinstance(x, dict) else x for x in data]
+        scope |= {r["_channel"] for r in rows if isinstance(r, dict)} or {p}
+        out.extend(rows)
+    return out, scope
 
 
 def footprints(comments):
@@ -145,7 +152,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         now = when(a.now) if a.now else dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
-        comments = load(a.files, a.page_size, a.complete)
+        comments, scope = load(a.files, a.page_size, a.complete)
         seen, odd = footprints(comments)
         if not seen:
             raise Refused("no comment carries a SEAT_ID signature: nothing to say")
@@ -155,7 +162,7 @@ def main(argv=None):
     digest = hashlib.sha256(json.dumps(sorted((c.get("id"), c.get("created_at")) for c in comments)).encode()).hexdigest()
     print("RECEIPT tool=seat_footprints.py version=%s input_sha256=%s now=%s comments=%d signed=%d ambiguous=%d"
           % (VERSION, digest, now.strftime("%Y-%m-%dT%H:%M:%SZ"), len(comments), sum(r["count"] for r in seen.values()), len(odd)))
-    looked = ",".join(sorted({c.get("_channel") for c in comments if isinstance(c, dict) and c.get("_channel")}))
+    looked = ",".join(sorted(scope))
     print("CHANNELS %s" % looked)
     named = [s.strip().upper() for s in a.seats.split(",") if s.strip()]
     attention = []
