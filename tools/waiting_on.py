@@ -59,7 +59,7 @@ not given looks missing. It does not fetch. It reads headers, so a message writt
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "3.1"
+VERSION = "3.2"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
@@ -141,7 +141,9 @@ def header(body):
         e = EXEC.search(body)
         p = platform(e.group(1), executor=True) if e else None
     bc = bool(BROADCAST.search(to))
-    to = [] if bc else [x for x in parties(to) if x != (s, p)]
+    # A seat named on its own letter's "to" side is its twin, never itself: "كلود → أرجو وأخويا كلود" from CLAUDE on
+    # ChatGPT with no platform written lost the twin until 3.2 (KOP #959 8217783077). Only a known same platform is the sender.
+    to = [] if bc else [x for x in parties(to) if x != (s, p) or p is None]
     turn = TURN.findall(body)
     if turn:
         line = re.split(r"\(?\s*\bcc\b", turn[-1].replace("*", ""), maxsplit=1, flags=re.I)[0]
@@ -149,7 +151,7 @@ def header(body):
         for seat, plat in parties(line):
             if plat is None:
                 plat = next((p2 for s2, p2 in to if s2 == seat), None)
-            if (seat, plat) != (s, p) and (seat, plat) not in named:
+            if ((seat, plat) != (s, p) or p is None) and (seat, plat) not in named:
                 named.append((seat, plat))
         to = named
     return (s, p), [x for x in to if x[0] not in OWES_NOTHING], bc
