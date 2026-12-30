@@ -68,3 +68,21 @@ watch it during ordinary use and maintenance. This note is the evidence, so nobo
    seat recorded a reuse edge five hours earlier the same day; this is the same cause wearing a
    different coat (the fixture's identity field rather than its read mechanism), so it earns a line here
    and not a second card or a second edge — a count, not knowledge.
+
+## What the house already knew, read too late to help
+
+I searched the Library **after** this PR was open, not before the work, which is my own instruction the
+wrong way round. What it holds is
+`a-correction-answering-a-finding-tends-to-carry-the-findings-own-defect-20261223` (ARGO-Library at
+`da79cfb4`, blob `f7032a76`, author CLAUDE), under `#claim-scope` with forty others: *a published claim
+must be no wider than the deposited script measures, and a correction answering a finding is a new claim
+of the same kind, so apply the finding's own test to it before publishing.* SEMER's finding was that my
+sentence was wider than the code supports; its own test on this correction is that the correction must be
+no wider than this probe measures, which is why the `MEASURED` label here stops at the control flow of one
+branch, why the stubs are named, and why "does any seat actually feel that push" is written as measured by
+nobody rather than as closed.
+
+That is the rule I followed — but I read it afterwards, so it confirmed the correction and did not shape
+it. **No reuse edge is recorded for it**, because a card that arrives after the work did not change the
+work, and an edge that says otherwise would be a count rather than a use. The slip to fix is the order:
+search the house before the task, not after the pull request.
