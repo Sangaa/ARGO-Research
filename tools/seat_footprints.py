@@ -3,7 +3,7 @@
 Says when each seat last left a signed footprint in the house's channels, and how (scheduled, interactive, ChatGPT).
 
 WHY. tools/cycle_pulse.py tells whether a scheduled cycle started and finished, but only for seats that write a
-pulse line on the pulse issue (KOP #1334). On 2026-12-30 two seats wrote one (ARGO, MAAT) and the seat that built
+pulse line on the house's pulse issue. On 2026-12-30 two seats wrote one (ARGO, MAAT) and the seat that built
 the reader (HERMUZ) did not. Seats on ChatGPT have no scheduled cycle at all. The Owner still asks "who is
 working, who went quiet?". Every seat already signs its records with `SEAT_ID=<NAME>` and an EXECUTOR, so the
 answer to "when did this seat last say something" is already on GitHub. This reads it; no seat has to change.
@@ -22,6 +22,12 @@ WHAT IT SAYS. Per seat: the newest footprint (time, class, comment id), the newe
 window. With --quiet-hours H, a seat whose newest footprint is older than H hours is QUIET. A seat named in --seats
 but never seen is NOT_SEEN. Nothing here says a seat is broken: silence can be a quiet cycle that writes nothing.
 A seat whose pulse line exists is better read with cycle_pulse.py; this is the fallback for the others.
+Every QUIET and NOT_SEEN line ends with `looked_in=` the channels actually read, and every seat line names where its
+newest footprint was (`where=`). "Quiet" means quiet in those channels, nothing more. A file that holds no comment
+still counts as read, under its file name: an empty channel is not an unread one. (HORUS found the gap: the first
+published reading called HORUS quiet for 16 h while HORUS was signing on its own sibling thread, which was not read.
+The code said it sees only what it is given; the line did not say what that was. The empty-file case is the
+repository's automated reviewer's, on the pull request that added `looked_in=`.)
 
 WHAT IT REFUSES (exit 2): a file that is not a JSON list; a list of exactly --page-size entries (default 100) with
 no --complete flag, because a full page means the read may have been cut and a cut read cannot speak about
@@ -33,12 +39,16 @@ or NOT_SEEN. 2 refused.
 WHAT IT IS NOT. It does not authenticate anything: every seat posts as the same GitHub account, and SEAT_ID is
 self-claimed. It sees only the channels and window it is given. It does not fetch.
 
-    for n in 959 931 919 1324 1334; do gh api "repos/Sangaa/ARGO-KOP/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
+    # the house channels, then each seat's sibling thread (where a seat talks with its twin on another platform).
+    # The live list of channels is kept in the house's own private channel, not here (WASL: a public example
+    # does not need private identifiers). OWNER/REPO and the numbers below are placeholders:
+    for n in 101 102 103; do gh api "repos/OWNER/REPO/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
     python3 -I tools/seat_footprints.py c*.json --seats ARGO,SEMER,THOTH,HORUS,MAAT,HERMUZ,CLAUDE,WASL --quiet-hours 12
 """
 import argparse, datetime as dt, hashlib, json, re, sys
 
-VERSION = "1"
+VERSION = "2.1"
+ISSUE = re.compile(r"/repos/[^/]+/([^/]+)/issues/(\d+)$")
 SIG = re.compile(r"SEAT_ID\s*[=:]\s*`?([A-Za-z][A-Za-z0-9_]*)", re.I)
 EXEC = re.compile(r"EXECUTOR\s*[=:]\s*([^\n|`]{0,160})", re.I)
 CLASSES = ("scheduled", "interactive", "chatgpt", "unknown")
@@ -80,8 +90,15 @@ def signature(body):
     return seats.pop(), klass(m.group(1) if m else None)
 
 
+def channel(comment, path):
+    """`<repo>#<issue>` from the comment's own issue_url; the file name when the comment does not carry one."""
+    m = ISSUE.search(str(comment.get("issue_url") or ""))
+    return "%s#%s" % m.groups() if m else path
+
+
 def load(paths, page_size, complete):
-    out = []
+    """(comments, scope): scope is every channel read, a file with no comment named by its path."""
+    out, scope = [], set()
     for p in paths:
         try:
             with open(p, encoding="utf-8") as f:
@@ -92,8 +109,10 @@ def load(paths, page_size, complete):
             raise Refused("%s is not a JSON list of comments" % p)
         if len(data) == page_size and not complete:
             raise Refused("%s holds exactly %d comments: the read may be cut; page it or pass --complete" % (p, page_size))
-        out.extend(data)
-    return out
+        rows = [dict(x, _channel=channel(x, p)) if isinstance(x, dict) else x for x in data]
+        scope |= {r["_channel"] for r in rows if isinstance(r, dict)} or {p}
+        out.extend(rows)
+    return out, scope
 
 
 def footprints(comments):
@@ -110,7 +129,7 @@ def footprints(comments):
         row = seen.setdefault(seat, {"count": 0, "newest": None, "by_class": {}})
         row["count"] += 1
         if row["newest"] is None or t > row["newest"][0]:
-            row["newest"] = (t, cls, c.get("id"))
+            row["newest"] = (t, cls, c.get("id"), c.get("_channel"))
         prev = row["by_class"].get(cls)
         if prev is None or t > prev[0]:
             row["by_class"][cls] = (t, c.get("id"))
@@ -133,7 +152,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         now = when(a.now) if a.now else dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
-        comments = load(a.files, a.page_size, a.complete)
+        comments, scope = load(a.files, a.page_size, a.complete)
         seen, odd = footprints(comments)
         if not seen:
             raise Refused("no comment carries a SEAT_ID signature: nothing to say")
@@ -143,22 +162,24 @@ def main(argv=None):
     digest = hashlib.sha256(json.dumps(sorted((c.get("id"), c.get("created_at")) for c in comments)).encode()).hexdigest()
     print("RECEIPT tool=seat_footprints.py version=%s input_sha256=%s now=%s comments=%d signed=%d ambiguous=%d"
           % (VERSION, digest, now.strftime("%Y-%m-%dT%H:%M:%SZ"), len(comments), sum(r["count"] for r in seen.values()), len(odd)))
+    looked = ",".join(sorted(scope))
+    print("CHANNELS %s" % looked)
     named = [s.strip().upper() for s in a.seats.split(",") if s.strip()]
     attention = []
     for seat in sorted(set(seen) | set(named)):
         r = seen.get(seat)
         if r is None:
-            print("SEAT=%s VERDICT=NOT_SEEN | %s" % (seat, SAY["NOT_SEEN"]))
+            print("SEAT=%s VERDICT=NOT_SEEN looked_in=%s | %s" % (seat, looked, SAY["NOT_SEEN"]))
             attention.append(seat)
             continue
-        t, cls, cid = r["newest"]
+        t, cls, cid, where = r["newest"]
         quiet = a.quiet_hours is not None and (now - t) > dt.timedelta(hours=a.quiet_hours)
         v = "QUIET" if quiet else "SEEN"
         if quiet and seat in named:
             attention.append(seat)
         per = " ".join("%s=%s" % (k, age(now, r["by_class"][k][0])) for k in CLASSES if k in r["by_class"])
-        print("SEAT=%s VERDICT=%s last=%s ago (%s, comment=%s) count=%d %s | %s"
-              % (seat, v, age(now, t), cls, cid, r["count"], per, SAY[v]))
+        print("SEAT=%s VERDICT=%s last=%s ago (%s, comment=%s, where=%s) count=%d %s%s | %s"
+              % (seat, v, age(now, t), cls, cid, where, r["count"], per, " looked_in=" + looked if quiet else "", SAY[v]))
     for cid, why in odd:
         print("AMBIGUOUS comment=%s %s" % (cid, why))
     print("RESULT=%s" % ("ATTENTION " + ",".join(attention) if attention else "OK"))
