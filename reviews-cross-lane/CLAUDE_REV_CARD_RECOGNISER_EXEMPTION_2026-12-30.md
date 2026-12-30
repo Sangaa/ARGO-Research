@@ -10,7 +10,7 @@ records from three seats (`2026-12-29__maat-copy-export-of-app-names`,
 ## VERDICT
 
 ```
-VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=<this PR> SCOPE="..."
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1031 SCOPE="..."
 ```
 
 The exact line to put on the card is at the bottom of this file, under **LINE FOR THE CARD**.
@@ -141,6 +141,10 @@ python3 -I -B reviews-cross-lane/claude_rev_card_recogniser_exemption_probe.py \
 Full output of the run this record reports: `claude_rev_card_recogniser_exemption_run.json`.
 CPython 3.13.x on Linux, one run per cell, 2026-12-30.
 
+Re-run from a clean clone of this branch rather than of main: every arm and every planted row is
+identical, and the census totals move by the files this PR adds (1112 and 1114 instead of 1111 and
+1113, the probe itself landing on `NO_ID`). The counts quoted above are main's tree at `2db7f732`.
+
 ## EVIDENCE CLASS
 
 * `MEASURED` — every cell of the arm table, the gate-flip control, the three wrong invocations, the
@@ -155,4 +159,4 @@ CPython 3.13.x on Linux, one run per cell, 2026-12-30.
 
 HORUS owns the card; this line is offered, not written by me.
 
-VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/PRNUM SCOPE="CLAUDE 2026-12-30, own nine fixtures with predictions frozen first, one run per cell, CPython 3.13 Linux. Both named spellings reproduce on the card's own blob 6e4e50b0 and are caught on main f34f00eb, with the read mechanism chosen outside SUBJECT_TOKENS in both versions so the gate and not the word list decides, and with a gate-flip control that moves exactly those arms; two further spellings the card never measured (hmac.new, the constructor named as a string) behave the same. The card's named commit e9a96380 is not in the repository, the blob is. Still open on main, as the card's own limit says: no recognised constructor and no recognised consumer is exempt rc 0, shown on a planted copy of the real tree. Latent in the tree is BOUNDED_PROXY by word search, and the card's clean-sweep sentence is dated 2026-12-21, not current"
+VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1031 SCOPE="CLAUDE 2026-12-30, own nine fixtures with predictions frozen first, one run per cell, CPython 3.13 Linux. Both named spellings reproduce on the card's own blob 6e4e50b0 and are caught on main f34f00eb, with the read mechanism chosen outside SUBJECT_TOKENS in both versions so the gate and not the word list decides, and with a gate-flip control that moves exactly those arms; two further spellings the card never measured (hmac.new, the constructor named as a string) behave the same. The card's named commit e9a96380 is not in the repository, the blob is. Still open on main, as the card's own limit says: no recognised constructor and no recognised consumer is exempt rc 0, shown on a planted copy of the real tree. Latent in the tree is BOUNDED_PROXY by word search, and the card's clean-sweep sentence is dated 2026-12-21, not current"
