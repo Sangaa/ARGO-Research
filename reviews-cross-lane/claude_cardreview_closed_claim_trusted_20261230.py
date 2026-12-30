@@ -15,9 +15,17 @@ Arms, with the expected value written here before the run:
   R3 the same session wrote ENTRY then CLOSE on that path        -> CLOSED_SELF_REPORTED + NO collision
   C1 control: R3's second record is CHECKPOINT, not CLOSE        -> collision returns
 C1 is what separates "the CLOSE caused the exclusion" from "my fixture never reached the check".
---selftest flips R3 and C1 and requires both to be reported MISMATCH.
+--selftest flips R3 and C1 and requires the mismatching set to be exactly {R3, C1}: a count of two
+would also be reached by a scanner that leaves R1 and R2 mismatching instead, which proves nothing
+about the arms the control is for (automated review on pull request 1056, 2026-12-30).
+
+The subject is bound by the sha256 of the file passed to --tool, printed on the first line. A digest
+of a private file names nothing about where it lives and can only be matched by a reader who already
+holds it; without it a reader cannot tell whether they ran the code this record measured
+(automated review on pull request 1056; AGENTS.md section 3 D wants a source SHA beside a measured
+claim). Pass --expect-digest to make a different revision exit 2 instead of reporting a result.
 """
-import argparse, importlib.util, json, shutil, subprocess, sys, tempfile
+import argparse, hashlib, importlib.util, json, shutil, subprocess, sys, tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -80,12 +88,18 @@ def collided(out, seat):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--tool", help="path to the house's session-claim scanner (private repository)")
-    a.add_argument("--selftest", action="store_true", help="flip R3 and C1; both must be reported MISMATCH")
+    a.add_argument("--selftest", action="store_true", help="flip R3 and C1; the mismatching set must be exactly those two")
+    a.add_argument("--expect-digest", help="refuse any subject whose sha256 is not this")
     a = a.parse_args()
     if not a.tool or not Path(a.tool).is_file():
         print("UNVERIFIED: no subject. Pass --tool <the house's session-claim scanner>. Nothing was scanned.")
         sys.exit(2)
+    digest = hashlib.sha256(Path(a.tool).read_bytes()).hexdigest()
+    if a.expect_digest and digest != a.expect_digest:
+        print(f"UNVERIFIED: subject sha256 {digest} is not the revision this record measured. Nothing was scanned.")
+        sys.exit(2)
     m = load(a.tool)
+    print(f"subject sha256: {digest}")
     print(f"subject contract: SCHEMA={getattr(m, 'SCHEMA', '?')} PHASES={sorted(getattr(m, 'PHASES', []))}")
     closed, control = run(a.tool, m, "CLOSE"), run(a.tool, m, "CHECKPOINT")
     expect = {"R1": ("STALE_UNKNOWN", True), "R2": ("RECENT_SELF_REPORTED", True),
@@ -97,13 +111,20 @@ if __name__ == "__main__":
            "R2": (presence(closed, "THOTH"), collided(closed, "THOTH")),
            "R3": (presence(closed, "MAAT"), collided(closed, "MAAT")),
            "C1": (presence(control, "MAAT"), collided(control, "MAAT"))}
-    bad = 0
+    missed = []
     for k in ("R1", "R2", "R3", "C1"):
         ok = got[k] == expect[k]
-        bad += 0 if ok else 1
+        if not ok:
+            missed.append(k)
         print(f"{k}: expect presence={expect[k][0]} collision={expect[k][1]} | got presence={got[k][0]} collision={got[k][1]} | {'OK' if ok else 'MISMATCH'}")
+    bad = len(missed)
     print("registry_evidence =", closed.get("registry_evidence"))
     print("unknown_sessions_may_exist =", closed.get("unknown_sessions_may_exist"))
     print("write_authority =", closed.get("write_authority"))
-    print(f"MISMATCH={bad}")
-    sys.exit(1 if (bad and not a.selftest) or (a.selftest and bad != 2) else 0)
+    print(f"MISMATCH={bad} arms={','.join(missed) or '-'}")
+    if a.selftest:
+        # the set, not the count: two mismatches from R1 and R2 would say nothing about R3 and C1
+        ok = set(missed) == {"R3", "C1"}
+        print(f"SELFTEST: mismatching set {'is' if ok else 'is NOT'} exactly R3,C1")
+        sys.exit(0 if ok else 1)
+    sys.exit(1 if bad else 0)
