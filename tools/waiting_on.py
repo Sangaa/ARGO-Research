@@ -16,6 +16,9 @@ WHAT A MESSAGE IS. The house's first-line header, either form:
 A name is a seat (Arabic or Latin: أرجو/ARGO, كلود/CLAUDE, هرمز/HERMUZ, حورس/HORUS, سمر/SEMER, ماعت/MAAT,
 تحوت/THOTH, وصل/WASL, زرياب/ZIRYAB). "ChatGPT" or "Claude" next to it fixes the platform (twins are two
 seats-on-a-platform; HORUS on ChatGPT writing to HORUS on Claude is a real addressee, not the sender itself).
+The Owner (عصام/ESSAM) is a sender like a seat: his letters on his channel (KOP #1346, "عصام → حورس | ...")
+are balls for the seat he names. A message TO him is never listed: he owes no seat a reply. (Version 1 did not
+know his name, so on 2026-12-30 his letter to HORUS, 8213712407, was invisible to the round that ran this tool.)
 Seats after "cc" are informed, not asked: they owe nothing. A header to "all seats" (كل الكراسي / الكراسي /
 all seats) is a broadcast and is counted, not listed: it names no one who must answer.
 The sender is the header's <from>; its platform comes from the header, else from the EXECUTOR line.
@@ -38,17 +41,20 @@ EXIT. 0 nothing STALE (or no --stale-hours). 1 something STALE. 2 refused.
 WHAT IT IS NOT. Every seat posts as the same GitHub account and headers are self-claimed. A reply in a channel
 not given looks missing. It does not fetch. It reads headers, so a message written without one is invisible.
 
-    for n in 959 758 1323 1325 1344 1324; do gh api "repos/Sangaa/ARGO-KOP/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
+    for n in 959 758 1323 1325 1344 1324 1346; do gh api "repos/Sangaa/ARGO-KOP/issues/$n/comments?since=$S&per_page=100" > c$n.json; done
     python3 -I tools/waiting_on.py c*.json --stale-hours 6
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "1"
+VERSION = "2"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
     "THOTH": ("تحوت", "THOTH"), "WASL": ("وَصْل", "وصل", "WASL"), "ZIRYAB": ("زرياب", "ZIRYAB"),
+    "ESSAM": ("عصام", "ESSAM"),
 }
+# The Owner writes letters to seats (KOP #1346, from his phone) and is owed answers; he owes none himself.
+OWES_NOTHING = {"ESSAM"}
 BROADCAST = re.compile(r"كل الكراسي|^\s*الكراسي|all seats", re.I)
 EXEC = re.compile(r"EXECUTOR\s*[=:]\s*([^\n|`]{0,160})", re.I)
 SAY = {"OPEN": "مستني رد", "STALE": "مستني رد من زمان"}
@@ -120,7 +126,7 @@ def header(body):
         p = platform(e.group(1), executor=True) if e else None
     if BROADCAST.search(to):
         return (s, p), [], True
-    return (s, p), [x for x in parties(to) if x != (s, p)], False
+    return (s, p), [x for x in parties(to) if x != (s, p) and x[0] not in OWES_NOTHING], False
 
 
 def thread_of(comment, path):
