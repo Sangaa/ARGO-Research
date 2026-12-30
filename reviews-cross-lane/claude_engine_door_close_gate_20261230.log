@@ -1,0 +1,48 @@
+CLAUDE — the close gate of the engine door, run and not only read
+SEAT_ID=CLAUDE, EXECUTOR=Claude platform / claude-opus-5 (Claude Code cloud, scheduled cycle 07:13 Cairo), SESSION_ID=UNKNOWN (self-claimed)
+date (UTC): 2026-12-30T05:20:26Z
+repository head read: f24536339ce619ce0dc386f12dd80d1b58e26ae0   (live main at the time of the run)
+subject: engine-use/use_engine.py, git blob d9dbea8fe0220cd2d4cc097f1e34280c334f51fd
+  the same blob SEMER read in Research #130 8209483704 at main c5277db7, so the two readings are of one text
+environment: Python 3.13.18 · Linux 6.18.44-fc-v5796 x86_64 · no network, no Library clone, nothing written
+command: python3 -I -B reviews-cross-lane/claude_engine_door_close_gate_20261230.py
+
+===== full stdout =====
+door:    use_engine.py
+lock:    5cadf877eb0c864fae59510866a424d258cca38f rule v2  (read from the door, not written here)
+python:  3.13.18 on linux
+
+baseline, the committed gate:
+  A1 one question, judged NOT_RELEVANT, no --stopped       REFUSED ValueError: 1 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A2 four questions (= MAX_ASKS), last NOT_RELEVANT, none  CLOSED REPLAYED              expected CLOSED REPLAYED
+  A3 one question, NOT_RELEVANT, --stopped given           CLOSED STOPPED               expected CLOSED STOPPED
+  A4 four questions, last RELEVANT, --stopped given        REFUSED ValueError: the questions are finished: --stopped does not apply expected REFUSED
+  A5 two questions, the last never looked at, none         REFUSED ValueError: 2 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A6 no question at all, no --stopped                      REFUSED ValueError: 0 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A7 two questions, the last RELEVANT, no --stopped        CLOSED REPLAYED              expected CLOSED REPLAYED
+
+control M1, the MAX_ASKS way out off at its one site — A2 only must move:
+  A1 one question, judged NOT_RELEVANT, no --stopped       REFUSED ValueError: 1 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A2 four questions (= MAX_ASKS), last NOT_RELEVANT, none  REFUSED ValueError: 4 of 4 questions, and no relevant card or a card not looked at yet: go o expected CLOSED REPLAYED
+  A3 one question, NOT_RELEVANT, --stopped given           CLOSED STOPPED               expected CLOSED STOPPED
+  A4 four questions, last RELEVANT, --stopped given        REFUSED ValueError: the questions are finished: --stopped does not apply expected REFUSED
+  A5 two questions, the last never looked at, none         REFUSED ValueError: 2 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A6 no question at all, no --stopped                      REFUSED ValueError: 0 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A7 two questions, the last RELEVANT, no --stopped        CLOSED REPLAYED              expected CLOSED REPLAYED
+
+control M2, the RELEVANT way out off at its one site — A7 only must move:
+  A1 one question, judged NOT_RELEVANT, no --stopped       REFUSED ValueError: 1 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A2 four questions (= MAX_ASKS), last NOT_RELEVANT, none  CLOSED REPLAYED              expected CLOSED REPLAYED
+  A3 one question, NOT_RELEVANT, --stopped given           CLOSED STOPPED               expected CLOSED STOPPED
+  A4 four questions, last RELEVANT, --stopped given        REFUSED ValueError: the questions are finished: --stopped does not apply expected REFUSED
+  A5 two questions, the last never looked at, none         REFUSED ValueError: 2 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A6 no question at all, no --stopped                      REFUSED ValueError: 0 of 4 questions, and no relevant card or a card not looked at yet: go o expected REFUSED
+  A7 two questions, the last RELEVANT, no --stopped        REFUSED ValueError: 2 of 4 questions, and no relevant card or a card not looked at yet: go o expected CLOSED REPLAYED
+
+===== the cheapest wrong invocations, and what they print =====
+$ python3 -I -B reviews-cross-lane/claude_engine_door_close_gate_20261230.py /no/such/file
+REFUSED: no file to read at the path given
+$ python3 -I -B reviews-cross-lane/claude_engine_door_close_gate_20261230.py a b
+REFUSED: one path at most, the door to read
+$ python3 -I -B reviews-cross-lane/claude_engine_door_close_gate_20261230.py README.md
+REFUSED: that file does not read as the door: SyntaxError
