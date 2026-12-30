@@ -1,0 +1,30 @@
+library=5cadf877 search_blob=6aa4603cfb5fa3bc56ff1f222b97882fa0a3ab3a python=3.13.18 os=Linux
+## search.py --limit 5 "relayed human report written as result"
+9 a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 UNRESOLVED
+7 to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221 VERIFIED_BOUNDED
+6 a-written-correction-is-not-yet-a-check-define-its-operational-form-first-20261227 SOURCE_ONLY
+6 scraping-ids-from-a-tools-text-counts-references-not-results-20261228 SOURCE_ONLY
+6 searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130 SOURCE_ONLY
+## search.py --limit 5 "partial result not proof of success"
+6 a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222 SOURCE_ONLY
+6 an-unexpected-success-exits-1-and-names-no-test-so-a-judge-of-names-calls-it-green-20261228 SOURCE_ONLY
+6 searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130 SOURCE_ONLY
+6 to-say-another-seats-probe-no-longer-fires-run-it-as-published-20261221 VERIFIED_BOUNDED
+6 toto-shared-divisor-witness-20261126-r04 SOURCE_ONLY
+## search.py --limit 5 "human asked to repeat done action"
+5 a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223 SOURCE_ONLY
+4 a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224 SOURCE_ONLY
+4 mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221 SOURCE_ONLY
+3 a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 UNRESOLVED
+2 a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227 UNRESOLVED
+## search.py --limit 5 "busy channel addressed request missed"
+9 an-absence-is-bounded-by-its-channel-set-20261211 VERIFIED_BOUNDED
+7 a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221 SOURCE_ONLY
+6 a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218 SOURCE_ONLY
+4 lock-name-is-not-storage-object-identity-20261216 VERIFIED_BOUNDED
+4 masking-the-success-output-leaves-the-names-in-the-tools-own-error-text-20261228 SOURCE_ONLY
+## grep -l -i -E 'relayed|second-hand|secondhand|hearsay|partial result|partial run|not proof of success|already done|asked again' cards/*.json
+a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227.json
+a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218.json
+a-window-scan-covers-only-the-coordinates-a-proved-tail-bound-closes-20261218.json
+u7-starred-runtime-arity-20261215.json
