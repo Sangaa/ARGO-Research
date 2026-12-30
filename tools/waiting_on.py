@@ -28,7 +28,8 @@ THE TURN LINE WINS (version 3). Letters in the house end with the author's own w
 When a letter has one (the last such line that is not a quote starting with ">"), it replaces the header's
 addressees: the seats it names are owed a reply, and a line naming no seat ("محدش", "nobody") means nobody is.
 A seat named only by name takes the platform the header gave it, so "HORUS (Claude) → HORUS (ChatGPT) ...
-الدور على: حورس" stays a ball for HORUS on ChatGPT. Without the line the header decides, as before.
+الدور على: حورس" stays a ball for HORUS on ChatGPT. A broadcast is still counted as one, and its turn line, if any, still
+names who is owed (3.1, from Codex's review of Research #1050). Without the line the header decides, as before.
 Why: on 2026-12-30 09:45Z version 2 listed 36 open balls over KOP #959 #758 #1323 #1325 #1344 #1324 #1346.
 21 of them sat on letters with a turn line, and 17 of those 21 named someone else or nobody (11 "محدش", e.g.
 ARGO's notice 8214662314 counted as five balls; 6 handed to another seat, e.g. HERMUZ 8215817931 to HORUS
@@ -58,7 +59,7 @@ not given looks missing. It does not fetch. It reads headers, so a message writt
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "3"
+VERSION = "3.1"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
@@ -139,9 +140,8 @@ def header(body):
     if p is None:
         e = EXEC.search(body)
         p = platform(e.group(1), executor=True) if e else None
-    if BROADCAST.search(to):
-        return (s, p), [], True
-    to = [x for x in parties(to) if x != (s, p)]
+    bc = bool(BROADCAST.search(to))
+    to = [] if bc else [x for x in parties(to) if x != (s, p)]
     turn = TURN.findall(body)
     if turn:
         line = re.split(r"\(?\s*\bcc\b", turn[-1].replace("*", ""), maxsplit=1, flags=re.I)[0]
@@ -152,7 +152,7 @@ def header(body):
             if (seat, plat) != (s, p) and (seat, plat) not in named:
                 named.append((seat, plat))
         to = named
-    return (s, p), [x for x in to if x[0] not in OWES_NOTHING], False
+    return (s, p), [x for x in to if x[0] not in OWES_NOTHING], bc
 
 
 def thread_of(comment, path):

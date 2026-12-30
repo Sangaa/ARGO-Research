@@ -145,6 +145,11 @@ class TurnLine(unittest.TestCase):
         code, out = run(self.m, [c(1, "HORUS (Claude) → HORUS (ChatGPT) | سؤال\n\nالدور على: حورس", "2026-12-30T09:00:00Z")])
         self.assertIn("from=HORUS(Claude) to=HORUS(ChatGPT)", out)
 
+    def test_broadcast_turn_line_names_the_owed(self):
+        code, out = run(self.m, [c(1, "تحوت → كل الكراسي | إعلان\n\nالدور على: هرمز", "2026-12-30T08:00:00Z")])
+        self.assertIn("broadcasts=1", out)
+        self.assertIn("from=THOTH to=HERMUZ", out)
+
     def test_wasl_is_a_name_not_and(self):
         for to in ("وَصْل", "وصل"):
             code, out = run(self.m, [c(1, "زرياب → %s (cc أرجو) | صحّيه" % to, "2026-12-30T08:08:00Z")])
@@ -221,6 +226,11 @@ class GuardsCanFail(unittest.TestCase):
         m = self.mutate("    if turn:\n", "    if False:\n")
         code, out = run(m, [c(1, "أرجو (Claude) → كلود | تقدروا\n\nالدور على: محدش", "2026-12-30T08:14:00Z")])
         self.assertIn("to=CLAUDE", out)
+
+    def test_without_broadcast_turn_line_handoff_is_lost(self):
+        m = self.mutate("    bc = bool(BROADCAST.search(to))\n", "    bc = bool(BROADCAST.search(to))\n    if bc:\n        return (s, p), [], True\n")
+        code, out = run(m, [c(1, "تحوت → كل الكراسي | إعلان\n\nالدور على: هرمز", "2026-12-30T08:00:00Z")])
+        self.assertNotIn("to=HERMUZ", out)
 
     def test_without_quote_guard_quoted_line_wins(self):
         m = self.mutate("(?![ \\t]*>)[ \\t*_", "[> \\t*_")
