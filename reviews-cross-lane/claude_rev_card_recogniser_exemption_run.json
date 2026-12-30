@@ -1,0 +1,276 @@
+{
+ "arms": {
+  "A1": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A1/fixture_A1.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "file_digest: a constructor the recogniser does not know"
+  },
+  "A1x": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A1x/fixture_A1x.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "why": "inert first draft of A1: its own read token is recognised"
+  },
+  "A2": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A2/fixture_A2.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "an alias of a known constructor"
+  },
+  "A3": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A3/fixture_A3.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "hmac.new, a keyed digest outside hashlib"
+  },
+  "A4": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A4/fixture_A4.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "the constructor named as a string"
+  },
+  "A5": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/A5/fixture_A5.py",
+   "new": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "the card's own stated limit: no recognised constructor AND no recognised consumer"
+  },
+  "C1": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/C1/fixture_C1.py",
+   "new": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_DIGEST_UNCOMPARED",
+    "rc": 1,
+    "result": "RESULT=DIGEST_UNCOMPARED",
+    "stderr_head": []
+   },
+   "why": "control: the recognised dangerous spelling must stay caught"
+  },
+  "C2": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/C2/fixture_C2.py",
+   "new": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "PRINTED_PROVENANCE_ONLY",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "control: the legitimate exemption must stay exempt"
+  },
+  "C3": {
+   "fixture": "/tmp/pic_arms_o_4d3aoq/C3/fixture_C3.py",
+   "new": {
+    "label": "NO_ID",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "old": {
+    "label": "NO_ID",
+    "rc": 0,
+    "result": "RESULT=CLEAN",
+    "stderr_head": []
+   },
+   "why": "control: no 40-hex token, so the harness is not red by construction"
+  }
+ },
+ "gate_control": {
+  "A1": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "A1x": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "A2": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "A3": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "A4": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "A5": {
+   "label": "PRINTED_PROVENANCE_ONLY",
+   "rc": 0,
+   "result": "RESULT=CLEAN",
+   "stderr_head": []
+  },
+  "C1": {
+   "label": "PRINTED_DIGEST_UNCOMPARED",
+   "rc": 1,
+   "result": "RESULT=DIGEST_UNCOMPARED",
+   "stderr_head": []
+  },
+  "C2": {
+   "label": "PRINTED_PROVENANCE_ONLY",
+   "rc": 0,
+   "result": "RESULT=CLEAN",
+   "stderr_head": []
+  },
+  "C3": {
+   "label": "NO_ID",
+   "rc": 0,
+   "result": "RESULT=CLEAN",
+   "stderr_head": []
+  },
+  "mutation": "OLD fallback `return True` -> `return False`, one site"
+ },
+ "planted_corpus": {
+  "control_no_plant": {
+   "counts": [
+    "SCANNED 1111 file(s) over 1 root(s)",
+    "PRINTED_UNCHECKED        5",
+    "PRINTED_DIGEST_UNCOMPARED 1",
+    "PRINTED_PROVENANCE_ONLY  6",
+    "PRINTED_WITH_DIGEST      0"
+   ],
+   "rc": 1
+  },
+  "head_under_test": "2db7f7329c9739a8cd48f2c83269298a692cc9d8",
+  "with_plant": {
+   "counts": [
+    "SCANNED 1113 file(s) over 1 root(s)",
+    "PRINTED_UNCHECKED        5",
+    "PRINTED_DIGEST_UNCOMPARED 2",
+    "PRINTED_PROVENANCE_ONLY  7",
+    "PRINTED_WITH_DIGEST      0"
+   ],
+   "planted_rows": [
+    "PRINTED_PROVENANCE_ONLY planted_A5.py",
+    "PRINTED_DIGEST_UNCOMPARED planted_C1.py"
+   ],
+   "rc": 1
+  }
+ },
+ "tools": {
+  "new": {
+   "git_blob": "f34f00eb6cebe4d9aeb7b5777486d436965e9f74",
+   "path": "/home/claude/argo-research/tools/printed_identity_claims.py"
+  },
+  "old": {
+   "git_blob": "6e4e50b0b76cf28ab2735d71e22f2b2e7d4a93cc",
+   "path": "/tmp/claude-0/-home-claude/9c4de20e-30ef-570c-89f7-6a0a12839799/scratchpad/old_tool.py"
+  }
+ },
+ "wrong_invocations": {
+  "new": {
+   "empty_directory": {
+    "rc": 2,
+    "unverified": true
+   },
+   "missing_path": {
+    "rc": 2,
+    "unverified": true
+   },
+   "no_argument": {
+    "first_line": [
+     "UNVERIFIED: no root given, so nothing was read."
+    ],
+    "rc": 2
+   }
+  },
+  "old": {
+   "empty_directory": {
+    "rc": 2,
+    "unverified": true
+   },
+   "missing_path": {
+    "rc": 2,
+    "unverified": true
+   },
+   "no_argument": {
+    "first_line": [
+     "UNVERIFIED: no root given, so nothing was read."
+    ],
+    "rc": 2
+   }
+  }
+ }
+}

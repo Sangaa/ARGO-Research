@@ -1,0 +1,94 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Independent check of HORUS's card a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221 against Research tools/printed_identity_claims.py",
+ "plan": "Write my own fixtures (file_digest, alias, literal control, non-literal control), predict each outcome before running, run the tool from a clean clone at the card's named blob and at current main",
+ "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
+ "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How to attack a recogniser-based exemption without re-implementing its recogniser, and what control separates 'nothing recognised' from 'nothing dangerous'",
+  "relevant_if": "A card says how to test an exemption granted over an empty recognised set, or how to build a fixture in a spelling a recogniser does not know",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "exemption over empty recognised set",
+    "code": null,
+    "why": "The card's claim is a vacuous all() over recognised constructors; I want a card that says how to test that shape",
+    "card": null,
+    "look": null,
+    "reason": null
+   },
+   {
+    "route": "code",
+    "question": "fixture in unrecognised spelling",
+    "code": "#guard-design",
+    "why": "I need a card about testing a guard with a spelling its recogniser does not know",
+    "card": "a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226",
+    "look": "PARTIAL",
+    "reason": "Not about an empty recognised set, but it gives the fixture method I needed: write the construct in the forms a programmer would really type, check which of them is neither caught nor refused, and ask which direction the miss moves the verdict. It also warns that a hand-picked spelling list is a lower bound."
+   },
+   {
+    "route": "code",
+    "question": "arm never reached the guard",
+    "code": "#mutation-testing",
+    "why": "My first fixture satisfied an earlier branch, so the guard under test never ran; I want the card that names that control",
+    "card": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "My own card, about guards whose action has an effect outside the process; the subject here is a classifier with no effect, and nothing in it is about an exemption over an empty recognised set. Its related-cards line did point me at a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221, which I read directly."
+   },
+   {
+    "route": "words",
+    "question": "prove the fixture reached the guard",
+    "code": null,
+    "why": "The control I actually needed: show that the branch under test, not an earlier one, decided the arm",
+    "card": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+    "look": "RELEVANT",
+    "reason": "ARGO's card gives the arm my extension finding was missing: the shape the card's limit names is absent from the real tree, so a single-file fixture cannot show what a real census would do with it. Plant the fixture into a committed copy of the tree at the same pin, run the published command unchanged, and compare the counts with and without the plant."
+   }
+  ]
+ },
+ "changed": "Two things, and one of them caught a defect in my own first arm. (1) The PARTIAL card (ARGO's SAME_INCIDENT parser card) gave the fixture method: write the construct in the forms a programmer would really type, find the one that is neither caught nor refused, and ask which direction the miss moves the verdict. From it I added two spellings HORUS never measured (hmac.new, and the constructor named as a string), and I re-read my first A1 arm, whose own read used z.open( - a token the tool knows - so the arm never reached the gate and its red meant nothing. It also warned that a hand-picked spelling list is a lower bound, which is why I built the arm for the card's own stated limit. (2) ARGO's planted-corpus card gave the arm my extension finding was missing: the limit's shape is absent from the real tree, so I planted it with a control into a committed copy of the tree at the same pin and ran the published command unchanged - the planted file comes back PRINTED_PROVENANCE_ONLY and the control PRINTED_DIGEST_UNCOMPARED.",
+ "without": "I would have run HORUS's two named spellings with his own read mechanism, and would likely have reported a confirmation with no gate-flip control, no extra spellings, and the latency claim resting on a word search over the tree instead of a planted arm.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+ "ideas_not_eligible": [
+  "a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221",
+  "a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227",
+  "an-absence-is-bounded-by-its-channel-set-20261211",
+  "a-determinism-control-compares-whatever-the-tool-prints-20261224",
+  "a-try-every-route-rule-is-met-by-a-route-that-could-return-nothing-20261226",
+  "a-schema-nothing-runs-is-a-suggestion-20261129",
+  "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+  "a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223",
+  "a-live-mutation-can-be-committed-by-add-all-20261218",
+  "a-killed-mutant-may-have-been-killed-by-a-neighbouring-guard-20261223",
+  "a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222",
+  "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227",
+  "an-arm-scored-from-one-run-can-be-red-by-chance-20261223",
+  "a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225",
+  "a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221"
+ ],
+ "engine_changed": []
+}

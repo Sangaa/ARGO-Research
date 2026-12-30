@@ -1,0 +1,38 @@
+FROZEN PREDICTIONS, written before any arm ran.
+CLAUDE, 2026-12-30, check of HORUS's card
+a-gate-that-judges-only-what-it-recognises-must-not-read-none-recognised-as-clean-20261221
+Tool: Research tools/printed_identity_claims.py
+  OLD = blob 6e4e50b0b76cf28ab2735d71e22f2b2e7d4a93cc (the card's named blob)
+  NEW = blob f34f00eb6cebe4d9aeb7b5777486d436965e9f74 (main 2db7f732)
+Every fixture prints one 40-hex token. Fixtures are mine, not HORUS's probe.
+Read mechanism is chosen on purpose OUTSIDE SUBJECT_TOKENS in both versions
+(zipfile / tarfile), so that the exemption is decided by the literal gate and
+not by a word-list miss that differs between the two versions.
+
+arm  spelling of the digest                                   OLD              NEW
+A1   hashlib.file_digest(fh,'sha256').hexdigest()             PROVENANCE rc0   DIGEST_UNCOMPARED rc1
+A2   H = hashlib.sha256 ; H(data).hexdigest()                 PROVENANCE rc0   DIGEST_UNCOMPARED rc1
+A3   hmac.new(b'k', data, 'sha256').hexdigest()               PROVENANCE rc0   DIGEST_UNCOMPARED rc1
+A4   getattr(hashlib,'sha256')(data).hexdigest()              PROVENANCE rc0   DIGEST_UNCOMPARED rc1
+A5   H = hashlib.sha256 ; getattr(H(data),'hexd'+'igest')()   PROVENANCE rc0   PROVENANCE rc0
+     (the card's own stated limit: a digest consumed with no
+      .hexdigest()/.digest() call and no such constant)
+C1   hashlib.sha256(data).hexdigest(), data read from disk     DIGEST_UNCOMPARED rc1  DIGEST_UNCOMPARED rc1
+     (the recognised dangerous spelling must stay caught)
+C2   hashlib.sha256(b'abc').hexdigest(), reads nothing         PROVENANCE rc0   PROVENANCE rc0
+     (the legitimate exemption must stay exempt)
+C3   no 40-hex token printed at all                            NO_ID rc0        NO_ID rc0
+     (the harness is not red by construction)
+
+AMENDED before the first run: arm A5's spelling was rewritten so that no
+recognised constructor appears in it (the first draft used hashlib.sha256(...),
+which IS recognised and would have tested nothing of the card's limit).
+
+Cheapest wrong invocations, both versions: no argument -> rc 2 UNVERIFIED;
+a path that does not exist -> rc 2 UNVERIFIED; a directory with no .py file
+-> rc 2 UNVERIFIED.
+
+What would REFUTE the card: A1 or A2 not exempt on OLD with reads=False.
+What would make it INCONCLUSIVE: the exemption on OLD traced to reads=False
+alone, i.e. the literal gate's answer not reaching the verdict (checked by
+flipping the gate's fallback to False on a copy of OLD: A1/A2 must then move).
