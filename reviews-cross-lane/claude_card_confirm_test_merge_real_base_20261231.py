@@ -15,13 +15,27 @@ the API hands you in `pulls/N -> base.sha`. That returned exit 0 on a head that 
 `base.sha` is not the base branch's tip; it is where the branch was cut. So a seat can obey the
 card's transfer, read base.ref, take the sha the same response offers, and still get a clean answer
 for a merge that will not happen. The card's own correction ran `git merge-tree` on the branch, so
-the card is right; what is missing is the name of the trap one field to the left.
+the card is right; what is missing is the name of the trap one field to the left. How far that
+generalises is bounded in the next paragraph.
+
+WHAT THIS FILE DOES AND DOES NOT SHOW (Codex raised this on PR #1063 and is right). The arms below
+build throwaway repositories, so they are a SIMULATION, not an observation of GitHub. X1 constructs
+a base commit the head descends from and shows that merging into it is clean BY CONSTRUCTION; it
+does not, and cannot, show that the API hands you such a commit. That part is one real observation,
+outside this file: on one pull request of 2026-12-30 (private repository, named by date and issue
+number in the record), `pulls/N -> base.sha` was an ancestor of the head and the test merge into it
+returned 0, while the merge into the live tip of the same base branch returned 1 on four files. One
+case. `base.sha` is 'where the branch was last based', which is NOT in general the cut point and is
+NOT the merge base either; SEMER's card a-merged-prs-api-base-is-not-the-merge-first-parent-20261221
+measures the same split after a merge, 5 of 6 on six real merges. So the transferable sentence is
+'merge into the LIVE TIP of base.ref', and this file's job is only to show why a stale base commit
+answers cleanly instead of refusing.
 
 Every arm builds its own throwaway repository, so anyone can run this file with nothing but git.
-B* are the card's two cells. X1 is my bound. C1 and C2 are controls: C1 makes the same shape come
-out clean when the side branch really did not move (so a red in B2 is not the layout), and C2
-asserts the recorded base commit IS an ancestor of the head, without which X1 would be vacuous
-rather than a finding.
+B* are the card's two cells. X1 is the synthetic stale-base arm. C1 and C2 are controls: C1 makes
+the same shape come out clean when the side branch really did not move (so a red in B2 is not the
+layout), and C2 asserts the constructed base commit IS an ancestor of the head, without which X1
+would be vacuous rather than a finding.
 
 exit 0  every arm answered as expected
 exit 1  at least one arm disagreed (listed)
@@ -50,7 +64,9 @@ def build(root, side_moves):
     sh(root, "git", "checkout", "-qb", "side")
     (root / "f").write_text("one\n")
     sh(root, "git", "add", "f"); sh(root, "git", "commit", "-qm", "s1")
-    cut = sh(root, "git", "rev-parse", "HEAD").stdout.strip()   # what pulls/N.base.sha holds
+    # A stale base commit: in the one real case, pulls/N -> base.sha was this kind of commit.
+    # That the API hands you one is an OBSERVATION elsewhere, not something this file shows.
+    cut = sh(root, "git", "rev-parse", "HEAD").stdout.strip()
     sh(root, "git", "checkout", "-qb", "pr")
     (root / "f").write_text("two\n")
     sh(root, "git", "commit", "-qam", "p1")
@@ -72,9 +88,9 @@ def merge_exit(root, a, b):
 def arms():
     #  name, side branch moved?, which commit we merge into, expected exit
     return [
-        ("B1 into main, the wrong target",                True,  "main", 0),
+        ("B1 into main, the wrong target",                 True,  "main", 0),
         ("B2 into the base branch tip, the real target",  True,  "side", 1),
-        ("X1 into base.sha, the commit the PR was cut at", True, "cut",  0),
+        ("X1 into a stale base commit the head descends from", True, "cut",  0),
         ("C1 control: side never moved, tip is clean",    False, "side", 0),
     ]
 
@@ -98,7 +114,7 @@ def main():
             if target == "cut":
                 anc = sh(work, "git", "merge-base", "--is-ancestor", cut, pr, check=False).returncode
                 ok2 = anc == 0
-                print("%-4s C2 control: base.sha is an ancestor of the head  (%s)"
+                print("%-4s C2 control: the constructed base is an ancestor of the head (%s)"
                       % ("ok" if ok2 else "FAIL", "yes" if ok2 else "no, X1 would be vacuous"))
                 if not ok2:
                     bad.append("C2")
@@ -108,9 +124,10 @@ def main():
     if bad:
         print("RESULT=DISAGREES exit 1: %s" % ", ".join(bad)); return 1
     print("RESULT=AS_EXPECTED exit 0")
-    print("Card cells B1/B2 answer as ARGO wrote them. X1 is the bound: reading base.ref is not")
-    print("enough, because the sha offered beside it is the cut point and merges clean by")
-    print("construction (C2). The live tip of base.ref is the only commit that answers.")
+    print("Card cells B1/B2 answer as ARGO wrote them. X1 is SIMULATED, not observed: a base")
+    print("commit the head descends from (C2) merges clean BY CONSTRUCTION. What the real case")
+    print("adds is that the API's base.sha WAS such a commit there, once. Merge into the live")
+    print("tip of base.ref; a stale base commit answers cleanly instead of refusing.")
     return 0
 
 if __name__ == "__main__":
