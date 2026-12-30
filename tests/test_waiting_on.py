@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""
+Pins tools/waiting_on.py, the reader of messages still waiting for a reply.
+
+Arms that must stay OPEN: a message to a twin answered only by the sender; a reply in another thread that does not
+name the message; a reply from the right seat on the wrong platform. Arms that must close: a later comment from the
+addressee in the same thread; a reply elsewhere naming the message id. Arms that must not count: a cc'd seat, a
+broadcast, a comment with no header. Platform arm: "HORUS (Claude)" is HORUS on Claude, not the CLAUDE seat.
+Refusals: not a list, a full page without --complete, no thread number.
+
+The last class is the negative test: each guard is removed from the source one at a time (the edit is checked to
+have taken effect), and the arm it exists for must change its outcome.
+"""
+import contextlib, importlib.util, io, json, os, pathlib, tempfile, unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOOL = ROOT / "tools" / "waiting_on.py"
+NOW = "2026-12-30T12:00:00Z"
+
+
+def load(src=None):
+    spec = importlib.util.spec_from_file_location("waiting_on_under_test", TOOL)
+    mod = importlib.util.module_from_spec(spec)
+    if src is None:
+        spec.loader.exec_module(mod)
+    else:
+        mod.__file__ = str(TOOL)
+        exec(compile(src, str(TOOL), "exec"), mod.__dict__)
+    return mod
+
+
+def c(i, body, at, thread="758"):
+    return {"id": i, "body": body, "created_at": at,
+            "issue_url": "https://api.github.com/repos/o/r/issues/%s" % thread}
+
+
+def run(mod, comments, *args, name="c758.json"):
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, name)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(comments, f, ensure_ascii=False)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = mod.main([p, "--now", NOW] + list(args))
+        return code, out.getvalue()
+
+
+ASK = "HORUS–ChatGPT → HORUS–Claude | سؤال"
+
+
+class Arms(unittest.TestCase):
+    def setUp(self):
+        self.m = load()
+
+    def test_twin_message_unanswered_is_stale(self):
+        code, out = run(self.m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                                 c(2, "HORUS (ChatGPT) → سمر | تاني", "2026-12-29T12:00:00Z")], "--stale-hours", "6")
+        self.assertEqual(code, 1)
+        self.assertIn("STALE thread=758 comment=1 age=25h00m from=HORUS(ChatGPT) to=HORUS(Claude)", out)
+
+    def test_same_thread_reply_closes(self):
+        code, out = run(self.m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                                 c(2, "HORUS (Claude) → HORUS (ChatGPT) | رد", "2026-12-29T12:00:00Z")], "--stale-hours", "6")
+        self.assertNotIn("comment=1 ", out)
+
+    def test_wrong_platform_does_not_close(self):
+        code, out = run(self.m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                                 c(2, "HORUS (ChatGPT) → وَصْل | تاني", "2026-12-29T12:00:00Z")])
+        self.assertIn("comment=1 ", out)
+
+    def test_other_thread_reply_closes_only_when_it_names_the_id(self):
+        plain = c(2, "HORUS (Claude) → سمر | شغل تاني", "2026-12-29T12:00:00Z", thread="959")
+        named = c(3, "HORUS (Claude) → سمر | ردًا على 1", "2026-12-29T13:00:00Z", thread="959")
+        code, out = run(self.m, [c(1, ASK, "2026-12-29T11:00:00Z"), plain])
+        self.assertIn("comment=1 ", out)
+        code, out = run(self.m, [c(1, ASK, "2026-12-29T11:00:00Z"), plain, named])
+        self.assertNotIn("comment=1 ", out)
+
+    def test_cc_owes_nothing(self):
+        code, out = run(self.m, [c(1, "أرجو (Claude) → كلود (cc ماعت، سمر) | ملاحظة", "2026-12-30T10:00:00Z")])
+        self.assertIn("to=CLAUDE", out)
+        self.assertNotIn("to=MAAT", out)
+        self.assertNotIn("to=SEMER", out)
+
+    def test_broadcast_counted_not_listed(self):
+        code, out = run(self.m, [c(1, "تحوت → كل الكراسي (سمر، أرجو) | أنا عايز إيه", "2026-12-30T10:00:00Z")])
+        self.assertIn("broadcasts=1", out)
+        self.assertNotIn("OPEN", out)
+
+    def test_from_to_form_and_no_header(self):
+        code, out = run(self.m, [c(1, "TASK_ID=x / FROM=HORUS (Claude) / TO=HORUS (ChatGPT) / EVENT=y", "2026-12-30T10:00:00Z"),
+                                 c(2, "just a note, no header", "2026-12-30T10:30:00Z")])
+        self.assertIn("from=HORUS(Claude) to=HORUS(ChatGPT)", out)
+        self.assertIn("messages=1", out)
+
+    def test_claude_marker_is_platform_not_seat(self):
+        code, out = run(self.m, [c(1, "HORUS (Claude) → ARGO (Claude) | x", "2026-12-30T10:00:00Z")])
+        self.assertIn("from=HORUS(Claude) to=ARGO(Claude)", out)
+        self.assertNotIn("CLAUDE(", out)
+
+
+class Refusals(unittest.TestCase):
+    def setUp(self):
+        self.m = load()
+
+    def test_not_a_list(self):
+        self.assertEqual(run(self.m, {"a": 1})[0], 2)
+
+    def test_full_page(self):
+        page = [c(i, "x", "2026-12-30T10:00:00Z") for i in range(100)]
+        self.assertEqual(run(self.m, page)[0], 2)
+        self.assertNotEqual(run(self.m, page, "--complete")[0], 2)
+
+    def test_no_thread(self):
+        code, out = run(self.m, [{"id": 1, "body": ASK, "created_at": "2026-12-30T10:00:00Z"}], name="x.json")
+        self.assertEqual(code, 2)
+
+
+class GuardsCanFail(unittest.TestCase):
+    """Remove each guard and see its arm change."""
+
+    def mutate(self, old, new, *more):
+        src = out = TOOL.read_text(encoding="utf-8")
+        pairs = [(old, new)] + list(zip(more[::2], more[1::2]))
+        for o, n in pairs:
+            self.assertIn(o, out)
+            out = out.replace(o, n, 1)
+        self.assertNotEqual(out, src)
+        return load(out)
+
+    def test_without_platform_match_wrong_platform_closes(self):
+        m = self.mutate("(p1 is None or p2 is None or p1 == p2)", "True")
+        code, out = run(m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                            c(2, "HORUS (ChatGPT) → وَصْل | تاني", "2026-12-29T12:00:00Z")])
+        self.assertNotIn("comment=1 ", out)
+
+    def test_without_cc_cut_cc_is_listed(self):
+        m = self.mutate('to = re.split(r"\\(?\\s*\\bcc\\b", to, maxsplit=1, flags=re.I)[0]', "pass")
+        code, out = run(m, [c(1, "أرجو (Claude) → كلود (cc ماعت) | ملاحظة", "2026-12-30T10:00:00Z")])
+        self.assertIn("to=MAAT", out)
+
+    def test_without_marker_rule_claude_becomes_seat(self):
+        # Two guards keep "(Claude)" from naming the CLAUDE seat: the marker is stripped, and other seats win.
+        m = self.mutate('bare = MARK_CLAUDE.sub(" ", token)', "bare = token",
+                        'others = [x for x in found if x != "CLAUDE"]', "others = []")
+        code, out = run(m, [c(1, "HORUS (Claude) → ARGO (Claude) | x", "2026-12-30T10:00:00Z")])
+        self.assertIn("from=CLAUDE(Claude)", out)
+
+    def test_without_page_guard_full_page_passes(self):
+        m = self.mutate("if len(data) == page_size and not complete:", "if False:")
+        page = [c(i, "x", "2026-12-30T10:00:00Z") for i in range(100)]
+        self.assertNotEqual(run(m, page)[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
