@@ -32,7 +32,8 @@ LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a379
          ("0d141ef075c8fb802a85a5de40a813b2e1f026b7", "251bfccde011905e8c0012f419ab2deeab0554f38924ee7efbf8dc99c0d3b364", "v1"),
          ("33900b7ee4697089c49c636698bb26de26f0e7a3", "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412", "v2"),
          ("5cadf877eb0c864fae59510866a424d258cca38f", "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866", "v2"),
-         ("018c2a641136c2d59ec8d59debfa186bb41e7293", "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684", "v2")]
+         ("018c2a641136c2d59ec8d59debfa186bb41e7293", "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684", "v2"),
+         ("554902b0bbe3014d90af7c5b0a22ca69acb6be79", "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831", "v2")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
