@@ -1,0 +1,64 @@
+python 3.13.18 Linux
+cards on disk: 325
+layers: ['alias', 'article', 'content', 'norm', 'stop']  MIN_MATCH_TOKENS: 2
+  EXPECT A1 one Arabic word with the article reads MULTI_TOKEN on the live corpus -> MULTI_TOKEN >= 3 of 4
+  EXPECT A2 one Arabic word without the article and outside the alias table -> WEAK_MATCH
+  EXPECT A3 one ENGLISH word that is an alias term -> MULTI_TOKEN  (so the inflation is not Arabic)
+  EXPECT A4 one ENGLISH word outside the alias table (the card's control shape) -> WEAK_MATCH
+  EXPECT B  rate by expansion class over one-word queries drawn from the corpus -> article >> alias >> none, none == 0%
+  EXPECT C  the live corrected receipt on every one-word query in arm A -> exactly one matched query word each
+  EXPECT D  alias keys holding a character the tokeniser drops -> unreachable: no query or card text can produce them
+  EXPECT E  ONE typed term the tokeniser splits on a hyphen, through the corrected rule -> counts as two words -> MULTI_TOKEN
+
+== ARM A: one-word queries, old rule len(set(matched)) >= 2 ==
+  A1 arabic+article            'الدمج' expand=['الدمج', 'دمج'] top=mergeability-snapshot-is-not-merge-refusal-20261215 shared=['الدمج', 'دمج'] -> MULTI_TOKEN
+  A1 arabic+article         'الاختبار' expand=['@c3', 'اختبار', 'الاختبار'] top=a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227 shared=['@c3', 'اختبار', 'الاختبار'] -> MULTI_TOKEN
+  A1 arabic+article        'الاسترجاع' expand=['@c6', 'استرجاع', 'الاسترجاع'] top=an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222 shared=['@c6', 'استرجاع', 'الاسترجاع'] -> MULTI_TOKEN
+  A1 arabic+article        'الصلاحيات' expand=['@c1', 'الصلاحيات', 'صلاحيات'] top=proxy-capability-20261126 shared=['@c1', 'صلاحيات'] -> MULTI_TOKEN
+  A2 arabic bare              'دمج' expand=['دمج'] top=a-pull-request-that-conflicts-never-starts-its-check-20261225 shared=['دمج'] -> WEAK_MATCH
+  A2 arabic bare              'فحص' expand=['@c3', 'فحص'] top=a-written-correction-is-not-yet-a-check-define-its-operational-form-first-20261227 shared=['@c3', 'فحص'] -> MULTI_TOKEN
+  A2 arabic bare              'بحث' expand=['@c6', 'بحث'] top=lexical-search-and-card-codes-fail-in-different-places-20261218 shared=['@c6', 'بحث'] -> MULTI_TOKEN
+  A2 arabic bare            'تخويل' expand=['@c1', 'تخويل'] top=codespaces-restricted-mode-terminal-gate-20261202 shared=['@c1'] -> WEAK_MATCH
+  A3 english alias        'retrieval' expand=['@c6', 'retrieval'] top=a-narrowing-recorded-past-the-retrievers-cut-is-not-published-20261230 shared=['@c6', 'retrieval'] -> MULTI_TOKEN
+  A3 english alias   'authentication' expand=['@c0', 'authentication'] top=a-path-prefix-guard-locks-the-owner-out-of-their-own-area-20261226 shared=['@c0', 'authentication'] -> MULTI_TOKEN
+  A3 english alias       'capability' expand=['@c2', 'capability'] top=proxy-capability-20261126 shared=['@c2', 'capability'] -> MULTI_TOKEN
+  A3 english alias    'deterministic' expand=['@c8', 'deterministic'] top=a-determinism-control-compares-whatever-the-tool-prints-20261224 shared=['@c8'] -> WEAK_MATCH
+  A3 english alias       'permission' expand=['@c1', 'permission'] top=codespaces-restricted-mode-terminal-gate-20261202 shared=['@c1', 'permission'] -> MULTI_TOKEN
+  A4 english plain            'guard' expand=['guard'] top=a-chronology-guard-cannot-be-judged-from-a-flattened-copy-of-the-same-diff-20261227 shared=['guard'] -> WEAK_MATCH
+  A4 english plain         'mutation' expand=['mutation'] top=a-crashed-mutant-is-not-a-caught-mutation-20261218 shared=['mutation'] -> WEAK_MATCH
+  A4 english plain        'threshold' expand=['threshold'] top=replay-the-remedy-on-the-measured-cases-before-paying-for-it-20261226 shared=['threshold'] -> WEAK_MATCH
+  A4 english plain         'baseline' expand=['baseline'] top=a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218 shared=['baseline'] -> WEAK_MATCH
+  TALLY: {('A1 arabic+article', 'MULTI_TOKEN'): 4, ('A2 arabic bare', 'WEAK_MATCH'): 2, ('A2 arabic bare', 'MULTI_TOKEN'): 2, ('A3 english alias', 'MULTI_TOKEN'): 4, ('A3 english alias', 'WEAK_MATCH'): 1, ('A4 english plain', 'WEAK_MATCH'): 4}
+
+== ARM B: rate by expansion class, queries drawn from the corpus itself ==
+  article only     MULTI_TOKEN 59/60 = 98%
+  article+alias    empty pool
+  alias only       MULTI_TOKEN 14/19 = 74%
+  no expansion     MULTI_TOKEN 0/60 = 0%
+
+== ARM C: the live corrected receipt on the same one-word queries ==
+             'الدمج' matched=['الدمج', 'دمج'] -> words=['الدمج'] WEAK_MATCH
+          'الاختبار' matched=['@c3', 'اختبار', 'الاختبار'] -> words=['الاختبار'] WEAK_MATCH
+         'الاسترجاع' matched=['@c6', 'استرجاع', 'الاسترجاع'] -> words=['الاسترجاع'] WEAK_MATCH
+         'الصلاحيات' matched=['@c1', 'صلاحيات'] -> words=['الصلاحيات'] WEAK_MATCH
+         'retrieval' matched=['@c6', 'retrieval'] -> words=['retrieval'] WEAK_MATCH
+    'authentication' matched=['@c0', 'authentication'] -> words=['authentication'] WEAK_MATCH
+        'capability' matched=['@c2', 'capability'] -> words=['capability'] WEAK_MATCH
+     'deterministic' matched=['@c8'] -> words=['deterministic'] WEAK_MATCH
+        'permission' matched=['@c1', 'permission'] -> words=['permission'] WEAK_MATCH
+               'فحص' matched=['@c3', 'فحص'] -> words=['فحص'] WEAK_MATCH
+               'بحث' matched=['@c6', 'بحث'] -> words=['بحث'] WEAK_MATCH
+  highest word count for a one-word query: 1 (2 or more would refute the correction)
+
+== ARM D: alias keys the tokeniser cannot produce ==
+  key 'تسجيل-دخول': tokens(key)=['تسجيل', 'دخول']  key in its own tokens: False
+  key 'غير-مباشر': tokens(key)=['@c4', 'غير', 'مباشر']  key in its own tokens: False
+  cards whose raw text contains one of these keys: 0
+  group 0 affected: ['authenticate', 'authentication', 'authn', 'login', 'signin', 'تسجيل-دخول', 'مصادقة', 'هوية']
+  group 5 affected: ['غير-مباشر', 'وسيط']
+
+== ARM E: one typed term the tokeniser splits, through the CORRECTED rule ==
+    'تسجيل-دخول' surface=['تسجيل', 'دخول'] matched=['تسجيل', 'دخول'] -> words=['تسجيل', 'دخول'] MULTI_TOKEN
+     'غير-مباشر' surface=['غير', 'مباشر'] matched=['غير'] -> words=['غير'] WEAK_MATCH
+  'pull-request' surface=['pull', 'request'] matched=['pull', 'request'] -> words=['pull', 'request'] MULTI_TOKEN
+     'read-back' surface=['back', 'read'] matched=['back', 'read'] -> words=['back', 'read'] MULTI_TOKEN
