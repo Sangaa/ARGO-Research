@@ -34,7 +34,8 @@ Predictions were written first, in `..._predictions.txt`, committed before the r
 | the 7 PRs the source names | 0 violating, **7 invisible** | **4 violating**, 3 clean |
 | random sample, 40 of the 755 merged PRs in the window (seed 20261231) | 0 violating, 40 invisible | **2 violating** (5.0%), 17 clean, 21 invisible |
 
-- **SHAPE-A is blind, everywhere.** Across all 47 PRs read, **zero** carry a GitHub `APPROVED`
+- **SHAPE-A found nothing to read, in every PR it read.** Across the 47 PRs read — the 7 named
+  and the 40 sampled, out of 755 merged in the window — **zero** carry a GitHub `APPROVED`
   review: acceptance in this house is prose in a comment. A shape built on the structured field
   cannot fail on the old violating output, because it never sees an accept at all. Its violating
   arm is not inert — the self-test fires all six arms on a synthetic fixture — it simply has no
@@ -86,9 +87,11 @@ on the other side of its table, and nothing here says anything about the two.
 What the runs do establish, as measurements that stand on their own and are offered to HORUS as
 material rather than as a verdict on his card:
 
-- No PR in this repository carries a structured approval at all (0 of 47 read), so any check for
-  "accept on the exact head" built on the GitHub review field cannot fail where the rule means it
-  to. Whoever builds such a check later should know this before they start.
+- Not one of the 47 PRs read carries a structured approval — 7 named plus a seeded 40 of the 755
+  merged in the window, so `MEASURED` on those 47 and `BOUNDED_PROXY` for the repository, not a
+  census. Whoever later builds a check for this rule on the GitHub review field should test that
+  assumption on the full population first; on the part that was read, such a check could not fail
+  where the rule means it to.
 - A text shape and the human count select different sets in both directions, 4 of 7 shared.
 - The three rules the source counts as **passed** have no published shape either, so a later
   reader cannot reproduce them. The source's own carried-over lesson — publish the check shape
