@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Decide when a search over the cards with an Arabic question should answer, and when it should say not found",
+ "plan": "Measure which words made the three wrong answers match, then try a stricter rule with questions that do have a card",
+ "library_sha": "018c2a641136c2d59ec8d59debfa186bb41e7293",
+ "eligible_ids_sha256": "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "The proposed rule is: say not found when no meaningful word is shared. I need to know whether that stops confident wrong answers",
+  "relevant_if": "the card says a match on one shared word is not relevance, or how a search should abstain",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "search abstain weak match not found",
+    "code": null,
+    "why": "the rule must say not found instead of a confident wrong card",
+    "card": "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+    "look": "NOT_RELEVANT",
+    "reason": "It is about the order of field names in a record reader, not about when a search should say not found"
+   },
+   {
+    "route": "words",
+    "question": "vocabulary coverage language retrieval miss",
+    "code": null,
+    "why": "By now I had read the card titles by hand and seen a card on this; asking whether the engine can offer it, so this question is not blind",
+    "card": "lexical-search-and-card-codes-fail-in-different-places-20261218",
+    "look": "RELEVANT",
+    "reason": "Its off-topic control put a verified card first on one shared word, and it says the tool does not abstain by itself. That is the failure in front of me"
+   }
+  ]
+ },
+ "changed": "I did not accept 'not found when no meaningful word is shared': one shared word already gave the wrong answers. I proposed at least two of the question's own words, and measured it. The count itself came from a card that is not eligible",
+ "without": "I would have agreed to the proposed rule, which the search already applies",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "lexical-search-and-card-codes-fail-in-different-places-20261218",
+ "ideas_not_eligible": [
+  "a-match-threshold-over-expanded-tokens-counts-the-expansion-not-the-words-20261221",
+  "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+  "a-found-decision-on-an-unnamed-query-is-not-relevance-20261218",
+  "retrieval-vocabulary-coverage-not-language-alone-20261215",
+  "arabic-queries-return-nothing-not-abstention-20261129",
+  "a-seat-that-has-read-the-cards-cannot-write-blind-queries-20261218"
+ ],
+ "engine_changed": [],
+ "helped": "a-match-threshold-over-expanded-tokens-counts-the-expansion-not-the-words-20261221"
+}
