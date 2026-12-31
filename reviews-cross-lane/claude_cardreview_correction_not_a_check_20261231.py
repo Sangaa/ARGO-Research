@@ -32,6 +32,7 @@ ACCEPT = re.compile(r"ACCEPT|ACCEPTED|مقبول|مقبولة|اتقبل|اتق�
 NAMED = [532, 518, 597, 785, 830, 880, 891]
 REPO = "Sangaa/ARGO-Research"
 WINDOW = ("2026-12-01", "2026-12-27T08:55:55Z")   # the window the attacked source measured in
+P3_THRESHOLD_PCT = 20.0   # frozen in ..._predictions.txt before the first run; never edit
 
 
 def api(path):
@@ -181,9 +182,17 @@ def replay(named_path, sample_path):
     print("EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this "
           "script). The scaling of the sample rate to the 755 merged PRs of the window is "
           "DERIVED, and BOUNDED_PROXY as an estimate of true violations.")
-    print("PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. "
-          f"Measured {100.0*flagged/len(sample):.1f}%. P3 FAILED, so by the rule frozen before "
-          "the first run the attack fails. The verdict offered is INCONCLUSIVE.")
+    rate = 100.0 * flagged / len(sample)
+    p3_held = rate >= P3_THRESHOLD_PCT          # computed from the evidence read, never hard-coded
+    print(f"PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >={P3_THRESHOLD_PCT:.0f}% of "
+          f"the sample. Measured {rate:.1f}%. P3 "
+          + ("HELD, so the attack stands on its frozen terms and the verdict it supports is "
+             "CONFIRMED_BOUNDED for the scope in the record."
+             if p3_held else
+             "FAILED, so by the rule frozen before the first run the attack fails and the "
+             "verdict offered is INCONCLUSIVE.")
+          + f"  (The run this record reports measured 5.0% on {len(sample)} PRs; if you are "
+            "reading a different number here, you are replaying different evidence.)")
     if not complete:
         print("REFUSED: the numbers above rest on incomplete evidence, so they are not a result.")
     return 0 if (complete and not ca.get("_mismatches") and not cs.get("_mismatches")) else 1
