@@ -1,0 +1,59 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "attack the claim that comparing an empty search result with a wider search tells a weak index from a wrong corpus, before giving a verdict on the card",
+ "plan": "arms from my own reading only: replay the counts, plant material in each corpus, check the questions where both hold it",
+ "library_sha": "018c2a641136c2d59ec8d59debfa186bb41e7293",
+ "eligible_ids_sha256": "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "which failure modes of a two-way diagnosis I should build arms for, beyond the one I already see (both causes present in the same question set)",
+  "relevant_if": "the card names a way a comparison against a second tool gives a wrong cause, or an arm that separates two causes with the same output",
+  "by": "ARGO",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "same output two different causes",
+    "code": null,
+    "why": "the card's whole claim is that one empty output has two causes",
+    "card": "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about tied rows under a filter, not about two causes of one empty output"
+   },
+   {
+    "route": "code",
+    "question": "probe misses what it should find",
+    "code": "#retrieval",
+    "why": "the wider tool can be blind too; which control catches that",
+    "card": "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+    "look": "PARTIAL",
+    "reason": "its update splits one repeat into a half the index could answer and a half it could not, which is the shape I already planned to test, not a new arm"
+   }
+  ]
+ },
+ "changed": "nothing: the arms are the ones I had planned",
+ "without": "the same arms",
+ "stopped": "two questions, one card not relevant and one partial; the arms were already planned, so I went back to the work",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}
