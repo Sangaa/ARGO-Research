@@ -1,6 +1,6 @@
 # Run from a clean clone of the committed branch
 $ git log -1 --format=%H
-eaa4eb4a2771a8a25c32efdc039f37b2830b1b78
+1ead5342d11aa26b528f739f5df073692efabfa9
 
 $ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
 OK  A_VIOLATING: got VIOLATING
@@ -14,7 +14,7 @@ regex on a bot summary   : True
 ARMS_ALL_FIRE
 exit=0
 
-$ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay *_named.json *_sample.json
+$ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay claude_cardreview_correction_not_a_check_20261231_named.json claude_cardreview_correction_not_a_check_20261231_sample.json
 == the 7 PRs the source names ==
   # 532 approved=0 textsig=13 A=INVISIBLE B=CLEAN
   # 518 approved=0 textsig=3 A=INVISIBLE B=CLEAN
@@ -24,13 +24,21 @@ $ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay *_named
   # 880 approved=0 textsig=1 A=INVISIBLE B=VIOLATING
   # 891 approved=0 textsig=3 A=INVISIBLE B=VIOLATING
 named: n=7  SHAPE-A {'INVISIBLE': 7}  SHAPE-B {'CLEAN': 3, 'VIOLATING': 4}
+  recomputed from raw fields; stored classes agree on all 7
 sample: n=40  SHAPE-A {'INVISIBLE': 40}  SHAPE-B {'VIOLATING': 2, 'CLEAN': 17, 'INVISIBLE': 21}
+  recomputed from raw fields; stored classes agree on all 40
 
 SHAPE-A reproduces 0/7 of the named set (invisible on 7/7).
 SHAPE-B reproduces 4/7 of the named set.
 SHAPE-B flags 2/40 of the random sample (5.0%), none of which the source names.
 EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this script). The scaling of the sample rate to the 755 merged PRs of the window is DERIVED, and BOUNDED_PROXY as an estimate of true violations.
+PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED, so by the rule frozen before the first run the attack fails. The verdict offered is INCONCLUSIVE.
 exit=0
+
+# control: the replay's mismatch arm must fire and bind the exit code.
+# one stored class in a copy of the named file is tampered to VIOLATING/VIOLATING.
+  MISMATCH #532: stored {'A': 'VIOLATING', 'B': 'VIOLATING'} vs recomputed {'A': 'INVISIBLE', 'B': 'CLEAN'}
+exit=1
 
 # cheapest wrong invocations
 $ (no arguments)
