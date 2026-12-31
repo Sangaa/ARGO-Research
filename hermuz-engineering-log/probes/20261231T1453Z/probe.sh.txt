@@ -1,0 +1,77 @@
+#!/bin/bash
+# HERMUZ, 2026-12-31. Verification of Library card
+#   a-determinism-control-compares-whatever-the-tool-prints-20261224 (author CLAUDE).
+# usage: <this>.sh <ARGO-Research clone with 52ec37d3 fetched> <empty workdir> [runs=8]
+# PREDICTIONS, frozen before the first run:
+#  P1 RERUN  (card's cell MP, as published, default tempfile): raw sha256 distinct count > 1 (card: 8 of 8)
+#  P2 RERUN  normalised (card's own sed) sha256 distinct count == 1
+#  P3 RERUN  rc distinct == 1 and the FAILED line distinct == 1
+#  P4 WRAPPER-RANDOM (same wrapper as P5, names left random): raw distinct > 1  -> the wrapper alone does not fix the bytes
+#  P5 CONTROL (claimed cause absent: tempfile's name sequence fixed, its dirs removed between runs): raw distinct == 1
+#  P6 CONTROL normalised sha256 == RERUN normalised sha256  -> fixing the names changed nothing but the names
+#  P7 the diff between two RERUN raw captures touches only lines carrying /tmp/tmp
+# (first run, 2026-12-31: a relative workdir made every capture fail and P6 held on two empty hashes; W is now absolute and P6 refuses empty)
+# Any prediction false -> print FALSIFIED and exit 1.
+set -u
+R=$1; W=$2; N=${3:-8}
+[ -d "$R/.git" ] || { echo "REFUSED: $R is not a git clone"; exit 2; }
+[ -e "$W" ] && [ -n "$(ls -A "$W" 2>/dev/null)" ] && { echo "REFUSED: workdir $W not empty"; exit 2; }
+mkdir -p "$W/base"; W=$(cd "$W" && pwd); R=$(cd "$R" && pwd)
+git -C "$R" archive 52ec37d35a98940d30ff63fcefb7581c2e1f96d1 | tar -x -C "$W/base" || { echo "REFUSED: pin 52ec37d3 not in clone"; exit 2; }
+for f in tools/verdict_only_comparison.py:f8f0e80edccc7630a5600abaad7b46ac5fee60b9 tools/verdict_only_comparison_validate.py:74a0dc8d2eb7cd25cbda125491d13001e65e3b62; do
+  p=${f%%:*}; want=${f##*:}; got=$(git hash-object "$W/base/$p"); [ "$got" = "$want" ] || { echo "PIN MISMATCH $p $got"; exit 2; }
+done
+cp -a "$W/base" "$W/MP"
+python3 -I - "$W/MP/tools/verdict_only_comparison.py" '    if flagged:' <<'PY'
+import sys,ast
+p=sys.argv[1]; s=open(p).read()
+for old in sys.argv[2:]:
+    assert s.count(old)==1,(old,s.count(old))
+    ind=old[:len(old)-len(old.lstrip())]; s=s.replace(old,ind+"if False:")
+ast.parse(s); open(p,"w").write(s)
+PY
+cat > "$W/wrap.py" <<'PY'
+import sys, tempfile, runpy, itertools
+if sys.argv[1] == "fixed":
+    c = itertools.count()
+    class Seq:
+        def __iter__(self): return self
+        def __next__(self): return "hermuzfixed%04d" % next(c)
+    tempfile._name_sequence = Seq()
+sys.argv = ["tools/verdict_only_comparison_validate.py"]
+sys.path.insert(0, "tools")
+runpy.run_path("tools/verdict_only_comparison_validate.py", run_name="__main__")
+PY
+norm() { sed -E 's#/tmp/tmp[A-Za-z0-9_]+#/tmp/TMP#g'; }
+pre=$(ls -d /tmp/tmphermuzfixed* 2>/dev/null | wc -l); [ "$pre" = 0 ] || { echo "REFUSED: /tmp/tmphermuzfixed* already exists"; exit 2; }
+arm() { # label cmd...
+  lab=$1; shift
+  for i in $(seq 1 $N); do
+    (cd "$W/MP" && "$@" > "$W/$lab.$i.raw" 2>&1); echo $? > "$W/$lab.$i.rc"
+    norm < "$W/$lab.$i.raw" > "$W/$lab.$i.norm"
+    rm -rf /tmp/tmphermuzfixed* 2>/dev/null
+  done
+}
+arm RERUN python3 -B tools/verdict_only_comparison_validate.py
+arm WRAPRANDOM python3 -B "$W/wrap.py" random
+arm CONTROL python3 -B "$W/wrap.py" fixed
+d() { for i in $(seq 1 $N); do sha256sum < "$W/$1.$i.$2" | cut -c1-64; done | sort -u | wc -l; }
+fl() { for i in $(seq 1 $N); do grep -m1 -E 'FAILED' "$W/$1.$i.raw"; done | sort -u | wc -l; }
+rcd() { cat "$W"/$1.*.rc | sort -u | tr '\n' ' '; }
+for a in RERUN WRAPRANDOM CONTROL; do
+  echo "$a runs=$N raw_distinct=$(d $a raw) norm_distinct=$(d $a norm) rc=[$(rcd $a)] failed_line_distinct=$(fl $a) failed_line=[$(grep -m1 FAILED "$W/$a.1.raw")]"
+done
+nr=$(sha256sum < "$W/RERUN.1.norm" | cut -c1-16); nc=$(sha256sum < "$W/CONTROL.1.norm" | cut -c1-16)
+echo "norm_sha RERUN=$nr CONTROL=$nc"
+dl=$(diff "$W/RERUN.1.raw" "$W/RERUN.2.raw" | grep -E '^[<>]'); dn=$(printf '%s\n' "$dl" | grep -c .); dt=$(printf '%s\n' "$dl" | grep -c '/tmp/tmp')
+echo "RERUN run1-vs-run2 changed_lines=$dn of_which_carry_tmp=$dt"; printf '%s\n' "$dl" | head -4
+ok=1
+[ $(d RERUN raw) -gt 1 ] || { echo "FALSIFIED P1"; ok=0; }
+[ $(d RERUN norm) -eq 1 ] || { echo "FALSIFIED P2"; ok=0; }
+[ $(rcd RERUN | wc -w) -eq 1 ] && [ $(fl RERUN) -eq 1 ] || { echo "FALSIFIED P3"; ok=0; }
+[ $(d WRAPRANDOM raw) -gt 1 ] || { echo "FALSIFIED P4"; ok=0; }
+[ $(d CONTROL raw) -eq 1 ] || { echo "FALSIFIED P5"; ok=0; }
+[ -n "$nr" ] && [ "$nr" = "$nc" ] || { echo "FALSIFIED P6"; ok=0; }
+[ "$dn" -gt 0 ] && [ "$dn" = "$dt" ] || { echo "FALSIFIED P7"; ok=0; }
+python3 -c 'import sys;print("python",sys.version.split()[0])'; echo "research_pin=52ec37d35a98940d30ff63fcefb7581c2e1f96d1 probe_sha256=$(sha256sum "$0"|cut -c1-16)"
+[ $ok = 1 ] && echo "ALL 7 PREDICTIONS HELD" || { echo "SOME PREDICTION FALSIFIED"; exit 1; }
