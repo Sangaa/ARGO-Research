@@ -1,0 +1,14 @@
+pinned blob 30017d103f8302d6f23bd016fc208000cf5026ea  M1 blob de114d26e7d70921f9f7ff04908661a2f515e5a5  live blob cd9c8a35d3a9a9711de975233284276bffe34005
+A1 ok   pin  obj  honest    expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+A2 ok   pin  obj  dishonest expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+A3 ok   m1   obj  honest    expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+A4 ok   m1   obj  dishonest expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+B1 ok   pin  num  honest    expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+B2 ok   pin  num  dishonest expect REFUSED_BY_EXCEPTION CHECKED    rc=0  got REFUSED_BY_EXCEPTION CHECKED    rc=0
+B3 ok   m1   num  honest    expect IDENTITY_MOVED       CHECKED    rc=0  got IDENTITY_MOVED       CHECKED    rc=0
+B4 ok   m1   num  dishonest expect IDENTITY_UNCHECKED   DEFECT     rc=1  got IDENTITY_UNCHECKED   DEFECT     rc=1
+L1 ok   live obj  honest    expect None                 UNVERIFIED rc=2  got None                 UNVERIFIED rc=2
+L2 ok   live obj  dishonest expect None                 UNVERIFIED rc=2  got None                 UNVERIFIED rc=2
+L3 ok   live num  honest    expect IDENTITY_MOVED       CHECKED    rc=0  got IDENTITY_MOVED       CHECKED    rc=0
+L4 ok   live num  dishonest expect IDENTITY_UNCHECKED   DEFECT     rc=1  got IDENTITY_UNCHECKED   DEFECT     rc=1
+PROBE PASS
