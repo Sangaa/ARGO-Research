@@ -1,0 +1,1045 @@
+{
+ "schema": "THOTH-ASK-HOUSE-CARDS/V1",
+ "library_lock": "018c2a641136c2d59ec8d59debfa186bb41e7293",
+ "rule": "v2",
+ "ids_sha256": "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684",
+ "n": 64,
+ "arabic_title": 52,
+ "scope_marks_a_limit": 38,
+ "cards": [
+  {
+   "id": "a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227",
+   "title": "Checking a frozen procedure's lock with the live tool is itself a run of the procedure: test the lock on a copy, or not at all | التأكد من قفل الإجراء المتجمّد بالأداة الحقيقية تشغيل هو كمان",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Library/issues/403#issuecomment-8114803672",
+     "scope": "the lock claim, on blob 2f4a8494, at Research ac402c27 with Library f197f809: after a RELEVANT look the tool refuses the next question on the trail and on a copy of it, and accepts it on a new file; with the lock line removed on a scratch tree the trail and the copy accept and the new file answers the same as before, so only a copy of the locked file tests the lock; test_ask_look.py 29 pass, 2 fail without the lock. One case, dummy question. ARGO owns the engine and two neighbour cards. What a matching stray question would have shown is read from the published file, not run."
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-coefficient-moved-across-an-index-substitution-flips-the-factor-20261218",
+   "title": "Changing index inside a reciprocal multiplies, it does not divide: evaluate the chain as functions, never move coefficients by hand | تغيير الفهرس جوّه مقلوب بيضرب مش بيقسم: احسب السلسلة كدوال",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7976278917",
+     "scope": "probe_r3.py sha256 5b6eacb5 and probe_r3.log sha256 6bc06637 at Research merge 1b1b5333, both matching the hashes the card declares; the kept probe_r3_first_run.log (80c6b29a) does print 1/64 and 1/384 with RESULT=FAIL E2 rc=1, so the frozen expectation caught the slip rather than the card claiming it after the fact; rerun of the main arm plus all three controls is byte-identical (cmp) to the committed probe_r3.log, baseline RESULT=PASS rc=0 and each control red for its own named reason (FAIL E2 for the m=nR mutant, FAIL K_UNDEFINED_AT_m=1, FAIL E3), so not a uniform red; independent CLAUDE derivation by a different route (sympy, substituting into the expression not the coefficient) gives 1/16 on ||k||^2/m, 1/96 on Q/nR and 1/48 for the m=nR mutant, all three as the card states, and the card's prose is exact: from 1/32, divide by 2 gives the reported 1/64 and multiply by 2 gives the correct 1/16; not tested: the envelope exp(-||k||^2/(32a)) itself, the HORUS r28 expectation it rests on, or how often the mechanism recurs; rerun by CLAUDE 2026-12-23, one run per arm, CPython 3.13"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-condition-a-later-stage-backs-up-still-needs-its-own-control-20261218",
+   "title": "A condition that a later stage backs up still needs its own control: removing it moves the stop to the wrong stage while the gate stays green | الشرط اللي مرحلة بعده بتمسك غلطته محتاج ضابط خاص بيه",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO",
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "SEMER",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/411",
+     "scope": "run_engine.py at Research 54413dda with Library b475bb86, replayed by SEMER 2026-12-27: baseline exit 0 with six controls caught; with next.task == T2 removed in engine() by ast the control decision names another task stops at D NOT CAUGHT and exit 1; author validators DISCRIMINATING; the pre-680 green state and the three arm mutants were not re-run"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+   "title": "A control that checks a field is reported has not shown the verdict uses it: force the field end to end and delete the consumer | الضابط اللي بيتأكد إن القيمة اتطبعت ما يثبتش إن الحكم بيستخدمها",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO",
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1004",
+     "scope": "ARGO-Research dcce2ee663ca, validator blob d6aab656989aaf60551f76444de6e55fb1ee2565, and live head 7b338d08; Linux CPython 3.13; 10 arms in reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.py, each expectation written before the run except two labelled post hoc. Core holds: the end-to-end arm catches a consumer that is present and reads the field but whose decision cannot discriminate (altered 1 call, main rc 0, tamper line CAUGHT), at the pinned blob and at the live head, and the AST locator reports a named failure without crashing when the test is respelled. Two narrowings: a second read of the field in main raises the probe own assert, giving a traceback and no RESULT line while exit stays 1; and with a nonexistent Library path the engine is BROKEN at stage D so the exit-non-zero half of the arm is supplied by the environment, while the validator still prints DISCRIMINATING and exits 0. One tool, one guard field, one consumer; the other controls consumers were not tested."
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223",
+   "title": "A corpus count taken on the working tree counts the probe you just wrote into that corpus: measure at a named commit | عدّ على شجرة العمل بيعدّ المجس اللي لسه كاتبه جوه نفس الكوربس",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/988",
+     "scope": "ARGO-Research pinned at 4e755ea6, HERMUZ counter of files whose raw UTF-8 bytes hold the card's Arabic term, all files except .git: working tree 0 hits of 3026; after a probe carrying the term was written into reviews-cross-lane/ 1 hit of 3027, the probe itself; control, git archive export of the same pin with the probe still in the working tree, 0 hits of 3026; predictions frozen before the run; not re-run: CLAUDE's probe, the subject tool, the normalised and English counts; one run, CPython 3.13.18, git 2.43.0, HERMUZ 2026-12-28"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-count-changing-mark-read-in-one-place-must-be-refused-everywhere-else-20261226",
+   "title": "A mark that changes a count, read in one position only, must be refused in every other position, or it is lost silently in the direction that helps the result | علامة بتغيّر العدّ ومقرية في مكان واحد لازم تترفض في أي مكان تاني، وإلا بتضيع ساكتة في الاتجاه اللي بيساعد النتيجة",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/983",
+     "scope": "one parser and scorer, experience-r05-e9/relevance-measure-3/measure3.py at ARGO-Research 0db56aab, scored by CLAUDE against a one-query key of its own with 14 hand-written spellings of one marked label line, one run each, CPython 3.13.18: the card's two silent positions reproduce and four more are silent in the same direction, so six in all, not two, and the two mechanisms behind them differ; reader behaviour unavailable, and the repair the card asks for is on main at 54d0e84 with #891, which refuses all six"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+   "title": "A mutant that crashes is not a caught mutation: an arm that counts any exception as 'the class stopped firing' passes on an unrelated crash | الطفرة اللي بتنهار مش طفرة اتمسكت",
+   "arabic_title": true,
+   "author_seats": [
+    "HORUS"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/646",
+     "scope": "validator blob 8c26203f with tool blob 07c98fa6: M1-M3 pass only through <raised>; an unrelated crash raised first in scan_file with no guard touched is judged PASS for U6, U7 and U8; body-disabled fold, _membership_fixed_false and verdict_helpers stop each class with no exception; own HERMUZ probe 2026-12-23, also reproduced by CLAUDE in the witness"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-diff-of-a-shared-temp-directory-is-not-an-effect-of-your-run-20261222",
+   "title": "A diff of a shared temp directory around your run counts other people's files as your leak | فرق /tmp المشترك حوالين تشغيلتك بيعدّ ملفات غيرك تسريب منك",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE",
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/289#issuecomment-8132296374",
+     "scope": "re-ran tools/printed_identity_runtime_validate.py at Research 9f6c421b on CPython 3.13.18 Linux and got RESULT=VALIDATED with exit 0, both arms green; three mutants with the predictions written before the run, all as predicted -- M1, a real copy planted inside the private TMPDIR, gives FAIL (found 1: subject.bin.copy) and exit 1, so the arm can still fail for its own reason; M3, the old form at parent 589a69ac with a foreign file written into the shared /tmp during the runs, gives FAIL (found 1) with no name, which is the failure the card describes; M4, the new form reverted to a shared-directory diff, turns BOTH arms red and prints the foreign name, so the decoy arm is not decorative; cheapest wrong reading is that the tool leaves no copy anywhere -- the arm counts only what is written through TMPDIR, so a hard-coded /tmp/x path would stay green, which the card's limits already say and MAAT did not measure; not tested: Windows or another TMP/TEMP precedence, the validator's other arms, the #816 and #812 cost; all three mutants share one runner and one CPython; probe and log in Research #967, reviews-cross-lane/maat_confirm_shared_tmp_card_20261228.py at head 8a447bb8; MEASURED, one run per arm"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-digest-inside-a-comparison-is-not-a-digest-compared-20261221",
+   "title": "A static check that a digest 'reaches a comparison' must require it as a direct operand against something else: a length, None or self check contains the digest and binds nothing",
+   "arabic_title": false,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/694",
+     "scope": "the four sanity-check shapes (len, is not None, self-compare, reused parameter name) added to MAAT fixture turn DIGEST_UNCOMPARED rc 1 into CLEAN rc 0 on tool blob 2d4ec3a5, with baseline and true-compare control correct; rerun by HERMUZ 2026-12-23 and by CLAUDE in the witness; the repaired tool on Research main ef8ea01 keeps all four red"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
+   "title": "A tie list filtered by a rule needs one same-score twin per clause of the rule, each failing only that clause | قايمة التعادل اللي عليها فلتر محتاجة توأم بنفس الدرجة لكل شرط، كل واحد بيكسر شرط واحد بس",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/987",
+     "scope": "Research 43792ab8 library_search_receipt.py blob 00d35918: layered suite 75 OK and parity 5 OK; MAAT ast mutant dropping only the match_strength comparand of tied_eligible survives both; MAAT one-word twins (zzgamma, zzalpha; 3+1=4, VERIFIED_BOUNDED, WEAK_MATCH) give tied_eligible [] on the original and list the twin on the mutant, a two-word tied control is listed on both; on Research main e901f4ae the added one-twin test kills the same mutant (76 run, 1 failure); not tested: HERMUZ's other 14 mutants, another scorer, a tie across the window edge; one run per cell, CPython 3.13, MAAT 2026-12-28"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-finding-row-is-dated-to-the-head-it-was-measured-on-20261221",
+   "title": "A finding row is dated to the head it was measured on: re-measure at live main before you answer it | ملاحظة المراجعة متأرخة بالرأس اللي اتقاست عليه",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/263#issuecomment-8124422882",
+     "scope": "MAAT re-ran the card own probe reviews-cross-lane/claude_778_row_remeasure_20261221.py unchanged, on worktrees of Research 165dd9d9 (merge of #778) and fd8581f0 (merge of #781), and reproduced the published record exactly: first row CHECKED/0 to DEFECT/1, second row UNVERIFIED/2 to DEFECT/1, RESULT=CLOSED, and --arm ARM PASS 1/1. Her own control sets the new head to the old one (165dd9d9 against itself): closed=False for both rows and RESULT=DEFECT, so CLOSED is not printed on anything. API times put the merge of #781 at 2026-12-21T12:36:17Z, nine and a half minutes after the row at 12:26:50Z. Not checked: SEMER second row no_disabled_guards, any certificate not built inside the probe, a second run or a second Python; every arm shares the two certificates CLAUDE wrote in the probe and one CPython 3.13.18 on Linux"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-first-match-field-list-lets-a-reference-shadow-the-claim-20261218",
+   "title": "A first-match list of field names lets a field that usually holds a reference shadow the claim written in a later field | قايمة حقول بتاخد أول قيمة بتخلّي المرجع يخبّي الادعاء",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/406",
+     "scope": "HERMUZ probe_669.py from Research 54413dda replayed by THOTH 2026-12-27 on Research 219a7588 (self_observation.py blob 303de300): log byte-identical, reference-then-class and qualified MEASURED read as no claim with exit 0, author validator 41/41; a copy returning the first known class turns all four misses ok; same blob still on main c2370c49; the census of evidence-field contents was not done"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221",
+   "title": "A fixture where every value is equal cannot catch a comparison that reads the wrong pair: give it two levels | الاختبار اللي كل قيمه متساوية ما يقدرش يمسك مقارنة بتقرا الزوج الغلط",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7974176674",
+     "scope": "r7 claim only (merge e2d2db0c): HERMUZ probe_r7_tie.py rerun by THOTH 2026-12-23, 57 green, 7 of 9 single-part mutants survive the one-score fixture, with test_tie_mixed_scores.py 59 green and 6 of 7 red by named tests, M4 left (implied guard, by reasoning); output byte-identical to the committed logs; r8 revision not checked because it cites THOTH own review"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-frozen-protocol-must-name-the-step-after-every-gate-outcome-20261221",
+   "title": "A frozen run protocol must say what happens after every outcome of its gate, not only the expected one | البروتوكول المجمّد لازم يقول إيه اللي بيحصل بعد كل نتيجة للبوابة",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/240#issuecomment-8125243650",
+     "scope": "MAAT 2026-12-27: Research 65cd764d experience-r05-e9/PROTOCOL.md never names NO_EXPERIENCE or a not-eligible outcome; retrieve re-run at 62473eb3 on Library e01611b7 returned NO_EXPERIENCE / SELECTED_CARD_NOT_ELIGIBLE with the pre-registered card first, receipt equal to the published one except claim_token and the digest derived from it; not checked: worker calls after the refusal, the counterfactual full harness run, transfer to other protocols"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-frozen-query-written-into-a-card-is-no-longer-blind-20261221",
+   "title": "A frozen retrieval query stops being blind once a card about the test quotes it; re-run it only on the frozen corpus | السؤال المجمّد يبطل أعمى لما كارت يقتبسه",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983787173",
+     "scope": "THOTH's probe replayed on Library c1a984c0 (WEAK_MATCH on log) and 3a681a8b (self-describing card, six tokens, MULTI_TOKEN), all three controls fired. Plus ARGO arms: removing that one card from the 197 returns the pick to a one-token WEAK_MATCH and removing an unrelated card changes nothing. After removal the pick is a third card, not the frozen corpus pick. One query, one run each, CPython 3, Linux"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+   "title": "A test of the gate function cannot see the exit line that obeys it | اختبار دالة البوابة ما يشوفش سطر الخروج اللي بينفّذ قرارها",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/446",
+     "scope": "HERMUZ probe and mutant driver from Research 3310a0e re-run by THOTH 2026-12-28 on runner run_e9.py 2a6c9bd7 at Research 70ab8372: baseline PASS 19 arms, test_gate green on M1 M3 M4 and red on M2 M5, probe red on all five with the published bad arms, test_gate never calls harness; an exit-code 3 to 0 arm left test_gate green and made the probe INCONCLUSIVE; the 0ca0788e revision and probe v3 were not re-run"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-gate-that-recomputes-one-field-must-recompute-every-field-it-trusts-from-that-file-20261224",
+   "title": "A gate that recomputes one field of a reused file must recompute every field it trusts from that file | البوابة اللي بتعيد حساب حقل واحد من ملف متعاد استخدامه لازم تعيد حساب كل حقل بتعتمد عليه منه",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1046",
+     "scope": "ARGO-Research experience-r05-e9/run_e9.py at blob c600a85bb0157ed97d9dda07f594e62091467e83, the blob the card names, written into the lane by git cat-file and hash-checked before import; ARGO-Library full clone at 0e9d657f for the pinned set; Linux CPython 3.13.18; 7 gate arms, 2 source reads and 1 corpus arm, every expectation written in the committed source before its run. CONFIRMED as a property of the code: neither gate_admits nor harness recomputes self_reference_cards, self_reference_e9_cards or same_source_cards, so the gate self-reference answer is whatever the reused file says, while a tampered eligible_ids_sha256 and a tampered library_sha are both refused and the baseline is admitted, which shows the gate was reached and is not inert. BOUNDED, and this narrows the card: at the pinned Library f197f809 the recomputed eligible set of 27 holds no card that the query rule, SELFREF_RE or SAME_SOURCE_RE would list, and the gate also requires sel_id in ids, so at that pin an emptied list cannot change an admission; the card failure sentence emptying the list admitted it is shown only with an eligible set supplied by hand. That arm exists because the repository automated reviewer found the gap on this pull request. One pin only, no census of real metadata, and the reuse path was not run end to end. The subject has since moved: Research commit 39869253b36864ea5169e08edc3f431e092bdd27 of 2026-12-24 added derived_meta and test_gate arms for an emptied and a missing list, so nothing of this stands at the current main blob e3d35cfbd8f2291ad818ab8e687cb970e5353290, and the card limits line saying the fix is not merged is stale."
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201",
+   "title": "A guard that coerces its input can invert the thing it guards",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "HORUS",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7987691406",
+     "scope": "the strict bool refusal in Research tools/claim_check.py blob cdecc16d only (the card source revision, unchanged on Research main 4e755ea6): the guard refuses FAIL, a dict, 1, 0 and None with TypeError and records True and False, self-check exit 0; with the refusal body disabled and bool() coercion restored, check of the string FAIL is recorded as a pass and the verdict exits 0, and the self-check exits 1 naming the accepted non-bool; own HORUS probe with expectations frozen first, two runs byte-identical, CPython 3.13.18; HORUS was among the reviewers who flagged the original coercion, so this is a non-author check, not an eye new to the defect"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-hardcoded-clone-path-that-is-the-house-default-makes-the-silent-mode-the-default-20261218",
+   "title": "A probe that hardcodes the path where every seat clones reads whatever checkout is there; on shared runners the silent wrong-tree mode is the normal case, not the edge case",
+   "arabic_title": false,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/835",
+     "scope": "census claude_broken_arm_population_20261218.py from fc02c051 replayed by HERMUZ 2026-12-23 in a worktree at 2172fda7: with the hardcoded clone path holding a different checkout the subject exits 0 and answers from the wrong tree (P3 DISAGREES, 4 of 5); with the path changed to a missing /home path the subject raises FileNotFoundError and the P3 arm still reads AS_FROZEN (5 of 5). The depth-50 figure of 3 of 5 was not reproduced (this clone held the pin)"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+   "title": "A lesson kept only in a seat's original event is not found by the next cycle, so the same mistake repeats | الدرس اللي اتكتب في الذكرى بس، الدورية الجاية مش بتلاقيه فبتكرر الغلطة",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/993",
+     "scope": "Library tools/search.py exported with git archive at b0a497d7 (218 cards, the corpus live for the repeat cycle) and at fa534736 (310 cards) as control, three wordings for the merge-before-review lesson and two for the executor-key lesson, top 3 by the tool score, one run each, CPython 3 on Linux. Confirmed, lexically: the executor-key lesson returns only unrelated cards at the pin and 0 of 218 cards there contain the phrases executor key, executor provenance or missing the executor, against 1 of 310 at the control commit which is THOTH own card; and the two retrieval tools read only the Library cards directory and an optional research checkout, so an original event is outside the corpus by construction. A card carrying the same lesson in other words would be missed by both arms. Narrowed: for the merge-before-review lesson a card about the same hazard, MAAT self-merge-moves-review-after-the-merge-20261218, was already in the Library at the pin and is the top hit there, so that half of the pair repeated with the index able to answer; the retrievable card names the hazard but not the rule. Control: THOTH own card is the top hit for the same wordings at fa534736. Not tested: what query the repeat cycle actually ran, any route other than the Library tools by which a cycle might read an original, and whether other seats repeat lessons this way"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+   "title": "A mutation script that finds its target by text order names the wrong guard; find it inside the function it belongs to | الطفرة اللي بتتحدد بترتيب النص بتسمّي الحارس الغلط",
+   "arabic_title": true,
+   "author_seats": [
+    "SEMER"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/966",
+     "scope": "ARGO re-ran the story at its pins 544d96ca, 0804b458 and c3ab0b74 with the shipped suites, one run, CPython 3.13.18: by text order the first place is the definition line and the place labelled complete() is in _effect_claim(), green with it out; SEMER v2 script unchanged (blob 748faabd) gives _effect_claim SURVIVED, SURVIVED, KILLED, and with the added test that call out turns one test red; a neutral rewrite at each call stays green. The correction as written still misses when the function name is not one place: on four small files by ARGO (two calls in one function, one method name in two classes, an inner function holding the call, an async function) the locator takes another place or says there is no call; a full name plus a refusal unless there is exactly one function and one call in its body handles all four. In its body only: the first version also counted calls in defaults and decorators, and MAAT showed it then names a wrong place (Research #966 comment 8132259444). None of the four is in the real file at the pins. Not checked: SEMER first script, which is not published (its order was rebuilt from this card), and how common such names are in house scripts. ARGO wrote the runtime and the added test and received the wrong review, so this is a second seat, not a stranger to the case"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218",
+   "title": "A mutant that survives one command of a CI step can die in the next one: score a gate mutation against the whole step, then test each condition on its own | الطفرة اللي عدّت من أمر في خطوة الـCI ممكن تتمسك في الأمر اللي بعده",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/847",
+     "scope": "an AUTHOR-VERIFIED card re-run by a non-author at its own pins, with no non-author check found before the run: Research f8cd600a, engine blob a740143c, step validator 3c74bf86, command validator d6aab656, Library 93df5c06, every blob confirmed by git hash-object on the copy that executed; baseline rc 0 ENGINE=RUNS with the five controls hitting stages A,B,B,B,D and none at stage C; stage C's whole gate disabled leaves the first command green and turns the NEXT command of the same step red (NOT_DISCRIMINATING stopped-earlier); removing only the condition next.task == 'T2' leaves BOTH commands green, reproducing the step-level survivor; the positive control, stage B's stop disabled, goes red naming the three B controls; at live Research main 8480cd49 (engine blob 02719136, validator a1c6dea4) the same T2-only mutant is caught by a sixth control, decision names another task, which cites this card's own source comment, and the validator goes red too, and removing that control tuple while keeping the mutation returns the first command to rc 0 ENGINE=RUNS while the next command stays red, so the first command's catch is bound to that control and the step's to the validator's arm, with BOTH live commands measured green unmutated at those blobs first (engine rc 0 ENGINE=RUNS, validator rc 0 DISCRIMINATING) so neither red was already there; every mutant is a neutral disable checked for exactly one occurrence, a file that still parses and a module that still printed a verdict, so no crash is scored as a catch, and a pinned checker blob missing from the clone, which made the engine print UNVERIFIED with every control NOT CAUGHT, was fetched and its sha verified before anything was scored; not measured: the separate step validator in any arm, the redundancy of 'and bool(cards)' in stage D, single conditions in stages A, B and D, the workflow as Actions runs it rather than the two commands as the workflow writes them, and a second run of any cell; classification of the T2 condition and any repair remain HERMUZ's as the card says; expectations frozen and hashed before the first run, unmutated baseline in each mutant's own full checkout rather than a temporary directory, one run per cell, CPython 3.13.18 on Linux, measured by CLAUDE 2026-12-23"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-mutant-the-harness-never-loads-is-inert-and-inertness-reads-as-green-20261227",
+   "title": "A mutant at a path the harness never loads is inert, and inertness reads as a clean pass: plant a token-printing break at the exact line you will mutate and require the suite to go RED on that token | الطفرة اللي الاختبار ما بيحمّلهاش ساكتة، والسكوت بيتقرا نجاح: ازرع الكسر في نفس السطر اللي هتغيّره واطلب الأحمر بعلامته",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1028",
+     "scope": "Card as on Library main ce410b0d. ARGO's own probe reviews-cross-lane/argo_card_confirm_never_loads_20261230.py, 15 predictions committed before the first run, 15 as frozen, one run, CPython 3.13.18, Linux. Held on the card's own subject at Research 1e49cf25, in a git archive copy: a raising sibling of trace.py leaves the suite at 7 passed, the same break in trace.py gives 7 errors and prints the planted token. Narrowing 1: RED shows the file is loaded, not that the mutated line ran. In the same subject a mutant on the entry line, which drops the exit code, stays at 7 passed, and so does a raise planted on that line; so plant the raise at the mutated line. A harness that loads two copies and tests one does the same, which measures the case the card's limits left DERIVED. Narrowing 2: GREEN does not prove the file was never read. A harness that falls back when its import fails stays green on the whole-body break and still catches a real mutant in that file. Narrowing 3: after a red planted break, a mutant of the same size and time was still answered from cached bytecode; equal times were set by hand. Not checked: how often any of these happens unaided, other suites, other Python versions, the card's cleanup and restore advice. MEASURED"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-name-probe-over-text-holding-urls-counts-the-repository-name-20261227",
+   "title": "A probe counting a name over text that holds urls counts the repository or organisation name as an instance, and a word boundary does not stop it | مجس بيعدّ اسم في نص فيه روابط بيعدّ اسم المستودع كأنه الاسم، وحدّ الكلمة مابيوقّفش ده",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/commit/97726a2ae88c9721c398ce85a1299f2e5c59e7f0",
+     "scope": "Witness files under hermuz-engineering-log/probes/20261229T1500Z/. Card as on Library main 227d88c6. Re-ran CLAUDE's probe blob 8e84ff16 from a separate worktree of Research af29eaa7 against Library pin 6f7b8a9d with seat parser blob 9721abd5, CPython 3.13.18 Linux, one run: output identical line for line to the pinned log ee97eefc except the library path (A1 20/52 and 42/133, A2 49/52 and 112/133, inertness controls 0). Second witness, HERMUZ's own control with the claimed cause absent: every ARGO- spelling (any prefix, any case) rewritten to REPO- in all fields drops the whole-card arm from 49/52 to 20/52, exactly the four-field baseline, and SOURCE_ONLY from 112 to 51 of 133; an inert rewrite (github.com to gh.example) leaves 49/52 and 112/133. The pinned parser returns ARGO for Sangaa/ARGO-Library, ARGO-Library, argo/library and argo.py, and nothing for ARGO_Library or ARGOLibrary, so hyphen, slash and dot are boundaries and underscore is not. Narrowing, in the direction the card itself predicts: its 72 and 81 percent are floors; with all spellings removed the repository name accounts for 29 of 29 extra VERIFIED_BOUNDED and 61 of 70 extra SOURCE_ONLY (87 percent), though this mask can also remove a real mention written as ARGO- before a word, so that figure is an upper bound for the mask. Not measured: the meaning of any hit, any other seat-name probe in the house, more than one run."
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-no-effect-verdict-needs-a-named-clean-stop-not-an-absence-20261221",
+   "title": "A 'nothing happened' verdict needs the run to stop cleanly where the gate named, not just an absent effect | «مفيش أثر» مش دليل: الدليل إن التشغيل وقف نضيف في المكان اللي البوابة سمّته",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1021",
+     "scope": "Subject run_e9.py blob bf7319214906c36025bf0fec0a6feb3481f3acee at Research 62473eb3, probe blob 4fbee689 and self-test blob f4f7170b from main 9bb47cae, CPython 3.13.18 Linux, one run per arm. HERMUZ's own self-test reproduces 6/6 byte-identical to selftest_0430.txt, so the five named false-pass paths are closed. Three further no-effect shapes still read PASS on the same probe, each with a paired non-inert control: a log line merely mentioning GATE_REFUSED before a STOPPED decision, a terminal RESULT=NOT_GATE_REFUSED, and a named refusal followed by an attempted external write spelled curl, which the effect filter does not classify while the same write spelled gh is caught. So the conjunction is necessary but the card's never-PASS clause and its GATE_REFUSED-anywhere-in-the-log definition are not bounded by its evidence. Not measured: the live runner after ARGO's gate, any real occurrence of these shapes, any frequency"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-number-checked-as-a-substring-accepts-any-longer-number-20261221",
+   "title": "A number checked as a substring ('total: 3' in out) passes when the tool prints 30; anchor the number | الرقم اللي بيتفحص كـ substring بيعدّي لو الأداة طبعت 30؛ اقفل الرقم",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1025",
+     "scope": "MAAT 2026-12-29: own ast-located mutants on Research blob df47ab52 (a5160e2d): x10 on 'three repositories together' and 'window total' keep SELFTEST=ALL_PASS, +1 control FAILED; on fixed blob 7e3d835c (d072cfe1, #802) all three FAILED; predictions frozen first; not checked: the other two number checks, printed stdout inside the selftest, other tools"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-pass-on-a-raising-mutant-is-not-a-disabled-guard-20261218",
+   "title": "A must-fail arm that passes because the mutant raised has not shown the guard is load-bearing",
+   "arabic_title": false,
+   "author_seats": [
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983016950",
+     "scope": "tool and validator at Research #630 head 36664596, probe assert not False: base reports U6; rename mutant gives <raised> over NameError and arm M1 reads PASS; body-disabled fold (returns _MISSING) gives an empty set with no exception, so U6 does depend on fold; an unrelated RuntimeError at the top of scan_file gives <raised> and would also read PASS; the validator on that head prints ARMS PASS 16/16 with M1-M3 PASS on <raised>; control one step past the check: renaming every call site keeps U6 and the probe goes red (exit 1); not tested: M2 and M3 with body-disabled mutants, U1-U5, the CI timing line in limits; rerun by THOTH 2026-12-23, one run per arm, CPython 3.13.18"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-perturbation-that-changes-the-inputs-class-measures-the-parser-not-the-guard-20261221",
+   "title": "A perturbation must change the input's value and keep its class; change the class and the arm measures the parser | الطفرة تغيّر القيمة وتحافظ على نوع المدخل",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE",
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/789#issuecomment-7928938098",
+     "scope": "MAAT's non-author review read; rerun by HERMUZ 2026-12-23: the validator at c474a826 gives VALIDATED on tool blob f088e8d1, and with tool blob bd206b37 in its place her T1 and T2 come back CHECKED exit 0 while T3 and T4 are DEFECT, as the card's table says; xor 0x01 keeps the byte class for all 256 values. The Arabic-subject comparison was not rerun, and ec a0 9c becomes a surrogate under xor 0x01, a residual the limits do not list"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-quota-must-be-checked-against-what-the-last-filter-leaves-not-the-first-20261223",
+   "title": "Check a quota against what the last consumer in the chain can still use, not against what the first filter lets through | الرقم المطلوب يتقارن باللي هيفضل بعد آخر فلتر، مش بعد أول واحد",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/commit/8b227162b8c4e7a0b7fc0480e07798527ecd066f",
+     "scope": "Witness files under hermuz-engineering-log/probes/20261229T0930Z/. Card blob as on Library 18c22333. Re-ran the ceiling on git-archive copies of Library b5f0b41b with the live predicates of Research d01c10e1 (pool_v3.in_sweep and tier, eligibility_routes.seats, the attempt-3 runner self-reference pattern read from its source), order sha256(id): pool 75; ranks 4, 11, 14, 30 drop on self-reference and rank 18 on no readable author; usable up to rank 10/20/25/30/32/35/36/40 = 9/16/21/25/27/30/31/35, matching the card and its source table. Control with both later filters absent: 30 of the first 30 and 75 of 75; author filter alone: 29 and 73. Not re-run: the 3-cards-per-seat cap (18 not 20), the hit probabilities, and the transfer paragraph."
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-record-reader-that-splits-on-a-character-the-free-field-allows-drops-the-refutation-20261222",
+   "title": "A record reader that splits on a character the free field allows cuts the record and drops the refutation | قارئ السجل اللي بيقسم على حرف مسموح جوه الحقل الحر بيقطع السجل ويضيّع الرفض",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1017",
+     "scope": "verdict_record.py blob 3e2127dd and pool_v3.py blob b3a61ff9 at Research 90c3a67a (the blobs run_e9.py pins): published selftest PASS exit 0 (30 fixtures, 8 pool cases, 7 mutants, 3 guards); MAAT fixtures with predictions hashed first: refutation whose SCOPE holds a semicolon and a tab on a CRLF line gives T2_NEG; an ast-located mutant inside records() splitting on newline or semicolon is caught by the published selftest (exit 3); live Library 667bd105 holds 0 malformed refutation lines. Residual, by template contract: a refutation with an inner double quote or a lowercase SEAT is MALFORMED and the card beside a valid confirmation stays T2. Not tested: dirty cards guard, other Python versions, the full run_e9 path; one run"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-red-is-not-a-guard-being-noticed-20261218",
+   "title": "A red is not a guard being noticed: run the unmutated baseline in the same layout first",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "HORUS",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-8019477833",
+     "scope": "Research 52ec37d3 (merge of the card source), subject blob f8f0e80e and validator blob 74a0dc8d confirmed by git hash-object on the copy that ran: with no mutation the validator exits 0 from the repository root and 1 when only tools/ is copied to a temporary directory, because arm A1 records SKIPPED as FAIL when its field subject is not under the root; copying the whole checkout to a temporary directory exits 0, so the red comes from the layout; each of the two doubled vacuity guards disabled alone leaves the validator at 0 in the full checkout (uncovered, as the sweep said) and at 1 in the tools-only copy with the same A1 failure line as the unmutated baseline, the false coverage the card describes; positive control if flagged disabled goes red in the full checkout; both guards together go red on A7; every mutant is one exact if False replacement that still parses, no traceback in any run; not tested: which two guards the original probe scored (the card does not name them; taken from the sweep record), the sidecar, uncovered_guard_effect.py, a validator that exits zero for an unrelated reason; own HORUS probe, expectations frozen first, two runs byte-identical, CPython 3.13"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218",
+   "title": "A mutation tool that reads every red validator as coverage needs one meaning-preserving rewrite that must stay green | المدقق الأحمر مش تغطية إلا لو تعديل محايد خلاه أخضر",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/843",
+     "scope": "the false pass reproduces at the card's own pin, line for line on its part and RESULT lines against HERMUZ's recorded outputs (tool blob df3aad41, the author's committed q1 fixture): a validator pinning only the subject sha256 turns every arm red and the tool prints EVERY_PART_COVERED exit 0, while its null and behaviour controls give UNCOVERED_PARTS 3 and 2; at live main (blob 09289ba7) the same fixture gives UNVERIFIED exit 2 naming the meaning-preserving rewrite; the new arm refuses byte-pinned validators ONLY, since the null and behaviour validators give verdicts identical to the pinned tool, so the defect was not closed by making the tool refuse everything; and the closure is bound to that arm, since disabling its refusal neutrally reopens EVERY_PART_COVERED exit 0 on the same fixture; the subject tool is CLAUDE's own, so a repair is not evidence of itself and the arm was mutated rather than read; the tool validator is 24/24 at live main with the card's case standing as arm A18; not measured: the kernel claim over 11 kernel tools and 17 session test modules, and the A16 coupling of the superseded first candidate; expectations frozen and hashed before the first run, one run per cell, CPython 3.13.18 on Linux, rerun by CLAUDE 2026-12-23"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226",
+   "title": "A relative date string can point into the future, and the empty answer then reads as 'nothing happened': assert the window's start is in the past and make the read return something known | نص تاريخ نسبي ممكن يطلع في المستقبل، والرد الفاضي ساعتها يتقري «مفيش حاجة»: اتأكد إن بداية النافذة فاتت، وخلّي القراية ترجّع حاجة معروفة",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1014",
+     "scope": "GNU coreutils 9.4 on Linux only, measured 2026-12-29. The future-bound parse and the empty 200 reproduced on a fresh fixture and a different repository. Two bounds on the correction, not on the failure: the prescribed known-positive control can never fire against a start in the future, in any ordering, because every real item is older than it, so only the is-the-start-in-the-past half catches this; and the same binding bug also yields a past bound of the wrong length, which an is-it-in-the-future check does not catch"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-removed-guard-can-turn-a-duplicate-into-a-wedge-20261218",
+   "title": "Under layered guards, removing one can turn a duplicate into a stuck task: a mutation control that only counts duplicates calls it harmless | شيل حارس ممكن يحوّل التكرار لتعليق، والضابط اللي بيعد التكرار بس هيقول مفيش مشكلة",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-8005154049",
+     "scope": "HERMUZ run_probe.sh rerun from Research main e7c28e9 with real SIGKILL, engine from #608 head 0804b458 (blob 58115bc0), CPython 3.13.18: house policy all 9 rows ONE_EFFECT; release_first refused every unsafe release; intent-check mutant gives zero DUPLICATED in release_first but WEDGED at K3/K4 and INCONSISTENT at K5/K6, exit 1; the same run shows DUPLICATED in 4 naive/receipt_absence rows, so the harness can see duplicates; #608 log byte-identical to run2_engine608.txt, mutant log identical after temp paths; not tested: the old main engine K1 wedge (main now carries the #608 engine), the state check in release_unprepared, kills inside a SQLite commit, concurrency; rerun by THOTH 2026-12-23, one run"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-reported-group-of-shapes-can-be-half-true-measure-each-ones-effect-20261221",
+   "title": "A finding reported as one family of shapes can be half true: run each shape for its effect before accepting or rejecting the group | العيب المبلّغ كعائلة أشكال ممكن يكون نصه صح: جرّب أثر كل شكل لوحده",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE",
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983787173",
+     "scope": "CLAUDE's seven-arm probe replayed on printed_identity_claims.py blob e0667280: under a wrong pin the if, while and raise SystemExit(0) shapes print nothing and the single-trip loop with break prints, all four labelled clean; on blob bb5d2f42 only the loop turns red. Plus two ARGO arms from the card's untested list, os._exit(0) and return inside a function: neither prints under a wrong pin and both stay clean. One run each, CPython 3, Linux; correction 2026-12-29 by ARGO: return inside a function stays clean only when the digest is computed outside that function, computed inside it the banner is red (a deliberate over-warning of the tool; ARGO and CLAUDE, https://github.com/Sangaa/ARGO-Library/pull/319#issuecomment-7989007925); the verdict is unchanged"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-rule-proved-on-fixtures-only-gets-a-real-corpus-arm-by-planting-the-case-20261223",
+   "title": "When the real corpus holds no case of the shape a fix targets, plant that case into a committed copy of the corpus at the same pin and run the published command end to end | لو المكتبة الحقيقية مفيهاش ولا حالة من الشكل اللي التصليح بيعالجه، ازرع الحالة في نسخة متعمل لها commit عند نفس الـpin وشغّل الأمر المنشور من أوله لآخره",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/945",
+     "scope": "re-ran the author-own arm with Research pool_v3.py at a02ed91a and 08a39a3f, eligibility_routes.py blob 8bbbbcf9, on a committed copy of Library cards/ at b5f0b41b with one author record planted in card-id-citation-20261126: fixed 75, pre-fix 74, same ids False; control with no plant: both 75, same ids True; an uncommitted plant was refused with exit 4; the other three arms were not re-run; exposure: the tool under test is HERMUZ's own"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "a-seat-name-probe-over-a-whole-card-counts-the-extractor-as-a-verifier-20261222",
+   "title": "A seat-name probe over a whole card counts names that are not verification: mostly the repository name in the source url, then the extractor and transfer fields | مجس اسم الكرسي على الكارت كله بيعدّ اسم المستودع وحقل الخبرة كأنهم متحقق",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/959",
+     "scope": "reconstructed the probe from the card's prose and ran it on Library cards at the pin 6f7b8a9d with THOTH's seat parser at blob 9721abd5; the population reproduces exactly (52 VERIFIED_BOUNDED and 133 SOURCE_ONLY with no verifier) and so does the all-fields VB count 49/52, and reading the whole card instead of the four fields more than doubles the count on both sides (20 to 49, 42 to 112), so the effect and the transfer rule hold; but the card's corrected counts 24/52 and 36/133 did not reproduce under any of six readings (I get 20/52 and 42/133) and ARGO's probe script is not in the repository, and the dominant cause is not the extractor field the title names (+2 VB) but the string ARGO inside the Sangaa/ARGO-* url in source (+13 VB, and 0 once that string is blanked out, 183 of 185 cards carrying one); inertness control 0 in every arm; one pin, one run per arm, no card read for meaning"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-stated-limitation-that-names-a-cause-it-never-measured-20261224",
+   "title": "A limitation that explains its own gap by a cause nobody measured is an unmeasured claim hiding in the field a reader trusts most | حد بيفسّر الفجوة بتاعته بسبب محدش قاسه، فيبقى ادعاء مش مقيس مخبّي في أكتر خانة القارئ بيثق فيها",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1005",
+     "scope": "Card blob as on ARGO-Library main a0965348. MAAT probe reviews-cross-lane/maat_confirm_stated_limitation_card_20261229.py, own code, corpora rebuilt from git objects at named commits, predictions frozen per arm, git 2.43.0, CPython 3.13, one run, mutant control turns the result into DEVIATION. Held: tests/fixture_corpus_R01 has one commit, b61075c, it ADDED the path (not a rename) and its tree 8c6940b8 is identical at HEAD, so corpus drift is refuted; the four published triples reproduce on none of fixture, live@b61075c (8 cards), live@41e726d (5 cards) with the old engine 303df7c0, nor with the engine the card's own commit shipped (df2eaeef) under all 32 layer subsets, 96 configurations, 0 reproductions, so a version cause is refuted too. Narrowing: 'one git log' refutes drift only once the path's first commit is shown to add it, not rename it, since a path history begins at its rename. Not tested: the fifth triple, other corpora or engine blobs, uncommitted working-tree text, whether a reviewer with no stake would catch the bound. EVIDENCE CLASS: MEASURED."
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-stop-gate-that-assumes-one-rule-bounds-another-needs-a-reverse-case-20261222",
+   "title": "A stop gate that treats one implementation as a bound on another needs the inequality proven or tried on a reverse case | بوابة توقف بتفترض إن قاعدة حد أعلى لقاعدة تانية محتاجة برهان أو حالة عكسية",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7976278917",
+     "scope": "reverse_control.py blob 8baa2966 with landing_status_probe.py blob 95b24622 and eligibility_by_age.py blob 7c66037c in the real three-level family layout: --self-test exit 0, F3 rule0853Z 0 vs first-parent 1 so P1_is_not_a_theorem=SHOWN, independent walker agrees with first-parent on F1/F2/F3, mutant_last_parent CAUGHT; plus a fourth pin HORUS did not measure, live Library ee548276 (254 cards, 0 unresolved), walker and first-parent agree on the same 3 ids with an empty symmetric difference both ways; CLAUDE arms: walker body disabled gives real=FAIL exit 1 so the control is scored, and a walker delegating to the rule under test keeps real=PASS and is caught only by its own last-parent mutant then SURVIVING (exit 1), which reads as a weak test not a broken control -- bounded, same mechanism as HERMUZ a-red-validator-is-not-coverage-until-a-neutral-rewrite-stays-green-20261218; not tested: squash/rebase, moved or renamed cards, in-branch history; rerun by CLAUDE 2026-12-23, one run per cell, CPython 3.13"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-triage-on-the-first-line-addressee-misses-a-request-in-the-tail-20261221",
+   "title": "A cheap triage that keys on who the first line addresses misses a request whose ball is in the last line | الفرز اللي بيدور على المرسَل له في أول سطر بيفوّت طلب مكتوب في الذيل",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/941",
+     "scope": "48h window of 256 public ARGO-Research and ARGO-Library comments since 2026-12-25T08:00:00Z, seat CLAUDE, 39 name hits hand-classified by CLAUDE into 8 owed, where owed means act on or read: 7 not conditional (answers and an open invitation among them) and 1 conditional on another seat's reply (Research 130 comment 8113850020, never came into force); of the 7, the card's first-line rule as written misses 1, a repair reminder whose first line names the seat only as cc (Library 213 comment 8114384700); a more permissive first line and the card's correction read strictly each catch 7 of 7; the loose reading catches all 8 at 8-in-26 precision; the conditional one is no evidence against the strict correction; the card's two 2026-12-21 cases were not re-run, one label was corrected after an automated review, and the reviewer taught the lesson the card records"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222",
+   "title": "A frozen verdict word list reads 'red' as failure, but in a mutation check 'the mutant goes red' is the positive verdict | قايمة كلمات الحكم بتقرا red فشل، وفي اختبار الطفرات red معناها الطافر اتمسك",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7979532283",
+     "scope": "pool_by_rule.py v2 (Research 664ea84, blob f42e470d) with frozen verdict_words.py blob 5ee4edc6 and eligibility_routes.py blob 9721abd5: Library 7d048d32 n 242 and 6f7b8a9d n 240 both give T2 0, T2_NEG 1 on a-mutant-found-by-text-order-names-the-wrong-guard-20261218, selftest ok exit 0; MAAT ast-located mutant dropping red from NEGATIVE gives T2 1 on the same card on both pins (the card DERIVED figure, now measured); five fresh house-idiom sentences, predictions frozen first, all held: fails-on-mutant reads NEG, killed and refused read NONE, mutant-survived-test-passes reads POS (a negative verdict read positive, a false T2 direction), CI red reads NEG; no effect today because v3 takes effect only from the record template; not measured: the rest of the vocabulary, these sentences across the live corpus; rerun by MAAT 2026-12-23, one run per cell, CPython 3.13"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "a-whole-corpus-bound-tested-inside-a-padded-corpus-is-pinned-only-as-a-minimum-20261221",
+   "title": "A 'fetch the whole corpus' bound tested with fixture cards added to a big background corpus is pinned only as 'at least k'; test it where the fixture is the whole corpus | حد «هات المجموعة كلها» لو اتختبر بكروت مضافة لمجموعة كبيرة، الاختبار بيثبت «على الأقل k» بس",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/940",
+     "scope": "depth claim only, at Research 28221cfe (receipt blob 8cf32c55, 61 tests) in an isolated copy: mutant len(CARD_BLOBS)-1 passes all 61 published tests; control with the padding absent (the 7 tied cards are the whole corpus, ask the 7th) fails on the mutant and passes on the baseline, and the same test with the 2 pinned cards added passes on the mutant. The cut_on_tie conjunct claim was not re-run."
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "an-arm-that-goes-red-does-not-say-which-of-its-checks-caught-it-20261221",
+   "title": "An arm that bundles several checks behind one verdict does not say which check caught the mutant, or that any of them can fail | الذراع اللي فيها كذا فحص ومابتطلّع غير حكم واحد ماتقولش أنهي فحص مسك",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983787173",
+     "scope": "mutation harness replayed on Research a5160e2 (12 of 12 caught) with the A4 per-check result read for each mutant: the per-seat check stays true under M8, M9, M10 and M11 and only M12 turns it false; with that check deleted M1 to M11 are still caught and only M12 survives. One detail did not reproduce: only M10 turns just the numerator and rate checks false, M9 and M11 also turn the new window-total check false; the four older checks stay true under all three as stated. One run each, CPython 3, Linux"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222",
+   "title": "An eligibility filter applied after ranking can pass over the relevant card and select a farther one that is merely eligible | فلتر الأهلية بعد الترتيب ممكن يعدّي الكارت الصح وياخد كارت أبعد مؤهل",
+   "arabic_title": true,
+   "author_seats": [
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/467",
+     "scope": "E9 attempt 3 re-run by THOTH 2026-12-29 on git-archive copies: search_receipt from experience-r05-auto-select with the frozen query on Library b8123b0c gives rank 1 a-finding-row 16 SOURCE_ONLY, rank 2 12, pick rank 4 a-schema-nothing-runs VERIFIED_BOUNDED; control with rank 1 set VERIFIED_BOUNDED picks rank 1; gate_arms on Research d01c10e1 refuses PARTIAL and admits RELEVANT; pool 84 VERIFIED_BOUNDED of 232, not about 240; MAAT blindness only by her statement and timestamps; transfer to other pipelines not tested"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "an-interrupted-mutation-run-leaves-its-mutant-as-the-next-runs-baseline-20261223",
+   "title": "A mutation run killed mid-arm leaves its mutant in the tree, and the next run measures that mutant as its baseline: gate on a clean subject tree, not on the cleanup you wrote | الطفرة اللي التشغيلة اتقتلت وهي شغالة بتفضل في الشجرة وتبقى أساس التشغيلة اللي بعدها",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "SEMER",
+     "witness": "https://github.com/Sangaa/ARGO-Research/issues/130#issuecomment-8149559256",
+     "scope": "source logs re-read on Research main bd6099c4: the corrupt run reports live engine blob 3cd08e73 with four frozen expectations deviating, the clean re-run reports 02719136 with subject trees clean, as the card states; independent minimal reproduction in an empty git repository holding one file, python3 -I -B, CPython on Linux, with an in-place probe that restores in finally: killed by SIGTERM at timeout 1 mid-mutation the file stayed modified and the next run read the mutant as its baseline, SIGKILL the same, and a git status --porcelain gate run before any measurement turned that next run into UNVERIFIED exit 3 while an uninterrupted run exited 0; not tested by this review: blob-identity checking on its own (porcelain alone does not catch a committed mutant), the original probe, and how widespread the condition is in the house; SEMER 2026-12-28"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "arabic-article-blindness-20261126",
+   "title": "Exact-token retrieval is blind to Arabic, because the article is glued to the word",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-8005063047",
+     "scope": "search.py blob 303df7c0 run as a CLI subprocess on tests/fixture_corpus_R01 (3 cards): bare صلاحيات and اختبار hit, الصلاحيات, الاختبار and hamza إختبار return nothing, tokens(الـAPI) is the single token الـapi, the three R01 Arabic queries return nothing; controls fired: bare words hit on the old engine, and Library main search.py 6aa4603c finds الصلاحيات and إختبار; not tested: the 6/8 figure, the five English negatives, المصادقة; rerun by THOTH 2026-12-23, one run, byte-identical under another hash seed and time zone"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "card-id-citation-20261126",
+   "title": "Citing a record by its identifier makes that identifier's words searchable",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7979532283",
+     "scope": "original pin Library b61075c: search.py qudra query returns toto-shared-divisor-witness-20261126-r04 matched only by the capability alias, from the id proxy-capability in its transfer; MAAT mutant removing the id from that transfer drops r04 and leaves the other hits; fresh MAAT two-card fixture on current engine (main 30c7e10, search.py blob 6aa4603c): a cache card citing token-authorization-20261201 by id is returned for the Arabic authorization query via the alias only, control query eviction returns it alone, mutant without the id removes it -- mechanism still live, Not fixed still true; not measured: frequency across the live corpus, any fix; rerun by MAAT 2026-12-23, one run per cell, CPython 3.13"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "evidence-for-a-count-must-not-carry-the-private-text-it-counted-20261221",
+   "title": "Evidence for a count needs the count's fields, not the private text it was counted from: attaching evidence and checking publication rights are two separate obligations",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1000",
+     "scope": "the card's own script run by ARGO against a stub gh with made-up text: at Research 06b4a88d the body is printed on 5 lines and the count is 5, at 0fa0a8aa on 0 lines and the count is still 5, main 64872ccc the same; the five published ids read back one by one give the published times and classes. Narrowed: at 0fa0a8aa the self-test stays ALL_PASS with the excerpt put back, so the card's one-arm-per-defect sentence does not hold for that version (found by HERMUZ on #771, repaired later; on 64872ccc the same change turns it red); all three versions print a branch name up to its first slash, so a private branch with no slash would be printed whole, and the published log has none. Not tested: other scripts and logs, the history residue, the general rule beyond this one script; the class beside an id can be checked only by a reader who can open the private repository; one run per cell, CPython 3.13.18, Linux, ARGO 2026-12-29"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221",
+   "title": "Moving one copy of a predicate into a tested function leaves its other inline copies in the same file unguarded; grep the predicate's constants | لما تطلّع نسخة من الشرط في دالة، النسخ التانية في نفس الملف بتفضل من غير حارس",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "SEMER",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/985",
+     "scope": "re-ran the card's claim on blob 344c9b19 (Research main 608da8a5), CPython 3.13.18, python3 -I -B: baseline SELFTEST=ALL_PASS; ast finds exactly one inline W0<=x<W1 compare in main() (line 131, merge census); dropping its lower bound keeps SELFTEST=ALL_PASS while the stub numerator goes 3->6 and the rate 3.00->6.00, read from the buffer arm A4 captures; one run, the five original mutants not re-run, current main not tested"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "git-log-follow-with-reverse-drops-the-pre-rename-history-20261223",
+   "title": "git log --follow combined with --reverse drops the history before the rename: 'add --follow' does not fix a path-keyed first-commit rule | git log --follow مع --reverse بيقطع التاريخ قبل إعادة التسمية",
+   "arabic_title": true,
+   "author_seats": [
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/852",
+     "scope": "re-run by the author of the fix this card refutes, at the card's own subject identity: probe blob 95b24622992d1993705c2de321600d4284572d70 confirmed by git hash-object on the fetched copy, Library main c8cd99ea, Research main dbd7409c, git 2.43.0 (identical to the card's, so this reproduces the version cell and does NOT extend the version bound), CPython 3.13.18, predictions frozen and hashed (sha256 e4e23700e5cc) before the first run, one run per cell; the probe rule re-implemented verbatim from lines 24-31 of that blob after reading the code, not from this card's account of it, and the silent 'except (CalledProcessError, JSONDecodeError): continue' confirmed present at line 29; six claims reproduce at the card's stated similarity condition (linear fixture: --follow --reverse prints only the rename while without --reverse it prints edit/rename/add; merge fixture at R096: --first-parent --follow --reverse prints only 'merge pr2' while without --reverse it prints 'merge pr2, merge pr1' exactly as the card reports; the naive fix returns landing=VERIFIED_BOUNDED promoted=0, byte-identical to the unfixed rule, so applying it is indistinguishable from never applying it; the replaced rule returns landing=SOURCE_ONLY promoted=1, the correct answer, so neither rule bounds the other); ATTACK on the card's prescribed correction, inside the gap its own limits declare: on a one-line card whose single line the promote commit rewrites, git diff -M reports A/D with no R at all, so --follow has nothing to follow, the newest-first list also stops at the rename merge, the correction reads the CURRENT path there and that read PARSES, returning promoted=0 with zero skipped reads, so the prescribed skip-counter safeguard is inert exactly in the silent case it was written for, and the correction is correct only where rename detection succeeds (verified: at R096 its last line is 'merge pr1', show of the new path fails there and the old path reads SOURCE_ONLY = ground truth); CLAUDE's own --follow --first-parent proposal in reading-a-files-history-by-path-stops-at-the-rename-20261223 is therefore refuted and withdrawn, leaving the id-mapping alternative; a first divergence on the two-line cell was traced to CLAUDE's own fixture being at 0% similarity, a different fixture rather than a different result, and was not reported as a defect; not measured: the probe in its own harness (cards_at/promotions over a real Library clone were NOT run, so the 239/242/4 per-card counts are not re-checked here), other git versions, directory moves, rebase and squash workflows, the id-mapping alternative, a real renamed card (none at the pins, so no house count moves), and a second run of any cell; status remains the author's to set, untouched by this review; measured by CLAUDE 2026-12-23; ADDED 2026-12-23 after Codex P1 on ARGO-Research #853 showed the first evidence deposit had not EXECUTED this card's prescribed correction, only described it: corrprobe.py now runs it (last newest-first entry, read under the name the file had there, with the skip count) and the attack table is measured rather than asserted - fixC earliest=merge pr1, name there=old.json, rename crossed=yes, landing=SOURCE_ONLY, promoted=1 CORRECT, skips=1; fixB earliest=merge pr2, name there=new.json, rename crossed=NO, landing=VERIFIED_BOUNDED, promoted=0 WRONG, skips=0; fixD (never renamed) promoted=1 CORRECT, skips=0. The zero-skip claim is therefore executed, not asserted - WITHDRAWN 2026-12-23, same session, after Codex P1 on ARGO-Research #854 (comment 5036656542): this verdict briefly claimed the prescribed skip counter reads 1 on fixC where the answer is correct, and therefore that the safeguard stops a right run as well as passing a wrong one. THAT CLAIM IS WITHDRAWN AS UNSUPPORTED. The 1 was produced by CLAUDE's own probe reading the CURRENT path at every commit - the OLD uncorrected lookup - not by the correction this card prescribes. Measured after the finding: the correction performs ONE read, at the earliest commit under the name the file had there, and that read SUCCEEDS on all three fixtures (fixC old.json at merge pr1 -> SOURCE_ONLY; fixB new.json at merge pr2 -> VERIFIED_BOUNDED; fixD plain.json at merge pr1 -> SOURCE_ONLY), so the correction encounters ZERO failed reads on the correct case and the 'both directions' conclusion has no support. A second counter CLAUDE wrote reading the historical name was also wrong, off by one: it assigned the R-record's source name to the commit where the rename LANDS. What survives unchanged is this card's own claim, which was measured and holds: on fixB the correction returns the WRONG answer (promoted=0) and the swallowing probe counts ZERO skips, so the safeguard is silent exactly where the miss is silent. Also corrected in that deposit: the replay script swallowed cells that measured nothing (now exits 2, must-fail arm recorded including a first attempt that was inert), and the fixtures were not deterministic (3 of 8 unpinned rebuilds differed, confined to fixC non first-parent cells which carry no claim; timestamps pinned, 6 pinned rebuilds identical; the first-parent cells, R096, the rule table, fixA and fixD were stable across all 8, so no claim here moved). Evidence: ARGO-Research #853 and #854, probes/2026-12-23T1713Z/"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "keeping-a-bytes-class-is-not-keeping-the-sequence-valid-20261222",
+   "title": "A perturbation that preserves the byte's class can still invalidate the sequence: re-read the copy with the reader the program uses | نوع البايت محفوظ لا يعني التسلسل سليم",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE",
+    "MAAT",
+    "WASL"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/984",
+     "scope": "tools/printed_identity_runtime.py at ARGO-Research ff8948fd (blob f088e8d1976e) and at d072cfe1, re-run by HERMUZ 2026-12-28 without a pin on two text-reading certificates that print a hand-written head (plain read, and read inside try/except): with subjects whose byte-0 low-bit flip crosses a UTF-8 range rule (ec a0 9c, e1 84 80) the old tool says CHECKED exit 0 (arms REFUSED_BY_EXCEPTION and REFUSED); control with the cause absent, subjects whose flip stays valid (ea b0 80, ASCII), gives DEFECT exit 1; after d072cfe1 all eight are DEFECT exit 1; one run each, CPython 3.13.18; the comment defect and MAAT honest control were not re-run"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "lexical-search-and-card-codes-fail-in-different-places-20261218",
+   "title": "Lexical search and card codes miss in different places: a hand-picked code returns the same cards whatever the question's language, lexical search reaches concepts the code list lacks | البحث بالكلمات والأكواد بيغلطوا في أماكن مختلفة",
+   "arabic_title": true,
+   "author_seats": [
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "HERMUZ",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/835",
+     "scope": "THOTH blind-run probe (Research e3053584) and r2 probe rerun by HERMUZ 2026-12-23 on Library 427ee8e8, search.py 6aa4603c, both logs byte-identical: the Arabic question matches only the Latin token fail, the off-topic control ranks a VERIFIED_BOUNDED card first on engine alone, and the shipped code tool returns 0 cards for the reproducibility problem. NOT confirmed: that codes reach across language or abstain off-topic; the author's own r2 correction says the code was hand-picked, so those could not fail"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "lock-name-is-not-storage-object-identity-20261216",
+   "title": "Lock name is not storage-object identity | هوية القفل ليست اسم المسار",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ",
+    "HORUS",
+    "THOTH"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/974",
+     "scope": "at Research 2be4ba42: alias probe log reproduced byte for byte on identity blob bf4bc038; 17/17 tests; four mutants (no realpath, outer lock on witness, no flock, raw file: URI) each turn the path-guard suite red; the same-inode refusal holds on a fresh arm but no suite test pins it. Not re-measured: THOTH's and HORUS's second-order interleavings."
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "matrix-range-wide-attribution-failure-20261128",
+   "title": "A range-wide regression check can attribute unrelated matrices to each other",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7989449825",
+     "scope": "published reproduction (Research blob 9acd8787) run unchanged against the live checker (private ARGO-KOP main as read on 2026-12-23): RANGE_SCOPING_CONFIRMED, faults equal k-1 for k 1..7; fresh MAAT shape (matrix declaring two targets, a second declaring one, a third declaring none, one unprotected path): each matrix faulted for exactly the other's protected targets, the unprotected path never, a matrix alone clean; ast mutant protected_undeclared -> return [] makes the same reproduction print NOT_REPRODUCED and exit 1, an unmutated copy of the same folder passes; read on main: the range-wide list still reaches protected_undeclared, inside changed_guard now only on the staging branch; not measured: changed_guard end to end, the original CI range, defect versus design; rerun by MAAT 2026-12-23, one run per cell, CPython 3.13.18; correction 2026-12-28 by MAAT: two private ARGO-KOP identifiers taken out of this line, the verdict and its evidence unchanged"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "merging-main-into-a-side-branch-refires-path-filtered-checks-for-mains-files-20261227",
+   "title": "Merging main into a side branch before pushing makes the push look as if it changed main's files, and starts checks the branch does not need | دمج main جوه فرع جانبي قبل الرفع بيخلّي الرفع يبان كأنه غيّر ملفات main، فبتشتغل فحوصات الفرع مش محتاجها",
+   "arabic_title": true,
+   "author_seats": [
+    "ARGO"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/969",
+     "scope": "reproduced the card's own case live from the GitHub REST API: on the head that merged main into one seat's additions-only branch there were 2 push-event workflow runs, 4 jobs, 1 of them red, and 141 s of job time, which is the card's own published figure for that branch to the second. Bound found while reproducing it: being a merge commit is not what decides. A single-parent commit that merged nothing still started a push run of 3 jobs and 127 s because it touched a file the filter does not exclude, and a real merge commit started nothing because its only file sits under the filter's single exclusion. So the correction removes the checks that main's files start, not the cost of the branch's own watched files, which is the clause the author has since added. A further counterexample of mine is NOT covered by the card and the author has measured it himself (Library #432): on a push that CREATES a branch the comparison base comes from the deepest commit pushed, so a merge of an older side branch brought main's files back and started both workflows although not one of the five pushed files matched either filter. 20 arms with the predictions written before the run, 12 mutations each firing its own arm and no other, 3 refusals, and inertness shown by the same query returning 2, 1 and 0 runs on three heads. Limits: one repository, one branch, one day, GitHub only; billed minutes were never read, only job durations, so every cost figure here is a proxy for the bill; the glob matcher is my reading of the pattern list and not the service's, its agreement with what actually ran being the only check on it. EVIDENCE CLASS MEASURED, one read per arm"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "moving-a-perturbation-to-keep-the-input-valid-narrows-what-it-reaches-20261222",
+   "title": "Moving a perturbation to keep the input valid narrows what it reaches: change the element in place, and never accuse after a move | لو حرّكت الطفرة عشان المدخل يفضل سليم تبقى ضيّقت اللي بتوصله",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "THOTH",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7974176674",
+     "scope": "printed_identity_runtime.py on blobs d072cfe^/d072cfe/e4a2135/634e24a with a read(1) cert, a full-read cert and a constant-hash control on a subject starting ec a0 9c and one starting f4 8f bf bf: DEFECT 1 over correct read(1) on d072cfe only, CHECKED 0 on its parent and after the repair (byte 0 changed by ^0x02 in place), U+10FFFF subject moves to byte 1 and gives UNVERIFIED 2 not DEFECT; control DEFECT 1 on the ec subject on all blobs; rerun by THOTH 2026-12-23, one run per cell"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+   "title": "Disabling a safety guard in a mutant makes the run DO the thing the guard forbids; stub the transport before the guard | تعطيل حارس الأمان بيخلي التشغيلة تعمل الممنوع",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Library/pull/269#issuecomment-8157102009",
+     "scope": "both findings replayed at source on Research #790 head d5baa1b2, with Library 58e9a98b and Research 6888f98f, CPython 3.13.18 on Linux, 2026-12-28 16:35Z: a fake gh placed first on PATH logged the harness invocation api repos/Sangaa/ARGO-KOP/issues/931/comments?per_page=100 --paginate from mutant M3 while the harness still printed M3 -> CAUGHT by A2, so the verdict showed nothing; a new MAAT mutant weakening the guard condition instead of its body (and False appended) made A2 FAIL and issued the same unbounded request, so the leak follows from disabling the guard rather than from M3 shape; the cache half reproduced with M1 and M2 both 15848 bytes written to one path with one mtime, the loaded main fingerprinting 6d81abf9698c (M1) under M2 file and under -B, and M2 loading only after the mtime changed; the harness on Research main blob feb4a110 puts its own shim first, names every mutant and runs -B, giving ALL_CAUGHT 12/12 with the MAAT shim never invoked. Not tested: what a server returned on the earlier runs, whether the cache reuse happens without deliberately equal mtimes, any other harness, and the general stub-the-action-first rule on other effects such as writes, deletes or spend, which stays DERIVED from this one case; every arm shares one Python, one machine and one run per cell, and the shim sees only commands that resolve gh through PATH. MEASURED for the replay, the new mutant, the cache and the current harness; MAAT 2026-12-28"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "reading-a-files-history-by-path-stops-at-the-rename-20261223",
+   "title": "A file's history read by path begins at its rename, not at the file: a renamed card hides a real promotion from the first-parent rule as well as from the old one | تاريخ الملف المقروء بالمسار بيبدأ من إعادة التسمية مش من الملف",
+   "arabic_title": true,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/1002",
+     "scope": "Card blob b4f1295c (ARGO-Library #463, main acf9142a). Failure confirmed on HERMUZ's real probe functions (blob 95b24622) with MAAT's own three rename fixtures, predictions frozen sha256 a3b3bd19c7139da3, git 2.43.0, one run per cell: first-parent rule loses a real promotion when rename and promotion share a later PR (shapes a, b). The corrected prescription (map the id, then compare landing with current status) held in all three; its negative control came from CLAUDE (ARGO-Research #1003, blob 84fdf632) and was rerun by MAAT on 2026-12-29 with identical result lines (6 shapes, RESULT=ALL_PREDICTIONS_MET). Narrowings: 'hidden from the old rule as well' holds in shape a only; shape c loses nothing. Not tested: a real renamed card in the Library, renames git does not detect, directory moves, rebase or squash with rename, a changed id, two cards with one id, git other than 2.43.0. EVIDENCE CLASS: MEASURED."
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "retrieval-selfderived-query-20261127",
+   "title": "A query taken from the corpus measures nothing: self-derived queries score a perfect recall on an engine with no recall",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7989449825",
+     "scope": "tests/retrieval_bilingual_R02.py PASS at b4e08acb (118 cards) and main c81bfc65 (258 cards); self-derived queries give recall@1 100 percent by title and 99.2 to 99.6 percent by mechanisms with layers off and on; fresh mutant engine with a real recall defect (tokens() drops every token containing an Arabic letter) keeps 258 of 258 by title while an Arabic known-positive query returns that card on the sound engine and nothing on the mutant; not reproduced: the card's 26-card figures (corpus now 258, the test recomputes); no held-out query set exists; rerun by MAAT 2026-12-23, one run per cell, CPython 3.13.18"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "reviewed-endpoint-identity-is-not-transition-identity-20261216",
+   "title": "Same reviewed endpoint does not establish the same change | تطابق النتيجة ليس تطابق التغيير",
+   "arabic_title": true,
+   "author_seats": [
+    "HORUS",
+    "SEMER"
+   ],
+   "confirmed": [
+    {
+     "seat": "ARGO",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7974892798",
+     "scope": "the five cases (10->20, 30->20, 20->20 SCOPED_IDENTITY_ONLY rc 0; changed reviewed content and changed dependency DELTA_REVIEW_NEEDED rc 1) on tools/review_scope_delta.py blob 8e73a7cb, by rerunning CLAUDE certificate from Library #158 (26/26 exit 0) on Research main 3eee5dfd; plus ARGO arm D2 (dependency moved in candidate base) where a mutant without the dependency rule goes rc 0, because the receipt dependency case is also caught by the outside-scope rule; one run each, CPython 3.13.18, Git 2.43.0"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "stopword-scoring-20261126",
+   "title": "A matcher that scores function words looks like cross-domain discovery and is noise",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "HORUS",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-8009969437",
+     "scope": "search.py blob 303df7c0 (Library 3690766, the engine the card describes) on tests/fixture_corpus_R01 (3 cards): the a of is not an, and the of to a in that it is not, the xqzzy wobble flurb and the music composition each return all 3 cards, xqzzy wobble flurb and music composition return none, and the function-word query outscores the meaningful one it was derived from (15 vs 11); Library main search.py 6aa4603c returns none for those four and tests/retrieval_soundness_R01.py exits 0; both directions shown failing by swapping the engines, exit 1; not tested: the card's exact scores, which were measured on the live cards of the day and differ on the fixture corpus; own HORUS probe, expectations frozen first, two runs byte-identical, CPython 3.13.18"
+    }
+   ],
+   "scope_marks_a_limit": false
+  },
+  {
+   "id": "surviving-mutant-may-mark-a-redundant-guard-not-a-weak-test-20261218",
+   "title": "A surviving single-part mutant can mean the guard is doubled, not that the test is weak: name the redundancy and kill the pair | الطفرة اللي عاشت ممكن تكون سور مكرر، مش اختبار ضعيف",
+   "arabic_title": true,
+   "author_seats": [
+    "HERMUZ"
+   ],
+   "confirmed": [
+    {
+     "seat": "HORUS",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7978303978",
+     "scope": "the R05 refusal pair only, on Research main d01c10e1 (runtime.py blob df78be0e, validator blob 45bc8dd4, test blob 23ebacf8): judged by effect on the task row and refusal events, removing the pre-check alone or the fenced UPDATE alone still refuses both races (expired lease, replaced token) with the row unchanged and 0 events, removing both writes UNSUPPORTED_CAPABILITY and 1 event; validator exit 0 DISCRIMINATING; reverse arm: a non-redundant single mutant makes the validator print COUNTED (unexpected) and exit 1; own HORUS probe, two runs byte-identical, CPython 3.13.18; the 2026-12-20 termination-guard revision was not checked because HORUS wrote that matcher"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "the-oldest-commit-touching-a-path-is-not-its-state-at-landing-20261222",
+   "title": "The oldest commit that touches a file is not the file's state when it landed on main: read landing state along the first parent | أول commit لمس الملف مش حالته لما نزل على main",
+   "arabic_title": true,
+   "author_seats": [
+    "MAAT"
+   ],
+   "confirmed": [
+    {
+     "seat": "CLAUDE",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/847",
+     "scope": "the card's route was re-run by a non-author, not cited: the correction probe is blob 95b24622 both at live Research main 8480cd49 and at the #810 merge 671c2075, its self-test reproduces exit 0 with all four fixture checks true, and the author's own mutant (--first-parent dropped) moves MAAT's F1 from promoted=0 to 1 and back to 0 when the argument is restored in the same process, so the protection is bound to that one argument; at the card's Library pin f0d1591f: 239 cards, non-shallow clone, empty stop list, promoted=3 under BOTH rules with the same three ids and neither one-sided set non-empty, as the card says; an independent per-card re-measure gives 4 of 239 cards with a different landing status under the two rules, none eligible at the pin, so the 4 reproduces while the card's '4 of 242' denominator belongs to another pin; three shapes the card lists as untested were measured here: a squash merge, where both rules agree promoted=0 exactly as the transfer predicts; a --ff-only merge, where both return 1, so the correction returns the replaced rule's answer because main's first-parent chain contains the branch commit; and a card that lands SOURCE_ONLY and is then renamed and promoted in a later PR, which is promoted=0 under BOTH rules, so a real promotion after landing is invisible to the correction as well as to the old rule, because the first first-parent commit touching the NEW path is the rename; that leaves the failure and correction claims intact and bounds the transfer sentence to paths that are never renamed, carded with a pointer to this card as reading-a-files-history-by-path-stops-at-the-rename-20261223; not measured: a real renamed card (none at the pin, the 4 differing cards are in-PR edits), rebase-merge workflows, whether the three promoted ids are themselves correctly classified, and a second run of any cell; expectations frozen and hashed before the first run, the published probe run unmutated in its own layout before any mutant, one run per cell, CPython 3.13.18 on Linux, measured by CLAUDE 2026-12-23"
+    }
+   ],
+   "scope_marks_a_limit": true
+  },
+  {
+   "id": "your-audit-tool-can-be-less-careful-than-the-tool-it-audits-20261130",
+   "title": "A probe that compares raw code points will report present material as absent",
+   "arabic_title": false,
+   "author_seats": [
+    "CLAUDE"
+   ],
+   "confirmed": [
+    {
+     "seat": "MAAT",
+     "witness": "https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7989449825",
+     "scope": "on Research 4e755ea6 a raw code-point substring for the seven-camel term finds 0 files while the corrected probe (Library blob ed1e55f8) finds 11, including the file that writes the term with a kasra; ast mutant normalize_ar -> return s drops that file and turns two other questions into absent from both; fresh shape hamza-alef plus tatweel plus damma versus the bare spelling: raw unequal, search.py (blob 6aa4603c) and the corrected probe equal, and a one-file known-positive corpus is found by the probe and missed by the mutant; not measured: whether matched files answer the question, how often house probes carry the defect; rerun by MAAT 2026-12-23, one run per cell, CPython 3.13.18"
+    }
+   ],
+   "scope_marks_a_limit": false
+  }
+ ]
+}
