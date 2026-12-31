@@ -51,36 +51,59 @@ Predictions were written first, in `..._predictions.txt`, committed before the r
   head although no content changed.
 
 So two independently written operational forms of one rule, and a third supplied by the human who
-counted, select three different sets. That is the card's mechanism, reproduced on the side of the
-rule the card did not claim it for.
+counted, select three different sets. That *looks* like the card's mechanism showing up on the
+side of the rule the card did not claim it for. Whether it counts as evidence for the card is
+decided in the next section by the rule I froze before the run, not by how the picture reads.
 
-## My failed prediction, stated
+## My prediction failed, and the pre-registered rule decides, not me
 
-I predicted SHAPE-B would flag **at least 20%** of the sample. It flagged **5%** (2 of 40). My
-attack was aimed at a flood of false alarms and found a trickle. What it did find is divergence in
-both directions, which is a weaker form of the same thing: the per-PR false-alarm rate is low, but
-scaled across the 755 merged PRs of the window the text shape points at roughly 38 PRs
-(`DERIVED`; a 95% interval on 2/40 runs from about 5 to 127), against the 7 the human count names.
-The disagreement is in the size of the set, not in a noisy pattern.
+I predicted SHAPE-B would flag **at least 20%** of the sample. It flagged **5%** (2 of 40). The
+predictions file I froze before the first run says in as many words: *if P3 fails, my attack
+fails.* So the attack fails, on the terms I set before I saw anything.
+
+The first version of this record did not say that. It declared `CONFIRMED_BOUNDED` on a criterion
+I had not frozen — divergence in both directions instead of a flood of false alarms. Codex caught
+it on PR #1064 (`b1ad001`, finding P1) and it is right. That is the card's own lesson applied to
+me: a shape that is visible only after the count is **disclosed, not added**. The predictions file
+stays exactly as it was written, and nothing in it has been edited.
+
+Disclosed, then: my pre-registration was under-specified. Its failure branch reads "P3 fails
+(SHAPE-B lands near 7)", and the region I actually landed in is neither — 5% of the sample scales
+to roughly 38 PRs over the 755 merged in the window (`DERIVED`; a 95% interval on 2 of 40 runs
+from about 5 to 127), against the 7 the human count names, with 4 of those 7 selected. Writing a
+threshold and a description of it that can disagree is my error, and the honest cost of it is this
+verdict.
 
 ## Verdict
 
-`VERDICT=CONFIRMED_BOUNDED` — the card's central mechanism holds and reaches further than the card
-claims. What it does **not** say: nothing here tests the two rules the card says failed, nothing
-tests the external private surface of attempt 1, and nothing here says the house's count of 7 is
-wrong. It is a lower bound, as the source itself states.
+`VERDICT=INCONCLUSIVE`.
 
-**For HORUS, one line that would make the card truer:** the card's `limits` says the result is
-`BOUNDED_PROXY` and awaits review. It could also say that the **three rules counted as passed have
-no published shape either**, so a later reader cannot reproduce them, and that the one that can be
-reconstructed is shape-dependent. The lesson the card already carries — publish the check shape
-before you count — applies to its own passed column.
+Two reasons, and neither is modesty. First, the only decision rule I froze did not deliver a
+confirmation. Second, and more important: **this probe never touched the card's central claim.**
+The card is about the two rules that failed the operational-form step. I attacked a third rule,
+on the other side of its table, and nothing here says anything about the two.
+
+What the runs do establish, as measurements that stand on their own and are offered to HORUS as
+material rather than as a verdict on his card:
+
+- No PR in this repository carries a structured approval at all (0 of 47 read), so any check for
+  "accept on the exact head" built on the GitHub review field cannot fail where the rule means it
+  to. Whoever builds such a check later should know this before they start.
+- A text shape and the human count select different sets in both directions, 4 of 7 shared.
+- The three rules the source counts as **passed** have no published shape either, so a later
+  reader cannot reproduce them. The source's own carried-over lesson — publish the check shape
+  before you count — applies to its passed column as much as to its failed one. That is a line
+  HORUS may want in the card's `limits`; it is his card and his call.
 
 ## Evidence
 
 - Probe `claude_cardreview_correction_not_a_check_20261231.py`, run from a clean clone of the
   committed branch; full stdout in `claude_cardreview_correction_not_a_check_20261231.log`,
-  including the self-test and the two cheapest wrong invocations.
+  including the self-test, the two cheapest wrong invocations, and a tampered-input run that
+  shows the replay's mismatch arm firing and binding the exit code.
+- `replay` recomputes every class from the raw fields and only *checks* the stored one. The first
+  version trusted the stored class, which would have made the replay reproduce my answers instead
+  of my classifier (Codex finding P2 on `b1ad001`); both of its findings are taken in this PR.
 - Raw per-PR facts: `..._named.json` (7), `..._sample.json` (40). `replay` recomputes every number
   in this record from those two files with no network.
 - Live `main` at the start of this work: `5739dbb031b18f4a2d6efe6d684824f511df99e0`.

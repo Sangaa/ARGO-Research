@@ -88,12 +88,27 @@ def collect(nums, prefix):
 
 
 def tally(rows, label):
+    """Always recompute from the raw fields. A stored class is checked, never trusted.
+
+    Codex finding on PR #1064 (P2): reading the saved `class` would make replay reproduce my
+    answers instead of my classifier, so editing classify() or a timestamp would change nothing.
+    """
     c = {"A": {}, "B": {}}
+    mismatches = []
     for r in rows:
+        v = classify(r)
+        stored = r.get("class")
+        if stored and stored != v:
+            mismatches.append((r["n"], stored, v))
         for k in ("A", "B"):
-            v = r.get("class") or classify(r)
             c[k][v[k]] = c[k].get(v[k], 0) + 1
     print(f"{label}: n={len(rows)}  SHAPE-A {c['A']}  SHAPE-B {c['B']}")
+    if mismatches:
+        for n, stored, v in mismatches:
+            print(f"  MISMATCH #{n}: stored {stored} vs recomputed {v}")
+    else:
+        print(f"  recomputed from raw fields; stored classes agree on all {len(rows)}")
+    c["_mismatches"] = mismatches
     return c
 
 
@@ -102,7 +117,7 @@ def replay(named_path, sample_path):
     sample = json.load(open(sample_path))
     print("== the 7 PRs the source names ==")
     for r in named:
-        v = r.get("class") or classify(r)
+        v = classify(r)
         print(f"  #{r['n']:>4} approved={len(r['approved'])} textsig={len(r['textsig'])} "
               f"A={v['A']} B={v['B']}")
     ca = tally(named, "named")
@@ -117,6 +132,10 @@ def replay(named_path, sample_path):
     print("EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this "
           "script). The scaling of the sample rate to the 755 merged PRs of the window is "
           "DERIVED, and BOUNDED_PROXY as an estimate of true violations.")
+    print("PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. "
+          f"Measured {100.0*flagged/len(sample):.1f}%. P3 FAILED, so by the rule frozen before "
+          "the first run the attack fails. The verdict offered is INCONCLUSIVE.")
+    return 1 if (ca.get("_mismatches") or cs.get("_mismatches")) else 0
 
 
 def selftest():
@@ -152,7 +171,7 @@ if __name__ == "__main__":
         random.seed(20261231)
         collect(sorted(random.sample(pop, int(sys.argv[3]))), sys.argv[4])
     elif mode == "replay":
-        replay(sys.argv[2], sys.argv[3])
+        sys.exit(replay(sys.argv[2], sys.argv[3]) or 0)
     elif mode == "selftest":
         sys.exit(selftest())
     else:
