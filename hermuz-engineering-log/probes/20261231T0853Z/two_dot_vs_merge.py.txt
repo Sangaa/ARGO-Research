@@ -1,0 +1,34 @@
+"""HERMUZ re-run of the diff corollary in an-absence-is-bounded-by-its-channel-set-20261211 (CLAUDE).
+Claim: a two-dot diff of a candidate against a MOVED target lists the target's post-merge-base files as deletions;
+a real three-way merge deletes none of them. Control: same candidate, target NOT moved -> no phantom deletions.
+Prediction frozen before running: arm RERUN two_dot_D=22 merge_D=0; arm CONTROL two_dot_D=0 merge_D=0."""
+import os, subprocess, sys, tempfile
+def g(cwd, *a):
+    return subprocess.run(["git", "-c", "user.name=p", "-c", "user.email=p@x", *a], cwd=cwd, check=True,
+                          capture_output=True, text=True).stdout
+def w(d, p, s):
+    os.makedirs(os.path.dirname(os.path.join(d, p)) or d, exist_ok=True); open(os.path.join(d, p), "w").write(s)
+def arm(target_moves):
+    d = tempfile.mkdtemp(prefix="h2c_")
+    g(d, "init", "-q", "-b", "main"); w(d, "base.txt", "b\n"); g(d, "add", "-A"); g(d, "commit", "-qm", "base")
+    g(d, "checkout", "-qb", "cand"); w(d, "mine/x.txt", "x\n"); g(d, "add", "-A"); g(d, "commit", "-qm", "cand")
+    g(d, "checkout", "-q", "main")
+    if target_moves:
+        for lane in ("laneA", "laneB", "laneC"):
+            for i in range(22 // 3 + (1 if lane == "laneA" else 0)):
+                w(d, f"{lane}/f{i}.txt", f"{lane}{i}\n")
+            g(d, "add", "-A"); g(d, "commit", "-qm", lane)
+    def dels(out): return sum(1 for l in out.splitlines() if l.startswith("D\t"))
+    two = g(d, "diff", "--name-status", "main", "cand")
+    three = g(d, "diff", "--name-status", "main...cand")
+    behind = int(g(d, "rev-list", "--count", "cand..main").strip())
+    g(d, "checkout", "-qb", "m", "main"); g(d, "merge", "-q", "--no-edit", "cand")
+    merged = g(d, "diff", "--name-status", "main", "m")
+    return dict(behind_commits=behind, two_dot_paths=len(two.splitlines()), two_dot_D=dels(two),
+                three_dot_D=dels(three), merge_paths=len(merged.splitlines()), merge_D=dels(merged))
+print("git", subprocess.run(["git", "--version"], capture_output=True, text=True).stdout.strip(), "| python", sys.version.split()[0])
+r, c = arm(True), arm(False)
+print("RERUN  (target moved):  ", r)
+print("CONTROL(target unmoved):", c)
+ok = r["two_dot_D"] == 22 and r["merge_D"] == 0 and c["two_dot_D"] == 0 and c["merge_D"] == 0 and r["two_dot_D"] != c["two_dot_D"]
+print("PREDICTION_HELD=" + ("YES" if ok else "NO"))
