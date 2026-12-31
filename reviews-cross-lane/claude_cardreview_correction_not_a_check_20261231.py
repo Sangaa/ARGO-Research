@@ -12,17 +12,26 @@ The attack: write two operational forms of the SAME rule, independently, with th
 before any incident is read (the source's own rule 3), and see whether either reproduces the set.
 
 Modes
-  live    <out-prefix>            read the 7 named PRs from the GitHub API
-  sample  <population-file> <n> <out-prefix>   seeded random sample of merged PRs
+  population <out-file>           the ordered population: every PR of this repository merged in
+                                  the window, newest API read, written as "<number> <merged_at>
+                                  <head sha>" sorted by number (this is the input to `sample`)
+  live    <out-file>              read the 7 named PRs from the GitHub API
+  sample  <population-file> <n> <out-file>     seeded random sample of that population
   replay  <named.json> <sample.json>           recompute every number from the saved raw facts,
-                                               with no network (this is what a reader re-runs)
+                                               with no network (this is what a reader re-runs).
+                                               Exits 1 on evidence that is incomplete or whose
+                                               stored class disagrees with the classifier.
   selftest                        every arm of classify() must fire on a synthetic fixture
+
+A read that failed is not a read that found nothing: a PR whose API read fails is recorded in
+`read_failed`, `collect` exits 1, and `replay` refuses the file.
 """
 import json, os, random, re, subprocess, sys
 
 ACCEPT = re.compile(r"ACCEPT|ACCEPTED|مقبول|مقبولة|اتقبل|اتقبلت|موافق|✅", re.I)
 NAMED = [532, 518, 597, 785, 830, 880, 891]
 REPO = "Sangaa/ARGO-Research"
+WINDOW = ("2026-12-01", "2026-12-27T08:55:55Z")   # the window the attacked source measured in
 
 
 def api(path):
@@ -71,20 +80,56 @@ def classify(f):
     return out
 
 
-def collect(nums, prefix):
-    res = []
+def population(out):
+    """Every merged PR of this repository inside the window, ordered by number."""
+    prs = api(f"repos/{REPO}/pulls?state=closed&per_page=100&sort=created&direction=asc")
+    if prs is None:
+        print("POPULATION_READ_FAILED")
+        return 1
+    rows = sorted((p["number"], p["merged_at"], p["head"]["sha"]) for p in prs
+                  if p["merged_at"] and WINDOW[0] <= p["merged_at"] <= WINDOW[1])
+    with open(out, "w") as fh:
+        for n, m, h in rows:
+            fh.write(f"{n} {m} {h}\n")
+    print(f"population: {len(rows)} merged PRs in {WINDOW[0]} .. {WINDOW[1]} -> {out}")
+    return 0
+
+
+def collect(nums, out):
+    res, failed = [], []
     for n in nums:
         f = pr_facts(n)
         if f is None:
-            print(f"#{n} READ_FAILED", flush=True)
+            failed.append(n)
+            print(f"#{n} READ_FAILED", flush=True)   # not the same as a PR with nothing in it
             continue
         f["class"] = classify(f)
         res.append(f)
         print(f"#{n} commits={f['n_commits']} last_commit={f['last_commit']} "
               f"approved={len(f['approved'])} textsig={len(f['textsig'])} "
               f"A={f['class']['A']} B={f['class']['B']}", flush=True)
-    json.dump(res, open(prefix, "w"), ensure_ascii=False, indent=1)
-    return res
+    json.dump({"schema": "CLAUDE-CARDREVIEW-PR-FACTS/V1", "repo": REPO, "window": list(WINDOW),
+               "requested": list(nums), "read_failed": failed, "rows": res},
+              open(out, "w"), ensure_ascii=False, indent=1)
+    if failed:
+        print(f"COLLECTION_INCOMPLETE: {len(failed)} of {len(nums)} reads failed: {failed}")
+        return 1
+    return 0
+
+
+def load(path, label):
+    """Refuse evidence that does not cover everything it was asked for."""
+    d = json.load(open(path))
+    if isinstance(d, list):                      # the first version of these files
+        raise SystemExit(f"{label}: old list format, no requested/read_failed provenance")
+    rows, req, failed = d["rows"], d["requested"], d["read_failed"]
+    got = [r["n"] for r in rows]
+    missing = [n for n in req if n not in got]
+    if failed or missing:
+        print(f"{label}: EVIDENCE INCOMPLETE — read_failed={failed} missing={missing}")
+        return rows, False
+    print(f"{label}: {len(rows)} of {len(req)} requested PRs present, no failed read")
+    return rows, True
 
 
 def tally(rows, label):
@@ -113,8 +158,12 @@ def tally(rows, label):
 
 
 def replay(named_path, sample_path):
-    named = json.load(open(named_path))
-    sample = json.load(open(sample_path))
+    named, ok_n = load(named_path, "named")
+    sample, ok_s = load(sample_path, "sample")
+    complete = ok_n and ok_s
+    if set(r["n"] for r in named) != set(NAMED):
+        print(f"named: NOT the 7 PRs the source names: {sorted(r['n'] for r in named)}")
+        complete = False
     print("== the 7 PRs the source names ==")
     for r in named:
         v = classify(r)
@@ -135,7 +184,9 @@ def replay(named_path, sample_path):
     print("PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. "
           f"Measured {100.0*flagged/len(sample):.1f}%. P3 FAILED, so by the rule frozen before "
           "the first run the attack fails. The verdict offered is INCONCLUSIVE.")
-    return 1 if (ca.get("_mismatches") or cs.get("_mismatches")) else 0
+    if not complete:
+        print("REFUSED: the numbers above rest on incomplete evidence, so they are not a result.")
+    return 0 if (complete and not ca.get("_mismatches") and not cs.get("_mismatches")) else 1
 
 
 def selftest():
@@ -164,12 +215,14 @@ if __name__ == "__main__":
         print(__doc__)
         sys.exit(2)
     mode = sys.argv[1]
-    if mode == "live":
-        collect(NAMED, sys.argv[2])
+    if mode == "population":
+        sys.exit(population(sys.argv[2]))
+    elif mode == "live":
+        sys.exit(collect(NAMED, sys.argv[2]))
     elif mode == "sample":
         pop = [int(l.split()[0]) for l in open(sys.argv[2]) if l.strip()]
         random.seed(20261231)
-        collect(sorted(random.sample(pop, int(sys.argv[3]))), sys.argv[4])
+        sys.exit(collect(sorted(random.sample(pop, int(sys.argv[3]))), sys.argv[4]))
     elif mode == "replay":
         sys.exit(replay(sys.argv[2], sys.argv[3]) or 0)
     elif mode == "selftest":

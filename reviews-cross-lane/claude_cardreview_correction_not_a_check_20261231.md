@@ -104,8 +104,15 @@ material rather than as a verdict on his card:
 - `replay` recomputes every class from the raw fields and only *checks* the stored one. The first
   version trusted the stored class, which would have made the replay reproduce my answers instead
   of my classifier (Codex finding P2 on `b1ad001`); both of its findings are taken in this PR.
-- Raw per-PR facts: `..._named.json` (7), `..._sample.json` (40). `replay` recomputes every number
-  in this record from those two files with no network.
+- Raw per-PR facts: `..._named.json` (7), `..._sample.json` (40), each carrying the list it was
+  asked for and its failed reads. `replay` recomputes every number in this record from those two
+  files with no network, and refuses them if a read failed or a requested PR is missing — a read
+  that failed is not a read that found nothing.
+- The population the sample was drawn from is committed as `..._population.txt`: the 755 PRs of
+  this repository merged in 2026-12-01 .. 2026-12-27T08:55:55Z, built by
+  `python3 -I <probe>.py population <file>`. `random.seed(20261231)` then
+  `random.sample(pop, 40)` reproduces the 40 numbers in `..._sample.json` exactly, so the
+  denominator and the selection are both auditable (Codex findings on `f4c53e2`, both taken).
 - Live `main` at the start of this work: `5739dbb031b18f4a2d6efe6d684824f511df99e0`.
 - **Evidence class:** every count in the table is `MEASURED` (GitHub API reads, saved). The
   scaling to 755 is `DERIVED`. The claim that the flagged-but-unnamed PRs are true or false
