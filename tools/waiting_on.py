@@ -48,8 +48,8 @@ v3.3 (WASL, KOP #959 8226592394): when the addressee wrote later in another thre
 `elsewhere=<thread>` and «اتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط». It is a note, never a close: the case
 this tool exists for (HORUS signing on #959 while his brother's message slept on #758) looks exactly like that.
 
-v3.4 (HORUS, found 2026-12-30 r43, fixed 2026-12-31): a thread is repository + number. Given KOP and PHONE_MAINTENANCE
-files together, 3.3 took a reply on PHONE_MAINTENANCE #47 as "same thread" for a message on KOP #47 and closed it.
+v3.4 (HORUS, found 2026-12-30 r43, fixed 2026-12-31): a thread is repository + number. Given KOP and another repository's
+files together, 3.3 took a reply on that repository's #47 as "same thread" for a message on KOP #47 and closed it.
 KOP threads still print as the bare number; others print as <repo>#<number>.
 
 WHAT IT REFUSES (exit 2): a file that is not a JSON list; a list of exactly --page-size entries without
@@ -168,8 +168,8 @@ HOME_REPO = "sangaa/argo-kop"
 
 
 def thread_of(comment, path):
-    """A thread is repository + number (3.4). Until 3.3 it was the number alone, so with KOP and PHONE_MAINTENANCE
-    given together, a reply on PHONE_MAINTENANCE #47 counted as "same thread" for a message on KOP #47.
+    """A thread is repository + number (3.4). Until 3.3 it was the number alone, so with KOP and another repository
+    given together, a reply on that repository's #47 counted as "same thread" for a message on KOP #47.
     A comment without issue_url takes the number from c<number>.json and is taken as KOP, the documented use."""
     u = comment.get("issue_url") or ""
     m = re.search(r"/repos/([^/]+/[^/]+)/issues/(\d+)$", u)
