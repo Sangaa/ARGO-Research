@@ -15,7 +15,7 @@ ok      R11 {'research only': 5, 'in both': 3, 'in neither': 5, 'cards only': 0}
         0 results  in both        الجمال السبعة
         0 results  in both        الكوب الفارغ
         0 results  research only  إسرائيل من هو
-        empty by class: {'in neither': '5 of 5', 'research only': '5 of 5', 'in both': '3 of 3'}
+ok      empty by class: {'in neither': '5 of 5', 'research only': '5 of 5', 'in both': '3 of 3'}
    the three 'in both': the card's word is English, and the same engine answers it in English
 ok      pascal: cards holding it 17, of the engine's 3 answers 3 hold it; cards holding the Arabic 0
 ok      seven camel: cards holding it 2, of the engine's 3 answers 2 hold it; cards holding the Arabic 0

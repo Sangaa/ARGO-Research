@@ -83,7 +83,7 @@ def main(research, library):
         for q, (name, v) in zip(qs, b.items()):
             n = len(ask(q)); empties.setdefault(kind(*v), []).append(n == 0)
             print(f"        {n} results  {kind(*v):<14} {name}")
-        print("        empty by class:", {k: f"{sum(v)} of {len(v)}" for k, v in empties.items()})
+        good.append(say(sorted((len(v), sum(v)) for v in empties.values()) == [(3, 3), (5, 5), (5, 5)], f"empty by class: { {k: f'{sum(v)} of {len(v)}' for k, v in empties.items()} }"))
 
         print("   the three 'in both': the card's word is English, and the same engine answers it in English")
         for q, en in (("فيثاغورس ومثلث باسكال", "pascal"), ("الجمال السبعة", "seven camel"), ("الكوب الفارغ", "empty cup")):
