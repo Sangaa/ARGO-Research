@@ -48,6 +48,10 @@ v3.3 (WASL, KOP #959 8226592394): when the addressee wrote later in another thre
 `elsewhere=<thread>` and «اتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط». It is a note, never a close: the case
 this tool exists for (HORUS signing on #959 while his brother's message slept on #758) looks exactly like that.
 
+v3.4 (HORUS, found 2026-12-30 r43, fixed 2026-12-31): a thread is repository + number. Given KOP and PHONE_MAINTENANCE
+files together, 3.3 took a reply on PHONE_MAINTENANCE #47 as "same thread" for a message on KOP #47 and closed it.
+KOP threads still print as the bare number; others print as <repo>#<number>.
+
 WHAT IT REFUSES (exit 2): a file that is not a JSON list; a list of exactly --page-size entries without
 --complete (a cut read cannot say a reply is missing); --now that is not a UTC time; a comment without
 `issue_url` and a file name without a thread number (`c<number>.json`), since "same thread" needs the thread.
@@ -62,7 +66,7 @@ not given looks missing. It does not fetch. It reads headers, so a message writt
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "3.3"
+VERSION = "3.4"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
@@ -160,14 +164,20 @@ def header(body):
     return (s, p), [x for x in to if x[0] not in OWES_NOTHING], bc
 
 
+HOME_REPO = "sangaa/argo-kop"
+
+
 def thread_of(comment, path):
+    """A thread is repository + number (3.4). Until 3.3 it was the number alone, so with KOP and PHONE_MAINTENANCE
+    given together, a reply on PHONE_MAINTENANCE #47 counted as "same thread" for a message on KOP #47.
+    A comment without issue_url takes the number from c<number>.json and is taken as KOP, the documented use."""
     u = comment.get("issue_url") or ""
-    m = re.search(r"/issues/(\d+)$", u)
+    m = re.search(r"/repos/([^/]+/[^/]+)/issues/(\d+)$", u)
     if m:
-        return m.group(1)
+        return "%s#%s" % (m.group(1).lower(), m.group(2))
     m = re.search(r"c(\d+)\.json$", os.path.basename(path))
     if m:
-        return m.group(1)
+        return "%s#%s" % (HOME_REPO, m.group(1))
     raise Refused("comment %s has no issue_url and %s names no thread" % (comment.get("id"), path))
 
 
@@ -217,6 +227,12 @@ def open_balls(comments):
     return balls, broadcasts, len(msgs)
 
 
+def shown(thread):
+    """KOP threads print as the bare number, as before 3.4; any other repository prints as <name>#<number>."""
+    repo, n = thread.rsplit("#", 1)
+    return n if repo == HOME_REPO else "%s#%s" % (repo.split("/")[-1], n)
+
+
 def who(seat_platform):
     s, p = seat_platform
     return "%s(%s)" % (s, p) if p else s
@@ -250,9 +266,9 @@ def main(argv=None):
         late = a.stale_hours is not None and (now - c["_t"]) > dt.timedelta(hours=a.stale_hours)
         stale += late
         v = "STALE" if late else "OPEN"
-        note = " elsewhere=%s | %s، واتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط" % (elsewhere, SAY[v]) if elsewhere else " | %s" % SAY[v]
+        note = " elsewhere=%s | %s، واتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط" % (shown(elsewhere), SAY[v]) if elsewhere else " | %s" % SAY[v]
         print("%s thread=%s comment=%s age=%s from=%s to=%s%s"
-              % (v, c["_thread"], c.get("id"), age(now, c["_t"]), who(sender), who(addressee), note))
+              % (v, shown(c["_thread"]), c.get("id"), age(now, c["_t"]), who(sender), who(addressee), note))
     print("RESULT=%s" % ("STALE %d" % stale if stale else "OK open=%d" % len(balls)))
     return 1 if stale else 0
 
