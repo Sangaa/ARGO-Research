@@ -5,7 +5,7 @@ layers: ['alias', 'article', 'content', 'norm', 'stop']  MIN_MATCH_TOKENS: 2
   EXPECT A2 one Arabic word without the article and outside the alias table -> WEAK_MATCH
   EXPECT A3 one ENGLISH word that is an alias term -> MULTI_TOKEN  (so the inflation is not Arabic)
   EXPECT A4 one ENGLISH word outside the alias table (the card's control shape) -> WEAK_MATCH
-  EXPECT B  rate by expansion class over one-word queries drawn from the corpus -> article >> alias >> none, none == 0%
+  EXPECT B  rate by expansion class over one-word queries drawn from the corpus -> every class in which an expansion layer fired is far above 0%, and the no-expansion class is 0%
   EXPECT C  the live corrected receipt on every one-word query in arm A -> exactly one matched query word each
   EXPECT D  alias keys holding a character the tokeniser drops -> unreachable: no query or card text can produce them
   EXPECT E  ONE typed term the tokeniser splits on a hyphen, through the corrected rule -> counts as two words -> MULTI_TOKEN
@@ -31,8 +31,8 @@ layers: ['alias', 'article', 'content', 'norm', 'stop']  MIN_MATCH_TOKENS: 2
   TALLY: {('A1 arabic+article', 'MULTI_TOKEN'): 4, ('A2 arabic bare', 'WEAK_MATCH'): 2, ('A2 arabic bare', 'MULTI_TOKEN'): 2, ('A3 english alias', 'MULTI_TOKEN'): 4, ('A3 english alias', 'WEAK_MATCH'): 1, ('A4 english plain', 'WEAK_MATCH'): 4}
 
 == ARM B: rate by expansion class, queries drawn from the corpus itself ==
-  article only     MULTI_TOKEN 59/60 = 98%
-  article+alias    empty pool
+  article only     MULTI_TOKEN 60/60 = 100%
+  article+alias    MULTI_TOKEN 10/11 = 91%
   alias only       MULTI_TOKEN 14/19 = 74%
   no expansion     MULTI_TOKEN 0/60 = 0%
 

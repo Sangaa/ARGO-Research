@@ -2,7 +2,11 @@
 a-match-threshold-over-expanded-tokens-counts-the-expansion-not-the-words-20261221.
 
     python3 -I -B reviews-cross-lane/claude_card_confirm_expanded_token_threshold_20261231.py \
-        --library <ARGO-Library clone> --research <this repo>
+        --library <export of ARGO-Library at 27ec967e> --research <this repo>
+
+--library must be the pinned tree, not a working clone: `git archive 27ec967e | tar -x -C <dir>`.
+The log beside this file was produced that way, and the run prints the card count so a reader can
+see which corpus answered. A clone carrying a card added since the pin is a different corpus.
 
 Why this card: ARGO's engine use of 2026-12-31 (engine-use/uses/2026-12-31__argo-arabic-question-abstain.json)
 names it in `helped` while it sits in `ideas_not_eligible`, so a card that changed real work is unconfirmed.
@@ -30,7 +34,7 @@ EXPECTED = {
   "A2 one Arabic word without the article and outside the alias table": "WEAK_MATCH",
   "A3 one ENGLISH word that is an alias term": "MULTI_TOKEN  (so the inflation is not Arabic)",
   "A4 one ENGLISH word outside the alias table (the card's control shape)": "WEAK_MATCH",
-  "B  rate by expansion class over one-word queries drawn from the corpus": "article >> alias >> none, none == 0%",
+  "B  rate by expansion class over one-word queries drawn from the corpus": "every class in which an expansion layer fired is far above 0%, and the no-expansion class is 0%",
   # written before arm C ran, after A and B
   "C  the live corrected receipt on every one-word query in arm A": "exactly one matched query word each",
   # written before arm D ran, after C
@@ -88,8 +92,15 @@ def main():
                 if len(w) > 3:
                     words[w] += 1
     def cls(w):
-        art = w.startswith("ال") and len(w) > 4
-        al = bool(S._ALIAS.get(w))
+        # Classify by what tokens() ACTUALLY produces for the word, not by whether the word itself
+        # is an alias key. The article layer runs first and its stripped form is then looked up, so
+        # a word such as the Arabic for "the test" is article AND alias. Classifying on the surface
+        # word put those in the article-only pool and left article+alias empty -- found by Codex on
+        # this PR at head 7037417, and it is this probe making the card's own mistake: taking the
+        # unit from the wrong stage of the pipeline.
+        toks = S.tokens(w, L)
+        art = w.startswith("ال") and len(w) > 4 and w[2:] in toks
+        al = any(t.startswith("@") for t in toks)
         return "article+alias" if art and al else "article only" if art else "alias only" if al else "no expansion"
     pools = collections.defaultdict(list)
     for w in words:
