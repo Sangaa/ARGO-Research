@@ -44,6 +44,9 @@ It may still have skipped the question; this tool cannot read meaning.
 
 WHAT IT SAYS. One OPEN line per (message, addressee) still unanswered, oldest first, with its age. With
 --stale-hours H, an open ball older than H hours is STALE. Then a count of broadcasts and messages read.
+v3.3 (WASL, KOP #959 8226592394): when the addressee wrote later in another thread given, the line ends with
+`elsewhere=<thread>` and «اتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط». It is a note, never a close: the case
+this tool exists for (HORUS signing on #959 while his brother's message slept on #758) looks exactly like that.
 
 WHAT IT REFUSES (exit 2): a file that is not a JSON list; a list of exactly --page-size entries without
 --complete (a cut read cannot say a reply is missing); --now that is not a UTC time; a comment without
@@ -59,7 +62,7 @@ not given looks missing. It does not fetch. It reads headers, so a message writt
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "3.2"
+VERSION = "3.3"
 SEATS = {
     "ARGO": ("أرجو", "ارجو", "ARGO"), "CLAUDE": ("كلود", "CLAUDE"), "HERMUZ": ("هرمز", "HERMUZ"),
     "HORUS": ("حورس", "HORUS"), "SEMER": ("سمر", "SEMER"), "MAAT": ("ماعت", "MAAT"),
@@ -209,7 +212,8 @@ def open_balls(comments):
                 for c2, s2, _ in msgs[i + 1:]
             )
             if not answered:
-                balls.append((c, sender, a))
+                later = [c2["_thread"] for c2, s2, _ in msgs[i + 1:] if same(a, s2) and c2["_thread"] != c["_thread"]]
+                balls.append((c, sender, a, later[0] if later else None))
     return balls, broadcasts, len(msgs)
 
 
@@ -242,12 +246,13 @@ def main(argv=None):
     print("RECEIPT tool=waiting_on.py version=%s input_sha256=%s now=%s comments=%d messages=%d broadcasts=%d"
           % (VERSION, digest, now.strftime("%Y-%m-%dT%H:%M:%SZ"), len(comments), read, broadcasts))
     stale = 0
-    for c, sender, addressee in balls:
+    for c, sender, addressee, elsewhere in balls:
         late = a.stale_hours is not None and (now - c["_t"]) > dt.timedelta(hours=a.stale_hours)
         stale += late
         v = "STALE" if late else "OPEN"
-        print("%s thread=%s comment=%s age=%s from=%s to=%s | %s"
-              % (v, c["_thread"], c.get("id"), age(now, c["_t"]), who(sender), who(addressee), SAY[v]))
+        note = " elsewhere=%s | %s، واتكتب في مكان تاني بعدها، ممكن يكون رد مش مربوط" % (elsewhere, SAY[v]) if elsewhere else " | %s" % SAY[v]
+        print("%s thread=%s comment=%s age=%s from=%s to=%s%s"
+              % (v, c["_thread"], c.get("id"), age(now, c["_t"]), who(sender), who(addressee), note))
     print("RESULT=%s" % ("STALE %d" % stale if stale else "OK open=%d" % len(balls)))
     return 1 if stale else 0
 
