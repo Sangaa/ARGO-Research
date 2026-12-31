@@ -1,6 +1,6 @@
 # Run from a clean clone of the committed branch
 $ git log -1 --format=%H
-1ead5342d11aa26b528f739f5df073692efabfa9
+4dea826423987f9de9ab1e3fe17d33b057dbc31a
 
 $ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
 OK  A_VIOLATING: got VIOLATING
@@ -15,6 +15,8 @@ ARMS_ALL_FIRE
 exit=0
 
 $ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay claude_cardreview_correction_not_a_check_20261231_named.json claude_cardreview_correction_not_a_check_20261231_sample.json
+named: 7 of 7 requested PRs present, no failed read
+sample: 40 of 40 requested PRs present, no failed read
 == the 7 PRs the source names ==
   # 532 approved=0 textsig=13 A=INVISIBLE B=CLEAN
   # 518 approved=0 textsig=3 A=INVISIBLE B=CLEAN
@@ -35,14 +37,24 @@ EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside th
 PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED, so by the rule frozen before the first run the attack fails. The verdict offered is INCONCLUSIVE.
 exit=0
 
-# control: the replay's mismatch arm must fire and bind the exit code.
-# one stored class in a copy of the named file is tampered to VIOLATING/VIOLATING.
+# the committed population, and that the seed reproduces the sample
+$ wc -l claude_cardreview_correction_not_a_check_20261231_population.txt
+755
+seed 20261231 + random.sample(pop,40) == the saved requested list: True
+
+# control 1: a stored class that disagrees with the classifier must be caught and bind exit
   MISMATCH #532: stored {'A': 'VIOLATING', 'B': 'VIOLATING'} vs recomputed {'A': 'INVISIBLE', 'B': 'CLEAN'}
+exit=1
+
+# control 2: a failed read must not pass as a complete experiment
+named: EVIDENCE INCOMPLETE — read_failed=[532] missing=[532]
+named: NOT the 7 PRs the source names: [518, 597, 785, 830, 880, 891]
+REFUSED: the numbers above rest on incomplete evidence, so they are not a result.
 exit=1
 
 # cheapest wrong invocations
 $ (no arguments)
 exit=2
 $ replay with a path that does not exist
-                      ~~~~^^^^^^^^^^^^
+                  ~~~~^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 'nope.json'
