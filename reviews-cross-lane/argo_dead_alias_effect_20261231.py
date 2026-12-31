@@ -1,7 +1,8 @@
 """Do the two alias keys that CLAUDE found dead (a hyphen inside the key) cost anything today? Read-only.
 usage: python3 -I -B argo_dead_alias_effect_20261231.py <library checkout> <research checkout>
 Search is tools/search.py as a reader runs it, first five cards; the engine's own ask path is not run here.
-SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, 2026-12-31 (self-claimed)"""
+SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, 2026-12-31,
+SESSION_ID=session_01K5cGaXgtta9rcBQrYt9BVx (self-claimed)"""
 import importlib.util, json, pathlib, re, sys
 lib, res = map(pathlib.Path, sys.argv[1:3])
 sp = importlib.util.spec_from_file_location("s", lib / "tools/search.py"); S = importlib.util.module_from_spec(sp); sp.loader.exec_module(S)
