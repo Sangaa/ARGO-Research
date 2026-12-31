@@ -67,9 +67,9 @@ def main(research, library):
         L = export(library, CARDS_R10, t / "l10")
         L11 = export(library, CARDS_R11, t / "l11", "cards")
         r10 = blob(library, CARDS_R11, "evaluation/claude_corpus_scope_R10.py")
-        for old, new in (("/home/claude/argo-research", R), ("/home/claude/argo-library/cards", L / "cards")):
-            if r10.count(old) != 1: raise SystemExit("NOT_RUN: R10 path not found once")
-            r10 = r10.replace(old, str(new))
+        for name, new in (("RESEARCH", R), ("CARDS", L / "cards")):
+            r10, n = re.subn(rf'^{name} = pathlib\.Path\("[^"]*"\)$', lambda _: f"{name} = pathlib.Path({str(new)!r})", r10, flags=re.M)
+            if n != 1: raise SystemExit("NOT_RUN: R10 path not found once")
         a = table(run(r10, t / "r10.py"))
         b = table(run(blob(library, CARDS_R11, "evaluation/claude_corpus_scope_R11.py"), t / "r11.py", R, L11 / "cards"))
         print("1. the author's counts")
