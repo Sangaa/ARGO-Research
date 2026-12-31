@@ -6,7 +6,7 @@ layers: ['alias', 'article', 'content', 'norm', 'stop']  MIN_MATCH_TOKENS: 2
   EXPECT A3 one ENGLISH word that is an alias term -> MULTI_TOKEN  (so the inflation is not Arabic)
   EXPECT A4 one ENGLISH word outside the alias table (the card's control shape) -> WEAK_MATCH
   EXPECT B  rate by expansion class over one-word queries drawn from the corpus -> every class in which an expansion layer fired is far above 0%, and the no-expansion class is 0%
-  EXPECT C  the live corrected receipt on every one-word query in arm A -> exactly one matched query word each
+  EXPECT C  the live corrected receipt on 11 of arm A s 17 queries (4 article, 5 english alias, 2 bare) -> exactly one matched query word each
   EXPECT D  alias keys holding a character the tokeniser drops -> unreachable: no query or card text can produce them
   EXPECT E  ONE typed term the tokeniser splits on a hyphen, through the corrected rule -> counts as two words -> MULTI_TOKEN
 
@@ -36,7 +36,7 @@ layers: ['alias', 'article', 'content', 'norm', 'stop']  MIN_MATCH_TOKENS: 2
   alias only       MULTI_TOKEN 14/19 = 74%
   no expansion     MULTI_TOKEN 0/60 = 0%
 
-== ARM C: the live corrected receipt on the same one-word queries ==
+== ARM C: the live corrected receipt on 11 of the 17 one-word queries of arm A ==
              'الدمج' matched=['الدمج', 'دمج'] -> words=['الدمج'] WEAK_MATCH
           'الاختبار' matched=['@c3', 'اختبار', 'الاختبار'] -> words=['الاختبار'] WEAK_MATCH
          'الاسترجاع' matched=['@c6', 'استرجاع', 'الاسترجاع'] -> words=['الاسترجاع'] WEAK_MATCH

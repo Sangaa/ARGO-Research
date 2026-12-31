@@ -36,7 +36,7 @@ EXPECTED = {
   "A4 one ENGLISH word outside the alias table (the card's control shape)": "WEAK_MATCH",
   "B  rate by expansion class over one-word queries drawn from the corpus": "every class in which an expansion layer fired is far above 0%, and the no-expansion class is 0%",
   # written before arm C ran, after A and B
-  "C  the live corrected receipt on every one-word query in arm A": "exactly one matched query word each",
+  "C  the live corrected receipt on 11 of arm A s 17 queries (4 article, 5 english alias, 2 bare)": "exactly one matched query word each",
   # written before arm D ran, after C
   "D  alias keys holding a character the tokeniser drops": "unreachable: no query or card text can produce them",
   # written before arm E ran, after D
@@ -112,7 +112,7 @@ def main():
         m = sum(1 for w in pool if len(set(top(w)[1])) >= 2)
         print(f"  {k:<16} MULTI_TOKEN {m}/{len(pool)} = {100*m/len(pool):.0f}%")
 
-    print("\n== ARM C: the live corrected receipt on the same one-word queries ==")
+    print("\n== ARM C: the live corrected receipt on 11 of the 17 one-word queries of arm A ==")
     worst = 0
     for q in AR_ARTICLE + EN_ALIAS + ["فحص", "بحث"]:
         cid, sh = top(q)

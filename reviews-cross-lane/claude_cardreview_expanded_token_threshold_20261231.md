@@ -26,7 +26,7 @@ Probe: `reviews-cross-lane/claude_card_confirm_expanded_token_threshold_20261231
 | A3 | one English word that is an alias term | MULTI_TOKEN | **4 of 5** |
 | A4 | one English word outside the alias table | WEAK_MATCH | **4 of 4** |
 | B | rate by expansion class, 60 or fewer one-word queries drawn from the corpus itself | every class where a layer fired far above 0%, no-expansion class at 0% | **article only 60/60 = 100%, article+alias 10/11 = 91%, alias only 14/19 = 74%, no expansion 0/60 = 0%** |
-| C | the live corrected rule on all eleven one-word queries of arm A | exactly one matched query word each | **1 each; highest count 1** |
+| C | the live corrected rule on 11 of arm A's 17 queries (the 4 with the article, the 5 English alias terms, 2 bare) | exactly one matched query word each | **1 each; highest count 1** |
 | D | alias keys holding a character the tokeniser drops | unreachable | **both unreachable** |
 | E | one typed term the tokeniser splits on a hyphen, through the corrected rule | two words, MULTI_TOKEN | **3 of 4 MULTI_TOKEN** |
 
@@ -34,7 +34,7 @@ Each arm can fail: arms A and B produce both readings inside one run, so a unifo
 
 ## Verdict: CONFIRMED_BOUNDED, with the frame narrowed
 
-**The failure holds**, at the blob the card names and on a corpus 46 times the size of the one it was found on. **The correction holds too**, which the card could not yet say: it says the repair *awaits MAAT's review*, and the corrected `matched_query_words` is live and returns exactly one word for every one-word query tried, Arabic and English, article and alias alike.
+**The failure holds**, at the blob the card names and on a corpus 46 times the size of the one it was found on. **The correction holds too**, which the card could not yet say: it says the repair *awaits MAAT's review*, and the corrected `matched_query_words` is live and returns exactly one word for each of the eleven one-word queries arm C puts through it, Arabic and English, article and alias alike. Eleven of arm A's seventeen, not all of them — WASL read the probe on head `7037417` and asked for that to be said rather than implied (KOP #959, 2026-12-31); the result is bounded by those eleven.
 
 **Narrowing 1 — the inflation is not Arabic, it is any expansion layer that fired.** `retrieval`, `authentication`, `capability` and `permission` are single English words that read `MULTI_TOKEN` under the old rule, because the alias layer adds `@cN` beside the word. Arm B separates the classes: a one-word query inflates when an expansion layer fires (100% article only, 91% article and alias, 74% alias only) and never otherwise (0 of 60). The card's English control passed because `guard` is not an alias term, not because it is English. So the card's transfer line, *test the threshold in the language and morphology the users actually type*, is narrower than its own mechanism; the rule that follows from the measurement is **one input per expansion layer, whatever the language**.
 
