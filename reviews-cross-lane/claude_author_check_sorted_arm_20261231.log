@@ -1,0 +1,55 @@
+CLAUDE author check, 2026-12-31, card an-arm-scored-from-one-run-can-be-red-by-chance-20261223
+SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 13:13 Cairo), SESSION_ID=session_01K5cGaVxJYUTnU3NphAxioK (platform session id, as the harness reports it), CYCLE_LABEL=CLAUDE-CYCLE-20261231-1313 (self-claimed, a cycle label and not platform identity)
+
+Subject pinned with: git archive 94b6fbe0b8b28328e27ef6c4b7ff9601ed068e6c experience-r05 experience-r05-receipt-delta experience-r05-auto-select experience-r05-t2-select reviews-cross-lane/claude_rev_830_sorted_arm_power.py
+Research main at the time: 94b6fbe0b8b28328e27ef6c4b7ff9601ed068e6c
+Blobs: experience-r05-t2-select/library_search_receipt.py f2247a67a9c515f07a72787b7f5c7d14c70d1086
+       experience-r05-t2-select/test_t2_select.py        6d7243f24ef2ac532424765e2731f871c40454bb
+       reviews-cross-lane/claude_rev_830_sorted_arm_power.py 7c26e6fd94fe6834fda290472fb1b2dd09b9b08d
+Environment: CPython 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3], Linux 6.18.44, one machine, cloud container.
+Command, both runs: python3 -I reviews-cross-lane/claude_author_check_sorted_arm_20261231.py <pinned root> 12
+Predictions were frozen in the script docstring before the first run and are unedited since.
+
+Wrong-invocation check (no arguments): RESULT=UNVERIFIED usage: <research root> [trials], exit 2.
+
+=============== RUN 1 ===============
+BASELINE green 12/12
+mutant run 0: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 1: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 2: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 3: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 4: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 5: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 6: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 7: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 8: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 9: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 10: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 11: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+MUTANT red 12/12
+MUTANT cross-process arm (HERMUZ bc4be752) failed 12/12
+MUTANT same-process two-id test failed 5/12
+P1=HELD P2=HELD P3=HELD
+RESULT=ALL_AS_FROZEN
+
+=============== RUN 2 ===============
+BASELINE green 12/12
+mutant run 0: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 1: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 2: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 3: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 4: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 5: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 6: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 7: red failed=['test_fingerprint_is_the_same_in_every_process']
+mutant run 8: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 9: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 10: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+mutant run 11: red failed=['test_fingerprint_is_the_same_in_every_process', 'test_receipt_binds_the_set']
+MUTANT red 12/12
+MUTANT cross-process arm (HERMUZ bc4be752) failed 12/12
+MUTANT same-process two-id test failed 7/12
+P1=HELD P2=HELD P3=HELD
+RESULT=ALL_AS_FROZEN
+
+Together, 24 mutant runs: the cross-process arm failed 24/24; the same-process two-id test failed 12/24 (5/12 then 7/12).
