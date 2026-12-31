@@ -1,0 +1,29 @@
+1. the author's counts
+ok      R10 {'research only': 4, 'in both': 3, 'in neither': 6, 'cards only': 0}
+ok      R11 {'research only': 5, 'in both': 3, 'in neither': 5, 'cards only': 0}
+2. the engine of the same Library commit, beside the R11 class
+        0 results  in neither     البطاطس
+        0 results  research only  أبحاث الصفر
+        0 results  research only  البصيرة والنظر
+        0 results  in neither     التعلم الذاتي
+        0 results  in neither     لبن الإبل والماعز
+        0 results  in neither     الهندسة السامرية
+        0 results  research only  الظل وقوانينه
+        0 results  in both        فيثاغورس ومثلث باسكال
+        0 results  research only  الزمن صفر
+        0 results  in neither     الطاقة السوداء
+        0 results  in both        الجمال السبعة
+        0 results  in both        الكوب الفارغ
+        0 results  research only  إسرائيل من هو
+ok      empty by class: {'in neither': '5 of 5', 'research only': '5 of 5', 'in both': '3 of 3'}
+   the three 'in both': the card's word is English, and the same engine answers it in English
+ok      pascal: cards holding it 17, of the engine's 3 answers 3 hold it; cards holding the Arabic 0
+ok      seven camel: cards holding it 2, of the engine's 3 answers 2 hold it; cards holding the Arabic 0
+ok      empty cup: cards holding it 2, of the engine's 5 answers 2 hold it; cards holding the Arabic 0
+3. plants: one word, three places
+ok      only in Research: engine 0, cards holding it 0, Research files 1
+ok      in a card's limits: engine 0, cards holding it 1
+ok      in a card's problem: engine 1, cards holding it 1 (the control that the engine can answer)
+4. a wide probe that is blind
+ok      الجمال السبعة: raw probe (0, 0) says 'in neither', repaired probe (9, 2) says 'in both'
+RESULT=AS_WRITTEN
