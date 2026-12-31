@@ -1,0 +1,620 @@
+{
+ "schema": "CLAUDE-CARDREVIEW-PR-FACTS/V1",
+ "repo": "Sangaa/ARGO-Research",
+ "window": [
+  "2026-12-01",
+  "2026-12-27T08:55:55Z"
+ ],
+ "requested": [
+  161,
+  185,
+  189,
+  194,
+  235,
+  237,
+  302,
+  307,
+  314,
+  315,
+  329,
+  337,
+  373,
+  378,
+  401,
+  434,
+  451,
+  452,
+  459,
+  461,
+  497,
+  507,
+  510,
+  555,
+  556,
+  568,
+  608,
+  644,
+  693,
+  705,
+  718,
+  722,
+  728,
+  736,
+  764,
+  782,
+  787,
+  868,
+  925,
+  926
+ ],
+ "read_failed": [],
+ "rows": [
+  {
+   "n": 161,
+   "last_commit": "2026-12-01T09:32:54Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [
+    "2026-11-29T13:53:31Z",
+    "2026-11-30T05:01:49Z",
+    "2026-11-30T05:04:21Z",
+    "2026-12-01T09:32:44Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 8,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "VIOLATING"
+   }
+  },
+  {
+   "n": 185,
+   "last_commit": "2026-12-01T02:41:23Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [
+    "2026-12-01T02:42:42Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 4,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 189,
+   "last_commit": "2026-12-01T03:11:38Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-01T03:26:13Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 194,
+   "last_commit": "2026-12-01T04:13:14Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 235,
+   "last_commit": "2026-12-02T14:09:20Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 237,
+   "last_commit": "2026-12-03T03:49:33Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 302,
+   "last_commit": "2026-12-14T14:00:49Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 307,
+   "last_commit": "2026-12-14T15:33:37Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 314,
+   "last_commit": "2026-12-14T16:21:03Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 315,
+   "last_commit": "2026-12-14T16:31:28Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 329,
+   "last_commit": "2026-12-15T05:07:15Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 337,
+   "last_commit": "2026-12-15T07:21:51Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 373,
+   "last_commit": "2026-12-15T18:13:25Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 378,
+   "last_commit": "2026-12-15T20:14:43Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 401,
+   "last_commit": "2026-12-16T04:39:35Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-16T04:48:43Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 434,
+   "last_commit": "2026-12-16T12:49:09Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 451,
+   "last_commit": "2026-12-16T21:34:59Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 452,
+   "last_commit": "2026-12-16T22:16:55Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 459,
+   "last_commit": "2026-12-17T02:24:44Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 0,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 461,
+   "last_commit": "2026-12-17T03:13:36Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-17T03:14:13Z"
+   ],
+   "n_reviews": 4,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 497,
+   "last_commit": "2026-12-17T13:13:57Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 507,
+   "last_commit": "2026-12-17T15:15:57Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 510,
+   "last_commit": "2026-12-17T15:35:40Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-17T15:36:21Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 555,
+   "last_commit": "2026-12-18T04:24:51Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 556,
+   "last_commit": "2026-12-18T04:38:05Z",
+   "n_commits": 3,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 568,
+   "last_commit": "2026-12-18T05:28:47Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-18T05:29:02Z"
+   ],
+   "n_reviews": 3,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 608,
+   "last_commit": "2026-12-18T11:28:07Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [
+    "2026-12-18T09:10:48Z",
+    "2026-12-18T10:00:16Z",
+    "2026-12-18T11:35:20Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 6,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 644,
+   "last_commit": "2026-12-18T11:59:52Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 693,
+   "last_commit": "2026-12-20T22:39:54Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-20T22:40:09Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 705,
+   "last_commit": "2026-12-20T23:29:12Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-20T23:29:50Z"
+   ],
+   "n_reviews": 1,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 718,
+   "last_commit": "2026-12-21T00:33:05Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T00:33:35Z",
+    "2026-12-21T01:21:37Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 722,
+   "last_commit": "2026-12-21T00:57:55Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T00:58:07Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 728,
+   "last_commit": "2026-12-21T01:20:04Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [],
+   "n_reviews": 0,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "INVISIBLE"
+   }
+  },
+  {
+   "n": 736,
+   "last_commit": "2026-12-21T02:12:21Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T02:43:33Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 3,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 764,
+   "last_commit": "2026-12-21T05:41:38Z",
+   "n_commits": 4,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T05:34:34Z"
+   ],
+   "n_reviews": 4,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "VIOLATING"
+   }
+  },
+  {
+   "n": 782,
+   "last_commit": "2026-12-21T14:31:19Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T14:20:59Z",
+    "2026-12-21T14:31:35Z"
+   ],
+   "n_reviews": 1,
+   "n_comments": 2,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 787,
+   "last_commit": "2026-12-21T17:07:59Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-21T17:08:12Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 868,
+   "last_commit": "2026-12-24T12:56:23Z",
+   "n_commits": 2,
+   "approved": [],
+   "textsig": [
+    "2026-12-24T12:56:41Z"
+   ],
+   "n_reviews": 0,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 925,
+   "last_commit": "2026-12-27T03:12:18Z",
+   "n_commits": 1,
+   "approved": [],
+   "textsig": [
+    "2026-12-27T03:12:44Z"
+   ],
+   "n_reviews": 2,
+   "n_comments": 1,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  },
+  {
+   "n": 926,
+   "last_commit": "2026-12-27T03:21:18Z",
+   "n_commits": 3,
+   "approved": [],
+   "textsig": [
+    "2026-12-27T03:16:31Z",
+    "2026-12-27T03:25:34Z",
+    "2026-12-27T03:34:38Z"
+   ],
+   "n_reviews": 2,
+   "n_comments": 3,
+   "class": {
+    "A": "INVISIBLE",
+    "B": "CLEAN"
+   }
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+# Run from a clean clone of the committed branch
+$ git log -1 --format=%H
+684010d2925cf1f7677f736b3b556c3211d80eb8
+
+$ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
+OK  A_VIOLATING: got VIOLATING
+OK  A_CLEAN: got CLEAN
+OK  A_INVISIBLE: got INVISIBLE
+OK  B_VIOLATING: got VIOLATING
+OK  B_CLEAN: got CLEAN
+OK  B_INVISIBLE: got INVISIBLE
+regex on a plain sentence: False
+regex on a bot summary   : True
+ARMS_ALL_FIRE
+exit=0
+
+$ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay claude_cardreview_correction_not_a_check_20261231_named.json claude_cardreview_correction_not_a_check_20261231_sample.json
+named: 7 of 7 requested PRs present, no failed read
+sample: 40 of 40 requested PRs present, no failed read
+== the 7 PRs the source names ==
+  # 532 approved=0 textsig=13 A=INVISIBLE B=CLEAN
+  # 518 approved=0 textsig=3 A=INVISIBLE B=CLEAN
+  # 597 approved=0 textsig=2 A=INVISIBLE B=CLEAN
+  # 785 approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+  # 830 approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+  # 880 approved=0 textsig=1 A=INVISIBLE B=VIOLATING
+  # 891 approved=0 textsig=3 A=INVISIBLE B=VIOLATING
+named: n=7  SHAPE-A {'INVISIBLE': 7}  SHAPE-B {'CLEAN': 3, 'VIOLATING': 4}
+  recomputed from raw fields; stored classes agree on all 7
+sample: n=40  SHAPE-A {'INVISIBLE': 40}  SHAPE-B {'VIOLATING': 2, 'CLEAN': 17, 'INVISIBLE': 21}
+  recomputed from raw fields; stored classes agree on all 40
+
+SHAPE-A reproduces 0/7 of the named set (invisible on 7/7).
+SHAPE-B reproduces 4/7 of the named set.
+SHAPE-B flags 2/40 of the random sample (5.0%), none of which the source names.
+EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this script). The scaling of the sample rate to the 755 merged PRs of the window is DERIVED, and BOUNDED_PROXY as an estimate of true violations.
+PREREGISTERED DECISION RULE (conjunction, frozen before the first run):
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 100.0%. P2 HELD.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED.
+  => the conjunction fails, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
+exit=0
+
+# the committed population, and that the seed reproduces the sample
+$ wc -l claude_cardreview_correction_not_a_check_20261231_population.txt
+755
+seed 20261231 + random.sample(pop,40) == the saved requested list: True
+
+# control 1: a stored class that disagrees with the classifier is caught and binds exit
+  MISMATCH #532: stored {'A': 'VIOLATING', 'B': 'VIOLATING'} vs recomputed {'A': 'INVISIBLE', 'B': 'CLEAN'}
+exit=1
+
+# control 2: a read that failed is refused, not counted as a clean experiment
+#   collect over [785, 99999999]; the second PR does not exist, so its read fails
+#785 commits=2 last_commit=2026-12-21T19:25:08Z approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+#99999999 READ_FAILED
+COLLECTION_INCOMPLETE: 1 of 2 reads failed: [99999999]
+collect exit = 1
+saved read_failed: [99999999]  rows: [785]
+named: EVIDENCE INCOMPLETE — read_failed=[99999999] missing=[99999999]
+named: NOT the 7 PRs the source names: [785]
+REFUSED: the numbers above rest on incomplete evidence, so they are not a result.
+exit=1
+
+# control 3: the positive branch of the frozen gate must be reachable.
+#   six CLEAN sample rows get a pre-commit signal: P2 stays 100%, P3 reaches 20%
+rows mutated: 6
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 100.0%. P2 HELD.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD.
+  => both held, so the attack stands on its frozen terms and the verdict it supports is CONFIRMED_BOUNDED for the scope in the record.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
+
+# control 4: P3 alone must not confirm. Same six rows, plus an approval on all 40 so P2 fails
+rows mutated: 6
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 0.0%. P2 FAILED.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD.
+  => the conjunction fails, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
+
+# cheapest wrong invocations
+$ (no arguments)
+exit=2
+$ replay with a path that does not exist
+                  ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'nope.json'

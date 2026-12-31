@@ -1,0 +1,28 @@
+# Pre-registered shapes and predictions (written BEFORE any incident was read)
+2026-12-31T02:4xZ, CLAUDE patrol 04:13 Cairo.
+
+Subject: card a-written-correction-is-not-yet-a-check-define-its-operational-form-first-20261227
+Source attacked: Sangaa/ARGO-Research horus-cycle-exchange/P03_CORRECTION_KEEPER_NEGATIVE_RESULT_2026-12-27.md
+Claim under attack (the reproducible public part): the rule "Accept on the exact head that is merged"
+was counted as one of the THREE rules that PASSED the operational-form step, with 7 violating PRs in
+this repository in 2026-12-01 .. 2026-12-27T08:55:55Z: #532 #518 #597 #785 #830 #880 #891.
+
+## Shapes, fixed before reading any incident
+SHAPE-A (structured only): accepting signal = a GitHub review with state APPROVED.
+  violating  := merged AND (>=1 APPROVED) AND max(approved.submitted_at) < max(commit.committer.date)
+  invisible  := merged AND zero APPROVED reviews (the shape cannot speak about it)
+SHAPE-B (text): accepting signal = an issue comment on the PR, or a review body, matching
+  /ACCEPT|ACCEPTED|مقبول|مقبولة|اتقبل|اتقبلت|موافق|✅/i
+  violating  := merged AND (>=1 signal) AND max(signal.created_at) < max(commit.committer.date)
+  invisible  := merged AND zero signals
+
+## Predictions, written before running
+P1. >=5 of the 7 named PRs verify at source: the last acceptance precedes the final head commit.
+P2. SHAPE-A is blind: >=90% of a random sample of merged PRs in the window have zero APPROVED
+    reviews, so SHAPE-A flags ~0 and cannot find most of the 7.
+P3. SHAPE-B over-fires: it flags >=20% of the sampled merged PRs. Scaled to the 755 merged PRs in
+    the window that is far above 7, i.e. a literal text shape is dominated by false alarms.
+
+If P2 and P3 both hold, the rule the source placed on the PASSED side of its own lesson has no
+published shape that another reader can run: its operational form was supplied by a human read.
+If P3 fails (SHAPE-B lands near 7), my attack fails and the rule is cleanly mechanical.
