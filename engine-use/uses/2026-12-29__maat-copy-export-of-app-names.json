@@ -1,6 +1,6 @@
 {
  "schema": "ARGO-ENGINE-USE/V1",
- "work": "review a change that lets a person copy a scan result containing installed app names as text, against a standing condition that the app list never leaves the device unless the person sends it seeing it",
+ "work": "review a change in a private project that lets a person export a result holding sensitive data, against a standing condition that such data never leaves the device unless the person sends it seeing it",
  "plan": "read the copy code and the note text by hand",
  "library_sha": "5cadf877eb0c864fae59510866a424d258cca38f",
  "eligible_ids_sha256": "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866",
@@ -84,8 +84,8 @@
    "ideas": []
   }
  ],
- "changed": "the PARTIAL card's habit made me read the copied text field by field rather than trust its doc line: the full-check copy carries counts and fixed strings only, while the spy-check copy carries names, dates and permissions behind a dialog; it also led me to ask who else on the device can read the clipboard, which became a non-blocking note",
- "without": "I would have checked only for a new network permission and that a dialog exists",
+ "changed": "the PARTIAL card's habit made me read the exported text field by field rather than trust its description in the code, and check which other parties on the device can read what is exported; the second became a non-blocking note. What the review found is written beside the work in its private place, not here (README rule 5)",
+ "without": "I would have checked only for a new network permission and that a warning exists",
  "stopped": null,
  "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
  "card": null,
