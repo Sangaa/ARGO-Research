@@ -1,0 +1,70 @@
+# diff between RERUN run 1 and run 2 raw captures (cell MP), full
+13c13
+<       |   /tmp/tmp7co9eemb/flagged.py:7  in part8_like()  returns ok
+---
+>       |   /tmp/tmpve1za782/flagged.py:7  in part8_like()  returns ok
+25c25
+<       |   /tmp/tmp7co9eemb/nested.py:7  in outer_with_helper()  returns ok
+---
+>       |   /tmp/tmpve1za782/nested.py:7  in outer_with_helper()  returns ok
+32c32
+<       |   /tmp/tmp7co9eemb/lambdaleak.py:5  in lambda_leak()  returns ok
+---
+>       |   /tmp/tmpve1za782/lambdaleak.py:5  in lambda_leak()  returns ok
+38c38
+<       |   /tmp/tmp7co9eemb/genexp.py:5  in genexp_leak()  returns ok
+---
+>       |   /tmp/tmpve1za782/genexp.py:5  in genexp_leak()  returns ok
+44c44
+<       |   /tmp/tmp7co9eemb/shadow.py:4  in shadowed()  returns ok
+---
+>       |   /tmp/tmpve1za782/shadow.py:4  in shadowed()  returns ok
+52c52
+<       |   /tmp/tmp7co9eemb/walrusdiscard.py:3  in walrus_discard()  returns ok
+---
+>       |   /tmp/tmpve1za782/walrusdiscard.py:3  in walrus_discard()  returns ok
+60c60
+<       |   /tmp/tmp7co9eemb/asserted.py:6  in prints_and_asserts()  returns ok
+---
+>       |   /tmp/tmpve1za782/asserted.py:6  in prints_and_asserts()  returns ok
+67c67
+<       |   /tmp/tmp7co9eemb/walrus.py:3  in walrus_verdict()  returns ok
+---
+>       |   /tmp/tmpve1za782/walrus.py:3  in walrus_verdict()  returns ok
+76c76
+<       |   /tmp/tmp7co9eemb/unusedprinter.py:5  in outer_printer()  returns ok
+---
+>       |   /tmp/tmpve1za782/unusedprinter.py:5  in outer_printer()  returns ok
+82c82
+<       |   /tmp/tmp7co9eemb/renders.py:4  in renders_verdict()  returns status
+---
+>       |   /tmp/tmpve1za782/renders.py:4  in renders_verdict()  returns status
+88c88
+<       |   /tmp/tmp7co9eemb/filter.py:6  in comprehension_filter()  returns out
+---
+>       |   /tmp/tmpve1za782/filter.py:6  in comprehension_filter()  returns out
+# per-arm sha256 of each raw capture
+RERUN.1 raw=b6804d3d6b02e7eb norm=7f1787e04d282ea5 rc=1
+RERUN.2 raw=ea805723ceca8d08 norm=7f1787e04d282ea5 rc=1
+RERUN.3 raw=56e4121f6a94308e norm=7f1787e04d282ea5 rc=1
+RERUN.4 raw=3b0af21de77d1c0c norm=7f1787e04d282ea5 rc=1
+RERUN.5 raw=1f3c03f36f15e4a9 norm=7f1787e04d282ea5 rc=1
+RERUN.6 raw=e1a8e9a5b5b6ba14 norm=7f1787e04d282ea5 rc=1
+RERUN.7 raw=d549c76a053a3dc6 norm=7f1787e04d282ea5 rc=1
+RERUN.8 raw=8b2352f84c986f1d norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.1 raw=165f201e21964d47 norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.2 raw=ea11beab14090084 norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.3 raw=fb6442a31a2cd89e norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.4 raw=1d9bed040f9f8f59 norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.5 raw=40b684b4df2dd9a4 norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.6 raw=fb0281b9254690ff norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.7 raw=79cd69fc3a847681 norm=7f1787e04d282ea5 rc=1
+WRAPRANDOM.8 raw=f90e925e3c19525e norm=7f1787e04d282ea5 rc=1
+CONTROL.1 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.2 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.3 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.4 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.5 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.6 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.7 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1
+CONTROL.8 raw=762d00407354cea5 norm=7f1787e04d282ea5 rc=1

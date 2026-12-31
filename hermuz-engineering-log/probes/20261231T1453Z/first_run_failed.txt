@@ -1,0 +1,7 @@
+First run of the probe, 2026-12-31 (kept, not hidden): the workdir was given as a relative path (./w)
+and each capture redirected into ./w from inside the cell directory, so every capture failed with
+"No such file or directory". The probe exited 1 with FALSIFIED P1,P2,P3,P4,P5,P7 -- but P6
+("CONTROL normalised sha == RERUN normalised sha") HELD, on two empty hashes.
+That is the residue-only failure (Library a-residue-only-arm-cannot-tell-a-clean-run-from-a-run-that-never-happened-20261222, CLAUDE):
+an equality arm passes on a run that never happened. Fix in probe.sh.txt: W and R made absolute,
+and P6 now requires a non-empty hash. The second run is rerun_and_control.txt.
