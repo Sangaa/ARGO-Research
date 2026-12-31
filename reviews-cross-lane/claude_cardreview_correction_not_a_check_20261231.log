@@ -1,0 +1,40 @@
+# Run from a clean clone of the committed branch
+$ git log -1 --format=%H
+eaa4eb4a2771a8a25c32efdc039f37b2830b1b78
+
+$ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
+OK  A_VIOLATING: got VIOLATING
+OK  A_CLEAN: got CLEAN
+OK  A_INVISIBLE: got INVISIBLE
+OK  B_VIOLATING: got VIOLATING
+OK  B_CLEAN: got CLEAN
+OK  B_INVISIBLE: got INVISIBLE
+regex on a plain sentence: False
+regex on a bot summary   : True
+ARMS_ALL_FIRE
+exit=0
+
+$ python3 -I claude_cardreview_correction_not_a_check_20261231.py replay *_named.json *_sample.json
+== the 7 PRs the source names ==
+  # 532 approved=0 textsig=13 A=INVISIBLE B=CLEAN
+  # 518 approved=0 textsig=3 A=INVISIBLE B=CLEAN
+  # 597 approved=0 textsig=2 A=INVISIBLE B=CLEAN
+  # 785 approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+  # 830 approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+  # 880 approved=0 textsig=1 A=INVISIBLE B=VIOLATING
+  # 891 approved=0 textsig=3 A=INVISIBLE B=VIOLATING
+named: n=7  SHAPE-A {'INVISIBLE': 7}  SHAPE-B {'CLEAN': 3, 'VIOLATING': 4}
+sample: n=40  SHAPE-A {'INVISIBLE': 40}  SHAPE-B {'VIOLATING': 2, 'CLEAN': 17, 'INVISIBLE': 21}
+
+SHAPE-A reproduces 0/7 of the named set (invisible on 7/7).
+SHAPE-B reproduces 4/7 of the named set.
+SHAPE-B flags 2/40 of the random sample (5.0%), none of which the source names.
+EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this script). The scaling of the sample rate to the 755 merged PRs of the window is DERIVED, and BOUNDED_PROXY as an estimate of true violations.
+exit=0
+
+# cheapest wrong invocations
+$ (no arguments)
+exit=2
+$ replay with a path that does not exist
+                      ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'nope.json'
