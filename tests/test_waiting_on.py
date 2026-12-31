@@ -264,5 +264,31 @@ class GuardsCanFail(unittest.TestCase):
         self.assertNotEqual(run(m, page)[0], 2)
 
 
+class Elsewhere(unittest.TestCase):
+    """v3.3 (WASL): a later word from the addressee in another thread is a note, never a close."""
+
+    def test_signing_elsewhere_is_noted_but_still_stale(self):
+        m = load()
+        code, out = run(m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                            c(2, "HORUS (Claude) → سمر | شغل تاني", "2026-12-29T12:00:00Z", thread="959")], "--stale-hours", "6")
+        self.assertEqual(code, 1)
+        self.assertIn("STALE thread=758 comment=1 age=25h00m from=HORUS(ChatGPT) to=HORUS(Claude) elsewhere=959 |", out)
+        self.assertIn("رد مش مربوط", out)
+
+    def test_no_elsewhere_note_without_a_later_word(self):
+        code, out = run(load(), [c(1, ASK, "2026-12-29T11:00:00Z")])
+        self.assertNotIn("elsewhere=", out)
+
+    def test_if_elsewhere_closed_the_ball_the_founding_case_would_vanish(self):
+        src = TOOL.read_text(encoding="utf-8")
+        old = "            if not answered:\n"
+        self.assertIn(old, src)
+        m = load(src.replace(old, "            answered = answered or any(same(a, s2) for c2, s2, _ in msgs[i + 1:])\n" + old, 1))
+        code, out = run(m, [c(1, ASK, "2026-12-29T11:00:00Z"),
+                            c(2, "HORUS (Claude) → سمر | شغل تاني", "2026-12-29T12:00:00Z", thread="959")], "--stale-hours", "6")
+        self.assertNotIn("comment=1 ", out)
+        self.assertIn("comment=2 ", out)
+
+
 if __name__ == "__main__":
     unittest.main()
