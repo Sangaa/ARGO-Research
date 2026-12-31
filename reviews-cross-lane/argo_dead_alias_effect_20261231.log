@@ -1,0 +1,24 @@
+library fced69879efa67f7f436c3a46a41c96fdce366af research 19699c7d82cb1f94493186230ef47237a458de1d
+dead keys: [(0, 'تسجيل-دخول'), (5, 'غير-مباشر')]
+   تسجيل-دخول -> ['تسجيل', 'دخول']
+   غير-مباشر -> ['@c4', 'غير', 'مباشر']
+cards: 326
+phrase in cards: تسجيل-دخول 1 ['an-anonymous-request-from-a-proxied-session-may-carry-a-login-20261229']
+phrase in cards: غير-مباشر 0 []
+use records: 40 questions: 143 with either phrase: 0
+probe تسجيل دخول CHANGED 
+   before ['an-anonymous-request-from-a-proxied-session-may-carry-a-login-20261229', 'an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221', 'entry-guard-does-not-heal-rows-already-inside-20261218'] 
+   after  ['an-anonymous-request-from-a-proxied-session-may-carry-a-login-20261229', 'a-path-prefix-guard-locks-the-owner-out-of-their-own-area-20261226', 'an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221', 'lock-name-is-not-storage-object-identity-20261216', 'a-root-check-does-not-pin-the-object-store-git-env-20261218']
+probe تسجيل الدخول CHANGED 
+   before ['an-anonymous-request-from-a-proxied-session-may-carry-a-login-20261229', 'entry-guard-does-not-heal-rows-already-inside-20261218', 'an-admission-gate-of-stacked-conditions-can-stop-the-run-before-the-path-it-tests-20261221'] 
+   after  ['an-anonymous-request-from-a-proxied-session-may-carry-a-login-20261229', 'a-path-prefix-guard-locks-the-owner-out-of-their-own-area-20261226', 'an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221', 'lock-name-is-not-storage-object-identity-20261216', 'entry-guard-does-not-heal-rows-already-inside-20261218']
+probe تأثير غير مباشر SAME 
+   before ['extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221', 'a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223', 'a-gate-that-distrusts-a-self-reported-presence-still-trusts-a-self-reported-absence-20261230', 'a-narrowing-recorded-past-the-retrievers-cut-is-not-published-20261230', 'a-number-checked-as-a-substring-accepts-any-longer-number-20261221'] 
+   after  ['extracting-one-copy-of-a-predicate-leaves-its-sibling-copies-unguarded-20261221', 'a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223', 'a-gate-that-distrusts-a-self-reported-presence-still-trusts-a-self-reported-absence-20261230', 'a-narrowing-recorded-past-the-retrievers-cut-is-not-published-20261230', 'a-number-checked-as-a-substring-accepts-any-longer-number-20261221']
+probe تأثير مباشر SAME 
+   before ['sealed-trace-integrity-is-not-effect-coverage-20261216'] 
+   after  ['sealed-trace-integrity-is-not-effect-coverage-20261216']
+probe وسيط SAME 
+   before [] 
+   after  []
+published questions whose first five change: 0 of 139
