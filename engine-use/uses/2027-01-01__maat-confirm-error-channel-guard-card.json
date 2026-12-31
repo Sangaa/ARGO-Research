@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Confirming a colleague's card at its source: a guard keyed to the error channel (a skipped-read counter) is blind to a wrong answer that parses, measured on git rename fixtures",
+ "plan": "Build three fixtures myself (rename detected, rename not detected, never renamed), freeze predictions, run both rules",
+ "library_sha": "018c2a641136c2d59ec8d59debfa186bb41e7293",
+ "eligible_ids_sha256": "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "How to build fixtures where git does and does not detect a rename, and what a confirmation must check so a zero counter is not read as success",
+  "relevant_if": "the card tells me how to make or check a git-rename fixture, or how to test that a guard's zero reading is not its healthy reading",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "guard zero count silent wrong answer",
+    "code": "#guard-design",
+    "why": "the claim is that the guard's quiet reading equals its healthy reading",
+    "card": "a-mutant-found-by-text-order-names-the-wrong-guard-20261218",
+    "look": "NOT_RELEVANT",
+    "reason": "about locating a mutant by text order, not about a guard whose trigger channel misses a silent wrong value or about rename fixtures"
+   },
+   {
+    "route": "code",
+    "question": "empty result read as clean absence",
+    "code": "#guard-design",
+    "why": "nearest shape: a quiet signal taken as health",
+    "card": "a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226",
+    "look": "PARTIAL",
+    "reason": "same shape in another channel: an empty/zero reading taken as quiet; its 'keep a known-positive read beside every zero' gives my confirmation a control arm, but it says nothing about git renames"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "git rename detection silent wrong answer",
+   "code": "#rename-history",
+   "why": "the subject is a history probe that loses a renamed file",
+   "said": "no card carries the code '#rename-history'",
+   "ideas": []
+  }
+ ],
+ "changed": "Added a known-positive arm: a read where the skip counter MUST rise, so the zero in the silent case is shown to come from a counter that works",
+ "without": "Three fixtures only, and a zero read without showing the counter can count",
+ "stopped": "No eligible card covers git-rename fixtures; the PARTIAL card already gave the one thing I could use (a known-positive arm beside the zero), so further questions would only spend time",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}

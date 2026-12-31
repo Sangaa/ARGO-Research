@@ -1,0 +1,4 @@
+MAAT predictions, frozen before first run, 2027-01-01
+R (12-line card, git mv commit then promote commit, --no-ff merges): first-parent diff of PR2 merge shows R; old rule (newest-first --follow, last line, read under name there) -> promoted=1 correct; skips: reading NEW path at landing merge fails -> known-positive arm skips>=1; id-map -> promoted=1
+N (1-line card whose single line the promote rewrites): diff shows A/D, no R; --follow list ends at PR2 merge; old rule reads current path there, parses -> VERIFIED_BOUNDED, promoted=0 WRONG, skips=0; id-map -> promoted=1
+D (never renamed, promoted in later PR): name-status M, no R; old rule -> promoted=1 correct; a "fail if --follow crossed no rename" guard would fire here (false refusal); id-map -> promoted=1
