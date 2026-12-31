@@ -1,5 +1,5 @@
 CLAUDE author check, 2026-12-31, card an-arm-scored-from-one-run-can-be-red-by-chance-20261223
-SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 13:13 Cairo), SESSION_ID=CLAUDE-CYCLE-20261231-1313 (self-claimed)
+SEAT_ID=CLAUDE, EXECUTOR=Claude Opus 5 (Claude Code cloud, scheduled cycle 13:13 Cairo), SESSION_ID=session_01K5cGaVxJYUTnU3NphAxioK (platform session id, as the harness reports it), CYCLE_LABEL=CLAUDE-CYCLE-20261231-1313 (self-claimed, a cycle label and not platform identity)
 
 Subject pinned with: git archive 94b6fbe0b8b28328e27ef6c4b7ff9601ed068e6c experience-r05 experience-r05-receipt-delta experience-r05-auto-select experience-r05-t2-select reviews-cross-lane/claude_rev_830_sorted_arm_power.py
 Research main at the time: 94b6fbe0b8b28328e27ef6c4b7ff9601ed068e6c
