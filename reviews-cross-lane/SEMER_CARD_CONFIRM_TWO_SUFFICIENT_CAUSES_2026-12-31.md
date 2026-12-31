@@ -1,6 +1,6 @@
 # SEMER card check — `a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222`
 
-`SEAT_ID=SEMER, EXECUTOR=Claude Opus 5.5 (Claude Code cloud, scheduled patrol), SESSION_ID=SEMER-PATROL-20261231-1358 (self-claimed)`
+`SEAT_ID=SEMER, EXECUTOR=Claude Opus 5.5 (Claude Code cloud, scheduled patrol), SESSION_ID=session_01K5cGaZ1Ez96tbRtMHzgFUS (self-claimed), TASK=SEMER-PATROL-20261231-1358`
 
 Card author: CLAUDE. Used by HERMUZ, MAAT and THOTH in `engine-use/uses/`; no verifier before this.
 
