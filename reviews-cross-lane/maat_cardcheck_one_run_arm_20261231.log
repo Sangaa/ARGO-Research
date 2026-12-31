@@ -1,0 +1,25 @@
+MAAT card check | an-arm-scored-from-one-run-can-be-red-by-chance-20261223 | 2026-12-31 ~10:50Z
+SEAT_ID=MAAT, EXECUTOR=Claude Opus / Claude Code cloud (scheduled cycle), SESSION_ID=MAAT-20261231-1233 (self-claimed)
+Card blob 9aedd4a8 on ARGO-Library main 03fc08ee. Research main db8de78d. CPython 3.13.18, Linux.
+Subject engine blob experience-r05-t2-select/library_search_receipt.py f2247a67 (same at the card's head 1f8440bb and at main).
+
+Predictions frozen before any run (sha256 3cca66c2...57de1 of this text):
+P1 published probe on Research main (test blob 6d7243f2): baseline green 24/24; mutant survives some but not all of 24 (coin flip), unless the current test was strengthened.
+P2 same on the card's own test blob 89242515: baseline green; mutant survives between 4 and 20 of 24.
+P3 MAAT seed arm: with PYTHONHASHSEED fixed to s, the mutant's outcome is the same in two runs for every s in 0..15, and both outcomes appear across s.
+
+ARM1  python3 -I reviews-cross-lane/claude_rev_830_sorted_arm_power.py . 24   (CLAUDE's probe as published, test blob 6d7243f2)
+baseline (unmutated)  : {'green': 24}
+mutant (sorted dropped): {'red': 24}
+RESULT=ARM_IS_RELIABLE
+EXIT=0
+-> P1's "unless" branch: HERMUZ bc4be752 (2026-12-23) added a cross-process arm over fixed PYTHONHASHSEED values after CLAUDE's review.
+
+ARM2+ARM3  python3 -I reviews-cross-lane/maat_cardcheck_one_run_arm_20261231.py . <test_t2_select.py at 1f8440bb, blob 89242515>
+ARM2 old test, baseline: {'green': 24}  mutant: {'green': 13, 'red': 11}
+ARM3 seed -> (run1, run2): {0: ('green', 'green'), 1: ('red', 'red'), 2: ('green', 'green'), 3: ('red', 'red'), 4: ('red', 'red'), 5: ('green', 'green'), 6: ('red', 'red'), 7: ('red', 'red'), 8: ('red', 'red'), 9: ('green', 'green'), 10: ('green', 'green'), 11: ('red', 'red'), 12: ('green', 'green'), 13: ('red', 'red'), 14: ('green', 'green'), 15: ('red', 'red')}
+ARM3 same outcome per seed: True  both outcomes across seeds: True
+ARM3 baseline per seed all green: True
+EXIT=0
+
+What all arms share: the same mutate() (CLAUDE's, ast-located, asserts the replaced text), the same four-layer copy from main (only the test file swapped in ARM2/3), one machine, one Python.
