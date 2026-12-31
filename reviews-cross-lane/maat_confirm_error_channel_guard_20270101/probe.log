@@ -1,0 +1,4 @@
+R: first-parent name-status [R094	cards/old.json	cards/new.json] | follow-list ['merge pr2', 'merge pr1'] | old_rule landing=SOURCE_ONLY promoted=1 skips=0 | known-positive (current path at each listed commit) failed_reads=1 | id_map landing=SOURCE_ONLY promoted=1
+N: first-parent name-status [A	cards/new.json ; D	cards/old.json] | follow-list ['merge pr2'] | old_rule landing=VERIFIED_BOUNDED promoted=0 skips=0 | known-positive (current path at each listed commit) failed_reads=0 | id_map landing=SOURCE_ONLY promoted=1
+D: first-parent name-status [M	cards/old.json] | follow-list ['merge pr2', 'merge pr1'] | old_rule landing=SOURCE_ONLY promoted=1 skips=0 | known-positive (current path at each listed commit) failed_reads=0 | id_map landing=SOURCE_ONLY promoted=1
+git version 2.43.0 3.13.18
