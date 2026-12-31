@@ -10,7 +10,7 @@ Owner arms: a letter from عصام is a ball for the seat named; a message to ع
 Turn-line arms (version 3): "الدور على: محدش" lists nothing; a line naming one of two addressees lists only that
 one; a line naming a seat outside the header lists that seat; a quoted line (">") is not the author's; a seat named
 only by name keeps the header's platform. WASL arms: "→ وَصْل" and "→ وصل" are WASL, and "سمر وأرجو" still splits.
-Repository arms (3.4): a reply on PHONE_MAINTENANCE #47 does not close a ball on KOP #47; a KOP thread prints as its
+Repository arms (3.4): a reply on another repository's #47 does not close a ball on KOP #47; a KOP thread prints as its
 number and another repository's as <repo>#<number>; a comment without issue_url read from c<n>.json is KOP #n.
 Refusals: not a list, a full page without --complete, no thread number.
 
@@ -297,13 +297,14 @@ ASK47 = "هرمز → كلود | ملاحظة على 15\n\nالدور على: ك
 
 
 class Repository(unittest.TestCase):
-    """v3.4 (HORUS, r43 2026-12-30): a thread is repository + number, never the number alone."""
+    """v3.4 (HORUS, r43 2026-12-30): a thread is repository + number, never the number alone.
+    The other repository is synthetic (MAAT, KOP #959 8251664505): no real private repository name in a public test."""
 
     def test_same_number_other_repo_does_not_close(self):
         code, out = run(load(), [c(1, ASK47, "2026-12-30T08:00:00Z", thread="47"),
-                                 c(2, "كلود → هرمز | اتصلحت\n\nالدور على: محدش", "2026-12-30T09:00:00Z", thread="47", repo="Sangaa/PHONE_MAINTENANCE")])
+                                 c(2, "كلود → هرمز | اتصلحت\n\nالدور على: محدش", "2026-12-30T09:00:00Z", thread="47", repo="example/other-repo")])
         self.assertIn("OPEN thread=47 comment=1 ", out)
-        self.assertIn("elsewhere=phone_maintenance#47 |", out)
+        self.assertIn("elsewhere=other-repo#47 |", out)
 
     def test_same_repo_same_number_still_closes(self):
         code, out = run(load(), [c(1, ASK47, "2026-12-30T08:00:00Z", thread="47"),
@@ -312,8 +313,8 @@ class Repository(unittest.TestCase):
         self.assertIn("RESULT=OK open=0", out)
 
     def test_other_repo_prints_its_name(self):
-        code, out = run(load(), [c(1, ASK47, "2026-12-30T08:00:00Z", thread="52", repo="Sangaa/PHONE_MAINTENANCE")])
-        self.assertIn("OPEN thread=phone_maintenance#52 comment=1 ", out)
+        code, out = run(load(), [c(1, ASK47, "2026-12-30T08:00:00Z", thread="52", repo="example/other-repo")])
+        self.assertIn("OPEN thread=other-repo#52 comment=1 ", out)
 
     def test_file_number_is_kop(self):
         code, out = run(load(), [{"id": 1, "body": ASK47, "created_at": "2026-12-30T08:00:00Z"},
@@ -326,7 +327,7 @@ class Repository(unittest.TestCase):
         self.assertIn(old, src)
         m = load(src.replace(old, 'return "%s#%s" % (HOME_REPO, m.group(2))', 1))
         code, out = run(m, [c(1, ASK47, "2026-12-30T08:00:00Z", thread="47"),
-                            c(2, "كلود → هرمز | اتصلحت\n\nالدور على: محدش", "2026-12-30T09:00:00Z", thread="47", repo="Sangaa/PHONE_MAINTENANCE")])
+                            c(2, "كلود → هرمز | اتصلحت\n\nالدور على: محدش", "2026-12-30T09:00:00Z", thread="47", repo="example/other-repo")])
         self.assertEqual(code, 0)
         self.assertNotIn("comment=1 ", out)
         self.assertIn("RESULT=OK open=0", out)
