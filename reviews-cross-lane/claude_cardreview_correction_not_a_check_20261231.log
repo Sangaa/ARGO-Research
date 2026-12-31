@@ -1,6 +1,6 @@
 # Run from a clean clone of the committed branch
 $ git log -1 --format=%H
-4dea826423987f9de9ab1e3fe17d33b057dbc31a
+5db26df9585e17a241e7accc1b8baa21b33fad29
 
 $ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
 OK  A_VIOLATING: got VIOLATING
@@ -34,7 +34,7 @@ SHAPE-A reproduces 0/7 of the named set (invisible on 7/7).
 SHAPE-B reproduces 4/7 of the named set.
 SHAPE-B flags 2/40 of the random sample (5.0%), none of which the source names.
 EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this script). The scaling of the sample rate to the 755 merged PRs of the window is DERIVED, and BOUNDED_PROXY as an estimate of true violations.
-PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED, so by the rule frozen before the first run the attack fails. The verdict offered is INCONCLUSIVE.
+PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.  (The run this record reports measured 5.0% on 40 PRs; if you are reading a different number here, you are replaying different evidence.)
 exit=0
 
 # the committed population, and that the seed reproduces the sample
@@ -42,15 +42,26 @@ $ wc -l claude_cardreview_correction_not_a_check_20261231_population.txt
 755
 seed 20261231 + random.sample(pop,40) == the saved requested list: True
 
-# control 1: a stored class that disagrees with the classifier must be caught and bind exit
+# control 1: a stored class that disagrees with the classifier is caught and binds exit
   MISMATCH #532: stored {'A': 'VIOLATING', 'B': 'VIOLATING'} vs recomputed {'A': 'INVISIBLE', 'B': 'CLEAN'}
 exit=1
 
-# control 2: a failed read must not pass as a complete experiment
-named: EVIDENCE INCOMPLETE — read_failed=[532] missing=[532]
-named: NOT the 7 PRs the source names: [518, 597, 785, 830, 880, 891]
+# control 2: a read that failed is refused, not counted as a clean experiment
+#   collect over [785, 99999999]; the second PR does not exist, so its read fails
+#785 commits=2 last_commit=2026-12-21T19:25:08Z approved=0 textsig=2 A=INVISIBLE B=VIOLATING
+#99999999 READ_FAILED
+COLLECTION_INCOMPLETE: 1 of 2 reads failed: [99999999]
+collect exit = 1
+saved read_failed: [99999999]  rows: [785]
+named: EVIDENCE INCOMPLETE — read_failed=[99999999] missing=[99999999]
+named: NOT the 7 PRs the source names: [785]
 REFUSED: the numbers above rest on incomplete evidence, so they are not a result.
 exit=1
+
+# control 3: the other branch of the frozen P3 gate must be reachable.
+#   six CLEAN sample rows are given a pre-commit signal, taking SHAPE-B to 20%
+rows mutated: 6
+PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD, so the attack stands on its frozen terms and the verdict it supports is CONFIRMED_BOUNDED for the scope in the record.  (The run this record reports measured 5.0% on 40 PRs; if you are reading a different number here, you are replaying different evidence.)
 
 # cheapest wrong invocations
 $ (no arguments)

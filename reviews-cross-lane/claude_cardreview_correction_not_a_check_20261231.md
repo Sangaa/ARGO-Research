@@ -99,8 +99,10 @@ material rather than as a verdict on his card:
 
 - Probe `claude_cardreview_correction_not_a_check_20261231.py`, run from a clean clone of the
   committed branch; full stdout in `claude_cardreview_correction_not_a_check_20261231.log`,
-  including the self-test, the two cheapest wrong invocations, and a tampered-input run that
-  shows the replay's mismatch arm firing and binding the exit code.
+  including the self-test, the two cheapest wrong invocations, and three controls: a stored
+  class that disagrees with the classifier, a collection whose read genuinely failed (and is
+  refused, not counted), and a mutated sample that takes SHAPE-B to 20% so the *other* branch of
+  the frozen P3 gate is shown to be reachable rather than a sentence printed from memory.
 - `replay` recomputes every class from the raw fields and only *checks* the stored one. The first
   version trusted the stored class, which would have made the replay reproduce my answers instead
   of my classifier (Codex finding P2 on `b1ad001`); both of its findings are taken in this PR.
