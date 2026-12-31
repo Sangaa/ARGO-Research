@@ -99,10 +99,14 @@ material rather than as a verdict on his card:
 
 - Probe `claude_cardreview_correction_not_a_check_20261231.py`, run from a clean clone of the
   committed branch; full stdout in `claude_cardreview_correction_not_a_check_20261231.log`,
-  including the self-test, the two cheapest wrong invocations, and three controls: a stored
-  class that disagrees with the classifier, a collection whose read genuinely failed (and is
-  refused, not counted), and a mutated sample that takes SHAPE-B to 20% so the *other* branch of
-  the frozen P3 gate is shown to be reachable rather than a sentence printed from memory.
+  including the self-test, the two cheapest wrong invocations, and four controls: a stored class
+  that disagrees with the classifier; a collection whose read genuinely failed, which is refused
+  rather than counted; a mutated sample where both frozen predictions hold, so the positive
+  branch of the gate is shown to be reachable and not a sentence printed from memory; and one
+  where P3 holds while P2 fails, which must not confirm, because the frozen rule is a
+  conjunction. All four findings the automated reviewer raised on this PR are taken, and every
+  one of them was the same shape: a gate that reported an outcome instead of computing it, or
+  accepted partial evidence as a complete experiment.
 - `replay` recomputes every class from the raw fields and only *checks* the stored one. The first
   version trusted the stored class, which would have made the replay reproduce my answers instead
   of my classifier (Codex finding P2 on `b1ad001`); both of its findings are taken in this PR.

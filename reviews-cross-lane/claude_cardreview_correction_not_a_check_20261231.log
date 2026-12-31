@@ -1,6 +1,6 @@
 # Run from a clean clone of the committed branch
 $ git log -1 --format=%H
-5db26df9585e17a241e7accc1b8baa21b33fad29
+684010d2925cf1f7677f736b3b556c3211d80eb8
 
 $ python3 -I claude_cardreview_correction_not_a_check_20261231.py selftest
 OK  A_VIOLATING: got VIOLATING
@@ -34,7 +34,11 @@ SHAPE-A reproduces 0/7 of the named set (invisible on 7/7).
 SHAPE-B reproduces 4/7 of the named set.
 SHAPE-B flags 2/40 of the random sample (5.0%), none of which the source names.
 EVIDENCE CLASS: MEASURED for every count above (per-PR API reads saved beside this script). The scaling of the sample rate to the 755 merged PRs of the window is DERIVED, and BOUNDED_PROXY as an estimate of true violations.
-PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.  (The run this record reports measured 5.0% on 40 PRs; if you are reading a different number here, you are replaying different evidence.)
+PREREGISTERED DECISION RULE (conjunction, frozen before the first run):
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 100.0%. P2 HELD.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 5.0%. P3 FAILED.
+  => the conjunction fails, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
 exit=0
 
 # the committed population, and that the seed reproduces the sample
@@ -58,10 +62,20 @@ named: NOT the 7 PRs the source names: [785]
 REFUSED: the numbers above rest on incomplete evidence, so they are not a result.
 exit=1
 
-# control 3: the other branch of the frozen P3 gate must be reachable.
-#   six CLEAN sample rows are given a pre-commit signal, taking SHAPE-B to 20%
+# control 3: the positive branch of the frozen gate must be reachable.
+#   six CLEAN sample rows get a pre-commit signal: P2 stays 100%, P3 reaches 20%
 rows mutated: 6
-PREREGISTERED DECISION RULE: P3 required SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD, so the attack stands on its frozen terms and the verdict it supports is CONFIRMED_BOUNDED for the scope in the record.  (The run this record reports measured 5.0% on 40 PRs; if you are reading a different number here, you are replaying different evidence.)
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 100.0%. P2 HELD.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD.
+  => both held, so the attack stands on its frozen terms and the verdict it supports is CONFIRMED_BOUNDED for the scope in the record.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
+
+# control 4: P3 alone must not confirm. Same six rows, plus an approval on all 40 so P2 fails
+rows mutated: 6
+  P2 needed SHAPE-A invisible on >=90% of the sample. Measured 0.0%. P2 FAILED.
+  P3 needed SHAPE-B to flag >=20% of the sample. Measured 20.0%. P3 HELD.
+  => the conjunction fails, so by the rule frozen before the first run the attack fails and the verdict offered is INCONCLUSIVE.
+  (The run this record reports measured P2 100.0% and P3 5.0% on 40 PRs; a different number here means you are replaying different evidence.)
 
 # cheapest wrong invocations
 $ (no arguments)
