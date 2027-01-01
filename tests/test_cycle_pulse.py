@@ -75,11 +75,20 @@ ARMS = {
              {"id": 9, "body": "a discussion comment", "updated_at": "2026-12-29T11:00:00Z"}],
     "running_in_time": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:30:00Z END=- STATE=running"), ARGO_OK],
     "invisible_mark": [c(1, "\ufeffPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
+    # HORUS, Research #1093 8278227036: marks outside the old fixed list, and a BOM before the backtick.
+    "arabic_letter_mark": [c(1, "\u061cPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
+    "rtl_isolate": [c(1, "\u2067PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
+    "rtl_embedding": [c(1, "\u202bPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
+    "bom_before_backtick": [c(1, "\ufeff`PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
+    "backtick_then_bom": [c(1, "`\ufeffPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
+    "backticked_fine": [c(1, "`PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
 }
 EXPECT = {"stuck": "STUCK", "missing_seat": "MISSING", "stale_finished": "MISSING", "two_writers": "TWO_WRITERS",
           "malformed": "BAD_LINE", "future_start": "BAD_LINE", "after_edit": "BAD_LINE", "end_before_start": "BAD_LINE",
           "running_with_end": "BAD_LINE", "prev_unfinished": "PREV_UNFINISHED",
-          "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING", "invisible_mark": "BAD_LINE"}
+          "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING", "invisible_mark": "BAD_LINE",
+          "arabic_letter_mark": "BAD_LINE", "rtl_isolate": "BAD_LINE", "rtl_embedding": "BAD_LINE",
+          "bom_before_backtick": "BAD_LINE", "backtick_then_bom": "BAD_LINE", "backticked_fine": "OK"}
 
 
 class Arms(unittest.TestCase):
@@ -152,7 +161,15 @@ MUTANTS = {
     "PREV before START": ("if prev is not None and prev >= start:", "if False:", "prev_not_before_start"),
     "nothing to judge": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if False:", "nothing"),
     "unmeasured only": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if not rows:", "unmeasured"),
-    "invisible mark": ('if s.lstrip(INVISIBLE).startswith("PULSE"):', 'if s.startswith("PULSE"):', "invisible_mark"),
+    "invisible mark": ('if seen.startswith("PULSE"):', 'if s.startswith("PULSE"):', "invisible_mark"),
+    # 2.1's fixed list of seven marks: must miss U+061C.
+    "fixed mark list": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
+                        'seen = s.lstrip("\\ufeff\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060")', "arabic_letter_mark"),
+    # detection only: judging the cleaned line instead of the raw one would accept a line with a hidden mark.
+    "raw line judged": ("out.append(s)", "out.append(seen)", "arabic_letter_mark"),
+    # marks removed after the backticks are stripped, as in 2.1: must miss a BOM before a backtick.
+    "order: marks before backticks": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
+                                      'seen = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")', "bom_before_backtick"),
 }
 
 
