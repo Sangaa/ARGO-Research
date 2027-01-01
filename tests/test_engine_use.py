@@ -1,7 +1,7 @@
 """engine-use/use_engine.py: what the entry point itself decides. The search and the trail rules are the engine's and have their own suites.
 
 A stand-in engine is used: no Library is needed here. The real path is the published use in engine-use/uses/."""
-import contextlib, importlib.util, io, json, tempfile, unittest
+import contextlib, importlib.util, io, json, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -250,6 +250,32 @@ class Use(unittest.TestCase):
                     self.m.pool = pool
                     with self.assertRaises(SystemExit) as e: self.go("pool", "--library", ".", "--at", "asked")
                     self.assertRegex(str(e.exception.code), r"^REFUSED \(nothing was written\).*" + str(error))
+    def test_a_failure_names_the_shallow_clone_only_when_it_is_the_cause(self):  # HORUS, Research #1094 8284730652
+        root = Path(self.tmp.name)
+        def git(where, *a):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(where), *a], check=True, capture_output=True, text=True).stdout.strip()
+        (root / "full").mkdir(); git(root / "full", "init", "-q")
+        commits = []
+        for n in "12":
+            git(root / "full", "commit", "-q", "--allow-empty", "-m", n); commits.append(git(root / "full", "rev-parse", "HEAD"))
+        git(root, "clone", "-q", "--depth", "1", (root / "full").as_uri(), "short")
+        (root / "none").mkdir()
+        old, new = commits
+        self.cannot_lay = ValueError("status 128")
+        for library, commit, named in (("short", old, True), ("short", new, False), ("full", old, False), ("full", "f" * 40, False), ("none", old, False), ("absent", old, False)):
+            with self.subTest(library, commit=commits.index(commit) if commit in commits else "unknown"):
+                self.m.LOCKS = [(commit, "ids", "v2")]
+                self.file.unlink(missing_ok=True)
+                with self.assertRaises(SystemExit) as e: self.open(library=str(root / library))
+                said = [str(e.exception.code)]
+                def pool(rule, lib, at): raise ValueError("status 128")
+                self.m.pool = pool
+                with self.assertRaises(SystemExit) as e: self.go("pool", "--library", str(root / library), "--at", commit)
+                for line in said + [str(e.exception.code)]:
+                    self.assertIn("status 128", line)  # the first reason is kept
+                    self.assertEqual("git fetch --unshallow origin" in line and commit[:8] in line, named, line)
+                    self.assertNotIn(str(root), line)
+                self.assertFalse(self.file.exists())
 
 if __name__ == "__main__":
     unittest.main()
