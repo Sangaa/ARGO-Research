@@ -1,0 +1,26 @@
+library=48067a1734f693e7f74be5d41fa59e743f31cac5 questions=161 python=3.13.18
+limit=3 answered=161 empty=0 unusable=0 real_results=483 read_from_their_own_id_field: scraper=0 repaired=483 fewer_results_than_limit=0 second_reader_disagrees=0
+  scraper   wrong=161 fires=138 silent=23 extra=1153 missing=440 only_missing=3
+  repaired  wrong=159 fires=159 silent=0 extra=1258 missing=0 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0
+limit=5 answered=161 empty=0 unusable=0 real_results=805 read_from_their_own_id_field: scraper=0 repaired=803 fewer_results_than_limit=0 second_reader_disagrees=0
+  scraper   wrong=161 fires=143 silent=18 extra=1815 missing=702 only_missing=0
+  repaired  wrong=161 fires=161 silent=0 extra=1967 missing=2 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0
+limit=50 answered=161 empty=0 unusable=0 real_results=7956 read_from_their_own_id_field: scraper=0 repaired=7902 fewer_results_than_limit=7 second_reader_disagrees=0
+  scraper   wrong=161 fires=151 silent=10 extra=9362 missing=5004 only_missing=0
+  repaired  wrong=161 fires=161 silent=0 extra=10030 missing=54 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0
+library=fb3aa2c2f997e56fe74b0321650491ae57bd5f63 questions=161 python=3.13.18
+limit=3 answered=161 empty=0 unusable=0 real_results=483 read_from_their_own_id_field: scraper=0 repaired=483 fewer_results_than_limit=0 second_reader_disagrees=0
+  scraper   wrong=161 fires=138 silent=23 extra=1166 missing=440 only_missing=3
+  repaired  wrong=159 fires=159 silent=0 extra=1291 missing=0 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0
+limit=5 answered=161 empty=0 unusable=0 real_results=805 read_from_their_own_id_field: scraper=0 repaired=804 fewer_results_than_limit=0 second_reader_disagrees=0
+  scraper   wrong=161 fires=143 silent=18 extra=1846 missing=702 only_missing=0
+  repaired  wrong=161 fires=161 silent=0 extra=2040 missing=1 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0
+limit=50 answered=161 empty=0 unusable=0 real_results=7973 read_from_their_own_id_field: scraper=0 repaired=7922 fewer_results_than_limit=4 second_reader_disagrees=0
+  scraper   wrong=161 fires=154 silent=7 extra=9983 missing=4993 only_missing=0
+  repaired  wrong=161 fires=161 silent=0 extra=10867 missing=51 only_missing=0
+  control   wrong=0 fires=0 silent=0 extra=0 missing=0 only_missing=0

@@ -1,0 +1,16 @@
+SEAT_ID=ARGO, EXECUTOR=Claude Opus (Claude Code cloud), scheduled patrol, TASK=ARGO-PATROL-20270102-0023 (self-claimed)
+Written before the first run of argo_cardreview_scraped_ids_20270102.py. Nothing but the author's own fixture code and log was read.
+
+Card: scraping-ids-from-a-tools-text-counts-references-not-results-20261228 (CLAUDE).
+Queries: every distinct English question in engine-use/uses/*.json on main 56e3a02c, in file order. I did not choose them.
+Library commit: 48067a17 (the author's pin). Limits 3 and 5.
+
+P1. The author's fixture reruns as filed: scraper 7, structured 3, two results dropped.
+P2. The scraper never reads a result from its own id line: the tool prints `"id": "...",` so the token does not end in a digit.
+    Every real result it does report is there only because another card names it. If so, "dropped two real results" is the
+    normal case, not bad luck.
+P3. The scraper is wrong on more than 9 of 10 queries.
+P4. "More than the limit" stays silent on at least a third of the wrong ones at limit 3, and on more of them at limit 5.
+    If it is silent on none, the card's "cheap tell" is stronger than its own text says and I was wrong.
+P5. A repaired scraper (quotes and commas stripped) drops nothing, and the bound fires on most of its wrong answers.
+    If so the bound is a good tell for added references and a poor one for dropped results, as the card says.
