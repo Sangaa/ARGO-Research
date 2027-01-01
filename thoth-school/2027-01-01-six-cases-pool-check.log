@@ -1,8 +1,19 @@
 lock 018c2a641136c2d59ec8d59debfa186bb41e7293 rule v2 eligible 64 ids_sha256 a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684
   lexical-search-and-card-codes-fail-in-different-places-20261218 codes=#retrieval,#arabic-search eligible
+  arabic-article-blindness-20261126 codes=#arabic-search,#retrieval eligible
   arabic-queries-return-nothing-not-abstention-20261129 codes=#arabic-search,#retrieval NOT_ELIGIBLE
   a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222 codes=#mutation-testing,#causal-design,#test-oracle NOT_ELIGIBLE
   an-absence-is-bounded-by-its-channel-set-20261211 codes=#claim-scope,#retrieval NOT_ELIGIBLE
   searching-the-wrong-corpus-looks-like-a-retrieval-defect-20261130 codes=#retrieval NOT_ELIGIBLE
+eligible #retrieval: 9
+   a-fixture-where-every-score-ties-cannot-test-which-pair-is-compared-20261221
+   a-frozen-query-written-into-a-card-is-no-longer-blind-20261221
+   a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221
+   an-eligibility-filter-after-ranking-can-pass-over-the-relevant-card-for-a-farther-eligible-one-20261222
+   arabic-article-blindness-20261126
+   card-id-citation-20261126
+   lexical-search-and-card-codes-fail-in-different-places-20261218
+   retrieval-selfderived-query-20261127
+   stopword-scoring-20261126
 control served-eligible: PASS
 control fake-id-eligible (must be FAIL): FAIL
