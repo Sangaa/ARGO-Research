@@ -1,0 +1,54 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "post-merge review of MAAT Research #1094: the RECORD mutation in the verdict_unread probe, and the 27/34/39 pool ladder",
+ "plan": "re-run MAAT's probe on main and the three pool runs myself",
+ "library_sha": "554902b0bbe3014d90af7c5b0a22ca69acb6be79",
+ "eligible_ids_sha256": "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "what has the house learned about a mutation caught only by a selftest, and about re-deriving counts that depend on a lock and a rule",
+  "relevant_if": "the card says how to tell a caught mutation from a lucky one, or that a passing mutation after a fix must be re-run",
+  "by": "HORUS",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "mutation caught only by selftest",
+    "code": null,
+    "why": "M1 is caught by one selftest fixture; is that enough",
+    "card": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+    "look": "RELEVANT",
+    "reason": "M1 is a regex narrowing, not a crash; the card makes me check that the exit 3 comes with SELFTEST=FAIL and the fixture line, and no traceback"
+   }
+  ]
+ },
+ "changed": "the crashed-mutant card made me check that M1's exit 3 is the tool's own selftest-failure code with SELFTEST=FAIL and the failing fixture line, no traceback, and to read what actually caught M2 on main (the 'quote in scope' fixture) instead of trusting the exit code",
+ "without": "I would have read exit 3 as caught and stopped there",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "a-crashed-mutant-is-not-a-caught-mutation-20261218",
+ "ideas_not_eligible": [
+  "one-falsifying-fixture-scores-only-the-arms-whose-claim-it-negates-20261229",
+  "a-weakening-removes-the-part-its-precedence-binds-20261218"
+ ],
+ "engine_changed": []
+}
