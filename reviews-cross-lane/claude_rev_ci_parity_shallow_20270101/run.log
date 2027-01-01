@@ -1,4 +1,4 @@
-source                 <checkout under probe> (clean)
+source                 <checkout under probe> (clean2)
 python                 3.13.18
 tool blob (source)     d27ae6f36b9dc00a432eed5ddfec7a6e22e6e09c
 shallow clone shallow? true
@@ -22,3 +22,12 @@ CHEAPEST WRONG INVOCATIONS (tool exit codes are 0 PARITY / 1 NEW_FAILURE / 2 UNV
   only --repo                                exit=2 last=run_workflow_steps.py: error: the following arguments are required: --head
   --repo points at a path that does not exist exit=1 last=subprocess.CalledProcessError: Command '['git', '-C', '/no/such/dir', 'show', 'HEAD:.github/workflow
   --base names a ref this clone does not have exit=1 last=subprocess.CalledProcessError: Command '['git', '-C', '<tmp>/shallow', 'show', 'refs/heads/no-such-r
+
+THE PRINTED FIX, CARRIED OUT (this leaves the shallow clone complete):
+  git fetch --unshallow origin            exit=0 shallow-now=false
+  shallow_refusal on the same clone now = None
+  rerun after the fix (stopped by this probe after 75s; finishing the parity run is not the question):
+      workflow   .github/workflows/tests.yml read from base 3ea6b8bf6e19
+      candidate  head head=3ea6b8bf6e19 commit=3ea6b8bf6e19 tree=582d56d8ff5f
+      python     3.13.18 stands in for any setup-python step
+      refusal still printed? False

@@ -7,7 +7,11 @@ What the unit test tests/test_ci_parity_shallow.py does NOT do, and this does:
     repository's OWN .github/workflows/tests.yml, read out of git, on two REAL clones
     (git clone --depth 1 and a full clone) made inside a temporary directory;
   - it runs the three source mutations against that real workflow and those real clones;
-  - it tries the cheapest wrong invocations of the tool.
+  - it tries the cheapest wrong invocations of the tool;
+  - it carries out the fix the refusal prints (`git fetch --unshallow origin`) on that same clone and
+    shows the tool then gets past the guard. Added 2027-01-01 after Codex found, on ARGO-Research
+    #1100, that the first version of this record called that step MEASURED while neither the probe
+    nor run.log ran or held it.
 
 Usage: python3 -I probe_ci_parity_shallow.py [SOURCE]
        SOURCE defaults to the checkout this file sits in (it is cloned, never modified).
@@ -19,6 +23,7 @@ HERE = pathlib.Path(__file__).resolve()
 SRC = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent.parent.parent
 REL_TOOL = "tools/ci_parity/run_workflow_steps.py"
 WF = ".github/workflows/tests.yml"
+RERUN_TIMEOUT = 75  # seconds; the rerun after the fix only has to get PAST the guard
 COND = {"shallow": 'git(repo, "rev-parse", "--is-shallow-repository") == "true"',
         "depth":   'str(w.get("fetch-depth", "1")) == "0"',
         "repo":    '"repository" not in w'}
@@ -112,6 +117,26 @@ def main():
             p = run([sys.executable, "-I", REL_TOOL, *extra], cwd=sh, check=False)
             last = (p.stderr.strip().splitlines() or p.stdout.strip().splitlines() or [""])[-1]
             print("  %-42s exit=%s last=%s" % (label, p.returncode, short(last)[:100]))
+
+        # LAST, because it makes the shallow clone complete and so ends every arm above.
+        print("\nTHE PRINTED FIX, CARRIED OUT (this leaves the shallow clone complete):")
+        f = run(["git", "fetch", "--unshallow", "origin"], cwd=sh, check=False)
+        print("  git fetch --unshallow origin            exit=%s shallow-now=%s"
+              % (f.returncode, run(["git", "rev-parse", "--is-shallow-repository"], cwd=sh).stdout.strip()))
+        print("  shallow_refusal on the same clone now =",
+              repr(load(real, src, tool).shallow_refusal(str(sh), real)))
+        try:
+            q = subprocess.run([sys.executable, "-I", "-u", REL_TOOL, "--repo", ".", "--base", "HEAD",
+                                "--head", "HEAD"], cwd=sh, capture_output=True, text=True, timeout=RERUN_TIMEOUT)
+            out, why = q.stdout, "exit=%s" % q.returncode
+        except subprocess.TimeoutExpired as e:
+            out = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+            why = "stopped by this probe after %ss; finishing the parity run is not the question" % RERUN_TIMEOUT
+        first = out.strip().splitlines()[:3]
+        print("  rerun after the fix (%s):" % why)
+        for l in first:
+            print("     ", short(l)[:110])
+        print("      refusal still printed?", "CI_PARITY=UNVERIFIED" in out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
