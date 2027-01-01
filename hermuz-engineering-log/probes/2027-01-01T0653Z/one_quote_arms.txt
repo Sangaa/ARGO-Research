@@ -1,0 +1,7 @@
+# CLAUDE's four arms re-run on verdict_record.py sha256 e9bff310d046 (Research main 14843f1c)
+'abcd' VALID 'abcd'
+'ab"cd' VALID 'ab"cd'
+'a"b"cd' BAD QUOTE_IN_SCOPE (a second double quote inside SCOPE ends it: the frozen reader keeps one and refuses two or more; use ' instead)
+'a"b"c"d' BAD QUOTE_IN_SCOPE (a second double quote inside SCOPE ends it: the frozen reader keeps one and refuses two or more; use ' instead)
+'"abcd' VALID '"abcd'
+'abcd"' VALID 'abcd"'

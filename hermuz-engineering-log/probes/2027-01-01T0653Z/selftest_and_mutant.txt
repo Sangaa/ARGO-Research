@@ -1,0 +1,27 @@
+# verdict_unread.py --selftest after the fix
+fixture good               want exit 0                      got 0 ok
+fixture good list          want exit 0                      got 0 ok
+fixture text after scope   want exit 1 TEXT_AFTER_SCOPE     got 1 ok
+fixture one quote in scope want exit 0                      got 0 ok
+fixture quote in scope     want exit 1 QUOTE_IN_SCOPE       got 1 ok
+fixture extra field after  want exit 1 TEXT_AFTER_SCOPE     got 1 ok
+fixture bare #N witness    want exit 1 WITNESS_FORM         got 1 ok
+fixture lower case         want exit 1 CASE_VARIANT         got 1 ok
+fixture space before =     want exit 1 SPACE_BEFORE_EQUALS  got 1 ok
+fixture lower and space    want exit 1 CASE_AND_SPACING     got 1 ok
+fixture two on one line    want exit 1 TWO_RECORDS_ON_ONE_LINE got 1 ok
+fixture bad word           want exit 1 VERDICT_WORD         got 1 ok
+fixture empty scope        want exit 1 SCOPE_EMPTY          got 1 ok
+fixture prefix             want exit 1 TEXT_BEFORE_VERDICT  got 1 ok
+arm exit_zero       the exit code no longer binds the finding               caught by text after scope,quote in scope,extra field after,bare #N witness,lower case,space before =,lower and space,two on one line,bad word,empty scope,prefix
+arm no_case_check   a lower-case 'verdict=' line is lost silently again     caught by lower case,space before =,lower and space
+arm no_quote_check  a quote inside SCOPE is reported as text after SCOPE    caught by quote in scope
+arm no_space_check  'VERDICT =' is reported as a case problem again         caught by space before =,lower and space
+input guard (no cards/, empty cards/) -> REFUSED
+SELFTEST=PASS
+# mutant: RECORD tightened to refuse one quote (mut copy, not committed)
+fixture one quote in scope want exit 0                      got 1 FAIL
+arm exit_zero       the exit code no longer binds the finding               caught by text after scope,one quote in scope,quote in scope,extra field after,bare #N witness,lower case,space before =,lower and space,two on one line,bad word,empty scope,prefix
+SELFTEST=FAIL
+# live Library 86fb7c60
+cards read: 327 | unread verdict lines: 0
