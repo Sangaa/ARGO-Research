@@ -1,0 +1,8 @@
+M1 applied; behaviour change: True
+M1 selftest: (3, ['fixture one quote in scope want exit 0                      got 1 FAIL', 'arm exit_zero       the exit code no longer binds the finding               caught by text after scope,one quote in scope,quote in scope,extra field after,bare #N witness,lower case,space before =,lower and space,two on one line,bad word,empty scope,prefix', 'SELFTEST=FAIL'])
+M2 selftest: (0, ['fixture one quote in scope want exit 0                      got 0 ok', 'SELFTEST=PASS'])
+fresh adjacent two   predicted 1 QUOTE_IN_SCOPE   got 1 QUOTE_IN_SCOPE   HELD
+fresh two spaced     predicted 1 TEXT_AFTER_SCOPE got 1 TEXT_AFTER_SCOPE HELD
+fresh absorbed tail  predicted 0 -                got 0 -                HELD
+fresh quote first    predicted 0 -                got 0 -                HELD
+live cards 328 unread 0 valid scopes holding a quote 0

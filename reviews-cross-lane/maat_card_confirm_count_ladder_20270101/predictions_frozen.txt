@@ -1,0 +1,3 @@
+MAAT frozen predictions from card a-count-compared-across-two-changed-dimensions-reads-as-one-cause-20261228, before any run:
+f197f809 v1 = 27 ; 0d141ef0 v1 = 27 (ids differ: 1 in, 1 out) ; 33900b7e v1 = 34 ; 33900b7e v2 = 39
+v2 minus v1 (excluded by the text rule): 1 at f197f809, 5 at 33900b7e
