@@ -6,8 +6,13 @@ WHY. A scheduled cycle that stops cannot write that it stopped. Each seat keeps 
 issue and edits it twice per run: once at the start, once as the last step. This reads those comments, so "a
 cycle stopped" has a source on GitHub that does not depend on opening any one platform's task tool.
 
-THE LINE. Exactly one per comment, alone on its line (backticks around it are allowed; an invisible format mark,
-Unicode category Cf, anywhere before PULSE makes it BAD_LINE, never MISSING and never accepted):
+THE LINE. Exactly one per comment, and it is the comment's FIRST line, bare: nothing before PULSE (no backtick, quote,
+space, no-break space or invisible format mark). Whitespace at its end is ignored. A PULSE line written any other way
+(something before it, or not the first line) is BAD_LINE, never MISSING and never accepted. Why bare: ARGO's P01
+reader (asaya.py) reads only a body that starts with PULSE, so a line this reader accepted in any looser shape was
+one the house's page shows as "written but not read" (measured 2027-01-01: a leading no-break space, a leading
+space, backticks and a second-line PULSE were OK here and UNREAD there; a quoted "> PULSE" was MISSING here, the
+BOM bug again). Until 2.3 backticks were allowed; no live pulse used them.
 
     PULSE SEAT=<NAME> START=<YYYY-MM-DDTHH:MM:SSZ> END=<same|-> STATE=<running|quiet|worked|skipped> [PREV_UNFINISHED=<time>]
 
@@ -47,7 +52,7 @@ in the seats file and the lines it is given: a seat with no entry and no line is
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys, unicodedata
 
-VERSION = "2.2"
+VERSION = "2.3"
 SKEW = dt.timedelta(minutes=5)
 GRACE = dt.timedelta(minutes=30)
 MAX_RUN_CAP = 90
@@ -76,18 +81,22 @@ def when(text):
 
 
 def pulse_lines(body):
+    """[(line index, line as judged)] for every line that is a PULSE line, however it is written."""
     out = []
-    for raw in (body or "").splitlines():
-        s = raw.strip().strip("`").strip()
+    for i, raw in enumerate((body or "").splitlines()):
+        s = raw.rstrip()
         # An invisible mark anywhere before the word keeps the line a PULSE line, so it is judged BAD_LINE rather than read
         # as no pulse at all. Detection only: the line kept is the raw one, with its mark, so it never matches LINE and is
         # never accepted. Measured 2027-01-01: a BOM made this reader say MISSING while ARGO's asaya.py said "written but
         # not read" (KOP #1345); version 2.1 fixed a list of seven marks, and HORUS then measured U+061C, U+2067, U+202B and
         # a BOM before a backtick still reading MISSING (Research #1093 8278227036). So the test is the Unicode format
         # category (Cf), removed before the backticks are stripped, not a list.
-        seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()
+        # 2.3: the same holds for a visible prefix (space, no-break space, backtick, quote, emphasis): detected here,
+        # judged raw, so it is BAD_LINE and never OK (HERMUZ-ChatGPT asked about a no-break space, KOP #1324 8280130693).
+        clean = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf")
+        seen = re.sub(r"^[\s`>*_]+", "", clean)
         if seen.startswith("PULSE"):
-            out.append(s)
+            out.append((i, s))
     return out
 
 
@@ -96,7 +105,9 @@ def read_line(text, edited, now):
     m = LINE.match(text)
     if not m:
         marks = sorted({"U+%04X" % ord(ch) for ch in text if unicodedata.category(ch) == "Cf"})
-        return None, "does not match the PULSE format" + (" (invisible mark %s)" % ",".join(marks) if marks else "")
+        before = text[:text.find("PULSE")] if "PULSE" in text else ""
+        return None, ("does not match the PULSE format" + (" (invisible mark %s)" % ",".join(marks) if marks else "")
+                      + (" (something before PULSE: %r)" % before if before and not marks else ""))
     seat, start, end, state, prev = m.groups()
     start = when(start)
     end = None if end == "-" else when(end)
@@ -127,11 +138,14 @@ def judge(comments, seats, now):
             rows.append(("?", "BAD_LINE", c.get("id"), "%d PULSE lines in one comment" % len(lines)))
             continue
         try:
-            f, why = read_line(lines[0], edited, now)
+            i, line = lines[0]
+            if i != 0:
+                raise Refused("the PULSE line is line %d of the comment, not the first" % (i + 1))
+            f, why = read_line(line, edited, now)
         except Refused as e:
             f, why = None, str(e)
         if f is None:
-            m = re.search(r"SEAT=([A-Z][A-Z0-9_]*)", lines[0])
+            m = re.search(r"SEAT=([A-Z][A-Z0-9_]*)", lines[0][1])
             rows.append((m.group(1) if m else "?", "BAD_LINE", c.get("id"), why))
             continue
         f["comment"] = c.get("id")
