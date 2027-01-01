@@ -22,7 +22,9 @@ imported from the published fixture. The reference, the author's structured read
 Main today gives the same row of silent cases at 3 and 5, and 7 at 50. The author's fixture reran byte for byte.
 
 ## Against what I wrote before running
-- P1, P2, P3, P5 held. **P4 failed:** I expected the check to stay silent on at least a third, and on more at limit 5. It was 14% and 11%.
+- P1, P2 and P3 held. **P5 held on the check and failed on "drops nothing":** the repaired scraper dropped none of 483 at limit 3, but 2 of 805 at limit 5 and 54 of 7956 at
+  limit 50, because those ids are short, have few dashes or do not end in a digit. I first wrote that P5 held; the automatic review on #1111 read the log against it.
+- **P4 failed:** I expected the check to stay silent on at least a third, and on more at limit 5. It was 14% and 11%.
 - P2 is the one addition to the card. The tool prints `"id": "...",` and the scraper wants a token that ends in a digit, so it can never read a result
   from its own field. Every real result in its list is there because some returned card names it. Dropping results is the rule for this parser, not the worst case of it.
 
