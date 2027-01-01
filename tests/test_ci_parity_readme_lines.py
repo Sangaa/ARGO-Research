@@ -14,6 +14,12 @@ set with the backticked lines between the CI_PARITY-LINES markers of the README.
 code, which must match its verdict (PARITY 0, NEW_FAILURE 1, UNVERIFIED 2); the behaviour tests (controls.py,
 tests/test_ci_parity_*.py) prove each path really exits so.
 
+LIMIT (measured 2027-01-02, HERMUZ-ChatGPT's reading on KOP #1324 8290894154). The walk reads literals, not what the
+program builds at run time. A line whose prefix is split across literals ("CI_" + "PARITY=...") is NOT seen, and the
+test passes with it missing from the README; test_known_blind_spot pins that. A prefix kept in a variable or a
+.format() template is seen, but as the bare or unfilled literal, so it fails loudly rather than silently. No emit in
+the tool is split today. Keep every emit a single literal that starts with CI_PARITY=; do not build a data-flow reader.
+
 Arms, each must change the verdict: a README line removed; a stale README line added; a new emit site added to the
 source; an exit code in the README changed. The base must agree (PASS), so the arms are not red for another reason.
 """
@@ -30,8 +36,9 @@ ITEM = re.compile(r"^- exit `(\d)` · `(CI_PARITY=[^`]*)`", re.M)
 def source_lines(src):
     """Every CI_PARITY= literal the source can print, cut at the first filled-in value.
 
-    ast.walk also visits the constant pieces of an f-string and of implicitly joined literals arrive as one
-    constant, so a plain Constant walk sees every form; "%" formats are cut at "%s", f-strings at their first value.
+    ast.walk also visits the constant pieces of an f-string, and implicitly joined literals arrive as one constant,
+    so a plain Constant walk sees every literal form; "%" formats are cut at "%s", f-strings at their first value.
+    A prefix split by "+" across literals is not a literal form and is not seen (see LIMIT above).
     Docstrings that mention the line contain a newline or do not start with it, and are skipped."""
     found = set()
     for node in ast.walk(ast.parse(src)):
@@ -92,6 +99,15 @@ class ReadmeLines(unittest.TestCase):
         for name, (src, doc) in arms.items():
             self.assertTrue(src != self.src or doc != self.doc, "arm %r did not apply" % name)
             self.assertNotEqual(verdict(src, doc), "PASS", "arm %r was not caught" % name)
+
+    def test_known_blind_spot(self):
+        """The LIMIT in the module docstring, as a receipt: a "+"-split prefix passes unseen, the plain literal of the
+        same line is caught (control). If the walk ever learns to fold "+", this fails: update the LIMIT with it."""
+        split = self.src + '\nprint("CI_" + "PARITY=UNVERIFIED (a new reason)")\n'
+        plain = self.src + '\nprint("CI_PARITY=UNVERIFIED (a new reason)")\n'
+        self.assertEqual(verdict(split, self.doc), "PASS")
+        self.assertNotEqual(verdict(plain, self.doc), "PASS")
+        self.assertIn('"CI_" + "PARITY=...") is NOT seen', __doc__)
 
 
 if __name__ == "__main__":
