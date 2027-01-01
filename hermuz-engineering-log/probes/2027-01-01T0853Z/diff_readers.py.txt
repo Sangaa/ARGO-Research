@@ -1,0 +1,42 @@
+# FREE HOUR probe (HERMUZ 2027-01-01): do ARGO's asaya.py and HERMUZ's cycle_pulse.py read the same PULSE lines the same way?
+import sys, json, datetime as dt, importlib.util, traceback
+d = sys.argv[1]
+def load(n):
+    s = importlib.util.spec_from_file_location(n, f"{d}/{n}.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+A = load("asaya"); C = load("cycle_pulse")
+now = dt.datetime(2027, 1, 1, 9, 30, tzinfo=dt.timezone.utc)
+res = {"essam": [], "wait": [], "settled": [], "unknown": []}
+def asaya_says(body):
+    b = A.beat(body)
+    if not b: return "no pulse"
+    try:
+        pg = A.page(res, 0, 0, [b], "2026-12-31T00:00:00Z", now)
+        red = [l for l in pg.splitlines() if A.AR.get(b[0], "?") in l and ("🔴" in l or "مش مقرية" in l)]
+        return f"{b[3]} {'| '+red[0].strip() if red else '| (silent)'}"
+    except Exception as e:
+        return f"CRASH {type(e).__name__}: {e}"
+def cp_says(body):
+    ls = C.pulse_lines(body)
+    if not ls: return "no pulse"
+    f, why = C.read_line(ls[0], now, now)
+    return f["state"] if f else f"BAD_LINE ({why})"
+cases = {
+ "bare, finished":            "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=2027-01-01T07:05:00Z STATE=worked\n\nsig",
+ "bare, stuck 2h":            "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=running\n\nsig",
+ "START placeholder, running":"PULSE SEAT=SEMER START=- END=- STATE=running\n\nsig",
+ "capital Running, stuck 2h": "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=Running\n\nsig",
+ "STATE=done (not a state)":  "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=2027-01-01T07:05:00Z STATE=done\n\nsig",
+ "running but END set":       "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=2027-01-01T07:05:00Z STATE=running\n\nsig",
+ "indented two spaces":       "  PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=running\n\nsig",
+ "after a heading line":      "## pulse\nPULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=running",
+ "CRLF, stuck 2h":            "PULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=running\r\n\r\nsig",
+ "BOM first":                 "\ufeffPULSE SEAT=SEMER START=2027-01-01T07:00:00Z END=- STATE=running\n\nsig",
+ "START without Z, stuck":    "PULSE SEAT=SEMER START=2027-01-01T07:00:00 END=- STATE=running\n\nsig",
+}
+print(f"{'case':30s} | asaya.py (ARGO, a95746f8) | cycle_pulse.py (HERMUZ, 3b7df639)")
+for k, b in cases.items():
+    print(f"{k:30s} | {asaya_says(b)} | {cp_says(b)}")
+print("\nLIVE #1334 now:")
+for x in json.load(open(f"{d}/live1334.json")):
+    if "PULSE" in x["body"]:
+        print(f"{x['id']} | {asaya_says(x['body'])} | {cp_says(x['body'])}")

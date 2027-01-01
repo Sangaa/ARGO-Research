@@ -46,7 +46,8 @@ in the seats file and the lines it is given: a seat with no entry and no line is
 """
 import argparse, datetime as dt, hashlib, json, os, re, sys
 
-VERSION = "2"
+VERSION = "2.1"
+INVISIBLE = "\ufeff\u200b\u200c\u200d\u200e\u200f\u2060"
 SKEW = dt.timedelta(minutes=5)
 GRACE = dt.timedelta(minutes=30)
 MAX_RUN_CAP = 90
@@ -78,7 +79,10 @@ def pulse_lines(body):
     out = []
     for raw in (body or "").splitlines():
         s = raw.strip().strip("`").strip()
-        if s.startswith("PULSE"):
+        # An invisible mark before the word (a BOM, a zero-width or direction mark) keeps the line a PULSE line, so it is judged
+        # BAD_LINE rather than read as no pulse at all. Measured 2027-01-01: a BOM made this reader say MISSING while ARGO's
+        # asaya.py said "written but not read" (KOP #1345).
+        if s.lstrip(INVISIBLE).startswith("PULSE"):
             out.append(s)
     return out
 

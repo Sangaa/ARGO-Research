@@ -74,11 +74,12 @@ ARMS = {
     "fine": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK,
              {"id": 9, "body": "a discussion comment", "updated_at": "2026-12-29T11:00:00Z"}],
     "running_in_time": [c(1, "PULSE SEAT=HERMUZ START=2026-12-29T11:30:00Z END=- STATE=running"), ARGO_OK],
+    "invisible_mark": [c(1, "\ufeffPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
 }
 EXPECT = {"stuck": "STUCK", "missing_seat": "MISSING", "stale_finished": "MISSING", "two_writers": "TWO_WRITERS",
           "malformed": "BAD_LINE", "future_start": "BAD_LINE", "after_edit": "BAD_LINE", "end_before_start": "BAD_LINE",
           "running_with_end": "BAD_LINE", "prev_unfinished": "PREV_UNFINISHED",
-          "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING"}
+          "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING", "invisible_mark": "BAD_LINE"}
 
 
 class Arms(unittest.TestCase):
@@ -151,6 +152,7 @@ MUTANTS = {
     "PREV before START": ("if prev is not None and prev >= start:", "if False:", "prev_not_before_start"),
     "nothing to judge": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if False:", "nothing"),
     "unmeasured only": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if not rows:", "unmeasured"),
+    "invisible mark": ('if s.lstrip(INVISIBLE).startswith("PULSE"):', 'if s.startswith("PULSE"):', "invisible_mark"),
 }
 
 
