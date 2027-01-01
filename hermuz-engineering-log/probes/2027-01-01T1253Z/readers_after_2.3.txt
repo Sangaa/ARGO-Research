@@ -1,0 +1,8 @@
+# same rows, cycle_pulse.py 2.3 (this PR)
+bare         cycle_pulse_2.3=OK        asaya=worked  START 40m ago, worked
+lead_nbsp    cycle_pulse_2.3=BAD_LINE  asaya=UNREAD  does not match the PULSE format (something before PULSE: '\xa0')
+trail_nbsp   cycle_pulse_2.3=OK        asaya=worked  START 40m ago, worked
+lead_space   cycle_pulse_2.3=BAD_LINE  asaya=UNREAD  does not match the PULSE format (something before PULSE: ' ')
+backticks    cycle_pulse_2.3=BAD_LINE  asaya=UNREAD  does not match the PULSE format (something before PULSE: '`')
+second_line  cycle_pulse_2.3=BAD_LINE  asaya=UNREAD  the PULSE line is line 2 of the comment, not the first
+quote        cycle_pulse_2.3=BAD_LINE  asaya=UNREAD  does not match the PULSE format (something before PULSE: '> ')

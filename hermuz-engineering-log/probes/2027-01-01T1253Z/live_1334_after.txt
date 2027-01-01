@@ -1,0 +1,9 @@
+# live KOP #1334, 2.3, all five seats unchanged from 2.2
+RECEIPT tool=cycle_pulse.py version=2.3 sha256=8d13e437119c0e10724908df815f55019de36011e523a68ec83b0e196727769e input_sha256=5c1d6ca8fd146c4b0a555ea1ba1e21761ccb59a64acbea96d686fc674189359a seats_sha256=cff4b8b1b5db4482f979e1e54b9ee0a5b1f74230dbdbeb9f8adf8dab59dbc8d8 now=2027-01-01T12:57:50Z comments=6 without_pulse=1
+SEAT=ARGO VERDICT=OK comment=8179374619 why=START 33m ago, quiet | خلصت
+SEAT=CLAUDE VERDICT=OK comment=8248599976 why=START 103m ago, worked | خلصت
+SEAT=HERMUZ VERDICT=RUNNING comment=8210389289 why=START 3m ago | شغالة دلوقتي، لسه في ميعادها
+SEAT=MAAT VERDICT=OK comment=8182787001 why=START 144m ago, worked | خلصت
+SEAT=SEMER VERDICT=OK comment=8211728567 why=START 59m ago, worked | خلصت
+RESULT=OK
+EXIT=0

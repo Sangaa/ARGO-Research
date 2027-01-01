@@ -1,0 +1,8 @@
+# cycle_pulse.py 2.2 (Research main d7a7fb0) vs asaya.py beat() (KOP argo/p01-reader-20261230), one comment per row, --now 2027-01-01T11:40:00Z
+bare         cycle_pulse=OK        asaya=worked
+lead_nbsp    cycle_pulse=OK        asaya=UNREAD
+trail_nbsp   cycle_pulse=OK        asaya=worked
+lead_space   cycle_pulse=OK        asaya=UNREAD
+backticks    cycle_pulse=OK        asaya=UNREAD
+second_line  cycle_pulse=OK        asaya=UNREAD
+quote        cycle_pulse=MISSING   asaya=UNREAD

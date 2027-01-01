@@ -32,7 +32,11 @@ def load(src=None):
 
 
 def c(i, line, updated="2026-12-29T11:59:00Z"):
-    return {"id": i, "body": "SEAT_ID=X\n`%s`\n" % line, "updated_at": updated}
+    # The house's shape (KOP #1334): the PULSE line first and bare, then an empty line and the signature.
+    return {"id": i, "body": "%s\n\nSEAT_ID=X\n" % line, "updated_at": updated}
+
+
+GOOD = "PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"
 
 
 def run(mod, comments, seats=SEATS, expected=None, now=NOW):
@@ -81,14 +85,23 @@ ARMS = {
     "rtl_embedding": [c(1, "\u202bPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked"), ARGO_OK],
     "bom_before_backtick": [c(1, "\ufeff`PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
     "backtick_then_bom": [c(1, "`\ufeffPULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
-    "backticked_fine": [c(1, "`PULSE SEAT=HERMUZ START=2026-12-29T11:00:00Z END=2026-12-29T11:30:00Z STATE=worked`"), ARGO_OK],
+    # 2.3: every shape ARGO's asaya.py reads as "written but not read" must be BAD_LINE here, never OK and never MISSING.
+    "backticked": [c(1, "`" + GOOD + "`"), ARGO_OK],
+    "lead_nbsp": [c(1, "\u00a0" + GOOD), ARGO_OK],
+    "lead_space": [c(1, " " + GOOD), ARGO_OK],
+    "quoted": [c(1, "> " + GOOD), ARGO_OK],
+    "second_line": [{"id": 1, "body": "SEAT_ID=X\n" + GOOD + "\n", "updated_at": "2026-12-29T11:59:00Z"}, ARGO_OK],
+    # whitespace at the end is ignored, as asaya.py ignores it.
+    "trail_nbsp": [c(1, GOOD + "\u00a0 "), ARGO_OK],
 }
 EXPECT = {"stuck": "STUCK", "missing_seat": "MISSING", "stale_finished": "MISSING", "two_writers": "TWO_WRITERS",
           "malformed": "BAD_LINE", "future_start": "BAD_LINE", "after_edit": "BAD_LINE", "end_before_start": "BAD_LINE",
           "running_with_end": "BAD_LINE", "prev_unfinished": "PREV_UNFINISHED",
           "prev_not_before_start": "BAD_LINE", "fine": "OK", "running_in_time": "RUNNING", "invisible_mark": "BAD_LINE",
           "arabic_letter_mark": "BAD_LINE", "rtl_isolate": "BAD_LINE", "rtl_embedding": "BAD_LINE",
-          "bom_before_backtick": "BAD_LINE", "backtick_then_bom": "BAD_LINE", "backticked_fine": "OK"}
+          "bom_before_backtick": "BAD_LINE", "backtick_then_bom": "BAD_LINE", "backticked": "BAD_LINE",
+          "lead_nbsp": "BAD_LINE", "lead_space": "BAD_LINE", "quoted": "BAD_LINE", "second_line": "BAD_LINE",
+          "trail_nbsp": "OK"}
 
 
 class Arms(unittest.TestCase):
@@ -163,13 +176,19 @@ MUTANTS = {
     "unmeasured only": ('if all(r[1] == "NOT_MEASURED" for r in rows):', "if not rows:", "unmeasured"),
     "invisible mark": ('if seen.startswith("PULSE"):', 'if s.startswith("PULSE"):', "invisible_mark"),
     # 2.1's fixed list of seven marks: must miss U+061C.
-    "fixed mark list": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
-                        'seen = s.lstrip("\\ufeff\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060")', "arabic_letter_mark"),
+    "fixed mark list": ('clean = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf")',
+                        'clean = raw.lstrip("\\ufeff\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060")', "arabic_letter_mark"),
     # detection only: judging the cleaned line instead of the raw one would accept a line with a hidden mark.
-    "raw line judged": ("out.append(s)", "out.append(seen)", "arabic_letter_mark"),
+    "raw line judged": ("out.append((i, s))", "out.append((i, seen))", "arabic_letter_mark"),
     # marks removed after the backticks are stripped, as in 2.1: must miss a BOM before a backtick.
-    "order: marks before backticks": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
-                                      'seen = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")', "bom_before_backtick"),
+    "order: marks before backticks": ('seen = re.sub(r"^[\\s`>*_]+", "", clean)',
+                                      'seen = "".join(ch for ch in re.sub(r"^[\\s`>*_]+", "", raw) if unicodedata.category(ch) != "Cf")',
+                                      "bom_before_backtick"),
+    # 2.3, judged bare: 2.2's stripping accepted a leading no-break space (and space, backticks) as OK.
+    "bare line judged": ("s = raw.rstrip()", 's = raw.strip().strip("`").strip()', "lead_nbsp"),
+    "first line only": ("if i != 0:", "if False:", "second_line"),
+    # a quote before PULSE was read as no pulse at all (MISSING) in 2.2.
+    "quote detected": ('seen = re.sub(r"^[\\s`>*_]+", "", clean)', 'seen = re.sub(r"^[\\s`*_]+", "", clean)', "quoted"),
 }
 
 
