@@ -29,7 +29,9 @@ VERDICT (exit code):
   1 NEW_FAILURE       a step exits 0 on base and non-zero on candidate
   2 UNVERIFIED        zero runnable steps, an unsupported step, a merge
                       conflict, or a step that does not pass on base and so
-                      cannot witness anything (reported, never hidden)
+                      cannot witness anything (reported, never hidden);
+                      also, before any step runs, a shallow clone when the
+                      workflow checks out with fetch-depth: 0
 
 WHAT IT DOES NOT DO. It does not run `uses:` actions (setup-python etc.); the
 local interpreter stands in, and that is named in the output. It does not
@@ -100,6 +102,31 @@ def load_steps(repo, base, workflow):
     return steps
 
 
+def wants_full_history(doc):
+    """True when the workflow checks out this repository (no `repository:`) with fetch-depth: 0."""
+    for job in (doc.get("jobs") or {}).values():
+        for st in job.get("steps") or []:
+            w = st.get("with") or {}
+            if str(st.get("uses", "")).startswith("actions/checkout") and "repository" not in w \
+                    and str(w.get("fetch-depth", "1")) == "0":
+                return True
+    return False
+
+
+def shallow_refusal(repo, doc):
+    """A reason to refuse before running anything, or None.
+
+    Measured three times (HERMUZ logs 2026-12-21, 2026-12-22, 2027-01-01; Library
+    a-shallow-clone-turns-ci-parity-into-unverified-20261222): on a shallow clone
+    several steps go red on BASE, the run ends UNVERIFIED after ~12 minutes, and
+    the card's fix (unshallow, rerun) was known and still skipped. So the tool
+    checks it first, when the workflow itself asks for the full history."""
+    if wants_full_history(doc) and git(repo, "rev-parse", "--is-shallow-repository") == "true":
+        return ("CI_PARITY=UNVERIFIED (shallow clone, but the workflow checks out with fetch-depth: 0; "
+                "run: git -C %s fetch --unshallow origin, then rerun)" % repo)
+    return None
+
+
 def substitute(s, workspace, temp):
     return s.replace("${{ github.workspace }}", workspace).replace("${{ runner.temp }}", temp) \
             .replace("${{github.workspace}}", workspace).replace("${{runner.temp}}", temp)
@@ -159,6 +186,10 @@ def main():
     checkouts = [tuple(c.split("=", 1)) for c in a.checkout]
 
     steps = load_steps(repo, a.base, a.workflow)
+    refusal = shallow_refusal(repo, yaml.safe_load(git(repo, "show", f"{a.base}:{a.workflow}")))
+    if refusal:
+        print(refusal)
+        return 2
     base_commit = git(repo, "rev-parse", f"{a.base}^{{commit}}")
     cand, conflict = candidate_commit(repo, a.base, a.head, a.merge)
     print(f"workflow   {a.workflow} read from base {base_commit[:12]}")
