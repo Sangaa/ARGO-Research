@@ -1,0 +1,4 @@
+// the exact condition of asaya.js line 294 (a95746f8), now = 2027-01-01T09:30Z
+const now = Date.parse('2027-01-01T09:30:00Z');
+for (const start of ['2027-01-01T07:00:00Z', '-', '2027-01-01T07:00:00'])
+  console.log(JSON.stringify(start), 'red =', now - Date.parse(start) > 54e5);

@@ -1,0 +1,2 @@
+case                           | asaya.py (ARGO, a95746f8) | cycle_pulse.py (HERMUZ, 3b7df639)
+BOM first                      | UNREAD | - سمر: كاتب نبضة بس مش مقرية. | BAD_LINE (does not match the PULSE format)

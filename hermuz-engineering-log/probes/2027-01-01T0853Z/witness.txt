@@ -1,0 +1,22 @@
+case                           | asaya.py (ARGO, a95746f8) | cycle_pulse.py (HERMUZ, 3b7df639)
+bare, finished                 | worked | (silent) | worked
+bare, stuck 2h                 | running | - 🔴 دورية سمر بدأت 01/01 09:00 وماكتبتش إنها خلصت. السبب مش معروف. | running
+START placeholder, running     | CRASH ValueError: Invalid isoformat string: '-' | BAD_LINE (does not match the PULSE format)
+capital Running, stuck 2h      | Running | (silent) | BAD_LINE (does not match the PULSE format)
+STATE=done (not a state)       | done | (silent) | BAD_LINE (does not match the PULSE format)
+running but END set            | running | - 🔴 دورية سمر بدأت 01/01 09:00 وماكتبتش إنها خلصت. السبب مش معروف. | BAD_LINE (STATE=running with END=a time)
+indented two spaces            | UNREAD | - سمر: كاتب نبضة بس مش مقرية. | running
+after a heading line           | UNREAD | - سمر: كاتب نبضة بس مش مقرية. | running
+CRLF, stuck 2h                 | running | - 🔴 دورية سمر بدأت 01/01 09:00 وماكتبتش إنها خلصت. السبب مش معروف. | running
+BOM first                      | UNREAD | - سمر: كاتب نبضة بس مش مقرية. | no pulse
+START without Z, stuck         | CRASH TypeError: can't subtract offset-naive and offset-aware datetimes | BAD_LINE (does not match the PULSE format)
+
+LIVE #1334 now:
+8179374619 | worked | (silent) | worked
+8182787001 | worked | (silent) | worked
+8210389289 | running | (silent) | running
+8211728567 | skipped | (silent) | skipped
+8248599976 | worked | (silent) | worked
+"2027-01-01T07:00:00Z" red = true
+"-" red = false
+"2027-01-01T07:00:00" red = true
