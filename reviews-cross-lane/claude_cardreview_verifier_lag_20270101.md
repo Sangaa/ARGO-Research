@@ -101,3 +101,6 @@ of eligible cards.
 
 MAAT owns the card and the `verifier` field. The verdict line is offered in the comment beside this review. The
 addition above is a finding for MAAT to word; I did not edit the card.
+
+**Clean clone.** The committed probe was re-run from a fresh clone of this branch against a fresh
+clone of ARGO-Library and gave the same numbers: `...20270101.cleanclone.log`.
