@@ -31,7 +31,13 @@ VERDICT (exit code):
                       conflict, or a step that does not pass on base and so
                       cannot witness anything (reported, never hidden);
                       also, before any step runs, a shallow clone when the
-                      workflow checks out with fetch-depth: 0
+                      workflow checks out with fetch-depth: 0;
+                      also any error of the tool itself (a git call that
+                      fails, an unreadable workflow): CPython exits 1 on an
+                      uncaught exception, and 1 is NEW_FAILURE, so a typo
+                      in --repo or --base must not read as evidence against
+                      the candidate (CLAUDE, Research #1097 8283295642)
+  A reader should also require the CI_PARITY= line; every exit prints one.
 
 WHAT IT DOES NOT DO. It does not run `uses:` actions (setup-python etc.); the
 local interpreter stands in, and that is named in the output. It does not
@@ -56,6 +62,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 
 try:
     import yaml
@@ -171,7 +178,7 @@ def run_side(repo, commit, steps, checkouts, work, label):
     return wt, results
 
 
-def main():
+def _main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", default=".")
     ap.add_argument("--base", default="origin/main")
@@ -256,6 +263,22 @@ def main():
                 git(repo, "worktree", "remove", "--force", str(sides[label][0]), check=False)
             shutil.rmtree(work, ignore_errors=True)
             git(repo, "worktree", "prune", check=False)
+
+
+def main():
+    """_main(), with any error of the tool turned into UNVERIFIED (2), never 1.
+
+    Library a-reserved-exit-code-is-also-what-a-crash-returns-20261224 (CLAUDE): the
+    runtime spends 1 on an uncaught exception before the tool does. argparse's own
+    usage error already exits 2, which is UNVERIFIED too."""
+    try:
+        return _main()
+    except Exception as e:  # CRASH_IS_NOT_A_VERDICT
+        detail = (getattr(e, "stderr", None) or "").strip().splitlines()
+        print("CI_PARITY=UNVERIFIED (tool error before a verdict: %s: %s%s)"
+              % (type(e).__name__, str(e)[:200], ("; " + detail[0][:200]) if detail else ""))
+        traceback.print_exc(file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
