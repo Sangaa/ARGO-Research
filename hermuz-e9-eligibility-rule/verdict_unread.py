@@ -141,7 +141,9 @@ FIX = {
     "text after scope": ([GOOD + " (bounded)"], 1, "TEXT_AFTER_SCOPE"),
     # one inner quote is READ by the frozen reader (pinned so a silent change to RECORD shows here)
     "one quote in scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="ran x 2" times"' % U], 0, None),
-    "quote in scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="ran "x" twice"' % U], 1, "QUOTE_IN_SCOPE"),
+    # the tag pins the sentence too (MAAT, Research #1088 8279117413): the old "a double quote ... ends it" must fail here
+    "quote in scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="ran "x" twice"' % U], 1,
+                       "QUOTE_IN_SCOPE (a second double quote inside SCOPE ends it"),
     "extra field after": ([GOOD + ' CORRECTION="see y"'], 1, "TEXT_AFTER_SCOPE"),
     "bare #N witness": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=#812 SCOPE="x"'], 1, "WITNESS_FORM"),
     "lower case": (['verdict=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="x"' % U], 1, "CASE_VARIANT"),
