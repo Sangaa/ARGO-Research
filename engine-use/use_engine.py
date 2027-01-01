@@ -33,7 +33,8 @@ LOCKS = [("f197f809427c854ba179b9fabc79ffa43f309a08", "1dcce76aeae5d2ab565f9a379
          ("33900b7ee4697089c49c636698bb26de26f0e7a3", "385c52d3367d47d9acc3aadecca834720a41e67582dc3f1e49c39dfb9a875412", "v2"),
          ("5cadf877eb0c864fae59510866a424d258cca38f", "d55e20c28a0cd2edcf195b599d046daaa55dcfd594f64a7c4966fbf25ed3e866", "v2"),
          ("018c2a641136c2d59ec8d59debfa186bb41e7293", "a4e37b9a6faf5863aab55f7e1630de0507ec4966b584af4ee59709bc3531e684", "v2"),
-         ("554902b0bbe3014d90af7c5b0a22ca69acb6be79", "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831", "v2")]
+         ("554902b0bbe3014d90af7c5b0a22ca69acb6be79", "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831", "v2"),
+         ("51cfae04ec992093410e8c8c67444c74dc8a3680", "b025bfbf2c1247032cf809d0e8e3a69f357f449be9045ca9b6fe734c51ef0e10", "v2")]
 
 def runner():
     spec = importlib.util.spec_from_file_location("run_e9", REPO / "experience-r05-e9/run_e9.py")
@@ -146,7 +147,7 @@ def step(a, use, L, texts, m):
         if finished and a.stopped and not moved:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
-            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or stop here with --stopped and why; stopping is a valid end, not a failure" % (len(trail["steps"]), L.MAX_ASKS))
+            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or stop here: give --stopped 'why' with --changed and --without; stopping is a valid end, not a failure" % (len(trail["steps"]), L.MAX_ASKS))
         got = dict(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
         if finished and not moved:
             try:
