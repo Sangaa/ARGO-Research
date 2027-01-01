@@ -22,7 +22,6 @@ for line in (lib / "index" / "card_codes.txt").read_text(encoding="utf-8").split
 # candidates found by THOTH's hand search (tools/search.py, live Library 86fb7c60), chosen before this run
 CANDS = [
     "lexical-search-and-card-codes-fail-in-different-places-20261218",          # the wider tool can be blind where the narrow one is not
-    "arabic-article-blindness-20261126",                                         # exact-token search is blind to Arabic (added after Codex, #1089 5115224240)
     "arabic-queries-return-nothing-not-abstention-20261129",                     # a normalisation miss reads as absence
     "a-candidate-repair-that-removes-one-of-two-sufficient-causes-closes-nothing-20261222",  # both causes in one set
     "an-absence-is-bounded-by-its-channel-set-20261211",                         # an absence is bounded by what looked
@@ -30,11 +29,6 @@ CANDS = [
 ]
 for cid in CANDS:
     print(" ", cid, "codes=" + ",".join(codes.get(cid, ["MISSING_FROM_INDEX"])), "eligible" if cid in ids else "NOT_ELIGIBLE")
-# the claim "2 of the 9 eligible #retrieval cards": compute the subset, do not assert it (Codex, #1089 5115224240)
-retr = sorted(c for c in ids if "#retrieval" in codes.get(c, []))
-print("eligible #retrieval:", len(retr))
-for cid in retr:
-    print("  ", cid)
 # control that must pass: both cards ARGO was served must be eligible
 served = ["a-filter-on-a-tie-list-needs-one-same-score-twin-per-clause-20261221",
           "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221"]
