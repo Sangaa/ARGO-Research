@@ -165,6 +165,8 @@ MUTANTS = {
     # 2.1's fixed list of seven marks: must miss U+061C.
     "fixed mark list": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
                         'seen = s.lstrip("\\ufeff\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060")', "arabic_letter_mark"),
+    # detection only: judging the cleaned line instead of the raw one would accept a line with a hidden mark.
+    "raw line judged": ("out.append(s)", "out.append(seen)", "arabic_letter_mark"),
     # marks removed after the backticks are stripped, as in 2.1: must miss a BOM before a backtick.
     "order: marks before backticks": ('seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()',
                                       'seen = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")', "bom_before_backtick"),
