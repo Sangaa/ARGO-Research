@@ -1,0 +1,16 @@
+old_cp.py 2.1
+  plain        OK
+  BOM          BAD_LINE
+  U+061C       MISSING
+  U+2067       MISSING
+  U+202B       MISSING
+  BOM then `   MISSING
+  ` then BOM   BAD_LINE
+cycle_pulse.py 2.2
+  plain        OK
+  BOM          BAD_LINE
+  U+061C       BAD_LINE
+  U+2067       BAD_LINE
+  U+202B       BAD_LINE
+  BOM then `   BAD_LINE
+  ` then BOM   BAD_LINE

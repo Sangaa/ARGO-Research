@@ -6,7 +6,8 @@ WHY. A scheduled cycle that stops cannot write that it stopped. Each seat keeps 
 issue and edits it twice per run: once at the start, once as the last step. This reads those comments, so "a
 cycle stopped" has a source on GitHub that does not depend on opening any one platform's task tool.
 
-THE LINE. Exactly one per comment, alone on its line (backticks around it are allowed):
+THE LINE. Exactly one per comment, alone on its line (backticks around it are allowed; an invisible format mark,
+Unicode category Cf, anywhere before PULSE makes it BAD_LINE, never MISSING and never accepted):
 
     PULSE SEAT=<NAME> START=<YYYY-MM-DDTHH:MM:SSZ> END=<same|-> STATE=<running|quiet|worked|skipped> [PREV_UNFINISHED=<time>]
 
@@ -44,10 +45,9 @@ in the seats file and the lines it is given: a seat with no entry and no line is
     gh api repos/<owner>/<repo>/issues/<N> --jq .comments                      # -> the expected count
     python3 -I tools/cycle_pulse.py --comments c.json --expected-count N [--now T] [--seats FILE]
 """
-import argparse, datetime as dt, hashlib, json, os, re, sys
+import argparse, datetime as dt, hashlib, json, os, re, sys, unicodedata
 
-VERSION = "2.1"
-INVISIBLE = "\ufeff\u200b\u200c\u200d\u200e\u200f\u2060"
+VERSION = "2.2"
 SKEW = dt.timedelta(minutes=5)
 GRACE = dt.timedelta(minutes=30)
 MAX_RUN_CAP = 90
@@ -79,10 +79,14 @@ def pulse_lines(body):
     out = []
     for raw in (body or "").splitlines():
         s = raw.strip().strip("`").strip()
-        # An invisible mark before the word (a BOM, a zero-width or direction mark) keeps the line a PULSE line, so it is judged
-        # BAD_LINE rather than read as no pulse at all. Measured 2027-01-01: a BOM made this reader say MISSING while ARGO's
-        # asaya.py said "written but not read" (KOP #1345).
-        if s.lstrip(INVISIBLE).startswith("PULSE"):
+        # An invisible mark anywhere before the word keeps the line a PULSE line, so it is judged BAD_LINE rather than read
+        # as no pulse at all. Detection only: the line kept is the raw one, with its mark, so it never matches LINE and is
+        # never accepted. Measured 2027-01-01: a BOM made this reader say MISSING while ARGO's asaya.py said "written but
+        # not read" (KOP #1345); version 2.1 fixed a list of seven marks, and HORUS then measured U+061C, U+2067, U+202B and
+        # a BOM before a backtick still reading MISSING (Research #1093 8278227036). So the test is the Unicode format
+        # category (Cf), removed before the backticks are stripped, not a list.
+        seen = "".join(ch for ch in raw if unicodedata.category(ch) != "Cf").strip().strip("`").strip()
+        if seen.startswith("PULSE"):
             out.append(s)
     return out
 
@@ -91,7 +95,8 @@ def read_line(text, edited, now):
     """(fields, None) or (None, why)."""
     m = LINE.match(text)
     if not m:
-        return None, "does not match the PULSE format"
+        marks = sorted({"U+%04X" % ord(ch) for ch in text if unicodedata.category(ch) == "Cf"})
+        return None, "does not match the PULSE format" + (" (invisible mark %s)" % ",".join(marks) if marks else "")
     seat, start, end, state, prev = m.groups()
     start = when(start)
     end = None if end == "-" else when(end)
