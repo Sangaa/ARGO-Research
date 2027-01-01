@@ -27,7 +27,7 @@ OTHER = {"jobs": {"t": {"steps": [{"uses": "actions/checkout@v4"},
                                   {"name": "x", "run": "true"}]}}}
 COND_SHALLOW = 'git(repo, "rev-parse", "--is-shallow-repository") == "true"'
 COND_DEPTH = 'str(w.get("fetch-depth", "1")) == "0"'
-COND_REPO = '"repository" not in w'
+COND_REPO = 'and checks_out_this_repository(w)'
 
 
 def load(doc, src=None):
@@ -104,9 +104,10 @@ class Shallow(unittest.TestCase):
 
     def test_every_part_is_needed(self):
         src = TOOL.read_text(encoding="utf-8")
-        for name, old in (("shallow check", COND_SHALLOW), ("depth check", COND_DEPTH), ("own repository", COND_REPO)):
+        for name, old, new in (("shallow check", COND_SHALLOW, "False"), ("depth check", COND_DEPTH, "True"),
+                               ("own repository", COND_REPO, "and True")):
             self.assertEqual(src.count(old), 1, "mutation %r no longer applies" % name)
-            mutated = src.replace(old, "False" if name == "shallow check" else "True")
+            mutated = src.replace(old, new)
             self.assertNotEqual(mutated, src)
             self.assertNotEqual(self.arms(mutated), self.arms(), "removing the %s changed nothing" % name)
 

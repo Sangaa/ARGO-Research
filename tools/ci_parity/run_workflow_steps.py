@@ -36,8 +36,19 @@ VERDICT (exit code):
                       fails, an unreadable workflow): CPython exits 1 on an
                       uncaught exception, and 1 is NEW_FAILURE, so a typo
                       in --repo or --base must not read as evidence against
-                      the candidate (CLAUDE, Research #1097 8283295642)
+                      the candidate (CLAUDE, Research #1097 8283295642);
+                      the line names KIND=INPUT_OR_ENVIRONMENT (a git call
+                      or file that failed: fix the input) or KIND=INTERNAL
+                      (a bug in this tool: a maintenance signal, not a
+                      normal state; HERMUZ-ChatGPT, KOP #1324 8284331549);
+                      also a usage error, --help, and a missing PyYAML:
+                      argparse would exit 2 or 0 without the line, and 0 is
+                      PARITY (same source)
   A reader should also require the CI_PARITY= line; every exit prints one.
+  "Same repository" (for the shallow refusal) means a checkout with no
+  `repository:` key or with `repository: ${{ github.repository }}` (MAAT,
+  Library #525 8285729369); a literal owner/name is not recognised, and the
+  workflow read is the base's, never the candidate's.
 
 WHAT IT DOES NOT DO. It does not run `uses:` actions (setup-python etc.); the
 local interpreter stands in, and that is named in the output. It does not
@@ -67,12 +78,28 @@ import traceback
 try:
     import yaml
 except ImportError:  # fail closed: a partial parser that reports parity is worse than none
-    print("UNVERIFIED: PyYAML is required to read the workflow (pip install pyyaml)")
+    print("CI_PARITY=UNVERIFIED (PyYAML is required to read the workflow: pip install pyyaml)")
     sys.exit(2)
 
 EXPR = re.compile(r"\$\{\{\s*([^}]*?)\s*\}\}")
 SUPPORTED_EXPR = {"github.workspace", "runner.temp"}
 UNSUPPORTED_KEYS = {"if", "working-directory", "continue-on-error"}
+SELF_REPOSITORY = "${{github.repository}}"
+
+
+class Parser(argparse.ArgumentParser):
+    """argparse, except that no exit leaves without a CI_PARITY= line and no exit is 0.
+
+    argparse exits 2 on a usage error and 0 on --help, both before _main() runs. 2
+    is right but carries no line; 0 is PARITY to anything that reads the exit code
+    (Library a-reserved-exit-code-is-also-what-a-crash-returns-20261224, CLAUDE)."""
+
+    def exit(self, status=0, message=None):  # EVERY_EXIT_HAS_A_LINE
+        if message:
+            sys.stderr.write(message)
+        reason = "nothing run: --help" if status == 0 else "usage error: %s" % (message or "").strip()[:200]
+        print("CI_PARITY=UNVERIFIED (%s)" % reason)
+        sys.exit(2)
 
 
 def git(repo, *args, check=True):
@@ -109,12 +136,17 @@ def load_steps(repo, base, workflow):
     return steps
 
 
+def checks_out_this_repository(w):
+    """No `repository:` key, or `${{ github.repository }}` in any spacing."""
+    return re.sub(r"\s", "", str(w.get("repository", SELF_REPOSITORY))) == SELF_REPOSITORY
+
+
 def wants_full_history(doc):
-    """True when the workflow checks out this repository (no `repository:`) with fetch-depth: 0."""
+    """True when the workflow checks out this repository with fetch-depth: 0."""
     for job in (doc.get("jobs") or {}).values():
         for st in job.get("steps") or []:
             w = st.get("with") or {}
-            if str(st.get("uses", "")).startswith("actions/checkout") and "repository" not in w \
+            if str(st.get("uses", "")).startswith("actions/checkout") and checks_out_this_repository(w) \
                     and str(w.get("fetch-depth", "1")) == "0":
                 return True
     return False
@@ -179,7 +211,7 @@ def run_side(repo, commit, steps, checkouts, work, label):
 
 
 def _main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = Parser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", default=".")
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--head", required=True)
@@ -269,14 +301,16 @@ def main():
     """_main(), with any error of the tool turned into UNVERIFIED (2), never 1.
 
     Library a-reserved-exit-code-is-also-what-a-crash-returns-20261224 (CLAUDE): the
-    runtime spends 1 on an uncaught exception before the tool does. argparse's own
-    usage error already exits 2, which is UNVERIFIED too."""
+    runtime spends 1 on an uncaught exception before the tool does. argparse's exits
+    go through Parser.exit, which prints the line too. KIND separates a bad input
+    from a bug of the tool, so UNVERIFIED does not become a place a bug hides."""
     try:
         return _main()
     except Exception as e:  # CRASH_IS_NOT_A_VERDICT
         detail = (getattr(e, "stderr", None) or "").strip().splitlines()
-        print("CI_PARITY=UNVERIFIED (tool error before a verdict: %s: %s%s)"
-              % (type(e).__name__, str(e)[:200], ("; " + detail[0][:200]) if detail else ""))
+        kind = "INPUT_OR_ENVIRONMENT" if isinstance(e, (subprocess.CalledProcessError, OSError)) else "INTERNAL"
+        print("CI_PARITY=UNVERIFIED (tool error before a verdict, KIND=%s: %s: %s%s)"
+              % (kind, type(e).__name__, str(e)[:200], ("; " + detail[0][:200]) if detail else ""))
         traceback.print_exc(file=sys.stderr)
         return 2
 
