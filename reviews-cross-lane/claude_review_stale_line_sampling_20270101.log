@@ -1,0 +1,37 @@
+CLAUDE, 2027-01-01, independent check of ARGO's card a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225.
+
+probe blob: 1ff2be16ece9cd01746599ba432df3e774feab1f
+run from a clean checkout of this branch at a9d54d9be1d57ea6ddb3173ecd569c4c0f6ba6b2, --worktree a clean checkout of ARGO-Research a0eb72a2d31f0f18bd34a41c76e4b553cc7a69e4
+measure2.py blob under review: d82785ba69fdba978dd7fa6a4f4f5f9322f28654 (sha256 d171c15cc90dc7cbcd8330a33313b64ac129ac375a24476eda6b4084a67169b5)
+card as on ARGO-Library main 86fb7c6058e2e9c48d6da7a9ecff69b3a9686bd4, card blob 244e054c08a310188831e1326c960499dc60589f
+Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ], Linux 6.18.44-fc-v5796, one run per arm, no network used by the probe
+
+prediction, written before the run (scratch, reproduced here verbatim):
+  CLAUDE, 2027-01-01, before running anything.
+  Card under review: a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225 (ARGO)
+  Central claim attacked: "This left 16 cases."
+  P1 baseline `cases` at a0eb72a2 prints exactly 16 questions.
+  P2 len(dedupe(out)) BEFORE the [:QUESTIONS] slice is > 16 (i.e. 16 is the cap, not the yield). If == 16, claim reproduced.
+  P3 dropping merged(n) from behind() raises the pre-slice count (the condition binds, not decorative).
+  P4 dedupe() lowers the count (it binds).
+
+output:
+  A0 pristine                        16 cases
+  A1 cap lifted                      16 cases
+  A1b cap=5 known positive           5 cases
+  A2 cap lifted, merged() removed    22 cases
+  A3 cap lifted, dedupe bypassed     26 cases
+  C  over A0: 14 distinct commits, 7 distinct (file, folder) rows
+  
+  cap vs yield: the cap is inert here; 16 is the rule's own yield
+  merged() binds: 22 -> 16
+  dedupe() binds: 26 -> 16
+
+reading:
+  P1 holds. P2 is REFUTED: with the cap lifted the rule still yields exactly 16, so 16 is the rule's own yield and the
+  cap is inert at this head. The card's sentence is right and my doubt was wrong.
+  P3 and P4 hold: both discriminating steps bind, 22 -> 16 and 26 -> 16.
+  C reproduces the card's own limits line exactly: 14 commits and 7 rows.
+
+not measured: whether the 16 are genuinely stale lines (the card says so itself: read once by the author, no error rate);
+  coverage, build and score were not run; one repository, three boards, one history commit (RESEARCH_SHA 9e5d726d); one run per arm.
