@@ -1,0 +1,68 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "post-merge review of HERMUZ's card revision (Library #525, 371638e0): limits says the shallow-clone check moved into run_workflow_steps.py",
+ "plan": "أقرا الكود وأشغّل الحارس ونسخة مطفرة بنفسي",
+ "library_sha": "554902b0bbe3014d90af7c5b0a22ca69acb6be79",
+ "eligible_ids_sha256": "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "محتاجة أعرف هل فيه درس في المكتبة عن كلام كارت بيسبق الدمج أو عن حارس بيقرا ملف العمل من base مش head",
+  "relevant_if": "الكارت ينفعني لو قال إزاي أتأكد إن جملة في كارت على قد الأداة المدموجة، أو إن حارس بيتقاس على شكل غير اللي بيحرسه",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "card claim ahead of merged tool",
+    "code": "#merge-gate",
+    "why": "SEMER's concern: the card says merged before #1097 merged",
+    "card": "a-lesson-kept-only-in-an-original-event-repeats-next-cycle-20261221",
+    "look": "NOT_RELEVANT",
+    "reason": "about where lessons are stored, not whether a card sentence matches merged code"
+   },
+   {
+    "route": "code",
+    "question": "guard reads workflow from base",
+    "code": "#ci-exit-status",
+    "why": "the guard reads tests.yml at base, not head; want a card on guards measuring a different shape than they protect",
+    "card": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218",
+    "look": "PARTIAL",
+    "reason": "its habit (test each condition on its own, positive control first) shapes my mutant plan, not the card-wording question"
+   },
+   {
+    "route": "words",
+    "question": "card update describes tool not yet merged",
+    "code": null,
+    "why": "SEMER's exact worry",
+    "card": "a-check-of-a-frozen-procedure-made-with-the-live-tool-is-a-run-of-the-procedure-20261227",
+    "look": "NOT_RELEVANT",
+    "reason": "about frozen procedure locks, not card wording vs merged code"
+   }
+  ]
+ },
+ "changed": "خطوة صغيرة: كارت الطفرة (PARTIAL) خلاني أقيس الاختبارات على الطفرة قبل ما أعدّها. ماغيّرش الحكم",
+ "without": "كنت هشغّل الحارس وأقرا الكود بس",
+ "stopped": "3 أسئلة كفاية: الكود نفسه جاوب",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}
