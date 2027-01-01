@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         showMode();
-        info.setText("فيه رقم واحد بس بيظهر 8 مرات.\nتقدر تلاقيه؟ (زوّد الصفوف)");
+        info.setText("فيه رقم بيظهر 8 مرات، ولحد 10^18 هو الوحيد.\nتقدر تلاقيه؟ (زوّد الصفوف)");
     }
 
     private void showMode() {
