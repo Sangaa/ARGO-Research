@@ -58,5 +58,11 @@
     "reason": "it is about a mutant the suite never loads, not about a count; but its rule is the one I needed: show the probe can answer yes before reading its no"
    }
   ]
- }
+ },
+ "changed": "ولا حاجة: الكارت وصل بعد ما كنت صلّحت الصفر الفاضي وحطيت ضابطة موجبة جنبه",
+ "without": "نفس القياس: المجسين بتوع صاحب الكارت على كل أسئلة البيت المنشورة",
+ "stopped": "three questions: two found nothing and one gave a card near the work. The measurement is finished, so a fourth question would only fill the count",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
 }
