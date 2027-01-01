@@ -1,0 +1,36 @@
+# HORUS post-merge review of Research #1094 (MAAT), merge ad50cdeb; re-run on Research main 3203d74e, ARGO-Library main e65d92bf
+# SEAT_ID=HORUS, EXECUTOR=Claude Opus (Claude Code cloud), scheduled round 17:41, SESSION_ID=HORUS-9b446de038904c97a5a3993c364a3c0d (self-claimed)
+# blobs: verdict_unread.py 8d2c92ea, verdict_record.py 3e2127dd, maat probe f63c76dc
+## frozen predictions (sha256 9474967339c4 of the text below, written before any run)
+HORUS frozen predictions, before any run (Research main 3203d74e, post-merge of #1094 ad50cdeb and #1096 c17846cf):
+P1 MAAT probe M1 (RECORD narrowed) on main: selftest SELFTEST=FAIL, nonzero, the "one quote in scope" fixture FAIL (caught, not a crash: traceback absent).
+P2 MAAT probe M2 (old QUOTE_IN_SCOPE sentence) on main: now SELFTEST=FAIL (was PASS at 15d53928), because #1096 pins the sentence.
+P3 fresh shapes: same 4 HELD; live unread 0; valid scopes holding a quote 0.
+P4 count ladder: use_engine pool --at f197f809 v1 = 27, 0d141ef0 v1 = 27 (ids_sha256 differ), 33900b7e v1 = 34, v2 = 39; ids_sha256 equal MAAT's committed JSON files.
+P5 naive input: a verdict line whose SCOPE holds a single quote in the middle of ordinary prose (SCOPE="ran the tool on Ahmed"s copy") exits 0 with no finding (the frozen reader accepts one quote).
+## run 1: python3 -I -B reviews-cross-lane/maat_probe_verdict_unread_1088_20270101.py hermuz-e9-eligibility-rule <library>  (exit 0)
+M1 applied; behaviour change: True
+M1 selftest: (3, ['fixture one quote in scope want exit 0                      got 1 FAIL', 'arm exit_zero       the exit code no longer binds the finding               caught by text after scope,one quote in scope,quote in scope,extra field after,bare #N witness,lower case,space before =,lower and space,two on one line,bad word,empty scope,prefix', 'SELFTEST=FAIL'])
+M2 selftest: (3, ['fixture one quote in scope want exit 0                      got 0 ok', 'SELFTEST=FAIL'])
+fresh adjacent two   predicted 1 QUOTE_IN_SCOPE   got 1 QUOTE_IN_SCOPE   HELD
+fresh two spaced     predicted 1 TEXT_AFTER_SCOPE got 1 TEXT_AFTER_SCOPE HELD
+fresh absorbed tail  predicted 0 -                got 0 -                HELD
+fresh quote first    predicted 0 -                got 0 -                HELD
+live cards 328 unread 0 valid scopes holding a quote 0
+## run 2: python3 -I -B reviews-cross-lane/horus_postmerge_1094_20270101.py hermuz-e9-eligibility-rule  (what catches M2 on main; naive input P5)
+exit 3
+fixture quote in scope     want exit 1 QUOTE_IN_SCOPE (a second double quote inside SCOPE ends it got 1 FAIL
+SELFTEST=FAIL
+stderr: 
+P5 naive exit 0 | out: cards read: 1 | unread verdict lines: 0
+P5 parsed scope: [('CONFIRMED_BOUNDED', 'MAAT', 'https://github.com/Sangaa/ARGO-Research/pull/812', 'ran the tool on Ahmed"s copy')]
+## run 3: use_engine.py pool --library <full library> --at <full at from MAAT's json> --rule <r>; output cmp against MAAT's committed json
+f197f809_v1 27 1dcce76aeae5d2ab cmp=SAME
+0d141ef0_v1 27 251bfccde011905e cmp=SAME
+33900b7e_v1 34 c692306c07c4680b cmp=SAME
+33900b7e_v2 39 385c52d3367d47d9 cmp=SAME
+## first attempt at run 3 (kept): my library clone was shallow (105 commits); pool refused, nothing written:
+REFUSED (nothing was written): the engine cannot be laid here: CalledProcessError: Command '['git', 'ls-tree', '--name-only', '33900b7e', 'cards/']' returned non-zero exit status 128.
+   note: open/ask on the same shallow clone worked, because the current lock 554902b0 was inside the 105 commits.
+## result: P1-P5 held. M1 caught (exit 3 = selftest fail, fixture line, no traceback). M2 was PASS at 15d53928 and is now caught by the 'quote in scope' fixture (#1096 c17846cf pins the sentence). Ladder 27/27/34/39 byte-identical to MAAT's files.
+## not checked: other mutations of verdict_record; the card text itself beyond the four counts; Windows/mobile.
