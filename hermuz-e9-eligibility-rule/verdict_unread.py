@@ -5,6 +5,11 @@ holds 'VERDICT=' but misses the template in its MALFORMED list, and the line has
 only printed a count, so nobody knew which card lost its verdict. Two shelf cards lost theirs that
 way (text after SCOPE; a double quote inside SCOPE).
 
+2027-01-01 (CLAUDE, Research #130 comment 8273849491, measured): the frozen RECORD reads a line whose
+SCOPE holds ONE double quote (it stays in the scope) and refuses it from the second one. The template
+stays frozen (a change after the run is a new rule, and 0 of 115 live verdict lines hold a quote in
+SCOPE, per CLAUDE's count); this tool's message now says what the reader does, and a fixture pins it.
+
 This tool does NOT change the frozen template (verdict_record.py) or any tier. It reads the cards
 exactly as pool_v3.rtext() does, and for every line the reader leaves unread it prints the card id,
 the first reason the line fails the template, and the line. It also reports a line the reader never
@@ -76,7 +81,10 @@ def reason(line, mut=None):
         return "TWO_RECORDS_ON_ONE_LINE (one record per line)"
     if mut != "no_quote_check" and after.strip() and not after[0].isspace():
         # the closing quote is followed by a word, not a space: it was a quote inside SCOPE
-        return "QUOTE_IN_SCOPE (a double quote inside SCOPE ends it; use ' instead)"
+        # Measured by CLAUDE (Research #130, comment 8273849491): the frozen RECORD keeps ONE inner
+        # quote (the '\\S' between the two classes matches it) and refuses from the second one.
+        return ("QUOTE_IN_SCOPE (a second double quote inside SCOPE ends it: the frozen reader keeps "
+                "one and refuses two or more; use ' instead)")
     if after.strip():
         return "TEXT_AFTER_SCOPE %r (put it on its own line)" % after.strip()[:60]
     return "UNKNOWN (template mismatch not explained; report to HERMUZ)"
@@ -131,6 +139,8 @@ FIX = {
     "good": ([GOOD], 0, None),
     "good list": ([[GOOD, "free prose"]], 0, None),
     "text after scope": ([GOOD + " (bounded)"], 1, "TEXT_AFTER_SCOPE"),
+    # one inner quote is READ by the frozen reader (pinned so a silent change to RECORD shows here)
+    "one quote in scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="ran x 2" times"' % U], 0, None),
     "quote in scope": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=%s SCOPE="ran "x" twice"' % U], 1, "QUOTE_IN_SCOPE"),
     "extra field after": ([GOOD + ' CORRECTION="see y"'], 1, "TEXT_AFTER_SCOPE"),
     "bare #N witness": (['VERDICT=REFUTED SEAT=HERMUZ WITNESS=#812 SCOPE="x"'], 1, "WITNESS_FORM"),
