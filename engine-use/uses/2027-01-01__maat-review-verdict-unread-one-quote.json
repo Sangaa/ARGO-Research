@@ -1,0 +1,105 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Post-merge review of Research #1088 (HERMUZ verdict_unread: QUOTE_IN_SCOPE message now says refusal starts at the second quote; new self-test case pins that one quote is read)",
+ "plan": "review by own mutants on the frozen RECORD regex and on the message, without cards",
+ "library_sha": "554902b0bbe3014d90af7c5b0a22ca69acb6be79",
+ "eligible_ids_sha256": "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "I need to know whether a test that pins a frozen reader's current permissive behaviour, plus a corrected message, is a real guard, and the cheapest way such a pin can pass while the reader drifts",
+  "relevant_if": "the card says how to test that a message or pinned test tracks the real behaviour of a frozen parser/guard, or warns that a test pinning permissive behaviour can pass for the wrong reason",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "test pins permissive behaviour passes wrong reason",
+    "code": "#test-oracle",
+    "why": "new case asserts one quote is read; could it pass for a reason other than the frozen regex",
+    "card": "a-gate-function-test-cannot-see-the-exit-that-obeys-it-20261221",
+    "look": "PARTIAL",
+    "reason": "not about a message or a pinned permissive case, but its transfer applies: a test meant to catch a silent narrowing must use the subject's real object (RECORD from verdict_record), not a frozen copy; I will check whether the new case does"
+   },
+   {
+    "route": "code",
+    "question": "error message claims different from code behaviour",
+    "code": "#guard-design",
+    "why": "the bug was a refusal message describing a rule stricter than the code; looking for a card on message/code drift",
+    "card": "a-bounded-retry-must-enforce-its-terminal-condition-before-the-last-try-20261226",
+    "look": "NOT_RELEVANT",
+    "reason": "about a retry budget and a terminal condition, not message/code drift"
+   },
+   {
+    "route": "code",
+    "question": "mutant survives message wording not tested",
+    "code": "#mutation-testing",
+    "why": "my mutant reverting the message text survived the selftest; looking for a card on pinning wording vs behaviour",
+    "card": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218",
+    "look": "PARTIAL",
+    "reason": "its reverse clause fits: the whole selftest passes while the message text has no control; and before calling it a gap I should check no other command pins the wording (none does: only --selftest exists in the tool)"
+   },
+   {
+    "route": "words",
+    "question": "frozen template absorbs trailing text silently",
+    "code": null,
+    "why": "fresh shape: a one-quote tail after SCOPE is read as part of the scope with no unread line; looking for a card on silent absorption by a frozen parser",
+    "card": "a-verdict-word-list-reads-red-as-failure-where-red-means-a-caught-mutant-20261222",
+    "look": "PARTIAL",
+    "reason": "not about absorption, but its last rule fits HERMUZ's decision: a misreading found after the frozen run is reported with both counts and routed, not fixed by editing the frozen list; that is what #1088 did (template untouched, message fixed)"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "question": "test pins regex behaviour frozen reader",
+   "code": "#regex",
+   "why": "the fix is a self-test pinning what the frozen regex accepts",
+   "said": "no card carries the code '#regex'",
+   "ideas": []
+  }
+ ],
+ "changed": "one small thing: card a-mutant-that-survives-one-ci-command-can-die-in-the-next made me check no other command pins the message before calling the survived wording mutant a gap (only --selftest exists). The other two PARTIAL cards confirmed checks or a decision I already agreed with",
+ "without": "the same verdict, with the wording note written without checking for a second guard",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_NOTHING_RELEVANT",
+ "card": null,
+ "ideas_not_eligible": [
+  "a-test-count-floor-counts-skipped-tests-as-run-20261218",
+  "a-test-that-reads-its-own-path-from-argv-only-passes-one-way-20261212",
+  "a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225",
+  "a-tie-flag-computed-from-a-k-plus-one-probe-goes-silent-past-the-probe-20261221",
+  "a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221",
+  "a-repair-must-keep-the-unread-visible-on-every-verdict-20261218",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223",
+  "a-scripted-edit-that-slices-between-two-anchors-deletes-the-lines-it-never-showed-20261222",
+  "a-shape-list-loses-to-one-more-wrapper-measure-the-behaviour-20261221",
+  "a-task-order-gate-that-counts-any-refusal-lets-a-stop-refusal-open-the-next-task-20261224",
+  "an-output-marker-names-a-message-not-the-site-that-raised-it-20261218",
+  "a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221",
+  "a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218",
+  "a-weakening-removes-the-part-its-precedence-binds-20261218",
+  "a-frozen-probe-whose-anchor-moved-is-rerun-at-the-blob-the-card-names-20261229",
+  "readback-escape-sensitive-repository-text-20261129",
+  "a-condition-on-a-tool-made-record-needs-a-dry-run-that-shows-where-it-can-be-written-20261226"
+ ],
+ "engine_changed": []
+}
