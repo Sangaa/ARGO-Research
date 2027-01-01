@@ -15,7 +15,7 @@ It adds no search of its own. It lays the accepted engine with run_e9.lay (same 
 functions. LOCKS is this door's own: run_e9.py keeps the lock of E9, which is frozen (SEMER, Research #130 8113378201). It has no effect: nothing is pushed, opened or approved, and a card found here is an idea for the seat
 that asked, not a permission. See README.md.
 """
-import argparse, importlib.util, json, re, sys, tempfile
+import argparse, importlib.util, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -81,14 +81,26 @@ def pool(rule, library, commit):
     ids = m.eligible_ids(m.card_texts(library))
     return ids, fingerprint(ids)
 
-def or_refuse(f, *a):
+def no_commit(library, commit):
+    """Said after a failure only, when a shallow Library clone lacks the commit: git's own "exit status 128" does not name the cause
+    (HORUS, Research #1094 8284730652). A shallow clone that holds the commit works, so shallow alone refuses nothing."""
+    def git(*a):
+        return subprocess.run(["git", "-C", str(library), *a], capture_output=True, text=True)
+    try:
+        if git("rev-parse", "--is-shallow-repository").stdout.strip() != "true" or git("cat-file", "-e", commit + "^{commit}").returncode == 0:
+            return ""
+    except OSError:
+        return ""
+    return " | The Library clone is shallow and does not hold commit %s. In that clone run: git fetch --unshallow origin" % commit[:8]
+
+def or_refuse(f, *a, source=None):
     """What the door needs before it can write anything. The reason may be of any kind (a pinned file, a wrong path, a missing commit)."""
     try:
         return f(*a)
     except (Exception, SystemExit) as e:  # run_e9.lay stops with SystemExit in several places (WASL, KOP #959 8118208927)
         if str(e).startswith("REFUSED"):
             raise
-        raise SystemExit("REFUSED (nothing was written): the engine cannot be laid here: %s: %s" % (type(e).__name__, e))
+        raise SystemExit("REFUSED (nothing was written): the engine cannot be laid here: %s: %s%s" % (type(e).__name__, e, no_commit(*source) if source else ""))
 
 def engine(m):
     """Which engine files answer: a use can be opened today and closed on another day."""
@@ -174,8 +186,8 @@ def main(argv=None):
     if a.phase == "pool":
         lock, now_rule = current()
         rule = a.rule or now_rule
-        now, _ = or_refuse(pool, now_rule, a.library.resolve(), lock)
-        ids, fingerprint = or_refuse(pool, rule, a.library.resolve(), a.at)
+        now, _ = or_refuse(pool, now_rule, a.library.resolve(), lock, source=(a.library.resolve(), lock))
+        ids, fingerprint = or_refuse(pool, rule, a.library.resolve(), a.at, source=(a.library.resolve(), a.at))
         print(json.dumps({"at": a.at, "rule": rule, "eligible": len(ids), "ids_sha256": fingerprint, "current_lock": lock, "current_rule": now_rule,
                           "comes_in": sorted(ids - now), "goes_out": sorted(now - ids)}, indent=1))
         return
@@ -191,7 +203,7 @@ def main(argv=None):
         m = at(lock, rule)
         # Close needs the engine laid, so a use is opened only where it can be (HERMUZ, Research #130 8117705884).
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, _, _, _ = or_refuse(laid, m, tmp)
+            L, _, _, _ = or_refuse(laid, m, tmp, source=None if a.bundle else (a.library.resolve(), m.LIB_SHA))
             try:
                 work, trail = L._text("work", a.work), L.open_trail(a.need, a.relevant_if, a.seat)
             except ValueError as e:
@@ -212,7 +224,7 @@ def main(argv=None):
         if use.get("eligible_ids_sha256", m.LOCK_IDS_SHA256) != m.LOCK_IDS_SHA256:
             raise SystemExit("REFUSED: this use was opened with other eligible cards than its lock has")
         with tempfile.TemporaryDirectory(prefix="engine-use-") as tmp:
-            L, texts, _, _ = or_refuse(laid, m, tmp)
+            L, texts, _, _ = or_refuse(laid, m, tmp, source=None if a.bundle else (a.library.resolve(), m.LIB_SHA))
             try:
                 if a.phase == "replay":
                     differs = [k for k, v in outcome(L, use["trail"]).items() if use.get(k) != v]
