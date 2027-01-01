@@ -147,7 +147,7 @@ def step(a, use, L, texts, m):
         if finished and a.stopped and not moved:
             raise ValueError("the questions are finished: --stopped does not apply")
         if not finished and not (a.stopped or "").strip():
-            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or stop here with --stopped and why; stopping is a valid end, not a failure" % (len(trail["steps"]), L.MAX_ASKS))
+            raise ValueError("%d of %d questions, and no relevant card or a card not looked at yet: go on, or stop here: give --stopped 'why' with --changed and --without; stopping is a valid end, not a failure" % (len(trail["steps"]), L.MAX_ASKS))
         got = dict(changed=L._text("changed", a.changed), without=L._text("without", a.without), stopped=a.stopped)
         if finished and not moved:
             try:
