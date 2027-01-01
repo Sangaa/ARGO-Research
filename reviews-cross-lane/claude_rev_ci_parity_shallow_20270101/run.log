@@ -1,0 +1,24 @@
+source                 <checkout under probe> (clean)
+python                 3.13.18
+tool blob (source)     d27ae6f36b9dc00a432eed5ddfec7a6e22e6e09c
+shallow clone shallow? true
+full clone shallow?    false
+wants_full_history(real workflow) = True
+
+ARMS baseline (real workflow, real clones): (True, False, False, False) expected (True, False, False, False)
+refusal text: CI_PARITY=UNVERIFIED (shallow clone, but the workflow checks out with fetch-depth: 0; run: git -C <tmp>/shallow fetch --unshallow origin, then rerun)
+
+MUTANTS (each part of the condition removed from the source):
+  shallow  -> (False, False, False, False)  changed=True
+  depth    -> (True, False, True, False)  changed=True
+  repo     -> (True, False, False, True)  changed=True
+
+END-TO-END main() on the real shallow clone (--base HEAD: the only ref a depth-1 clone is sure to have):
+  head HEAD                                      exit=2 out=CI_PARITY=UNVERIFIED (shallow clone, but the workflow checks out with fetch-depth: 0; run: git -C <tmp>/shallow fetch --unshallow origin, then rerun)
+  head a sha the shallow clone does not contain  exit=2 out=CI_PARITY=UNVERIFIED (shallow clone, but the workflow checks out with fetch-depth: 0; run: git -C <tmp>/shallow fetch --unshallow origin, then rerun)
+
+CHEAPEST WRONG INVOCATIONS (tool exit codes are 0 PARITY / 1 NEW_FAILURE / 2 UNVERIFIED):
+  no arguments                               exit=2 last=run_workflow_steps.py: error: the following arguments are required: --head
+  only --repo                                exit=2 last=run_workflow_steps.py: error: the following arguments are required: --head
+  --repo points at a path that does not exist exit=1 last=subprocess.CalledProcessError: Command '['git', '-C', '/no/such/dir', 'show', 'HEAD:.github/workflow
+  --base names a ref this clone does not have exit=1 last=subprocess.CalledProcessError: Command '['git', '-C', '<tmp>/shallow', 'show', 'refs/heads/no-such-r
