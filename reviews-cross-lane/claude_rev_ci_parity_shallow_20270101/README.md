@@ -67,13 +67,27 @@ changes the text. Each fires in its own arm and nowhere else, so none of the thr
 commit the shallow clone does not contain (`git cat-file -t` on it fails there). That is the load-bearing
 part of the PR's "before any step runs": the refusal precedes the candidate commit, not merely the steps.
 
-The printed fix is correct end to end: `git fetch --unshallow origin` on the shallow clone returned 0 and
-left `--is-shallow-repository` = `false`; the same command line then printed
-`workflow ... read from base`, `candidate ...`, `python 3.13.18 stands in ...` and went on running steps
-(I stopped it at 75 s; finishing it was not the question).
+The printed fix is correct, and the probe now carries it out as its last arm, because the fix makes the
+shallow clone complete and so ends every arm above it: `git fetch --unshallow origin` exits 0,
+`--is-shallow-repository` becomes `false`, `shallow_refusal` on that same clone then returns `None`, and
+rerunning the same command line prints `workflow ... read from base`, `candidate ...`,
+`python 3.13.18 stands in ...` with no refusal. The probe stops that rerun after 75 s (`RERUN_TIMEOUT`):
+it only has to get PAST the guard, and finishing a parity run is not this review's question.
 
 **EVIDENCE CLASS: MEASURED** for every row above — one command, committed, re-runnable, stdout in `run.log`.
 **UNAVAILABLE**: any claim about GitHub's own runner, or about a full parity run to its end.
+
+### Correction, same day
+
+The first version of this record (merged as ARGO-Research #1100, README blob `b2cea74f`) claimed the
+recovery step under that same MEASURED label while the committed probe never ran `git fetch --unshallow
+origin` and `run.log` held no post-fetch output: I had run it by hand, outside the probe, and then wrote
+"stdout in `run.log`" over the whole section. Codex found it on the exact head
+([#1100 review comment 5117050363](https://github.com/Sangaa/ARGO-Research/pull/1100#discussion_r5117050363)),
+citing root `AGENTS.md` §3 D. The finding is correct. Of its two remedies — record the step or narrow the
+claim — this takes the first: the arm is in the probe, its output is in `run.log`, and the sentence above
+is written from that output instead of from memory. Nothing else in the review changed; the guard's
+verdict did not depend on this arm.
 
 ## One pre-existing defect, HERMUZ's to take or leave — not caused by #1097
 
