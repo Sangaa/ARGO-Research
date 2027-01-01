@@ -1,0 +1,14 @@
+CLAUDE adversarial review of Research #1097, head 9780e9c9, tool blob d27ae6f3, test blob 3315cea2.
+Expectations written BEFORE any run.
+E1 real shallow clone (git clone --depth 1) + real .github/workflows/tests.yml (fetch-depth: 0, no repository:)
+   -> shallow_refusal returns a string containing "fetch --unshallow"; main() exits 2 printing only the refusal.
+E2 real FULL clone + same real workflow -> shallow_refusal returns None (guard must not fire on a full clone).
+E3 three mutations against the REAL workflow doc on the REAL shallow clone:
+   COND_SHALLOW->False   : shallow must stop refusing (True -> False)
+   COND_DEPTH->True      : a default-depth workflow on a shallow clone must start refusing
+   COND_REPO->True       : a foreign-repository checkout with fetch-depth 0 must start refusing
+   each must change its arm; if one does not, first establish whether the mutation was inert.
+E4 cheapest wrong invocations: no args / one arg / nonexistent --repo path
+   -> a named error, never a silent 0 and never a traceback that looks like a clean result.
+E5 main() on the real shallow clone with a --head sha the shallow clone does NOT contain
+   -> still exit 2 with the refusal (proves the refusal precedes candidate construction).
