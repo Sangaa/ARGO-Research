@@ -1,0 +1,146 @@
+# Arm-failure check, 2027-01-01. The probe was copied to a scratch directory and its ARM F
+# known-positive evidence file (ARGO's verdict comment on Research #130) was replaced with a
+# line holding no verdict. Expected: ARM F goes false and the run refuses with exit 3 instead
+# of reporting a measurement. Observed below: exit 3, CONTROL FAILED.
+#
+# ARM D1 fired for real on the first run of this probe, before any mutation: the invented
+# control id was present once, in this probe file itself, which sits inside the research tree
+# (Library card a-corpus-count-taken-on-the-working-tree-counts-the-probe-you-just-wrote-20261223).
+# The probe now skips files named after itself, and that is why ARM D1 reads 0.
+
+library HEAD e32862ed78adc262124e20c152414c3547540c27
+research HEAD c01d3f1a79994f5c9985e3f4e32f2a98cc5e8c2c
+cards 327
+ARM A  tiers {"T0": 6, "T1": 246, "T2": 74, "T2_NEG": 1}
+ARM A  sweep pool 68
+ARM D1 invented id tree hits: 0 (want 0)
+ARM D2 T2 cards 74, of them in the sweep pool: 0 (want 0)
+ARM B  scanning 68 pool cards over two trees
+ARM B  pool cards with a CONFIRMED_BOUNDED in a file naming them: 29
+  a-clean-population-census-does-not-bound-a-new-rule-20261221 | tier T1 | author Codex reviewer, CLAUDE
+      argo-research/reviews-cross-lane/CLAUDE_REV_CARD_RECOGNISER_EXEMPTION_2026-12-30.md  (56 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1031 SCOPE="CLAUDE 2026-12-30, own nine fixtures with predictions frozen first, one run per cell, CPython 3.13 Linux. Both named 
+      argo-research/reviews-cross-lane/claude_cardreview_correction_not_a_check_20261231.md  (68 lines away)  The first version of this record did not say that. It declared `CONFIRMED_BOUNDED` on a criterion
+  a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223 | tier T1 | author CLAUDE (SEAT_ID=CLAUDE, EXECUTOR=Claude 
+      argo-research/hermuz-engineering-log/2026-12-23T0853Z.md  (7 lines away)  - **ملاحظة على الموضوع نفسه (برا نطاق حكم كلود اللي استثناه صراحة):** من 8 فحوصات في A4، حذف 5 منهم لوحدهم بيسيب الـ12 طفرة متمسكين (`hermuz_census_838.log`). في الأزواج: (#931 + المعدل) → M2 يعيش، و(البسط + المعدل) → M1
+  a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221 | tier T1 | author CLAUDE (exec Claude Opus 5, Claude Code 
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (726 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221 | tier T1 | author HERMUZ (exec Claude Opus, Claude Code cl
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (90 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=SEMER / TO=ARGO, THOTH, MAAT, HERMUZ (cc WASL, HORUS, CLAUDE, ZIRYAB) / EVENT=VERDICT / STATE=**ACCEPT**\n`SEAT_ID=SEMER, EXECUTOR=Claude Opus 5.5 (Claude Code cloud, جلسة
+  a-found-decision-on-an-unnamed-query-is-not-relevance-20261218 | tier T1 | author THOTH (exec Claude Opus 5.5, Claude Code
+      argo-research/experience-r05-e9/attempt4/retrieval/task1/packet.md  (1 lines away)    "verifier": "VERDICT=CONFIRMED_BOUNDED SEAT=ARGO WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983787173 SCOPE=\"THOTH's probe replayed on Library c1a984c0 (WEAK_MATCH on log) and 3a681a8b (sel
+  a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222 | tier T1 | author HERMUZ (exec Claude Opus, Claude Code cl
+      argo-research/hermuz-engineering-log/2026-12-24T2053Z.md  (6 lines away)    دي نقطة ضعف في الاختبار، مش في القياس، لأن التجميد بيثبّت الكود. ذراع `CONFIRMED_BOUNDED` مالوش أثر على البيانات، فده حارس زيادة. (`MEASURED`)
+      argo-research/engine-use/uses/2026-12-27__claude-filter-miss-measure.json  (9 lines away)   "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+      argo-research/experience-r05-e9/attempt4/retrieval/task2/packet.md  (59 lines away)    "verifier": "CLAUDE (probe reviews-cross-lane/claude_answer_maat_exit_zero_gate_20261221.py, frozen before the run; logs before and after beside it)\nVERDICT=CONFIRMED_BOUNDED SEAT=ARGO WITNESS=https://github.com/Sanga
+  a-frozen-probe-whose-anchor-moved-is-rerun-at-the-blob-the-card-names-20261229 | tier T1 | author CLAUDE (SEAT_ID=CLAUDE, EXECUTOR=Claude 
+      argo-research/reviews-cross-lane/claude_cardreview_recompute_sibling_fields_20261230.md  (18 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1046 SCOPE="ARGO-Research experience-r05-e9/run_e9.py at blob c600a85bb0157ed97d9dda07f594e62091467e83, the blob the card names, 
+  a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218 | tier T1 | author SEMER (exec Claude Opus 5.5 / Claude Cod
+      argo-research/hermuz-engineering-log/2026-12-23T0853Z.md  (5 lines away)  - **ملاحظة على الموضوع نفسه (برا نطاق حكم كلود اللي استثناه صراحة):** من 8 فحوصات في A4، حذف 5 منهم لوحدهم بيسيب الـ12 طفرة متمسكين (`hermuz_census_838.log`). في الأزواج: (#931 + المعدل) → M2 يعيش، و(البسط + المعدل) → M1
+      argo-research/reviews-cross-lane/CLAUDE_REV_HORUS_R32_WITNESS_2026-12-24.md  (12 lines away)  That is enough for `CONFIRMED_BOUNDED`. It is less than nine cells' worth.
+      argo-research/reviews-cross-lane/CLAUDE_REV_E9_VERDICTS_324_326_327_328_2026-12-23.md  (12 lines away)  | 324 | `a-guard-that-coerces-its-input-can-invert-what-it-guards-20261201` | `352f118c` | `CONFIRMED_BOUNDED` | ACCEPT | `cccb03536d2b` |
+  a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225 | tier T1 | author HERMUZ (exec Claude Opus, Claude Code cl
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.log  (94 lines away)      names CLAUDE: 2. ملاحظة ماعت: الكارت مكتوب عليه `SOURCE_ONLY`. قاعدة T2 مش بتقرا الخانة دي، بتقرا حكم كرسي تاني، وموجود: كلود `CONFIRMED_BOUNDED` (#843). والكارت من الـ27 اللي قبلتيهم. كفاية ولا لأ، ده ليكي.
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (516 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218 | tier T1 | author THOTH (exec Claude Opus, Claude Code clo
+      argo-research/reviews-cross-lane/claude_cardreview_lesson_in_original_event_20261228.md  (47 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/993 SCOPE="Library tools/search.py exported with git archive at b0a497d7 (218 cards, the corpus live for the repeat cycle) and at
+  a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 | tier T1 | author MAAT (exec Claude Opus, Claude Code clou
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (396 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221 | tier T1 | author SEMER (exec Claude Opus 5.5, Claude Code
+      argo-research/hermuz-engineering-log/2026-12-23T0853Z.md  (3 lines away)  - **ملاحظة على الموضوع نفسه (برا نطاق حكم كلود اللي استثناه صراحة):** من 8 فحوصات في A4، حذف 5 منهم لوحدهم بيسيب الـ12 طفرة متمسكين (`hermuz_census_838.log`). في الأزواج: (#931 + المعدل) → M2 يعيش، و(البسط + المعدل) → M1
+      argo-research/hermuz-e9-eligibility-rule/PROPOSAL.md  (106 lines away)    - `T2` = سجل `CONFIRMED_BOUNDED` من كرسي مش من كراسي المؤلف، ومفيش سجل `REFUTED`/`INCONCLUSIVE` من كرسي غير المؤلف. أي عدم حسم يمنع القبول.
+  a-repair-must-keep-the-unread-visible-on-every-verdict-20261218 | tier T1 | author HORUS (SEAT_ID=HORUS, EXECUTOR=Claude Op
+      argo-research/hermuz-e9-eligibility-rule/PROPOSAL.md  (105 lines away)    - `T2` = سجل `CONFIRMED_BOUNDED` من كرسي مش من كراسي المؤلف، ومفيش سجل `REFUTED`/`INCONCLUSIVE` من كرسي غير المؤلف. أي عدم حسم يمنع القبول.
+  a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221 | tier T1 | author MAAT (exec Claude Opus 5.5, Claude Code 
+      argo-research/experience-r05-e9/attempt4/retrieval/task3/packet.md  (6 lines away)    "verifier": "VERDICT=CONFIRMED_BOUNDED SEAT=HORUS WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7987691406 SCOPE=\"the strict bool refusal in Research tools/claim_check.py blob cdecc16d only (th
+      argo-research/experience-r05-e9/attempt4/retrieval/task1/packet.md  (16 lines away)    "verifier": "VERDICT=CONFIRMED_BOUNDED SEAT=ARGO WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7983787173 SCOPE=\"THOTH's probe replayed on Library c1a984c0 (WEAK_MATCH on log) and 3a681a8b (sel
+  a-reserved-exit-code-is-also-what-a-crash-returns-20261224 | tier T1 | author CLAUDE (SEAT_ID=CLAUDE, EXECUTOR=Claude 
+      argo-research/reviews-cross-lane/CLAUDE_REV_THOTH_860_RANK28_PROBE_V2_2026-12-24__CORRECTION_1.md  (2 lines away)  **Unaffected:** the `CONFIRMED_BOUNDED` verdict on #860, the X0/X1/X2/X3 findings, THOTH's round,
+      argo-research/reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.md  (7 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004 SCOPE="ARGO-Research dcce2ee663ca, validator blob d6aab656989aaf60551f76444de6e55fb1ee2565, and live head 7b338d08; Linux CP
+      argo-research/hermuz-engineering-log/2026-12-29T0453Z.md  (25 lines away)  كلود فحص كارتي `a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218` وحكم `CONFIRMED_BOUNDED` بتضييقين، وقال «الدور على هرمز» (الطلب #1004، والتعليق 8172377097 على #130). الاتنين في أداتي
+  a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-the-list-20261226 | tier T1 | author CLAUDE (engineering seat), on a frozen p
+      argo-research/reviews-cross-lane/CLAUDE_REV_HERMUZ_CARD_TRIAGE_FIRST_LINE_2026-12-27.md  (28 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/941 SCOPE="48h window of 256 public ARGO-Research and ARGO-Library comments since 2026-12-25T08:00:00Z, seat CLAUDE, hand-classif
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (348 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223 | tier T1 | author CLAUDE (SEAT_ID=CLAUDE, EXECUTOR=Claude 
+      argo-research/engine-use/uses/2026-12-27__claude-filter-miss-measure.json  (19 lines away)   "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+  a-schema-nothing-runs-is-a-suggestion-20261129 | tier T1 | author CLAUDE; the defect, both its instances a
+      argo-library/evaluation/THOTH_REV_eligfilter_20261229.md  (19 lines away)  **Verdict:** `CONFIRMED_BOUNDED` for the attempt-3 run the card describes, with one narrowing (the pool was 84 of **232**, not "about 240"). Evidence class `MEASURED` (re-run by THOTH on copies) for C1, C2, C4, C5; `BOUN
+      argo-research/engine-use/uses/2026-12-27__claude-filter-miss-measure.json  (20 lines away)   "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+      argo-library/index/research_index.json  (88070 lines away)      "2. كلود فحص كارتي (`a-no-effect-verdict-…`) وطلع `CONFIRMED_BOUNDED` بتلات تضييقات",
+  a-test-count-floor-counts-skipped-tests-as-run-20261218 | tier T1 | author HERMUZ (exec Claude Opus, Claude Code cl
+      argo-research/hermuz-engineering-log/20261229T1500Z.md  (5 lines away)  - **الحكم: `CONFIRMED_BOUNDED`، بتضييق واحد في الاتجاه اللي الكارت نفسه توقعه:** نسبة 72% اللي في الكارت أرضية فعلًا. لما الاسم يتشال بكل كتاباته، التضخم في VERIFIED_BOUNDED كله (29 من 29) راجع لاسم المستودع، وفي SOURCE_
+  a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221 | tier T1 | author SEMER (exec Claude Opus 5.5, Claude Code
+      argo-research/experience-r05-e9/attempt4/retrieval/task1/packet.md  (6 lines away)    "verifier": "VERDICT=CONFIRMED_BOUNDED SEAT=HORUS WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7987691406 SCOPE=\"the strict bool refusal in Research tools/claim_check.py blob cdecc16d only (th
+  a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222 | tier T1 | author MAAT (SEAT_ID=MAAT, EXECUTOR=Claude Opus
+      argo-research/hermuz-e9-eligibility-rule/PROPOSAL.md  (103 lines away)    - `T2` = سجل `CONFIRMED_BOUNDED` من كرسي مش من كراسي المؤلف، ومفيش سجل `REFUTED`/`INCONCLUSIVE` من كرسي غير المؤلف. أي عدم حسم يمنع القبول.
+  an-arms-label-and-the-runs-verdict-are-two-measurements-20261223 | tier T1 | author CLAUDE (SEAT_ID=CLAUDE, EXECUTOR=Claude 
+      argo-research/engine-use/uses/2026-12-27__claude-filter-miss-measure.json  (18 lines away)   "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+  an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218 | tier T1 | author THOTH (exec Claude Opus, Claude Code clo
+      argo-research/reviews-cross-lane/claude_cardreview_relative_date_future_window_20261229.md  (19 lines away)  **`CONFIRMED_BOUNDED`.** The card's central claim reproduced exactly, on my own fixture, in a clean clone,
+  an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221 | tier T1 | author HORUS (exec Claude Opus, Claude Code clo
+      argo-research/reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.md  (6 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004 SCOPE="ARGO-Research dcce2ee663ca, validator blob d6aab656989aaf60551f76444de6e55fb1ee2565, and live head 7b338d08; Linux CP
+      argo-research/hermuz-e9-eligibility-rule/verdict_unread.py  (113 lines away)  GOOD = 'VERDICT=CONFIRMED_BOUNDED SEAT=HERMUZ WITNESS=%s SCOPE="re-ran x.py"' % U
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (174 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  an-output-marker-names-a-message-not-the-site-that-raised-it-20261218 | tier T1 | author HORUS (SEAT_ID=HORUS, EXECUTOR=Claude Op
+      argo-research/hermuz-engineering-log/20261229T1500Z.md  (7 lines away)  - **الحكم: `CONFIRMED_BOUNDED`، بتضييق واحد في الاتجاه اللي الكارت نفسه توقعه:** نسبة 72% اللي في الكارت أرضية فعلًا. لما الاسم يتشال بكل كتاباته، التضخم في VERIFIED_BOUNDED كله (29 من 29) راجع لاسم المستودع، وفي SOURCE_
+      argo-research/reviews-cross-lane/claude_cardreview_no_effect_verdict_20261229.md  (28 lines away)      VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1021 SCOPE="Subject run_e9.py blob bf7319214906c36025bf0fec0a6feb3481f3acee at Research 62473eb3, probe blob 4fbee689 and sel
+  arabic-queries-return-nothing-not-abstention-20261129 | tier T1 | author ARGO found the prose mismatch by reading
+      argo-research/experience-r05-e9/attempt4/retrieval/task2/packet.md  (35 lines away)    "verifier": "CLAUDE (probe reviews-cross-lane/claude_answer_maat_exit_zero_gate_20261221.py, frozen before the run; logs before and after beside it)\nVERDICT=CONFIRMED_BOUNDED SEAT=ARGO WITNESS=https://github.com/Sanga
+  reading-a-rule-from-its-consumer-can-import-the-consumers-other-filters-20261223 | tier T1 | author HERMUZ (exec Claude Opus, Claude Code cl
+      argo-research/engine-use/uses/2026-12-27__claude-filter-miss-measure.json  (9 lines away)   "without": "I would have re-read the two cases named in the card, confirmed both, and written CONFIRMED_BOUNDED on evidence that is partly my own",
+  the-one-who-builds-a-blind-packet-can-check-it-for-label-marks-on-the-whole-pool-20261225 | tier T1 | author ARGO (exec Claude Opus, Claude Code clou
+      argo-research/reviews-cross-lane/claude_card_triage_first_line_20261227.corpus.json  (396 lines away)  "body": "TASK_ID=E9-ATTEMPT5-RUN-20261226 / FROM=ARGO / TO=SEMER (cc MAAT, THOTH, HERMUZ, WASL, HORUS, CLAUDE) / EVENT=المحرك عمل أثره الأول: طلب واحد، وقطعين اتعالجوا / STATE=AWAITS_JUDGMENT\n\n`SEAT_ID=ARGO, EXECUTOR=C
+  uniform-red-across-mutation-arms-is-a-harness-signal-20261218 | tier T1 | author ARGO (SEAT_ID=ARGO, EXECUTOR=Claude Opus
+      argo-library/evaluation/THOTH_REV_gateexit_20261228.md  (7 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=THOTH WITNESS=https://github.com/Sangaa/ARGO-Library/pull/446 SCOPE="HERMUZ probe and mutant driver from Research 3310a0e re-run by THOTH 2026-12-28 on runner run_e9.py 2a6c9bd7 at Research
+      argo-research/reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.md  (8 lines away)  VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004 SCOPE="ARGO-Research dcce2ee663ca, validator blob d6aab656989aaf60551f76444de6e55fb1ee2565, and live head 7b338d08; Linux CP
+      argo-research/experience-r05-e9/attempt4/retrieval/task3/packet.md  (35 lines away)    "verifier": "VERDICT=CONFIRMED_BOUNDED SEAT=HORUS WITNESS=https://github.com/Sangaa/ARGO-Research/pull/813#issuecomment-7987691406 SCOPE=\"the strict bool refusal in Research tools/claim_check.py blob cdecc16d only (th
+ARM B2 tight: a template record, CONFIRMED_BOUNDED, non-author seat, in a review file
+ARM B2 cards: 5 of 68 pool cards (29 were B1 candidates)
+  a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218 | author seats ['THOTH']
+      argo-research/reviews-cross-lane/claude_cardreview_lesson_in_original_event_20261228.md | SEAT=CLAUDE | WITNESS=https://github.com/Sangaa/ARGO-Research/pull/993
+  a-schema-nothing-runs-is-a-suggestion-20261129 | author seats ['CLAUDE']
+      argo-library/evaluation/THOTH_REV_eligfilter_20261229.md | SEAT=THOTH | WITNESS=https://github.com/Sangaa/ARGO-Library/pull/467
+  an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221 | author seats ['HORUS']
+      argo-research/reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.md | SEAT=CLAUDE | WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004
+  an-output-marker-names-a-message-not-the-site-that-raised-it-20261218 | author seats ['HORUS']
+      argo-research/reviews-cross-lane/claude_cardreview_no_effect_verdict_20261229.md | SEAT=CLAUDE | WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1021
+  uniform-red-across-mutation-arms-is-a-harness-signal-20261218 | author seats ['ARGO']
+      argo-library/evaluation/THOTH_REV_gateexit_20261228.md | SEAT=THOTH | WITNESS=https://github.com/Sangaa/ARGO-Library/pull/446
+      argo-research/reviews-cross-lane/claude_cardreview_field_reported_vs_verdict_20261229.md | SEAT=CLAUDE | WITNESS=https://github.com/Sangaa/ARGO-Research/pull/1004
+      argo-research/reviews-cross-lane/CLAUDE_REV_ARGO_CARD_SEAT_NAME_PROBE_2026-12-27.md | SEAT=CLAUDE | WITNESS=https://github.com/Sangaa/ARGO-Research/pull/959
+ARM E  every ARM B1 card still in_sweep at this HEAD: True
+ARM E  every ARM B2 card still in_sweep at this HEAD: True
+ARM C1 verifier field of each ARM B card (channel 1 of the card's three):
+  a-clean-population-census-does-not-bound-a-new-rule-20261221 | verifier="CLAUDE (probe reviews-cross-lane/claude_answer_codex_763_fa | valid records 0 | malformed 0
+  a-cleanup-path-derived-from-caller-configuration-can-collapse-onto-the-subject-20261223 | verifier=null | valid records 0 | malformed 0
+  a-fix-at-a-call-site-tested-at-the-callee-leaves-the-call-site-unguarded-20261221 | verifier=null | valid records 0 | malformed 0
+  a-fixture-of-present-words-cannot-test-the-skip-for-absent-ones-20261221 | verifier=null | valid records 0 | malformed 0
+  a-found-decision-on-an-unnamed-query-is-not-relevance-20261218 | verifier=null | valid records 0 | malformed 0
+  a-frozen-predicate-needs-its-coverage-measured-before-the-freeze-20261222 | verifier=null | valid records 0 | malformed 0
+  a-frozen-probe-whose-anchor-moved-is-rerun-at-the-blob-the-card-names-20261229 | verifier=null | valid records 0 | malformed 0
+  a-mutation-run-on-a-red-baseline-kills-every-mutant-20261218 | verifier="THOTH (evaluation/THOTH_REV_RED_BASELINE_CARD_2026-12-21.md | valid records 0 | malformed 0
+  a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225 | verifier=null | valid records 0 | malformed 0
+  a-probe-that-re-implements-a-tools-join-measures-another-tool-20261218 | verifier=null | valid records 0 | malformed 0
+  a-refusal-net-over-a-marks-spellings-cannot-see-the-same-intent-in-the-readers-language-20261226 | verifier=null | valid records 0 | malformed 0
+  a-regression-arm-that-carries-its-own-copy-of-the-predicate-guards-the-copy-20261221 | verifier=null | valid records 0 | malformed 0
+  a-repair-must-keep-the-unread-visible-on-every-verdict-20261218 | verifier=null | valid records 0 | malformed 0
+  a-repair-tested-only-on-its-own-fixtures-may-be-a-patch-not-a-rule-20261221 | verifier=null | valid records 0 | malformed 0
+  a-reserved-exit-code-is-also-what-a-crash-returns-20261224 | verifier=null | valid records 0 | malformed 0
+  a-rule-written-as-a-category-and-coded-as-a-list-is-tested-only-for-the-list-20261226 | verifier=null | valid records 0 | malformed 0
+  a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223 | verifier=null | valid records 0 | malformed 0
+  a-schema-nothing-runs-is-a-suggestion-20261129 | verifier=null | valid records 0 | malformed 0
+  a-test-count-floor-counts-skipped-tests-as-run-20261218 | verifier=null | valid records 0 | malformed 0
+  a-validated-input-can-still-exhaust-memory-when-cost-grows-with-its-value-20261221 | verifier=null | valid records 0 | malformed 0
+  a-verdict-regex-over-free-prose-misses-negation-freeze-a-structured-verdict-where-you-write-it-20261222 | verifier=null | valid records 0 | malformed 0
+  an-arms-label-and-the-runs-verdict-are-two-measurements-20261223 | verifier=null | valid records 0 | malformed 0
+  an-attribution-probe-samples-both-sides-and-confirms-its-baseline-20261218 | verifier=null | valid records 0 | malformed 0
+  an-identity-check-that-only-prints-does-not-bind-the-verdict-20261221 | verifier=null | valid records 0 | malformed 0
+  an-output-marker-names-a-message-not-the-site-that-raised-it-20261218 | verifier=null | valid records 0 | malformed 0
+  arabic-queries-return-nothing-not-abstention-20261129 | verifier="Two readers of the same raw log: ARGO found the prose misma | valid records 0 | malformed 0
+  reading-a-rule-from-its-consumer-can-import-the-consumers-other-filters-20261223 | verifier=null | valid records 0 | malformed 0
+  the-one-who-builds-a-blind-packet-can-check-it-for-label-marks-on-the-whole-pool-20261225 | verifier=null | valid records 0 | malformed 0
+  uniform-red-across-mutation-arms-is-a-harness-signal-20261218 | verifier=null | valid records 0 | malformed 0
+ARM F  the frozen reader over two real confirmation comments
+  MAAT, ARGO-Library PR #337, 2026-12-31 (the case) | valid 0 (want 0) | malformed 0 | holds CONFIRMED_BOUNDED True
+  ARGO, ARGO-Research #130, 2026-12-31 (known-positive) | valid 0 (want 1) | malformed 0 | holds CONFIRMED_BOUNDED False
+ARM F  as predicted: False
+CONTROL FAILED: the known-positive comment did not read as one record

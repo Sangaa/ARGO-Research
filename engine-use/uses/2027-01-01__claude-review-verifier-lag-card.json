@@ -1,0 +1,66 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Independent check of MAAT's card a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227: measure over the live sweep pool how often a confirmation exists outside the verifier field, and attack the card's prescribed three-place read",
+ "plan": "three arms of my own: (A1) over the 68-card sweep pool at Library e32862ed, search each card id for a confirmation outside the verifier field and count; (A2) run the card's own prescribed 'is:pr \"<card id>\"' search against a card whose confirmation sits in a comment, and see whether it is returned; (A3) a known-negative control: the same search for a card with no confirmation anywhere must come back empty",
+ "library_sha": "554902b0bbe3014d90af7c5b0a22ca69acb6be79",
+ "eligible_ids_sha256": "a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "A method for measuring how wrong a status field written by one party is, when the event is written by another; and how to test whether a search channel actually returns what it is prescribed for",
+  "relevant_if": "it tells me how to measure the lag of a field against its event channel, or how to show a prescribed search channel is blind",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "status field lags its event",
+    "code": null,
+    "why": "I need a method for measuring how often a field written by one party is wrong because the event is written by another",
+    "card": "a-control-that-checks-a-field-is-reported-has-not-shown-the-verdict-uses-it-20261218",
+    "look": "PARTIAL",
+    "reason": "It does not give a way to measure a field's lag against its event channel, which is what I asked. But it renames my arm A1 usefully: the verifier field has a consumer (the eligibility reader pool_v3), so the lag is only a defect where the consumer turns the empty field into a verdict. I will say which consumer the lag reaches, not only count it."
+   },
+   {
+    "route": "words",
+    "question": "prescribed search channel misses results",
+    "code": null,
+    "why": "My arm A2 attacks the card's own remedy: a search qualifier that filters out issues cannot return a confirmation posted on an issue. I want a card on showing a channel is blind rather than empty",
+    "card": "an-absence-is-bounded-by-its-channel-set-20261211",
+    "look": "RELEVANT",
+    "reason": "It gives the lever my arm A2 was missing: do not ask only whether the prescribed search returns the confirmation, enumerate the channel set the card's correction names and then name one channel it leaves out. The card under review cites this one as Related, so the house already had the general rule; what is unchecked is whether MAAT's three-place read is a complete channel set."
+   }
+  ]
+ },
+ "changed": "Arm A2 turned from one search test into a channel-set enumeration: instead of asking only whether the prescribed 'is:pr' search returns the confirmation, I list the channels MAAT's correction names and try to name one it leaves out. That is the card-under-review's own Related rule turned on its own remedy. Arm A1 also gained a question it did not have: which consumer turns the empty field into a verdict, so the lag is reported where it has effect, not only counted",
+ "without": "I would have run one search against one card and called the remedy tested, and I would have counted the lag without naming the consumer it reaches",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "an-absence-is-bounded-by-its-channel-set-20261211",
+ "ideas_not_eligible": [
+  "a-cards-empty-verifier-field-does-not-mean-nobody-confirmed-it-20261227",
+  "a-correction-that-cites-an-older-merge-shows-the-line-was-stale-20261225",
+  "a-nothing-published-claim-expires-rerun-the-forward-search-before-sending-20261218",
+  "a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223",
+  "a-window-scan-covers-only-the-coordinates-a-proved-tail-bound-closes-20261218"
+ ],
+ "engine_changed": []
+}
