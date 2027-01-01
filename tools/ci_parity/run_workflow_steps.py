@@ -45,6 +45,9 @@ VERDICT (exit code):
                       argparse would exit 2 or 0 without the line, and 0 is
                       PARITY (same source)
   A reader should also require the CI_PARITY= line; every exit prints one.
+  README.md lists every CI_PARITY= line this file can print, between the
+  CI_PARITY-LINES markers; tests/test_ci_parity_readme_lines.py fails when a
+  line is added here and not there, or stays there after it left here.
   "Same repository" (for the shallow refusal) means a checkout with no
   `repository:` key or with `repository: ${{ github.repository }}` (MAAT,
   Library #525 8285729369); a literal owner/name is not recognised, and the
@@ -97,8 +100,10 @@ class Parser(argparse.ArgumentParser):
     def exit(self, status=0, message=None):  # EVERY_EXIT_HAS_A_LINE
         if message:
             sys.stderr.write(message)
-        reason = "nothing run: --help" if status == 0 else "usage error: %s" % (message or "").strip()[:200]
-        print("CI_PARITY=UNVERIFIED (%s)" % reason)
+        if status == 0:
+            print("CI_PARITY=UNVERIFIED (nothing run: --help)")
+        else:
+            print("CI_PARITY=UNVERIFIED (usage error: %s)" % (message or "").strip()[:200])
         sys.exit(2)
 
 
