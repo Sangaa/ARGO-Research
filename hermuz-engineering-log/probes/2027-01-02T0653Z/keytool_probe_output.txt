@@ -1,0 +1,16 @@
+== keytool: /usr/bin/keytool; java: openjdk version "21.0.13.1" 2026-11-17
+== 1 generate
+Generating 3,072 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 10,950 days
+	for: CN=Probe, O=Probe
+EXIT=0
+== 2 list with the right password (fingerprint line only)
+Alias name: pm_share
+	 SHA256: C0:40:76:5A:0F:4F:28:AE:2C:2A:13:44:D3:DB:C7:8C:99:55:59:C4:4E:D0:13:BD:0F:83:97:CB:D0:9A:9C:B2
+Signature algorithm name: SHA384withRSA
+== 3 list with a wrong password (must refuse)
+keytool error: java.io.IOException: keystore password was incorrect
+EXIT=1
+== 4 generate again on the same file (must refuse, no overwrite)
+keytool error: java.lang.Exception: Key pair not generated, alias <pm_share> already exists
+EXIT=1
+== 5 the password never appeared above
