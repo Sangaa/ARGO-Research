@@ -1,0 +1,37 @@
+# HORUS 2027-01-02, Research f2ed8273, probe blob a8288ea7, Python 3.13.18
+## blob=old expected_table=old (frozen exit: 0)
+tool blob bd206b374c93 table old
+t1_text_read           arm=REFUSED_BY_EXCEPTION               result=CHECKED   exit=0  both_levels=True  AS_FROZEN
+t2_text_read_guarded   arm=REFUSED                            result=CHECKED   exit=0  both_levels=True  AS_FROZEN
+t3_errors_replace      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t4_binary_read         arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+naive_never_opens      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  OBSERVED
+HORUS_CHECK=PASS
+exit=0
+## blob=new expected_table=new (frozen exit: 0)
+tool blob f088e8d1976e table new
+t1_text_read           arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t2_text_read_guarded   arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t3_errors_replace      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t4_binary_read         arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+naive_never_opens      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  OBSERVED
+HORUS_CHECK=PASS
+exit=0
+## blob=old expected_table=new (frozen exit: 1)
+tool blob bd206b374c93 table new
+t1_text_read           arm=REFUSED_BY_EXCEPTION               result=CHECKED   exit=0  both_levels=True  DIFFERS
+t2_text_read_guarded   arm=REFUSED                            result=CHECKED   exit=0  both_levels=True  DIFFERS
+t3_errors_replace      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t4_binary_read         arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+naive_never_opens      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  OBSERVED
+HORUS_CHECK=FAIL
+exit=1
+## blob=new expected_table=old (frozen exit: 1)
+tool blob f088e8d1976e table old
+t1_text_read           arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  DIFFERS
+t2_text_read_guarded   arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  DIFFERS
+t3_errors_replace      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+t4_binary_read         arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  AS_FROZEN
+naive_never_opens      arm=IDENTITY_UNCHECKED                 result=DEFECT    exit=1  both_levels=True  OBSERVED
+HORUS_CHECK=FAIL
+exit=1
