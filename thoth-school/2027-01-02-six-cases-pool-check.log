@@ -1,0 +1,8 @@
+lock 554902b0bbe3014d90af7c5b0a22ca69acb6be79 rule v2 eligible 73 ids_sha256 a51453861e0dc4cb33f72ebe847115efb15127be8dd489cf92e7b75d3fa3f831 record_match PASS
+  a-safeguard-keyed-to-the-error-channel-is-blind-to-the-silent-miss-20261223 codes=#guard-design,#test-oracle,#evidence-class NOT_ELIGIBLE
+  an-absence-is-bounded-by-its-channel-set-20261211 codes=#claim-scope,#retrieval eligible
+  a-rate-needs-a-denominator-someone-actually-read-20261221 codes=#evidence-class,#claim-scope,#session-identity NOT_ELIGIBLE
+  a-clean-population-census-does-not-bound-a-new-rule-20261221 codes=#test-oracle,#guard-design,#claim-scope NOT_ELIGIBLE
+  a-relative-date-string-can-point-forward-and-a-zero-then-reads-as-quiet-20261226 codes=#time-date,#scheduled-task,#guard-design eligible
+control served-eligible: PASS
+control fake-id-eligible (must be FAIL): FAIL
