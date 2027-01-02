@@ -1,0 +1,59 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "MAAT confirms HERMUZ's card a-test-count-floor-counts-skipped-tests-as-run-20261218 (came up non-eligible in 5 uses by ARGO, HERMUZ, MAAT) by reproducing its claim with her own fixture and at the gate's fixed head",
+ "plan": "write my own unittest fixture with a decorator skip, a body skipTest, an expectedFailure and a single skip, and rerun the fixed gate at b01a7cc2",
+ "library_sha": "51cfae04ec992093410e8c8c67444c74dc8a3680",
+ "eligible_ids_sha256": "b025bfbf2c1247032cf809d0e8e3a69f357f449be9045ca9b6fe734c51ef0e10",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "What traps does the house know about reproducing a test-count or skip claim, so my own probe does not pass for the wrong reason",
+  "relevant_if": "the card names a way a skip or count probe can go green or red for a reason other than the one under test",
+  "by": "MAAT",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "code",
+    "question": "skipped test counted as passed",
+    "code": "#ci-exit-status",
+    "why": "the card's own mechanism; a sibling card could name a probe trap",
+    "card": "a-mutant-that-survives-one-ci-command-can-die-in-the-next-20261218",
+    "look": "PARTIAL",
+    "reason": "not about skips, but its habit applies: run my skip arm through the whole gate step and a positive control first so a uniform green is not read as evidence"
+   },
+   {
+    "route": "words",
+    "question": "probe edit breaks import not the guard",
+    "code": null,
+    "why": "the card's own first probe went red for an import error; a card on crashed mutants would tell me how to tell the two apart",
+    "card": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+    "look": "PARTIAL",
+    "reason": "the guard half is off-topic; the cache half applies: each arm gets its own file and runs with -B so one arm's bytecode cannot answer for another"
+   }
+  ]
+ },
+ "changed": "two steps, no verdict: each skip arm in its own directory run with -B, and a positive control (one real failing test) run first through the same gate command",
+ "without": "I would have edited one fixture file in place between arms and judged a uniform green without a red control",
+ "stopped": "two PARTIAL cards already gave the probe design I needed; a third question would not change the fixture",
+ "outcome": "STOPPED",
+ "card": null,
+ "engine_changed": []
+}

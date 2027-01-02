@@ -1,0 +1,9 @@
+# MAAT predictions, frozen before the first run. Columns: arm e6a99630 b01a7cc2 live57483b7c
+P0_positive_fail RED RED RED
+C_clean GREEN GREEN GREEN
+S_all GREEN RED RED
+S_file GREEN RED RED
+S_one GREEN RED RED
+S_body_one GREEN RED RED
+XF_one GREEN RED RED
+WASL_extra_plus_skip GREEN GREEN RED
