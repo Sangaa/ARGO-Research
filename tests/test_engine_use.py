@@ -231,6 +231,15 @@ class Use(unittest.TestCase):
                 self.refused(self.ask); self.refused(self.close, "--stopped", "s")
         self.cannot_lay = None
         self.assertEqual(self.close("--stopped", "s")["outcome"], "STOPPED")
+    def test_opening_inside_this_public_repository_says_so_and_outside_does_not(self):
+        given = ["--library", ".", "--seat", "ARGO", "--work", "w", "--need", "n", "--relevant-if", "r"]
+        def said(path, root):
+            self.m.REPO = root
+            with contextlib.redirect_stdout(io.StringIO()) as out: self.m.main(["open", "--use", str(path), *given])
+            return "This repository is public" in out.getvalue()
+        here = Path(self.tmp.name).resolve()
+        (here / "repo").mkdir(); (here / "room").mkdir()
+        self.assertEqual((said(here / "repo/a.json", here / "repo"), said(here / "room/a.json", here / "repo")), (True, False))
     def test_a_use_with_a_blank_opening_is_not_written(self):
         self.file.unlink()
         for k in ("library", "seat", "work", "need", "relevant-if"):

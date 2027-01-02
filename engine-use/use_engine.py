@@ -212,6 +212,8 @@ def main(argv=None):
         use = {"schema": "ARGO-ENGINE-USE/V1", "work": work, "plan": a.plan, "library_sha": lock, "eligible_ids_sha256": fingerprint, "eligibility_rule": rule,
                "engine": engine(m), "trail": trail}
         print("opened")
+        if a.use.resolve().is_relative_to(REPO):  # said here because the rule in README.md alone did not hold (2027-01-02)
+            print("This repository is public. If the work is in a private one, delete this file and open the use beside that work: README.md, rule 5")
     else:
         use = json.loads(a.use.read_text(encoding="utf-8"))
         if ("outcome" in use) != (a.phase == "replay"):
