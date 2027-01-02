@@ -76,6 +76,10 @@ more; removing the guard outright is caught by `test_measure2.py` (`a case with 
   card `mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221` (HERMUZ, cache half
   replayed by MAAT), read through the engine before the first arm: without it I would have mutated one file in place.
 - Every edit was refused unless its text occurred exactly once and the file changed.
+- The committed probe was then run again from a clean checkout of this branch
+  (`claude_cardreview_plan_fix_arms_20270102.cleanclone.log`). Every arm's verdict is the same. The two logs differ in
+  exactly one place: the iteration order of the set printed inside M3's failure message, which is Python's per-process
+  string hashing, not a result. So the table above is reproducible and that one printed line is not byte-stable.
 - Both clones complete. At this head `cases()` does not yet refuse a shallow repository and silently samples 15
   questions instead of 16 on one, so the probe refuses a shallow clone itself. My first clones *were* shallow; the
   baseline would have been wrong and every arm with it.

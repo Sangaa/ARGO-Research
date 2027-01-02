@@ -1,0 +1,61 @@
+python 3.13.18 | head 8e471b97824b60dea891440f1f6028267e96f3c8
+base | measure2.py 13338 bytes | sha256 28beb575a9c0fa86
+base | tests rc=0 RESULT=PASS
+base | coverage rc=0
+base | coverage matches the coverage.txt committed at this head: yes
+base | distinct eligible / not-eligible cards among the picks: 15 / 25
+base | 16 sampled folders, lengths 17 to 34, none of them empty: 
+base | distinct folders: cognitive_runtime_pilot(23), experience-r05-receipt-delta(28), experience-r05-unsupported-refusal(34), pascal-singmaster(17), polygon-lattice-walks(21), robust-berth-buffer-allocation(30)
+------------------------------------------------------------------------------
+M1 | undoes fix 1, the merged filter in named_prs (the card's first survivor)
+M1 | measure2.py 13314 bytes | sha256 d25dcb5a3654dcd0
+M1 | tests rc=0 RESULT=PASS
+M1 | coverage rc=0
+M1 | tests GREEN | coverage MOVED
+M1 |   - distinct eligible / not-eligible cards among the picks: 15 / 25
+M1 |   + distinct eligible / not-eligible cards among the picks: 15 / 24
+------------------------------------------------------------------------------
+M2 | undoes the folder length guard, removed (the card's second survivor, read as written)
+M2 | measure2.py 13303 bytes | sha256 1111e824887a9e95
+M2 | tests rc=1 RESULT=FAIL
+M2 |   FAIL a case with nothing named owns no card  got True want False
+M2 |   FAIL cards naming the reader are passed over and the next one is taken; the engine's own choice stays  got ([], [], ['x', 'n1', 'o2', 'n3', 'e3', 'n4'], 0, True) want (['s', 'e3'], ['n1', 'n3'], ['o2'], 1, False)
+M2 |   FAIL the engine's choice must be the first eligible pick  got False want True
+M2 |   FAIL every keyed card is in the packet once  got False want True
+M2 | coverage rc=0
+M2 | tests RED | coverage IDENTICAL
+------------------------------------------------------------------------------
+M3 | undoes fix 4, the foreign-PR subtraction in prs (positive control: the card says 8 of 10 were caught)
+M3 | measure2.py 13328 bytes | sha256 b49fa1032ee10cc5
+M3 | tests rc=1 RESULT=FAIL
+M3 |   FAIL another repository's numbers are not this one's  got {'345', '14', '13', '959', '12', '351'} want {'14', '12', '13'}
+M3 | coverage rc=0
+M3 | tests RED | coverage MOVED
+M3 |   - questions with 1+ / 2 eligible picks: 16 / 16
+M3 |   + questions with 1+ / 2 eligible picks: 16 / 15
+M3 |   - questions with a card about the case itself: 15
+M3 |   + questions with a card about the case itself: 16
+M3 |   - cards to read: 68
+M3 |   + cards to read: 67
+M3 |   - distinct eligible / not-eligible cards among the picks: 15 / 25
+M3 |   + distinct eligible / not-eligible cards among the picks: 14 / 25
+------------------------------------------------------------------------------
+M4 | undoes the folder length guard, threshold loosened by one
+M4 | measure2.py 13338 bytes | sha256 a7a2ea9d8795ed87
+M4 | tests rc=0 RESULT=PASS
+M4 | coverage rc=0
+M4 | tests GREEN | coverage IDENTICAL
+------------------------------------------------------------------------------
+M5 | undoes the folder length guard, threshold loosened to any non-empty folder
+M5 | measure2.py 13338 bytes | sha256 c8a244ff11d948c0
+M5 | tests rc=0 RESULT=PASS
+M5 | coverage rc=0
+M5 | tests GREEN | coverage IDENTICAL
+==============================================================================
+M1 tests=GREEN coverage=MOVED     | fix 1, the merged filter in named_prs (the card's first survivor)
+M2 tests=RED   coverage=IDENTICAL | the folder length guard, removed (the card's second survivor, read as written)
+M3 tests=RED   coverage=MOVED     | fix 4, the foreign-PR subtraction in prs (positive control: the card says 8 of 10 were caught)
+M4 tests=GREEN coverage=IDENTICAL | the folder length guard, threshold loosened by one
+M5 tests=GREEN coverage=IDENTICAL | the folder length guard, threshold loosened to any non-empty folder
+The card's first survivor reproduces only if M1 is GREEN/MOVED with the 25 -> 24 line alone.
+Its second survivor, as the card words it, reproduces only if M2 is GREEN/IDENTICAL.
