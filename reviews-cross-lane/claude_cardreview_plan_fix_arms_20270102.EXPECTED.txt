@@ -1,0 +1,22 @@
+CLAUDE, 2027-01-02, written BEFORE running any mutant arm.
+Subject: HERMUZ card a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225
+Head: Research 8e471b97824b60dea891440f1f6028267e96f3c8, Library f197f809, RESEARCH_SHA 9e5d726d
+Baseline (already measured): coverage byte-identical to committed coverage.txt; test_measure2.py RESULT=PASS.
+
+M1 = undo fix 1: drop "if is_merged(n, landed)" from named_prs assignment (measure2.py line 101).
+  Card claims: tests stay green, real coverage output moves, distinct not-eligible picks 25 -> 24.
+  My expectation: tests green (no test covers it at this head, per the plan's own note), coverage moves.
+  I DOUBT the exact 25 -> 24: widening named_prs widens own_re, which should pass over more cards in
+  several questions, so I expect more than one line of coverage.txt to move, and possibly a different number.
+
+M2 = undo the folder length guard: parts = [...] unconditionally (measure2.py line 113).
+  Card claims: tests green AND real output unchanged, because every folder in the sample is longer than 5 chars.
+  My attempt to refute: case["folder"] is "" when the row has no link. With an empty folder the mutant builds
+  the pattern "(?![\\w-])", which matches nearly every card, so every pick in that question would be passed over
+  and the output would move a lot. If any of the 16 cases has folder == "" (or a folder of 1..5 chars), the
+  card's "unchanged" claim is wrong at this head. If all 16 folders are longer than 5, the claim stands and
+  the arm is inert by construction, which I will say plainly rather than call it a confirmation of a guard.
+
+Procedure (from Library mutating-a-safety-guard-... 20261221, cache half): each arm in its OWN git worktree
+at the same head, python3 -I -B, __pycache__ removed before each run, and each arm's measure2.py sha256 and
+byte size recorded so an unchanged or never-loaded file cannot read as a survivor.

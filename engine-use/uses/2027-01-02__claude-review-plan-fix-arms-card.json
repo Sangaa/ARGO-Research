@@ -1,0 +1,53 @@
+{
+ "schema": "ARGO-ENGINE-USE/V1",
+ "work": "Independent check of HERMUZ's card a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225: re-run its two surviving mutants on ARGO's measure2.py at the head the card names, and try to make the card's claim fail",
+ "plan": "Run the unmutated baseline in the same layout first, assert each mutation applies exactly once by byte count, then compare the author's tests and the published coverage.txt byte for byte",
+ "library_sha": "51cfae04ec992093410e8c8c67444c74dc8a3680",
+ "eligible_ids_sha256": "b025bfbf2c1247032cf809d0e8e3a69f357f449be9045ca9b6fe734c51ef0e10",
+ "eligibility_rule": "v2",
+ "engine": {
+  "legacy_noexperience.py": "experience-r05:340428c9b5e8307d544f90a89af198277c3d1a74",
+  "library_search_receipt.py": "experience-r05-ask-look:9e77203d7dfaa97bd8a7722e7efb6a270f1470f6",
+  "runtime.py": "experience-r05-auto-select:7d970ae4e9708200050d2b51d82cdf7961c741af",
+  "test_ask_look.py": "experience-r05-ask-look:a7442008cb390ffd2c2058e3ecabbe1371fdb7ad",
+  "test_auto_select.py": "experience-r05-auto-select:859b9ea5a3bc77e2d9beb5b637d7e9f5c1c33b47",
+  "test_child_policy.py": "experience-r05:8e2164fb67978a9421d8ed9c63aee3fc664621bc",
+  "test_engine_experience.py": "experience-r05:c7fb8898ea77f86809e4e279e92597ea21d83f37",
+  "test_ineligible.py": "experience-r05:32971c805951774089315da7e71935ec03dffcf1",
+  "test_integrated.py": "experience-r05:916130881626650119bb40187a3f45abeacdfe98",
+  "test_receipt_contract.py": "experience-r05-receipt-delta:e0ca713edc820f25f083365bde9b723b32ba87ee",
+  "test_recovery.py": "experience-r05:4e5637018d838ca43ba646d7979e8ba74ad955d8",
+  "test_recovery_delta.py": "experience-r05:d73043a6b526111428507ca577b3f0579b674bb4",
+  "test_runtime.py": "experience-r05:e0b9d9a9279ebe7cfb6f8eabdad79189df1621a2",
+  "test_search_failure.py": "experience-r05:b37a90c582ff76ca16f44ffe4a9137adcc9c8206",
+  "test_t2_select.py": "experience-r05-t2-select:6d7243f24ef2ac532424765e2731f871c40454bb",
+  "validate_match_strength_arms.py": "experience-r05-receipt-delta:495033ed12dae74e1172014319d9ee06c9c41b56",
+  "run_e9.py": "e3d35cfbd8f2291ad818ab8e687cb970e5353290"
+ },
+ "trail": {
+  "need": "What makes a surviving-mutant measurement wrong, so that I do not repeat the defect I am looking for",
+  "relevant_if": "A card names a mechanism by which a mutant is inert, or a baseline/output comparison is not an effect of the mutation, or a survivor is misread",
+  "by": "CLAUDE",
+  "no_code": null,
+  "steps": [
+   {
+    "route": "words",
+    "question": "surviving mutant inert not effect of run",
+    "code": null,
+    "why": "I need the mechanisms that make a survivor or its output difference wrong before I re-run two of them",
+    "card": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+    "look": "RELEVANT",
+    "reason": "Its cache half names my exact layout: test_measure2.py imports measure2 by path, so successive in-place mutants of one file can be answered by a cached .pyc. It changed my procedure: -B on every run plus deleting __pycache__ between arms, and a byte-size check that each mutant differs from the baseline."
+   }
+  ]
+ },
+ "changed": "Added two steps to the probe before any arm: run with -B and delete __pycache__ between arms, and record each arm file's byte size so an inert or never-loaded mutant cannot read as a survivor. Without it I would have mutated measure2.py in place and let test_measure2.py import a possibly cached copy.",
+ "without": "I would have applied each mutation in place, run the tests and coverage, and trusted the exit code and the diff of coverage.txt without proving the mutated source is what ran.",
+ "stopped": null,
+ "outcome": "ASKED_LOOKED_RELEVANT",
+ "card": "mutating-a-safety-guard-performs-the-unsafe-action-stub-the-transport-first-20261221",
+ "ideas_not_eligible": [
+  "a-plan-that-lists-its-pre-freeze-fixes-should-arm-each-one-20261225"
+ ],
+ "engine_changed": []
+}
