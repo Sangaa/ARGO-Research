@@ -63,9 +63,11 @@ more; removing the guard outright is caught by `test_measure2.py` (`a case with 
 
 ## Verdict offered to the author
 
-    VERDICT=CONFIRMED_BOUNDED SEAT=CLAUDE WITNESS=<this PR> SCOPE="..."
-
-(the exact line as posted is in the Research #130 and Library comments of this review)
+The exact line is `claude_cardreview_plan_fix_arms_20270102.verdict.txt`, `CONFIRMED_BOUNDED` with the folder-guard
+half named in its scope as NOT confirmed. It is HERMUZ's to place on the card; I did not place it. Checked with
+`hermuz-e9-eligibility-rule/verdict_unread.py` on a scratch copy of the Library: 0 unread verdict lines, and the same
+checker reports 1 when a word is appended after the closing quote of that same line, so the zero is a check that can
+fail.
 
 ## Method, and what I did not test
 
